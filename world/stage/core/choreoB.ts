@@ -160,7 +160,7 @@ export class ChoreoB {
         const base = list[k % list.length], extra = Math.floor(k / list.length);
         const open = (q: number) => !line || base.stand === undefined || !COLUMN_X.some((c) => Math.abs(c - (B.lineX[line - 1] - q * B.standOff)) < COLUMN_HALF + 0.26); // beside a column nobody fits ahead of a wheel
         const turn = op === 39 ? -fetchSide(line) /* the radiator man (38) is still at the same car */ : (L.ordinal + line) % 2 ? 1 : -1, side = (own?.side ?? (base.side || (FETCHED[op] ? fetchSide(line) : open(turn) || !open(-turn) ? turn : -turn))) as 1 | -1;
-        this.seats.set(m, { m, line: line as 0 | 1 | 2 | 3, side, k, station: L.ordinal, st: L.id, anchor: { ...base, ...(extra ? { a: base.a - 0.7 * extra } : {}), ...(own ? { stand: own.ahead, near: B.standOff - own.out, posture: own.posture } : {}) }, zone: L.zone ? [L.zone.startM, L.zone.endM] : [0, 0] });
+        this.seats.set(m, { m, line: line as 0 | 1 | 2 | 3, side, k, station: L.ordinal, st: L.id, anchor: { ...base, ...(extra ? { a: base.a - 0.7 * extra } : {}), ...(own ? { stand: own.ahead, near: B.standOff - own.out, posture: own.posture, place: `${op}.${k}.${line}` } : {}) }, zone: L.zone ? [L.zone.startM, L.zone.endM] : [0, 0] });
       });
     }
   }
@@ -454,7 +454,7 @@ const front = before(u.id, R.x, R.s);
         }
         out.set(r.s.m, {
           key: `line:${line}:${side}:${r.s.station}:${r.s.k}`, x: x + side * (near > 0 ? near : -back[i]), z, heading, action: work && target ? "work" : st === "resting" ? "rest" : "wait",
-          reach: r.s.anchor.reach, op: op?.id ?? null, progress: prog, target: work ? target : null, posture: work && target ? r.s.anchor.posture : undefined, carrying: !r.on && r.next < 1.8 ? (HELD[opNumber(r.s.st)] ?? null) : null, max: 1.3,
+          reach: r.s.anchor.reach, op: op?.id ?? null, progress: prog, target: work ? target : null, posture: work && target ? r.s.anchor.posture : undefined, place: r.s.anchor.place, carrying: !r.on && r.next < 1.8 ? (HELD[opNumber(r.s.st)] ?? null) : null, max: 1.3,
         });
         const o = this.agents.get(r.s.m)!; // his place is close at the car, between its axles, until he has stepped back
         if (near > 0.01 || (o.inside && Math.abs(o.z - z) < 0.6 && side * (o.x - x) > 0.01)) { o.inside = true; this.close.add(r.s.m); } else this.close.delete(r.s.m);

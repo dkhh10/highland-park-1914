@@ -19,6 +19,8 @@ export interface Goal {
   progress: number;
   target: [number, number, number] | null;
   posture?: Posture;
+  /** Key of the place the posture comes from (places.ts). */
+  place?: string;
   carrying: string | null;
   /** Simulated ms at which he should be there. */
   by?: number;
@@ -231,6 +233,7 @@ export class Agent {
     p.speed = speed;
     p.target = this.moving ? null : g.target;
     p.posture = this.moving || !this.here ? undefined : g.posture;
+    p.place = p.posture ? g.place : undefined;
     p.carrying = g.carrying;
     p.handling = g.handling ?? null;
     return p;

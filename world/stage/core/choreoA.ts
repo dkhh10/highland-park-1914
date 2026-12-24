@@ -215,7 +215,7 @@ export class ChoreoA {
       return { key: `wait:${stand}:${step}`, x, z, heading: look + (num(g.men[i]) - 0.5) * 0.7, action: g.state === "resting" ? "rest" : "wait", reach: "waist", op: null, progress: -1, target: null, carrying: null };
     }
     const n = table.length, ph = g.state === "walking" ? 0 : Math.min(n - 1, Math.floor(prog * n));
-    const p = PLACES[table[ph][i % table[ph].length]], own = PLACES_1913[`${GANG_PLACES[step] ? step : 4}.${ph}.${i % table[ph].length}`];
+    const p = PLACES[table[ph][i % table[ph].length]], place = `${GANG_PLACES[step] ? step : 4}.${ph}.${i % table[ph].length}`, own = PLACES_1913[place];
     let carrying: string | null = null;
     if (op && g.state === "working") {
       const goal = this.bring(g, i, t, stand, step, op, prog);
@@ -238,7 +238,7 @@ export class ChoreoA {
     return {
       key: `stand:${stand}:${step}:${ph}`, x, z, heading: faceTo(x, z, tx, tz),
       action: g.state === "resting" ? "rest" : g.state === "working" && !bare ? "work" : "wait", reach: p.reach, op: op?.id ?? null, progress: op ? prog : -1,
-      target: bare ? null : [tx, p.at[2], tz], posture: bare ? undefined : own?.posture, carrying, by: g.state === "walking" && g.endT ? g.endT : undefined,
+      target: bare ? null : [tx, p.at[2], tz], posture: bare ? undefined : own?.posture, place, carrying, by: g.state === "walking" && g.endT ? g.endT : undefined,
     };
   }
 

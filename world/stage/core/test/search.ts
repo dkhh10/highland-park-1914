@@ -36,7 +36,7 @@ const INSIDE = 0.24;
 const LEFT_AT = (slot: number): [number, number] => { const z = B.southZ - ZONES[10].startM - DROP.unhook, p = hoistSpot(slot, { x: 0, z } as Parameters<typeof hoistSpot>[1], DROP.unhook); return [z - p.z, Math.abs(p.x)]; };
 const STEP = Math.PI / 24, MOMENTS = 10, APART_S = 6.1;
 /** Fields of limbs: ax ay az bx by bz r, seven numbers a limb; x to his left, y up from the floor, z ahead, all from the work point. */
-interface Body { l: Float32Array; names: string[]; palm: [number, number, number]; eye: [number, number, number]; head: number }
+export interface Body { l: Float32Array; names: string[]; palm: [number, number, number]; eye: [number, number, number]; head: number }
 const W = 7;
 
 /** How far ahead of a man his hands reach the height H (m, floor), and by how much they miss it. */
@@ -45,10 +45,10 @@ export function reachOf(k: Posture, H: number, n: number): { d: number; miss: nu
   const up = Math.max(-LIFT, Math.min(LIFT, Math.asin(Math.max(-1, Math.min(1, (H / size - sy) / r))) - at)); return { d: (sz + r * Math.cos(at + up)) * size * widthOf(n), miss: Math.abs((sy + r * Math.sin(at + up)) * size - H) };
 }
 
-interface Want { man: string; op: string; kind: Posture; H: number; /** How far from the work he stands (m): in 1913 one place serves men of all sizes, so for most of them it is not their own best distance, and they lean. */ d: number }
+export interface Want { man: string; op: string; kind: Posture; H: number; /** How far from the work he stands (m): in 1913 one place serves men of all sizes, so for most of them it is not their own best distance, and they lean. */ d: number }
 const wantKey = (w: Want): string => `${w.man}|${w.op}|${w.kind}|${w.H.toFixed(3)}|${w.d.toFixed(4)}`;
 /** The bodies of all men in all postures asked for, as the men module draws them at MOMENTS of their round. */
-async function draw(year: Year, wants: Want[]): Promise<Map<string, Body[]>> {
+export async function draw(year: Year, wants: Want[]): Promise<Map<string, Body[]>> {
   const out = new Map<string, Body[]>(), P = new Plant(year); P.seek(OPENING[year]); const f0 = P.step(1), X = wx(790), Z = HALL.southZ - 40, spots: [number, number][] = [];
   for (let i = -5; i <= 5; i++) for (let k = -5; k <= 5; k++) spots.push([X + i * 2, Z + k * 2]);
   // a man can be there only once in a picture
@@ -66,12 +66,12 @@ async function draw(year: Year, wants: Want[]): Promise<Map<string, Body[]>> {
 }
 
 /** One man at one work point. */
-interface Seat { key: string; what: string; men: string[]; op: string; /** Work point, chassis-local, on the left side if both are allowed. */ a: number; l: number; h: number; sides: (1 | -1)[]; /** Now, before the search. */ was: { ahead: number; out: number; side: 1 | -1 }; line: number; field: Field; still: Field | null; /** Middle of the car while he works (world z), from to (1914). */ z0: number; z1: number; y: number; /** Other seats of the same place in time: how far their car is ahead of his, and beside it (m). */ with: Map<string, [number, number][]>; /** Men with a part in their hands there meanwhile (chassis-local). */ stand: [number, number][]; next: string[]; /** The work lies on a rail: the point may slide along it, by these (ahead, left, m). */ slide: [number, number][] }
+export interface Seat { key: string; what: string; men: string[]; op: string; /** Work point, chassis-local, on the left side if both are allowed. */ a: number; l: number; h: number; sides: (1 | -1)[]; /** Now, before the search. */ was: { ahead: number; out: number; side: 1 | -1 }; line: number; field: Field; still: Field | null; /** Middle of the car while he works (world z), from to (1914). */ z0: number; z1: number; y: number; /** Other seats of the same place in time: how far their car is ahead of his, and beside it (m). */ with: Map<string, [number, number][]>; /** Men with a part in their hands there meanwhile (chassis-local). */ stand: [number, number][]; next: string[]; /** The work lies on a rail: the point may slide along it, by these (ahead, left, m). */ slide: [number, number][] }
 interface Choice { side: 1 | -1; /** Work point: ahead of mid wheelbase, to the left (1914: on his side). */ at: number; atL: number; posture: Posture; /** Facing against the car's, to the left above 0. */ turn: number; ahead: number; left: number; own: number; blame: string; hidden: number; far: number; bare: number }
 export interface Found { key: string; what: string; place: WorkPlace; /** How far the hands of the best posture miss the height of the work (m). */ miss: number; /** Depth left against things and against men (m), and in what. */ deep: number; blame: string; men: number; other: string; choice: Choice; tried: number; clear: number; why: string; /** How far the hands went along the part from the point of ops.ts (m). */ slid: number; /** Least depth against things with the hands at that point (m): the reason for sliding. */ unslid: number }
 
 /** Along a limb, chassis-local (left, up, ahead): how deep in the field. */
-function sink(F: Field, B: Body, c: number, s: number, a0: number, l0: number, da: number, dl: number, worst: { d: number; id: string }): void {
+export function sink(F: Field, B: Body, c: number, s: number, a0: number, l0: number, da: number, dl: number, worst: { d: number; id: string }): void {
   const L = B.l; for (let i = 0; i < B.names.length; i++) { const o = i * W, r = L[o + 6];
     for (let k = 0; k <= 5; k++) { const u = k / 5, x = L[o] + (L[o + 3] - L[o]) * u, y = L[o + 1] + (L[o + 4] - L[o + 1]) * u, z = L[o + 2] + (L[o + 5] - L[o + 2]) * u; const q = F.at(l0 + z * s + x * c + dl, y, a0 + z * c - x * s + da); if (q < 0) continue; const d = r - F.d[q]; if (d > worst.d) { worst.d = d; worst.id = `${B.names[i]} in ${F.names[F.id[q]]}`; } } }
 }
@@ -110,7 +110,7 @@ async function snapshots(year: Year, times: number[], each: (t: number, things: 
 const own = (t: Thing, cars: Map<number, unknown>): number => { const n = Number(t.key); return t.key !== "" && Number.isInteger(n) ? ((c: number): number => (cars.has(c) || t.part === "nut" ? c : NaN))(/^(wheel_|nut$)/.test(t.part) ? Math.floor(n / 4) : n) : NaN; };
 
 // ------------------------------------------------------------------ 1914
-async function seats14(seconds: number, only: ((op: number) => boolean) | null): Promise<Seat[]> {
+export async function seats14(seconds: number, only: ((op: number) => boolean) | null): Promise<Seat[]> {
   type Rec = { man: string; op: number; k: number; line: number; station: string; side: 1 | -1; z0: number; z1: number; y: number; with: Map<string, [number, number][]>; stand: Map<string, [number, number]>; was: { ahead: number; out: number }[] };
   const P = new Plant("1914"); P.seek(OPENING["1914"]); const B14 = P.director.choreo as ChoreoB, inner = B14 as unknown as { seats: Map<string, { m: string; line: number; side: 1 | -1; k: number; st: string }>; body: Map<number, { x: number; y: number; z: number }>; view: { workers: { id: string; state: string; unit?: number | null; op?: { id: string } | null }[] } }, recs = new Map<string, Rec>();
   for (let t = 0; t < seconds; t += 4) {
@@ -151,7 +151,7 @@ const RAIL = Array.from({ length: 20 }, (_, i) => -0.95 + i * 0.1);
  * Beside the frame along its side rail; at the front along the cross member under the radiator (to 0.3 m each side), at the rear along the axle (to 0.5 m). */
 const slides = (step: number, id: string, at: readonly number[]): [number, number][] => step < 4 ? [[0, 0]] : /^S/.test(id) ? [[0, 0] as [number, number], ...RAIL.filter((q) => (at[0] > 0 ? q > 0.05 : q < 0.05)).map((q): [number, number] => [q - at[0], 0])] : id === "F" ? [0, -0.1, 0.1, -0.2, 0.2, -0.3, 0.3].map((q) => [0, q]) : id === "R" ? [0, -0.1, 0.1, -0.2, 0.2, -0.3, 0.3, -0.4, 0.4, -0.5, 0.5].map((q) => [Math.abs(q) > 0.15 ? 0.09 : 0, q]) /* beside the round housing the axle tube lies farther forward */ : [[0, 0]];
 /** Every man who ever has the place, small to tall: with six of twenty the search called places clear in which one of the others had his thigh 10 cm in a wheel. */
-async function seats13(seconds: number): Promise<Seat[]> {
+export async function seats13(seconds: number): Promise<Seat[]> {
   const P = new Plant("1913"); P.seek(OPENING["1913"]); type G = { id: string; men: string[]; location: number | null }; const c = P.director.choreo as unknown as { gangs: Map<string, G>; agents: Map<string, { goal: { key: string } | null }> };
   const men = new Map<string, Set<string>>(), at: { cell: string; stand: number; t: number }[] = [], count = new Map<string, number>(), ops = new Map<string, string>(); let last = "";
   for (let t = 8; t <= seconds; t += 8) { const f = P.step(8), g = new Map([...c.gangs.values()].flatMap((q) => q.men.map((m, i) => [m, { q, i }] as const)));
@@ -215,6 +215,6 @@ export async function search(year: Year, o: { seconds?: number; only?: (op: numb
     return { key: s.key, what: s.what, place: { ahead: +a.ahead.toFixed(3), out: +(year === "1914" ? Math.abs(a.left) : a.left).toFixed(3), posture: a.posture, ...(year === "1914" ? { side: a.side } : {}), ...(s.slide.length > 1 ? { at: [+a.at.toFixed(2), +a.atL.toFixed(2)] as [number, number] } : {}) }, slid: s.slide.length > 1 ? Math.hypot(a.at - s.a, a.atL - s.l) : 0, miss: least(s), deep: a.own, blame: a.blame, men: j.men, other: j.other, choice: a, ...n, why }; });
 }
 /** As sink, in the world: the car heads north (its ahead is -z, its left is -x). */
-function stillSink(F: Field, B_: Body, c: number, s: number, a0: number, l0: number, X: number, Z: number, worst: { d: number; id: string }): void {
+export function stillSink(F: Field, B_: Body, c: number, s: number, a0: number, l0: number, X: number, Z: number, worst: { d: number; id: string }): void {
   const L = B_.l; for (let i = 0; i < B_.names.length; i++) { const o = i * W, r = L[o + 6]; for (let k = 0; k <= 4; k++) { const u = k / 4, x = L[o] + (L[o + 3] - L[o]) * u, y = L[o + 1] + (L[o + 4] - L[o + 1]) * u, z = L[o + 2] + (L[o + 5] - L[o + 2]) * u, q = F.at(X - (l0 + z * s + x * c), y, Z - (a0 + z * c - x * s)); if (q < 0) continue; const d = r - F.d[q]; if (d > worst.d) { worst.d = d; worst.id = `${B_.names[i]} in ${F.names[F.id[q]]}`; } } }
 }

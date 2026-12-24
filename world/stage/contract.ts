@@ -46,6 +46,8 @@ export interface ManPose {
   reach: WorkReach;
   /** Posture in which he works, for his whole operation; absent: chosen from the height of his work. From the table of places (core/places.ts). */
   posture?: Posture;
+  /** Key of his place in that table, set exactly when `posture` is: 1914 operation.man.line ("41.0.3"), 1913 step.stretch.man ("4.5.1"). */
+  place?: string;
   /** Simulation operation id, null when none. */
   op: string | null;
   /** 0..1 through the current operation or walk; -1 if not applicable. */
