@@ -10,7 +10,7 @@ import { CHASSIS_LAYOUT, lineOf, polylineAt } from "../../src/chassisLayout";
 import { Agent, pushOut, separate, faceTo, turnTo, type Box, type Goal } from "./agent";
 import { atCar, atTable, FETCH, FETCH_STEPS, isFetched, type FetchPart } from "../fetch";
 import type { Spot } from "../handling";
-import { DROP, dropAt, dropPhase, hoistSpot, PLANK, plankAt } from "../hoist";
+import { CLEAR_OF_HOIST, DROP, dropAt, dropPhase, hoistSpot, PLANK, plankAt } from "../hoist";
 import { PLACES_1914 } from "./places";
 import { FETCHED, fetchSide, HELD, FITTING_OPS, LINE_OPS, SIDE_SLOTS, opNumber, type Anchor, CARRY } from "./ops";
 import { B, CAR, EAST_THINGS, COLUMN_HALF, COLUMN_THINGS, COLUMN_X, COLUMN_Z, columnBox, HALL, NORTH, ZONES, carYOnRail, local, wx, wz } from "./plan";
@@ -412,7 +412,7 @@ const front = before(u.id, R.x, R.s);
         }
         for (const q of beside) for (let i = 0; i < pos.length; i++) { const d = pos[i] - q; if (!row[i].pin && Math.abs(d) < G) pos[i] = q + (d < 0 ? -G : G); }
         if (blocked.length) for (let i = 0; i < pos.length; i++) {
-          if (row[i].pin) continue;
+          if (row[i].pin || (row[i].firm && row[i].s.anchor.posture)) continue; // the search for his place has counted the columns already, all along the way he goes with the car
           const c = blocked[Math.max(0, Math.min(blocked.length - 1, Math.round((pos[i] - blocked[0]) / pitch)))], d = pos[i] - c, need = COLUMN_HALF + COLUMN_THINGS + 0.15;
           if (Math.abs(d) < need) pos[i] = c + (d < 0 ? -need : need);
         }
@@ -514,8 +514,8 @@ const front = before(u.id, R.x, R.s);
   }
   /** The car whose motor these two men bring over next: they are at their places before it comes into their zone, unless they still work on the one before. */
   private hoistCar(s: Seat, w: WorkerView | undefined): Car | null {
-    // the man on the platform stays at his place for the 3 s his operation still has when the slings are off: at the universal joint he stood in brackets, guards and the hoist's chain (up to 12 cm), no posture fits there
-    const c = this.onLine[s.line].find((q) => { const a = dropAt(q); return a >= -HOIST_READY && (a < DROP.unhook || (s.side < 0 && w?.state === "working" && w.unit === q.id)); });
+    // the man on the platform stays at his place until the chains have gone up past him; then he works at the universal joint
+    const c = this.onLine[s.line].find((q) => { const a = dropAt(q); return a >= -HOIST_READY && (a < DROP.unhook || (s.side < 0 && a < CLEAR_OF_HOIST && w?.state === "working" && w.unit === q.id)); });
     return c && (dropAt(c) >= 0 || w?.state !== "working" || w.unit === c.id) ? c : null;
   }
   /** Operation 10 (hoist.ts): one leads the hanging motor over by its front end, one takes the tail on the platform; both lower. The clock is the way of the car. */

@@ -51,6 +51,8 @@ function wayBack(p: P2, q: P2, lateral: number): P2[] {
   return [...(Math.abs(p[1] - D.z) > 1.5 ? [[wall, p[1]] as P2, [wall, inside[1]] as P2] : []), inside, ...routeA(inside, q, lateral)];
 }
 
+/** When a man leaves for a heavy part: so many seconds before it is lifted as his way takes at this pace (m/s), the way round things being longer than the straight line, and a little to spare. Estimates. */
+const LEAVE = { pace: 1.2, round: 1.35, spare: 1.2 } as const;
 export class ChoreoA {
   /** Where the visitor stands; walking men go round him. */
   guest: { x: number; z: number } | null = null;
@@ -234,7 +236,7 @@ export class ChoreoA {
     const [x, z] = local(s.x, s.z, h, own?.ahead ?? p.a, own?.out ?? p.l), [tx, tz] = local(s.x, s.z, h, own?.at?.[0] ?? p.at[0], own?.at?.[1] ?? p.at[1]);
     // the first axles are still on their way: there is nothing on the stand yet that he could work at (D253, F45)
     // and in step 2 none before the frame lies on them
-    const run = step <= 2 && g.state === "working" ? this.running(stand, t) : null, on = run ? this.fitted(stand, run, t) : [], bare = !!run && (step === 1 ? !on.length : !on.includes("frame"));
+    const bare = this.bare(g, stand, step, t);
     return {
       key: `stand:${stand}:${step}:${ph}`, x, z, heading: faceTo(x, z, tx, tz),
       action: g.state === "resting" ? "rest" : g.state === "working" && !bare ? "work" : "wait", reach: p.reach, op: op?.id ?? null, progress: op ? prog : -1,
@@ -242,6 +244,10 @@ export class ChoreoA {
     };
   }
 
+  private bare(g: Gang, stand: number, step: number, t: number): boolean {
+    const run = step <= 2 && g.state === "working" ? this.running(stand, t) : null; if (!run) return false;
+    const on = this.fitted(stand, run, t); return step === 1 ? !on.length : !on.includes("frame");
+  }
   /** When the parts of a step go on (ms before that: CARRY); short operations leave less time to fetch them. */
   private timing(id: string, op: { startT: number; endT: number }): { on: number; k: number } {
     const lead = (KIT_USED_AT[id] ?? 0.1) * (op.endT - op.startT);
@@ -279,6 +285,8 @@ export class ChoreoA {
     const need = sum(k) + Math.max((k * way) / HAUL_PACE, way / HAUL_TOP) * 1000;
     return { on, k, way, need, start: on - need, least: sum(0) + (way / HAUL_BRISK) * 1000 };
   }
+  /** Who has left his work for a heavy part, and for which. */
+  private readonly off = new Map<string, string>();
   /** Heavy parts in the hands of a group, by stand and part, from the moment when all were at their places and took hold. */
   private readonly lifted = new Map<string, Lifted>();
   /** Heavy parts that went on without a crew, and how long after the end of the operation the others were on (s): for the test. */
@@ -292,8 +300,17 @@ export class ChoreoA {
     const crew = g.men.filter((m) => !this.pushers.has(m)), j = crew.indexOf(g.men[i]), H = HAUL[id], key = `${stand}:${id}`, unit = this.units.get(stand)?.unit ?? -1, who = this.places(id, crew.length, stand), n = who.indexOf(j), ready = n < 0 && H.ready?.i === j;
     if (n < 0 && !ready) return null;
     const { on, k, start, need, least } = this.crewPlan(id, op), S = CREW_STEPS, slot = ready ? H.men.length : n, car = this.carAt(stand), was = this.lifted.get(key);
-    if ((was?.unit === unit && was.t < Infinity) || t < Math.min(on - CARRY.go * k, start - 6000 * k)) return null;
-    if (t >= start) {
+    if (was?.unit === unit && was.t < Infinity) return null;
+    // each goes when his own way asks for it, not all at once: the nearest stood idle at the motor for up to 10 s. Once he has gone he stays with it
+    const m = g.men[i], trip = `${key}:${unit}`;
+    if (this.off.get(m) !== trip) {
+      const idle = this.bare(g, stand, this.steps.indexOf(g.station) + 1, t); // nothing on the stand to work at: he goes for the part at once
+      if (!idle && t < Math.min(on - CARRY.go * k, start - 6000 * k)) return null;
+      const a = this.agents.get(m), p = crewSpot(id, slot, car, 0); if (!idle && !this.jump && a && t < start - 1000 * (LEAVE.spare + (Math.hypot(a.x - p.x, a.z - p.z) * LEAVE.round) / LEAVE.pace)) return null;
+      this.off.set(m, trip);
+    }
+    if (t >= start || !this.jump) {
+      // as soon as all are at their places they lift it: nobody stands with empty hands beside the part until its planned moment
       const there = (m: number, q: number): boolean => { const w = this.agents.get(crew[m]); if (!w) return true; const p = crewSpot(id, q, car, 0); return Math.hypot(w.x - p.x, w.z - p.z) < 0.05 && !w.moving && Math.abs(wrap(w.heading - p.heading)) < 0.2; };
       if (this.jump ? t < on : who.every(there)) {
         // later than planned he does it faster, but no faster than a man can; then it is on a little after its time
