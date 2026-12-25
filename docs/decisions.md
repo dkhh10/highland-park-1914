@@ -10194,3 +10194,15 @@ Limits: not re-run by the lead. Men who are handling a part (`handling` set, so 
 **Two checks that could not turn red (2026-12-24).** contact.test asserted no movement by itself except wheels and trucks; clash.test only tested that the list works. So "contact green, clash green" in earlier reports did not mean that nothing moves by itself or goes through anything. Both now have to assert the finish line of D260 on the guided walk; they stay red until it is met, and the lists are quoted, not the colour.
 
 **idle.test.ts, new (core).** A man the simulation has working may be drawn standing still for 2 s at most, 300 s of both years. Named exceptions: hoist 3.5 s; second man at a table 4 s; operation 3 on line 3 4 s (goes with F68); 1913 crews waiting for their last man 8 s; 1913 men whose first part is still on its way 5 s. The exceptions were set after what was measured; they may only shrink.
+
+### D265: one car, one camera mount, two years (2026-12-26)
+
+**Why.** A fresh critic saw the walk of b704a4c8 as a first-time viewer (`docs/showpiece/critics/interim-2026-12-26-viewer.md`). The biggest gaps are not the ones we worked on: the moving line does not read as moving; 1914 feels slower than 1913; men are mannequins when they fill the middle of the picture; the crowd stands like chess pieces; the camera has no thread. Our contact work is a condition, not the effect.
+
+**Decision.** The approach changes, not the details. The camera is fixed to ONE car in both years, with the same mount. 1913: the car stands, so the hall stands, and men and parts come and go around it. 1914: the same mount, but the hall glides past, and motor, wheels and radiator come to the car until it drives off. The difference is then seen, not told. Real speed at the moments of work, openly marked time lapse between them.
+
+**Limits.** The line runs at its simulated speed; no simulated time, crew or order changes. No counts, rates or labour figures, so the critic's idea to end on what each year put out of the door waits for the holdout judgement. Free walking stays as it is. No face walks into the lens; hero actions from the side, from behind, at the hands.
+
+**Test.** Prototype first, rough men allowed. A fresh critic compares it blind with the present walk before anything is polished. No clear win: dropped.
+
+**Then.** Ways of waiting for idle men (leaning, talking, watching the car come; no invented work, D253). Small contact faults only where the ride shows them within 8 m.
