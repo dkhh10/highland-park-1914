@@ -10206,3 +10206,5 @@ Limits: not re-run by the lead. Men who are handling a part (`handling` set, so 
 **Test.** Prototype first, rough men allowed. A fresh critic compares it blind with the present walk before anything is polished. No clear win: dropped.
 
 **Then.** Ways of waiting for idle men (leaning, talking, watching the car come; no invented work, D253). Small contact faults only where the ride shows them within 8 m.
+
+**D265, blind comparison (2026-12-26, `docs/showpiece/critics/interim-2026-12-26-blind.md`).** A second fresh critic, unlabelled films: the present walk is clearly better than round 1 on alive, correct, engaging and on how obvious the change of year is; no clear winner on photoreal; hands, feet and weight clearly more convincing, not throughout. So the contact work paid off and is kept. Round 1 keeps the stronger light image (dark hall, bright lines, F71). Both critics, independently: the car's movement on the 1914 line is not plain, and the gain is not felt.
