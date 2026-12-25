@@ -8,7 +8,7 @@ const onCar = (at: Pose, c: { x: number; y: number; z: number; heading: number }
 
 describe("the ride with one car", () => {
   const still = new Set<string>(), off: number[] = [], eye = MOUNTS.driver.eye;
-  let went = 0, jump = 0, turned = 0, last: { at: Pose; year: string; x: number; z: number } | null = null, out = false, lost = 0;
+  let went = 0, jump = 0, turned = 0, last: { at: Pose; year: string; x: number; z: number } | null = null, out = false, lost = 0, pushed = 0;
   const motor = { "1913": 0, "1914": 0 };
   const r = ridden((s) => {
     const c = s.f.cars.find((q) => q.id === RIDE[s.year].car);
@@ -25,6 +25,7 @@ describe("the ride with one car", () => {
       turned = Math.max(turned, Math.abs(Math.atan2(Math.sin(s.at[3] - last.at[3]), Math.cos(s.at[3] - last.at[3]))));
     }
     if (s.year === "1913" && s.f.men.some((m) => c && m.handling?.part === "motor" && Math.hypot(m.x - c.x, m.z - c.z) < 3) && s.rate === 1) motor["1913"]++;
+    if (s.year === "1913" && s.rate < 1.01 && s.f.men.filter((m) => m.handling?.part === "car" && m.handling.carId === c?.id && m.action === "push_truck").length === 2) pushed += 1 / 60;
     if (s.year === "1914" && c?.work?.op.includes("op10.") && s.rate === 1) motor["1914"]++;
     last = { at: s.at, year: s.year, x: c?.x ?? 0, z: c?.z ?? 0 };
   });
@@ -37,7 +38,7 @@ describe("the ride with one car", () => {
   });
   it("never jumps within a year", () => { expect(jump).toBeLessThan(0.13); expect(turned).toBeLessThan(0.03); });
   it("shows both motors at the speed of life", () => { expect(motor["1913"] / 60).toBeGreaterThan(4); expect(motor["1914"] / 60).toBeGreaterThan(4); });
-  it("ends outside the door", () => { expect(r.finished).toBe(true); expect(out).toBe(true); });
+  it("ends with the car pushed out, and outside the door", () => { expect(r.finished).toBe(true); expect(pushed).toBeGreaterThan(3); expect(out).toBe(true); expect(r.end).toBeLessThan(135); });
 }, 180_000);
 
 describe("its clock", () => {

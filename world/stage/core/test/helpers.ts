@@ -56,6 +56,13 @@ export class Plant {
       if (left < 1e-6) return f;
     }
   }
+  /** At once, in one frame, as the page does while time runs fast. */
+  to(t: number): StageFrame {
+    const d = Math.max(1e-5, t - this.t);
+    this.t += d;
+    if (this.t > this.viewT) { this.viewT = this.t; this.sim.step(Math.round(this.t0 + this.viewT * 1000)); this.director.setView(this.sim.view(), this.evs); this.evs = []; }
+    return this.director.frame(this.t0 + this.t * 1000, 1, false, d);
+  }
   /** As the page does it: on to 20 s before, then in small steps. */
   seek(t: number): StageFrame {
     if (t - 20 > this.t) { this.t = this.viewT = t - 20; this.sim.step(Math.round(this.t0 + this.t * 1000)); this.director.reset(); this.director.setView(this.sim.view(), []); this.evs = []; }

@@ -16,6 +16,7 @@ import { START, WAIT_NOTE, ZONE_NOTE } from "./core/plan";
 import { SPEEDS, YearSim } from "./core/simhost";
 import { Guide, type Hint } from "./core/guide";
 import { OPENING, Tour, untilDrop } from "./core/tour";
+import { FINEST, MOUNTS, Ride } from "./core/ride";
 import borrowed from "virtual:stage-from";
 import { standInCars, standInHall, standInMen } from "./core/standins";
 
@@ -148,7 +149,7 @@ function applyYear(y: Year): void {
   for (const m of modules) m.setYear(y);
   pipe.cut();
   document.querySelectorAll<HTMLButtonElement>("#years button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.year === y)));
-  if (entered && !tour.running) caption();
+  if (entered && !tour.running && !ride.running) caption();
   if (overlay.on) { overlay.on = false; setTrace(true); }
 }
 
@@ -189,11 +190,50 @@ function showRound(): void {
   $("hud").hidden = false;
   tour.start();
 }
-visitor.onWalk = () => tour.stop();
+// ------------------------------------------------------------------ the ride with one car (core/ride.ts)
+
+const ride = new Ride({
+  turn: (y) => change.start(y, brief),
+  anew: () => sims["1914"].director.reset(),
+  words: (big, small, seconds) => { if (q.get("words") !== "0") words(big, small, seconds); },
+  sign: (rate) => { const s = $("lapse"), on = rate > 1.5 && q.get("words") !== "0"; s.classList.toggle("on", on); if (on) s.textContent = `${Math.round(rate)}x`; pipe.exposure = lapseLight(rate); },
+  over: () => {
+    visitor.led(null); visitor.steady = false; pipe.exposure = 0;
+    for (const y of ["1913", "1914"] as const) sims[y].director.finest = 0;
+    document.body.classList.remove("led");
+  },
+});
+ride.mount = MOUNTS[q.get("mount") ?? "driver"] ?? MOUNTS.driver;
+/** Seconds over which the picture gathers light while time runs faster than life. */
+const lapseLight = (rate: number) => (rate <= 1.5 ? 0 : 0.45 * Math.min(1, Math.log(rate / 1.5) / Math.log(20)));
+/** Both plants at the hour of the ride; a plant that is past it begins its shift again. */
+async function board(): Promise<void> {
+  let first: StageFrame | null = null;
+  for (const y of ["1913", "1914"] as const) {
+    const s = sims[y], at = ride.warp[y].at(0).p;
+    if (!s.ready || s.t > s.origin + at * 1000) await s.load(() => undefined);
+    s.director.guest = null; s.director.finest = FINEST;
+    first = await s.seek(at);
+  }
+  if (year !== "1913") applyYear("1913");
+  setPaused(false); setTrace(false); setSpeed(0);
+  visitor.fly = false; visitor.steady = true;
+  document.body.classList.add("led");
+  $("hud").hidden = false;
+  ride.start(Ride.car(first!, "1914"));
+  pipe.cut();
+}
+async function boardLive(): Promise<void> {
+  if (change.running || skipping || ride.running) return;
+  tour.stop();
+  skipping = board().catch(() => undefined).then(() => { skipping = null; });
+}
+visitor.onWalk = () => { tour.stop(); ride.stop(); };
 /** Everything that goes on beside the plant's clock; before the frame is made. */
 function beside(dt: number): void {
   if (tour.running) visitor.led(tour.advance(dt, lastFrame));
   change.advance(dt);
+  ride.advance(dt, change.pace, year); // after it: from the frame of the turn on it is the other year's clock
   visitor.rooted = change.rooted;
   for (const y of ["1913", "1914"] as const) if (sims[y].ready) sims[y].director.guest = (entered || tour.running) && !visitor.fly && visitor.y < 2.2 ? visitor : null;
   wordsTick(dt);
@@ -256,6 +296,7 @@ let lastFrame: StageFrame | null = null;
 const broken = new Set<StageModule>();
 function show(f: StageFrame, dt: number, still = false): void {
   lastFrame = f;
+  if (ride.running) visitor.led(ride.pose(f)); // from this very frame: the mount is on the car, not behind it
   if (!still) visitor.update(dt, camera, blockers()); // first, or the modules choose what is in view for where he looked a frame ago
   const seen = change.view(f);
   for (const m of modules) {
@@ -269,6 +310,8 @@ function show(f: StageFrame, dt: number, still = false): void {
   pipe.render(dt, f.paused);
   frameNo++;
 }
+/** Speed that brings the plant's clock to where the ride has it. */
+const ridden = (dt: number) => Math.max(0.02, (sims[year].origin + ride.plant * 1000 - sims[year].t) / 1000 / Math.max(dt, 1e-3));
 let last = 0;
 const cpu: number[] = [];
 function loop(now: number): void {
@@ -279,7 +322,7 @@ function loop(now: number): void {
   if (wantYear && sims[wantYear].ready) { change.start(wantYear, brief); wantYear = null; }
   beside(dt);
   hints(dt);
-  show(sims[year].tick(real, SPEEDS[speedI] * ahead * change.pace, paused), dt);
+  show(sims[year].tick(real, ride.running ? ridden(real) : SPEEDS[speedI] * ahead * change.pace, paused), dt);
   cpu.push(performance.now() - t0);
   if (cpu.length > 120) cpu.shift();
   steady(dt);
@@ -309,7 +352,7 @@ const HINTS: Record<Exclude<Hint, null>, string> = coarse
 let hinted: Hint = null;
 function hints(dt: number): void {
   if (!entered) return;
-  const h = guide.update(dt, { moved: visitor.moved, year, changing: change.running, traced: overlay.on, led: tour.running });
+  const h = guide.update(dt, { moved: visitor.moved, year, changing: change.running, traced: overlay.on, led: tour.running || ride.running });
   if (h === hinted) return;
   hinted = h;
   if (h) $("hints").innerHTML = HINTS[h];
@@ -395,8 +438,10 @@ function enter(round = false): void {
 visitor.onKey = (code, e) => {
   if (!entered) { if (/^(Key[WASD]|Arrow\w+)$/.test(code)) enter(); return; }
   if (tour.running && /^(Space|KeyT|KeyF)$/.test(code)) tour.stop();
+  if (ride.running && /^(Space|KeyT|KeyF|KeyG)$/.test(code)) ride.stop();
   if (code === "KeyH" || e.key === "?") $("keys").classList.toggle("on");
   else if (code === "KeyG") showRound();
+  else if (code === "KeyR") void boardLive();
   else if (code === "Space") { e.preventDefault(); setYear((wantYear ?? year) === "1913" ? "1914" : "1913"); }
   else if (code === "KeyF") visitor.fly = !visitor.fly;
   else if (code === "KeyP") setPaused(!paused);
@@ -440,6 +485,12 @@ function captureApi(): void {
     async step(dtMs: number, speed = 1) {
       await skipping; await readying;
       beside(dtMs / 1000);
+      if (ride.running) {
+        const s = sims[year], to = s.origin + ride.plant * 1000;
+        const f = await s.stepTo(Math.max(s.t + 0.01, to), Math.max(0.02, ride.rate * change.pace), dtMs / 1000);
+        (pipe.renderer as unknown as { _nodes: { nodeFrame: { update(): void } } })._nodes.nodeFrame.update();
+        return show(f, dtMs / 1000, false);
+      }
       const s = sims[year], v = (tour.running ? SPEEDS[speedI] : speed) * ahead * change.pace, f = await s.stepTo(s.t + dtMs * v, v, dtMs / 1000);
       (pipe.renderer as unknown as { _nodes: { nodeFrame: { update(): void } } })._nodes.nodeFrame.update();
       show(f, dtMs / 1000, !tour.running);
@@ -455,6 +506,10 @@ function captureApi(): void {
       }
       return tour.running;
     },
+    /** The ride with one car from its beginning, or how far it is: seconds since the beginning, -1 when it is over. */
+    async ride(start = false) { if (start) await board(); return ride.running ? { t: ride.t, year: ride.year, plant: ride.plant, rate: ride.rate } : null; },
+    /** For looking at mounts: on to a moment of a year without the pictures between. */
+    async rideTo(y: Year, p: number) { if (y !== year) applyYear(y); await sims[y].seek(p); ride.jump(y, p); },
     async wait() { await (pipe.renderer.backend as unknown as { device?: { queue: { onSubmittedWorkDone(): Promise<void> } } }).device?.queue.onSubmittedWorkDone(); },
     info: () => ({ ...pipe.info, men: lastFrame?.men.length, cars: lastFrame?.cars.length, trucks: lastFrame?.trucks.length }),
     passes: () => pipe.passes(),

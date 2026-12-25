@@ -4,7 +4,7 @@
 // faster, and a sign says so. The clock of the plant only runs faster or slower: no time, crew, order or place is changed.
 
 import type { CarPose, StageFrame, Year } from "../contract";
-import { EAST, NORTH, wx, wz } from "./plan";
+import { EAST, HALL, NORTH, wx, wz } from "./plan";
 
 export type Pose = [x: number, y: number, z: number, yaw: number, pitch: number];
 /** A piece of the plant's time (s after the opening state) seen at `rate` times its speed. Between two pieces it runs at up to `then`. */
@@ -13,18 +13,27 @@ interface Beat { from: number; to: number; rate: number; then: number }
 interface Hold { p: number; eye: V3; at: V3 }
 type V3 = readonly [number, number, number];
 
+/**
+ * Whoever takes the finished car out comes when he is free, not by the clock (men find their ways anew in every run). So after the
+ * last beat the plant runs at the first of these rates until he is there, at the second until the car goes, and then at the speed of life.
+ */
+const AWAIT = [20, 4, 1] as const;
+/** Speed at which the rate changes there: from the first to the last within a third of a second. Longest wait for him, and longest last scene (s of the plant). */
+const SLEW = Math.log(20) / 0.35, PATIENCE = 240, LAST = 22;
 /** Cars of the simulation (seed 1) and their hours: found by looking through both years (test: they are still there). 1913: the stand of the window row where in 1914 the motor comes down. */
-export const RIDE: Record<Year, { car: number; beats: Beat[]; text: string }> = {
+export const RIDE: Record<Year, { car: number; beats: Beat[]; text: string; /** Men who must have hold of it before it goes. */ there: number; /** From here on at the speed of life. */ goes(c: CarPose): boolean; /** The year is over when it is so far on its way. */ gone(c: CarPose): boolean }> = {
   "1913": {
+    there: 2, goes: (c) => c.x > wx(801.25) + 0.03, gone: (c) => Math.hypot(c.x - wx(801.25), c.z - wz(270)) > 5,
     car: 2136, text: "September. The car stands. The men come to it.",
     beats: [
       { from: 626, to: 630, rate: 1, then: 60 },
       { from: 741.5, to: 745.5, rate: 1, then: 60 },
       { from: 1087, to: 1094.5, rate: 1, then: 60 },
-      { from: 1482.5, to: 1490.5, rate: 1, then: 1 },
+      { from: 1470, to: 1474, rate: 20, then: 1 },
     ],
   },
   "1914": {
+    there: 1, goes: () => true, gone: (c) => c.x > HALL.maxX + 5.5,
     car: 701, text: "April. The men stand. The car goes to them.",
     beats: [
       { from: 872, to: 873.2, rate: 1, then: 30 },
@@ -32,8 +41,7 @@ export const RIDE: Record<Year, { car: number; beats: Beat[]; text: string }> = 
       { from: 940.5, to: 943.5, rate: 1, then: 180 },
       { from: 2457, to: 2461, rate: 1, then: 150 },
       { from: 2797, to: 2799.5, rate: 1, then: 180 },
-      { from: 3719, to: 3738, rate: 12, then: 60 }, // off the chain, over the rollers and down to the floor: ten times as fast as on the chain
-      { from: 3798.5, to: 3814, rate: 1, then: 1 },
+      { from: 3719, to: 3738, rate: 12, then: 1 }, // off the chain, over the rollers and down to the floor: ten times as fast as on the chain
     ],
   },
 };
@@ -114,37 +122,56 @@ export class Ride {
   readonly warp: Record<Year, Warp> = { "1913": new Warp(RIDE["1913"].beats), "1914": new Warp(RIDE["1914"].beats) };
   mount = MOUNTS.driver;
   /** Eased offsets of the mount, by the plant's time of each year. */
-  holds: Record<Year, Hold[]> = { "1913": [], "1914": [{ p: 3300, ...MOUNTS.driver }, { p: 3790, eye: [-2.3, 0.3, 1.8], at: [1.5, 0, 0.9] }] };
+  holds: Record<Year, Hold[]> = { "1913": [], "1914": [{ p: 3300, ...MOUNTS.driver }, { p: 3750, eye: [-2.3, 0.3, 1.8], at: [1.5, 0, 0.9] }] };
+  /** After the last beat: plant seconds since, the rate now (0: not yet there), what has happened (index in AWAIT), and since when the last scene runs. */
+  private more = 0; private tail = 0; private act = 0; private scene = 0; private done = false;
   private asked = false; private said = false; private since = 0;
   private last: Frame = STAND;
   constructor(private readonly hand: RideHand) {}
   get running(): boolean { return this.w >= 0; }
-  get plant(): number { return this.warp[this.year].at(this.w).p; }
-  get rate(): number { return this.warp[this.year].at(this.w).rate; }
+  get plant(): number { return this.warp[this.year].at(this.w).p + this.more; }
+  get rate(): number { return this.tail || this.warp[this.year].at(this.w).rate; }
+  private fresh(): void { this.more = this.tail = this.act = this.scene = 0; this.done = false; this.said = false; this.since = 0; }
   /** `car`: the car of 1914 where its year begins; the mount goes over to it while that year still shows no car. */
-  start(car: Frame): void { this.w = this.t = 0; this.year = "1913"; this.asked = this.said = false; this.last = { ...car }; this.since = 0; }
+  start(car: Frame): void { this.w = this.t = 0; this.year = "1913"; this.asked = false; this.fresh(); this.last = { ...car }; }
   stop(finished = false): void { if (!this.running) return; this.w = -1; this.hand.sign(1); this.hand.over(finished); }
   /** Straight to a moment of a year (captures of single pictures). */
-  jump(y: Year, p: number): void { this.year = y; this.w = this.warp[y].when(p); this.since = 99; this.said = true; }
+  jump(y: Year, p: number): void { this.year = y; this.fresh(); this.w = this.warp[y].when(p); this.since = 99; this.said = true; }
   /** Moves on before the frame is made; `pace` is what the change of year leaves of the clock. */
   advance(dt: number, pace: number, year: Year): void {
     if (!this.running) return;
     this.t += dt;
-    if (year !== this.year) { this.year = year; this.w = 0; this.said = false; this.since = 0; }
+    if (year !== this.year) { this.year = year; this.w = 0; this.fresh(); }
     this.since += dt;
     const before = this.plant;
-    this.w = Math.min(this.warp[this.year].end, this.w + dt * pace);
+    const W = this.warp[this.year], go = dt * pace, over = Math.max(0, this.w + go - W.end);
+    this.w = Math.min(W.end, this.w + go);
+    if (over > 0) {
+      const to = AWAIT[this.act], was = this.rate;
+      this.tail = to > was ? Math.min(to, was * Math.exp(SLEW * 0.3 * over)) : Math.max(to, was * Math.exp(-SLEW * over));
+      this.more += this.tail * over;
+      if (this.act === 2) this.scene += over;
+    }
     if (this.year === "1914" && before < ANEW && this.plant >= ANEW) this.hand.anew();
     if (!this.said && this.since > (this.year === "1913" ? 0.3 : 2.6)) { this.said = true; this.hand.words(this.year, RIDE[this.year].text, 6.5); }
     this.hand.sign(this.rate);
-    if (this.w >= this.warp[this.year].end) {
+    if (this.done || this.scene > LAST) {
       if (this.year === "1914") this.stop(true);
       else if (!this.asked) { this.asked = true; this.hand.turn("1914"); }
     }
   }
   /** The camera for the frame that is about to be drawn. */
   pose(f: StageFrame): Pose {
+    if (this.w >= this.warp[this.year].end) this.watch(f);
     return mounted(this.frame(f), this.hold());
+  }
+  /** The last beat: has the man come, and has the car gone far enough. */
+  private watch(f: StageFrame): void {
+    const { car, there, goes, gone } = RIDE[this.year], c = f.cars.find((q) => q.id === car);
+    const hands = f.men.filter((m) => (m.handling?.part === "car" || m.handling?.part === "driver") && m.handling.carId === car).length;
+    if (this.act === 0 && (this.more > PATIENCE || hands >= there)) this.act = 1;
+    if (this.act === 1 && (!c || goes(c))) this.act = 2;
+    if (this.act === 2 && (!c || gone(c))) this.done = true;
   }
   /** The car of a year in a frame. */
   static car(f: StageFrame, y: Year): CarPose { const c = f.cars.find((q) => q.id === RIDE[y].car); if (!c) throw new Error(`the ride of ${y} has lost its car`); return c; }

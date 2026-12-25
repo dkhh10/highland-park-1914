@@ -19,6 +19,8 @@ export class Director {
   private pending: SimEvent[] = [];
   private last = -1;
   finished = 0;
+  /** Longest step of the choreography (s) while time runs fast (core/ride.ts): men and cars then go their ways as they do at the speed of life; 0: one step a frame. */
+  finest = 0;
 
   constructor(readonly year: Year, layout: Layout, params: ParamLike[]) {
     this.choreo = year === "1913" ? new ChoreoA(layout, params) : new ChoreoB(layout);
@@ -74,7 +76,10 @@ export class Director {
     const c = this.choreo;
     const dt = this.last < 0 ? 0 : Math.max(0, (t - this.last) / 1000);
     // after a jump of the clock men are put in their places; one small step more shows which of these places go along with a car
-    if (this.last < 0 || dt > 20) { c.frame(t - AFTER_JUMP, dt); c.frame(t, AFTER_JUMP / 1000); } else c.frame(t, dt);
+    if (this.last < 0 || dt > 20) { c.frame(t - AFTER_JUMP, dt); c.frame(t, AFTER_JUMP / 1000); } else {
+      const n = this.finest > 0 ? Math.max(1, Math.ceil(dt / this.finest - 1e-6)) : 1;
+      for (let i = 1; i <= n; i++) c.frame(t - (dt * 1000 * (n - i)) / n, dt / n);
+    }
     this.last = t;
     const events: StageEvent[] = [];
     if (speed <= 20) for (const e of this.pending) {
