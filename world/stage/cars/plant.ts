@@ -369,7 +369,7 @@ export class Plant {
     }
     const goal = st.next >= 0 ? st.next : st.at, ready = x - DROP.from, /* where the next one hangs: as far from the line as hoist.ts takes it over, not over the pile, which stands 23 cm farther off at line 2 */ [fx, hs] = slots[st.r >= 0 ? goal : 0], hx = st.r >= 0 ? fx : ready, LIFT = y0 + DROP.lift + 0.018; // hangs as high as hoist.ts takes it over
     for (const k of st.floor) this.items(this.loads.unit("motor", 0, "floor"), at(slots[k][0], 0, B.southZ - slots[k][1] + 0.018, NORTH), `${p.id}/${k}`, k); // 18 mm: so that it lies plumb under the slings
-    for (let k = 0; k < own; k++) if (!st.floor.includes(k)) this.put("cradle", `${p.id}/c${k}`, at(slots[k][0], 0, B.southZ - slots[k][1] + 0.018, NORTH), hash(k + 0.5)); // an empty cradle stays where it stands
+    for (let k = 0; k < own; k++) if (!st.floor.includes(k)) this.put("cradle", `${p.id}/c${k}`, lies(k)[0][1], hash(k)); // an empty cradle stays where it stands, turned and coloured as it was under its motor
     let X = hx, S = hs, Y = LIFT, load = p.count > 0 && (!busy || st.r >= BACK.down);
     const track = this.tracks[row0], floorY = 2.6 * IN - mb, mm = new THREE.Matrix4();
     if (away) {

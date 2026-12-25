@@ -112,7 +112,7 @@ export class Room {
 /** Lane along the window wall (m); a car goes in it, with the man who steers at its left. */
 const LANE_E = wx(A.rows[0].out), Q = Math.PI / 2;
 const ways = new Map<number, Way>();
-let full: Room | undefined, bare: Room | undefined;
+let full: Room | undefined;
 /** Every kit that can lie beside a stand (they are not all there at once): a car goes under none and over none. Those lower than its axles may pass between its wheels. */
 const kitRects = (k: number): Rect[] => { const q = standAt(k), h = standHeading(q.row); return Object.entries(KIT_AT).map(([id, [a, l]]) => { const [a0, a1, l0, l1, up] = KIT_BOX[id], [x, z] = local(q.x, q.z, h, a + (a0 + a1) / 2, l + (l0 + l1) / 2); return { x, z, hx: (l1 - l0) / 2, hz: (a1 - a0) / 2, h, stand: k, ...(up < AXLE_LOW ? { low: true as const } : {}) }; }); };
 /** Under this height (m) a thing passes below the axles of a car: middle of the wheel less the thick of the rear axle's drum (estimate). */
@@ -122,24 +122,25 @@ export const FULL = (): Room => (full ??= new Room([...FIXED, ...Array.from({ le
 /**
  * West row: out of the stand into the lane between the row and the columns, heading north. The aisle is 2.4 m wide between the neighbours' noses and the
  * columns, so the nose must swing out where no column stands. Stands are 12 ft apart and columns 20 ft: every fifth stand has the same room. Metres on
- * (below 0 back) and degrees to the right (`back`: while the men shift it back), found by a search that touches nothing; X of the lane it ends in (ft).
+ * (below 0 back) and degrees to the right (`back`: while the men shift it back), found by a search that touches nothing, no kit either (4 cm or more, way.test.ts); X of the lane it ends in (ft).
  */
 const WEST: { legs: (number | [number, "back"?])[]; X: number }[] = [
-  { legs: [1.2, [62], [8, "back"], [20]], X: 772.7 }, // clear of all kits by 8 cm
-  { legs: [0.3, [50], [40]], X: 773 },
-  { legs: [2.1, [46], [24, "back"], [20]], X: 772.7 }, // clear of all kits by 8 cm
-  { legs: [0.3, [40], [50]], X: 772.7 },
-  { legs: [3.3, [38], -0.9, [32, "back"], 0.3, [20]], X: 772.7 }, // clear of all kits by 8 cm; // straight out between two columns
+  { legs: [1.2, [62], [8, "back"], [20]], X: 772.7 },
+  { legs: [4.28, [9.45], -2.01, [23.02, "back"], [21.67], 0.46, [35.86]], X: 772.9 }, // on between the columns, back into the lane
+  { legs: [2.1, [46], [24, "back"], [20]], X: 772.7 },
+  { legs: [0.61, [26.1], 0.57, [8.83], 0.14, [10.51, "back"], -0.39, [44.56]], X: 772.8 },
+  { legs: [3.3, [38], -0.9, [32, "back"], 0.3, [20]], X: 772.7 }, // straight out between two columns
 ];
-/** Two stands lie opposite a lift shaft; from 89 it is a matter of a centimetre. */
-const BY_SHAFT: Record<number, (typeof WEST)[number]> = { 72: { legs: [1.8, [42], [16, "back"], [32]], X: 772.7 }, 89: { legs: [0.2, [56], [12], [22], 2.6], X: 772.7 } };
-/** Out of a stand of 1913, to the lane, through door D and down the street: the first of these ways that touches nothing, with every other stand taken. */
+/** Three stands lie opposite a lift shaft; 4 cm and more are left. */
+const BY_SHAFT: Record<number, (typeof WEST)[number]> = {
+  56: { legs: [2.98, [9.41], -1.14, [20.23, "back"], 0.23, [18.99], 0.37, [41.37]], X: 772.75 },
+  72: { legs: [1.56, [42.91], -0.13, [16.13, "back"], [18.63], 1.02, [12.33]], X: 772.8 },
+  89: { legs: [2.2, [27.77], -0.12, [23.16, "back"], -0.18, [17.74], 0.83, [21.33]], X: 772.9 },
+};
 /** Finds the ways ahead of time, one at a call: a search takes some hundredths of a second. */
 export function prepare(): void { if (ways.size < 2 * A.perRow) for (let k = 0; k < 2 * A.perRow; k++) if (!ways.has(k)) { wayOut(k); return; } }
-/** Not solved (F70): from some stands no way was found yet that is clear of the kits beside the next stand; those cars still go the way that is clear of everything else. */
-export const overKits: number[] = [];
-const BARE = (): Room => (bare ??= new Room([...FIXED, ...Array.from({ length: 2 * A.perRow }, (_, k) => { const q = standAt(k); return carRects(q.x, q.z, standHeading(q.row)).map((r) => ({ ...r, stand: k })); }).flat()]));
-export function wayOut(stand: number): Way { const got = ways.get(stand); if (got) return got; try { return find(stand, FULL()); } catch { overKits.push(stand); return find(stand, BARE()); } }
+/** Out of a stand of 1913, to the lane, through door D and down the street: the first of these ways that touches nothing, with every other stand taken and all kits beside it. */
+export function wayOut(stand: number): Way { return ways.get(stand) ?? find(stand, FULL()); }
 function find(stand: number, room: Room): Way {
   const s = standAt(stand), h = standHeading(s.row), T = QUARTER(), rx = s.x - Math.sin(h) * CAR.axle, from: Rear = { x: rx, z: s.z, h };
   const street = (e: number, lane: number): Leg[] => [{ go: lane + 0.05 }, { turn: -Q }, { go: Math.abs(B.streetEndZ - (D.z + e + T)) }];
