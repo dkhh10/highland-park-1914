@@ -32,7 +32,7 @@ const REACH = 13, HAND = 5.8, CUT = 42, SHORT = 17, DISSOLVE = 0.45;
 /** His car hidden so long (s) and he steps aside, in no less than so long; then not again for a while; and only when he has not steered himself for so long. How far behind his car he goes when it leaves (m). Estimates. */
 const HIDDEN = 0.9, ASIDE = 1.7, REST = 3, HANDSOFF = 3, TRAIL = 3.6;
 /** The next work counts as near when hands are laid on in so many seconds of the plant; and he is moved for a better sight of it only when it is worth so much more (worksite.ts). Estimates. */
-const NEXT = 12, GAIN = 1;
+const NEXT = 12, GAIN = 0.7;
 /** 1914: between two small works of a few seconds the words of the first stay for so long (s), or they flicker. Estimate. */
 const HOLD = 2.6;
 const S = 0.5; // how long a mark takes to come and go (s)

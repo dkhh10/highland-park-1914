@@ -11,7 +11,7 @@ import { WORK, type Work } from "./worksite.data";
 /** What a place is worth: the hands first, then the car as a whole, the men, the part; and least of all something right before the lens. */
 const worth = ([, , hands, part, men, car, close]: readonly number[]): number => 4 * Math.max(0, hands) + 1.4 * Math.max(0, part) + 1.4 * Math.max(0, men) + 2 * Math.max(0, car) - 5 * close;
 export class Worksite {
-  readonly aim: P3; private readonly solids: Block[] = []; private readonly marks: P3[]; private readonly x: number; private readonly z: number;
+  readonly aim: P3; private readonly solids: Block[] = []; private readonly marks: P3[]; /** Others who stand about. */ private readonly idle: P2[] = []; private readonly x: number; private readonly z: number;
   /** Null when this work is not known: he is then placed for the car alone. `ahead`: so many metres farther on his car will be when hands are laid on; below 0, when they were. */
   static at(n: Need, f: StageFrame, ahead = 0): Worksite | null {
     const p = spoken(n); if (n.missing || n.part === "out" || p === "small_parts") return null; const row = n.year === "1914" ? B.lineX.findIndex((x) => Math.abs(x - n.x) < 0.5) + 1 : n.heading > 0 ? 1 : 2, w = WORK[`${n.year}.${n.finish || p === "fluids" ? "water" : p}.${row}`] ?? WORK[`${n.year}.${stepOf(p)}.${row}`];
@@ -26,10 +26,12 @@ export class Worksite {
       for (const c of f.cars) if (c.id !== n.unit && near(c.x, c.z)) { const a = side ? 1.5 : 0.5, l = side ? 0.5 : 1.5; this.solids.push({ x0: c.x - a, x1: c.x + a, z0: c.z - l, z1: c.z + l, top: c.y + 0.9 }); }
       for (const c of f.trucks) if (near(c.x, c.z)) this.solids.push({ x0: c.x - 0.5, x1: c.x + 0.5, z0: c.z - 0.8, z1: c.z + 0.8, top: c.load ? 1.2 : 0.5 });
     }
-    for (const m of f.men) if (!crew.has(m.id) && m.action !== "walk" && near(m.x, m.z)) this.solids.push({ x0: m.x - 0.2, x1: m.x + 0.2, z0: m.z - 0.2, z1: m.z + 0.2, top: m.y + 1.7 });
+    for (const m of f.men) if (!crew.has(m.id) && (m.action !== "walk" || m.speed < 0.2) && near(m.x, m.z)) {
+      const low = /bend|kneel|lean/.test(m.posture ?? ""), b = (d: number, r: number, top: number): void => { const x = m.x + Math.sin(m.heading) * d, z = m.z + Math.cos(m.heading) * d; this.solids.push({ x0: x - r, x1: x + r, z0: z - r, z1: z + r, top: m.y + top }); }; b(0, 0.22, low ? 1.2 : 1.7); if (low || m.action === "work") b(0.4, 0.22, low ? 1.25 : 1.4); this.idle.push([m.x, m.z]);
+    }
   }
   /** What one of the places is worth today. */
-  private today(p: readonly number[], eye: P3): number { let v = worth(p); for (const m of this.marks) if (this.solids.some((b) => cuts(b, eye, m))) v -= 5 / this.marks.length; return v; }
+  private today(p: readonly number[], eye: P3): number { let v = worth(p); for (const m of this.marks) if (this.solids.some((b) => cuts(b, eye, m))) v -= 5 / this.marks.length; const ax = this.aim[0] - eye[0], az = this.aim[2] - eye[2], L = Math.hypot(ax, az) || 1; for (const [x, z] of this.idle) { const d = Math.hypot(x - eye[0], z - eye[2]); if (d < 1.9 && (x - eye[0]) * ax + (z - eye[2]) * az > 0.72 * d * L) v -= 1.5 * (1.9 - d) + 0.3; } /* a broad back in front of him */ return v; }
   /** What this place is worth, by the nearest one that was tried; 0 where none is near. */
   here(eye: P2): number { const [a, l] = toLocal(this.x, this.z, this.n.heading, eye[0], eye[1]); let best = 0, least = 0.55; for (const p of this.w.places) { const d = Math.hypot(p[0] - a, p[1] - l); if (d < least) { least = d; best = this.today(p, [eye[0], START.eye, eye[1]]); } } return best; }
   /** The best place on the floor; `from`: where he stands, a nearer one is a little better. `now`: his car stands there already, and must be plain to see at once. */

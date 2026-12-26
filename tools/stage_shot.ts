@@ -125,6 +125,13 @@ try {
       else if (what === "look") { const m = Math.round(q[2] * fps), w = Array.from({ length: m }, (_, i) => Math.sin((Math.PI * (i + 0.5)) / m) ** 2), W = w.reduce((a, b) => a + b, 0); for (const k of w) await run(1 / fps, [(q[0] * k) / W, (q[1] * k) / W]); }
       else if (what === "key") await page.evaluate((k) => (window as any).__stage.act(k), rest);
       else if (what === "hold") { const [k, s] = rest.split(","); await page.keyboard.down(k); await run(Number(s)); await page.keyboard.up(k); }
+      else if (what === "steps") { // steps 1.2,240: with the one key through all the work on his car, a still so many seconds after hands are first on each part; at most so many seconds in all
+        const had = new Set<string>(); let going = 0, still = 0; for (let i = 0; i < q[1] * 10; i++) {
+          await run(0.1); const l = await page.evaluate(() => { const l = (window as any).__stageLive(), n = l.follow.need; return { year: l.year, part: n && (n.missing ?? n.part), on: !!n && (n.part === "out" ? n.out === "hands" || n.out === "rolls" : n.going), end: !n || n.out === "parked", near: !!n && n.part !== "out" && !n.going && !n.missing && n.soon !== null && n.soon < 4, free: l.follow.rate === 1 && l.follow.mode !== "going", now: l.follow.words.now }; }); if (l.end) break;
+          going = l.on ? going + 0.1 : 0; still = l.free ? still + 0.1 : 0; if (going >= q[0] - 1e-6 && !had.has(l.part)) { had.add(l.part); const f = resolve(dirname(name), `${l.year}_${String(had.size).padStart(2, "0")}_${l.part}.jpg`); writeFileSync(f, await page.screenshot({ type: "jpeg", quality: 90 })); console.log(f, l.now); }
+          if (l.free && (l.on ? had.has(l.part) && still > 0.3 : !l.near && still > 0.5)) await page.evaluate(() => (window as any).__stageLive().follow.rate === 1 && (window as any).__stage.act("KeyN"));
+        }
+      }
       else if (what === "snap") { const f = resolve(dirname(name), `${rest}.jpg`); writeFileSync(f, await page.screenshot({ type: "jpeg", quality: 88 })); console.log(f); }
       else throw new Error(`unknown: ${c}`);
     }

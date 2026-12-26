@@ -278,7 +278,11 @@ The words are put together from the state of the simulation and of the choreogra
 | Finished car of 1914: the chain carries it on, its driver gets on at the end of the line | S001 p.150 has the operation; the simulation ends it while the car is still on the chain, the choreography has the driver get on where the chain ends: estimate |
 | The mark of a part at the stock stands over the pile, not over one certain piece | the simulation does not tell the pieces of a pile apart |
 | Time runs at 20 times the pace of life when the visitor asks for it, 4 times while he goes with a truck, with its sign; of a longer wait whose end is known the middle is left out, with the sign "later" | staging |
-| The other year at the same step: the simulation of that year runs on, unseen, to the next car at which the step comes in about 5 s; "later" when a stretch of a year already seen is left out. The two cars are different cars | staging; "seven months": as in 3b |
+| The other year at the same step: it is the car he left there, at the moment he left it or later, "later" when time was left out; only when he has none there, or it has left the hall, another one at that step, and the page says so. The car of 1913 and that of 1914 are different cars | staging; "seven months": as in 3b |
+| 1914: "One man takes the gasoline tank from the rack", "sets it on", then "Two men fix it"; "The motor is in. Two men free it from the hoist." | the operations are S001 pp.144-147; which hand does what inside one is the choreography's: estimate |
+| 1914: "The body goes on later, outside in the street" | S001 p.139 (bodies slid down an incline, men lifted them onto the chassis), pp.151, 156 (chute on John R street, body set on there; `chassis_open.md`). For 1913 S001 has nothing (item 13 there): nothing is said |
+| Water and gasoline of 1913, starting the motor of 1914 | told while the men are at it, no mark and no key of their own, for little of it is drawn |
+| Places from which he sees the work (`worksite.data.ts`), the room he makes for passing men (`yield.ts`), stem and outline of the marks | staging, all values estimates; the places are reckoned from the drawn picture |
 | Way of the camera to a car (over the heads of the men, 2.75 m, 1.1 to 3.6 s; more than 42 m: cut short under a dissolve), and beside a truck | staging |
 
 ## 4. Light and visitor
