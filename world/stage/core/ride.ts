@@ -16,7 +16,7 @@ export interface Scene { from: number; to: number[]; /** How the choreography ge
 export const LAPSE = 20;
 /** Seconds in which the clock gathers and loses speed, fewer where there is no room for them; in which one scene dissolves into the next; for which "later" stands. */
 const RAMP = 0.7;
-export const DISSOLVE = 0.5;
+export const DISSOLVE = 0.3;
 /** Fast time is shown softly: seconds in which the last picture of what goes fast melts away, reached at so many times the speed of life. */
 export const SOFT = { linger: 0.12, full: 8 };
 const LATER = 1.7;

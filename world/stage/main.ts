@@ -210,7 +210,7 @@ const ride = new Ride({
   },
   reveal: (a) => (a < 1 ? stagehand.reveal(a, 0) : change.running || stagehand.release()),
   words: (big, small, seconds) => { if (q.get("words") !== "0") words(big, small, seconds); },
-  sign: (text) => { const s = $("lapse"), on = text !== "" && q.get("words") !== "0"; s.classList.toggle("on", on); s.classList.toggle("fast", /x$/.test(text)); if (on && s.textContent !== text) s.textContent = text; },
+  sign: (text) => { const s = $("lapse"), on = text !== "" && q.get("words") !== "0"; s.classList.toggle("on", on); if (on) { s.classList.toggle("fast", /x$/.test(text)); if (s.textContent !== text) s.textContent = text; } },
   over: () => {
     visitor.led(null); visitor.steady = false;
     for (const y of ["1913", "1914"] as const) sims[y].director.finest = 0;
