@@ -78,7 +78,7 @@ export class Director {
     // after a jump of the clock men are put in their places; one small step more shows which of these places go along with a car
     if (this.last < 0 || dt > 20) { c.frame(t - AFTER_JUMP, dt); c.frame(t, AFTER_JUMP / 1000); } else {
       const n = this.finest > 0 ? Math.max(1, Math.ceil(dt / this.finest - 1e-6)) : 1;
-      for (let i = 1; i <= n; i++) c.frame(t - (dt * 1000 * (n - i)) / n, dt / n);
+      for (let i = 1; i <= n; i++) c.frame(t - (dt * 1000 * (n - i)) / n, dt / n, i === n);
     }
     this.last = t;
     const events: StageEvent[] = [];
@@ -87,6 +87,11 @@ export class Director {
       if (p) events.push({ t: e.t, type: e.type, op: (e.op as string) ?? null, part: (e.part as string) ?? (e.component as string) ?? null, x: p[0], y: p[1], z: p[2] });
     }
     this.pending = [];
+    return this.picture(speed, paused, dtWall, events);
+  }
+  /** As everything stands since the last frame, without moving on. */
+  picture(speed = 1, paused = false, dtWall = 0, events: StageEvent[] = []): StageFrame {
+    const c = this.choreo, t = this.last;
     return {
       year: this.year, t, speed, paused, dt: dtWall,
       men: c.men.map((a) => a.pose), cars: c.cars, trucks: c instanceof ChoreoA ? c.trucks : [], piles: c.piles,

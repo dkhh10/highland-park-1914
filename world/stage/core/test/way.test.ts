@@ -1,10 +1,13 @@
 // Cars on their own wheels (F36, F37): the rear axle never slides, the wheels turn no farther than the lock, and the way is free.
 import { describe, expect, it } from "vitest";
+import { writeFileSync } from "node:fs";
+import { resolve } from "node:path";
 import * as THREE from "three/webgpu";
 import { Show } from "../../cars/show";
 import { parts } from "../../cars/test/parts";
 import { A, B, CAR, HALL, KIT_AT, KIT_BOX } from "../plan";
-import { CIRCLE, FIXED, FULL, Room, kerbZ, wayOut, wayToKerb, type Way } from "../way";
+import table from "../ways1913.json";
+import { CIRCLE, FIXED, find, FULL, Room, kerbZ, wayOut, wayToKerb, type Way } from "../way";
 
 /** Sideways way of the rear axle per metre, tightest circle, largest angle of the front wheels. */
 function measure(w: Way) {
@@ -24,6 +27,10 @@ describe("the way of a car on its wheels", () => {
       expect(FULL().blocked(w, gap, k), `stand ${k}`).toBeNull(); expect(w.stops.length, `stand ${k}`).toBeLessThanOrEqual(k === 99 ? 4 : 2);
       expect(w.at(w.total).z, `stand ${k}`).toBeCloseTo(B.streetEndZ + CAR.axle, 0);
     }
+  }, 120_000);
+  it("is the one the search finds: the table is not out of date (WRITE_WAYS=1 writes it anew)", () => {
+    const l = Array.from({ length: 2 * A.perRow }, (_, k) => find(k, FULL()).nth);
+    if (process.env.WRITE_WAYS) writeFileSync(resolve(import.meta.dirname, "../ways1913.json"), `${JSON.stringify(l)}\n`); else expect(table).toEqual(l);
   }, 120_000);
   it("knows every kit as large as it is drawn", () => {
     const loads = (new Show(parts as never, () => {}) as unknown as { plant: { loads: { unit(c: string, i: number, w: string): [string, THREE.Matrix4][] } } }).plant.loads, v = new THREE.Vector3(), out: string[] = [];

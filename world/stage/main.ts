@@ -205,8 +205,8 @@ const ride = new Ride({
   skip: (sec, lead) => {
     stagehand.hold();
     const there = capture ? null : next.take(year, sec, sims[year]);
-    if (there) { sims[year] = there; fast.clear(); pipe.cut(); return; }
-    skipping = Promise.resolve().then(() => sims[year].seek(sec, ...(lead ?? [8, 0.1]))).catch(() => undefined).then(() => { skipping = null; fast.clear(); pipe.cut(); });
+    if (there && !(there instanceof Promise)) { sims[year] = there; fast.clear(); pipe.cut(); return; }
+    skipping = Promise.resolve(there).then((s) => (s ? void (sims[year] = s) : sims[year].seek(sec, ...(lead ?? [8, 0.1])))).catch(() => undefined).then(() => { skipping = null; fast.clear(); pipe.cut(); });
   },
   reveal: (a) => (a < 1 ? stagehand.reveal(a, 0) : change.running || stagehand.release()),
   words: (big, small, seconds) => { if (q.get("words") !== "0") words(big, small, seconds); },
@@ -219,20 +219,19 @@ const ride = new Ride({
 }, Number(q.get("lapse") ?? LAPSE));
 /** Both plants at the hour of the ride; a plant that is past it begins its shift again. */
 async function board(): Promise<void> {
-  let first: StageFrame | null = null;
-  for (const y of ["1913", "1914"] as const) {
+  const [, first] = await Promise.all((["1913", "1914"] as const).map(async (y) => { // each in its own worker
     const s = sims[y], at = ride.warp[y].at(0).p;
     if (!s.ready || s.t > s.origin + at * 1000) await s.load(() => undefined);
     s.director.guest = null; s.director.finest = FINEST;
-    first = await s.seek(at);
-  }
+    return capture ? s.seek(at) : s.seekAway(at);
+  }));
   fast.clear();
   if (year !== "1913") applyYear("1913");
   setPaused(false); setTrace(false); setSpeed(0);
   visitor.fly = false; visitor.steady = true;
   document.body.classList.add("led");
   $("hud").hidden = false;
-  ride.start(Ride.car(first!, "1914"));
+  ride.start(Ride.car(first, "1914"));
   pipe.cut();
 }
 async function boardLive(): Promise<void> {
@@ -418,11 +417,11 @@ async function boot(): Promise<void> {
   const s2 = capture ? Promise.resolve() : sims[second].load((f) => { part.b = f; bar(); });
   await Promise.all([mods, s1]);
   if (capture) return captureApi();
-  await sims[first].seek(OPENING[first]);
+  await sims[first].seekAway(OPENING[first]);
   running = true;
   void pipe.renderer.setAnimationLoop(loop);
   await s2;
-  await sims[second].seek(OPENING[second]);
+  await sims[second].seekAway(OPENING[second]);
   rehearse(first, second);
   ready = true;
   document.body.classList.add("ready"); // the hall comes out of the dark, with nothing in front of it
@@ -552,7 +551,7 @@ function captureApi(): void {
 (window as unknown as Record<string, unknown>).__stageLive = () => ({
   year, entered, paused, speed: SPEEDS[speedI] * ahead, t: sims[year].ready ? sims[year].t - sims[year].origin : 0, now: performance.now(), frame: frameNo, fly: visitor.fly, tour: tour.t, ride: ride.running ? { t: ride.t, plant: ride.plant, rate: ride.rate } : null, hint: hinted, trace: { on: overlay.on, shown: overlay.shown, drawn: overlay.drawn },
   x: visitor.x, y: visitor.y, z: visitor.z, yaw: visitor.yaw, cpu: cpu.length ? cpu.reduce((a, b) => a + b, 0) / cpu.length : 0,
-  men: lastFrame?.men.slice(0, 40).map((m) => [m.x, m.z]) ?? [], backend: pipe.backend, gaps, info: pipe.info, governor: { level: governor.level - START_LEVEL, note: governor.note, scale: pipe.scale, settled: pipe.settled }, change: change.time,
+  men: lastFrame?.men.slice(0, 40).map((m) => [m.x, m.z]) ?? [], backend: pipe.backend, gaps, info: pipe.info, governor: { level: governor.level - START_LEVEL, note: governor.note, scale: pipe.scale, settled: pipe.settled }, change: change.time, ahead: next.log,
 });
 
 void boot().catch((e) => {

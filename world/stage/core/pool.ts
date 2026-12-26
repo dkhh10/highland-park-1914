@@ -54,6 +54,7 @@ export class DrawPool {
   triangles = 0; draws = 0;
   private readonly attrs: [string, THREE.BufferAttribute][] = [];
   private readonly index: THREE.BufferAttribute;
+  private bounds: THREE.Sphere | null = null;
   private data: Float32Array; private buf!: THREE.InstancedInterleavedBuffer; private args!: THREE.IndirectStorageBufferAttribute;
   private used = 0;
   private commands = 256;
@@ -98,6 +99,8 @@ export class DrawPool {
     for (const [k, a] of this.attrs) g.setAttribute(k, a);
     this.rows.forEach((k, i) => g.setAttribute(k, new THREE.InterleavedBufferAttribute(buf, 4, i * 4)));
     g.instanceCount = 1;
+    // three sorts by the middle of the shapes. It is the same for every layer, and whenever the buffers have to grow all layers get new geometry: a tenth of a second when each asked all corners again
+    if (!this.bounds) { g.computeBoundingSphere(); this.bounds = g.boundingSphere!; } else g.boundingSphere = this.bounds;
     return g;
   }
   private dress(l: PoolLayer): void {
