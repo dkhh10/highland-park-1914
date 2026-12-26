@@ -89,13 +89,13 @@ export class PlantHost {
       let least = Infinity; unit = null; let wait = 0;
       for (const c of d.choreo.cars) {
         const q = d.about(c.id, true); if (!q || stepOf(q.part) !== w.step) continue;
-        const first = q.going && q.op === 3; // the first men of the line of 1914 have their hands on a car as soon as it is there
+        if (q.finish) continue; const first = q.year === "1914" && q.part === "axles" && q.soon === 0; // the first men of the line of 1914 have their hands on a car as soon as it is there
         if (!first && (q.going || q.soon === null || q.soon < w.ahead + (n || last ? 0 : 1))) continue;
         const cost = q.soon! + 0.6 * Math.hypot(q.x - w.x, q.z - w.z) - (c.id === w.own ? 130 : 0); if (cost < least) { least = cost; unit = c.id; wait = first ? w.ahead : q.soon!; }
       }
       if (unit === null) continue;
       last = this.seek({ ...m, seconds: (t - m.origin) / 1000 + wait - w.ahead, lead: 20 }); if ("error" in last) return last;
-      const q = last.state.director.about(unit); if (q && stepOf(q.part) === w.step && (q.going || (q.soon !== null && Math.abs(q.soon - w.ahead) < 4))) return { ...last, unit };
+      const q = last.state.director.about(unit); if (q && stepOf(q.part) === w.step && (q.going || q.soon === 0 || (q.soon !== null && Math.abs(q.soon - w.ahead) < 4))) return { ...last, unit };
       t = last.t;
     }
     return { ...this.seek({ ...m, seconds: (this.ask<{ view: ViewState }>({ op: "view" }).result.view.t - m.origin) / 1000 + 5 }), unit: null } as Sought;

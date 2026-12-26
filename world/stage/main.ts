@@ -20,7 +20,7 @@ import { FINEST, LAPSE, RIDE, Ride, Warp, type Scene } from "./core/ride";
 import { calm } from "./men/timing";
 import { Ahead } from "./core/ahead";
 import { Follow, Marks } from "./core/follow";
-import { named, stepOf } from "./core/need";
+import { named, same, spoken, stepOf, type PartId } from "./core/need";
 import borrowed from "virtual:stage-from";
 import { standInCars, standInHall, standInMen } from "./core/standins";
 
@@ -208,29 +208,32 @@ const marks = new Marks($("marks"));
 /** Seconds of the plant before the men lay hands on the part, when he comes to it in the other year; and how long the other plant is searched. Estimates. */
 const BEFORE_HANDS = 5, SEARCH = 420;
 let finding: Promise<void> | null = null;
-let kept: { y: Year; unit: number | null; from: number; step: string } | null = null, signFor = 0;
+let kept: { y: Year; unit: number | null; from: number; part: PartId } | null = null, signFor = 0;
 /** Where each plant was left, null: not seen yet. */
 const left: Record<Year, number | null> = { "1913": null, "1914": null };
 /** The other year at the step his own car is at; false when he has none, or it cannot be done now. */
 function keepStep(y: Year): boolean {
   const step = follow.step, s = sims[y]; if (!step || !entered || ride.running || tour.running || skipping || !s.ready) return false;
-  const part = follow.need!, name = named(stepOf(part.missing ?? part.part) === step ? part.missing ?? part.part : follow.lastPart ?? part.part);
+  const part = spoken(follow.need!);
   follow.stop(); change.keep(y); left[year] = sims[year].t;
-  finding = s.findAway({ step, ahead: BEFORE_HANDS, limit: SEARCH, own: follow.own[y], x: visitor.x, z: visitor.z }).catch(() => null).then((unit) => { kept = { y, unit, from: left[y] ?? Infinity, step: name }; change.gate = false; finding = null; });
+  finding = s.findAway({ step, ahead: BEFORE_HANDS, limit: SEARCH, own: follow.own[y], x: visitor.x, z: visitor.z }).catch(() => null).then((unit) => { kept = { y, unit, from: left[y] ?? Infinity, part }; change.gate = false; finding = null; });
   return true;
 }
 function follow1(y: Year): void {
   const k = kept; kept = null; if (!k || k.y !== y) return;
   const s = sims[y], need = k.unit === null ? null : s.director.about(k.unit); if (!need) return;
   change.way(follow.arrive(y, k.unit!, s.director.picture(), need));
-  words(y, `The same step, seven months ${y === "1914" ? "later" : "earlier"}: ${k.step}.`, 7);
+  // no word of a same step where there is none (F128); and what the two years differ in, each as it is in the simulation
+  const to = spoken(need), when = y === "1914" ? "seven months later" : "seven months earlier", step = same(k.part, to) ? `The same step, ${when}: ${named(to)}.` : `${named(k.part)[0].toUpperCase()}${named(k.part).slice(1)}: no such step ${when}. The nearest one: ${named(to)}.`;
+  words(y, `${step} ${y === "1914" ? "Men and part stay in their place, and the car comes to them." : "Here the car stands, and waits for crew and parts."}`, 9);
   if (s.t - k.from > 3000) { sign("later"); signFor = 2.2; }
 }
 const panel = { now: "", next: "", car: "", part: "", run: "" };
 function carPanel(dt: number): void {
   const still = ride.running || tour.running || change.running, w = follow.words();
   if (signFor > 0 && (signFor -= dt) <= 0) sign("");
-  marks.draw(follow, camera, dt, innerWidth, innerHeight, w.label, change.running);
+  marks.draw(follow, camera, dt, innerWidth, innerHeight, w.label, change.running, w.own);
+  if (frameNo % 15 === 0) marks.words = [...document.querySelectorAll<HTMLElement>("#car.on, #lapse.on, #years, #time, #more, #trace"), ...(said.t < said.until ? [$("caption")] : [])].map((e) => { const r = e.getBoundingClientRect(); return { left: r.left - 8, top: r.top - 8, right: r.right + 8, bottom: r.bottom + 8 }; });
   const show_ = !still && (w.now !== "" || w.car !== ""); if ($("car").classList.contains("on") !== show_) $("car").classList.toggle("on", show_); if (!show_) return;
   for (const [k, id, letter] of [["now", "car-now", ""], ["next", "car-next", ""], ["car", "car-c", "C"], ["part", "car-v", "V"], ["run", "car-n", "N"]] as const) {
     if (panel[k] === w[k] && frameNo > 1) continue; panel[k] = w[k]; const e = $(id); e.hidden = w[k] === "";
@@ -412,13 +415,13 @@ const guide = new Guide(), key = (k: string) => `<kbd>${k}</kbd>`;
 const HINTS: Record<Exclude<Hint, null>, string> = coarse
   ? { walk: "Left thumb walks, right thumb looks", year: "Tap 1914: the same place seven months later", trace: "Paths of light: where men and cars went" }
   : { walk: `${key("W")}${key("A")}${key("S")}${key("D")} walk, the mouse looks`, year: `${key("Space")} the same place seven months later`, trace: `${key("Space")} back to 1913 &ensp; ${key("T")} the paths of men and cars, in light &ensp; ${key("H")} all keys` };
-let hinted: Hint = null;
+let hinted: Hint = null, hintedIn: Year = "1913";
 function hints(dt: number): void {
   if (!entered) return;
   const h = guide.update(dt, { moved: visitor.moved, year, changing: change.running, traced: overlay.on, led: tour.running || ride.running });
-  if (h === hinted) return;
-  hinted = h;
-  if (h) $("hints").innerHTML = h === "year" && follow.need ? HINTS[h].replace("place", "step") : HINTS[h];
+  if (h === hinted && year === hintedIn) return;
+  hinted = h; hintedIn = year;
+  if (h) $("hints").innerHTML = (h === "year" && follow.need ? HINTS[h].replace("place", "step") : HINTS[h]).replace("back to 1913", year === "1913" ? "1914 again" : "back to 1913");
   $("hints").classList.toggle("on", h !== null);
   $("years").classList.toggle("call", h === "year");
   $("trace").classList.toggle("call", h === "trace");

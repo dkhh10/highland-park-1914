@@ -69,11 +69,13 @@ kbd { font: inherit; font-size: 0.82em; display: inline-block; min-width: 1.9em;
 #keys.on ~ #car { visibility: hidden; }
 #marks { position: absolute; inset: 0; overflow: hidden; }
 .mark { position: absolute; left: 0; top: 0; opacity: 0; font-size: 15px; text-shadow: 0 1px 6px #000, 0 0 2px #000; }
-.mark i { position: absolute; left: -9px; top: -9px; width: 18px; height: 18px; border: 2px solid var(--paper); border-radius: 50%; box-shadow: 0 0 5px rgba(0, 0, 0, 0.7), inset 0 0 4px rgba(0, 0, 0, 0.5); }
+.mark i { background: rgba(18, 14, 10, 0.35); position: absolute; left: -9px; top: -9px; width: 18px; height: 18px; border: 2px solid var(--paper); border-radius: 50%; box-shadow: 0 0 5px rgba(0, 0, 0, 0.7), inset 0 0 4px rgba(0, 0, 0, 0.5); }
 .mark.part i { left: -6px; top: -6px; width: 12px; height: 12px; border: 0; background: #ffb45a; box-shadow: 0 0 6px rgba(0, 0, 0, 0.8); }
 .mark.pick i { border-style: dashed; }
-.mark span { position: absolute; left: 16px; top: -0.72em; white-space: nowrap; }
-.mark[data-off="right"] span { left: auto; right: 16px; }
+/* on its own dark plate: words in the light of the windows could not be read (F127) */
+.mark span { position: absolute; left: 15px; top: -0.86em; white-space: nowrap; padding: 0.16em 0.6em 0.2em; border-radius: 999px; background: rgba(18, 14, 10, 0.78); text-shadow: none; }
+.mark span:empty { display: none; }
+.mark[data-off="right"] span { left: auto; right: 15px; }
 body.coarse #car kbd { display: none; } body.coarse #car button { padding-left: 15px; }
 body.led #car, body.led #marks { visibility: hidden; }
 .call { animation: call 1.8s ease-in-out infinite; }

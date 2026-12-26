@@ -51,11 +51,17 @@ try {
     console.log(`      longest picture meanwhile ${Math.max(...slow).toFixed(0)} ms, ${slow.filter((x) => x > 50).length} over 50 of ${slow.length}`);
   } void t0;
   await page.keyboard.down("KeyW"); await page.waitForTimeout(400); await page.keyboard.up("KeyW"); a = await live(page); check("a walking key frees him", a.follow.mode === "free");
+  // the car key never changes his car, on foot or from the air
+  { const own = (await live(page)).follow.unit; for (let i = 0; i < 4; i++) { await page.keyboard.press("c"); await page.waitForTimeout(400); } await until(page, "at the car", free); a = await live(page); check("the car key never takes his car away", a.follow.unit === own);
+    await page.keyboard.press("f"); await page.keyboard.down("KeyE"); await page.waitForTimeout(1500); await page.keyboard.up("KeyE"); await page.waitForTimeout(200); const up = await live(page), told = up.follow.words.car; await snap(page, "air"); await page.keyboard.press("c"); await page.waitForTimeout(200); a = await until(page, "back from the air", free);
+    check("from the air the key takes him back to his car", up.y > 2.5 && told === "To my car" && a.follow.unit === own && Math.abs(a.y - 1.66) < 0.1 && away(a) < 5.8, `from ${up.y.toFixed(1)} m, ${away(a).toFixed(1)} m from it`);
+    let none = 0, looks = 0; for (const t = Date.now(); Date.now() - t < 12_000; looks++) { const l = await live(page); if (!l.follow.words.run) none++; await page.waitForTimeout(100); } check("there is a way on at every moment", none === 0, `${looks} looks`); }
   // the other year, the same step
   a = await until(page, "a step", (l) => l.follow.step !== null && l.change < 0); const step = a.follow.step, T = Date.now(); await page.keyboard.press(" ");
   let b = await until(page, "1914", (l) => l.year === "1914"); const ms = Date.now() - T; b = await until(page, "the change is over", free, 20_000);
   check("the other year keeps the step", b.follow.step === step && b.follow.unit !== null && away(b) < 6, `${step} at car ${b.follow.unit}, ${away(b).toFixed(1)} m from it, hall turned after ${ms} ms`);
-  check("and says so", /same step/i.test(await page.locator("#caption").innerText()), (await page.locator("#caption").innerText()).replace(/\s+/g, " ")); await snap(page, "1914");
+  { const said = (await page.locator("#caption").innerText()).replace(/\s+/g, " "), bare = (l: string): string => l.replace(/:.*/, ""), from = bare(a.follow.words.label), to = bare(b.follow.words.label), one = to !== "" && (from.includes(to) || to.includes(from)); // the same step is said of the same part only, else that there is none (F128)
+    check("and says so, or that there is none", one ? /the same step/i.test(said) && !/no such step/i.test(said) : /no such step/i.test(said) && !/the same step/i.test(said), `${from} -> ${to}: ${said}`); } await snap(page, "1914");
   a = await until(page, "hands on the part", (l) => !!l.follow.need?.going, 14_000); check("the step is then really done", a.follow.need?.going === true && a.follow.step === step, a.follow.words.now); await snap(page, "1914_done");
   await page.keyboard.press(" "); b = await until(page, "1913", (l) => l.year === "1913"); const sign = await page.locator("#lapse").innerText().catch(() => ""), on = await page.locator("#lapse").evaluate((e) => e.classList.contains("on")); b = await until(page, "the change is over", free, 20_000);
   check("back again, the same step; the time left out has its sign", b.follow.unit !== null && away(b) < 6 && on && sign === "later", `${b.follow.step} at car ${b.follow.unit}`); await snap(page, "1913_again");
