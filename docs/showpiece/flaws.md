@@ -108,10 +108,15 @@ Seconds of round 1 refer to `build/round1/tour.mp4`. "v4" is `build/clips/guided
 | F86 | 1913 dash (second ride, 28 to 30 s): the steering column runs into the body of the man in the apron, men hide the fitting | **Not proven** | none; other places, not polish | 0 | no |
 | F87 | 1913 (new clip of 98ac2b17): while a man walks with the wheel, his knees go through it (lead, at full size) | **Not proven** | none | 0 | no |
 | F88 | 1913 dash (ride 4, 40.8 to 42.4 s, life speed, centre): turns half round and settles by itself; the man beside it has an arm across his face, the steering wheel sweeps through the kneeling man's hat (critic; builder saw it too) | **Not proven** | none | 0 | no |
-| F89 | 1913 (ride 4, 14.4 to 22.5 s): bare frame, nobody works on it for eight seconds (critic) | Known: scene chosen for car 2219, where nobody is due then | none; another car or time, no invented work | 0 | no |
+| F89 | 1913 (ride 4, 14.4 to 22.5 s): bare frame, nobody works on it for eight seconds (critic) | Known: scene chosen for car 2219, where nobody is due then | Scene of the wheels follows at once, gang shown at 20x (096a5a36): at most 1.2 s | 1 | yes (critic of ride 5: no dead stretch) |
 | F90 | 1914 dash (ride 4, 70 to 73.6 s; ride 2 too): carrier walks into the man in the apron, steering wheel through the left man's head (critic; clash check 8 to 16 cm) | **Not proven** | none | 0 | no |
 | F91 | 1914 hoist (ride 4, 62.6 to 63.4 s): the sling comes loose with no hand on it (critic) | **Not proven** | none | 0 | no |
-| F92 | 1914 (ride 4): the car covers little ground, about 3 m on film; at life speed it hardly seems to move (critic of ride 3, lead) | Known: chain speed is slow and the scenes are cut at the stops | none | 0 | no |
+| F92 | 1914 (ride 4): the car covers little ground, about 3 m on film; at life speed it hardly seems to move (critic of ride 3, lead) | Known: chain speed is slow and the scenes are cut at the stops | Car 700 on line 1, one glide of 11.2 m (096a5a36) | 1 | yes (critic of ride 5: clearly) |
+| F93 | Live in the browser, not in films (26 December, build of 9e940d52): the picture stands still for 0.9 to 1.8 s at scene changes of the ride; hitches in 1913's fast time (measured, M2 Air, WebGPU) | **Not proven** (the next scene is prepared ahead and it still freezes) | in work | 0 | no |
+| F94 | WebGL2 fallback: no haze, no contact shading, much brighter, white windows, lamps missing in 1913; freezes up to 5.7 s (measured) | **Not proven** | none; after F93, only for browsers without WebGPU | 0 | no |
+| F95 | Glide of 1914 (ride 5, 65 to 82 s), both sides: caps and shoulders burst into the lens (76.2, 79.4), faces look waxy that close, men appear or change pose between pictures (critic) | Partly known: men stand about 1 m from the lens; popping see F79 | none | 0 | no |
+| F96 | 1913 motor: the near man in the blue jacket has a stump for an upper arm while carrying (ride 4 36.5 s, ride 5 26.5 s) (critic) | **Not proven** | none | 0 | no |
+| F97 | 1914 hoist: a bracket goes through the left man (62 s), the sling crosses a man's face (63 s), a hollow in one man's shoulder (critic, rides 4 and 5) | **Not proven** | none | 0 | no |
 
 Note on F41: palms pressed on the tread above the hub cannot carry a wheel; it would slip down between them. Above the hub the fingers have to hook under the rim or round the spokes.
 
