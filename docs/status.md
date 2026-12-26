@@ -1,24 +1,24 @@
 # Status
 
-## HANDOVER FOR A RESTART (2026-12-26, 11:40). Read this first; it replaces all older "next steps"
+## HANDOVER FOR A RESTART (2026-12-26, 13:04). Read this first; it replaces all older "next steps"
 
-**Read:** this page, `docs/showpiece/brief.md` sections 5 and 6, D259, D260, D265 to D273 in `docs/decisions.md`, `docs/showpiece/flaws.md` (F70 to F105), the last report in `docs/showpiece/critics/`.
+**Read:** this page, `docs/showpiece/brief.md` sections 5 and 6, D259, D260, D265 to D274 in `docs/decisions.md`, `docs/showpiece/flaws.md` (F70 to F109), the last report in `docs/showpiece/critics/`.
 
-**Where we are.** The opening of the showpiece is "the ride": camera on one car, 1913 standing, 1914 moving. The sixth ride (`build/clips/ride6_74a29e05.mp4`) beat the fifth clearly in a blind comparison (D272) and is merged into `showpiece` (192d1e74, not pushed). The ride runs live without freezes (longest picture 89 ms). `origin/showpiece` is at 1008cd20; each further push needs Dennis's word.
+**Where we are.** The opening of the showpiece is "the ride": 1913 on foot round the standing car, 1914 carried on the chain. The eighth ride (`build/clips/ride8_b7311291.mp4`) beat the sixth clearly in a blind comparison (D274) and is merged into `showpiece` (4ade44e2, not pushed). Longest live picture 67 ms. `origin/showpiece` is at 1008cd20; each further push needs Dennis's word. Disk 16 GB free, watch it.
 
 | Branch (`.claude/worktrees/`) | State |
 |---|---|
-| `showpiece` 192d1e74 | holds everything. Known red: clash on old walk (1) and ride (2 tests, 76 rows), contact 1, stock 2, hall clear 2, bodies 2, idle 1 |
+| `showpiece` 4ade44e2 | holds everything. Known red: clash on old walk (1) and ride (2 tests, 89 rows), contact 1, stock 2, hall clear 2, bodies 2, idle 1 |
 | stage-ride, stage-men, stage-core | started from `showpiece` |
 | stage-cars 6298904a, stage-hall 41b4b44a, stage-audio 01b3ccb5 | clean, no agent |
 
-**Running (11:40)**
-- Eighth ride on stage-ride (D273): 1913 on foot round the standing car, change of year of the sixth ride, 1914 carried with the glide of the seventh. Film `ride8_<commit>.mp4`. The seventh ride (f49524ea) lost slightly to the sixth and is not merged.
+**Running (13:04)**
+- Ninth ride on stage-ride: never lose the car in 1913 (F106), motor in view (F107), wheel man (F108). Film `ride9_<commit>.mp4`.
 - Men on stage-men: 1913 motor carriers (F96), hoist of 1914 (F97), driver only by another method (F77, F100). Film `men_motor_<commit>.mp4`; its commit goes to the ride agent before the final film.
 - Freezes (F93): done, 55a680ae merged into `showpiece` (24024081, not pushed): longest picture 67 ms (was 1733), first picture 3 to 4 s (was 11), browser memory up to 3.7 GB. The ride agent was told to merge it. WebGL2 (F94) open.
 
 **Next, in order**
-1. Look at the final eighth ride at FULL SIZE, then a fresh `qa-critic` blind: eighth against sixth ride (random unlabelled copies without sound, key in `build/round2/`, neutral commit titles). Two rounds without a clear win: change the approach.
+1. Look at the final ninth ride at FULL SIZE, then a fresh `qa-critic` blind: ninth against eighth ride (random unlabelled copies without sound, key in `build/round2/`, neutral commit titles). Two rounds without a clear win: change the approach.
 2. Moments M1 to M8 to fresh critics, 8 or more pictures per second. Then critic round 2 (`docs/showpiece/critics/round-02.md`) on the running walkthrough.
 3. The one report to Dennis (video, honest verdict), then slices 3 to 5.
 
