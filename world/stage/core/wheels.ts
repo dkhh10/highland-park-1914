@@ -20,6 +20,10 @@ export interface WheelOp { startT: number; endT: number; car: WheelCar }
 const ROW_S = [63.8, 63.35, 63.8, 63.8], MOST = [20, 16, 20, 20], ROW_X = [(B.lineX[0] + B.lineX[1]) / 2, (B.lineX[1] + B.lineX[2]) / 2, B.lineX[2] - 2.1] as const;
 /** The wall leaves no room for a row east of line 1: that man's wheels stand at the car already (not shown honestly, facts_core.md). */
 const HERE = 3;
+/** His first wheel comes into being so far north of the hub (m, estimate) and he rolls it back to the car by hand, instead of standing there all at once (F105). */
+const ALONG = 1.35;
+/** So long his hand lies on it before it rolls (s, estimate): the arm needs that time to come down. */
+const HOLD = 0.6;
 export const rowOf = (line: number, side: number): number => (side === 1 ? line - 1 : line === 1 ? HERE : line - 2);
 /** Two men of neighbouring lines share a row and its end: s from one man's `reach` to the other's. */
 export const TURN = 4;
@@ -108,7 +112,7 @@ export class WheelCrew {
   }
   private job(q: WheelMan, wheel: 0 | 1, row: { x: number; z: number } | null, c: WheelCar, t: number, v: number, hub: number, nut: number): Job {
     const at = (wheel ? "r" : "f") + (q.side === 1 ? "l" : "r"), then = (T: number) => hubOf({ x: c.x, y: c.y, z: c.z - (v * (T - t)) / 1000, heading: NORTH }, at), h = then(hub), n = then(nut);
-    return { at, heading: NORTH, hub: { x: h[0], z: h[2] }, nut: { x: n[0], z: n[2] }, row: row ?? { x: h[0] - q.side * 0.12, z: h[2] - 0.01 } };
+    return { at, heading: NORTH, hub: { x: h[0], z: h[2] }, nut: { x: n[0], z: n[2] }, row: row ?? { x: h[0] - q.side * 0.12, z: h[2] - 0.01 }, ...(!row && !wheel && { path: [ALONG, 0.7 * ALONG, 0.3 * ALONG, 0.01].map((d) => ({ x: h[0] - q.side * 0.12, z: h[2] - d })) }) };
   }
   private plan(q: WheelMan, c: WheelCar, S: number, E: number | null, t: number, v: number, old: Plan | undefined): Plan {
     const row = rowOf(q.line, q.side), here = row === HERE, place = here ? null : this.end(row), D = E === null ? 40 : (E - S) / 1000;
@@ -130,7 +134,7 @@ export class WheelCrew {
     if (o !== null && Math.abs(reachOf(T, 1)! - o) < TURN - 0.1) this.crowded.add(`${c.id}/${q.m}`);
     if (T.short > 0.01 && E !== null) this.tooShort.add(`${c.id}/${q.m}`);
     // before the car is there: the first wheel. It stands at the car before the operation begins, however late he is (seed is 4 at most): else the first piece would cut the rest of its way off. At a shared row the man of the line further east goes first
-    const early = !here && row < 2 && q.side === 1 ? EARLY + TURN + 0.4 * seed : EARLY - 0.28 * seed, r = here ? 0 : rollWay(jobs[0]) / ROLL, pre: Piece[] = here ? [{ wheel: 0, phase: "roll", t0: -early, t1: -early }] : [];
+    const early = !here && row < 2 && q.side === 1 ? EARLY + TURN + 0.4 * seed : EARLY - 0.28 * seed, r = rollWay(jobs[0]) / ROLL, pre: Piece[] = here ? [{ wheel: 0, phase: "grip", t0: -early - r - HOLD, t1: -early - r }, { wheel: 0, phase: "roll", t0: -early - r, t1: -early }] : [];
     if (!here) { let a = -(early + r + step("reach").s + step("grip").s); for (const [phase, s] of [["reach", step("reach").s], ["grip", step("grip").s], ["roll", r]] as const) pre.push({ wheel: 0, phase, t0: a, t1: (a += s) }); }
     return { unit: c.id, start: S, from: S + pre[0].t0 * 1000, pieces: [...pre, ...T.pieces], jobs, row, taken: old?.taken ?? [false, false], known: E !== null, slip: old && !here ? { x: old.jobs[0].hub.x - jobs[0].hub.x, z: old.jobs[0].hub.z - jobs[0].hub.z, t } : undefined };
   }
@@ -155,7 +159,7 @@ export class WheelCrew {
       // new wheels came: the row now ends elsewhere. Before he sets off he plans anew; when he is on his way he rolls for as long as the way takes, out of the time he would have waited at the car
       if (Math.hypot(now.x - was.x, now.z - was.z) > 0.12) { if (!p.known && t < p.from - 4500) this.plans.set(q.m, (p = this.plan(q, car, S, op?.endT ?? null, t, v, undefined))); else roll.t1 = Math.max(roll.t1, Math.min(-0.1, roll.t0 + rollWay(p.jobs[0]) / ROLL)); }
     }
-    if (t < p.from) { const to = footing(p.jobs[0], here ? "roll" : "reach", here ? 1 : 0), go = walkTime(wait, to), k = 1 - (p.from - t) / (go * 1000); return k < 0 ? { ...wait, fixed: false, target: null } : { ...walkTo(wait, to, k, go), fixed: true, target: null }; }
+    if (t < p.from) { const to = footing(p.jobs[0], here ? "grip" : "reach", 0), go = walkTime(wait, to), k = 1 - (p.from - t) / (go * 1000); return k < 0 ? { ...wait, fixed: false, target: null } : { ...walkTo(wait, to, k, go), fixed: true, target: null }; }
     const s = (t - p.start) / 1000, e = p.pieces.reduce((a, b) => (s >= b.t0 ? b : a)), w = e.wheel, j = this.jobNow(p, w, t), u = e.t1 > e.t0 ? Math.min(1, (s - e.t0) / (e.t1 - e.t0)) : 1;
     if (e.phase === "back") { const n = p.jobs[1]; if (!here) n.row = this.end(row, this.before(q.m, p, 1)); return { ...walkTo(footing(p.jobs[0], "tighten", 1), footing(n, here ? "roll" : "reach", here ? 1 : 0), u, e.t1 - e.t0), fixed: true, target: null }; }
     if (w) p.taken[0] = true;

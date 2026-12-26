@@ -15,7 +15,7 @@ export interface Stagehand {
   release(): void;
   turn(y: Year): void;
 }
-interface Step { at: number; do?: "men" | "turn" | "cars" | "all"; over: number; far: number }
+interface Step { at: number; do?: "men" | "turn" | "cars" | "all" | "leave" | "come"; over: number; far: number }
 
 /** Seconds. The first time in full; whoever goes back and forth to compare gets the short one. */
 const REST = 1.0, WAKE = 1.1;
@@ -27,13 +27,20 @@ const FULL: Step[] = [
   { at: 4.1, do: "cars", over: 1.1, far: 5 },
   { at: 5.35, do: "all", over: 0.95, far: 4 },
 ];
-/** On the ride: the same steps closer together, so that the empty track of the new year does not stand there for long. */
-const SWIFT: Step[] = [
-  { at: 0.8, do: "men", over: 0.7, far: 4 },
-  { at: 1.55, do: "turn", over: 1.3, far: 7 },
-  { at: 2.9, do: "cars", over: 0.8, far: 5 },
-  { at: 3.75, do: "all", over: 0.7, far: 4 },
+/**
+ * On the ride. Time does not stop: the men and cars of 1913 go one after the other, from the visitor's feet to the end of the hall, each
+ * at once and in the middle of what he does, so that nobody freezes and nobody is seen half there. Only the empty hall goes over into
+ * the empty hall of 1914 with its line; then the cars come the same way, then the men.
+ */
+const RIDDEN: Step[] = [
+  { at: 0, do: "leave", over: 1.0, far: 0 },
+  { at: 1.15, do: "turn", over: 1.2, far: 5 },
+  { at: 2.4, do: "come", over: 0.7, far: 0 },
 ];
+/** How far down the hall such a wave is at a share of its time (m): to the eye it runs evenly. */
+const front = (q: number): number => (q <= 0 ? -Infinity : q >= 1 ? Infinity : 2 * 75 ** q);
+/** The men come so much later than the cars (share of the wave). */
+const AFTER = 0.35;
 const SHORT: Step[] = [{ at: 0, do: "turn", over: 1.1, far: 2.2 }];
 /** The clock never stands quite still: a speed of nought has no meaning for the modules. */
 const CREEP = 0.02;
@@ -54,11 +61,11 @@ export class Change {
   /** The visitor stands while the hall changes: the held picture follows his head, not his feet. */
   get rooted(): boolean { return this.running && this.steps[0].do !== undefined && this.next > 0 && this.t < this.last.at + this.last.over * 0.7; }
   private get last(): Step { return this.steps[this.steps.length - 1]; }
-  private get end(): number { return this.steps === FULL || this.steps === SWIFT ? this.last.at + 0.5 + WAKE : this.last.at + this.last.over; }
+  private get end(): number { return this.steps === FULL ? this.last.at + 0.5 + WAKE : this.last.at + this.last.over; }
 
-  start(to: Year, brief = false, swift = false): void {
+  start(to: Year, brief = false, ridden = false): void {
     if (this.running) { this.finish(); return; } // the key again: enough of it
-    this.steps = brief || (!swift && this.known.has(to)) ? SHORT : swift ? SWIFT : FULL;
+    this.steps = brief || (!ridden && this.known.has(to)) ? SHORT : ridden ? RIDDEN : FULL;
     this.known.add(to);
     this.to = to; this.t = 0; this.next = 0;
   }
@@ -76,23 +83,28 @@ export class Change {
     this.t += dt;
     while (this.next < this.steps.length && this.t >= this.steps[this.next].at) {
       const s = this.steps[this.next++];
-      this.hand.hold();
+      if (s.do !== "leave" && s.do !== "come") this.hand.hold();
       if (s.do === "men") this.men = false;
       if (s.do === "turn") { this.hand.turn(this.to); this.men = this.cars = this.steps === SHORT; }
       if (s.do === "cars") this.cars = true;
-      if (s.do === "all") this.men = this.cars = true;
+      if (s.do === "all" || s.do === "come") this.men = this.cars = true;
     }
-    if (this.next) { const s = this.steps[this.next - 1]; this.hand.reveal(Math.min(1, (this.t - s.at) / s.over), s.far); }
+    if (this.next) { const s = this.steps[this.next - 1]; if (s.do !== "leave" && s.do !== "come") this.hand.reveal(Math.min(1, (this.t - s.at) / s.over), s.far); }
     if (this.t >= this.end) { this.t = -1; this.hand.release(); }
   }
   /** Factor on the plant's clock. */
   get pace(): number {
-    if (!this.running || (this.steps !== FULL && this.steps !== SWIFT)) return 1;
+    if (!this.running || this.steps !== FULL) return 1;
     const down = 1 - ease(this.t / this.steps[0].at), up = ease((this.t - this.last.at - 0.5) / WAKE);
     return CREEP + (1 - CREEP) * Math.max(down, up);
   }
-  /** The frame as this moment shows it. */
-  view(f: StageFrame): StageFrame {
+  /** The frame as this moment shows it, to a visitor at this place (z). */
+  view(f: StageFrame, z = 0): StageFrame {
+    if (this.running && this.next && this.steps === RIDDEN) {
+      const s = this.steps[this.next - 1], q = (this.t - s.at) / s.over, come = s.do === "come", seen = (k: number) => { const to = front(k); return (o: { z: number }) => s.do !== "turn" && z - o.z < to === come; };
+      const thing = seen(come ? q * (1 + AFTER) : q), man = seen(come ? q * (1 + AFTER) - AFTER : q);
+      return { ...f, men: f.men.filter(man), cars: f.cars.filter(thing), trucks: f.trucks.filter(thing), piles: f.piles.filter(thing), events: q > 1 || s.do === "turn" ? [] : f.events };
+    }
     if (this.men && this.cars) return f;
     const none: never[] = [];
     return { ...f, men: this.men ? f.men : none, cars: this.cars ? f.cars : none, trucks: this.cars ? f.trucks : none, piles: this.cars ? f.piles : none, events: none };

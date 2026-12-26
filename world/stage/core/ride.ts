@@ -1,8 +1,9 @@
-// The ride with one car (D265, D266): one camera mount behind the driver's place, the same in both years. 1913 begins with the whole
-// hall and settles on one stand: there the car stands, so the hall stands, and men and parts come and go. In 1914 the mount is on the
-// car, the car goes with its chain, so the hall goes by. Work is seen in real time; between it time runs LAPSE times as fast, the same
-// in both years, with a sign. What does not fit is left out openly: a dissolve on the same mount and the sign "later". The clock of
-// the plant only runs faster or slower: no time, crew, order or place is changed.
+// The ride with one car (D265, D266, D273): the way of the camera tells what changed. In 1913 the visitor goes on foot round the one
+// standing car, as the men had to, and stands where each job is seen. In 1914 he sits still on the car and is carried past the men, so
+// the hall goes by. Work is seen in real time; between it time runs LAPSE times as fast, the same
+// in both years, with a sign. What does not fit is left out openly: a dissolve and the sign "later".
+// Of 1914 the visitor takes the place on a bare frame just where he stood when the finished car of 1913 was pushed away: the hall empties, the line
+// is there, the chain takes the car along to its motor. The clock of the plant only runs faster or slower: no time, crew, order or place is changed.
 
 import type { CarPose, StageFrame, Year } from "../contract";
 import { EAST, HALL, wx, wz } from "./plan";
@@ -10,7 +11,7 @@ import { EAST, HALL, wx, wz } from "./plan";
 export type Pose = [x: number, y: number, z: number, yaw: number, pitch: number];
 type V3 = readonly [number, number, number];
 /** A scene without a cut: from this moment of the plant (s after the opening state) on, in real time to the first of `to`, fast to the second, real to the third and so on. */
-export interface Scene { from: number; to: number[]; /** How the choreography gets to its beginning: set up so long before (s), then on in such steps (s). When the men take hold depends on it by a second or two. */ lead?: [secs: number, step: number]; /** The mount in this scene, if not the usual one. */ mount?: Mount }
+export interface Scene { from: number; to: number[]; /** How the choreography gets to its beginning: set up so long before (s), then on in such steps (s). When the men take hold depends on it by a second or two. */ lead?: [secs: number, step: number]; /** The mount in this scene, if not the usual one. */ mount?: Mount; /** The car, if not the one of the year. */ car?: number }
 /** Eye and the point it looks at, chassis-local: ahead, to the left, above the tyre plane (m). */
 export interface Mount { readonly eye: V3; readonly at: V3 }
 
@@ -20,39 +21,66 @@ export const LAPSE = 20;
 const RAMP = 0.7;
 export const DISSOLVE = 0.3;
 const LATER = 1.7;
-/** The mounts. The usual one, behind the driver's place; for the long way of 1914 higher, so that the men who pass are seen with their hands and what they do, and no face or cap is level with the lens; for the last scene, with the driver on, a little back. */
-export const MOUNT: Mount = { eye: [-1.0, 0, 1.66], at: [1.7, 0, 0.75] }, HIGH: Mount = { eye: [-1.05, 0, 2.15], at: [1.9, 0, 0.7] }, BACK: Mount = { eye: [-2.3, 0.3, 1.8], at: [1.5, 0, 0.9] };
+/** The mounts. The usual one, behind the driver's place; HIGH for the dash; for the long way of 1914 higher, so that the men who pass are seen with their hands and what they do, and no face or cap is level with the lens; for the last scene, with the driver on, a little back. */
+export const MOUNT: Mount = { eye: [-1.0, 0, 1.66], at: [1.7, 0, 0.75] }, LOW: Mount = { eye: [-1.3, 0, 1.8], at: [1.9, 0, 0.65] }, HIGH: Mount = { eye: [-1.05, 0, 2.15], at: [1.9, 0, 0.7] }, BACK: Mount = { eye: [-2.3, 0.3, 1.8], at: [1.5, 0, 0.9] };
+/** The finished car of 1913 is so far along the row when the hall begins to empty (z, m). */
+const AWAY_Z = -91;
 /** Cars of the simulation (seed 1) and their hours: found by looking through both years (test: they are still there). 1913: the stand of the window row where in 1914 the motor comes down. 1914: line 1, close along the windows, so that piers and men pass at arm's length. */
 export const RIDE: Record<Year, { car: number; scenes: Scene[]; /** Men who must have hold of it before it goes. */ there: number; /** The year is over when it is so far on its way. */ gone(c: CarPose): boolean }> = {
   "1913": {
-    car: 2219, there: 2, gone: (c) => c.x > wx(801.25) + 1.6,
+    car: 2219, there: 2, gone: (c) => c.z < AWAY_Z,
     scenes: [
-      { from: 2101.2, to: [2114.9] }, // the hall; three men bring the frame
-      { from: 2355.8, to: [2366.2], lead: [23.6, 0.1] }, // two men bring the front wheels, put them on and run the nuts down
-      { from: 2697.4, to: [2704, 2803.4, 2813, 2866], lead: [9, 0.1] }, // the motor; the gang at work all round the car; dash and steering wheel: lifted, brought, set, held till it stands; and on
+      { from: 2100, to: [2114.9] }, // the hall; three men bring the frame
+      { from: 2355.8, to: [2366.7], lead: [23.6, 0.1] }, // two men bring the front wheels, put them on and run the nuts down
+      { from: 2697.4, to: [2704, 2803.4, 2812, 2833], lead: [9, 0.1] }, // the motor; the gang at work all round the car; dash and steering wheel: lifted, brought, set, held till it stands; and on
       { from: 3262, to: [3263], lead: [20, 0.1] }, // two men take it out
     ],
   },
   "1914": {
-    car: 700, there: 1, gone: (c) => c.x > HALL.maxX + 1.4,
+    car: 729, there: 1, gone: (c) => c.x > HALL.maxX + 1.4,
     scenes: [
-      { from: 1044.2, to: [1046.9, 1053.8, 1058.9] }, // the motor swings in on its hoist, hangs while the man takes the chain, goes down; the two gather their slings in the hand and let them go
-      { from: 1578.8, to: [1585.3, 1920], mount: HIGH }, // dash and steering wheel, set on by hand; and from there the long way without a cut, past man after man, each at his one job
-      { from: 2581.6, to: [2588.5], mount: HIGH }, // the front wheels
+      // the line is there, then the cars, then the men; the chain takes the bare frame along; the motor swings in on its hoist, hangs while the man takes the chain, goes down; the two gather their slings in the hand and let them go
+      { from: 2126, to: [2128, 2170.6, 2171.9, 2178.8, 2183] },
+      { from: 2703.8, to: [2710.3, 2714], mount: HIGH }, // dash and steering wheel, set on by hand
+      { from: 3383, to: [3383.2, 3705.5, 3712.2], mount: LOW }, // the long way, without a cut, along the stretch where most is being done beside a car (found by a search over a day's cars); it ends in the front wheels
       // Off the chain: the driver walks up, gets on, and out under its own power. The choreography knows this car only while it is on the line, so it is set up there and runs on unseen.
-      { from: 3912.7, to: [3914.6], lead: [342, 0.4], mount: BACK },
+      { from: 5039.6, to: [5041.6], lead: [342, 0.4], mount: BACK },
     ],
   },
 };
+/** The car the camera is with in a scene. */
+export const carOf = (y: Year, scene: number): number => RIDE[y].scenes[scene].car ?? RIDE[y].car;
 /** Longest step of the choreography while time runs fast (s). */
 export const FINEST = 0.1;
 /** Whoever takes the car out comes when he is free, not by the clock: longest wait for him, and longest last scene (s of the plant). */
 const PATIENCE = 240, LAST = 24;
 
-/** 1913 begins here, over the row; after so many seconds the eye goes to the stand, in so many. */
-const OPEN = { eye: [wx(800.3), 2.45, wz(237)] as V3, yaw: -0.08, pitch: -0.12, still: 3.1, go: 5.2 };
-/** The end of 1913: seconds of the turn along the row, to where the mount of 1914 will be, and of standing there. */
-const ROUND = { go: 3.2, still: 0.8 };
+/** 1913 on foot. Seconds since the scene began; where he stands and the point he looks at, on the car's stand: ahead (to the windows), to the left (north), the point also above the floor (m). All estimates. */
+type Step = readonly [s: number, a: number, l: number, toA: number, toL: number, toY: number];
+/** Eye above the floor (m), and by how much it rises and falls with his steps at walking pace; length of a step. */
+export const EYE = 1.64;
+/** Seconds in which he is lifted to his place on the car of 1914, while the hall empties. */
+const UP = 1.1;
+const BOB = 0.012, STRIDE = 0.68;
+export const WALK: readonly (readonly Step[])[] = [
+  [[0, 2.6, -10.4, 1.7, 3, 0.95], [1.5, 2.6, -9.75, 1.6, 3, 0.9], [5, 2.55, -6.7, 1.3, 1.6, 0.8], [8, 2.5, -3.6, 0.8, 0.9, 0.7], [10, 2.45, -2.1, 0.3, 0.6, 0.62], [11.7, 2.4, -1.85, 0.1, 0.4, 0.6], [13.6, 2.35, -1.75, 0.1, 0.3, 0.6], [14.9, 1.75, -1.55, 0.3, 0.3, 0.6]],
+  [[0, -0.5, -1.0, 1.2, 0.85, 0.65], [1.8, -0.98, -0.97, 1.3, 0.25, 0.62], [9.2, -1.02, -0.95, 1.25, 0.2, 0.55], [10.9, -0.95, -0.96, 1.25, 0.2, 0.55]],
+  [[0, 2.5, -2.3, 0.8, 0.9, 0.75], [1.8, 2.62, -1.65, 0.75, 0.75, 0.75], [4.4, 2.72, -1.0, 0.6, 0.3, 0.7], [6.8, 2.75, -0.8, 0.6, 0.15, 0.7], [9.8, 2.8, 0.25, 0.5, -0.1, 0.7], [13, 2.65, 1.65, 0.75, -0.7, 0.8], [21.5, 2.55, 1.7, 0.6, -0.4, 0.8], [23.2, 2.5, 1.75, 0.5, -0.2, 0.8]],
+  [[0, 2.9, -5.9, 1.4, -0.3, 0.8], [1.6, 2.95, -5.45, 1.8, 0, 0.8], [7.6, 3.5, -1.75, 3.45, 7, 0.85], [8.8, 3.56, -1.4, 3.56, 9, 0.85], [14, 3.56, -1.4, 3.58, 10, 0.85]],
+];
+/** Where he is so many seconds into a scene. From mark to mark without a jump in speed; he stands where two marks are the same. */
+export function onFoot(scene: number, sec: number): Pose {
+  const K = WALK[scene], s = Math.max(K[0][0], Math.min(K[K.length - 1][0], sec)), i = Math.max(0, Math.min(K.length - 2, K.findIndex((k) => k[0] > s) < 0 ? K.length - 2 : K.findIndex((k) => k[0] > s) - 1));
+  const slope = (j: number, c: number) => { // never past a mark (Fritsch and Carlson)
+    const d = (m: number) => (K[m + 1][c] - K[m][c]) / (K[m + 1][0] - K[m][0]);
+    if (j === 0) return d(0); if (j === K.length - 1) return d(j - 1);
+    const a = d(j - 1), b = d(j); return a * b <= 0 ? 0 : (2 * a * b) / (a + b);
+  };
+  const h = K[i + 1][0] - K[i][0], t = (s - K[i][0]) / h, [a, l, ta, tl, ty] = [1, 2, 3, 4, 5].map((c) => {
+    const p = K[i][c], q = K[i + 1][c]; return (2 * t ** 3 - 3 * t * t + 1) * p + (t ** 3 - 2 * t * t + t) * h * slope(i, c) + (3 * t * t - 2 * t ** 3) * q + (t ** 3 - t * t) * h * slope(i + 1, c);
+  });
+  return mounted(STAND, { eye: [a, l, EYE], at: [ta, tl, ty] });
+}
 
 interface Piece { w: number; p: number; secs: number; r0: number; r1: number; scene: number }
 /** The plant's time as a function of the time of whoever looks: inside a scene it goes on without a jump, and so does its speed. */
@@ -110,9 +138,11 @@ const STAND: Frame = { x: wx(801.25), y: 0, z: wz(270), heading: EAST };
 const SAY: Record<Year, { at: number; big: string; small: string; secs: number }[]> = {
   "1913": [
     { at: 0.4, big: "1913", small: "September. The cars stand. The men go to them.", secs: 5 },
-    { at: 7.8, big: "", small: "We stay with this one.", secs: 3.4 },
+    { at: 9, big: "", small: "We stay with this one.", secs: 3.4 },
   ],
-  "1914": [{ at: 0.6, big: "1914", small: "April. The men stand. The car goes to them.", secs: 6 }],
+  "1914": [
+    { at: 1.2, big: "1914", small: "April. The men stand. The car goes to them.", secs: 5.2 },
+  ],
 };
 
 export class Ride {
@@ -123,8 +153,10 @@ export class Ride {
   /** After the last scene's clock: plant seconds since, the rate now, seconds since the car has gone, -1 before. */
   private more = 0; private past = 0; private tail = 1; private there = false; private done = -1;
   /** Seconds since the last dissolve began, and since this year is shown. */
-  private since = 99; private shown = 0; private cut = 0; private said = 0; private asked = false; private open = false;
+  private since = 99; private shown = 0; private left = 0; private cut = 0; private said = 0; private asked = false; private open = false;
   private last: Frame = STAND;
+  /** On foot: where he was, the way he has gone, how briskly he goes. */
+  private foot: [number, number] = [0, 0]; private way = 0; private pace = 0; private fresh1 = true; private dt = 0;
   constructor(private readonly hand: RideHand, readonly lapse = LAPSE) { this.warp = { "1913": new Warp(RIDE["1913"].scenes, lapse), "1914": new Warp(RIDE["1914"].scenes, lapse) }; }
   get running(): boolean { return this.w >= 0; }
   get scene(): number { return this.warp[this.year].at(this.w).scene; }
@@ -134,18 +166,22 @@ export class Ride {
   get rate(): number { return this.w < this.warp[this.year].end ? this.warp[this.year].at(this.w).rate : this.tail; }
   /** Seconds by which a man's hands, which keep the pace of life, are behind the plant's clock since the scene began: nought in its first moment of work, and without a jump whenever the speed changes. */
   get behind(): number { const W = this.warp[this.year], i = this.scene; return this.plant - W.scenes[i].from - (this.w - W.starts[i]) - this.past; }
+  /** After the turn to 1914: seconds until the clock gathers speed and the car is seen to set off, then nought until the first scene is over; undefined at all other times. */
+  get slack(): number | undefined { const s = RIDE["1914"].scenes[0]; return this.year === "1914" && this.running && this.cut === 0 ? Math.max(0, s.to[0] - s.from - this.w) : undefined; }
   /** One scene goes over into the next. */
   get dissolving(): boolean { return this.since < DISSOLVE; }
-  private fresh(): void { this.w = this.more = this.past = this.shown = this.cut = this.said = 0; this.tail = 1; this.done = -1; this.there = this.asked = this.open = false; this.since = 99; }
-  /** `car`: the car of 1914 where its year begins: there the mount goes at the end of 1913. */
+  private fresh(): void { this.w = this.more = this.past = this.shown = this.left = this.cut = this.said = 0; this.tail = 1; this.done = -1; this.there = this.asked = this.open = false; this.since = 99; }
+  /** `car`: the car of 1914 where its year begins: there the visitor's place on it is at the end of 1913. */
   start(car: Frame): void { this.t = 0; this.year = "1913"; this.fresh(); this.last = { x: car.x, y: car.y, z: car.z, heading: car.heading }; }
+  /** The car of the ride in the frame of a year. */
+  static car(f: StageFrame, y: Year): CarPose { const c = f.cars.find((q) => q.id === carOf(y, 0)); if (!c) throw new Error(`the ride of ${y} has lost its car`); return c; }
   stop(finished = false): void { if (!this.running) return; this.w = -1; this.hand.reveal(1); this.hand.sign(""); this.hand.over(finished); }
   /** Straight to a moment of a year (captures of single pictures). */
-  jump(y: Year, p: number): void { this.year = y; this.fresh(); this.w = this.warp[y].when(p); this.cut = this.scene; this.shown = this.w; this.said = SAY[y].length; }
+  jump(y: Year, p: number): void { this.year = y; this.fresh(); this.w = this.warp[y].when(p); this.cut = this.scene; this.shown = this.w; this.left = this.warp[y].starts[this.cut]; this.said = SAY[y].length; }
   /** Moves on before the frame is made; `pace` is what the change of year leaves of the clock. */
   advance(dt: number, pace: number, year: Year): void {
     if (!this.running) return;
-    this.t += dt;
+    this.t += dt; this.dt = dt;
     if (year !== this.year) { this.year = year; this.fresh(); }
     this.shown += dt; this.since += dt;
     const W = this.warp[this.year];
@@ -153,7 +189,7 @@ export class Ride {
       this.open = false; this.since = 0; this.hand.reveal(0);
     } else if (this.cut + 1 < W.starts.length && this.w + dt * pace >= W.starts[this.cut + 1] - 1e-6 /* as `at` rounds, and more: else the clock is in the scene before the plant is set up for it */) {
       const s = RIDE[this.year].scenes[++this.cut];
-      this.w = W.starts[this.cut]; this.open = true;
+      this.w = W.starts[this.cut]; this.open = true; this.left = this.shown; this.fresh1 = true;
       this.hand.skip(s.from, s.lead);
       this.hand.sign("later");
       return;
@@ -173,11 +209,11 @@ export class Ride {
     if (this.done >= 0) this.done += dt;
     if (this.done < 0 && this.more > PATIENCE + LAST) this.done = 0;
     if (this.done >= 0 && this.year === "1914") this.stop(true);
-    else if (this.done >= ROUND.go + ROUND.still && !this.asked) { this.asked = true; this.hand.turn("1914"); }
+    else if (this.done >= 0 && !this.asked) { this.asked = true; this.hand.turn("1914"); }
   }
   /** The camera for the frame that is about to be drawn. */
   pose(f: StageFrame): Pose {
-    const R = RIDE[this.year], c = f.cars.find((q) => q.id === R.car);
+    const R = RIDE[this.year], c = f.cars.find((q) => q.id === carOf(this.year, this.cut));
     if (this.cut === R.scenes.length - 1) { // asked before the clock of the scenes has run out, or fast time and its sign flash up for a moment though he is there
       if (f.men.filter((m) => (m.handling?.part === "car" || m.handling?.part === "driver") && m.handling.carId === R.car).length >= R.there) this.there = true;
       if (this.w >= this.warp[this.year].end && this.done < 0 && (!c || R.gone(c))) this.done = 0;
@@ -186,16 +222,14 @@ export class Ride {
       if (c) this.last = { x: c.x, y: c.y, z: c.z, heading: c.heading };
       return mounted(this.last, R.scenes[this.cut].mount ?? MOUNT);
     }
-    const m = mounted(STAND, MOUNT), a = this.shown - OPEN.still;
-    if (this.done >= 0) return between(m, mounted(this.last, MOUNT), ease(this.done / ROUND.go));
-    if (a >= OPEN.go || this.cut > 0) return m;
-    // along the row above the men, down and round only when it is there
-    const e = ease(a / OPEN.go), late = ease((a / OPEN.go - 0.25) / 0.75);
-    return [OPEN.eye[0] + (m[0] - OPEN.eye[0]) * late, OPEN.eye[1] + (m[1] - OPEN.eye[1]) * late, OPEN.eye[2] + (m[2] - OPEN.eye[2]) * e, OPEN.yaw + (m[3] - OPEN.yaw) * late, OPEN.pitch + (m[4] - OPEN.pitch) * late];
+    const at = onFoot(this.cut, this.shown - this.left);
+    // the eye rises and falls with his steps, as much as he walks
+    const gone = Math.min(0.1, Math.hypot(at[0] - this.foot[0], at[2] - this.foot[1])), v = this.fresh1 ? 0 : gone / Math.max(this.dt, 1e-3);
+    this.fresh1 = false; this.foot = [at[0], at[2]]; this.way += v * this.dt; this.pace += (Math.min(1, v) - this.pace) * Math.min(1, this.dt / 0.4);
+    at[1] += BOB * this.pace * Math.cos((2 * Math.PI * this.way) / STRIDE);
+    // the hall empties: he is lifted from where he stands to his place on the car that will be there
+    if (this.done >= 0) return between(at, mounted(this.last, RIDE["1914"].scenes[0].mount ?? MOUNT), ease(this.done / UP));
+    return at;
   }
-  /** Is the mount where it belongs: in 1913 after it has settled and before it turns, in 1914 always. */
-  get settled(): boolean { return this.year === "1914" || (this.done < 0 && (this.cut > 0 || this.shown >= OPEN.still + OPEN.go)); }
-  /** The car of a year in a frame. */
-  static car(f: StageFrame, y: Year): CarPose { const c = f.cars.find((q) => q.id === RIDE[y].car); if (!c) throw new Error(`the ride of ${y} has lost its car`); return c; }
 }
 const between = (a: Pose, b: Pose, e: number): Pose => a.map((v, i) => v + (b[i] - v) * e) as unknown as Pose;
