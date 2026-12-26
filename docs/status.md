@@ -1,6 +1,6 @@
 # Status
 
-## HANDOVER FOR A RESTART (2026-12-26, 08:00). Read this first; it replaces all older "next steps"
+## HANDOVER FOR A RESTART (2026-12-26, 07:00). Read this first; it replaces all older "next steps"
 
 **Read:** this page, `docs/showpiece/brief.md` sections 5 and 6, D259, D260, D265 to D270 in `docs/decisions.md`, `docs/showpiece/flaws.md` (F70 to F92), the last report in `docs/showpiece/critics/`.
 
@@ -12,7 +12,7 @@
 | stage-ride, stage-men, stage-core | started from 9e940d52 |
 | stage-cars 6298904a, stage-hall 41b4b44a, stage-audio 01b3ccb5 | clean, no agent |
 
-**Running (08:00)**
+**Running (07:00)**
 - Fifth ride on stage-ride: the car must be felt to travel (F92), no bare frame for eight seconds (F89). Film `build/clips/ride5_<commit>.mp4`.
 - Men on stage-men: dash of both years (F88, F90), sling (F91), knees through the wheel (F87). Film `men_dash_<commit>.mp4`.
 - Browser checks in stage-core, measuring only: WebGL2, memory, frame times, loading, WebKit sound.
