@@ -18,7 +18,6 @@ import { Guide, type Hint } from "./core/guide";
 import { OPENING, Tour, untilDrop } from "./core/tour";
 import { FINEST, LAPSE, RIDE, Ride, Warp, type Scene } from "./core/ride";
 import { calm } from "./men/timing";
-import { Fast } from "./core/fast";
 import { Ahead } from "./core/ahead";
 import borrowed from "virtual:stage-from";
 import { standInCars, standInHall, standInMen } from "./core/standins";
@@ -147,7 +146,6 @@ function setYear(y: Year): void {
 }
 function applyYear(y: Year): void {
   year = y;
-  fast.clear();
   sims[y].director.reset();
   sun.direction.copy(sunDirection(y));
   pipe.setSun();
@@ -198,15 +196,13 @@ function showRound(): void {
 // ------------------------------------------------------------------ the ride with one car (core/ride.ts)
 
 const next = new Ahead((y) => new YearSim(y), { year: "1914", scene: RIDE["1914"].scenes[RIDE["1914"].scenes.length - 1] });
-/** What goes too fast to be followed (core/fast.ts). */
-const fast = new Fast();
 const ride = new Ride({
   turn: (y) => change.start(y, brief),
   skip: (sec, lead) => {
     stagehand.hold(); pipe.pinned = true;
     const there = capture ? null : next.take(year, sec, sims[year]);
-    if (there) { sims[year] = there; fast.clear(); pipe.cut(); return; }
-    skipping = Promise.resolve().then(() => sims[year].seek(sec, ...(lead ?? [8, 0.1]))).catch(() => undefined).then(() => { skipping = null; fast.clear(); pipe.cut(); });
+    if (there) { sims[year] = there; pipe.cut(); return; }
+    skipping = Promise.resolve().then(() => sims[year].seek(sec, ...(lead ?? [8, 0.1]))).catch(() => undefined).then(() => { skipping = null; pipe.cut(); });
   },
   reveal: (a) => (a < 1 ? stagehand.reveal(a, 0) : change.running || stagehand.release()),
   words: (big, small, seconds) => { if (q.get("words") !== "0") words(big, small, seconds); },
@@ -226,7 +222,6 @@ async function board(): Promise<void> {
     s.director.guest = null; s.director.finest = FINEST;
     first = await s.seek(at);
   }
-  fast.clear();
   if (year !== "1913") applyYear("1913");
   setPaused(false); setTrace(false); setSpeed(0);
   visitor.fly = false; visitor.steady = true;
@@ -306,19 +301,17 @@ function setPaused(p: boolean): void {
 
 // ------------------------------------------------------------------ frame
 
-/** Everybody is solid in fast time and goes where the plant's clock has him (D269). `?fast=melt`: who goes too quick to be followed melts out and in (core/fast.ts), to compare. */
-const melt = q.get("fast") === "melt";
 let lastFrame: StageFrame | null = null;
 const broken = new Set<StageModule>();
 function show(f: StageFrame, dt: number, still = false): void {
   lastFrame = f;
-  calm.behind = ride.running ? ride.behind * 1000 : null; pipe.linger = melt ? ride.linger : 0;
+  calm.behind = ride.running ? ride.behind * 1000 : null;
   if (ride.running) visitor.led(ride.pose(f)); // from this very frame: the mount is on the car, not behind it
   if (!still) visitor.update(dt, camera, blockers()); // first, or the modules choose what is in view for where he looked a frame ago
-  const heard = change.view(f), seen = ride.running && melt ? fast.view(heard, RIDE[year].car, ride.rate) : heard;
+  const seen = change.view(f);
   for (const m of modules) {
     if (broken.has(m)) continue;
-    try { m.update(m.id === "trace" ? f : m.id === "audio" ? heard : seen); } catch (e) { // one module at fault must not freeze the walk; it stands still and is listed as a gap
+    try { m.update(m.id === "trace" ? f : seen); } catch (e) { // one module at fault must not freeze the walk; it stands still and is listed as a gap
       broken.add(m);
       gaps.push(`module ${names.get(m)} stopped: ${(e as Error).message}`);
       console.error(`module ${names.get(m)}`, e);
@@ -528,7 +521,7 @@ function captureApi(): void {
     /** The ride with one car from its beginning, or how far it is: seconds since the beginning, -1 when it is over. */
     async ride(start = false) { if (start) await board(); return ride.running ? { t: ride.t, year: ride.year, plant: ride.plant, rate: ride.rate } : null; },
     /** For looking at mounts: on to a moment of a year without the pictures between. */
-    async rideTo(y: Year, p: number) { if (y !== year) applyYear(y); await sims[y].seek(p); ride.jump(y, p); fast.clear(); stagehand.release(); pipe.cut(); },
+    async rideTo(y: Year, p: number) { if (y !== year) applyYear(y); await sims[y].seek(p); ride.jump(y, p); stagehand.release(); pipe.cut(); },
     /** For looking for scenes: any car of a year, from a moment of the plant on, as the ride would show it. */
     async trial(y: Year, car: number, s: Scene) { RIDE[y].car = car; RIDE[y].scenes = s.lead ? [s] : [s, { from: 1e6, to: [1e6 + 1] }]; ride.warp[y] = new Warp(RIDE[y].scenes, ride.lapse); if (sims[y].t > sims[y].origin + s.from * 1000) await sims[y].load(() => undefined); if (s.lead) await sims[y].seek(s.from, ...s.lead); await api.rideTo(y, s.from); (ride as unknown as { shown: number }).shown = 99; },
     async wait() { await (pipe.renderer.backend as unknown as { device?: { queue: { onSubmittedWorkDone(): Promise<void> } } }).device?.queue.onSubmittedWorkDone(); },
