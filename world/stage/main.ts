@@ -203,7 +203,7 @@ const fast = new Fast();
 const ride = new Ride({
   turn: (y) => change.start(y, brief),
   skip: (sec, lead) => {
-    stagehand.hold();
+    stagehand.hold(); pipe.pinned = true;
     const there = capture ? null : next.take(year, sec, sims[year]);
     if (there) { sims[year] = there; fast.clear(); pipe.cut(); return; }
     skipping = Promise.resolve().then(() => sims[year].seek(sec, ...(lead ?? [8, 0.1]))).catch(() => undefined).then(() => { skipping = null; fast.clear(); pipe.cut(); });

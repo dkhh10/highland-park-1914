@@ -608,8 +608,11 @@ export class Pipeline {
   /** The picture jumps (year, capture camera): forget what was there. */
   cut(): void { this.fresh = 1; }
 
+  /** The held picture stays in the frame, not in the room: for a dissolve between two places of the camera (the ride). Until the next hold(). */
+  pinned = false;
   /** Keeps the picture shown last; until reveal() has run its course it lies over the new one. */
   hold(): void {
+    this.pinned = false;
     if (!this.full || !this.lastShown) return;
     this.heldRT ??= rt("held picture"); this.mixRT ??= rt("two years");
     for (const t of [this.heldRT, this.mixRT]) if (t.width !== this.out.x || t.height !== this.out.y) { if (t === this.mixRT && this.lastShown === t.texture) continue; t.setSize(this.out.x, this.out.y); }
@@ -700,7 +703,7 @@ export class Pipeline {
       shown = this.softOld = S;
     } else this.softOld = null;
     if (this.held) {
-      this.h.turn.value.multiplyMatrices(this.heldView, c.matrixWorld);
+      if (this.pinned) this.h.turn.value.identity(); else this.h.turn.value.multiplyMatrices(this.heldView, c.matrixWorld);
       this.tHeld.value = this.heldRT!.texture; this.tNew.value = shown.texture;
       this.pass(this.m.mixed, (shown = this.mixRT!));
     }
