@@ -10254,3 +10254,11 @@ On core f4d904e9 the asserted check lists 71 rows on the old guided walk (35 in 
 **The critic's bold idea,** both years side by side on one clock, one car against car after car, shows the chassis result and waits for the holdout judgement (D267). Not built.
 
 **Scorer on stage-ride 40058cad** (`--skip-ui --scope all`): check 1 82.4 pass, check 3 99.7 pass, check 7 100 pass, leakage 0; checks 4, 5, 6 not run and counted as 0; overall 47.0. `sim/` and `scorer/` are unchanged against `showpiece`.
+
+### D271: the travel is felt; the work beside it comes back (2026-12-26)
+
+**Fifth ride** (stage-ride 096a5a36, `build/clips/ride5_096a5a36.mp4`, 99.4 s): 1914 on car 700, line 1, along the windows; 12.3 m on the chain (3.5 before), 11.2 m of it uncut; 1913 never more than 1.2 s with nobody at the car (5.8 before); ride clash rows 72 (87 before), still red. Paid for with the 1914 dash and the driver getting on; the assertions for both were dropped.
+
+**Verdict** (`docs/showpiece/critics/interim-2026-12-26-ride5.md`): fifth ride better as a whole, but only **slightly**. Clearly better: the car travels to the men. Clearly worse: correct (dash and driver missing). Alive and engaging slightly better, photoreal slightly worse (waxy faces close to the lens, men popping at 20x). This is a round without a clear win; one more and the approach changes.
+
+**Decision.** The travel stays, the two missing jobs come back. The limit of 100 s was the lead's own and made them fight for the same seconds: the ride may now last up to 120 s, 1914 still not longer than 1913, no work invented. The glide keeps men further from the lens. The critic's wish, one unbroken ride from motor to yard, does not fit at 20x (dash to wheels alone about 50 s at that speed); a higher factor would make the men jump more.
