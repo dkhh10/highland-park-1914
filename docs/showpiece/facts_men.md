@@ -1,14 +1,12 @@
-# Handover, 26 December, 09:00 (delete when done)
+# Handover, 26 December, afternoon (delete when done)
 
-- **F88 (1913 dash), cause:** the kit had no table of grips; when the operation had it on, `carry.ts` turned it home in 2.2 s with nobody's hands at it, and the kneeling man's place is under the steering wheel. Now `kit.ts` (new; clips `kit_lift`, `kit_seat` in `kitclips.py`): taken up in two hands, one step, set down as the operation has it on, held until it stands, let go within 0.7 s. `early()` in `choreoA.ts` sends the men in the way (left of the frame, front wheel) on to their next row before it comes. Then he turns on the spot before he goes.
-- **F90 (1914 dash), cause:** the carrier turned the short way, past a neighbour 0.5 m off whose place did not know of the table. `Goal.round` makes him turn by the free side, neighbours keep 0.8 m from the table on, the other man of operation 18 stands back upright while it comes (`dashComes`, `ROOM`, `BACK`).
-- **F91 (sling), cause:** at `unhook` the sling was drawn 0.3 as wide in one picture (13 cm) and rose, nearest palm 50 cm off. Now `DROP.loose/unhook/free` in `hoist.ts`: the right fists go from chain to sling, gather it, let go, then the hook rises.
-- **F87 (1913 wheels), cause:** hub at 0.80 m, 0.32 m ahead: thighs up to 8.5 cm in the wheel at every step. Now 1.06 m and 0.44 m (`BORNE`), and it is up there 0.6 s after he sets off (`RISE`).
-- **Still seen:** 1914, once the dash is on, the other man bends to his work with his head 7 to 9 cm in it (simple body; as before); the carrier's own arm and thigh 4 to 6 cm in his board (as before). 1913, while the wheel is slid on, a foot up to 4 cm in the tyre. Men stand in kits that lie (w207, w164, w239).
-- **For the ride:** real time from plant 2803.4 to 2813 s (1913 dash) and to about 935.5 s (1914 sling); both now run at 20x just when the hands work.
-- **Ways of 1913 changed:** `early()` and the way of the dash; `ways1913.json` (showpiece 55a680ae) must be written anew after the merge.
-- **Still open from before:** 1913 a man who comes too late slides on while his hands work (w37, 382.8 s); `idle.test.ts` 1913 red with the same 19 rows on 9e940d52.
-- **Tables:** `tools/men_tables.sh` samples all grips anew, and fetch and crew then differ a little from the packed clips; use the single tools (`men_handle`, `men_hoist`, `men_board`, `men_kit`). The hoist table is 1 to 2 cm newer than the pack and is solved anew at the next one. Pack: `build/men/job/pack40.sh`, about 15 min.
+- **F96 (1913 motor), cause measured in the drawn men:** the two holds of each man at its side lay to one side of him, so a lower arm crossed his belly and lay in his own jacket, up to 64 %. The way in led the man at the front through the near front wheel, and he strode ahead while he went sideways. Now the holds are before the chest, the lower arm keeps 20.5 cm from the middle of the trunk (`own_arms` in `handle.py`, `OWN` in `crewclips.py`), the motor comes in 0.24 m farther ahead and then goes back (`left`, `aside` in `crew.ts`), `crew_side` is a new clip for steps to the side, and the hips go back sooner on the way down.
+- **F97 (1914 hoist), cause measured:** both men unhooked bent double with the left hand still on the motor; the loose hand chain hung where the platform man's head and chest were (9 cm deep), the guard iron stood in the other man's trunk. Now the left hands leave the motor when it sits (`OFF`), both straighten, the loose chain hangs over the gear case (`besideAt`), and the platform man steps back before the bracket comes (`hoistSpot`).
+- **Test:** `through.test.ts` (new, 8 to 13 minutes), two cars per year, six pictures a second. It can miss what lasts less than 0.17 s. Limits are estimates.
+- **Ways of 1913 changed:** `ways1913.json` must be written anew after the merge.
+- **Still seen:** legs up to 6 cm in frame rail, bracket or tank for a few pictures while a man steps over; after the motor, on changing into other work, an arm in the jacket for up to 0.2 s; near man 1914: the bib stands off with a dark edge.
+- **Pack:** `build/men/job/pack41.sh`. After a change of `handle.py` that other groups do not use, `build/men/mm/rekey.py` keeps their solutions.
+- **F77 (driver) not touched**, no other method tried. Still open: 1914 head in the dash, foot in the tyre 1913, men who come too late slide, `idle.test.ts` 1913.
 
 # Handover, 26 December, 04:00 (delete when done)
 
@@ -181,7 +179,10 @@ and motors, and beyond them no more than one man in five can wear one without tw
 | Man with a wheel who waits for the car (op 33) | looks at the axle that comes (1 m beside, 1 to 2.6 m ahead of him), one palm on the tread, his weight goes 5 cm to either side in 3 s | estimate. Before, his face pointed at the ceiling: the aim for the head reckoned with eyes lowered by 37 degrees, which is right only for a man bent over his work |
 | Turn and squat before he lifts the wheel | 2.0 s, at least 1.5 s; hips go down at most 0.54 m/s (before 1.24) | estimate; the 0.75 s more come off the run-down of the nut, the operation keeps its length |
 | Man at the front end of the hoisted motor | takes his foot off the rail at way 0.243 to 0.284 m, before the car's front axle has come up behind it | geometry of rail and axle; when he did it: estimate |
-| Man on the platform after the slings are off | bent by about 20 degrees, the left hand on the tail, for way 0.415 to 0.51 m (3.2 s), while the empty chains go up past him | estimate |
+| Man on the platform after the motor sits | takes the left hand off it, straightens, unhooks upright, and from way 0.424 steps back 16 cm and as much along the car, before its bracket comes by | estimate |
+| Free hand chain of the rear block when the motor is down | hangs 0.14 m from the middle, over the gear case, not 0.33 m | estimate |
+| 1913 motor, the two men at its left | stand 0.57 and 0.07 m ahead of the car's middle, 0.59 and 0.63 m out, between front wheel and over the running-board bracket; hands 17 cm apart before the chest | room beside the car measured on our model; places and holds: estimate |
+| 1913 motor, way to the car | 0.24 m farther ahead than its place until 45 % of the way, then back | estimate |
 | Taking off the sling, 1914 motor | loose at way 0.385 m, gathered in the right fist of each man until 0.415, let go, hook rises from 0.44 | that hands unhook it is certain, how is an estimate |
 | Dash of 1913 | one man, top edge and right edge in two hands, column to his left, turned as it goes on; steps and seconds in `kit.ts` | estimate |
 | Making room for the dash | 1913 two men go on to their next place; 1914 the other man stands upright 0.25 m farther out | estimate |

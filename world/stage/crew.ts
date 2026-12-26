@@ -32,12 +32,14 @@ export const CREWED: Record<CrewPart, Crewed> = {
     { at: [-1.7, 0.28], face: [1, 0], left: rear(0.41, 0.629), right: rear(0.14, 0.737) },
     { at: [-1.7, -0.28], face: [1, 0], left: rear(-0.14, 0.737), right: rear(-0.41, 0.629) }] },
   motor: { mid: [0, 0.6, 0.78], kit: [1.4304, -0.1727, 0.2391], turn: 0.0873, up: 0.47, kg: 190, men: [
-    // two at its left: under the lower edge of the crank case, and under the flywheel and the gear case; one at the front with both hands under it. The near front wheel leaves the two
-    // 0.75 m along the car: the one behind stands astride the running-board bracket (4 cm thick, 0.06 to 0.1 m ahead, up to 0.52 m high), both turned a little to the front (F50)
-    { at: [0.82, 0.58], face: [0.14, -1], left: under(0.1, 0.45, 0.93, [-0.8, -0.6, 0], 0, [-0.6, 0.8, 0]), right: under(0.1, 0.45, 0.62, [-0.8, -0.6, 0], 0, [-0.6, 0.8, 0]) },
+    // two at its left: under the lower edge of the crank case, and under the flywheel and the end of the gear case; one at the front with both hands under it. On the car there is room for the
+    // two between the near front wheel (from 0.87 m ahead of the car's middle, 0.63 to 0.8 m out) and the running-board bracket (0.04 to 0.09 m ahead, knee-high, out to 0.8 m): the one behind
+    // stands with a leg on either side of the bracket. Each has his two holds before his chest, a hand's breadth to either side: further to one side, an arm went across his body and disappeared
+    // in his jacket, up to half of it (F96). The man who guides it stands behind the other front wheel. All estimates
+    { at: [0.57, 0.59], face: [0.14, -1], left: under(0.1, 0.45, 0.75, [-0.8, -0.6, 0], 0, [-0.6, 0.8, 0]), right: under(0.1, 0.45, 0.57, [-0.8, -0.6, 0], 0, [-0.6, 0.8, 0]) },
     { at: [1.7, 0], face: [-1, 0], left: under(-0.05, 0.467, 1.21, BACK), right: under(0.05, 0.467, 1.21, BACK) },
-    { at: [0.16, 0.62], face: [0.21, -1], left: under(0.18, 0.36, 0.45, [-0.8, -0.6, 0], 0, [-0.6, 0.8, 0]), right: under(0.12, 0.41, 0.28, [-0.8, -0.6, 0], 0, [-0.6, 0.8, 0]) },
-    { at: [0.75, -0.62], face: [0, 1], left: under(-0.05, 0.86, 0.65, [1, 0, 0], 0, [0, -1, 0]), right: under(-0.05, 0.868, 0.88, [1, 0, 0], 0, [0, -1, 0]), ready: true }] },
+    { at: [0.07, 0.63], face: [0.22, -1], left: under(0.11, 0.41, 0.28, [-0.8, -0.6, 0], 0, [-0.6, 0.8, 0]), right: under(0.05, 0.469, 0.115, [-0.8, -0.6, 0], 0, [-0.6, 0.8, 0]) },
+    { at: [0.66, -0.62], face: [0, 1], left: under(-0.05, 0.853, 0.59, [1, 0, 0], 0, [0, -1, 0]), right: under(-0.05, 0.868, 0.8, [1, 0, 0], 0, [0, -1, 0]), ready: true }] },
 };
 export const isCrewed = (part: string | undefined): part is CrewPart => part !== undefined && part in CREWED;
 /** Seconds of the phases, shrunk together when the operation is short; `move` is the way, u = the share of it that is done. Estimates; `reach` is what going down into the crouch takes without falling (F73). */
@@ -69,21 +71,18 @@ export function kitOf(part: CrewPart, car: Car): V3 {
 /** The pile of the kit in plan [ahead, left], as KIT_AT has it for a stand without a column. */
 export const pileAt = (part: string, car: Car): [number, number] => (isCrewed(part) ? [KIT_AT[part][0], KIT_AT[part][1] + kitOf(part, car)[0] - CREWED[part].kit[0]] : [KIT_AT[part][0], KIT_AT[part][1]]);
 /** What is left of the way [left, ahead], 1 to 0. The rear axle goes ahead first, past the columns, and then sideways to the car. */
-const left = (part: CrewPart, way: number): [number, number] => (part === "rear_axle" ? [1 - ease((way - 0.3) / 0.7), 1 - ease(way / 0.7)] : [1 - way, part === "motor" ? 1 - ease(way / 0.65) : 1 - way]);
+const left = (part: CrewPart, way: number): [number, number] => (part === "rear_axle" ? [1 - ease((way - 0.3) / 0.7), 1 - ease(way / 0.7)] : [1 - way, part === "motor" ? 1 - ease((way - 0.45) / 0.43) : 1 - way]);
 /** 0 until `a`, 1 from `b` to `c`, 0 again from `d` on. */
 const between = (w: number, a: number, b: number, c: number, d: number): number => ease((w - a) / (b - a)) * (1 - ease((w - c) / (d - c)));
 /**
- * The wheels are on the car already when the motor comes: the near front wheel stands from 0.89 to 1.65 m ahead of the car's middle, the running-board bracket at 0.08 m (4 cm thick,
- * knee-high), both out to 0.8 m at the left. The man in front goes past ahead of the wheel, the one at the crank case steps back past its other side, the one at the gear case comes
- * straight in and stands astride the bracket (men). At the pile, where nothing is in their way, the two at its side stand a little apart. [ahead, left] (m) from where the motor has
- * him; nothing at the car, where seat is made for his place. Estimates (F50).
+ * The wheels are on the car already when the motor comes. So it is carried in 0.24 m farther ahead than it will lie, until the man at its front has gone past ahead of the near front wheel (0.87 to 1.65 m),
+ * and then back to its place while the two at its side come in behind that wheel, the last of them astride the running-board bracket. What is still missing for their legs, each makes up with a step
+ * to his side. [ahead, left] (m) from where the motor has him; nothing at the kit; at the car only the last man stands 5 cm farther out. Estimates (F50, F96).
  */
 export const aside = (part: CrewPart, slot: number, way: number): [number, number] => {
   if (part !== "motor") return [0, 0];
-  if (slot === 1) return [0.16 * between(way, 0, 0.28, 0.68, 0.95), 0];
-  const apart = 0.08 * (1 - ease(way / 0.3));
-  if (slot === 0) { const w = between(way, 0.4, 0.62, 0.94, 1); return [apart - 0.18 * w, -0.06 * w]; }
-  return slot === 2 ? [-apart, 0] : [0, 0];
+  if (slot === 1) return [0.17 * between(way, 0.28, 0.5, 0.75, 0.97), 0];
+  return slot === 0 || slot === 2 ? [0.15 * between(way, 0.08, 0.3, 0.44, 0.56) - CREWED.motor.kit[2] * left(part, way)[1] * ease((way - 0.48) / 0.2), slot ? ease((way - 0.55) / 0.2) * (0.08 - 0.03 * ease((way - 0.9) / 0.1)) : 0] : [0, 0]; // from the wheel and the bracket on they go straight in to their places, the last one a little farther out, and he stays so while it is seated: his thigh was in the frame rail. Before that a little ahead, past the tank of the kit
 };
 /** Where a man stands. `way` 0 at the kit, 1 at the car: 0 in reach, grip and lift, `u` in move, 1 in seat and release. */
 export function crewSpot(part: CrewPart, slot: number, car: Car, way: number): Spot {
@@ -107,7 +106,7 @@ export function crewed(q: Pick<Handling, "phase" | "u"> & { part?: string; slot?
   // a finger's breadth first, there the load is taken, then up from the knees; it comes straight with the car on the way
   else if (q.phase === "lift") { const y = u < 0.25 ? 0.015 * ease(u / 0.2) : 0.015 + (C.up - ky + car.y - 0.015) * ease((u - 0.25) / 0.75); m = moved(C, car, kx, ky - car.y + y, kz, C.turn); }
   else if (q.phase === "move") m = moved(C, car, kx * dl, C.up, kz * da, C.turn * (1 - ease(u * 1.4)));
-  else if (q.phase === "seat") { m = moved(C, car, 0, C.up * (1 - ease((u - 0.12) / 0.82)), 0, 0); if (me.ready) w = ease(u / 0.32); }
+  else if (q.phase === "seat") { m = moved(C, car, 0, C.up * (1 - ease((u - 0.12) / 0.82)), 0, 0); if (me.ready) w = ease(u / 0.28); }
   else { m = moved(C, car, 0, 0, 0, 0); on = "car"; w = q.phase === "release" ? 1 - ease(u) : 0; }
   const palm = (g: Grip): Palm => { const f = (v: V3): V3 => new THREE.Vector3(...v).transformDirection(m).toArray() as V3; return { p: new THREE.Vector3(...g.p).applyMatrix4(m).toArray() as V3, out: f(g.out), fingers: f(g.fingers), thick: g.thick, w }; };
   const e = m.elements; return { x: e[12], y: e[13], z: e[14], yaw: wrap(Math.atan2(e[8], e[10])), on, left: palm(me.left), right: palm(me.right), m };
