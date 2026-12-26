@@ -984,6 +984,23 @@
      "gain": 2.0
     }
    ]
+  },
+  "wheel_carry": {
+   "seconds": 1.133,
+   "hits": [
+    {
+     "phase": 0.265,
+     "hand": "R",
+     "kind": "heel",
+     "gain": -1.0
+    },
+    {
+     "phase": 0.706,
+     "hand": "L",
+     "kind": "heel",
+     "gain": 0.0
+    }
+   ]
   }
  }
 }

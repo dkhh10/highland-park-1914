@@ -80,7 +80,8 @@ export class Loads {
       case "wheels": {
         const out: Item[] = [];
         // beside a stand they stand on their treads, as they were set down: a wheel is rolled to its hub (core/wheelsA.ts)
-        if (kit) { AT_CAR.forEach((at, k) => { const w = wheelInKit(at, i), t = 0.05 * (hash(i * 5.3 + k) - 0.5); out.push([k < 2 ? "wheel_f" : "wheel_r", new THREE.Matrix4().makeTranslation(w.l - KIT_AT.wheels[1], WHEEL.r * Math.cos(t), w.a - KIT_AT.wheels[0]).multiply(O.makeRotationY(w.turn)).multiply(O.makeRotationZ(t)).multiply(O.makeRotationX(hash(i * 3 + k) * 6.28))]); }); return out; }
+        // a spoke lies level, for by two spokes he lifts it (handling.ts)
+        if (kit) { AT_CAR.forEach((at, k) => { const w = wheelInKit(at, i), t = 0.05 * (hash(i * 5.3 + k) - 0.5); out.push([k < 2 ? "wheel_f" : "wheel_r", new THREE.Matrix4().makeTranslation(w.l - KIT_AT.wheels[1], WHEEL.r * Math.cos(t), w.a - KIT_AT.wheels[0]).multiply(O.makeRotationY(w.turn)).multiply(O.makeRotationZ(t)).multiply(O.makeRotationX((Math.floor(hash(i * 3 + k) * 12) * Math.PI) / 6))]); }); return out; }
         for (let k = 0; k < 4; k++) {
           const w = i * 4 + k, g = k < 2 ? "wheel_f" : "wheel_r";
           { const row = w % 4, col = (w >> 2) % 2, tier = w >> 3; out.push([g, pose(col ? 15.6 : -15.4, -8.4 + row * 5.0, 15.2 + tier * 30.2, 0, 0, 0).multiply(pose(0, 0, 0, 0, hash(w) * 360, 0))]); }

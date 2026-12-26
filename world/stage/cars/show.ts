@@ -55,7 +55,7 @@ export class Show {
   private readonly hand = new Map<number, Held>(); private readonly what = new Map<number, Handling>();
   /** Wheels on which the nut is still in his fingers (drawn by the men module). */
   private readonly bare = new Set<number>();
-  private readonly turn = new Map<number, { x: number; z: number; a: number; off: number | null; tilt: THREE.Quaternion; way: number }>();
+  private readonly turn = new Map<number, { x: number; z: number; a: number; y: number; off: number | null; tilt: THREE.Quaternion; way: number }>();
   private taken(f: StageFrame): void {
     this.hand.clear(); this.what.clear(); this.bare.clear();
     for (const m of f.men) {
@@ -73,9 +73,9 @@ export class Show {
       B.makeRotationY(h.yaw).setPosition(h.x, h.y, h.z).invert().multiply(from);
       const lean = new THREE.Quaternion(), a = found ? new THREE.Euler().setFromRotationMatrix(B, "ZYX").x : 0;
       if (found) lean.setFromRotationMatrix(B.multiply(A.makeRotationX(-a)));
-      this.turn.set(k, (t = { x: h.x, z: h.z, a, off: null, tilt: lean, way: 0 }));
+      this.turn.set(k, (t = { x: h.x, z: h.z, y: h.y, a, off: null, tilt: lean, way: 0 }));
     }
-    const e = Math.hypot(h.x - t.x, h.z - t.z); t.way += e;
+    const e = Math.hypot(h.x - t.x, h.z - t.z); t.way += h.on === "hands" ? Math.hypot(e, h.y - t.y) : e; t.y = h.y;
     if (h.on === "floor") {
       const d = ((h.x - t.x) * Math.sin(h.yaw) + (h.z - t.z) * Math.cos(h.yaw)) / WHEEL.r; t.a += d;
       // at the end of the way a spoke lies level, for he lifts it by two spokes: the at most 15 degrees that are missing are spread over the way that is left (handling.ts footing: how far he has come at u)

@@ -33,8 +33,8 @@ export const CLIPS: Record<ClipName, { seconds: number; speed: number; hand?: re
   wheel_lift_r: { seconds: 4.433, speed: 0, phases: { regrip: [0, 0.4545], lift: [0.4545, 0.75], seat: [0.75, 0.9318], release: [0.9318, 1] } },
   wheel_roll_l: { seconds: 1.333, speed: 1.0944 },
   wheel_lift_l: { seconds: 4.433, speed: 0, phases: { regrip: [0, 0.4545], lift: [0.4545, 0.75], seat: [0.75, 0.9318], release: [0.9318, 1] } },
-  wheel_nut: { seconds: 3.7, speed: 0, hand: [0, 0.657, 0.4], pivot: [1.094, 0.23] },
-  wheel_wrench: { seconds: 3.7, speed: 0, hand: [0, 0.657, 0.38], pivot: [1.09, 0.234] },
+  wheel_nut: { seconds: 3.7, speed: 0, hand: [0, 0.657, 0.4], pivot: [1.096, 0.242] },
+  wheel_wrench: { seconds: 3.7, speed: 0, hand: [0, 0.657, 0.38], pivot: [1.094, 0.244] },
   wheel_hold_r: { seconds: 3.933, speed: 0 },
   wheel_hold_l: { seconds: 3.933, speed: 0 },
   push_car_side: { seconds: 1.367, speed: 1.0585 },
@@ -57,8 +57,8 @@ export const CLIPS: Record<ClipName, { seconds: number; speed: number; hand?: re
   dash_seat_l: { seconds: 2.933, speed: 0, phases: { seat: [0, 0.8276], release: [0.8276, 1] } },
   dash_lift_r: { seconds: 2.233, speed: 0, phases: { reach: [0, 0.2727], grip: [0.2727, 0.4091], lift: [0.4091, 1] } },
   dash_seat_r: { seconds: 2.933, speed: 0, phases: { seat: [0, 0.8276], release: [0.8276, 1] } },
-  wheel_fetch: { seconds: 0.5, speed: 0, hand: [0, 0.657, 0.4], pivot: [1.109, 0.217] },
-  wheel_draw: { seconds: 0.5, speed: 0, hand: [0, 0.657, 0.38], pivot: [1.115, 0.209] },
+  wheel_fetch: { seconds: 0.5, speed: 0, hand: [0, 0.657, 0.4], pivot: [1.11, 0.231] },
+  wheel_draw: { seconds: 0.5, speed: 0, hand: [0, 0.657, 0.38], pivot: [1.119, 0.219] },
   tank_lift_l: { seconds: 2.233, speed: 0, phases: { reach: [0, 0.2727], grip: [0.2727, 0.4091], lift: [0.4091, 1] } },
   tank_seat_l: { seconds: 2.933, speed: 0, phases: { seat: [0, 0.8276], release: [0.8276, 1] } },
   tank_lift_r: { seconds: 2.233, speed: 0, phases: { reach: [0, 0.2727], grip: [0.2727, 0.4091], lift: [0.4091, 1] } },
@@ -79,5 +79,6 @@ export const CLIPS: Record<ClipName, { seconds: number; speed: number; hand?: re
   wait_post: { seconds: 10.467, speed: 0 },
   wait_sill: { seconds: 10.467, speed: 0 },
   wait_squat: { seconds: 11.1, speed: 0 },
+  wheel_carry: { seconds: 1.133, speed: 0.9298 },
 };
-export type ClipName = "stand_rest" | "stand_look" | "stand_hips" | "stand_fold" | "stand_watch" | "stand_wipe" | "stand_hold" | "walk" | "carry" | "push" | "push_stand" | "frame_low" | "bend_low" | "kneel" | "line_wrench" | "line_low" | "line_fit" | "sit" | "line_hammer" | "line_tap" | "frame_tap" | "frame_fit" | "rail_fit" | "low_fit" | "line_brace" | "hold_load" | "stand_tool" | "stand_pocket" | "carry_side" | "wheel_roll_r" | "wheel_lift_r" | "wheel_roll_l" | "wheel_lift_l" | "wheel_nut" | "wheel_wrench" | "wheel_hold_r" | "wheel_hold_l" | "push_car_side" | "push_car_side_stand" | "push_car_rear" | "push_car_rear_stand" | "fetch_lift_l" | "fetch_seat_l" | "fetch_hold_l" | "fetch_carry_l" | "fetch_lift_r" | "fetch_seat_r" | "fetch_hold_r" | "fetch_carry_r" | "crew_lift" | "crew_walk" | "crew_seat" | "crew_guide" | "dash_lift_l" | "dash_seat_l" | "dash_lift_r" | "dash_seat_r" | "wheel_fetch" | "wheel_draw" | "tank_lift_l" | "tank_seat_l" | "tank_lift_r" | "tank_seat_r" | "crew_floor" | "crew_down" | "hoist_lead" | "board_l" | "board_r" | "walk_fast" | "hoist_gear" | "wait_shift" | "wait_hips" | "wait_fold" | "wait_wipe" | "wait_talk" | "wait_hear" | "wait_post" | "wait_sill" | "wait_squat";
+export type ClipName = "stand_rest" | "stand_look" | "stand_hips" | "stand_fold" | "stand_watch" | "stand_wipe" | "stand_hold" | "walk" | "carry" | "push" | "push_stand" | "frame_low" | "bend_low" | "kneel" | "line_wrench" | "line_low" | "line_fit" | "sit" | "line_hammer" | "line_tap" | "frame_tap" | "frame_fit" | "rail_fit" | "low_fit" | "line_brace" | "hold_load" | "stand_tool" | "stand_pocket" | "carry_side" | "wheel_roll_r" | "wheel_lift_r" | "wheel_roll_l" | "wheel_lift_l" | "wheel_nut" | "wheel_wrench" | "wheel_hold_r" | "wheel_hold_l" | "push_car_side" | "push_car_side_stand" | "push_car_rear" | "push_car_rear_stand" | "fetch_lift_l" | "fetch_seat_l" | "fetch_hold_l" | "fetch_carry_l" | "fetch_lift_r" | "fetch_seat_r" | "fetch_hold_r" | "fetch_carry_r" | "crew_lift" | "crew_walk" | "crew_seat" | "crew_guide" | "dash_lift_l" | "dash_seat_l" | "dash_lift_r" | "dash_seat_r" | "wheel_fetch" | "wheel_draw" | "tank_lift_l" | "tank_seat_l" | "tank_lift_r" | "tank_seat_r" | "crew_floor" | "crew_down" | "hoist_lead" | "board_l" | "board_r" | "walk_fast" | "hoist_gear" | "wait_shift" | "wait_hips" | "wait_fold" | "wait_wipe" | "wait_talk" | "wait_hear" | "wait_post" | "wait_sill" | "wait_squat" | "wheel_carry";

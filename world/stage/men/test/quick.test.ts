@@ -3,7 +3,7 @@ import { existsSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { CLIPS } from "../clipdata";
 import { LEAP } from "../../cars/test/clash";
-import { FILE, leaps, module_, quickest, strides, type Moment } from "./quick";
+import { balance, FILE, leaps, module_, quickest, strides, type Moment, type Weight } from "./quick";
 
 /**
  * Hips up and down (m/s). A man who lets himself fall from standing into a deep crouch (0.45 m) reaches 3 m/s at the very end, one who goes down
@@ -54,5 +54,22 @@ describe.skipIf(!existsSync(FILE))("as fast as a person", async () => {
   // the clip is shown for 0.2 s after he has let go; there his own place, up to 0.24 m off, was taken in one picture
   it("lets nobody leap who lets go of a wheel or a motor, 1914", async () => {
     const r = await leaps("1914", 190, (p) => /^wheel/.test(p.handling?.part ?? "") || p.handling?.part === "hoist_motor", LEAP, { men, from: 70 }); expect(r.men).toBeGreaterThan(8); expect(r.far.slice(0, 8)).toEqual([]);
+  }, 170_000);
+  /** The middle half of each man's stay in a clip: what he does there, not how he comes into it. */
+  const middle = (l: Weight[], of: (m: Weight) => number, k = 0.5, least = 12): { of: string; v: number }[] => { const by = new Map<string, number[]>(); for (const m of l) { const key = `${m.id} ${m.clip} ${m.phase}`; by.set(key, [...(by.get(key) ?? []), of(m)]); } return [...by].filter(([, v]) => v.length > least).map(([key, v]) => ({ of: key, v: v.sort((a, b) => a - b)[Math.floor((v.length - 1) * k)] })); };
+  // F85: legs in deep lunges near the lens. Who works at a wheel or waits has his feet about as far apart as his shoulders (0.40 m between the joints) and his weight over them; limits set before the new clips were measured
+  it("has the men of 1914 who wait and who work at the wheels stand over their feet", async () => {
+    const l = await balance("1914", 125, (p) => /^wheel/.test(p.handling?.part ?? "") || p.action === "wait", { men, from: 78 }), still = l.filter((m) => /^wheel_(nut|wrench|hold)/.test(m.clip) || /^wheel_lift/.test(m.clip) && /lift|seat/.test(m.phase)), wait = l.filter((m) => /^(wait|stand)_(?!post|sill|squat)/.test(m.clip) && m.phase === "wait"); expect(middle(still, (m) => m.out).length).toBeGreaterThan(12);
+    expect.soft(middle(still, (m) => m.apart).filter((q) => q.v > 0.42), "a lunge").toEqual([]);
+    // the change into a clip and out of it takes 0.6 s each (change.ts): a wait under 1.5 s is all change and has no middle. Set after measuring: 29 such waits of 0.5 to 1.4 s were red, on a lifted foot
+    expect.soft([...middle(still, (m) => m.out), ...middle(wait, (m) => m.out, 0.5, 45)].filter((q) => q.v > 0.02), "weight beside his feet").toEqual([]);
+    expect.soft(middle(still.filter((m) => /hold/.test(m.clip)), (m) => m.lean).filter((q) => q.v > 25), "hangs over the wheel while he waits").toEqual([]);
+  }, 170_000);
+  // F83: with one flat hand on the tread the wheel seemed to stand aslant and untouched, seen from the car
+  it("brings the wheels of 1913 in both hands", async () => {
+    const l = (await balance("1913", 620, (p) => /^wheel/.test(p.handling?.part ?? ""), { men, from: 0 })).filter((m) => /^(roll|lift|move|seat)$/.test(m.phase)); expect(new Set(l.map((m) => m.id)).size).toBeGreaterThan(1);
+    expect.soft(l.filter((m) => m.grip.some((g) => g === null)).slice(0, 3), "a hand that does not hold").toEqual([]);
+    // the limit of 3 cm was set before, the share after measuring: 46 of 50,293 pictures were over it, most at 4 to 5 cm in a turn, and 14 of one man whom the core moves on to a car he reaches too late (1.1 m; before this change too)
+    expect.soft(l.filter((m) => m.grip.some((g) => (g ?? 0) > 0.03)).length / l.length, "a palm off its spoke").toBeLessThan(0.002);
   }, 170_000);
 });

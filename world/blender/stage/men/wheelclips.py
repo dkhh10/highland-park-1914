@@ -4,10 +4,11 @@ lifts: x to his left, z to the hub, sampled by tools/men_handle.ts): the hips al
 from scipy.interpolate import PchipInterpolator
 from hoistclips import *
 
-AT = np.array([-.05, 0., .24])                                  # he stands this far ahead of his place, so that his arm hangs down to the tread: from the place itself he had to lean over, the other shoulder went up
-LEAN = 13.                                                       # bent forward so far beside the wheel (degrees)
+AT = np.array([-.08, 0., .30])                                  # he stands this far ahead of his place, so that his arm hangs down to the tread: from the place itself he had to lean over, the other shoulder went up
+LEAN = 9.                                                       # bent forward so far beside the wheel (degrees)
+SIDE, SINK = 14., .08                                             # bent over to it (degrees) and down in his knees (m)
 HOLD = {"L": (.125, .055, 12.), "R": (-.105, -.055, -16.)}       # feet beside the wheel, seen from AT (x, z, turn in degrees)
-LIFT = {"L": (.21, .10, 20.), "R": (-.21, -.10, -24.)}           # feet before the wheel: those of the clips at the nut
+LIFT = CROUCH                                                    # feet before the wheel: those of the clips at the nut
 def over_top(J, a):
     """Right palm over the crown of the tyre as in handling.ts (`wheel_top`, DRAPE), a rad of the tread ahead of the top."""
     q = np.radians(35); up = np.array([0, np.cos(a), np.sin(a)]); n = up * np.cos(q) + np.array([-np.sin(q), 0, 0]); f = np.array([-np.sin(.8 * np.pi / 2), 0, np.cos(.8 * np.pi / 2)]); f = unit3(f - n * (f @ n)); return [("R", ROLL_AT + up * (R_TREAD - TYRE / 2) + n * TYRE / 2, across(J, "R", f, -n), -n, (-.8, .1, -1.), TOP_GRIP)]
@@ -56,14 +57,31 @@ def wheel_roll(B, name, slow=1.18):
     B.fixed = True; R, r = B.reach(R, r, lambda i: over_top(J, push[i] / R_TREAD)); B.fixed = False; R = eyes_on(R, r, J, lambda i: np.array([-.35, .3, 2.6])); return R, r, dict(speed=v, part=np.broadcast_to(ROLL_AT, (n, 3)))
 
 
+CARRY_BACK, CARRY_STEP = -7., .72   # he leans back against the weight (degrees), and his steps are this much shorter than without it: his shins stay clear of the tyre (estimates)
+def wheel_carry(B, name):
+    """1913: the wheel before him in both hands, against his body (`BORNE` in handling.ts): a spoke in each, short steps, the trunk back, he looks over it to where he goes."""
+    z = np.load(os.path.join(CACHE, "crowd_%s.npz" % name)); J = B.J; R, r = z["walk_R"].copy(), z["walk_root"].copy(); v = float(z["walk_speed"]) * CARRY_STEP; T = len(R); P = fk_all(J, R, r); an, ft = {}, {k: R[:, BI["foot." + k]].copy() for k in "LR"}
+    for k in "LR": a = P[:, BI["foot." + k]].copy(); a[:, 2] = (a[:, 2] - a[:, 2].mean()) * CARRY_STEP + a[:, 2].mean() * CARRY_STEP - .02; an[k] = a
+    r = r - [0, .022, .02]; R = spine_pitch(R, CARRY_BACK, (.2, .5, .8, 1, 1, .7, .3, .1)); R, r = legs_t(B, R, r, an, ft)
+    Tb = table(); F = Tb["frames"]; f = [q for q in F if q["phase"] == "lift"][-1]; inv = own_(-f["man"]["yaw"]); at = lambda q: inv @ (np.array(q) - np.array(f["man"]["p"]) * [1, 0, 1]); hub = at(f["hub"]); up = np.array([0, .80, .32]) - hub * [0, 1, 1]; grip = {k: (at(f[n]["p"]) + up, inv @ np.array(f[n]["out"]), inv @ np.array(f[n]["fingers"])) for k, n in (("L", "left"), ("R", "right"))}; M = np.array(f["m"], float).reshape(3, 4); M = np.concatenate([inv @ M[:, :3], (at(M[:, 3]) + up)[:, None]], 1)
+    def hands(i): return [(k, grip[k][0], across(J, k, grip[k][2], grip[k][1]), grip[k][1], (sg * .55, -.35, -.9), SPOKE_GRIP) for k, sg in (("L", 1), ("R", -1))]
+    B.fixed = True; R, r = B.reach(R, r, hands, lever=.5); B.fixed = False; R = eyes_on(R, r, J, lambda i: np.array([0., .75, 2.8])); s = Solid(name="wheel", cache=CACHE, M=np.broadcast_to(M, (T, 3, 4))); d = inside(B, R, r, s); print("  carry: deepest %.3f m at %d, trunk %.3f" % (d.max(), d.argmax(), B.above.max())); return R, r, dict(speed=v, part=np.broadcast_to(hub + up, (T, 3)), solid=s)
+
+
+def over_side(R, deg):
+    """The trunk bent to his right, from the hips up; the head stays nearly upright."""
+    R = R.copy(); d = np.radians(deg)
+    for i, s in enumerate((.25, .5, .75, .9, 1., .7, .4, .2)): R[:, i] = rot((0, 0, 1), d * s) @ R[:, i]
+    for k in ("clav.L", "clav.R", "uparm.L", "uparm.R", "forea.L", "forea.R", "foreb.L", "foreb.R", "hand.L", "hand.R"): R[:, BI[k]] = rot((0, 0, 1), d * (1. if k.startswith("clav") else .2)) @ R[:, BI[k]]
+    return R
 def beside(B, R, r, sway):
     """Stands at AT beside the wheel, the weight `sway` metres to his left; the free arm hangs."""
-    J = B.J; T = len(R); r = r + AT + np.stack([sway, -.055 - .8 * sway ** 2, 0 * sway], 1); R = tilt(R, LEAN); R[:, 0] = np.einsum("tij,tjk->tik", rot((0, 0, 1), -sway * 1.1), R[:, 0]); an, fr = {}, {}
+    J = B.J; T = len(R); r = r + AT + np.stack([sway, -SINK - .8 * sway ** 2, 0 * sway], 1); R = over_side(tilt(R, LEAN), SIDE); R[:, 0] = np.einsum("tij,tjk->tik", rot((0, 0, 1), -sway * 1.1), R[:, 0]); an, fr = {}, {}
     for k in "LR": x, z, y = HOLD[k]; a, f = print_(J, k, (x + AT[0], z + AT[2]), np.radians(y)); an[k], fr[k] = np.broadcast_to(a, (T, 3)), np.broadcast_to(f, (T, 3, 3))
     return knees(B, *legs_t(B, R, r, an, fr), .18)
 def wheel_hold(B, n=118):
-    """Waits for the car, his hand on the tread: upright, the weight goes from one leg to the other, he looks at what comes, down at the wheel, and up again. The loop is played slowly (timing.ts)."""
-    J = B.J; R, r = upright(B, n, True); ph = np.arange(n) / n; w = lambda q: np.sin(2 * np.pi * (ph + q)); sway = .038 * w(0) + .010 * np.sin(4 * np.pi * ph); breath = .5 * np.sin(6 * np.pi * ph)
+    """Waits for the car, his hand on the tread: upright, the weight goes from one leg to the other, he looks at what comes, down at the wheel, and up again. The loop is played slowly (timing.ts). Of the capture only the first picture: in the middle of it that man bends forward by 25 degrees more, which was drawn as hanging over the wheel (F85)."""
+    J = B.J; R, r = upright(B, n, True); R, r = np.repeat(R[:1], n, 0), np.repeat(r[:1], n, 0); ph = np.arange(n) / n; w = lambda q: np.sin(2 * np.pi * (ph + q)); sway = .038 * w(0) + .010 * np.sin(4 * np.pi * ph); breath = .5 * np.sin(6 * np.pi * ph)
     R, r = beside(B, R, r, sway); R = spine_yaw_t(R, 4. * w(.18)); R = spine_pitch_t(R, breath)
     B.fixed = True; R, r = B.reach(R, r, lambda i: over_top(J, .006 * np.sin(2 * np.pi * ph[i]) / R_TREAD)); B.fixed = False; down = ramp(ph, .44, .54) * (1 - ramp(ph, .64, .76))
     return eyes_on(R, r, J, lambda i: np.array([-1.05, .95, 2.6]) * (1 - down[i]) + np.array([-.45, .70, .95]) * down[i]), r, dict(part=np.broadcast_to(ROLL_AT, (n, 3)))
@@ -141,7 +159,7 @@ def film(path, B, R, r, mp, my, hub, times, yaw=.6, cell=(1.35, 2.0), cols=8, pi
 
 def all_(B, m):
     """name -> (R, root, dict): what `handle.clips` made until 26 December, walk, wait and lift now from here."""
-    out = {}; miss = lambda k: (print("  %s miss %.3f" % (k, B.miss)), setattr(B, "miss", 0)); nut = wheel_nut(B); miss("nut"); out["wheel_roll_r"] = wheel_roll(B, m); miss("roll"); out["wheel_lift_r"] = wheel_lift(B, nut); miss("lift"); out["wheel_hold_r"] = wheel_hold(B); miss("hold")
+    out = {}; miss = lambda k: (print("  %s miss %.3f" % (k, B.miss)), setattr(B, "miss", 0)); nut = wheel_nut(B); miss("nut"); out["wheel_roll_r"] = wheel_roll(B, m); miss("roll"); out["wheel_lift_r"] = wheel_lift(B, nut); miss("lift"); out["wheel_hold_r"] = wheel_hold(B); miss("hold"); out["wheel_carry"] = wheel_carry(B, m); miss("carry")
     for k in ("roll", "lift", "hold"): out["wheel_%s_l" % k] = mirrored(*out["wheel_%s_r" % k])
     for w, k in ((0, "side"), (1, "rear")): out["push_car_" + k] = push_car(B, m, w, True); out["push_car_%s_stand" % k] = push_car(B, m, w, False); miss("push " + k)
     out["wheel_nut"] = nut; out["wheel_wrench"] = wheel_wrench(B); miss("wrench"); out["wheel_fetch"], out["wheel_draw"] = wheel_pocket(B, out["wheel_nut"], out["wheel_wrench"]); miss("pocket"); return out
@@ -152,3 +170,4 @@ if __name__ == "__main__":   # wheelclips.py bodies picture
         V, J = body(MEN[m]["body"], MEN[m]["height"]); _, W = mh_skel(); B = Body(V, J, W); B.name = m; B.misses = []; print("==", m); nut = wheel_nut(B); R, r, d = wheel_lift(B, nut); mp, my, hub = B.hall; print("misses", B.misses); report(B, R, r, d)
         for q, yaw in (("a", -.7), ("b", 2.2)): film(sys.argv[2] + "_%s_%s.png" % (m, q), B, R, r, mp, my, hub, np.arange(0, 3.95, .125), yaw)
         R, r, d = wheel_hold(B); n = len(R); film(sys.argv[2] + "_%s_h.png" % m, B, R, r, np.zeros((n, 3)), np.zeros(n), np.broadcast_to(0., (n, 3)), np.linspace(0, n - 1, 8) / FPS, .5); film(sys.argv[2] + "_%s_i.png" % m, B, R, r, np.zeros((n, 3)), np.zeros(n), None, np.linspace(0, n - 1, 8) / FPS, 0.)
+        for q, (R, r, d) in (("c", wheel_carry(B, m)), ("n", nut), ("w", wheel_wrench(B)), ("r", wheel_roll(B, m))): n = len(R); hub = np.broadcast_to(d["part"][0], (n, 3)); [film(sys.argv[2] + "_%s_%s%d.png" % (m, q, j), B, R, r, np.zeros((n, 3)), np.zeros(n), hub, np.linspace(0, n - 1, 8) / FPS, yaw) for j, yaw in ((0, -1.2), (1, 2.5))]

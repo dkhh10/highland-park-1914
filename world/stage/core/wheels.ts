@@ -40,21 +40,25 @@ const PUT: readonly HandlingPhase[] = ["regrip", "lift", "seat", "release", "sta
 /** What gives way first when the operation is short, and grows when it is long. */
 const NUT: readonly HandlingPhase[] = ["rundown", "start", "tighten"];
 
+/** 1913: the wheel is taken up beside the car, carried in both hands, and let down to a hub that is no higher than the wheel on the floor: that takes longer than sliding it on (s; estimate). */
+const TAKE: readonly HandlingPhase[] = ["reach", "grip", "regrip", "lift"], DOWN = { s: 1.6, min: 1.2 };
+
 /**
  * The pieces from the start of the operation (s): the first wheel on, back to the row, the second one on. `late` moves the second fetch
- * back by so much (or forward), taken from the work on the other nut; `turn`: s on the spot before and after the way back; `lag`: s from the start of the operation to his first piece. `first`: metres that the first wheel is still to be rolled when the operation begins (1913). `short`: seconds missing even at the shortest times.
+ * back by so much (or forward), taken from the work on the other nut; `turn`: s on the spot before and after the way back; `lag`: s from the start of the operation to his first piece. `first`: metres the first wheel is carried after the operation has begun (1913: both wheels are, `roll` for the second). `short`: seconds missing even at the shortest times.
  */
 export function timetable(whole: number, back: number, roll: number, here: boolean, late = 0, lag = 0, turn = 0, first?: number): { pieces: Piece[]; short: number; lag: number } {
-  const L: { wheel: 0 | 1; phase: Piece["phase"]; s: number; min: number }[] = PUT.map((p) => ({ wheel: 0, ...step(p) }));
-  if (first !== undefined) L.unshift({ wheel: 0, ...step("reach") }, { wheel: 0, ...step("grip") }, { wheel: 0, phase: "roll", s: first / ROLL, min: first / 1.3 });
+  const both = first !== undefined, L: { wheel: 0 | 1; phase: Piece["phase"]; s: number; min: number }[] = [];
+  const borne = (wheel: 0 | 1, m: number): void => { for (const p of TAKE) L.push({ wheel, ...step(p) }); L.push({ wheel, phase: "move", s: m / ROLL, min: m / 1.3 }); for (const p of PUT) if (!TAKE.includes(p)) L.push({ wheel, ...step(p), ...(p === "seat" && DOWN) }); };
+  if (both) borne(0, first); else for (const p of PUT) L.push({ wheel: 0, ...step(p) });
   L.push({ wheel: 0, phase: "back", s: back / BACK + 0.3 + turn, min: back / BACK_MAX + 0.2 });
-  if (!here) L.push({ wheel: 1, ...step("reach") }, { wheel: 1, ...step("grip") }, { wheel: 1, phase: "roll", s: roll / ROLL, min: roll / 1.3 });
-  for (const p of PUT) L.push({ wheel: 1, ...step(p) });
+  if (both) borne(1, roll); else if (!here) L.push({ wheel: 1, ...step("reach") }, { wheel: 1, ...step("grip") }, { wheel: 1, phase: "roll", s: roll / ROLL, min: roll / 1.3 });
+  if (!both) for (const p of PUT) L.push({ wheel: 1, ...step(p) });
   lag = Math.max(0, Math.min(lag, 0.8 * (whole - L.reduce((a, q) => a + q.min, 0)))); // a short operation leaves less room for it
   const D = whole - lag;
   let miss = L.reduce((a, q) => a + q.s, 0) - D;
   if (miss < 0) { const w = L.filter((q) => (NUT as readonly string[]).includes(q.phase)), k = 1 - miss / w.reduce((a, q) => a + q.s, 0); for (const q of w) q.s *= k; miss = 0; }
-  else for (const some of [...NUT.map((p) => [p as string]), ["back", "reach", "grip", "roll", "regrip", "release", "seat", "lift"]]) {
+  else for (const some of [...NUT.map((p) => [p as string]), ["back", "reach", "grip", "roll", "move", "regrip", "release", "seat", "lift"]]) {
     const w = L.filter((q) => some.includes(q.phase)), can = w.reduce((a, q) => a + q.s - q.min, 0); if (miss <= 0 || can <= 0) continue;
     const k = Math.min(1, miss / can); miss -= k * can; for (const q of w) q.s -= k * (q.s - q.min);
   }

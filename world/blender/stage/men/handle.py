@@ -178,8 +178,9 @@ def wheel_lift(B):
 HUB_Y = .657   # lowest hub in the hall; higher ones only bend the arms more
 NUT = np.array([0., HUB_Y, .40]); TYRE_AT = lambda deg: np.array([R_TREAD * np.cos(np.radians(deg)), HUB_Y + R_TREAD * np.sin(np.radians(deg)), .50])
 KNEES = knees
+CROUCH = {"L": (.155, .04, 16.), "R": (-.155, -.05, -18.)}   # feet before the wheel (x, z, turn in degrees): under his shoulders and nearly side by side. Until 26 December .42 m apart and .20 m one behind the other: near the lens a lunge (F85)
 def stoop(B, trial="62_01", lo=110, hi=300, n=(110, 150), knees=.205, back=4, z=-.10):
-    R, r = B.cut(trial, lo, hi, n); R = spine_pitch(R, back); R, r = B.plant(R, r, {"L": (.21, .10, 20), "R": (-.21, -.10, -24)}); r = r + [0, -knees, z]; return KNEES(B, *B.legs(R, r))
+    R, r = B.cut(trial, lo, hi, n); R = spine_pitch(R, back); R, r = B.plant(R, r, CROUCH); r = r + [0, -knees, z]; return KNEES(B, *B.legs(R, r))
 def on_tyre(deg, wob=0.):
     a = np.radians(deg); o = np.array([-np.cos(a), -np.sin(a), 0]); return TYRE_AT(deg) + o * .0135 + [0, wob, 0], o
 def on_axle():
