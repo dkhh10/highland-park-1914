@@ -41,7 +41,7 @@ for (const kv of (q.get("set") ?? "").split(",").filter(Boolean)) {
   if (k === "scale") pipe.scale = Number(v);
   else if (k === "settled") pipe.settled = Number(v);
   else if (k === "haze" || k === "ssr_share") pipe.share[k === "haze" ? "haze" : "ssr"] = Number(v);
-  else if (k === "dark" || k === "bright") pipe.local[k].value = Number(v);
+  else if (k in pipe.local) pipe.local[k as "dark"].value = Number(v);
   else if (k in pipe.on) (pipe.on as Record<string, boolean>)[k] = v !== "0";
 }
 const visitor = new Visitor($("view"));

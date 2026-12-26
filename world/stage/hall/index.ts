@@ -9,7 +9,8 @@ import { HALL_DIR, SUN_REF, type HallLayout, type LayerInfo } from "./constants"
 import { buildExterior, extMaterial, type Exterior } from "./exterior";
 import { PartField, type PartMeta } from "./instances";
 import { makeMaterials, type HallMaterials } from "./materials";
-import { flatProbes, parseProbes, type ProbeGrid } from "./probes";
+import { place } from "./place";
+import { flatProbes, parseProbes, sampleProbes, type ProbeGrid } from "./probes";
 import { setSkySun, uLight } from "./sky";
 import { loadLayers, loadPlain } from "./textures";
 
@@ -102,7 +103,12 @@ export function createHall(): StageModule & { stats(): { draws: number; tris: nu
     },
     setYear(y) { apply(y); },
     update() {
-      uLight.value = ctx.sun.intensity / SUN_REF; fields[year]?.update(ctx.camera); ext.update(ctx.camera); },
+      uLight.value = ctx.sun.intensity / SUN_REF; fields[year]?.update(ctx.camera); ext.update(ctx.camera);
+      const e = ctx.camera.matrixWorld.elements, p = probes[year], x = THREE.MathUtils;
+      // through the wall and the open roof it fades within a metre and a half
+      place.inside.value = p ? x.smoothstep(layout.x[1] + 0.5 - e[12], 0, 1.5) * x.smoothstep(e[12] - layout.x[0] + 0.5, 0, 1.5) * x.smoothstep(layout.clear + 0.8 - e[13], 0, 0.8) : 0;
+      if (p) place.light.value = Math.max(0.004, sampleProbes(p, e[12], Math.min(e[13], 1.7), e[14]).reduce((a, q, i) => a + q[0] * [0.2126, 0.7152, 0.0722][i], 0)) * uLight.value;
+    },
     blockers(): readonly WalkBlocker[] { return layout.blockers[year].map(([minX, maxX, minZ, maxZ]) => ({ minX, maxX, minZ, maxZ })); },
     stats() { const s = fields[year]?.stats() ?? { draws: 0, tris: 0 }; return { draws: s.draws + ext.draws, tris: s.tris + ext.tris }; },
     force() { fields[year]?.update(ctx.camera, true); },

@@ -62,6 +62,13 @@ set `material.userData.noHallLight = true` before their first render.
   three rays of the cone, one place on each, others in every frame, tested against the core's near sun shadow map, where men, trucks and cars stand too. A place
   counts as filled up to 0.5 m behind what the sun meets there (estimate). It works within 9 m of the windows and 18 m of the visitor;
   piers and sills come from the analytic window wall. Not on WebGL2, where the map has no raw depths.
+- **Things on the way.** Below 1.7 m, from 6 m on, each metre of the way to the windows takes a seventh of their mirror image (`clearWay` in
+  `ambient.ts`, estimate): racks, cars and men stand there. Without it the dado of the west wall shone in patches.
+- **Floor reflections that end behind something** count as stopped, with the colour seen there (`veiled` in `core/pipeline.ts`). Taken for "nothing met", they
+  let the window shine through and lay round feet, pipes and rails like frost. Only floor pixels are averaged with each other.
+- **Haze** glows with the mean of the baked probes over pi, by distance from the windows, times the light at the visitor's place. Until 26 December it
+  had a constant floor of 0.02, about 2.5 times too bright in the west: a grey veil that was most of the light on the floor of the stores.
+- **`hall/place.ts`** gives the core the mean irradiance at the visitor's head, for the eye.
 - **Roughness of the slab** (estimates): dusty 0.6 to 0.75, truck lanes 0.12 less, oil 0.44 to 0.60, fresh drips 0.42, standing water 0.035.
 - The reflected room light on the floor is grey, not coloured: the core's floor reflections take the hall's share away again as
   one grey number, and a coloured share would leave its hue behind (`hallGreyShine` in `ambient.ts`).

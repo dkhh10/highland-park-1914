@@ -9,7 +9,7 @@ import { probeTextures, type ProbeGrid } from "./probes";
 import { uNoise } from "../core/sunshadow";
 import { skySoft, uLight } from "./sky";
 
-const { Fn, If, vec3, vec4, float, max, min, clamp, mix, fract, abs, dot, texture3D, uniform, normalWorld, positionWorld, positionViewDirection, normalView, cameraWorldMatrix, roughness, pow, select, step, smoothstep, texture, ivec2, vec2, screenCoordinate, interleavedGradientNoise } = TSL as any;
+const { Fn, If, vec3, vec4, float, max, min, clamp, mix, fract, abs, dot, exp, texture3D, uniform, normalWorld, positionWorld, positionViewDirection, normalView, cameraWorldMatrix, roughness, pow, select, step, smoothstep, texture, ivec2, vec2, screenCoordinate, interleavedGradientNoise } = TSL as any;
 
 /** Width of the cone a GGX surface of roughness r gathers from, per metre of the way: the lobe falls to half at 0.64 r^2 from its normal, twice that in the reflection, to either side. */
 const CONE = 2.2;
@@ -101,7 +101,10 @@ export class HallAmbient {
     const band = (v: any, a: number, b: number) => clamp(min(v.add(bE.mul(0.5)), float(b)).sub(max(v.sub(bE.mul(0.5)), float(a))).div(bE), 0, 1);
     const zb = fract(hE.z.negate().sub(R.y0).div(R.bay)).mul(R.bay);
     const wide = clamp(bE.sub(1.5).div(4), 0, 1);
-    const open = mix(band(zb, 0.61, R.bay - 0.61), float(0.8), wide).mul(band(hE.y, 0.914, 3.505)).mul(clamp(d.x.mul(12), 0, 1));
+    // Across the hall the way to the windows leads past racks, cars and men up to about 1.7 m high: from 6 m on, each metre below that height takes
+    // a seventh (estimate). Without it the dado of the stores, 23 m away behind all of it, shone in patches as if the hall were empty
+    const low = clamp(float(1.7).sub(pos.y).div(max(hE.y, 1.71).sub(pos.y).max(0.01)), 0, 1).mul(step(pos.y, 1.7)), clearWay = exp(te.sub(6).max(0).mul(low).mul(-0.15));
+    const open = mix(band(zb, 0.61, R.bay - 0.61), float(0.8), wide).mul(band(hE.y, 0.914, 3.505)).mul(clamp(d.x.mul(12), 0, 1)).mul(clearWay);
     // sash bars, seen only in near-mirror reflections
     const bar = (v: any, pitch: number, w: number) => { const f = abs(fract(v.div(pitch)).sub(0.5)).mul(-1).add(0.5).mul(pitch); return mix(float(1), clamp(f.sub(w / 2).div(bE).add(0.5), 0, 1), clamp(float(pitch * 0.6).sub(bE).div(pitch * 0.6), 0, 1)); };
     const bars = bar(zb.sub(0.6096), 0.3251, 0.034).mul(bar(hE.y.sub(0.9144), 0.5182, 0.034)).mul(mix(0.98, 0.86, clamp(bE.div(0.3), 0, 1)));

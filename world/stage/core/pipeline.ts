@@ -10,6 +10,7 @@ import * as TSL from "three/tsl";
 import type { StageSun, StageTier, Year } from "../contract";
 import { dayOfYear, sunDirectionWorld, sunPosition } from "../../src/lighting/sun";
 import { FT, HALL, JOHN_R } from "./plan";
+import { place } from "../hall/place";
 import { overlay } from "./overlay";
 import { curveTexture, FROM, GRID, TO } from "./curve";
 import { poolStats } from "./pool";
@@ -45,6 +46,10 @@ const ambD = property("vec3", "stageAmbientDiffuse"), ambS = property("vec3", "s
 interface Tier { scale: number; ao: number; ssr: boolean; shafts: number; shadow: boolean }
 /** The light that the eye opens for (exposed; the meter's target below). */
 const MIDDLE = 0.135;
+/** Exposure of the eye at the windows. Where it opens further, bright places keep nearly this one: each part of the eye adapts to what it sees. */
+const AT_WINDOW = 3;
+/** Radiance around the visitor for a mean irradiance of 1: reflectance 0.3 / pi, and half as much again for windows and sun (estimate; agrees with the meter at both windows and stores). */
+const AROUND = 0.11;
 const TIERS: Record<StageTier, Tier> = {
   high: { scale: 0.55, ao: 8, ssr: true, shafts: 18, shadow: true },
   medium: { scale: 0.5, ao: 6, ssr: true, shafts: 12, shadow: true },
@@ -84,8 +89,10 @@ export class Pipeline {
   /** Switches for measuring and for critics' A/B views. */
   readonly on = { ao: true, ssr: true, shafts: true, bloom: true, lens: true };
   /** How far the eye takes up what it looks at: shares of the way from a place's own brightness to the middle one, below and above it, and how much more for dark things close by. */
-  readonly local = { dark: uniform(0.08), bright: uniform(0.1), near: uniform(0.2) }; // with .3, .35 and .25 it pressed 8 stops of the hall into 5.5, and the sun went grey
+  readonly local = { dark: uniform(0.08), bright: uniform(0.1), near: uniform(0.2), /** Share of the place in the adaptation, the rest is what he looks at. */ place: uniform(0.4), /** Further help for dark places when the eye is wide open. */ deep: uniform(0.2) }; // with .3, .35 and .25 it pressed 8 stops of the hall into 5.5, and the sun went grey
   full = true;
+  /** Rays of the floor that end behind something count as stopped (off: for proof). */
+  readonly veils = uniform(true, "bool");
   private readonly T: Tier;
   /** Render size over output size, the size of the settled picture over output size, and how much of the dear effects is drawn (core/governor.ts). */
   scale: number; settled = 1;
@@ -200,6 +207,7 @@ export class Pipeline {
     const clear = JOHN_R.clearHeight * FT;
 
     // ---------------------------------------------------------- contact occlusion (GTAO, half size)
+    this.tEye = texture(this.eyeRT[0].texture);
     const ao = Fn(() => {
       const p = snap(uv()).toVar(), d = depthAt(p).toVar(), res = vec2(1, 100).toVar();
       If(d.lessThan(1), () => {
@@ -232,15 +240,16 @@ export class Pipeline {
     const FLAT = 0.015; // the floor itself, not the hammer that lies on it: a metal reflects otherwise
     const tOld = (this.tOld = texture(this.litRT[1].texture)), tSsrOld = (this.tSsrOld = texture(this.ssrRT[1].texture));
     const ssr = Fn(() => {
-      const p = snap(uv()).toVar(), d = depthAt(p).toVar(), res = vec4(0).toVar(), G = tG.load(px(p)).toVar();
+      const p = snap(uv()).toVar(), d = depthAt(p).toVar(), res = vec4(0, 0, 0, -1).toVar(), G = tG.load(px(p)).toVar(); // below zero: no floor here, nobody averages it in
       const P = viewAt(p, d).toVar(), Pw = toWorld(P).toVar(), Nw = u.viewInv.mul(vec4(G.xyz.normalize(), 0)).xyz.toVar();
       If(d.lessThan(1).and(Nw.y.greaterThan(0.9)).and(Pw.y.lessThan(FLAT)).and(G.w.lessThan(0.75)).and(Pw.x.lessThan(HALL.maxX)), () => {
+        res.assign(vec4(0));
         // one sharp ray, spread by the roughness, a different one each frame
         const a = G.w.mul(G.w).toVar(), r1 = ign(5), r2 = ign(41).mul(Math.PI * 2), th = sqrt(a.mul(a).mul(r1).div(r1.mul(0.9).oneMinus().max(0.02))).min(0.6);
         const h = Nw.add(vec3(cos(r2), 0, sin(r2)).mul(th)).normalize(), I = Pw.sub(u.viewInv.element(3).xyz).normalize();
         const Rw = reflect(I, h).toVar();
         Rw.y.assign(max(Rw.y, 0.015)); Rw.assign(Rw.normalize());
-        const Rv = u.view.mul(vec4(Rw, 0)).xyz.toVar(), j = ign(29).toVar(), prev = float(0).toVar(), hit = float(0).toVar(), t = float(0).toVar();
+        const Rv = u.view.mul(vec4(Rw, 0)).xyz.toVar(), j = ign(29).toVar(), prev = float(0).toVar(), hit = float(0).toVar(), t = float(0).toVar(), veiled = float(0).toVar(), gap = float(1e4).toVar(), over = vec2(0).toVar();
         const proj = (v: any) => { const c = u.proj.mul(vec4(v, 1)); const n = c.xy.div(c.w); return vec2(n.x.mul(0.5).add(0.5), n.y.mul(-0.5).add(0.5)); };
         const N = 22;
         Loop({ start: int(0), end: int(N), type: "int", condition: "<" }, ({ i }: any) => {
@@ -252,6 +261,9 @@ export class Pipeline {
           If(q.x.lessThan(0).or(q.x.greaterThan(1)).or(q.y.lessThan(0)).or(q.y.greaterThan(1)), () => { Break(); });
           const dz = viewZ(depthAt(q)).sub(X.z).toVar(); // > 0: something stands in front of the ray
           If(dz.greaterThan(0).and(dz.lessThan(t.sub(prev).mul(1.2).add(0.25))), () => { hit.assign(1); Break(); });
+          // Behind something, out of sight. A ray that comes out again in front of what is seen there was free; one that is still behind when
+          // it ends has met something that cannot be seen. That is no window: taken for one it lay round feet, pipes and rails like frost
+          If(dz.greaterThan(0), () => { veiled.assign(1); If(dz.lessThan(gap), () => { gap.assign(dz); over.assign(q); }); }).Else(() => { veiled.assign(0); gap.assign(1e4); });
           prev.assign(t);
         });
         If(hit.greaterThan(0.5), () => {
@@ -261,14 +273,19 @@ export class Pipeline {
           const c = tCol.load(px(q)).rgb.min(vec3(12));
           res.assign(vec4(c.mul(fade), fade));
         });
+        If(hit.lessThan(0.5).and(veiled.greaterThan(0.5)).and(this.veils), () => { res.assign(vec4(tCol.load(px(over)).rgb.min(vec3(12)), 1)); });
         // one ray per pixel is a coarse guess: it is averaged with those of the frames before on the same bit of floor, or the
         // spread of the rays stands as a fine pattern beside the rails that the temporal upscaling cannot settle
         const V0 = u.viewOld.mul(vec4(Pw, 1)).toVar(), c0 = u.proj.mul(V0).toVar(), o = c0.xy.div(c0.w).mul(vec2(0.5, -0.5)).add(0.5).toVar();
         const same = o.x.greaterThan(0).and(o.x.lessThan(1)).and(o.y.greaterThan(0)).and(o.y.lessThan(1)).and(u.reset.lessThan(0.5)).and(abs(tOld.load(pxOld(o)).a.abs().add(V0.z)).lessThan(V0.z.negate().mul(0.05).add(0.02)));
+        const known = bool(false).toVar();
         If(same, () => {
           const old = tSsrOld.load(ivec2(o.mul(u.ssrOld).clamp(vec2(0), u.ssrOld.sub(1)))), way = o.sub(p).mul(u.size).length();
-          res.assign(mix(old, res, mix(0.09, 0.4, clamp(way.div(8), 0, 1))));
+          known.assign(old.a.greaterThanEqual(0));
+          If(known, () => { res.assign(mix(old, res, mix(0.09, 0.4, clamp(way.div(8), 0, 1)))); });
         });
+        // ground that has just come into sight has this one ray: if it met a window, the spot stood there for half a second
+        If(known.not(), () => { res.rgb.divAssign(luminance(res.rgb).mul(this.tEye.load(ivec2(0)).r).add(1)); });
       });
       return res;
     })();
@@ -303,8 +320,9 @@ export class Pipeline {
         });
         L.addAssign(u.sun.mul(sum.mul(dt).mul(phase)));
       });
-      // sky light in the haze: brighter towards the windows (estimate, order of the hall's probes)
-      const mid = eye.x.add(ray.x.mul(far.mul(0.5))), tau = far.mul(0.007), amb = mix(0.02, 0.11, exp(float(HALL.maxX).sub(mid).max(0).mul(-0.16)));
+      // sky light in the haze: brighter towards the windows (mean irradiance of the baked probes over pi, both years, fitted to 15 %)
+      const tau = far.mul(0.007), glow = (s: number) => exp(float(HALL.maxX).sub(eye.x.add(ray.x.mul(far.mul(s)))).max(0).mul(-0.235)).mul(0.2).add(0.006), around = mix(float(1), clamp(place.light.div(Math.PI).div(glow(0)), 0.3, 1.5), place.inside), // between tall racks there is less of it than the mean of the hall
+        amb = glow(0.15).add(glow(0.5)).add(glow(0.85)).div(3).mul(around);
       const T0 = exp(tau.negate());
       L.addAssign(vec3(0.95, 1, 1.05).mul(amb).mul(T0.oneMinus()).mul(0.5).mul(inside));
       return vec4(L, mix(1, T0, inside));
@@ -339,9 +357,13 @@ export class Pipeline {
       If(u.ssrOn.greaterThan(0.001), () => {
         const P = viewAt(p, d).toVar();
         If(d.lessThan(1).and(G.w.lessThan(0.75)).and(toWorld(P).y.lessThan(FLAT)), () => {
-          // five half-size samples, bright ones held back (Karis), or a single ray that met the sky stands as a square
-          const s = vec4(0).toVar(), sw = float(0).toVar(), o = mix(0.75, 1.75, smoothstep(0.05, 0.4, G.w)).div(u.half).toVar();
-          for (const [x, y] of [[0, 0], [1, 0.4], [-0.4, 1], [-1, -0.4], [0.4, -1]] as const) { const q = tSsr.sample(p.add(vec2(x, y).mul(o))).level(0).toVar(), k = float(1).div(luminance(q.rgb).mul(3).add(1)); s.addAssign(q.mul(k)); sw.addAssign(k); }
+          // nine half-size samples of the floor only: with those of a shoe or a post beside it averaged in as "met nothing", the shine of the
+          // windows came back as a bright rim round everything that stands there. Bright ones are held back (Karis), or a single ray that met the sky stands as a square
+          const s = vec4(0).toVar(), sw = float(1e-5).toVar(), open = this.tEye.load(ivec2(0)).r.max(1).toVar(), o = mix(1.6, 0.45, smoothstep(0.05, 0.4, G.w)).negate().toVar(), m = floor(p.mul(u.half)).toVar(), off = p.mul(u.half).sub(m).sub(0.5).toVar();
+          for (let y = -1; y <= 1; y++) for (let x = -1; x <= 1; x++) {
+            const q = tSsr.load(ivec2(m.add(vec2(x, y)).clamp(vec2(0), u.half.sub(1)))).toVar(), e = vec2(x, y).sub(off), k = step(0, q.a).mul(exp(dot(e, e).mul(o))).div(luminance(q.rgb).mul(open).add(1));
+            s.addAssign(q.mul(k)); sw.addAssign(k);
+          }
           s.divAssign(sw);
           const nv = clamp(dot(P.negate().normalize(), G.xyz.normalize()), 0.02, 1);
           // reflectance of a dielectric floor for this angle and roughness (Karis 2014)
@@ -361,7 +383,7 @@ export class Pipeline {
     })();
 
     // ---------------------------------------------------------- temporal upscaling
-    this.tHist = texture(this.hist[0].texture); this.tEye = texture(this.eyeRT[0].texture);
+    this.tHist = texture(this.hist[0].texture);
     const tLit = (this.tLit = texture(this.litRT[0].texture));
     // what a pixel's surroundings allow, once per rendered pixel: mean and spread of 3 x 3, and which of them is nearest
     const ycc = (c: any) => vec3(dot(c, vec3(0.25, 0.5, 0.25)), dot(c, vec3(0.5, 0, -0.5)), dot(c, vec3(-0.25, 0.5, -0.25)));
@@ -423,7 +445,9 @@ export class Pipeline {
       const hw = w12.x.mul(w12.y).add(w0.x.mul(w12.y)).add(w3.x.mul(w12.y)).add(w12.x.mul(w0.y)).add(w12.x.mul(w3.y));
       const h = ycc(enc(h4.rgb.div(hw).max(0))).toVar(), n = h4.a.div(hw).max(0).toVar();
       // history outside what the neighbourhood allows is pulled back to its border
-      const box = sd.mul(mix(1.35, 0.9, clamp(speed.div(12), 0, 1))).add(0.0015), dv = h.sub(mean).toVar(), q = abs(dv.div(box)), qm = max(q.x, max(q.y, q.z));
+      // The slack goes with the eye. As a fixed amount of light it was three times what the floor of the dark half sends back, and the last
+      // outline of everybody who moved stayed there, one line for each frame
+      const box = sd.mul(mix(1.35, 0.9, clamp(speed.div(12), 0, 1))).add(float(0.0035).div(k)), dv = h.sub(mean).toVar(), q = abs(dv.div(box)), qm = max(q.x, max(q.y, q.z));
       const pulled = select(qm.greaterThan(1), mean.add(dv.div(qm)), h).sub(mean).toVar(), clipped = mean.add(pulled.mul(clamp(mean.x.sub(s9.z).div(pulled.x.negate().max(1e-5)), 0, 1))); // never darker than its darkest neighbour: a black line stood round men before a bright floor
       const num = select(ok.and(go.z.greaterThan(0.5)), min(n.mul(select(qm.greaterThan(2.2), float(0.6), float(1))), 28), float(0)).toVar();
       // Ground beside a post is looked up along the post's path as long as they touch. When the visitor walks and they part, it
@@ -492,10 +516,11 @@ export class Pipeline {
       Loop({ start: int(0), end: int(14 * 8), type: "int", condition: "<" }, ({ i }: any) => {
         const x = float(i.mod(int(14))).add(0.5).div(14), y = float(i.div(int(14))).add(0.5).div(8);
         const k = exp(vec2(x.sub(0.5).mul(1.5), y.sub(0.55).mul(1.6)).length().pow(2).mul(-2)); // looks ahead and a little down
-        sum.addAssign(luminance(this.tMeter.sample(vec2(x, y)).rgb).clamp(0.002, 0.45).log2().mul(k)); w.addAssign(k);
+        sum.addAssign(luminance(this.tMeter.sample(vec2(x, y)).rgb).clamp(0.0002, 0.45).log2().mul(k)); w.addAssign(k);
       });
-      // an eye between the darkest and the brightest place in the hall adapts about three stops, not fully
-      const want = clamp(float(MIDDLE).div(pow(2, sum.div(w).mul(0.8).add(-3.4 * 0.2))), 1.2, 9), old = this.tEye.load(ivec2(0)).r;
+      // an eye between the darkest and the brightest place in the hall adapts by 80 %, not fully; two fifths to the place, which stays when he turns his head, the rest to what he looks at
+      const part = (stop: any) => stop.mul(0.8).add(-3.4 * 0.2), stop = mix(part(sum.div(w)), part(log2(place.light.min(0.3).mul(AROUND))), this.local.place.mul(place.inside));
+      const want = clamp(float(MIDDLE).div(pow(2, stop)), 1.2, 80), old = this.tEye.load(ivec2(0)).r;
       const rate = select(want.lessThan(old), float(2.2), float(1.1));
       return vec4(select(u.reset.greaterThan(0.5).or(old.lessThanEqual(0)), want, mix(old, want, exp(u.dt.mul(rate).negate()).oneMinus())), 0, 0, 1);
     })();
@@ -514,10 +539,13 @@ export class Pipeline {
       const avg = nn[0].add(nn[1]).add(nn[2]).add(nn[3]).mul(0.25);
       c.assign(iv(clamp(M.add(M.sub(avg).mul(0.55)), lo.mul(0.96), hi.mul(1.02).min(vec3(0.999)))));
       const ab = this.tNear.sample(p).rgb, here = ab.x.mul(stops(c0)).add(ab.y), way = log2(float(MIDDLE).div(e)).sub(here).toVar();
-      const go = select(way.greaterThan(0), way.mul(this.local.dark.add(this.local.near.mul(ab.z))).min(2), way.mul(this.local.bright).max(-1.6));
+      // The stores have a twentieth of the light of the windows. A single exposure shows one of them; so where the eye opens further
+      // than at the windows, what is bright follows only in part, along a line that brings sky and glass to 4.7 - 0.35 a stop
+      const wide = log2(e.div(AT_WINDOW)).clamp(0, 4.5).toVar(), x = way.negate(), slope = wide.mul(-0.35).add(4.68 - 0.9).div(wide.add(4.2));
+      const go = select(way.greaterThan(0), way.mul(this.local.dark.add(this.local.near.mul(ab.z)).add(this.local.deep.mul(wide.div(3.5)))).min(2.5), select(x.lessThan(1), x.mul(this.local.bright.negate()), x.sub(1).mul(slope).add(0.9).sub(x)));
       c.mulAssign(pow(2, go));
       if (traced) c.assign(over(c, this.tTrace.sample(p), e));
-      c.assign(mix(c, tBloom.sample(p).rgb, u.bloomOn.mul(0.055)));
+      c.assign(mix(c, tBloom.sample(p).rgb, u.bloomOn.mul(0.055).div(pow(2, wide))));
       c.mulAssign(mix(float(1), float(1).div(pow(r2.mul(0.55).add(1), 2)), u.lensOn));
       const s = tCurve.sample(log2(c.mul(e).max(0).add(2 ** FROM)).sub(FROM).div(TO - FROM).mul((GRID - 1) / GRID).add(0.5 / GRID)).level(0).rgb;
       const g = hash(screenCoordinate.x.add(screenCoordinate.y.mul(4096)).add(uNoise.mul(7919))).sub(0.5);
@@ -598,8 +626,8 @@ export class Pipeline {
     if (!still) u.air.value += Math.min(dt, 0.1);
     if (!this.full) {
       this.shadow!.place();
-      // no meter on this path: the eye opens with the way to the windows and with the look away from them (fitted to the meter of the full path)
-      const e = c.matrixWorld.elements, deep = THREE.MathUtils.smoothstep(HALL.maxX - e[12], 4, 20), away = 0.5 + 0.5 * e[8], want = e[12] > HALL.maxX ? 2 : 4.7 + 4.3 * Math.max(deep * 0.6, deep * away);
+      // no meter on this path: the eye opens for the place alone. One curve for the whole picture, no local exposure: it stops at 18, or the windows would be blank
+      const L = Math.log2(place.light.value * AROUND) * 0.8 - 0.68, want = THREE.MathUtils.lerp(2, Math.min(18, Math.max(4.7, (1.7 * MIDDLE) / 2 ** L)), place.inside.value);
       r.toneMappingExposure += (want - r.toneMappingExposure) * (this.fresh > 0 ? 1 : 1 - Math.exp(-Math.min(dt, 0.1) * 1.5));
       if (this.fresh > 0) this.fresh--;
       r.render(this.scene, c);
@@ -637,6 +665,7 @@ export class Pipeline {
     const a = i & 1; this.litRT[a].setSize(this.W, this.H); this.hist[a].setSize(this.P, this.Q);
     u.litOld.value.set(this.litRT[1 - a].width, this.litRT[1 - a].height); u.outOld.value.set(this.hist[1 - a].width, this.hist[1 - a].height);
     const H = this.hist[a], old = this.hist[1 - a], E = this.eyeRT[a], eOld = this.eyeRT[1 - a];
+    this.tEye.value = eOld.texture;
     if (this.on.ao) this.pass(this.m.ao, this.aoRT);
     this.tOld.value = this.litRT[1 - a].texture;
     if (u.ssrOn.value > 0.001) {
@@ -648,7 +677,7 @@ export class Pipeline {
     if (this.on.shafts) this.pass(this.m.shafts, this.shaftRT);
     this.pass(this.m.lit, this.litRT[a]);
     this.tLit.value = this.litRT[a].texture;
-    this.tHist.value = old.texture; this.tEye.value = eOld.texture;
+    this.tHist.value = old.texture;
     this.pass(this.m.near, this.nearRT);
     this.pass(this.m.taa, H);
     let shown = H;
