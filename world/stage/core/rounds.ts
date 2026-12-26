@@ -236,6 +236,8 @@ export function advance(F: Fleet, rounds: readonly Round[], comps: readonly { id
     const i = comps.findIndex((c) => c.id === r.component), rack = r.component === "wheels", from = jump ? r.startT : Math.max(r.startT, ...r.men.map((m) => F.men.get(m) ?? 0));
     // the truck they came home with, else the nearest that stands there without work
     const busy = new Set(F.plans.filter((p) => p.end > from + 1).map((p) => p.truck)), own = F.plans.filter((p) => p.to >= 0 && p.round.men.includes(r.men[0]) && !busy.has(p.truck)).sort((a, b) => b.end - a.end)[0]; for (const q of F.plans) if (q !== own && q.from > (own?.from ?? 0) && q.truck === own?.truck) busy.add(q.truck);
+    // it stands where it came home to, not where it set out from
+    for (const q of F.trucks) if (!busy.has(q.id)) { const l = F.plans.filter((p) => p.truck === q.id && p.to >= 0).sort((a, b) => b.from - a.from)[0]; if (l) q.dock = l.to; }
     let truck = own ? F.trucks.find((q) => q.id === own.truck && q.rack === rack) : undefined; if (truck && own) truck.dock = own.to;
     if (!truck) { const st = stockAt(i, comps.length), l = F.trucks.filter((q) => q.rack === rack && !busy.has(q.id)); truck = l.sort((a, b) => far(a, st) - far(b, st))[0]; }
     if (!truck) continue; if (truck.dock < 0) truck.dock = dockFor(F, i, comps.length, from);
