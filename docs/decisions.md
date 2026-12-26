@@ -10218,3 +10218,13 @@ Limits: not re-run by the lead. Men who are handling a part (`handling` set, so 
 **Open, for Dennis.** All critics miss the gain: nobody sees that 1914 brings more cars. The honest way is to show both years at the same speed-up, side by side, and let the simulation answer. That would show the result under holdout, so it waits for his judgement of the holdout.
 
 **D266, built (2026-12-26, stage-ride 8e85a314, `build/clips/ride2_8e85a314.mp4`, 98.5 s).** One speed-up of 20x in both years, signs "20x" and "later", soft dissolves instead of racing; full hall of 1913 first; the change of year from one viewpoint: men go, rails come, cars and men come. Builder: ride, tour, same tests 24 of 24. Open: 1914 is 58 s; wheels of 1913 not seen brought; live page holds the picture up to 3.6 s at a dissolve (measured before the last changes); driver (F77). Lead looked at one picture every two seconds: clear step forward; judged by a fresh blind critic next.
+
+### D267: the ride becomes the heart (2026-12-26)
+
+**Verdict** (`docs/showpiece/critics/interim-2026-12-26-ride2.md`): a fourth fresh critic prefers the honest ride "with conviction"; change of year and the feeling that the car moves to the men clearly better, engaging clearly, alive slightly; photoreal slightly better in the walk; correct no difference. D265's test is passed.
+
+**Decision.** The ride becomes the opening of the showpiece; free walking follows it. From the guided walk these are to be saved: two men pushing the car into the sunlit doorway, the tangle of lines against straight lines, the drive-off with the next car following. Next for the ride: men in fast time shown another way (F79), wheels brought in sight (F81), 1914 not longer on film than 1913 (the film's own length must not say the opposite of what happened), no held picture (F82), driver (F77).
+
+**The missing proof.** Three critics in a row: nobody feels that cars were finished sooner or that more came. Any clock, length or count that shows it is a result under holdout. This is now the largest gap that only Dennis can open (holdout judgement).
+
+**Blindness.** Subagents see recent commit titles at their start. Commit titles are neutral from now on while a comparison is open.
