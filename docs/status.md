@@ -1,23 +1,24 @@
 # Status
 
-## HANDOVER FOR A RESTART (2026-12-26, 05:05). Read this first; it replaces all older "next steps"
+## HANDOVER FOR A RESTART (2026-12-26, 06:10). Read this first; it replaces all older "next steps"
 
-**Read:** this page, `docs/showpiece/brief.md` sections 5 and 6, D259, D260, D265 to D269 in `docs/decisions.md`, `docs/showpiece/flaws.md` (F70 to F86), the last two reports in `docs/showpiece/critics/`.
+**Read:** this page, `docs/showpiece/brief.md` sections 5 and 6, D259, D260, D265 to D269 in `docs/decisions.md`, `docs/showpiece/flaws.md` (F70 to F87), the last two reports in `docs/showpiece/critics/`.
 
 **Where we are.** The opening of the showpiece is now "the ride": camera on one car, 1913 standing, 1914 moving (D265 to D267). Second ride (`build/clips/ride2_8e85a314.mp4`) beat the guided walk "with conviction". Third ride (`ride3_93e87ac0.mp4`) did NOT beat the second (D269). `origin/showpiece` is at 6767f93d; a push needs Dennis's word.
 
 | Branch (`.claude/worktrees/`) | State |
 |---|---|
 | stage-ride 116720dc | **trunk**: contains core, men, hall, audio. NOT merged into `showpiece`. Red: clash on old walk and ride (85 rows), contact 1, stock 2, hall clear 2, bodies 2, idle 1 |
-| stage-core, stage-men | same commit; stage-men is being worked on |
+| stage-core | same commit |
+| stage-men 98ac2b17 | one commit ahead of the trunk, not merged; no agent |
 | stage-cars 6298904a, stage-hall 41b4b44a, stage-audio 01b3ccb5 | clean, no agent |
 
-**Running (05:05)**
+**Running (06:10)**
 - Fourth ride on stage-ride: solid men in fast time, dash jobs back, wheels of 1913 kept, yard at the end. Film `build/clips/ride4_<commit>.mp4`.
-- Men on stage-men: F83 wheel in two hands, F85 lunges, F84 chain man, F77 driver in the steering.
+- Men are done: 98ac2b17 on stage-men (F83, F84, F85 mended to the lead's eye, F77 better, F87 new). The ride agent was told to merge it before the final film.
 
 **Next, in order**
-1. Merge men into stage-ride, final film, look at it at FULL SIZE, then a fresh `qa-critic` blind: fourth against second ride (random unlabelled copies without sound, key in `build/round2/`, neutral commit titles). No clear win: change the approach, not the details.
+1. Men merged into stage-ride, final film, look at it at FULL SIZE, then a fresh `qa-critic` blind: fourth against second ride (random unlabelled copies without sound, key in `build/round2/`, neutral commit titles). No clear win: change the approach, not the details.
 2. Moments M1 to M8 to fresh critics when clean. Then merge stage-ride into `showpiece`: type check `-p world/stage`, stage tests, `npm run score -- --skip-ui --scope all`, reported as is. Never run yet on the stage branches: score, WebGL2, memory of the prepared scenes, sound in WebKit.
 3. Critic round 2 (`docs/showpiece/critics/round-02.md`), the one report to Dennis (video, honest verdict), then slices 3 to 5.
 
