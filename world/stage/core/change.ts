@@ -31,16 +31,17 @@ const FULL: Step[] = [
 /**
  * On the ride. Time does not stop: the men and cars of 1913 go one after the other, from the visitor's feet to the end of the hall, each
  * at once and in the middle of what he does, so that nobody freezes and nobody is seen half there. Only the empty hall goes over into
- * the empty hall of 1914 with its line; then the cars come the same way, then the men; those beside him walk up.
+ * the empty hall of 1914 with its line; and that into the hall at work, as one wave from the visitor's feet on that takes a quarter of a
+ * second at any one place: the first he sees of the men of 1914 is that they stand at their places (F113). Nobody walks up, nobody pops in.
  */
 const RIDDEN: Step[] = [
   { at: 0, do: "leave", over: 1.0, far: 0 },
   { at: 1.15, do: "turn", over: 1.2, far: 5 },
-  { at: 2.4, do: "come", over: 1.8, far: 0 },
+  { at: 2.45, do: "all", over: 1.1, far: 3 },
 ];
 /** With a car of his own: the same, but in the empty hall of the other year he goes to the car where the same step is done. The turn waits for the plant to be there (`gate`); how long the way takes is told after it (`way`). */
 const kept = (far: number): Step[] => [{ at: 0, do: "leave", over: 1.0, far: 0 }, { at: 1.1, do: "turn", over: 1.0, far }, { at: Infinity, do: "come", over: 1.8, far: 0 }];
-/** Seconds in which that wave runs down the hall. The men beside the visitor do not stand there all at once: they walk down the line towards him to their places, so far (m), in so long (s) with the last part to come to a stand, each up to so much later than the next (s). Staging, estimates. */
+/** Seconds in which that wave runs down the hall. With a car of his own the men beside him do not stand there all at once: they walk down the line towards him to their places, so far (m), in so long (s) with the last part to come to a stand, each up to so much later than the next (s). Staging, estimates. */
 const WAVE = 0.7, WALK = { far: 1.9, secs: 1.55, stop: 0.6, late: 0.1 } as const;
 /** Who walks: whoever waits so near ahead of him (m) and so near beside his way (m). */
 const NEAR = 7, BESIDE = 1.6;
@@ -128,8 +129,8 @@ export class Change {
   }
   /** The frame as this moment shows it, to a visitor at this place. */
   view(f: StageFrame, z = 0, x?: number): StageFrame {
-    if (this.running && this.next && this.walked) {
-      const s = this.steps[this.next - 1], come = s.do === "come", q = (this.t - s.at) / (come ? WAVE : s.over), seen = (k: number) => { const to = front(k); return (o: { z: number }) => s.do !== "turn" && z - o.z < to === come; };
+    const s = this.steps[this.next - 1]; if (this.running && s && s.do !== "all" && this.walked) {
+      const come = s.do === "come", q = (this.t - s.at) / (come ? WAVE : s.over), seen = (k: number) => { const to = front(k); return (o: { z: number }) => s.do !== "turn" && z - o.z < to === come; };
       const thing = seen(come ? q * (1 + AFTER) : q), man = seen(come ? q * (1 + AFTER) - AFTER : q);
       const men = come && x !== undefined ? f.men.flatMap((m) => (arrives(m, x, z) ? arriving(m, this.t - s.at) : man(m) ? [m] : [])) : f.men.filter(man);
       return { ...f, men, cars: f.cars.filter(thing), trucks: f.trucks.filter(thing), piles: f.piles.filter(thing), events: q > 1 || s.do === "turn" ? [] : f.events };
