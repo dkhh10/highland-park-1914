@@ -94,6 +94,10 @@ Seconds of round 1 refer to `build/round1/tour.mp4`. "v4" is `build/clips/guided
 | F72 | 1914 radiator man breaks up: trousers in light and dark stripes, face and jacket smear as he turns, 89 to 90.5 s; fits the radiator with his back to the viewer (blind critic) | **Not proven** (guess: history of the upscaling, as F05) | none | 0 | no |
 | F73 | 1913 motor crew drops from standing to a full crouch in about 1/8 s, 13.75 to 13.9 s (blind critic) | **Not proven** | none | 0 | no |
 | F74 | Idle men stand like chess pieces, hands on hips, spread evenly, facing nowhere (both critics; see F01) | **Not proven** (known: many wait by the simulation, D253; how they wait is ours) | none | 0 | no |
+| F75 | 1914, long runs: finished cars pile up at the end of the line and never leave (ride builder) | Proven by reading, not by test (ride builder): `moveOut` in choreoB drops a driver call that finds no car ready | none; the ride resets the choreography once as a workaround | 0 | no |
+| F76 | Ride: 1914 looks like a train ride, 180x against at most 60x in 1913; a small sign is the only correction (blind critic, 74 to 103 s) | Proven: two different speed-ups, chosen by the prototype | D266: one speed-up for both years, slow enough to read men | 0 | no |
+| F77 | Driver: appears from nothing (107 s of the ride), sits, rises, sits; elbows out like wings, hands at his ears; knees drawn up from the side (two critics) | **Not proven** | none | 0 | no |
+| F78 | Guided walk: time lapse in the light-line views (about 34 to 42 and 70 to 75 s) carries no sign (blind critic) | **Not proven** (to be checked in tour.ts) | none | 0 | no |
 
 Note on F41: palms pressed on the tread above the hub cannot carry a wheel; it would slip down between them. Above the hub the fingers have to hook under the rim or round the spokes.
 

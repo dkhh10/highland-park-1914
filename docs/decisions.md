@@ -10208,3 +10208,11 @@ Limits: not re-run by the lead. Men who are handling a part (`handling` set, so 
 **Then.** Ways of waiting for idle men (leaning, talking, watching the car come; no invented work, D253). Small contact faults only where the ride shows them within 8 m.
 
 **D265, blind comparison (2026-12-26, `docs/showpiece/critics/interim-2026-12-26-blind.md`).** A second fresh critic, unlabelled films: the present walk is clearly better than round 1 on alive, correct, engaging and on how obvious the change of year is; no clear winner on photoreal; hands, feet and weight clearly more convincing, not throughout. So the contact work paid off and is kept. Round 1 keeps the stronger light image (dark hall, bright lines, F71). Both critics, independently: the car's movement on the 1914 line is not plain, and the gain is not felt.
+
+### D266: the ride is kept and becomes honest (2026-12-26)
+
+**Verdict** (`docs/showpiece/critics/interim-2026-12-26-ride.md`, blind): the ride is clearly better at letting one feel that the car moves to the men, and clearly more engaging; if only one, the ride, "with moderate conviction". The guided walk is clearly better on correct, slightly on alive and photoreal. Serious: the ride gives a false impression of the line's speed.
+
+**Decision.** The ride is built out; correct weighs as much as felt. (1) One and the same speed-up in both years, at most about 20x (estimate: the line then passes the men at about walking pace and men stay readable). (2) What does not fit is left out openly, with a soft dissolve and a sign, not raced through. No total of time is shown or worked out. (3) 1913 opens with the full hall. (4) Men are seen, not fogged: few, readable visits. (5) No camera move against the car while the hall moves. The guided walk stays until a ride beats it with conviction.
+
+**Open, for Dennis.** All critics miss the gain: nobody sees that 1914 brings more cars. The honest way is to show both years at the same speed-up, side by side, and let the simulation answer. That would show the result under holdout, so it waits for his judgement of the holdout.
