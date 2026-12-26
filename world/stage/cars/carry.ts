@@ -26,7 +26,7 @@ const HOLD: Record<string, (p: Part, size: number) => THREE.Matrix4> = {
   // the steering column lies level across both fists between the board and the wheel, the board at his left, edge-on to him
   dash: (_, k) => put3(0.33, HANDS.up * k, HANDS.ahead * k).multiply(new THREE.Matrix4().makeRotationY(Math.PI / 2)).multiply(new THREE.Matrix4().makeRotationX(-(40 * Math.PI) / 180)).multiply(put3(-0.211, -0.894, -0.559)),
   tank: (_, k) => put3(0, HANDS.up * k + 0.17, HANDS.ahead * k + 0.02).multiply(put3(0, -0.795, 0.229)),
-  radiator: (p, k) => { const b = boxOf(p); return put3(0, HANDS.up * k - 0.17, HANDS.ahead * k).multiply(put3(0, -b.min.y, -(b.min.z + b.max.z) / 2)); },
+  radiator: (p, k) => { const b = boxOf(p); return put3(0, HANDS.up * k - 0.17, HANDS.ahead * k).multiply(new THREE.Matrix4().makeRotationY(Math.PI)).multiply(put3(0, -b.min.y, -(b.min.z + b.max.z) / 2)); }, // its front towards him: he sets it on from before the car, and held the other way round it turned by itself between his hands
 };
 const boxes = new Map<string, THREE.Box3>();
 const boxOf = (p: Part): THREE.Box3 => { let b = boxes.get(p.name); if (!b) { const g = p.lods[0]; g.computeBoundingBox(); boxes.set(p.name, (b = g.boundingBox!)); } return b; };
