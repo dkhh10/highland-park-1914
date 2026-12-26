@@ -12,9 +12,9 @@ import { Track } from "./track";
 
 export type Round = FloorView["rounds"][number];
 /** A piece in the hands of its men: ms at which the first hand reaches out, share of the usual seconds, ms at which it is down. */
-export interface Job { t: number; f: number; down: number; carried: Carried; /** Stop it is for; -1: loading. */ stop: number; /** The men by their places in the table of the part. */ men: string[]; /** Ms it has waited for them. */ late?: number }
+export interface Job { t: number; f: number; down: number; carried: Carried; /** Stop it is for; -1: loading. */ stop: number; /** The men by their places in the table of the part. */ men: string[]; /** Ms it has waited for them. */ late?: number; /** Its first time and pace, before anything held it up. */ own?: [number, number] }
 /** The truck goes along a track between these ms. */
-export interface Leg { t0: number; t1: number; track: Track; home?: true }
+export interface Leg { t0: number; t1: number; track: Track; home?: true; /** Its first times. */ own?: [number, number] }
 export interface Plan {
   key: string; /** Of its pieces so many, the lowest on the deck, are loaded by nobody whom one sees: there was no time for them. */ rest: number; round: Round; truck: string; dock: number; /** Dock it comes home to, once it is on its way. */ to: number;
   legs: Leg[]; /** From when it can go home (ms). */ leave: number; jobs: Job[]; /** Where it stands at each stop (z). */ stops: number[]; /** From when its men are there for this round (ms). */ from: number; /** Home again (ms). */ end: number; /** Ms its men have waited at the stock. */ held: number; /** Units meant to be loaded by hand that were not. */ lost: number[]; /** Up to here it has been seen to that everybody was in his place (ms). */ seen: number;
@@ -160,7 +160,12 @@ d = one ? Math.min(d, t0 - clearMs(K, g) + jobMs(K, g), j + 2 < n ? legs[j + 2].
 /** A leg that cannot begin before `t0`. */
 function delay(l: Leg, t0: number, v: number): void { if (t0 <= l.t0) return; l.t0 = t0; l.t1 = Math.max(l.t1, t0 + takes(l.track.total, v) * 1000); }
 /** Everything that has not begun waits for what comes before it. */
-function follow(p: Plan): void {
+function follow(p: Plan, now = 0): void {
+  // what has not begun goes back to its own time first: a gang that was held up makes use of every pause and hurries until it has caught up
+  if (now) {
+    for (const j of p.jobs) if (j.stop >= 0 && j.t > p.seen) { const c = course(j.carried); j.own ??= [j.t, j.f]; const behind = j.down - p.round.dropT[j.stop] > 3000; j.f = behind ? Math.min(HURRY, j.own[1]) : j.f; j.t = Math.max(now, j.own[0]); j.down = j.t + jobMs(c, j.f); }
+    for (const l of p.legs) if (l.t0 > p.seen && !l.home) { l.own ??= [l.t0, l.t1]; l.t0 = Math.max(now, l.own[0]); l.t1 = Math.max(l.own[1], l.t0 + takes(l.track.total, FASTEST) * 1000); }
+  }
   const one = single(p.round.component), P = wx(A.rows[p.round.row].pocket), pre = one ? 500 : 1500, load = p.jobs.filter((j) => j.stop < 0), last = load[load.length - 1];
   if (last) delay(p.legs[0], last.down + course(last.carried).ms.release * last.f + 1000, FASTEST);
   const l = p.jobs.filter((j) => j.stop >= 0);
@@ -178,7 +183,7 @@ export function wait(p: Plan, t: number, there: (j: Job) => boolean, bar: (leg: 
   // kept from the stock too long: what is not in anybody's hands by then goes up unseen like the rest, or the whole round would come late
   if (held && p.jobs.some((q) => q.stop < 0 && q.t > t)) { p.held += t - p.seen; if (p.held > 2500) { for (const q of p.jobs) if (q.stop < 0 && q.t > t) p.lost.push(q.carried.to2!); p.jobs = p.jobs.filter((q) => q.stop >= 0 || q.t <= t); } }
   if (!held) for (const l of p.legs) if (l.t0 > p.seen && l.t0 <= t && !bar(p.legs.indexOf(l))) { delay(l, t + step, l.home ? EMPTY : FASTEST); held = true; break; }
-  if (held) { follow(p); sample(p); } p.seen = t; return held;
+  if (held) { follow(p, t + step); sample(p); } p.seen = t; return held;
 }
 /** From the stock round the tail of the truck to its gang's side. */
 function over(stock: Deck, dk: Deck): [number, number][] { const side = dk.nose > 0 ? -1 : 1, z = Math.min(stock.z - 1.1, dk.z + 1.35); return [[dk.x + side * 0.7, z]]; }
