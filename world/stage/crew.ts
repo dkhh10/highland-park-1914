@@ -31,7 +31,7 @@ export const CREWED: Record<CrewPart, Crewed> = {
     { at: [1.68, 0], face: [-1, 0], left: under(-0.15, 0.521, 1.3, BACK), right: under(0.15, 0.521, 1.3, BACK) },
     { at: [-1.7, 0.28], face: [1, 0], left: rear(0.41, 0.629), right: rear(0.14, 0.737) },
     { at: [-1.7, -0.28], face: [1, 0], left: rear(-0.14, 0.737), right: rear(-0.41, 0.629) }] },
-  motor: { mid: [0, 0.6, 0.78], kit: [1.4304, -0.1727, 0.2391], turn: 0.0873, up: 0.47, kg: 190, men: [
+  motor: { mid: [0, 0.6, 0.78], kit: [1.3104, -0.1727, 0.2391], turn: 0.0873, up: 0.47, kg: 190, men: [
     // two at its left: under the lower edge of the crank case, and under the flywheel and the gear case; one at the front with both hands under it. The near front wheel leaves the two
     // 0.75 m along the car: the one behind stands astride the running-board bracket (4 cm thick, 0.06 to 0.1 m ahead, up to 0.52 m high), both turned a little to the front (F50)
     { at: [0.82, 0.58], face: [0.14, -1], left: under(0.1, 0.45, 0.93, [-0.8, -0.6, 0], 0, [-0.6, 0.8, 0]), right: under(0.1, 0.45, 0.62, [-0.8, -0.6, 0], 0, [-0.6, 0.8, 0]) },
