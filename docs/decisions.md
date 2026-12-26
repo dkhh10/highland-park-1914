@@ -10282,3 +10282,9 @@ On core f4d904e9 the asserted check lists 71 rows on the old guided walk (35 in 
 **Eighth ride** (stage-ride b7311291, `build/clips/ride8_b7311291.mp4`, 119.5 s). **Verdict** (`docs/showpiece/critics/interim-2026-12-26-ride8.md`): better as a whole **clearly**, alive clearly, photoreal, correct and engaging slightly, change of year clearer, travel in 1914 stronger. Weaker than the sixth: "men go to the car" in 1913, and at three "later" dissolves (15, 26, 49 s) the viewer loses his car. Kept and merged as the new standard. Ride clash rows 89 (76 in ride 6), red.
 
 **Next.** The viewer must never lose the car in 1913: one unbroken way round it, or time that passes while he stands still with the car in view, never a dissolve onto a new viewpoint. Then motor in view while it is seated, and the men's work from stage-men (F96, F97, F77).
+
+### D275: the ninth ride is slightly better; stop polishing the ride, judge the walkthrough (2026-12-26)
+
+**Ninth ride** (stage-ride b422ddd4, `build/clips/ride9_b422ddd4.mp4`, 116.6 s): 1913 as one walk round one car, camera and car still at every "later", light on the men; motor carriers and hoist from stage-men eaec28fb. **Verdict** (`docs/showpiece/critics/interim-2026-12-26-ride9.md`): better as a whole **slightly**, 1913 **clearly**; "men to the car, then car to the men" stronger; the eighth slightly more alive in its opening; 1914 practically the same film. Kept; merge after the builder's test report.
+
+**Decision.** 1913 of the ride is good enough: no further round on it except proven faults in bodies. Two ways are left for the 1914 half, which drags behind the tank (77 to 94 s) in both films. The critic's wish, 1913 beside 1914 with car after car leaving, shows the sealed result and waits for Dennis's holdout judgement. Before anything else is built, the official critic round 2 on the **running walkthrough** says what a visitor misses most: the ride is only its opening.
