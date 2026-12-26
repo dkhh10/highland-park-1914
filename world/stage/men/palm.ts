@@ -25,6 +25,14 @@ export const ARMS: Record<string, { L: Arm; R: Arm }> = {
 };
 /** The legs: joints, and the two points of the bare sole that bear a man (on the floor of the rest pose; the boot's sole is 26 mm under them). */
 export interface Leg { hip: V3; knee: V3; ankle: V3; heel: V3; ball: V3 }
+/** Neck, from below: the joints that turn the head to what a man looks at. */
+export const NECK_BONES = [5, 6, 7] as const;
+export const NECK: Record<string, readonly V3[]> = {
+  A: [[0.0000, 1.4932, 0.0149], [-0.0000, 1.5516, 0.0290], [0.0000, 1.5888, 0.0466]],
+  B: [[0.0000, 1.4655, 0.0125], [-0.0000, 1.5193, 0.0251], [0.0000, 1.5550, 0.0418]],
+  C: [[0.0000, 1.4495, 0.0110], [-0.0000, 1.5004, 0.0228], [0.0000, 1.5353, 0.0389]],
+  D: [[0.0000, 1.5276, 0.0153], [-0.0000, 1.5871, 0.0297], [0.0000, 1.6255, 0.0477]],
+};
 export const LEG_BONES = { L: { thigh: 13, shin: 14, foot: 15, toe: 16 }, R: { thigh: 37, shin: 38, foot: 39, toe: 40 } } as const;
 export const LEGS: Record<string, { L: Leg; R: Leg }> = {
   A: { L: { hip: [0.1089, 0.9263, -0.0038], knee: [0.1514, 0.5034, 0.0305], ankle: [0.1949, 0.0718, 0.0188], heel: [0.1949, 0.0000, -0.0312], ball: [0.1910, 0.0000, 0.1634] }, R: { hip: [-0.1089, 0.9263, -0.0038], knee: [-0.1514, 0.5034, 0.0305], ankle: [-0.1949, 0.0718, 0.0188], heel: [-0.1949, 0.0000, -0.0312], ball: [-0.1910, 0.0000, 0.1634] } },

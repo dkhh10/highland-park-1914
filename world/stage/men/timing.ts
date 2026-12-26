@@ -234,7 +234,7 @@ export function keepStep(from: { clip: string; phase: number }[], clip: ClipName
 const SETTLE = { stand: 0.15, leave: 0.45, pace: 0.4 } as const;
 export interface Settle { clip: ClipName | ""; phase: number; next: ClipName | ""; t: number }
 export const settle = (): Settle => ({ clip: "", phase: 0, next: "", t: 0 });
-const gaits: ReadonlySet<string> = new Set(["walk", "walk_fast", "carry", "push"]), standing_ = (c: string): boolean => /^stand_|^hold_load$|^push_stand$/.test(c);
+const gaits: ReadonlySet<string> = new Set(["walk", "walk_fast", "carry", "push"]), standing_ = (c: string): boolean => /^stand_|^wait_|^hold_load$|^push_stand$/.test(c);
 /** What a man shows of what he is to play. A part in his hands and work at his place show at once; `cut`: he has just come into the picture, or the clock has jumped. */
 export function settled(s: Settle, p: Pick<TimedPose, "action" | "handling">, want: Playing, dt: number, cut: boolean): Playing {
   const c = want.clip, was = s.clip, off = p.action === "walk" || p.action === "carry" || p.action === "push_truck";

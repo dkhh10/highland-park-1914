@@ -13,7 +13,7 @@ export const BOARD_STEPS = { reach: 0.6, grip: 0.3, lift: 1.1, move: 1.4, seat: 
 export const TANK_SEAT: V3 = [0.2, 0.92, -0.3], IRON: V3 = [0.6, 0.44, 0.075];
 interface Way { /** Grips of the hand towards the front and of the hand towards the tail. */ fore: Grip & { on: string }; aft: Grip & { on: string }; /** The front hand once he sits, if it changes its grip. */ sat?: Grip & { on: string }; /** x sign of his side. */ side: 1 | -1 }
 // The left hand takes the rim twice: from outside while he stands beside the car, and as a driver holds it when he sits. No wrist follows one grip through the turn of his body; he lets go as he swings over.
-const rim: Way["fore"] = { on: "steering", p: [0.3574, 1.3123, -0.0465], out: [0.692, -0.721, 0.039], fingers: [0.52, 0.46, -0.72], thick: 0.025 }, drive: Way["fore"] = { on: "steering", p: [0.3586, 1.3131, -0.048], out: [0.591, -0.79, 0.164], fingers: [-0.632, -0.328, 0.702], thick: 0.025 };
+const rim: Way["fore"] = { on: "steering", p: [0.3574, 1.3123, -0.0465], out: [0.692, -0.721, 0.039], fingers: [0.52, 0.46, -0.72], thick: 0.025 }, drive: Way["fore"] = { on: "steering", p: [0.3512, 1.318, -0.0827], out: [0.439, -0.757, 0.483], fingers: [-0.731, 0.012, 0.683], thick: 0.025 };
 const drum = (side: 1 | -1): Way["aft"] => ({ on: "tank", p: [side * 0.3, 0.927, -0.229], out: [0, -1, 0], fingers: [-side, 0, 0], thick: 0 });
 const board: Way["fore"] = { on: "dash", p: [-0.3, 1.181, 0.56], out: [0, -1, 0], fingers: [0.5, 0, 0.866], thick: 0 };
 export const WAYS: Record<"l" | "r", Way> = { l: { fore: rim, sat: drive, aft: drum(1), side: 1 }, r: { fore: board, aft: drum(-1), side: -1 } };

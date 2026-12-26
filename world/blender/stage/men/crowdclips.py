@@ -66,7 +66,7 @@ class Body:
     fixed = False   # hands exactly as given: no search for an easier wrist
     def __init__(s, V, J, W): s.V, s.J, s.W = V, J, W; s.tip = tips(V); s.grip = {(k, n): close_on(J, s.tip, k, r) for k in "LR" for n, r in BAR.items()}; s.h = V[:13380, 1].max()
     def cm(s, f):
-        p = [os.path.join(DL, d, f + ".bvh") for d in ("cmu", "cmu2", "cmu3")]; return retarget(next(q for q in p if os.path.exists(q)), s.J)
+        p = [os.path.join(DL, d, f + ".bvh") for d in ("cmu", "cmu2", "cmu3", "cmu4")]; return retarget(next(q for q in p if os.path.exists(q)), s.J)
     def cut(s, f, lo, hi, n, blend=12, turn=0.):
         """Best loop in frames lo..hi of a trial, facing +Z on average, centred."""
         R, r = s.cm(f); hi = min(hi, len(R)); fw = (R[lo:hi, BI["pelvis"]] @ np.array([0, 0, 1.])).mean(0); R, r = yaw_fix(R, r, fw)
@@ -302,7 +302,7 @@ def build(name, B):
 
 SIDE = .45   # m/s, pace of a group with a heavy part (choreoA.ts)
 WHEEL = np.array([.01, .45, .29]); WHEEL_UP = np.array([0, .643, -.766]); RIM = .179; PEDALS = {"L": (.026, -.02, .635), "R": (-.139, -.03, .605)}   # measured on the car by its builder, from the point where he sits; ahead = z, his left = x
-def drive(B, pitch=-13, at=.6, over=2., price=.8, pole=(1., -.8, -.4), up=.03, knee=dict(L=.27, R=-.55)):   # left knee inside the irons of the front guard (0.17 to 0.20 to his left), the right one free   # hands at ten and two, elbows out and low: at 1 rad both forearms went through the rim; 3 cm up: he sat 4 to 5 cm deep in the tank, now under 2 (estimates)
+def drive(B, pitch=-13, at=-.55, elbow=(.29, .28, -.04), pole=(.45, -1., -.45), up=.03, knee=dict(L=.27, R=-.55)):   # left knee inside the irons of the front guard (0.17 to 0.20 to his left), the right one free   # hands at eight and four, elbows down beside the ribs (F77: with the easiest wrist sought by a search he held them out like wings); 3 cm up: he sat 4 to 5 cm deep in the tank, now under 2 (estimates)
     """Sits on the tank of the finished car and drives: buttocks at the origin, left foot on the clutch, right on the brake, both fists on the rim.
 
     The origin is the point where he touches the tank: 0.30 behind the middle of the wheelbase, 0.20 to the left, 0.92 up in the car's frame.
@@ -320,8 +320,11 @@ def drive(B, pitch=-13, at=.6, over=2., price=.8, pole=(1., -.8, -.4), up=.03, k
         legs(t)
     def wheel(t):
         a = .09 * np.sin(2 * np.pi * ph[t]); ax = WHEEL_UP; u_ = np.array([1., 0, 0]); w_ = np.cross(u_, ax); w_ = w_ if w_[2] > 0 else -w_; o = lambda q: np.cos(q) * u_ + np.sin(q) * w_; d = lambda q: -np.sin(q) * u_ + np.cos(q) * w_   # w_: the far side of the rim
-        l, q = at + a, np.pi - at + a; return [("L", WHEEL + RIM * o(l), -d(l), -o(l) - over * ax, pole, "handle"), ("R", WHEEL + RIM * o(q), d(q), -o(q) - over * ax, (-pole[0], *pole[1:]), "handle")]
-    B.swing = price; R, r = B.reach(R, r, wheel); B.swing = 0.; X = skin(B.V, B.W, J, R[0], fk(J, R[0], r[0])); P = fk(J, R[0], r[0]); print("  sit: lowest flesh %.3f  knees" % X[seat][np.abs(X[seat][:, 2]) < .09][:, 1].min(), P[BI["shin.L"]].round(2), P[BI["shin.R"]].round(2), "ankles", P[BI["foot.L"]].round(2), "elbow", P[BI["forea.L"]].round(2), "head", P[BI["head"]].round(2)); return B.look(R, r, lambda t: np.array([.9 * np.sin(2 * np.pi * ph[t]), -.7, 6.]), .5), r, WHEEL
+        l, q = at + a, np.pi - at + a
+        def grip(k, x, tan, sg):   # the fist round the rim so that the hand goes on where the forearm points: from an elbow at his ribs up to the rim
+            g = WHEEL + RIM * o(x); e = g - np.array([sg * elbow[0], elbow[1], elbow[2]]); f = e - tan * (e @ tan); f /= np.linalg.norm(f); p = np.cross(f, tan); return (k, g, tan, p if p @ ax < 0 else -p, (sg * pole[0], *pole[1:]), "handle")
+        return [grip("L", l, d(l), 1), grip("R", q, -d(q), -1)]
+    was, B.fixed = B.fixed, True; R, r = B.reach(R, r, wheel, it=0); B.fixed = was; X = skin(B.V, B.W, J, R[0], fk(J, R[0], r[0])); P = fk(J, R[0], r[0]); print("  sit: lowest flesh %.3f  knees" % X[seat][np.abs(X[seat][:, 2]) < .09][:, 1].min(), P[BI["shin.L"]].round(2), P[BI["shin.R"]].round(2), "ankles", P[BI["foot.L"]].round(2), "elbow", P[BI["forea.L"]].round(2), "head", P[BI["head"]].round(2)); return B.look(R, r, lambda t: np.array([.9 * np.sin(2 * np.pi * ph[t]), -.7, 6.]), .5), r, WHEEL
 
 
 def extra(name, B):

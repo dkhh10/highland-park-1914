@@ -5,7 +5,7 @@ import { spread } from "./timing";
 
 const frac = (x: number) => x - Math.floor(x), noise = (n: number, k: number) => frac(Math.sin(n * 127.1 + k * 311.7) * 43758.5453);
 /** Working clips look down at the hands; the head already does most of it. */
-const DOWN: Partial<Record<ClipName, number>> = { line_fit: .55, line_wrench: .6, line_low: .5, line_hammer: .5, frame_low: .5, bend_low: .5, kneel: .45, stand_wipe: .7, stand_hold: .2, carry: .15, push: .1, walk: .12, walk_fast: .12, rail_fit: .55, low_fit: .5, frame_fit: .5, line_tap: .55, frame_tap: .5, line_brace: .55, hold_load: .2, carry_side: .3, sit: .1 };
+const DOWN: Partial<Record<ClipName, number>> = { line_fit: .55, line_wrench: .6, line_low: .5, line_hammer: .5, frame_low: .5, bend_low: .5, kneel: .45, stand_wipe: .7, wait_wipe: .3, stand_hold: .2, carry: .15, push: .1, walk: .12, walk_fast: .12, rail_fit: .55, low_fit: .5, frame_fit: .5, line_tap: .55, frame_tap: .5, line_brace: .55, hold_load: .2, carry_side: .3, sit: .1 };
 
 export function faceOf(n: number, t: number, clip: ClipName, out: Float32Array): Float32Array {
   // blink: 0.16 s, every 2.2 to 6 s, sometimes twice

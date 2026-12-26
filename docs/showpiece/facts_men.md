@@ -1,3 +1,10 @@
+# Handover, 26 December, 02:30 (delete when done)
+
+- **Ways of waiting (F74):** `waitclips.py add A B C D`, `tools/men_leans.ts` (writes `leans.ts`: where a column or sill is free), `waits.ts`, `gaze.ts`.
+- **Driver (F77):** new hands in `crowdclips.py drive()`; the grip `drive` in `board.ts` must agree with it. He stood up again after sitting down because near men were drawn between the last and the FIRST picture of a clip done once; corrected in `crowd.ts` (`once`). This touched every lift, seat, hoist, fetch and wheel clip near the camera.
+- **F73, cause proven, not corrected:** `crew.ts` gives reach 0.36 s, the crouch in `crew_lift` and `crew_floor` takes 0.81 s; hips fall at 3.2 m/s. Test in `quick.test.ts`, marked `fails`.
+- **Pack:** `build/men/addboard.sh [sit]` solves the board clips anew and packs; `pack37.sh` only packs.
+
 # Handover, 26 December, 01:25 (delete when done)
 
 - **Packed, tested, seen in the hall.** `crowd.bin`, `.gz`, `clipdata.ts` and `hits.json` (heel and hand sounds, written by the pack) belong together. Contains core f70846f9.
@@ -78,7 +85,9 @@ What was built from it, and what is estimate on top:
 
 | Stains: own place and size per man, three in ten nearly clean, the foreman clean | | estimate |
 | Reflectance as rendered in the hall: skin about 0.24, pale shirt 0.47, brown jacket 0.13 | measured in the picture against a flat 0.30 grey; what real skin and cloth have is an estimate | estimate |
-| Waiting with the wrench hanging in the hand, with a hand in the pocket, with a rag; no talking, no sorting of parts (D253) | | estimate |
+| Nine ways of waiting (`waitclips.py`, `waits.ts`): weight from leg to leg, hands on the hips, arms folded, rag, two men talking, one listening, back against a column, half sitting on the window sill, on the heels (only 1913, long waits, no apron). Which one follows from the neighbour, what is within reach and how long he already waits; no sorting of parts (D253) | loops 10.0 to 12.1 s, pace and start differ per man | estimate; nothing is known here about rest, talk or sitting rules |
+| Waiting men follow the car or a working man with head and eyes (`gaze.ts`) | side at most 60 degrees, down 24, up 7 | estimate |
+| Driver: hands on the lower half of the rim, elbows at the ribs, back 13 degrees forward | wrist bend 35 to 45 degrees | estimate |
 | Holding a big part: hands 1.02 m up, 0.36 ahead, 0.24 to each side | agreed with the cars' builder | estimate |
 | Sidestep with a load at 0.45 m/s, 0.42 m per double step | pace of the choreography | estimate |
 
