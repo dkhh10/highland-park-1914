@@ -47,7 +47,7 @@ try {
     await page.evaluate(() => { window.__slow = []; let last = 0, f0 = -1; window.__runs = 1; const f = (t: number) => { const l = window.__stageLive(); if (l.frame !== f0) { if (last) window.__slow.push(t - last); last = t; f0 = l.frame; } if (window.__runs) requestAnimationFrame(f); }; requestAnimationFrame(f); });
     const w = a.follow.words.run; await page.keyboard.press("n"); await page.waitForTimeout(900); const b = await live(page), sign = await page.locator("#lapse").innerText();
     await snap(page, "run"); const c = await until(page, "time runs as usual again", (l) => l.follow.rate === 1 && l.follow.words.run !== "Stop here", 60_000); const slow = await page.evaluate(() => { window.__runs = 0; return window.__slow; });
-    check("one key lets time run to the next thing, with its sign", b.follow.rate > 1.5 && /\dx/.test(sign), `"${w}": ${b.follow.rate.toFixed(0)}x, sign ${sign}, ${((c.t - a.t)).toFixed(0)} s of the plant in ${((c.now - a.now) / 1000).toFixed(1)} s`);
+    check("one key lets time run to the next thing, with its sign", b.follow.rate > 1.5 && /\dx/.test(sign), `"${w}": ${b.follow.rate.toFixed(0)}x, sign ${sign}, ${((c.t - a.t) / 1000).toFixed(0)} s of the plant in ${((c.now - a.now) / 1000).toFixed(1)} s`);
     console.log(`      longest picture meanwhile ${Math.max(...slow).toFixed(0)} ms, ${slow.filter((x) => x > 50).length} over 50 of ${slow.length}`);
   } void t0;
   await page.keyboard.down("KeyW"); await page.waitForTimeout(400); await page.keyboard.up("KeyW"); a = await live(page); check("a walking key frees him", a.follow.mode === "free");

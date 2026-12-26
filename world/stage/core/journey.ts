@@ -5,7 +5,7 @@ import type { StageFrame, WalkBlocker } from "../contract";
 import { COLUMN_HALF, COLUMN_X, COLUMN_Z, HALL, START } from "./plan";
 import type { Pose } from "./ride";
 
-type P2 = readonly [x: number, z: number];
+export type P2 = readonly [x: number, z: number];
 export type P3 = readonly [x: number, y: number, z: number];
 const ease = (q: number): number => { const v = Math.max(0, Math.min(1, q)); return v * v * v * (v * (6 * v - 15) + 10); }, near = (a: number): number => Math.atan2(Math.sin(a), Math.cos(a));
 /** Yaw and pitch from an eye to a point. */
@@ -70,8 +70,8 @@ export class Along {
 
 /** Stocks of 1914 that are higher than he sees over: racks of tanks, dashes, wheels and radiators. */
 const TALL = /stock\.(tanks|dashes|wheels|radiators)/;
-/** A place on the floor from which something is seen well: free for him, nobody and no column between, the light behind him if it can be. `unit`: the car it is about; other cars should not lie before it. */
-export function placeFor(at: P3, f: StageFrame, blockers: readonly WalkBlocker[], o: { dist?: number; from?: P2; unit?: number } = {}): P3 {
+/** A place on the floor from which something is seen well: free for him, nobody and no column between, the light behind him if it can be. `rack`: a slide of 1914 with the next parts, higher than he sees over. `posts`: of the platforms of 1914. `along`: heading of that car: from in front or behind the men at the part and the next cars stand before it. `unit`: the car it is about; other cars should not lie before it. */
+export function placeFor(at: P3, f: StageFrame, blockers: readonly WalkBlocker[], o: { dist?: number; from?: P2; unit?: number; along?: number; rack?: P3; posts?: readonly P2[] } = {}): P3 {
   const R = 0.32, far = o.dist ?? 3, free = (x: number, z: number): boolean => x > HALL.minX + 0.6 && x < HALL.maxX - 0.6 && z > HALL.northZ + 1 && z < HALL.southZ - 1 && !blockers.some((b) => x > b.minX - R && x < b.maxX + R && z > b.minZ - R && z < b.maxZ + R);
   const men = f.men.filter((m) => Math.hypot(m.x - at[0], m.z - at[2]) < far + 3), carts = f.trucks.filter((m) => Math.hypot(m.x - at[0], m.z - at[2]) < far + 3);
   const cars = f.cars.filter((c) => c.id !== o.unit && Math.hypot(c.x - at[0], c.z - at[2]) < far + 3), tall = f.piles.filter((p) => TALL.test(p.id) && Math.hypot(p.x - at[0], p.z - at[2]) < far + 3);
@@ -79,12 +79,15 @@ export function placeFor(at: P3, f: StageFrame, blockers: readonly WalkBlocker[]
   for (let a = 0; a < 48; a++) for (const r of [far, far * 0.8, far * 1.25, far * 1.5]) {
     const h = (a / 48) * 2 * Math.PI, dx = Math.sin(h), dz = Math.cos(h), x = at[0] + dx * r, z = at[2] + dz * r; if (!free(x, z)) continue;
     let cost = Math.abs(r - far) * 0.5 + (1 - dx) * 0.8 /* the windows are in the east */ + (o.from ? Math.min(3, Math.hypot(x - o.from[0], z - o.from[1]) / 12) : 0);
+    if (o.along !== undefined) cost += 2.2 * (dx * Math.sin(o.along) + dz * Math.cos(o.along)) ** 2;
     for (const m of men) { const px = m.x - x, pz = m.z - z, D = Math.hypot(px, pz); if (D < 0.75) cost += 8 * (0.75 - D) + 2; else if (D < 2) { const a = -(px * dx + pz * dz) / D; if (a > 0.6) cost += (2 - D) * 3.5 * a; } const along = -(px * dx + pz * dz), off = Math.abs(px * dz - pz * dx); if (along > 0 && along < r - 0.5 && off < 0.42) cost += (1.6 - along / r) * 1.6; }
     for (const c of carts) if (Math.hypot(c.x - x, c.z - z) < 1.5) cost += 4;
     for (const X of COLUMN_X) for (const Z of COLUMN_Z) { const px = X - x, pz = Z - z, along = -(px * dx + pz * dz), off = Math.abs(px * dz - pz * dx); if (along > 0 && along < r && off < COLUMN_HALF + 0.1) cost += 6; }
     const before = (px: number, pz: number, wide: number): boolean => { const along = -(px * dx + pz * dz); return along > 0.2 && along < r - 0.6 && Math.abs(px * dz - pz * dx) < wide; };
+    for (const [X, Z] of o.posts ?? []) { if (Math.hypot(X - x, Z - z) < 0.7) cost += 4; if (before(X - x, Z - z, 0.4)) cost += 4; }
     for (const c of cars) if (before(c.x - x, c.z - z, 0.9)) cost += 1.2;
     for (const p of tall) { const px = p.x - x, pz = p.z - z; if (Math.hypot(px, pz) < 2.3) cost += 3; if (before(px, pz, 1.4)) cost += 4; }
+    if (o.rack) { const px = o.rack[0] - x, pz = o.rack[2] - z; cost += 2.5 * Math.max(0, 3 - Math.hypot(px, pz)); if (before(px, pz, 1.4)) cost += 4; }
     if (cost < least) { least = cost; best = [x, START.eye, z]; }
   }
   return best;

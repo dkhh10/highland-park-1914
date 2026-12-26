@@ -4,8 +4,9 @@
 
 import * as THREE from "three/webgpu";
 import type { CarPose, StageFrame, WalkBlocker, Year } from "../contract";
+import { Supply } from "../cars/supply";
 import type { Visitor } from "./controls";
-import { Along, Journey, placeFor, towards, type P3 } from "./journey";
+import { Along, Journey, placeFor, towards, type P2, type P3 } from "./journey";
 import { label, stepOf, tell, type Need, type PartId, type StepKey } from "./need";
 import { local, START } from "./plan";
 import type { Pose } from "./ride";
@@ -24,9 +25,13 @@ const FAST = 20, /** and while he goes along with a truck */ BRISK = 4, SOON = 2
 /** Waiting longer than this (s of the plant) is left out, up to so long before; and the longest run when the plant has not decided when. */
 const LONG = 150, BEFORE = 45, PATIENCE = 420;
 /** How far he may be from a car to make it his own (m), how near his car counts as at hand, and from where the way to a goal is cut short. */
-const REACH = 26, HAND = 5.2, CUT = 42, SHORT = 17, DISSOLVE = 0.45;
+const REACH = 26, HAND = 5.8, CUT = 42, SHORT = 17, DISSOLVE = 0.45;
 const S = 0.5; // how long a mark takes to come and go (s)
 
+const rack = (n: Need): P3 | undefined => (n.place === "table" ? n.at : undefined);
+/** Posts of the three platforms, a pair 0.86 m either side of the middle (cars/supply.ts, cars/plant.py bridge_post). */
+const POSTS: P2[] = Supply.fixed().filter(([id]) => id === "bridge_post").flatMap(([, m]) => [-0.86, 0.86].map((d): P2 => [m.elements[12], m.elements[14] + d]));
+const posts = (n: Need): P2[] => (n.year === "1914" ? POSTS : []);
 /** What the visitor sees as one moment in the story of his car; it is over when this changes. */
 const moment = (n: Need | null): string => (!n ? "gone" : n.year === "1914" ? `${n.part}|${n.going}` : `${n.part}|${n.going}|${n.missing ?? ""}|${n.crew}|${n.going ? "" : /stock|called|loading/.test(n.place) ? "stock" : n.place}`);
 /** The car he looks at: the one whose frame lies nearest to the ray. Null when none is near it. */
@@ -90,14 +95,14 @@ export class Follow {
   }
   toCar(): void {
     const n = this.need, f = this.frame; if (!n || !f) return; this.free();
-    const aim = this.aim(n); this.put = this.travelled(placeFor(aim, f, this.h.blockers(), { dist: this.year === "1914" ? 3.0 : 3.7, unit: n.unit, from: [this.h.visitor.x, this.h.visitor.z] }), aim);
+    const aim = this.aim(n); this.put = this.travelled(placeFor(aim, f, this.h.blockers(), { dist: this.year === "1914" ? 3.0 : 3.7, unit: n.unit, along: n.heading, rack: rack(n), posts: posts(n), from: [this.h.visitor.x, this.h.visitor.z] }), aim);
   }
   private put: P3 | null = null;
   private travelled(to: P3, aim: P3): P3 { this.travel(to, aim); return to; }
   /** A moment before the hands are on the part: when somebody has come between, he steps aside; not when he has walked off himself. */
   private better(): void {
     const n = this.need, f = this.frame, p = this.put, v = this.h.visitor; if (!n || !f || !p || this.leading || this.withPart || Math.hypot(p[0] - v.x, p[2] - v.z) > 0.15) return;
-    const aim = this.aim(n), to = placeFor(aim, f, this.h.blockers(), { dist: this.year === "1914" ? 3.0 : 3.7, unit: n.unit, from: [v.x, v.z] }); if (Math.hypot(to[0] - v.x, to[2] - v.z) > 0.6) this.put = this.travelled(to, aim);
+    const aim = this.aim(n), to = placeFor(aim, f, this.h.blockers(), { dist: this.year === "1914" ? 3.0 : 3.7, unit: n.unit, along: n.heading, rack: rack(n), posts: posts(n), from: [v.x, v.z] }); if (Math.hypot(to[0] - v.x, to[2] - v.z) > 0.6) this.put = this.travelled(to, aim);
   }
   /** To the part that comes next, and with it when it goes. 1914: ahead to the men who will put it on, for there the car comes to the part. */
   toPart(): void {
@@ -105,7 +110,7 @@ export class Follow {
     if (n.place === "truck" && Math.hypot(n.at[0] - this.h.visitor.x, n.at[2] - this.h.visitor.z) < 9) { this.along = new Along(this.pose()); return; }
     this.stood = [n.at[0], n.at[2]];
     const aim: P3 = n.year === "1914" ? this.place(n) : [n.at[0], 0.7, n.at[2]];
-    this.travel(placeFor(aim, f, this.h.blockers(), { dist: n.year === "1914" ? 3.9 : 3.3, from: [this.h.visitor.x, this.h.visitor.z] }), aim);
+    this.travel(placeFor(aim, f, this.h.blockers(), { dist: n.year === "1914" ? 3.9 : 3.3, rack: rack(n), posts: posts(n), from: [this.h.visitor.x, this.h.visitor.z] }), aim);
   }
   /** 1914: the spot of the line where the next men stand. */
   private place(n: Need): P3 { const m = this.frame!.men.filter((q) => n.fit.includes(q.id)), z = m.length ? m.reduce((a, q) => a + q.z, 0) / m.length : n.at[2]; return [n.x + (n.at[0] - n.x) * 0.25, 0.8, z]; }
@@ -119,7 +124,7 @@ export class Follow {
   /** After the turn: the car of this year at which the same step comes, and the way to it through the empty hall; seconds it takes. */
   arrive(year: Year, unit: number, f: StageFrame, need: Need): number {
     this.stop(); this.year = year; this.frame = f; this.own[year] = unit; this.need = need; this.just = null; this.missingFor = 0;
-    const aim = this.aim(need); return this.travel(this.put = placeFor(aim, f, this.h.blockers(), { dist: this.year === "1914" ? 3.0 : 3.7, unit, from: [this.h.visitor.x, this.h.visitor.z] }), aim, true, 1.0);
+    const aim = this.aim(need); return this.travel(this.put = placeFor(aim, f, this.h.blockers(), { dist: this.year === "1914" ? 3.0 : 3.7, unit, along: need.heading, rack: rack(need), posts: posts(need), from: [this.h.visitor.x, this.h.visitor.z] }), aim, true, 1.0);
   }
 
   /** Before the frame is made. `still`: something else has the camera or the clock (ride, guided walk, change of year). */

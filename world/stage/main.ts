@@ -148,7 +148,7 @@ function setYear(y: Year): void {
 }
 function applyYear(y: Year): void {
   year = y;
-  if (kept?.y !== y) sims[y].director.reset(); // brought there a moment ago (keepStep)
+  // its choreography stands where its clock stands: set up anew, forty crews of 1913 took hold a second time of motors that had long been on their cars
   sun.direction.copy(sunDirection(y));
   pipe.setSun();
   for (const m of modules) m.setYear(y);
