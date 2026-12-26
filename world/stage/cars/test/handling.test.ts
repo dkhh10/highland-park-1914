@@ -44,9 +44,9 @@ describe("parts in hand", () => {
     }
   });
   it("moves the row on a slide up without a jump, also when the next piece is taken before the row has come to rest", () => {
-    const now = new Map<string, THREE.Vector3>(), supply = new Supply({ rest: () => ({ m: new THREE.Matrix4() }) } as never, (part, key, m) => { if (part === "dash" || part === "tank" || part === "radiator") now.set(String(key), new THREE.Vector3().setFromMatrixPosition(m)); });
+    const now = new Map<string, THREE.Vector3>(), supply = new Supply({ rest: () => ({ m: new THREE.Matrix4() }) } as never, (part, key, m) => { if (part === "dash" || part === "tank" || part === "radiator") now.set(String(key), new THREE.Vector3().setFromMatrixPosition(m)); }, () => true);
     for (const part of ["dash", "tank", "radiator"]) {
-      supply.eyeZ = B.southZ - ZONES[part === "tank" ? 8 : part === "dash" ? 18 : 38].mid; let far = 0, old = new Map<string, THREE.Vector3>();
+      let far = 0, old = new Map<string, THREE.Vector3>();
       for (let i = 0; i < 300; i++) {
         if (i === 30 || i === 114) supply.take(part, B.lineX[0]); // 2.8 s apart, as the two men at one slide do
         now.clear(); supply.stock(part, { id: part, count: 40 } as never, { dt: 1 / 30, speed: 1, paused: false } as never, []);

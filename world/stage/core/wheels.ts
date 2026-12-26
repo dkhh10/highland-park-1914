@@ -7,6 +7,7 @@ import type { Handling, HandlingPhase, PilePose } from "../contract";
 import { hash01 } from "../../src/instances";
 import type { Goal } from "./agent";
 import { B, NORTH } from "./plan";
+import { eyes } from "../eyes";
 
 export interface WheelMan { m: string; line: 1 | 2 | 3; side: 1 | -1; /** Start of the zone, metres along the line. */ zone: number }
 export interface WheelCar { id: number; x: number; y: number; z: number }
@@ -174,21 +175,23 @@ export class WheelCrew {
   }
 
   /**
-   * The simulation books four wheels when the operation begins and has one stock for all lines; here each wheel leaves its row when it is
-   * rolled away. Rows + wheels rolled away = simulated stock + wheels booked.
+   * Nobody in the simulation brings wheels to the rows; its one stock for all lines simply is higher again. Shown like that, sixty wheels stood there from one picture to the next (F116).
+   * So the rows are full from the start and every wheel that is rolled away makes its row shorter. Full again they are only while the visitor does not see the place of any new wheel, and while no man is on his
+   * way to that row, whose end he is walking to. A full row lasts for 8 minutes or more. `level` 0 (nothing left in the simulation): nothing comes.
    */
   stock(level: number, men: readonly { m: string; line: number; side: number; working: boolean }[]): void {
-    let want = level; const due = [0, 0, 0, 0]; // wheels that the men at work still have to fetch from each row
-    for (const { m, line, side, working } of men) { const p = this.plans.get(m), n = p ? Number(p.taken[0]) + Number(p.taken[1]) : 0; want += working ? 2 - n : -n; if (working) due[rowOf(line, side)] += 2 - n; }
-    if (this.fresh) { this.fresh = false; this.count.fill(0); }
-    let d = Math.max(0, want) - this.count.reduce((a, b) => a + b, 0);
-    // A row holds what its men still need for this car, and beyond that whole sets: front, front, rear, rear between two lines, front, rear for one man. So the wheel in turn is always of the right kind (cars/plant.ts draws them by their number).
-    if (d > 0) for (const i of [0, 1, 2, 3]) for (; d > 0 && this.count[i] < due[i]; d--) this.count[i]++;
-    while (d !== 0) {
-      const set = (i: number) => Math.min(Math.abs(d), i < 2 ? 4 : 2), i = [0, 1, 2, 3].filter((r) => d < 0 || this.count[r] + (r < 2 ? 4 : 2) <= MOST[r] || this.count.every((c, q) => c >= MOST[q] - 1)).sort((a, b) => (d > 0 ? 1 : -1) * (this.count[a] - this.count[b]) || a - b)[0], n = set(i); // new ones come to the emptiest row
-      this.count[i] += d > 0 ? n : -n; d -= d > 0 ? n : -n;
+    if (this.fresh) { this.fresh = false; for (const i of [0, 1, 2, 3]) this.count[i] = MOST[i]; }
+    const due = [0, 0, 0, 0], busy = [false, false, false, false]; // wheels that the men at work still have to fetch from each row
+    for (const { m, line, side, working } of men) { const p = this.plans.get(m), n = p ? Number(p.taken[0]) + Number(p.taken[1]) : 0, r = rowOf(line, side); if (working) due[r] += 2 - n; if (p && n < 2) busy[r] = true; }
+    // whole sets: front, front, rear, rear between two lines, front, rear for one man. So the wheel in turn is always of the right kind (cars/plant.ts draws them by their number)
+    for (const i of [0, 1, 2, 3]) {
+      const set = i < 2 ? 4 : 2, unseen = (n: number): boolean => !eyes.sees || Array.from({ length: n - this.count[i] }, (_, k) => rowPlace(i === HERE ? B.lineX[0] + STAND : ROW_X[i], B.southZ - ROW_S[i], n, k)).every((q) => !eyes.sees!(q.x, q.z));
+      const more = Math.floor((MOST[i] - this.count[i]) / set) * set; if (more && level > 0 && !busy[i] && unseen(this.count[i] + more)) this.count[i] += more;
+      while (this.count[i] < due[i]) { this.count[i] += set; this.stared++; } // he has looked at the row until the last wheel was gone
     }
   }
+  /** Times that wheels had to come to an empty row, seen or not. */
+  stared = 0;
   piles(id: string, part: string, capacity: number): PilePose[] {
     return this.count.map((n, i) => ({ id: `${id}.${["row12", "row23", "row3w", "east"][i]}`, x: i === HERE ? B.lineX[0] + STAND : ROW_X[i], y: 0, z: B.southZ - ROW_S[i], heading: NORTH, part, count: Math.max(0, n), capacity: capacity / 4 }));
   }
