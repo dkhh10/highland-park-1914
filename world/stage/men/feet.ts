@@ -7,9 +7,9 @@ import type { Stance } from "./stance";
 import { add, arc, at, dot, move, sub, turn, unit } from "./reach";
 
 /** What is kept of one foot between two frames; positions in the world (m), `fx`.. = where heel and ball were drawn, `off` and `yaw` = how far the drawn foot is from the clip's. */
-interface Foot { yaw: number; off: [number, number]; heel: [number, number]; ball: [number, number]; raw: number; /** Lift off the floor because the leg is too short (m). */ up: number; down: boolean; /** Ankle in the world and way the foot points, as drawn in the last frame; and when it left the floor to go to its print. */ at: [number, number, number]; from: [number, number, number]; flies: boolean; /** Height of what is under this foot (m, world), as drawn. */ high: number }
+interface Foot { yaw: number; off: [number, number]; heel: [number, number]; ball: [number, number]; raw: number; /** Lift off the floor because the leg is too short (m). */ up: number; down: boolean; /** Ankle in the world and way the foot points, as drawn in the last frame; and when it left the floor to go to its print. */ at: [number, number, number]; from: [number, number, number]; flies: boolean; /** Height of what is under this foot (m, world), as drawn. */ high: number; /** In a clip that steps itself: how far the foot still stands from the clip's place (x, z, turn), given back while it is in the air. */ rest: [number, number, number, boolean] | null }
 export interface Feet { L: Foot; R: Foot; on: boolean; /** By how much the bearing leg fell short of the floor in the last frame (m), and how far his hips are let down because of it. */ short: number; drop: number }
-const foot = (): Foot => ({ yaw: 0, off: [0, 0], heel: [0, 0], ball: [0, 0], raw: 0, up: 0, down: false, at: [0, 0, 0], from: [0, 0, 0], flies: false, high: 0 });
+const foot = (): Foot => ({ yaw: 0, off: [0, 0], heel: [0, 0], ball: [0, 0], raw: 0, up: 0, down: false, at: [0, 0, 0], from: [0, 0, 0], flies: false, high: 0, rest: null });
 export const feet = (): Feet => ({ L: foot(), R: foot(), on: false, short: 0, drop: 0 });
 
 /** The bare sole of a standing foot is up to this high (m): 26 mm of boot and what the clips have in them. */
@@ -42,30 +42,37 @@ export function standing(b: Rows, body: string, bones: number, clip: string): Ui
 }
 
 /** Where a foot of a clip is and which way it points, from the clip itself, turned and scaled as crowd.put does it: from there he stands on it, whatever is still fading in his body. */
-function footOf(b: Rows, body: string, bones: number, clip: string, phase: number, side: Leg3, heading: number, broad: number): [number, number, number] {
+function footOf(b: Rows, body: string, bones: number, clip: string, phase: number, side: Leg3, heading: number, broad: number): [number, number, number, number] {
   const { at: from, frames: n } = b.h.clips[clip], f = (((phase % 1) + 1) % 1) * n, i = Math.floor(f) % n, j = (i + 1) % n, k = f - Math.floor(f), G = LEGS[body][side], B = LEG_BONES[side];
-  const p = (g: V3, bone: number): [number, number] => { const a = at(b.rows, (from + i) * bones * 12 + bone * 12, g), q = at(b.rows, (from + j) * bones * 12 + bone * 12, g); return [a[0] + (q[0] - a[0]) * k, a[2] + (q[2] - a[2]) * k]; };
-  const a = p(G.ankle, B.foot), h = p(G.heel, B.foot), t = p(G.ball, B.toe), c = Math.cos(heading), s = Math.sin(heading); return [(c * a[0] + s * a[1]) * broad, (c * a[1] - s * a[0]) * broad, Math.atan2(t[0] - h[0], t[1] - h[1]) + heading];
+  const p = (g: V3, bone: number): [number, number, number] => { const a = at(b.rows, (from + i) * bones * 12 + bone * 12, g), q = at(b.rows, (from + j) * bones * 12 + bone * 12, g); return [a[0] + (q[0] - a[0]) * k, a[2] + (q[2] - a[2]) * k, a[1] + (q[1] - a[1]) * k]; };
+  const a = p(G.ankle, B.foot), h = p(G.heel, B.foot), t = p(G.ball, B.toe), c = Math.cos(heading), s = Math.sin(heading); return [(c * a[0] + s * a[1]) * broad, (c * a[1] - s * a[0]) * broad, Math.atan2(t[0] - h[0], t[1] - h[1]) + heading, a[2] - G.ankle[1]];
 }
 type Leg3 = "L" | "R";
 const wrap = (a: number): number => a - 2 * Math.PI * Math.round(a / (2 * Math.PI)), ease = (u: number): number => u * u * (3 - 2 * u);
 /** How a man who stands wants his feet: his clip and its phase, breadth against the figure, and his stance (stance.ts). */
-export interface Stand { rows: Rows; bones: number; clip: string; phase: number; broad: number; s: Pick<Stance, "x" | "z" | "h" | "ex" | "ez" | "eh" | "left" | "dur" | "print"> }
+export interface Stand { rows: Rows; bones: number; clip: string; phase: number; broad: number; s: Pick<Stance, "x" | "z" | "h" | "ex" | "ez" | "eh" | "left" | "dur" | "print" | "carried"> }
 /** What he stands on where the floor has a step (hoist.ts, plankAt): height of the floor under his middle, which his body follows, and how high it is under a foot at (x, z). */
 export interface Ground { y: number; at(x: number, z: number, within: number): number }
 /** A foot in the air rises for what lies so far ahead of its toes, the way it points (m); it counts as on the edge from so near (m); the quickest it goes up or down (m/s; estimates). */
 const AHEAD = 0.4, HALF = 0.02, CLIMB = 2;
+/** Ankle this far above its place in the rest pose (m): the boot, 26 mm, and a little: the foot is in the air. Time constant (s) in which it then finds the clip's place (estimates). */
+const OFF = 0.04, LAND = 0.08;
 /** Keeps the feet of one man. Who walks: the bearing foot is held (`down`: 1 left, 2 right foot stands). Who stands: both are on their prints, or on the way there. `rows`: his first number in the palette; x, z: where he is drawn. Returns the metres the legs were too short. Called for every near man in every frame: no garbage unless a leg must be bent. */
 export function plant(D: Float32Array, rows: number, body: string, s: Feet, x: number, z: number, down: number, dt: number, fresh: boolean, still: Stand | null = null, ground: Ground | null = null): number {
   if (!down && !still && s.on && s.L.down !== s.R.down) down = s.L.down ? 1 : 2;   // nobody walks on air: the last foot bears until the next one does
-  if (!still || fresh || !s.on) s.L.flies = s.R.flies = false;   // a step he broke off to walk on is over: else his next one would begin where this one did
-  const G = LEGS[body], goes = s.on && !fresh, a = one(D, rows, s.L, G.L, LEG_BONES.L, s.drop, x, z, still ? true : (down & 1) !== 0, dt, goes, still && goal(still, body, "L", s.L, x, z, goes), ground), b = one(D, rows, s.R, G.R, LEG_BONES.R, s.drop, x, z, still ? true : (down & 2) !== 0, dt, goes, still && goal(still, body, "R", s.R, x, z, goes), ground); if (still) down = 3;
+  if (!still || fresh || !s.on) { s.L.flies = s.R.flies = false; s.L.rest = s.R.rest = null; }   // a step he broke off to walk on is over: else his next one would begin where this one did
+  const G = LEGS[body], goes = s.on && !fresh, a = one(D, rows, s.L, G.L, LEG_BONES.L, s.drop, x, z, still ? true : (down & 1) !== 0, dt, goes, still && goal(still, body, "L", s.L, x, z, goes, dt), ground), b = one(D, rows, s.R, G.R, LEG_BONES.R, s.drop, x, z, still ? true : (down & 2) !== 0, dt, goes, still && goal(still, body, "R", s.R, x, z, goes, dt), ground); if (still) down = 3;
   s.on = true; s.short = Math.min(down & 1 ? s.L.up : Infinity, down & 2 ? s.R.up : Infinity); if (s.short === Infinity) s.short = 0; return a > b ? a : b;
 }
 /** Ankle seen from the man, way of the foot and lift for this frame; null = it still stands where it is. */
-function goal(q: Stand, body: string, k: Leg3, f: Foot, x: number, z: number, goes: boolean): [number, number, number, number] | null {
+function goal(q: Stand, body: string, k: Leg3, f: Foot, x: number, z: number, goes: boolean, dt: number): [number, number, number, number] | null {
   const { s } = q, p = s.print[k]; if (goes && p.swing <= 0) { f.flies = false; return null; }
   const h = s.h - s.eh * (1 - p.aim), g = footOf(q.rows, body, q.bones, q.clip, q.phase, k, h, q.broad), X = s.x - s.ex * (1 - p.aim) + g[0] + p.x, Z = s.z - s.ez * (1 - p.aim) + g[1] + p.z;
+  if (s.carried) { // he goes on in one movement: the foot that bears stands where the walk left it until the clip lifts it, the one in the air comes down where the clip has it
+    if (!f.rest) f.rest = goes ? [f.at[0] - X, f.at[1] - Z, wrap(f.at[2] - g[2]), !f.down] : [0, 0, 0, false]; if (g[3] > OFF || f.rest[3]) { const k = Math.exp(-dt / LAND), r = f.rest; r[0] *= k; r[1] *= k; r[2] *= k; }
+    f.flies = false; return [X + f.rest[0] - x, Z + f.rest[1] - z, g[2] + f.rest[2], p.up];
+  }
+  f.rest = null;
   if (!goes || p.swing >= 1) { f.flies = false; return [X - x, Z - z, g[2], p.up]; }
   if (!f.flies) { f.flies = true; f.from = [...f.at]; }
   const u = ease(p.swing), d = wrap(g[2] - f.from[2]), far = Math.hypot(X - f.from[0], Z - f.from[1]) + 0.3 * Math.abs(d); return [f.from[0] + (X - f.from[0]) * u - x, f.from[1] + (Z - f.from[1]) * u - z, f.from[2] + d * u, p.up + SWING * Math.min(1, far / 0.08) * Math.sin(Math.PI * p.swing)];

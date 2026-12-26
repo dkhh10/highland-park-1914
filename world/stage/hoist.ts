@@ -48,8 +48,8 @@ export const LEAD: Grip = { p: [0, 0.46, 1.22], out: [0, 1, 0], fingers: [-0.98,
 export const GEAR: Grip = { p: [-0.065, 0.672, 0.247], out: [0, -0.89, 0.45], fingers: [1, 0, 0], thick: 0 };
 /** The platform beside each line (hall part `hoist_plank`): from the car's axis to its right, from the south end, height (m). */
 export const PLANK = { near: 0.5, far: 0.95, from: ZONES[10].startM - 0.4, to: ZONES[10].startM + 1.4, top: 0.2 } as const;
-/** Feet of the man at the front end: the left one on the left rail, the right one on the floor beside it (m to the car's left, from the south end of the zone). */
-export const FEET = { rail: [0.4, 1.8], floor: [0.87, 1.96] } as const;
+/** Feet of the man at the front end: the left one on the left rail, the right one on the floor beside it (m to the car's left, from the south end of the zone). At 0.87 he leaned 25 degrees over, the leg and the back in one line, to reach the motor (estimate). */
+export const FEET = { rail: [0.4, 1.8], floor: [0.75, 1.96] } as const;
 /** Way of the car in the zone (m) from which on the empty hoist has gone up and back and is out of the way of the man on the platform. */
 export const CLEAR_OF_HOIST = 0.48;
 /** Height of what a man of 1914 stands on at (x, z): the platforms, with the step up to them. */

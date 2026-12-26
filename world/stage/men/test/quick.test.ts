@@ -2,7 +2,7 @@
 import { existsSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { CLIPS } from "../clipdata";
-import { FILE, module_, quickest } from "./quick";
+import { FILE, module_, quickest, strides, type Moment } from "./quick";
 
 /**
  * Hips up and down (m/s). A man who lets himself fall from standing into a deep crouch (0.45 m) reaches 3 m/s at the very end, one who goes down
@@ -26,5 +26,28 @@ describe.skipIf(!existsSync(FILE))("as fast as a person", async () => {
   // F73: they had 0.36 s to go down for the axle, the frame and the motor; the clip takes 0.81 s for it
   it("lets the crews of 1913 go down at the pace of men who lift", async () => {
     const l = await quickest("1913", 60, (p) => !!p.handling, { men }); expect(l.filter((q) => q.what === "height" && q.rate > MOST).slice(0, 5)).toEqual([]);
+  }, 120_000);
+  // F42, F62: the feet stayed behind while the choreography turned him, then they swung round; the shins pointed backwards and he hung over a foot in the air
+  const worst = (l: Moment[], bad: (m: Moment) => boolean) => l.filter(bad).slice(0, 3);
+  function person(l: Moment[]): void {
+    // peak of healthy adults who turn on the spot: 190 +- 27 degrees a second (Sensors 2022, 22, 9322); with a part in the hands no quicker than 180
+    expect.soft(worst(l, (m) => m.turn > 180), "body turns too fast").toEqual([]);
+    expect.soft(worst(l, (m) => m.knee < -0.03), "knee bent backwards").toEqual([]);
+    // a hip turns in or out by 45 degrees or so (textbook range); 60 with ankle and measuring
+    expect.soft(worst(l, (m) => m.toes > 60), "feet left behind by the hips").toEqual([]);
+    expect.soft(worst(l, (m) => m.swing > 420), "foot swings round").toEqual([]);
+    // an ankle bends up 35 to 45 degrees with the knee bent; 52 with the sole (estimate)
+    expect.soft(worst(l, (m) => m.shin > 52), "shin lies too low over a flat foot").toEqual([]);
+  }
+  it("turns the men at the wheels of 1914 step by step into the crouch", async () => {
+    const l = (await strides("1914", 108, (p) => /^wheel/.test(p.handling?.part ?? ""), { men, from: 78 })).filter((m) => /^(regrip|lift|seat)$/.test(m.phase) && /^wheel_lift/.test(m.clip));
+    expect(new Set(l.map((m) => m.id)).size).toBeGreaterThan(3); person(l);
+  }, 120_000);
+  it("keeps the leading man at the hoist over the foot he stands on, and alive while the motor comes down", async () => {
+    const l = (await strides("1914", 180.6, (p) => p.handling?.part === "hoist_motor" && p.handling.slot === 0, { men, from: 167 })).filter((m) => m.clip === "hoist_lead" && m.phase !== "reach" && m.phase !== "release"); expect(l.length).toBeGreaterThan(300); person(l);
+    // middle of hips and shoulders against the middle of the foot (0.26 m long). In an ordinary step he falls a little towards the next print (0.31 here); 0.34 is the limit, 0.44 is what the critics saw (estimate)
+    expect.soft(worst(l, (m) => m.air > 0.1 && m.over > 0.34), "body past the standing foot").toEqual([]);
+    // breath and weight: in a second hips, shoulders or head go at least 6 mm (estimate)
+    expect.soft(worst(l, (m) => m.phase !== "move" && m.life < 0.006), "frozen").toEqual([]);
   }, 120_000);
 });

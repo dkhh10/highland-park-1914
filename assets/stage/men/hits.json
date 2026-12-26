@@ -515,13 +515,13 @@
    "seconds": 4.433,
    "hits": [
     {
-     "phase": 0.109,
+     "phase": 0.145,
      "hand": "L",
      "kind": "heel",
      "gain": -2.0
     },
     {
-     "phase": 0.205,
+     "phase": 0.273,
      "hand": "R",
      "kind": "heel",
      "gain": -2.0
@@ -555,13 +555,13 @@
    "seconds": 4.433,
    "hits": [
     {
-     "phase": 0.109,
+     "phase": 0.145,
      "hand": "R",
      "kind": "heel",
      "gain": -2.0
     },
     {
-     "phase": 0.205,
+     "phase": 0.273,
      "hand": "L",
      "kind": "heel",
      "gain": -2.0
@@ -880,19 +880,19 @@
    "seconds": 10.067,
    "hits": [
     {
-     "phase": 0.147,
+     "phase": 0.122,
      "hand": "L",
      "kind": "heel",
      "gain": -3.0
     },
     {
-     "phase": 0.228,
+     "phase": 0.191,
      "hand": "R",
      "kind": "heel",
      "gain": -3.0
     },
     {
-     "phase": 0.383,
+     "phase": 0.304,
      "hand": "L",
      "kind": "heel",
      "gain": 0.0
