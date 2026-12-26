@@ -38,6 +38,8 @@ export interface Goal {
   led?: boolean;
   /** Exactly here, at once: his feet belong to a part in his hands (handling.ts). */
   fixed?: boolean;
+  /** He turns this way round (+1: by growing heading), also when the other way is shorter: a long part in his hands would sweep through his neighbour. */
+  round?: 1 | -1;
   handling?: Handling | null;
 }
 
@@ -63,6 +65,8 @@ const FIX = 0.6;
 /** A walking man keeps out of the way of others: how far ahead he sees them, room from middle to middle, and how fast he steps aside (m, m/s). Estimates. */
 const AVOID = { see: 1.4, room: 0.56, pace: 0.7 } as const;
 const BESIDE = 0.72, SIDESTEP = 0.75;
+/** With Goal.round he takes that way round only for a turn of more than this (rad); the last bit he turns the short way. */
+const ABOUT = 1;
 
 /** With a part in his hands on the way. */
 const loaded = (g: Goal): boolean => !!g.carrying || (g.handling?.phase === "move" && g.handling.part !== "car");
@@ -151,7 +155,7 @@ export class Agent {
   }
   private turn(to: number, max: number, dt: number): void {
     if (dt <= 0) return;
-    const d = wrap(to - this.heading), aim = Math.max(-max, Math.min(max, d * 8)); this.spin += Math.max(-SPIN * dt, Math.min(SPIN * dt, aim - this.spin));
+    const r = this.goal?.round, e = wrap(to - this.heading), d = r && Math.abs(e) > ABOUT && Math.sign(e) !== r ? e + r * 2 * Math.PI : e, aim = Math.max(-max, Math.min(max, d * 8)); this.spin += Math.max(-SPIN * dt, Math.min(SPIN * dt, aim - this.spin));
     const s = this.spin * dt; if (Math.abs(s) >= Math.abs(d) && s * d >= 0) { this.heading = wrap(to); this.spin = 0; } else this.heading = wrap(this.heading + s);
   }
   /** Direction to the point of his way AHEAD metres on. */

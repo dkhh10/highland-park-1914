@@ -12,7 +12,7 @@ export function ridden(each: (s: Seen) => void, fps = 60): { finished: boolean; 
   const plants = { "1913": new Plant("1913"), "1914": new Plant("1914") };
   const change = new Change({ hold: () => undefined, reveal: () => undefined, release: () => undefined, turn: (y) => { year = y; since = 0; plants[y].director.reset(); } });
   const ride = new Ride({
-    turn: (y) => change.start(y), skip: (sec, lead) => { skip = () => plants[year].seek(sec, ...(lead ?? [8, 0.1])); }, reveal: () => undefined,
+    turn: (y) => change.start(y, false, true), skip: (sec, lead) => { skip = () => plants[year].seek(sec, ...(lead ?? [8, 0.1])); }, reveal: () => undefined,
     words: () => undefined, sign: (s) => { sign = s; }, over: (d) => { finished = d; },
   });
   let first!: StageFrame;

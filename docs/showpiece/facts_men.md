@@ -1,11 +1,14 @@
-# Handover, 26 December, 06:00 (delete when done)
+# Handover, 26 December, 09:00 (delete when done)
 
-- **F83:** the wheels of 1913 are carried in both hands from the kit to the hub (`wheel_carry` in `wheelclips.py`, `Handling.both`, `BORNE` in `handling.ts`), let down with bent knees, slid on. No source shows how it was done: carried, not rolled, is an estimate; so are 0.80 m carrying height and 1.6 s for letting down. Length of the operation unchanged. The far wheel (`fl`) is seated at 5562.3 to 5563.9 s of the plant, `fr` 5563.6 to 5565.2; the ride goes faster from 5564.6 on.
-- **F85, cause measured:** at the 1914 wheels the ankles were 0.44 to 0.49 m apart and who waited with a wheel hung 28 to 41 degrees over it (in the middle of the capture its man bends 25 degrees more). Now `CROUCH` in `handle.py`, and `wheel_hold` upright with a hand on the tyre, bent to its side (`SIDE`, `SINK`). Estimates.
-- **F84:** a pull begins at 1.35 m, not 1.56 (`HIGH` in `hoist.ts`), elbow hangs (`elbow_back`); hand chain 4.4 m, was 4.2 (estimate, so that the loop reaches lower). One hand pulls, the other guides the motor: kept. A pedal still passes before his face for about 1 s, for he stands behind it.
-- **F77, better, not cured:** clash check of the ride, trunk in the steering column 6 cm (was 11), in the dash none (was 7), in the tank 5 cm for 0.3 s (new).
-- **Open, not from here:** 1913 a man who reaches his next car too late slides on while his hands already work (w37, 382.8 s, 1.1 m; in the old state as well).
-- **Tables:** `tools/men_tables.sh` samples all grips anew, and fetch and crew then differ a little from the packed clips; use the single tools (`men_handle`, `men_hoist`, `men_board`). Pack: `build/men/pack39.sh`.
+- **F88 (1913 dash), cause:** the kit had no table of grips; when the operation had it on, `carry.ts` turned it home in 2.2 s with nobody's hands at it, and the kneeling man's place is under the steering wheel. Now `kit.ts` (new; clips `kit_lift`, `kit_seat` in `kitclips.py`): taken up in two hands, one step, set down as the operation has it on, held until it stands, let go within 0.7 s. `early()` in `choreoA.ts` sends the men in the way (left of the frame, front wheel) on to their next row before it comes. Then he turns on the spot before he goes.
+- **F90 (1914 dash), cause:** the carrier turned the short way, past a neighbour 0.5 m off whose place did not know of the table. `Goal.round` makes him turn by the free side, neighbours keep 0.8 m from the table on, the other man of operation 18 stands back upright while it comes (`dashComes`, `ROOM`, `BACK`).
+- **F91 (sling), cause:** at `unhook` the sling was drawn 0.3 as wide in one picture (13 cm) and rose, nearest palm 50 cm off. Now `DROP.loose/unhook/free` in `hoist.ts`: the right fists go from chain to sling, gather it, let go, then the hook rises.
+- **F87 (1913 wheels), cause:** hub at 0.80 m, 0.32 m ahead: thighs up to 8.5 cm in the wheel at every step. Now 1.06 m and 0.44 m (`BORNE`), and it is up there 0.6 s after he sets off (`RISE`).
+- **Still seen:** 1914, once the dash is on, the other man bends to his work with his head 7 to 9 cm in it (simple body; as before); the carrier's own arm and thigh 4 to 6 cm in his board (as before). 1913, while the wheel is slid on, a foot up to 4 cm in the tyre. Men stand in kits that lie (w207, w164, w239).
+- **For the ride:** real time from plant 2803.4 to 2813 s (1913 dash) and to about 935.5 s (1914 sling); both now run at 20x just when the hands work.
+- **Ways of 1913 changed:** `early()` and the way of the dash; `ways1913.json` (showpiece 55a680ae) must be written anew after the merge.
+- **Still open from before:** 1913 a man who comes too late slides on while his hands work (w37, 382.8 s); `idle.test.ts` 1913 red with the same 19 rows on 9e940d52.
+- **Tables:** `tools/men_tables.sh` samples all grips anew, and fetch and crew then differ a little from the packed clips; use the single tools (`men_handle`, `men_hoist`, `men_board`, `men_kit`). The hoist table is 1 to 2 cm newer than the pack and is solved anew at the next one. Pack: `build/men/job/pack40.sh`, about 15 min.
 
 # Handover, 26 December, 04:00 (delete when done)
 
@@ -178,5 +181,9 @@ and motors, and beyond them no more than one man in five can wear one without tw
 | Man with a wheel who waits for the car (op 33) | looks at the axle that comes (1 m beside, 1 to 2.6 m ahead of him), one palm on the tread, his weight goes 5 cm to either side in 3 s | estimate. Before, his face pointed at the ceiling: the aim for the head reckoned with eyes lowered by 37 degrees, which is right only for a man bent over his work |
 | Turn and squat before he lifts the wheel | 2.0 s, at least 1.5 s; hips go down at most 0.54 m/s (before 1.24) | estimate; the 0.75 s more come off the run-down of the nut, the operation keeps its length |
 | Man at the front end of the hoisted motor | takes his foot off the rail at way 0.243 to 0.284 m, before the car's front axle has come up behind it | geometry of rail and axle; when he did it: estimate |
-| Man on the platform after the slings are off | bent by about 20 degrees, the left hand on the tail, for way 0.385 to 0.48 m (3.2 s), while the empty chains go up past him | estimate |
+| Man on the platform after the slings are off | bent by about 20 degrees, the left hand on the tail, for way 0.415 to 0.51 m (3.2 s), while the empty chains go up past him | estimate |
+| Taking off the sling, 1914 motor | loose at way 0.385 m, gathered in the right fist of each man until 0.415, let go, hook rises from 0.44 | that hands unhook it is certain, how is an estimate |
+| Dash of 1913 | one man, top edge and right edge in two hands, column to his left, turned as it goes on; steps and seconds in `kit.ts` | estimate |
+| Making room for the dash | 1913 two men go on to their next place; 1914 the other man stands upright 0.25 m farther out | estimate |
+| Front wheel of 1913 | carried with the hub 1.06 m high, 0.44 m ahead, there 0.6 s after setting off; let down in 1.6 s; carried, not rolled | estimate |
 | Feet on the platform's edge | each foot stands on what is under it (0.2 m or 0); a foot in the air rises for what lies 0.4 m ahead of its toes, at most 2 m/s | estimate |

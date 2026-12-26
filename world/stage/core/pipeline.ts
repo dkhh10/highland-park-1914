@@ -43,10 +43,6 @@ const ambD = property("vec3", "stageAmbientDiffuse"), ambS = property("vec3", "s
 }
 
 interface Tier { scale: number; ao: number; ssr: boolean; shafts: number; shadow: boolean }
-/** In fast time: what goes slower than this (m/s for whoever looks) is followed by the eye and stays sharp; core/fast.ts takes men out of the picture from about there on. */
-const FOLLOWED = 2.6;
-/** Where it is asked whether a thing is still, or was already, near: rendered pixels round the place. */
-const ROUND = [[3, 0], [-3, 0], [0, 3], [0, -3], [5, 5], [-5, 5], [5, -5], [-5, -5], [8, 0], [-8, 0], [0, 8], [0, -8], [14, 0], [-14, 0]] as const;
 /** The light that the eye opens for (exposed; the meter's target below). */
 const MIDDLE = 0.135;
 const TIERS: Record<StageTier, Tier> = {
@@ -119,11 +115,6 @@ export class Pipeline {
   private heldRT: THREE.RenderTarget | null = null; private mixRT: THREE.RenderTarget | null = null;
   private held = false; private flat = false; private lastShown: THREE.Texture | null = null;
   private tKeep: any; private tHeld: any; private tNew: any;
-  /** Fast time (core/ride.ts): what has gone melts away, see `soft` in build. */
-  private softRT: THREE.RenderTarget[] | null = null; private softOld: THREE.RenderTarget | null = null; private tSoft: any; private tSoftNow: any;
-  /** Seconds for which what has gone is still seen and what has come is not yet all there; 0: the pass is not drawn. */
-  linger = 0;
-  private readonly s = { keep: uniform(0), focal: uniform(1) };
   private readonly h = { amount: uniform(0), far: uniform(0), z0: uniform(0), turn: uniform(new THREE.Matrix4()) };
   private readonly heldView = new THREE.Matrix4();
   private readonly eyeRT = [rt("eye a", THREE.FloatType, THREE.RGBAFormat, false), rt("eye b", THREE.FloatType, THREE.RGBAFormat, false)];
@@ -135,7 +126,7 @@ export class Pipeline {
     reset: uniform(1), steps: uniform(18, "int"), litOld: uniform(new THREE.Vector2()), outOld: uniform(new THREE.Vector2()), ssrOld: uniform(new THREE.Vector2()), air: uniform(0), walks: uniform(0), dt: uniform(1 / 60), sun: uniform(new THREE.Color()), aoOn: uniform(1), ssrOn: uniform(1), shaftOn: uniform(1), bloomOn: uniform(1), lensOn: uniform(1),
   };
   private readonly texel = uniform(new THREE.Vector2());
-  private m!: Record<"ao" | "ssr" | "shafts" | "lit" | "down" | "down0" | "down0t" | "up" | "eye" | "final" | "finalt" | "taa" | "near" | "fit" | "fit2" | "keep" | "mixed" | "soft", THREE.NodeMaterial>;
+  private m!: Record<"ao" | "ssr" | "shafts" | "lit" | "down" | "down0" | "down0t" | "up" | "eye" | "final" | "finalt" | "taa" | "near" | "fit" | "fit2" | "keep" | "mixed", THREE.NodeMaterial>;
   private tHist: any; private tSsr: any; private tSsrOld: any; private tLit: any; private tOld: any; private tEye: any; private tDown: any; private tUpSmall: any; private tUpBig: any; private tFinal: any; private tEyeNow: any; private tMeter: any; private tFit: any; private tFit2: any; private tNear: any; private tTrace: any;
 
   constructor(readonly scene: THREE.Scene, readonly camera: THREE.PerspectiveCamera, readonly sun: StageSun, readonly o: PipelineOptions, forceWebGL: boolean) {
@@ -448,38 +439,6 @@ export class Pipeline {
       return vec4(dec(rgb(res).max(0)).min(vec3(2000)), num.add(wmax));
     })();
 
-    // ---------------------------------------------------------- fast time
-    // What comes or goes from one picture to the next (core/fast.ts), or moves quicker than an eye follows, melts over what is there; all else is
-    // this picture and nothing older, so neither the hall that passes nor a man at work smears. Whether a place melts is told by the depths of the
-    // two pictures: something stood before it that is nowhere near any more, or something stands there now that was nowhere near. A post or a man
-    // whose edge has only moved on by a few pixels is still near. How much of the melting is left travels in alpha.
-    this.tSoft = texture(this.hist[0].texture); this.tSoftNow = texture(this.hist[0].texture);
-    const soft = Fn(() => {
-      const p = uv(), k = this.tEye.load(ivec2(0)).r.max(1e-3).toVar(), now = this.tSoftNow.sample(p).level(0).rgb.toVar(), left = float(0).toVar();
-      const enc = (c: any) => c.div(luminance(c).mul(k).add(1)), dec = (c: any) => c.div(luminance(c).mul(k).negate().add(1).max(1e-3));
-      const q = snap(p).toVar(), P = viewAt(q, depthAt(q).min(0.99999)).toVar(), wp = vec4(toWorld(P), 1), c1 = u.proj.mul(u.view.mul(wp)).toVar(), V0 = u.viewOld.mul(wp).toVar(), c0 = u.proj.mul(V0).toVar();
-      const hall = c1.xy.div(c1.w).sub(c0.xy.div(c0.w)).mul(vec2(0.5, -0.5)).toVar(), own = tVel.load(px(q)).xy.mul(vec2(0.5, -0.5)).sub(hall).toVar();
-      const quick = step(FOLLOWED, own.mul(vec2(u.out.x.div(u.out.y), 1)).length().mul(P.z.negate()).mul(this.s.focal).div(u.dt.max(1e-3))).toVar(); // in m/s for whoever looks
-      const o = p.sub(hall).sub(own.mul(quick.oneMinus())).toVar();
-      If(o.x.greaterThan(0).and(o.x.lessThan(1)).and(o.y.greaterThan(0)).and(o.y.lessThan(1)).and(this.s.keep.greaterThan(0)), () => {
-        const z = P.z.negate().toVar(), was = V0.z.negate().toVar(), stood = tOld.load(pxOld(o)).a.abs().toVar(), tol = was.mul(0.05).add(0.12).toVar(), melts = quick.toVar(), goesOn = float(1).toVar(); // an edge that has only moved on uncovers a place: what still melts on the thing itself does not stay behind there
-        const near = (a: any, b: any) => abs(a.sub(b)).lessThan(b.mul(0.06).add(0.3));
-        If(stood.lessThan(was.sub(tol)), () => {
-          const there = float(0).toVar();
-          for (const [x, y] of ROUND) there.assign(max(there, select(near(viewZ(depthAt(q.add(vec2(x, y).div(u.size)))).negate(), stood), float(1), float(0))));
-          melts.assign(max(melts, there.oneMinus())); goesOn.assign(there.oneMinus());
-        }).ElseIf(stood.greaterThan(was.add(tol)), () => {
-          const there = float(0).toVar();
-          for (const [x, y] of ROUND) there.assign(max(there, select(near(tOld.load(pxOld(o.add(vec2(x, y).div(u.litOld)))).a.abs(), z), float(1), float(0))));
-          melts.assign(max(melts, there.oneMinus())); goesOn.assign(there.oneMinus());
-        });
-        const before = this.tSoft.sample(o).level(0).toVar();
-        left.assign(max(melts, before.a.mul(goesOn)).mul(this.s.keep));
-        If(left.lessThan(0.03), () => { left.assign(0); }).Else(() => { now.assign(dec(mix(enc(now), enc(before.rgb), this.s.keep)).max(0)); });
-      });
-      return vec4(now, left);
-    })();
-
     // ---------------------------------------------------------- the change of year
     this.tKeep = texture(this.hist[0].texture); this.tHeld = texture(this.hist[0].texture); this.tNew = texture(this.hist[0].texture);
     const keep = Fn(() => this.tKeep.sample(uv()).level(0))();
@@ -565,7 +524,7 @@ export class Pipeline {
       return vec4(s.add(g.mul(mix(float(1 / 255), float(0.016).mul(s.oneMinus().mul(0.6).add(0.4)), u.lensOn))), 1);
     })();
 
-    this.m = { keep: quad(keep, "year change"), mixed: quad(mixed, "year change"), soft: quad(soft, "fast time"), ao: quad(ao, "contact occlusion"), ssr: quad(ssr, "floor reflection"), shafts: quad(shafts, "haze and shafts"), lit: quad(lit, "combine"), taa: quad(taa, "temporal upscaling"), near: quad(near9, "temporal upscaling"), fit: quad(fit, "local exposure"), fit2: quad(fit2, "local exposure"), down0: quad(down(true), "bloom"), down: quad(down(false), "bloom"), up: quad(up, "bloom"), eye: quad(eye, "exposure"), final: quad(final(false), "curve and lens"), finalt: quad(final(true), "curve and lens"), down0t: quad(down(true, true), "bloom") };
+    this.m = { keep: quad(keep, "year change"), mixed: quad(mixed, "year change"), ao: quad(ao, "contact occlusion"), ssr: quad(ssr, "floor reflection"), shafts: quad(shafts, "haze and shafts"), lit: quad(lit, "combine"), taa: quad(taa, "temporal upscaling"), near: quad(near9, "temporal upscaling"), fit: quad(fit, "local exposure"), fit2: quad(fit2, "local exposure"), down0: quad(down(true), "bloom"), down: quad(down(false), "bloom"), up: quad(up, "bloom"), eye: quad(eye, "exposure"), final: quad(final(false), "curve and lens"), finalt: quad(final(true), "curve and lens"), down0t: quad(down(true, true), "bloom") };
     overlay.depth = tDepth;
     void normalize; void step;
   }
@@ -608,8 +567,11 @@ export class Pipeline {
   /** The picture jumps (year, capture camera): forget what was there. */
   cut(): void { this.fresh = 1; }
 
+  /** The held picture stays in the frame, not in the room: for a dissolve between two places of the camera (the ride). Until the next hold(). */
+  pinned = false;
   /** Keeps the picture shown last; until reveal() has run its course it lies over the new one. */
   hold(): void {
+    this.pinned = false;
     if (!this.full || !this.lastShown) return;
     this.heldRT ??= rt("held picture"); this.mixRT ??= rt("two years");
     for (const t of [this.heldRT, this.mixRT]) if (t.width !== this.out.x || t.height !== this.out.y) { if (t === this.mixRT && this.lastShown === t.texture) continue; t.setSize(this.out.x, this.out.y); }
@@ -690,17 +652,8 @@ export class Pipeline {
     this.pass(this.m.near, this.nearRT);
     this.pass(this.m.taa, H);
     let shown = H;
-    if (this.linger > 0) { // read by the change of year too: the ride dissolves while time runs fast
-      this.softRT ??= [rt("fast time a"), rt("fast time b")];
-      const S = this.softRT[a], before = this.softOld; S.setSize(this.P, this.Q);
-      this.tOld.value = this.litRT[1 - a].texture; this.s.keep.value = before && u.reset.value === 0 ? Math.exp(-Math.min(dt, 0.1) / this.linger) : 0;
-      this.s.focal.value = 2 * Math.tan(THREE.MathUtils.degToRad(c.fov / 2));
-      this.tSoft.value = (before ?? old).texture; this.tSoftNow.value = H.texture;
-      this.pass(this.m.soft, S);
-      shown = this.softOld = S;
-    } else this.softOld = null;
     if (this.held) {
-      this.h.turn.value.multiplyMatrices(this.heldView, c.matrixWorld);
+      if (this.pinned) this.h.turn.value.identity(); else this.h.turn.value.multiplyMatrices(this.heldView, c.matrixWorld);
       this.tHeld.value = this.heldRT!.texture; this.tNew.value = shown.texture;
       this.pass(this.m.mixed, (shown = this.mixRT!));
     }

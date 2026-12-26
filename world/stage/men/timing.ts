@@ -139,6 +139,8 @@ function handles(h: Handling, n: number, t: number, moving: boolean): Playing | 
   // the finished car of 1913: one at its left side, the others behind it; before it rolls they stand with their weight against it
   if (h.part === "car") { const who: ClipName = h.slot === 0 ? "push_car_side" : "push_car_rear"; return moving && h.phase === "move" ? steady(who, n, 0) : idle(`${who}_stand`, n, t); }
   // tank, dash and radiator of 1914, in the arms of one man (world/stage/fetch.ts)
+  // the dash of 1913 from the floor (world/stage/kit.ts); on the way he goes like those of 1914, the left hand on top
+  if (h.at === "kit") return h.phase === "move" ? (moving ? steady("fetch_carry_l", n, 0) : idle("fetch_hold_l", n, t)) : once(h.phase === "seat" || h.phase === "release" ? "kit_seat" : "kit_lift", h);
   if (FETCHED.has(h.part)) { const e = h.at[1] === "r" || h.at === "r" ? "r" : "l"; return h.phase === "move" ? (moving ? steady(`fetch_carry_${e}`, n, 0) : idle(`fetch_hold_${e}`, n, t)) : once(`${h.part === "radiator" ? "fetch" : (h.part as "dash" | "tank")}_${h.phase === "seat" || h.phase === "release" ? "seat" : "lift"}_${e}`, h); }
   // the heavy parts of 1913, carried by a group (world/stage/crew.ts); who only guides has his hands on top; axles and the front of the frame lie nearly on the floor
   const deep: ClipName = LOW_DOWN.has(`${h.part} ${h.slot}`) ? "crew_floor" : "crew_lift";
