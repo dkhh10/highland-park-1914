@@ -32,11 +32,11 @@ export const RIDE: Record<Year, { car: number; scenes: Scene[]; /** Men who must
     ],
   },
   "1914": {
-    car: 735, there: 1, gone: (c) => c.x > HALL.maxX + 1.4,
+    car: 735, there: 1, gone: (c) => c.x > HALL.maxX + 3,
     scenes: [
-      { from: 2319, to: [2321.5, 2418.2, 2430.4] }, // the line is there with its men, the chain takes the bare frame along; the motor is led over on its hoist, guided down by two men, let go
+      { from: 2324, to: [2326.5, 2418.2, 2430.4] }, // the line is there with its men, the chain takes the bare frame along; the motor is led over on its hoist, guided down by two men, let go
       { from: 2900, to: [2900.05, 2953.4, 2960] }, // farther on a man waits; the car comes; dash and steering wheel: lifted, brought, set on
-      { from: 3895, to: [3895.05, 3955.2, 3962.4] }, // the same at the front wheels: rolled up, lifted, put on by one man on each side
+      { from: 3919, to: [3919.05, 3955.2, 3962.4] }, // the same at the front wheels: rolled up, lifted, put on by one man on each side
       // Off the chain: the driver walks up, gets on, and out under its own power. The choreography knows this car only while it is on the line, so it is set up there and runs on unseen.
       { from: 5276.2, to: [5279], lead: [342, 0.4] },
     ],
@@ -86,9 +86,9 @@ const L1 = B.lineX[0];
 /** 1914. Seconds since the scene began; where the eye is and what it looks at, in the room (m); `go`: by how much of the car's way from the mark both go along with it (0: he stands, 1: at its pace). All estimates. */
 interface Look { s: number; eye: V3; at: V3; go?: readonly [eye: number, at: number] }
 export const STANDS: readonly { mark: readonly [x: number, z: number]; way: readonly Look[] }[] = [
-  { mark: [L1, -80], way: [{ s: 0, eye: [L1, 2.2, -80.6], at: [L1, 0.8, -84.6] }, { s: 9.4, eye: [L1, 2.2, -80.6], at: [L1, 0.8, -84.6] }, { s: 13, eye: [246.5, 1.95, -82], at: [L1 - 0.1, 0.95, -84.8] }, { s: 22, eye: [246.4, 1.95, -82.1], at: [L1 - 0.1, 0.9, -84.8] }] },
-  { mark: [L1, -99.8], way: [{ s: 0, eye: [246.6, 2.25, -103.3], at: [247.6, 0.9, -99.9] }, { s: 2.4, eye: [246.6, 2.25, -103.3], at: [247.6, 0.9, -99.9] }, { s: 5, eye: [246.9, 1.9, -102.6], at: [247.45, 1, -99.7] }, { s: 12, eye: [246.95, 1.85, -102.5], at: [247.45, 1, -99.8] }] },
-  { mark: [L1, -130.2], way: [{ s: 0, eye: [247.5, 2.6, -133.9], at: [247.75, 0.6, -131] }, { s: 2.4, eye: [247.5, 2.6, -133.9], at: [247.75, 0.6, -131] }, { s: 5.5, eye: [247.5, 2.15, -133.7], at: [247.75, 0.6, -131.1] }, { s: 13, eye: [247.5, 2.1, -133.65], at: [247.75, 0.55, -131.2] }] },
+  { mark: [L1, -80], way: [{ s: 0, eye: [L1, 2.2, -80.6], at: [L1, 0.8, -84.6] }, { s: 9.4, eye: [L1, 2.2, -80.6], at: [L1, 0.8, -84.6] }, { s: 12.8, eye: [246.5, 1.95, -82], at: [L1 - 0.1, 0.95, -84.8] }, { s: 22, eye: [246.4, 1.95, -82.1], at: [L1 - 0.1, 0.9, -84.8] }] },
+  { mark: [L1, -99.8], way: [{ s: 0, eye: [247.3, 2.35, -102.1], at: [247.5, 0.95, -99.6] }, { s: 2.8, eye: [247.3, 2.35, -102.1], at: [247.5, 0.95, -99.6] }, { s: 5.4, eye: [247.2, 2, -102.3], at: [247.45, 1.05, -99.9] }, { s: 12, eye: [247.2, 1.95, -102.35], at: [247.45, 1.05, -100] }] },
+  { mark: [L1, -130.2], way: [{ s: 0, eye: [247.5, 2.6, -133.9], at: [247.75, 0.6, -131] }, { s: 2.1, eye: [247.5, 2.6, -133.9], at: [247.75, 0.6, -131] }, { s: 4.9, eye: [247.5, 2.15, -133.7], at: [247.75, 0.6, -131.1] }, { s: 13, eye: [247.5, 2.1, -133.65], at: [247.75, 0.55, -131.2] }] },
   { mark: [L1, -176.46], way: [{ s: 0, eye: [245.6, EYE, -179.2], at: [L1 - 0.1, 0.95, -176.8], go: [0, 0] }, { s: 5.4, eye: [245.6, EYE, -179.2], at: [L1 - 0.1, 0.95, -176.8], go: [0, 1] }, { s: 8, eye: [245.6, EYE, -179.3], at: [L1, 1, -176.6], go: [0.2, 1] }, { s: 11, eye: [245.7, EYE, -179.3], at: [L1, 1, -176.5], go: [0.4, 1] }, { s: 30, eye: [245.7, EYE, -179.3], at: [L1, 1, -176.5], go: [0.4, 1] }] },
 ];
 export function stands(scene: number, sec: number, car: { x: number; z: number } | null): Pose {
@@ -148,7 +148,7 @@ const SAY: Record<Year, { at: number; big: string; small: string; secs: number }
   ],
   "1914": [
     { at: 1.2, big: "1914", small: "April. The men stand. The car goes to them.", secs: 5.2 },
-    { at: 21.2, big: "", small: "Farther on the next man waits. The same car comes.", secs: 4 },
+    { at: 20.4, big: "", small: "Farther on the next man waits. The same car comes.", secs: 4 },
   ],
 };
 
