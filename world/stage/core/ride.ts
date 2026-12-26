@@ -34,9 +34,9 @@ export const RIDE: Record<Year, { car: number; scenes: Scene[]; /** Men who must
   "1914": {
     car: 735, there: 1, gone: (c) => c.x > HALL.maxX + 3,
     scenes: [
-      { from: 2324, to: [2326.5, 2418.2, 2430.4] }, // the line is there with its men, the chain takes the bare frame along; the motor is led over on its hoist, guided down by two men, let go
+      { from: 2324, to: [2326.5, 2418.2, 2429.9] }, // the line is there with its men, the chain takes the bare frame along; the motor is led over on its hoist, guided down by two men, let go
       { from: 2900, to: [2900.05, 2953.4, 2960] }, // farther on a man waits; the car comes; dash and steering wheel: lifted, brought, set on
-      { from: 3919, to: [3919.05, 3955.2, 3962.4] }, // the same at the front wheels: rolled up, lifted, put on by one man on each side
+      { from: 3919, to: [3919.05, 3955.2, 3961.9] }, // the same at the front wheels: rolled up, lifted, put on by one man on each side
       // Off the chain: the driver walks up, gets on, and out under its own power. The choreography knows this car only while it is on the line, so it is set up there and runs on unseen.
       { from: 5276.2, to: [5279], lead: [342, 0.4] },
     ],
@@ -148,7 +148,7 @@ const SAY: Record<Year, { at: number; big: string; small: string; secs: number }
   ],
   "1914": [
     { at: 1.2, big: "1914", small: "April. The men stand. The car goes to them.", secs: 5.2 },
-    { at: 20.4, big: "", small: "Farther on the next man waits. The same car comes.", secs: 4 },
+    { at: 19.9, big: "", small: "Farther on the next man waits. The same car comes.", secs: 4 },
   ],
 };
 
