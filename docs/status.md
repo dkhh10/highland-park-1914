@@ -1,26 +1,27 @@
 # Status
 
-## HANDOVER FOR A RESTART (2026-12-26, 13:04). Read this first; it replaces all older "next steps"
+## HANDOVER FOR A RESTART (2026-12-26, 15:29). Read this first; it replaces all older "next steps"
 
-**Read:** this page, `docs/showpiece/brief.md` sections 5 and 6, D259, D260, D265 to D274 in `docs/decisions.md`, `docs/showpiece/flaws.md` (F70 to F109), the last report in `docs/showpiece/critics/`.
+**Read:** this page, `docs/showpiece/brief.md` sections 5 and 6, D259, D260, D265 to D276 in `docs/decisions.md`, `docs/showpiece/flaws.md` (F70 to F121), the last report in `docs/showpiece/critics/`.
 
-**Where we are.** The opening of the showpiece is "the ride": 1913 on foot round the standing car, 1914 carried on the chain. The eighth ride (`build/clips/ride8_b7311291.mp4`) beat the sixth clearly in a blind comparison (D274) and is merged into `showpiece` (4ade44e2, not pushed). Longest live picture 67 ms. `origin/showpiece` is at 1008cd20; each further push needs Dennis's word. Disk 16 GB free, watch it.
+**Where we are.** Ninth ride merged (da70a293, not pushed; film `build/clips/ride9_b422ddd4.mp4`). Critic round 2 (`docs/showpiece/critics/round-02.md`): very clearly better than round 1; the free walk does not keep the ride's promise (D276). The one report to Dennis went out with the film. `origin/showpiece` is at 1008cd20; each further push needs Dennis's word. Disk 18 GB free, watch it.
 
 | Branch (`.claude/worktrees/`) | State |
 |---|---|
-| `showpiece` 4ade44e2 | holds everything. Known red: clash on old walk (1) and ride (2 tests, 89 rows), contact 1, stock 2, hall clear 2, bodies 2, idle 1 |
+| `showpiece` da70a293 + docs | holds everything. Known red: clash on old walk (1) and ride (2 tests, 61 rows), contact 1, stock 2, hall clear 2, bodies 2, idle 1 |
 | stage-ride, stage-men, stage-core | started from `showpiece` |
 | stage-cars 6298904a, stage-hall 41b4b44a, stage-audio 01b3ccb5 | clean, no agent |
 
-**Running (13:04)**
-- Ninth ride on stage-ride: never lose the car in 1913 (F106), motor in view (F107), wheel man (F108). Film `ride9_<commit>.mp4`.
-- Men on stage-men: 1913 motor carriers (F96), hoist of 1914 (F97), driver only by another method (F77, F100). Film `men_motor_<commit>.mp4`; its commit goes to the ride agent before the final film.
-- Freezes (F93): done, 55a680ae merged into `showpiece` (24024081, not pushed): longest picture 67 ms (was 1733), first picture 3 to 4 s (was 11), browser memory up to 3.7 GB. The ride agent was told to merge it. WebGL2 (F94) open.
+**Running (15:29)**, one owner each (D276)
+- stage-ride: free walk with a car of one's own (F114). Film `walk_car_<commit>.mp4`.
+- stage-core: light away from the windows, pale glow, saw-tooth edges (F115, F120). Stills `light_<commit>/`.
+- stage-cars: nothing appears from nothing (F116, F117). Clip `stock_<commit>.mp4`.
+- stage-men: shirts, hair, leaning, aprons, wheel man (F118, F119, F108, F109, F111). Folder `near_men_<commit>/`.
 
 **Next, in order**
-1. Look at the final ninth ride at FULL SIZE, then a fresh `qa-critic` blind: ninth against eighth ride (random unlabelled copies without sound, key in `build/round2/`, neutral commit titles). Two rounds without a clear win: change the approach.
-2. Moments M1 to M8 to fresh critics, 8 or more pictures per second. Then critic round 2 (`docs/showpiece/critics/round-02.md`) on the running walkthrough.
-3. The one report to Dennis (video, honest verdict), then slices 3 to 5.
+1. Look at each result at FULL SIZE, merge one by one (types, stage suite, scorer), then live measurement on a quiet Mac.
+2. The 1914 half of the ride with another camera: riding on the car hides that it moves (F112, F113).
+3. Fresh critics: free walk blind against da70a293; moments M1 to M8 at 8 or more pictures per second (not done yet). Then slices 3 to 5.
 
 **Easy to forget.** Old agents cannot be resumed after a restart. No holdout files, not even `docs/research/chassis.md` (use `chassis_open.md`); no counts, rates or total times of chassis anywhere. `sim/`, `scorer/`, crews, times frozen. Keep `stage-men/build/men/raw` and `cache`, `stage-core/build/stage/vA`, `vB`. `CLAUDE.md` has a change by Dennis: leave it. One GPU job at a time.
 
