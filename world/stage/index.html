@@ -19,6 +19,7 @@
       </div>
     </div>
     <div id="hud" hidden>
+      <div id="marks" aria-hidden="true"></div>
       <div id="caption" role="status"></div>
       <div id="lapse" aria-label="Time lapse"></div>
       <div id="years" role="group" aria-label="Year">
@@ -39,9 +40,15 @@
       <div id="hints" role="status"></div>
       <div id="keys">
         <p><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> walk &ensp; <kbd>Shift</kbd> faster &ensp; <kbd>F</kbd> fly, <kbd>E</kbd><kbd>Q</kbd> up and down</p>
+        <p><kbd>C</kbd> this car, or back to it &ensp; <kbd>V</kbd> the part it waits for &ensp; <kbd>N</kbd> let time run to what comes next</p>
         <p><kbd>Space</kbd> the other year &ensp; <kbd>T</kbd> paths of light &ensp; <kbd>G</kbd> be shown round</p>
         <p><kbd>P</kbd> pause &ensp; <kbd>&minus;</kbd><kbd>+</kbd> slower, faster &ensp; <kbd>M</kbd> sound &ensp; <kbd>Esc</kbd> frees the mouse</p>
       </div>
+      <section id="car" aria-label="Your car">
+        <p id="car-now" role="status"></p>
+        <p id="car-next"></p>
+        <div class="acts"><button id="car-c" hidden></button><button id="car-v" hidden></button><button id="car-n" hidden></button></div>
+      </section>
       <div id="more"><button id="tour">Show me round</button><button id="help" aria-label="All keys">?</button></div>
     </div>
     <pre id="dev" hidden></pre>

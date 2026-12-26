@@ -5,6 +5,7 @@ import type { StageEvent, StageFrame, Year } from "../contract";
 import type { Layout, SimEvent, ViewState } from "../../../sim/src/index";
 import { ChoreoA, type ParamLike } from "./choreoA";
 import { ChoreoB } from "./choreoB";
+import type { Need } from "./need";
 import type { Focus } from "./overlay";
 import { standAt, standHeading } from "./plan";
 import type { Lift } from "./tour";
@@ -59,6 +60,9 @@ export class Director {
     }
     return best;
   }
+
+  /** What stands in front of a car since the last frame (need.ts). */
+  about(unit: number, fresh = false): Need | null { return this.last < 0 ? null : this.choreo.about(unit, this.last, fresh); }
 
   /** 1913: the next motor that men fetch for a car beside the window aisle, null when no such step has begun. */
   lift(): Lift | null {

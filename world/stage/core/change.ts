@@ -38,6 +38,8 @@ const RIDDEN: Step[] = [
   { at: 1.15, do: "turn", over: 1.2, far: 5 },
   { at: 2.4, do: "come", over: 1.8, far: 0 },
 ];
+/** With a car of his own: the same, but in the empty hall of the other year he goes to the car where the same step is done. The turn waits for the plant to be there (`gate`); how long the way takes is told after it (`way`). */
+const kept = (far: number): Step[] => [{ at: 0, do: "leave", over: 1.0, far: 0 }, { at: 1.1, do: "turn", over: 1.0, far }, { at: Infinity, do: "come", over: 1.8, far: 0 }];
 /** Seconds in which that wave runs down the hall. The men beside the visitor do not stand there all at once: they walk down the line towards him to their places, so far (m), in so long (s) with the last part to come to a stand, each up to so much later than the next (s). Staging, estimates. */
 const WAVE = 0.7, WALK = { far: 1.9, secs: 1.55, stop: 0.6, late: 0.1 } as const;
 /** Who walks: whoever waits so near ahead of him (m) and so near beside his way (m). */
@@ -68,22 +70,32 @@ export class Change {
   private next = 0;
   private men = true; private cars = true;
   private readonly known = new Set<Year>();
+  private readonly keeps = new Set<Step[]>();
+  /** While true the hall stands empty and the turn waits. */
+  gate = false;
   constructor(private readonly hand: Stagehand) {}
+  private get walked(): boolean { return this.steps === RIDDEN || this.keeps.has(this.steps); }
 
   get running(): boolean { return this.t >= 0; }
   /** Seconds since the key, -1 when nothing changes. */
   get time(): number { return this.t; }
   /** The visitor stands while the hall changes: the held picture follows his head, not his feet. */
-  get rooted(): boolean { return this.running && this.steps[0].do !== undefined && this.next > 0 && this.t < this.last.at + this.last.over * 0.7; }
+  get rooted(): boolean { return this.running && !this.keeps.has(this.steps) && this.steps[0].do !== undefined && this.next > 0 && this.t < this.last.at + this.last.over * 0.7; }
   private get last(): Step { return this.steps[this.steps.length - 1]; }
   private get end(): number { return this.steps === FULL ? this.last.at + 0.5 + WAKE : this.last.at + this.last.over; }
 
   start(to: Year, brief = false, ridden = false): void {
-    if (this.running) { this.finish(); return; } // the key again: enough of it
-    this.steps = brief || (!ridden && this.known.has(to)) ? SHORT : ridden ? RIDDEN : FULL;
+    if (this.running) { if (!this.gate) this.finish(); return; } // the key again: enough of it; not while the other plant is being got ready
+    this.keeps.clear(); this.steps = brief || (!ridden && this.known.has(to)) ? SHORT : ridden ? RIDDEN : FULL;
     this.known.add(to);
     this.to = to; this.t = 0; this.next = 0;
   }
+  /** The change that keeps the step of his car. */
+  keep(to: Year): void { this.steps = kept(5); this.keeps.clear(); this.keeps.add(this.steps); this.known.add(to); this.to = to; this.t = 0; this.next = 0; this.gate = true; }
+  /** Told in the turn: so long until the men and cars may come (s). */
+  way(secs: number): void { this.steps[2].at = this.t + Math.max(1.05, secs); }
+  /** From the turn until the men come the clock of the new plant stands: his way must not cost him the step. */
+  private get stands(): boolean { return this.keeps.has(this.steps) && this.next === 2; }
   /** Straight to the end, at once. */
   private finish(): void {
     const turned = this.steps.slice(0, this.next).some((s) => s.do === "turn");
@@ -95,12 +107,12 @@ export class Change {
   /** Moves on; call before the frame is made. */
   advance(dt: number): void {
     if (!this.running) return;
-    this.t += dt;
+    this.t += dt; if (this.gate && this.keeps.has(this.steps) && this.next === 1) this.t = Math.min(this.t, this.steps[1].at - 0.02);
     while (this.next < this.steps.length && this.t >= this.steps[this.next].at) {
       const s = this.steps[this.next++];
       if (s.do !== "leave" && s.do !== "come") this.hand.hold();
       if (s.do === "men") this.men = false;
-      if (s.do === "turn") { this.hand.turn(this.to); this.men = this.cars = this.steps === SHORT; }
+      if (s.do === "turn") { this.hand.turn(this.to); this.men = this.cars = this.steps === SHORT; if (this.keeps.has(this.steps) && this.steps[2].at === Infinity) this.way(0); }
       if (s.do === "cars") this.cars = true;
       if (s.do === "all" || s.do === "come") this.men = this.cars = true;
     }
@@ -109,13 +121,14 @@ export class Change {
   }
   /** Factor on the plant's clock. */
   get pace(): number {
+    if (this.stands) return CREEP;
     if (!this.running || this.steps !== FULL) return 1;
     const down = 1 - ease(this.t / this.steps[0].at), up = ease((this.t - this.last.at - 0.5) / WAKE);
     return CREEP + (1 - CREEP) * Math.max(down, up);
   }
   /** The frame as this moment shows it, to a visitor at this place. */
   view(f: StageFrame, z = 0, x?: number): StageFrame {
-    if (this.running && this.next && this.steps === RIDDEN) {
+    if (this.running && this.next && this.walked) {
       const s = this.steps[this.next - 1], come = s.do === "come", q = (this.t - s.at) / (come ? WAVE : s.over), seen = (k: number) => { const to = front(k); return (o: { z: number }) => s.do !== "turn" && z - o.z < to === come; };
       const thing = seen(come ? q * (1 + AFTER) : q), man = seen(come ? q * (1 + AFTER) - AFTER : q);
       const men = come && x !== undefined ? f.men.flatMap((m) => (arrives(m, x, z) ? arriving(m, this.t - s.at) : man(m) ? [m] : [])) : f.men.filter(man);
