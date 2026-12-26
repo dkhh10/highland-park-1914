@@ -134,8 +134,6 @@ try {
   if (has("ride")) {
     // the ride with one car (core/ride.ts). --stills 1914@921,1913@1085 pictures at these seconds of the plant; else the film, --until s, --from-s s; --lapse 10 other times as fast; --words 0 without text, --both writes a second film _notext beside it
     await page.evaluate(() => window.__stage!.ride(true));
-    // --mount -1,0,2.1,1.7,0,0.75: another mount for --parts: eye and what it looks at, on the car (ahead, left, up)
-    if (arg("mount", "")) await page.evaluate(async (m) => { const r = await import(/* @vite-ignore */ new URL("core/ride.ts", location.href).href); r.MOUNT.eye.splice(0, 3, ...m.slice(0, 3)); r.MOUNT.at.splice(0, 3, ...m.slice(3)); }, arg("mount", "").split(",").map(Number));
     if (arg("stills", "")) for (const w of arg("stills", "").split(",")) {
       const [y, p] = w.split("@"), file = resolve(out, `ride_${y}_${p}.jpg`);
       mkdirSync(dirname(file), { recursive: true });

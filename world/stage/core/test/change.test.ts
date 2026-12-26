@@ -24,9 +24,15 @@ describe("the change of year on the ride", () => {
     expect(old[old.length - 1]).toBe(0); expect(now[0]).toBe(0);
     expect(c.view(F, 0)).toBe(F);
   });
-  it("lets the men beside the visitor walk up to their places: nobody jumps, nobody is quicker than a brisk walk, all stand where they belong before it is over", () => {
+  it("shows the men of 1914 on the ride at their places from the first moment they are seen: nobody walks up, nobody is seen half there while the line is still empty", () => {
+    let year = "1913" as Year, held = 0; const G = { men: [{ id: "w32", x: -1, y: 0, z: -2, heading: 1, action: "wait", speed: 0, handling: null }], cars: [], trucks: [], piles: [], events: [] } as unknown as StageFrame, c = new Change({ hold: () => { held++; }, reveal: () => undefined, release: () => undefined, turn: (y) => { year = y; } });
+    c.start("1914", false, true); let bare = 0, there = 0;
+    for (; c.running; ) { c.advance(1 / 60); if (year === "1913" || !c.running) continue; const f = c.view(G, 0, 0); if (!f.men.length) { bare++; expect(there).toBe(0); } else { there++; expect(f.men[0]).toBe(G.men[0]); } }
+    expect(bare).toBeGreaterThan(60); expect(there).toBeGreaterThan(30); expect(held).toBe(2); // each of the two dissolves begins on a hall without bodies
+  });
+  it("with a car of his own, lets the men beside the visitor walk up to their places: nobody jumps, nobody is quicker than a brisk walk, all stand where they belong before it is over", () => {
     let year = "1913" as Year; const c = new Change({ hold: () => undefined, reveal: () => undefined, release: () => undefined, turn: (y) => { year = y; } }), man = (id: string, x: number, z: number) => ({ id, x, y: 0, z, heading: 1, action: "wait", speed: 0, handling: null }), G = { men: [man("w32", -1, -2), man("w33", 1.2, -2.1), man("w34", -1, -2.7), man("w9", -4, -2)], cars: [], trucks: [], piles: [], events: [] } as unknown as StageFrame;
-    c.start("1914", false, true); const was = new Map<string, number>(), first = new Map<string, number>(); let most = 0, walked = 0;
+    c.keep("1914"); c.gate = false; const was = new Map<string, number>(), first = new Map<string, number>(); let most = 0, walked = 0;
     for (; c.running; ) {
       c.advance(1 / 60); if (year === "1913" || !c.running) continue;
       const f = c.view(G, 0, 0), at = (id: string) => f.men.find((m) => m.id === id)?.z; if (f.men.some((m) => m.action === "walk")) walked++;

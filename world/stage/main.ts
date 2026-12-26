@@ -262,7 +262,7 @@ const ride = new Ride({
 }, Number(q.get("lapse") ?? LAPSE));
 /** Both plants at the hour of the ride; a plant that is past it begins its shift again. */
 async function board(): Promise<void> {
-  const [, first] = await Promise.all((["1913", "1914"] as const).map(async (y) => { // each in its own worker
+  await Promise.all((["1913", "1914"] as const).map(async (y) => { // each in its own worker
     const s = sims[y], at = ride.warp[y].at(0).p;
     if (!s.ready || s.t > s.origin + at * 1000) await s.load(() => undefined);
     s.director.guest = null; s.director.finest = FINEST;
@@ -273,7 +273,7 @@ async function board(): Promise<void> {
   visitor.fly = false; visitor.steady = true;
   document.body.classList.add("led");
   $("hud").hidden = false;
-  ride.start(Ride.car(first, "1914"));
+  ride.start();
   pipe.cut();
 }
 async function boardLive(): Promise<void> {
@@ -589,7 +589,7 @@ function captureApi(): void {
     /** The ride with one car from its beginning, or how far it is: seconds since the beginning, -1 when it is over. */
     async ride(start = false) { if (start) await board(); return ride.running ? { t: ride.t, year: ride.year, plant: ride.plant, rate: ride.rate } : null; },
     /** For looking at mounts: on to a moment of a year without the pictures between. */
-    async rideTo(y: Year, p: number) { if (y !== year) applyYear(y); await sims[y].seek(p); ride.jump(y, p); stagehand.release(); pipe.cut(); },
+    async rideTo(y: Year, p: number) { if (y !== year) applyYear(y); const lead = RIDE[y].scenes.find((s) => s.from === p)?.lead; await sims[y].seek(p, ...(lead ?? [])); ride.jump(y, p); stagehand.release(); pipe.cut(); },
     /** For looking for scenes: any car of a year, from a moment of the plant on, as the ride would show it. */
     async trial(y: Year, car: number, s: Scene) { RIDE[y].car = car; RIDE[y].scenes = s.lead ? [s] : [s, { from: 1e6, to: [1e6 + 1] }]; ride.warp[y] = new Warp(RIDE[y].scenes, ride.lapse); if (sims[y].t > sims[y].origin + s.from * 1000) await sims[y].load(() => undefined); if (s.lead) await sims[y].seek(s.from, ...s.lead); await api.rideTo(y, s.from); (ride as unknown as { shown: number }).shown = 99; },
     async wait() { await (pipe.renderer.backend as unknown as { device?: { queue: { onSubmittedWorkDone(): Promise<void> } } }).device?.queue.onSubmittedWorkDone(); },
