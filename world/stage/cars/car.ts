@@ -1,4 +1,5 @@
 // What a car consists of at every milestone of the simulation, and how a part arrives while its operation runs.
+import { KING } from "../steer";
 import * as THREE from "three/webgpu";
 import type { CarPose, StageFrame, Year } from "../contract";
 import { B, FT, HALL } from "../core/plan";
@@ -46,20 +47,14 @@ export function arrivals(c: CarPose, has: ReadonlySet<string>): Arrival[] {
   switch (opNo(w.op)) {
     case 1: if (p > 0.45) add("brackets", {}); break;
     case 2: if (p > 0.3) add("springs", { y: 0.16 * (1 - ease((p - 0.3) / 0.35)) }); break;
-    case 3: add("front_axle", { y: -0.22 * (1 - ease(p / 0.4)), z: 0.3 * (1 - ease(p / 0.3)) }); add("rear_axle", { y: -0.16 * (1 - ease((p - 0.15) / 0.45)), z: -0.4 * (1 - ease((p - 0.1) / 0.35)) }); break;
+    case 3: add("front_axle", { y: -0.22 * (1 - ease((p - 0.36) / 0.3)), z: 0.3 * (1 - ease((p - 0.36) / 0.25)) }); add("rear_axle", { y: -0.16 * (1 - ease((p - 0.36) / 0.36)), z: -0.4 * (1 - ease((p - 0.36) / 0.3)) }); break; // not before the men who bring the frame are back at them (D259)
     case 4: if (p > 0.35) add("front_guards", {}); break;
-    case 8: { add("tank_fit", {}); break; } // the tank itself comes in a man's hands (carry.ts), as do dash and radiator
+    case 8: break; // the tank comes in a man's hands with its fittings (fetch.ts), as does the radiator; the dash: carry.ts
     case 10: break; // the motor hangs on the hoist (Plant.motors)
     case 19: if (p > 0.08) add("muffler", { y: -0.24 * (1 - ease((p - 0.08) / 0.4)) }); break;
     case 30: if (p > 0.3) add("pans", {}); break;
   }
   return out;
-}
-/** Outward offset of each wheel (front left, front right, rear left, rear right) while op 33 runs; Infinity = not there yet. */
-export function wheelsArriving(c: CarPose): number[] | null {
-  if (!c.work || opNo(c.work.op) !== 33) return null;
-  const p = c.work.progress;
-  return [0.02, 0.05, 0.42, 0.46].map((t0) => (p < t0 ? Infinity : 0.55 * (1 - ease((p - t0) / 0.18))));
 }
 /** Rear wheels turned by the starting drive: operation 44, while the rear tyres rest on the grooved wheels (their weighted lever follows for a hand's breadth or two). */
 export const spinning = (c: CarPose, rearS: number, driveS: number): boolean => !!c.work && opNo(c.work.op) === 44 && Math.abs(rearS - driveS) < 0.36;
@@ -106,7 +101,7 @@ export function standOn(c: CarPose, year: Year, wheels: boolean, out: Stand): St
   }
   const front = (hub[0] + hub[1]) / 2, rear = (hub[2] + hub[3]) / 2, left = (hub[0] + hub[2]) / 2, right = (hub[1] + hub[3]) / 2, mid = (front + rear) / 2;
   // what the choreography adds while he drives is the give of the springs: the body moves, the wheels stay down
-  const ride = line >= 0 && s < B.starterM ? 0 : c.y - ground(c.x, c.z, year), body = Math.abs(ride) < 0.0075 ? ride : 0;
+  const ride = line >= 0 && s < B.starterM ? 0 : (c.y - ground(c.x, c.z, year)) * ease(Math.abs(c.x / FT - 818.1) / 1.5), body = ride * (1 - ease((Math.abs(ride) - 0.005) / 0.007)); // at the sill the core steps down at once, the tyres roll over it: there the wheels alone say where the body is
   out.m.makeRotationFromEuler(E3.set(-Math.atan2(front - rear, 2 * AXLE_Z), c.heading, Math.atan2(left - right, 2 * WHEEL_X), "YXZ")).setPosition(c.x, mid - HUB_Y + body, c.z);
   for (let i = 0; i < 4; i++) out.lift[i] = hub[i] - W3.set(i % 2 ? -WHEEL_X : WHEEL_X, HUB_Y, i < 2 ? AXLE_Z : -AXLE_Z).applyMatrix4(out.m).y;
   out.on = !(line >= 0 && s - AXLE_Z < B.chainEndM + 0.5);
@@ -115,12 +110,15 @@ export function standOn(c: CarPose, year: Year, wheels: boolean, out: Stand): St
 
 const T = new THREE.Matrix4(), R = new THREE.Matrix4();
 /** Wheel i (front left, front right, rear left, rear right) turned by `roll` rad, pushed out by d. */
-export function wheelMatrix(i: number, roll: number, d: number, out: THREE.Matrix4, lift = 0): THREE.Matrix4 {
+export function wheelMatrix(i: number, roll: number, d: number, out: THREE.Matrix4, lift = 0, steer = 0): THREE.Matrix4 {
   const left = i % 2 === 0, x = (WHEEL_X + d) * (left ? 1 : -1);
   out.makeRotationY(left ? 0 : Math.PI);
   T.makeTranslation(x, HUB_Y + lift, i < 2 ? AXLE_Z : -AXLE_Z);
   R.makeRotationX(left ? roll : -roll);
-  return out.premultiply(T).multiply(R);
+  out.premultiply(T).multiply(R);
+  // front wheels turn about their king bolts
+  if (i < 2 && steer) { const k = left ? KING : -KING; out.premultiply(T.makeTranslation(-k, 0, -AXLE_Z)).premultiply(R.makeRotationY(steer)).premultiply(T.makeTranslation(k, 0, AXLE_Z)); }
+  return out;
 }
 
 /**

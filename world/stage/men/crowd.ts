@@ -4,13 +4,16 @@
 // not more objects.
 import * as THREE from "three/webgpu";
 import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
+import { CLIPS } from "./clipdata";
 import { CrowdMaterial, MATS, TABLE, TEXELS, type CrowdTextures, type MatLook } from "./crowdMaterial";
 
-export interface ClipRange { at: number; frames: number; fps: number }
+export interface ClipRange { at: number; frames: number; fps: number; /** Done once, not a round: it does not go over from its last frame into its first. */ once?: boolean }
+/** The movements of one piece of work, from its first moment to its last, and the hand's way to the pocket. */
+const isOnce = (clip: string): boolean => clip === "wheel_fetch" || clip === "wheel_draw" || (CLIPS as Record<string, { phases?: unknown }>)[clip]?.phases !== undefined;
 export interface PartHeader {
   name: string; kind: "outfit" | "head" | "tool"; body: string; nv: number; nd: number; k: number; posR: number; uvR: number[]; uv2R: number[]; basis: number[][];
   /** Texture layers: outfit map or head map, arm map. */
-  layer: number; arm: number; foreman?: boolean; dyes?: { shirt: number[][]; trousers: number[][]; outer: number[][] | null }; tone?: number[]; bare?: boolean; lods: [number, number][]; looks: Record<string, Partial<MatLook>>; clips: Record<string, ClipRange>; at: { v: number; b: number };
+  layer: number; arm: number; foreman?: boolean; /** How often the cut is dealt against the others. */ share?: number; dyes?: { shirt: number[][]; trousers: number[][]; outer: number[][] | null }; tone?: number[]; bare?: boolean; lods: [number, number][]; looks: Record<string, Partial<MatLook>>; clips: Record<string, ClipRange>; at: { v: number; b: number };
 }
 export interface BodyHeader { name: string; clips: Record<string, ClipRange>; /** Scale of the shifts (m), bytes per frame. */ rowR: number; frames: number; head: number[]; stride: number }
 export interface CrowdHeader { version: number; bones: number; /** Bones of both arms, and the tool. */ arms: number[]; /** Bones that stay when he bends his back. */ legs: number[]; nv: number; ni: number; nb: number; bodies: BodyHeader[]; parts: PartHeader[]; blocks: [string, number, number, number, number, string][] }
@@ -30,12 +33,12 @@ const lines = (data: Float32Array | Uint32Array, size: number): { data: Float32A
   const tex = new THREE.DataTexture(all as Float32Array, TEXELS, h, size === 1 ? THREE.RedIntegerFormat : THREE.RGBAFormat, size === 1 ? THREE.UnsignedIntType : THREE.FloatType); if (size === 1) tex.internalFormat = "R32UI"; tex.needsUpdate = true; return { data: all, tex };
 };
 /** Residual components evaluated per LOD: cloth, face. */
-export const LOD_K = [32, 20, 8, 0, 0], LOD_F = [8, 8, 0, 0, 0];
+export const LOD_K = [24, 16, 8, 0, 0], LOD_F = [8, 8, 0, 0, 0];
 export const lodAt = (d: number): number => { let l = 0; while (d > LOD_DIST[l]) l++; return l; };
 
 export interface Play { clip: string; phase: number; /** Share of this clip; all shares of a man add up to 1. */ w: number }
 /** `lx`, `lz`: lean, metres sideways per metre of height, the feet staying where they are. */
-export interface Placed { x: number; y: number; z: number; heading: number; scale: number; lx: number; lz: number; /** 0..1, his own number: where and how his clothes are stained. */ own?: number; /** Both arms (or with `back` all above the hips) turned up (rad) about the line `sy, sz`: up and ahead (m). */ lift?: number; back?: boolean; sy?: number; sz?: number }
+export interface Placed { x: number; y: number; z: number; heading: number; scale: number; lx: number; lz: number; /** 0..1, his own number: where and how his clothes are stained. */ own?: number; /** Build: breadth and depth against his height. */ wide?: number; /** Both arms (or with `back` all above the hips) turned up (rad) about the line `sy, sz`: up and ahead (m). */ lift?: number; back?: boolean; sy?: number; sz?: number }
 /** Colour factors of shirt, trousers, outer garment and skin. */
 export type Tints = readonly [readonly number[], readonly number[], readonly number[], readonly number[]];
 
@@ -57,7 +60,7 @@ class Body {
 export class Crowd {
   readonly group = new THREE.Group();
   readonly stride: number;
-  private readonly pal: THREE.StorageBufferAttribute; private readonly data: Float32Array;
+  private readonly pal: THREE.StorageBufferAttribute; /** Rows of all men, `stride` vec4 each. */ readonly data: Float32Array;
   private readonly geo: THREE.InstancedBufferGeometry[] = []; private readonly offsets: number[][] = [[], []];
   private readonly inst: THREE.InstancedBufferAttribute; private readonly args: THREE.IndirectStorageBufferAttribute;
   /** [layer][part * 5 + lod] -> instance words waiting for end(). */
@@ -104,7 +107,12 @@ export class Crowd {
   }
 
   private static readonly files = new Map<string, Promise<ArrayBuffer>>();
-  private static file(url: string): Promise<ArrayBuffer> { let f = Crowd.files.get(url); if (!f) Crowd.files.set(url, (f = fetch(url).then((r) => { if (!r.ok) throw new Error(`men: no file ${url}`); return r.arrayBuffer(); }))); return f; }
+  private static file(url: string): Promise<ArrayBuffer> { let f = Crowd.files.get(url); if (!f) Crowd.files.set(url, (f = Crowd.packed(url))); return f; }
+  /** The file is stored gzipped beside the raw one, so the visitor loads the small one from any host. A host may unpack it on the way (Content-Encoding): the first two bytes tell. The raw file is for browsers without DecompressionStream and for a missing packed one. */
+  private static async packed(url: string): Promise<ArrayBuffer> {
+    if (typeof DecompressionStream !== "undefined") { const r = await fetch(url + ".gz").catch(() => null); if (r?.ok && !/html/.test(r.headers.get("content-type") ?? "")) { const b = await r.arrayBuffer(), q = new Uint8Array(b, 0, 2); if (q[0] === 0x1f && q[1] === 0x8b) return new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer(); return b; } }
+    const r = await fetch(url); if (!r.ok) throw new Error(`men: no file ${url}`); return r.arrayBuffer();
+  }
   static async header(url: string): Promise<CrowdHeader> { const b = await Crowd.file(url); return JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, new DataView(b).getUint32(0, true)))) as CrowdHeader; }
 
   static async load(url: string, tex: CrowdTextures, looks: (p: PartHeader) => MatLook[], capacity: number, shadowLayer: number, gl = false): Promise<Crowd> {
@@ -121,6 +129,7 @@ export class Crowd {
     }
     const g = new THREE.BufferGeometry(); g.setAttribute("aPos", new THREE.BufferAttribute(pos, 4, true)); g.setAttribute("position", g.getAttribute("aPos")); g.setAttribute("aNrm", new THREE.BufferAttribute(nrm, 4, true)); g.setAttribute("normal", g.getAttribute("aNrm")); g.setAttribute("aUv", new THREE.BufferAttribute(uv, 2, true)); g.setAttribute("aUv2", new THREE.BufferAttribute(uv2, 2, true)); g.setAttribute("aWi", new THREE.BufferAttribute(wi, 4)); g.setAttribute("aWw", new THREE.BufferAttribute(ww, 4, true)); g.setAttribute("aMat", new THREE.BufferAttribute(mat, 4)); g.setIndex(new THREE.BufferAttribute(idx, 1));
     const c = new Crowd(h, g, new THREE.StorageBufferAttribute(basis, 1), tex, looks, capacity, shadowLayer, gl);
+    for (const q of [...h.bodies, ...h.parts]) for (const n in q.clips) if (isOnce(n)) q.clips[n].once = true;
     for (const b of h.bodies) c.bodies.set(b.name, new Body(b, new Int16Array(wide(b.name + ".rows", b.frames, b.stride).buffer), h.bones));
     for (const p of h.parts) { const all = Object.values(p.clips), f = all.reduce((a, q) => Math.max(a, q.at + q.frames), 0); if (!f) { c.weights.push(new Float32Array(0)); continue; } const w = new Int16Array(block(p.name + ".w").buffer), o = new Float32Array(w.length); for (let i = 0; i < w.length; i++) o[i] = w[i] / 32767; c.weights.push(o); }
     return c;
@@ -132,12 +141,12 @@ export class Crowd {
 
   private readonly blend: { r: Float32Array; o: number; w: number }[] = [];
   private frames(R: Float32Array, st: number, c: ClipRange, phase: number, w: number, fine: boolean): void {
-    const f = (((phase % 1) + 1) % 1) * c.frames, a = Math.floor(f) % c.frames, u = fine ? f - Math.floor(f) : 0;
+    const last = c.frames - 1, f = c.once ? Math.max(0, Math.min(last, phase * c.frames)) : (((phase % 1) + 1) % 1) * c.frames, a = Math.floor(f) % c.frames, u = fine ? f - Math.floor(f) : 0;   // a movement done once ends in its last frame: between that and its first lies no movement (the driver on the tank was mixed with himself on the floor)
     if (u > 0.01) { this.blend.push({ r: R, o: (c.at + a) * st, w: w * (1 - u) }, { r: R, o: (c.at + ((a + 1) % c.frames)) * st, w: w * u }); } else this.blend.push({ r: R, o: (c.at + a) * st, w });
   }
   /** Writes a man's rows for this frame: `plays` is what he does and what is left of what he did; `face` the eight weights of his face. Returns the slot for draw(), good until KEEP frames later. */
   put(body: string, outfit: number, m: Placed, plays: readonly Play[], face: ArrayLike<number> | null, tints: Tints, fine: boolean): number {
-    const B = this.bodies.get(body)!, nb = this.h.bones, D = this.data, slot = this.at + this.n++, o = slot * this.stride * 4, c = Math.cos(m.heading) * m.scale, s = Math.sin(m.heading) * m.scale, st = nb * 12, L = this.blend;
+    const B = this.bodies.get(body)!, nb = this.h.bones, D = this.data, slot = this.at + this.n++, o = slot * this.stride * 4, ca = Math.cos(m.heading), sa = Math.sin(m.heading), wd = m.scale * (m.wide ?? 1), c = ca * wd, s = sa * wd, st = nb * 12, L = this.blend;
     L.length = 0; for (const p of plays) this.frames(B.rows, st, B.h.clips[p.clip], p.phase, p.w, fine);
     // sum of the frames, turned to his heading and scaled in the same pass: this loop is most of what the crowd costs the main thread
     const h = m.scale, n = L.length, A = L[0], a = A.r, wa = A.w, oa = A.o;
@@ -145,7 +154,7 @@ export class Crowd {
     else if (n === 2) { const b = L[1].r, wb = L[1].w, ob = L[1].o; for (let j = 0; j < st; j += 12) for (let q = 0; q < 4; q++) { const e = j + q, x = a[oa + e] * wa + b[ob + e] * wb, z = a[oa + e + 8] * wa + b[ob + e + 8] * wb; D[o + e] = c * x + s * z; D[o + e + 4] = (a[oa + e + 4] * wa + b[ob + e + 4] * wb) * h; D[o + e + 8] = c * z - s * x; } }
     else for (let j = 0; j < st; j += 12) for (let q = 0; q < 4; q++) { const e = j + q; let x = 0, y = 0, z = 0; for (const f of L) { x += f.r[f.o + e] * f.w; y += f.r[f.o + e + 4] * f.w; z += f.r[f.o + e + 8] * f.w; } D[o + e] = c * x + s * z; D[o + e + 4] = y * h; D[o + e + 8] = c * z - s * x; }
     if (m.lift) {   // the work lies higher or lower than the clip has it: the arms go there, wrists and tool with them
-      const q = m.lift, C = Math.cos(q), S = Math.sin(q), E = 1 - C, ux = c / m.scale, uz = -s / m.scale, px = s * m.sz!, py = m.sy! * m.scale, pz = c * m.sz!;   // about the line through both shoulders
+      const q = m.lift, C = Math.cos(q), S = Math.sin(q), E = 1 - C, ux = ca, uz = -sa, px = s * m.sz!, py = m.sy! * m.scale, pz = c * m.sz!;   // about the line through both shoulders
       const r0 = C + ux * ux * E, r1 = uz * S, r2 = ux * uz * E, r3 = -uz * S, r4 = C, r5 = ux * S, r7 = -ux * S, r8 = C + uz * uz * E;
       for (const b of m.back ? this.upper : this.h.arms) for (let j = o + b * 12, e = j; e < j + 4; e++) { const w = e === j + 3, x = D[e] - (w ? px : 0), y = D[e + 4] - (w ? py : 0), z = D[e + 8] - (w ? pz : 0); D[e] = r0 * x + r1 * y + r2 * z + (w ? px : 0); D[e + 4] = r3 * x + r4 * y + r5 * z + (w ? py : 0); D[e + 8] = r2 * x + r7 * y + r8 * z + (w ? pz : 0); }
     }

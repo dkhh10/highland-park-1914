@@ -128,39 +128,59 @@ def dress(S, A, year, D, KIT):
 
     # ---------------------------------------------------------------- at the columns
     face = half + .012 / FT
+    mid = lambda p: sum(KIT[p]["lods"][0][e][1] for e in ("lo", "hi")) / 2 / FT  # so that they hang and stand in the middle of the face: the men pass at the corners
     for j, x in enumerate(D["rowsX"]):
         for i, y in enumerate(FY):
             if not 118 < y < 725: continue
             side = 1 if h01(i, j, 12) < .5 else -1
+            # Faces of the middle row where a man works 0.35 m from the concrete, so that nothing deeper than 0.1 m may hang or stand there. 1913: the two who
+            # lift the rear axle; stands are 12 ft apart and columns 20 ft, so it repeats every 60 ft. What was there is at the free faces. 1914: one man of line 3.
+            # At Y 123.3 the trucks turn close round the column.
+            k = round((y - 123.3) / 20); n3 = year == "1913" and j == 0
+            taken = ((1, -1) if k == 0 or k % 3 == 1 else (-1,) if k % 3 == 0 else (1,)) if n3 else (-1,) if j == 0 and k == 16 else ()
+            fire = -side if i % 5 == 2 + j else 0
+            if fire in taken: fire = 0 if -fire in taken else -fire
             for q, sd in enumerate((side, -side)):  # south and north face; the men pass on the other two
                 u = h01(i, j, 11 + 40 * q); yf = y + sd * face
-                if q == 1 and i % 5 == 2 + j: u = 1.  # the fire bucket hangs here
-                if u < (.34 if q == 0 else .16): S.put(f"coat{int(h01(i, j, 13 + q) * 6) % 6}", x + (h01(i, j, 14 + q) - .5) * .5, yf, rz=90 * sd)
-                elif u < .44 and q == 0: S.put("broom", x + .35, yf + sd * .45, rz=8, seed=.5)
-                elif u < .54: decal(f"note{(i + q) % 3}", x, y + sd * (half + .03), 1.55, .2, .27, "N" if sd > 0 else "S")
                 w = h01(i, j, 61 + q)
-                if w < (.62 if q == 0 else .34): S.put(f"foot{int(h01(i, j, 63 + q) * 6) % 6}", x + (h01(i, j, 64 + q) - .5) * .5, yf, rz=90 * sd)
-                elif w < .74: S.put("pail", x + .3, yf + sd * .4); S.put("pail", x - .25, yf + sd * .45)
-                elif w < .80: S.put("bucket", x - .1, yf + sd * .5)
+                if n3 and sd not in taken: u *= .5 if q == 0 else .23; w *= .6  # more of them, for the other faces are bare
+                if sd == fire: u = 1.  # the fire bucket hangs here
+                # 1913: trucks turn close round the first columns, and trucks and finished cars pass between those of the west row
+                if sd in taken or (year == "1913" and y < 130): u = w = 1.
+                elif year == "1913" and j == 1: w = 1.; u = 1. if .34 <= u < .44 else u
+                if u < (.34 if q == 0 else .16): p = "coat5" if j == 0 else f"coat{(0, 1, 4, 5)[int(h01(i, j, 13 + q) * 4) % 4]}"; S.put(p, x + (h01(i, j, 14 + q) - .5) * .06 + sd * mid(p), yf, rz=90 * sd)
+                elif u < .44 and q == 0: S.put("broom", x + .35, yf + sd * .18, rz=4, seed=.5)
+                elif u < .54: decal(f"note{(i + q) % 3}", x, y + sd * (half + .03), 1.55, .2, .27, "N" if sd > 0 else "S")
+                busy = j == 0 and (year == "1913" or 190 < y < 560)  # men walk round these columns all day; test: clear.test.ts
+                if w < (.62 if q == 0 else .34) and not busy: p = f"foot{int(h01(i, j, 63 + q) * 6) % 6}"; S.put(p, x + (h01(i, j, 64 + q) - .5) * .1 + sd * mid(p), yf, rz=90 * sd)
+                elif w < (.74 if not busy else .42 if year == "1913" else 0): c = x - .35 * (n3 and sd < 0); S.put("pail", c + .3, yf + sd * .24); S.put("pail", c - .25, yf + sd * .24)  # 1913: a man waits at the south-east corner
+                elif .74 <= w < .80 and not busy: S.put("bucket", x - .1, yf + sd * .5)
             v = h01(i, j, 17)
             if v < .7: decal(f"chalk{int(v * 40) % 4}", x + .1, y - side * (half + .022), 1.42, .34, .21, "S" if side > 0 else "N")
             for f, sg in (("E", 1), ("W", -1)):
                 if h01(i, j, 18 + sg) < .35: decal(f"chalk{int(h01(i, j, 21 + sg) * 4) % 4}", x + sg * (half + .022), y + .1, 1.36 + .2 * h01(i, j, 23), .32, .20, f)
-            if i % 5 == 2 + j: S.put("bucket_fire", x - side * .21 / FT, y - side * (half - .02), rz=-90 * side)
+            if fire: S.put("bucket_fire", x + fire * .21 / FT, y + fire * (half - .02), rz=90 * fire)
             if i % 4 == 1 and j == 1: S.put("switchboard", x - half, y, rz=180); decal("danger", x - half - .02, y, 2.14, .34, .22, "W")
-    # window wall: brooms and buckets at the piers, boxes and tins under the sills, jugs and lanterns on them
+    # window wall. The finished cars of 1913 are rolled along it with a hand's breadth to spare, so nothing stands on the floor there:
+    # what the men put down lies on the sills. In 1914 the men east of line 1 have
+    # no more room than a step to the wall; boxes stand in the recess under the sills only beyond the ends of that line.
+    # Test: world/stage/hall/test/clear.test.ts drives both years through this layout.
+    SILL = 818.36  # middle of the sill, 0.18 m deep between its nosing and the sash
     for i, y in enumerate(FY):
         if not 118 < y < 725: continue
         u = h01(i, 5, 31)
-        if u < .22: S.put("broom", 817.5, y + .4, rz=95)
-        elif u < .40: S.put("bucket", 817.2, y - .3)
-        elif u < .5: S.put("spade", 817.75, y, rz=90)
-        if y + 20 < 725 and y != D["doorBay"][0]:
-            for k in range(3):
-                if h01(i, k, 71) < .62: S.put(f"sill_junk{int(h01(i, k, 72) * 4) % 4}", 817.72, y + 7.6 + k * 5.6 + h01(i, k, 73) * .5, rz=180)
+        if u < .22: S.put("broom", 817.9, y + .4, rz=95)
+        elif .40 <= u < .5: S.put("spade", 817.95, y, rz=90)
         if y == D["doorBay"][0]: continue  # no sill at door D
-        if h01(i, 5, 32) < .28: S.put("jug", 817.86, y + 4 + 9 * h01(i, 3, 3), 3.02)
-        elif h01(i, 5, 33) < .2: S.put("lantern", 817.85, y + 5 + 8 * h01(i, 3, 5), 3.02)
+        j = 0  # where a jug or a lantern stands
+        if h01(i, 5, 32) < .28: j = y + 4 + 9 * h01(i, 3, 3); S.put("jug", SILL, j, 3.0, s=.9)
+        elif h01(i, 5, 33) < .2: j = y + 5 + 8 * h01(i, 3, 5); S.put("lantern", SILL, j, 3.0)
+        for k in range(3) if y + 20 < 725 else ():
+            if h01(i, k, 71) >= .62: continue
+            if year == "1914" and not 200 < y < 560: S.put(f"sill_junk{int(h01(i, k, 72) * 4) % 4}", 818.28, y + 7.45 + k * 5.2, rz=180)
+            else:
+                at = y + 4.2 + k * 5.4 + h01(i, k, 73)
+                if abs(at - j) > 1: S.put(("tin_box", "pail", "oil_can", "tin_box")[int(h01(i, k, 72) * 4) % 4], SILL, at, 3.0, rz=180 * (k % 2) + 8 * (h01(i, k, 74) - .5))
 
     # ---------------------------------------------------------------- on the floor
     lanes = (811.5, 801.5, 791., 782.) if year == "1913" else (815.4, 806.6, 803.6, 797.2, 793., 786.6)
@@ -179,6 +199,8 @@ def dress(S, A, year, D, KIT):
             if h01(i, x, 51) < .10: S.put("decal_floor", x + 1.2 * (h01(i, x, 52) - .5), 123 + i * 6, rz=360 * h01(i, x, 53), s=.42, lm=RECT.index(f"chalk{i % 4}"))
     if year == "1914":  # what falls through the chassis stays under the rails until the sweeper comes
         for l, x in enumerate(D["lineX"]):
+            # the low platform beside the motor hoist: 0.50 to 0.95 m east of the line's axis, z -83.05 to -84.85: further north stand the men of operation 11 (agreed with core, whose man stands on it at -84.20). No blocker: the lane stays open
+            S.put("hoist_plank", x + .725 / .3048, 83.95 / .3048)
             for i in range(130):
                 y = 229 + i * 2.45; k = h01(l, i, 81); xx = x + 1.7 * (h01(l, i, 82) - .5)
                 if k > .74: continue
@@ -192,10 +214,13 @@ def dress(S, A, year, D, KIT):
                 y0 = 120 + (i + .5) * 12; x0 = (801.25, 782.5)[r]
                 for j in range(3):
                     k = h01(r, i, j, 84)
-                    if k < .6: S.put("tin_box" if k < .15 else f"rag{i % 3}" if k < .28 else f"waste{i % 2}" if k < .36 else f"spill{i % 2}" if k < .44 else f"sweep{i % 2}" if k < .52 else "oil_can", x0 + 9 * (h01(r, i, j, 85) - .5), y0 + (3.1 + 1.2 * h01(r, i, j, 86)) * (1 if h01(r, i, j, 87) < .5 else -1), rz=360 * h01(r, i, j, 88), s=.8)
+                    dx = 9 * (h01(r, i, j, 85) - .5)
+                    dy = (3.1 + 1.2 * h01(r, i, j, 86)) * (1 if h01(r, i, j, 87) < .5 else -1)
+                    if k < .6: S.put(f"litter{i % 6}" if k < .15 else f"rag{i % 3}" if k < .28 else f"waste{i % 2}" if k < .36 else f"spill{i % 2}" if k < .44 else f"sweep{i % 2}" if k < .52 else f"litter{j}", x0 + dx, y0 + dy, rz=360 * h01(r, i, j, 88), s=.8)
     for y in range(150, 720, 45):
         if free(y - 3, y + 3) and not (year == "1914" and 232 < y < 338): S.put("sawdust", 756.8 + 1.6 * h01(y, 6), y + 9 * h01(y, 5))
-    for y in (300, 540) if year == "1914" else (168, 258, 380, 460, 640):
-        if free(y - 3, y + 3): S.put("scrap_bin", 756.2, y); S.block(756.3, 758.2, y, y + 2.2)
+    # 1914: at Y 297 against the wall, for the crews of the frame lines (Y 230 to 345) need the whole floor between X 748.5 and 767
+    for x, y in ((743., 297), (756.2, 540)) if year == "1914" else [(756.2, y) for y in (168, 258, 380, 460, 640)]:
+        if free(y - 3, y + 3): S.put("scrap_bin", x, y); S.block(x + .1, x + 2., y, y + 2.2)
     # fire buckets and coat rails on the open wall
     for y in (384., 584., 736.): S.put("buckets", W0, y - 4)

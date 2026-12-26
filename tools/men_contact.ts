@@ -6,7 +6,7 @@
 import { run } from "../world/stage/core/test/helpers";
 import { CLIPS } from "../world/stage/men/clipdata";
 import { stance, stand, type Stance } from "../world/stage/men/stance";
-import { numberOf, playOf, sizeOf, STILL } from "../world/stage/men/timing";
+import { numberOf, playOf, sizeOf, STILL, widthOf } from "../world/stage/men/timing";
 
 const q = (a: number[], p: number) => [...a].sort((x, y) => x - y)[Math.floor((a.length - 1) * p)];
 for (const year of ["1913", "1914"] as const) {
@@ -14,7 +14,7 @@ for (const year of ["1913", "1914"] as const) {
   run(year, Number(process.argv[2] ?? 300), (f, i) => {
     const dt = was < 0 ? 0 : (f.t - was) / 1000; was = f.t;
     for (const p of f.men) {
-      const n = numberOf(p.id), k = sizeOf(n), { clip } = playOf(p, year, f.t); let s = men.get(p.id); if (!s) men.set(p.id, (s = stance())); stand(s, p, clip, n, dt, k);
+      const n = numberOf(p.id), k = sizeOf(n), { clip } = playOf(p, year, f.t); let s = men.get(p.id); if (!s) men.set(p.id, (s = stance())); stand(s, p, clip, n, dt, k, widthOf(n));
       const h = CLIPS[clip].hand; if (i % 15 || p.action !== "work" || p.speed > STILL || p.carrying || !p.target || !h) continue;
       const c = Math.cos(s.h), z = Math.sin(s.h), y = s.hand[1], wx = s.x + c * s.hand[0] + z * s.hand[2] + s.lx * y, wz = s.z + c * s.hand[2] - z * s.hand[0] + s.lz * y, flat = Math.hypot(wx - p.target[0], wz - p.target[2]), up = p.target[1] - p.y - y, all = Math.hypot(flat, up);
       const e = by.get(clip) ?? { flat: [], up: [], all: [], far: new Map<string, number[]>() }; by.set(clip, e); e.flat.push(flat); e.up.push(up); e.all.push(all); const o = `${(p.op ?? "-").replace(/chassis\./, "")}`; e.far.set(o, [...(e.far.get(o) ?? []), all]);

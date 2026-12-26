@@ -16,6 +16,31 @@ export type ManAction = "work" | "walk" | "push_truck" | "carry" | "wait" | "res
 /** Where the hands are, for the clip family. */
 export type WorkReach = "floor" | "low" | "waist" | "over_frame" | "overhead" | "pit";
 
+/** One part in hand (D259). Which of these an operation has, and in which order, is in the handling table (cars): a wheel is rolled first and lifted afterwards. */
+export type HandlingPhase = "reach" | "grip" | "roll" | "regrip" | "lift" | "move" | "seat" | "release" | "start" | "rundown" | "tighten";
+/**
+ * What a man does with a part now. The part's pose follows from ONE pure function of this, the grip table (cars), the place of the
+ * man or men and the car: the picture of the part, the hands and the test all read that function, and there is no second path.
+ * The phases divide the operation's simulated time and never change it; how they divide it is an estimate of the choreography.
+ */
+export interface Handling {
+  /** Part in the grip table, for example wheel_f, and which of its places on the car, for example fl; "" when there is only one. */
+  part: string; at: string;
+  /** His hold on the part in the grip table, and how many men have hold of it: they share one phase, one `u` and one pose. */
+  slot: number; crew: number;
+  phase: HandlingPhase;
+  /** 0..1 inside the phase, and the length of the phase in simulated ms. */
+  u: number; ms: number;
+  /** Car it goes on; null when that is not known yet. */
+  carId: number | null;
+  /** A wheel that is rolled forward along the car to its hub, not back along it: his other hand is then at it. */
+  fore?: true;
+  /** 1913, a wheel: he lifts it where it stands and brings it in both hands (`move`), instead of rolling it to the hub. */
+  both?: true;
+}
+
+/** Standing with the hands high, at the rail, low before the knees, at the frame, on one knee, bent down. */
+export type Posture = "high" | "line" | "low" | "frame" | "kneel" | "bend_low";
 export interface ManPose {
   /** Stable simulation worker id: appearance is a hash of it, the same in every run. */
   id: string;
@@ -23,6 +48,10 @@ export interface ManPose {
   heading: number;
   action: ManAction;
   reach: WorkReach;
+  /** Posture in which he works, for his whole operation; absent: chosen from the height of his work. From the table of places (core/places.ts). */
+  posture?: Posture;
+  /** Key of his place in that table, set exactly when `posture` is: 1914 operation.man.line ("41.0.3"), 1913 step.stretch.man ("4.5.1"). */
+  place?: string;
   /** Simulation operation id, null when none. */
   op: string | null;
   /** 0..1 through the current operation or walk; -1 if not applicable. */
@@ -33,6 +62,8 @@ export interface ManPose {
   target: [number, number, number] | null;
   /** Part in the hands or on the truck. */
   carrying: string | null;
+  /** The part he is handling, phase by phase; absent or null for all other work. */
+  handling?: Handling | null;
 }
 
 export interface CarPose {
@@ -42,8 +73,10 @@ export interface CarPose {
   heading: number;
   /** Last build stage reached (scenario milestone id); null = first parts only. */
   stage: string | null;
-  /** Metres rolled since the previous frame (wheel and chain phase); 0 when standing. */
+  /** Metres rolled since the previous frame (wheel and chain phase); 0 when standing, below 0 when it is shifted back. */
   rolled: number;
+  /** Angle of the front wheels (rad, to the left above 0); absent: straight ahead. Only cars on their own wheels. The rear axle follows the way, so nothing skids. */
+  steer?: number;
   /**
    * Component ids on the car beyond `stage` (1913 op04: motor, dash, tank, ...). The kit leaves the
    * piles when a man lifts it (ManPose.carrying) and its id appears here once it sits on the car; in

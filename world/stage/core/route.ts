@@ -11,6 +11,8 @@ const BAND = A.rows.map((r) => {
   const f = wx(r.X) + r.dir * (CAR.front + 0.45), b = wx(r.X) - r.dir * (CAR.rear + 0.45);
   return [Math.min(f, b), Math.max(f, b)] as P2;
 });
+/** Middle of a man who is past the front or the rear end of a car (m from its middle): its end, half a man and a hand's breadth. Estimate. */
+const CLEAR_F = CAR.front + 0.25, CLEAR_R = CAR.rear + 0.25;
 const LANES = { C: wx(A.walk.C), E: wx(A.walk.E), W: wx(A.walk.W) };
 const Z0 = wz(A.Y0), Z1 = wz(A.Y0 + A.perRow * A.pitchFt);
 
@@ -109,6 +111,8 @@ function exitPoints(p: P2, stand: number, gz: number): P2[] {
   const side = Math.sign(g[1]);
   const goalA = Math.max(-1.4, Math.min(1.5, a[0]));
   if (Math.sign(a[1]) === side && Math.abs(a[1]) > 0.6) return [[local(s.x, s.z, h, a[0], g[1])[0], gz]];
+  // clear of the car at one end: straight on to the walking line, not back beside the car first
+  if (a[0] > CLEAR_F || a[0] < -CLEAR_R) return [[p[0], gz]];
   // on the other side or at an end: round the car first
   const to = local(s.x, s.z, h, goalA, side * RING_L);
   const ring = roundCar(p, to, stand);

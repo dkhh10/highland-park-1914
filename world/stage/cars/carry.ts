@@ -3,12 +3,15 @@
 // All shapes are modelled in the frame of the car, so a carried part is the car's own part, moved.
 import * as THREE from "three/webgpu";
 import { CARRY, HAUL } from "../core/ops";
-import { A as ROWS, FT, local, standAt } from "../core/plan";
+import { local } from "../core/plan";
 import type { CarPose, StageFrame } from "../contract";
 import { numberOf, sizeOf } from "../men/timing";
 import type { Part } from "./batch";
 import { FITTED, groupsOf, stand, standOn } from "./car";
-import { pose, type Plant, type Put } from "./plant";
+import { CREWED, isCrewed } from "../crew";
+import { isFetched } from "../fetch";
+import { holding } from "../handling";
+import { hash, pose, standNear, type Plant, type Put } from "./plant";
 import { Supply } from "./supply";
 
 /** Height of the middle of a carried part (m) and distance from a man's axis to it when he carries it alone. Estimates. */
@@ -35,6 +38,8 @@ const LIFTS: Record<string, number> = { dash: 1700 };
 const FITS: Record<string, number> = { dash: 2200 };
 /** These come with their part but were never in anybody's hands: they show when it sits. */
 const EXTRA = new Set(["hoses", "tank_fit"]);
+/** So long at most a part that had no hands lies beside the car in full view (simulated ms, estimate); it ends sooner when the car gets its next part. */
+const LIE = 120000;
 
 interface Held { from: THREE.Matrix4; m: THREE.Matrix4; t0: number; at: THREE.Vector3; yaw: number; comp: string; crew: number; f: number; hx: number; hz: number }
 const P0 = new THREE.Vector3(), P1 = new THREE.Vector3(), Q0 = new THREE.Quaternion(), Q1 = new THREE.Quaternion(), S = new THREE.Vector3(), ONE = new THREE.Vector3(1, 1, 1), UP = new THREE.Vector3(0, 1, 0), O = new THREE.Matrix4();
@@ -44,13 +49,21 @@ export class Carry {
   private readonly held = new Map<string, Held>();
   private readonly going = new Map<string, { from: THREE.Matrix4; t0: number; arc: number; ms: number }>();
   private readonly had = new Map<number, ReadonlySet<string>>();
+  /** 1913: parts the car has by the simulation, but nobody's hands had time for: they still lie on the floor. */
+  private readonly lies = new Map<string, { at: THREE.Matrix4; t0: number; /** Groups the car had just after. */ n?: number }>();
   private readonly out = new THREE.Matrix4();
   private readonly on = stand();
+  /** Men who have a tank or a radiator off the table. */
+  private readonly mine = new Set<string>();
+  /** Heavy parts of 1913 that men lead by the table of grips, and in which frame last. */
+  private readonly led = new Map<string, number>();
+  /** 1913: components that came on a car without hands (F47), for the count in test/contact.ts. */
+  readonly missed: { car: number; comp: string; x: number; z: number }[] = [];
   private n = 0;
   /** First frame after a jump: who holds something has held it for a while. */
   private fresh = true;
   constructor(private readonly parts: Map<string, Part>, private readonly plant: Plant, private readonly put: Put) {}
-  forget(): void { this.held.clear(); this.going.clear(); this.had.clear(); this.fresh = true; }
+  forget(): void { this.held.clear(); this.going.clear(); this.lies.clear(); this.had.clear(); this.mine.clear(); this.led.clear(); this.fresh = true; }
 
   /** From A to B along the way of the part's middle; the shapes' origin is a metre away from it. */
   private between(a: THREE.Matrix4, b: THREE.Matrix4, e: number, c: THREE.Vector3, arc = 0): THREE.Matrix4 {
@@ -64,10 +77,27 @@ export class Carry {
   /** Every part that is in somebody's hands now. */
   hands(f: StageFrame): void {
     this.n++;
+    // tank and radiator of 1914: the table of the grips says where they are, phase by phase (fetch.ts)
+    for (const m of f.men) {
+      const q = m.handling; if (!q || !isFetched(q.part) || q.phase === "reach" || q.phase === "grip" || q.phase === "release") { this.mine.delete(m.id); continue; }
+      if (!this.mine.has(m.id)) { this.mine.add(m.id); if (q.phase === "lift" && !this.fresh) this.plant.supply.take(q.part, m.x); }
+      const h = holding(q, m, q.carId === null ? null : f.cars.find((c) => c.id === q.carId) ?? null);
+      FITTED[q.part].forEach((g) => this.put(g, `h/${q.part}/${m.id}/${g}`, h.m!, hash(numberOf(m.id) + 0.3)));
+    }
+    // heavy parts of 1913: several men, one part; the first of them who has hold of it says where it is (crew.ts)
+    const led = new Set<string>();
+    for (const m of f.men) {
+      const q = m.handling, key = q ? `${q.part}/${q.carId}` : ""; if (!q || !isCrewed(q.part) || q.carId === null || led.has(key) || CREWED[q.part].men[q.slot].ready) continue;
+      led.add(key); if (q.phase === "reach" || q.phase === "grip" || q.phase === "release") continue;
+      const h = holding(q, m, f.cars.find((c) => c.id === q.carId) ?? null);
+      if (h.m) FITTED[q.part].forEach((g, i) => this.put(g, `h/${key}/${i}`, h.m!, (q.carId! % 97) / 97));
+    }
+    for (const k of led) this.led.set(k, this.n);
+    for (const [k, n] of this.led) if (n < this.n - 90) this.led.delete(k);
     const crews = new Map<string, { comp: string; car: CarPose; x: number; z: number; n: number; h: number; size: number }>();
     for (const m of f.men) {
       const comp = m.carrying;
-      if (!comp || !(comp in HIGH) || m.action === "push_truck" || (f.year === "1913" && !m.op?.includes(".op"))) continue;
+      if (!comp || m.handling || !(comp in HIGH) || m.action === "push_truck" || (f.year === "1913" && !m.op?.includes(".op"))) continue;
       let car: CarPose | null = null, d = 9;
       // 1913: the car on whose side of the gap the part lies that he faces
       const ax = f.year === "1913" ? m.x + Math.sin(m.heading) * 0.5 : m.x, az = f.year === "1913" ? m.z + Math.cos(m.heading) * 0.5 : m.z;
@@ -120,7 +150,7 @@ export class Carry {
     return new THREE.Matrix4().makeRotationY(h).setPosition(x, y, z).multiply(O.makeTranslation(-mid.x, -mid.y, -mid.z));
   }
   private kit(comp: string, c: CarPose, g: string): THREE.Matrix4 | null {
-    const row = Math.abs(c.x - standAt(0).x) < 0.2 ? 0 : 1, i = row * ROWS.perRow + Math.round((standAt(row * ROWS.perRow).z - c.z) / (ROWS.pitchFt * FT));
+    const i = standNear(c.x, c.z);
     const base = this.plant.kitAt.get(`kit.${i}.${comp}`), it = this.plant.loads.unit(comp, 0, "kit").find((q) => q[0] === g);
     // on the floor the guard irons lie as single pieces ("irons"); on their way to the car they are the car's own part
     if (base && g === "front_guards") return base.clone().multiply(pose(-46, 2, 6, 0, 0, 78)).multiply(this.plant.loads.rest(["front_guards"]).m);
@@ -130,11 +160,23 @@ export class Carry {
   /** Matrix of a group that belongs to the car: at its place, or on the last bit of the way there. null = not to be seen yet. */
   toCar(f: StageFrame, c: CarPose, g: string, home: THREE.Matrix4): THREE.Matrix4 | null {
     const before = this.had.get(c.id), key = `${c.id}/${g}`, comp = COMP[g];
+    if (f.year === "1914" && isFetched(comp)) return home; // from hand to car without a gap
+    if (this.led.has(`${comp}/${c.id}`)) return home;
     if (before && !before.has(g) && comp && !this.going.has(key) && f.dt * f.speed < 1) {
       const src = this.lastHeld(f, comp, c, home);
       if (src) this.going.set(key, { from: src, t0: f.t, arc: 0, ms: FITS[comp] ?? FIT });
-      else if (f.year === "1913" && !EXTRA.has(g)) { const k = this.kit(comp, c, g); if (k) this.going.set(key, { from: k, t0: f.t, arc: 0.55, ms: 2 * FIT }); }
+      // the operation was too short for his hands (D108: its time stays): nothing flies. It lies at the car until nobody sees the two places or men stand before them (D259)
+      else if (f.year === "1913" && !EXTRA.has(g)) { if (g === FITTED[comp][0]) this.missed.push({ car: c.id, comp, x: c.x, z: c.z }); const k = this.kit(comp, c, g); if (k) this.lies.set(key, { at: k, t0: f.t }); }
     }
+    // the first piece of a component decides for the others (the frame for its brackets and springs): GROUPS has it first
+    const lead = comp ? `${c.id}/${FITTED[comp][0]}` : key, l = this.lies.get(lead);
+    if (l && lead === key) {
+      const free = (m: THREE.Matrix4): boolean => this.plant.hidden([[g, m]]);
+      if (before?.has(g)) l.n ??= before.size;
+      if ((before && l.n !== undefined && before.size > l.n) || f.t - l.t0 >= LIE || f.t < l.t0 || f.dt * f.speed >= 1 || (free(home) && free(l.at))) this.lies.delete(key);
+    }
+    if (this.lies.has(lead)) { const own = this.lies.get(key); if (own) this.put(g, `lies/${key}`, own.at, hash(c.id)); return null; }
+    this.lies.delete(key);
     const w = this.going.get(key);
     if (!w) return home;
     const k = (f.t - w.t0) / w.ms;

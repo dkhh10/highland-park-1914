@@ -53,7 +53,22 @@ def shell(m, f, rng):
     h = np.clip((V[:, 1] - (H["ear"][1] + .035)) / .045, 0, 1); h = h * h * (3 - 2 * h); k = rng.normal(size=(24, 3)) * 90; ph = rng.uniform(0, 6.28, 24); no = np.cos(V @ k.T + ph).sum(1) * np.sqrt(2 / 24); out = (.0016 + (S["top"] * (.12 if not S["cap"] else .30) - .0016) * h) * (1 + (.10 if not S["cap"] else .22) * no) * np.clip(d / .022, 0, 1) ** .7 - .0012 * (1 - np.clip(d / .006, 0, 1))
     if S["cap"]: rim = hair.cap_line(H, S, V); out = np.minimum(out, .0035); keep = (V[:, 1] < rim + .012)[F].all(1); F = F[keep]
     X = V + N * out[:, None]; side = np.clip((np.abs(X[:, 0]) - .040) / .035, 0, 1); side = side * side * (3 - 2 * side)   # combed back over the top, down at the sides: metres across and along the hairs
-    comb = np.stack([.2 + side * X[:, 2] + (1 - side) * X[:, 0], .2 + side * (X[:, 1] - V[:, 1].mean()) + (1 - side) * X[:, 2]], 1); assert comb.min() > 0; return dict(name="shell", uv2=comb, mat="hair", V=X, F=F, N=vnormals(X, F) * .6 + N * .4, uv=np.stack([.25 + .5 * rng.uniform(size=len(X)), np.clip(.25 + .2 * no, .1, .6)], 1))
+    comb = np.stack([.2 + side * X[:, 2] + (1 - side) * X[:, 0], .2 + side * (X[:, 1] - V[:, 1].mean()) + (1 - side) * X[:, 2]], 1); assert comb.min() > 0; return dict(name="shell", out=out, uv2=comb, mat="hair", V=X, F=F, N=vnormals(X, F) * .6 + N * .4, uv=np.stack([.25 + .5 * rng.uniform(size=len(X)), np.clip(.25 + .2 * no, .1, .6)], 1))
+
+
+def fringe(sh, m, f, rng):
+    """The mass of hair ends in points, not in a line: along its open edge a small tapering lock every 2 mm or so, lying on the skin (length and number: estimates)."""
+    V, F, X, G_, u = f["X"][:14062], f["skinF"], sh["V"], sh["F"], sh["out"] - .0004; N = vnormals(V, F); a, b, w = [], [], []   # the edge one sees is where the mass comes out of the skin
+    for t in G_[(u[G_] > 0).any(1) & (u[G_] <= 0).any(1)]:
+        p = [X[t[i]] + (X[t[(i + 1) % 3]] - X[t[i]]) * (u[t[i]] / (u[t[i]] - u[t[(i + 1) % 3]])) for i in range(3) if (u[t[i]] > 0) != (u[t[(i + 1) % 3]] > 0)]; a.append(p[0]); b.append(p[1]); w.append(X[t[u[t] <= 0]].mean(0) - X[t[u[t] > 0]].mean(0))
+    a, b, w = (np.array(q) for q in (a, b, w))
+    if hair.STYLE[m]["cap"]: H = hair.head_frame(f); low = (a + b)[:, 1] / 2 < hair.cap_line(H, hair.STYLE[m], (a + b) / 2) + .004; a, b, w = a[low], b[low], w[low]
+    L = np.linalg.norm(b - a, axis=1); n = rng.poisson(L / .0019); k = np.repeat(np.arange(len(L)), n); q = len(k); s = rng.uniform(size=q)[:, None]; root = a[k] * (1 - s) + b[k] * s; t = ((b - a) / np.maximum(L, 1e-9)[:, None])[k]; w = w[k]
+    w = w - t * (w * t).sum(1)[:, None]; w /= np.maximum(np.linalg.norm(w, axis=1), 1e-9)[:, None]; d = w + t * rng.normal(0, .45, q)[:, None] + np.array([0, -.35, -.25]); d /= np.linalg.norm(d, axis=1)[:, None]; l = rng.uniform(.003, .009, q)[:, None]; h = rng.uniform(.0011, .0021, q)[:, None]
+    bv = BVH(V, F); on = lambda P, up: (lambda r: r[0] + np.einsum("nk,nkj->nj", r[2], N[F[r[1]]]) * up)(bv.closest(P)); back = root - w * .004
+    P = np.stack([on(back - t * h, .0008), on(back + t * h, .0008), on(root + d * l * .55 + t * h * .5, .0010), on(root + d * l, .0004)], 1).reshape(-1, 3); j = np.arange(q)[:, None] * 4; G = np.concatenate([j + [0, 1, 2], j + [1, 3, 2]]); r_, tk, w_, _ = bv.closest(P); Nn = np.einsum("nk,nkj->nj", w_, N[F[tk]]); Nn /= np.linalg.norm(Nn, axis=1)[:, None]
+    g = P[G]; turned = (np.cross(g[:, 1] - g[:, 0], g[:, 2] - g[:, 0]) * Nn[G[:, 0]]).sum(1) < 0; G[turned] = G[turned][:, ::-1]; side = np.clip((np.abs(P[:, 0]) - .040) / .035, 0, 1); side = side * side * (3 - 2 * side); mid = V[np.unique(F[hair.hair_density(m, f)[1][F].min(1) > .02])][:, 1].mean()
+    comb = np.stack([.2 + side * P[:, 2] + (1 - side) * P[:, 0], .2 + side * (P[:, 1] - mid) + (1 - side) * P[:, 2]], 1); m_ = len(X); return dict(sh, V=np.concatenate([X, P]), F=np.concatenate([sh["F"], G + m_]), N=np.concatenate([sh["N"], Nn]), uv=np.concatenate([sh["uv"], np.stack([np.repeat(rng.uniform(.3, .7, q), 4), np.full(len(P), .3)], 1)]), uv2=np.concatenate([sh["uv2"], comb]))
 
 
 def felt(m, f):
@@ -97,19 +112,26 @@ def head_parts(m):
     f = figure(m); X = f["X"]; B = moves(f, m); rng = np.random.default_rng(ord(m)); nb = len(BONES); hb = np.zeros(nb); hb[BI["head"]] = 1; out = []; J = f["J"]; D = ict(); sF = np.asarray(f["skinF"])
     def add(name, V, F, uv, mat, W=None, uv2=None, N=None, mv=None):
         F = np.asarray(F, np.int32); N = vnormals(V, F) if N is None else N; mt = np.full(len(V), MAT[mat]) if isinstance(mat, str) else np.array([MAT[x] for x in mat]); out.append(dict(name=name, V=V, F=F, uv=uv, uv2=np.full((len(V), 2), -1.) if uv2 is None else uv2, mat=mt, N=N, W=np.tile(hb, (len(V), 1)) if W is None else W, B=mv, BN=None if mv is None else np.stack([vnormals(V + d, F) - vnormals(V, F) for d in mv])))
-    n = 14062; uv = heads.uvs()[:n]; nk = J[BI["neck"]]; hx = X[:n]; low = (np.abs(hx[:, 0]) > .080) & (hx[:, 1] < nk[1] + .005) | (hx[:, 1] < nk[1] - .015) & (hx[:, 2] < nk[2] + .02); hF = sF[~low[sF].any(1)]; add("head", hx, hF, uv * [.5, 1], "head", f["HW"], np.stack([-1 - hair.hair_density(m, f)[1], np.zeros(n)], 1), mv=B[:, :n])
+    n = 14062; uv = heads.uvs()[:n]; nk = J[BI["neck"]]; hx = X[:n]; low = (np.abs(hx[:, 0]) > .080) & (hx[:, 1] < nk[1] + .005) | (hx[:, 1] < nk[1] - .015) & (hx[:, 2] < nk[2] + .02) | (np.abs(hx[:, 0]) > .058) & (hx[:, 1] < nk[1] - .012); hF = sF[~low[sF].any(1)]
+    # neck and chest belong to the head's file and know nothing of the shirt's folds: on a bent man they came through beside the placket and over the back of the collar. Outside the open throat they lie up to 16 mm deeper
+    up = lambda x, a, b: (lambda q: q * q * (3 - 2 * q))(np.clip((x - a) / (b - a), 0, 1)); nape = up(nk[2] + .035 - hx[:, 2], 0, .03) * up(nk[1] + .062 - hx[:, 1], 0, .03); chest = up(np.abs(hx[:, 0]), .026, .046) * up(nk[1] + .02 - hx[:, 1], 0, .03); hN = vnormals(hx, hF); hp = hx - hN * (.016 * np.maximum(nape, chest))[:, None]
+    add("head", hp, hF, uv * [.5, 1], "head", f["HW"], np.stack([-1 - hair.hair_density(m, f)[1], np.zeros(n)], 1), N=hN, mv=B[:, :n])
     tri = tri_fan([[i for i in q if i >= 0] for q, g in zip(D["F"], D["G"]) if g.startswith("M_Sclera")])
     for s, a, b in (("L", 21451, 22221), ("R", 23021, 23791)):
         t = tri[((tri >= a) & (tri < b)).all(1)] - a; V = X[a:b]; c = np.array([(V[:, 0].max() + V[:, 0].min()) / 2, (V[:, 1].max() + V[:, 1].min()) / 2, V[:, 2].min() + .0118]); e = (V - c)[:, :2] / .012; e[V[:, 2] < c[2]] = 3; add("eye" + s, V, t, e, "eye", mv=B[:, a:b])
     if HEADS[m].get("specs"):
         for V, F, N in spectacles(m, f): add("specs", V, F, np.zeros((len(V), 2)), "metal", N=N)
-    S = hair.STYLE[m]; sh = shell(m, f, rng); add("shell", sh["V"], sh["F"], sh["uv"], "hair", uv2=sh["uv2"], N=sh["N"])
+    S = hair.STYLE[m]; sh = fringe(shell(m, f, rng), m, f, rng); add("shell", sh["V"], sh["F"], sh["uv"], "hair", uv2=sh["uv2"], N=sh["N"])
     for h in hair.strands_for(m, f) + (hair.cap_for(m, f) if HEADS[m]["hat"] == "cap" else felt(m, f) if HEADS[m]["hat"] == "felt" else []):
         q = h["name"]; k = 1; V, F, N, u = h["V"], h["F"], h.get("N"), h["uv"]; u2 = h.get("uv2")
         if q in ("hair", "brow", "lash", "mous"):   # fewer, wider locks; across the lock the shader draws its hairs
             c = {"hair": 1, "brow": 2, "lash": 3, "mous": 1}[q]; wide = {"hair": 9., "brow": 2.4, "lash": 1.8, "mous": 4.5}[q]; s = {"hair": 4 if S["cap"] else 5, "brow": 4, "lash": 4, "mous": 5}[q]; P = V.reshape(-1, s, 2, 3)[::c]; md = P.mean(2, keepdims=True); P = md + (P - md) * wide; un = u.reshape(-1, s, 2, 2)[::c]; Nn = N.reshape(-1, s, 2, 3)[::c]; r = len(P); V, N, u = P.reshape(-1, 3), Nn.reshape(-1, 3), un.reshape(-1, 2); i = (np.arange(r)[:, None] * 2 * s + np.arange(s - 1)[None] * 2).ravel(); F = np.concatenate([np.stack([i, i + 1, i + 2], 1), np.stack([i + 1, i + 3, i + 2], 1)]); u2 = np.stack([np.full(len(V), -1.), np.tile([0., 1.], len(V) // 2)], 1); root = np.repeat(P[:, 0].mean(1), 2 * s, 0)
             mv = None if q == "hair" else near_moves(root, hx, sF, B[:, :n])
             if q == "lash": mv = np.repeat(near_moves(P[:, 0].mean(1), hx, sF, B[:, :n]), 2 * s, 1)
+            if q == "hair" and S["cap"]:   # under a cap only the locks that show, none through its cloth
+                H_ = hair.head_frame(f); ok = (V[:, 1] < hair.cap_line(H_, S, V) - .002).reshape(-1, 2 * s).all(1); V, N, u, u2 = (x.reshape(r, 2 * s, -1)[ok].reshape(int(ok.sum()) * 2 * s, -1) for x in (V, N, u, u2)); h1 = len(F) // 2; r = int(ok.sum()); F = np.concatenate([F[:r * (s - 1)], F[h1:h1 + r * (s - 1)]])
+            if q == "hair":   # a bare head without locks looks like a tight cap: they stay, but lie in the light as the mass beneath them does, not each in its own; that is what made the flecks
+                bv = BVH(f["X"][:14062], f["skinF"]); _, tk, w_, _ = bv.closest(V); sm = np.einsum("nk,nkj->nj", w_, vnormals(f["X"][:14062], f["skinF"])[f["skinF"][tk]]); N = sm + .15 * N / np.maximum(np.linalg.norm(N, axis=1, keepdims=True), 1e-9); N /= np.linalg.norm(N, axis=1, keepdims=True); u = np.stack([u[:, 0], .22 + .25 * u[:, 1]], 1)
         else: mv = None
         add(q, V, F, u, h["mat"], uv2=u2, N=N, mv=mv)
     return f, out

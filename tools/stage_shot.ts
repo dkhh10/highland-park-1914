@@ -10,6 +10,7 @@
 //   ... --seconds 8 --fps 30 --speed 1 --to near --out build/walk.mp4   video, optionally moving to a second view
 //   ... --turn 1914 --at 0,1,2,4,6                                     the change of year, stills at so many seconds after the key; with --seconds as video
 //   ... --tour --out build/tour.mp4                                     the guided walk through both years, with its sound
+//   ... --ride --out build/ride.mp4                                     the ride with one car (core/ride.ts), see below for --stills
 //   ... --silent                                                        a video without sound (default: tours and videos get it, tools/stage_audio_render.ts)
 //   ... --gpu 60                                                        GPU ms per pass over 60 moving frames
 //   ... --trace 600                                                     paths of light over 600 s of the plant's time; with --seconds and --speed 60 it is drawn during the video
@@ -37,7 +38,7 @@ type Api = {
   look(x: number, y: number, z: number, yaw: number, pitch: number, fov?: number): void;
   move(x: number, y: number, z: number, yaw: number, pitch: number): void;
   step(dt: number, speed?: number): Promise<void>; wait(): Promise<void>;
-  info(): Record<string, number>; passes(): Promise<Record<string, number>[]>; trace(on: boolean, sec: number): Promise<void>; turn(y: string): Promise<void>; tour(start?: boolean): Promise<boolean>;
+  info(): Record<string, number>; passes(): Promise<Record<string, number>[]>; trace(on: boolean, sec: number): Promise<void>; turn(y: string): Promise<void>; tour(start?: boolean): Promise<boolean>; ride(start?: boolean): Promise<{ t: number; year: string; plant: number; rate: number } | null>; rideTo(y: string, p: number): Promise<void>; trial(y: string, car: number, s: { from: number; to: number[]; lead?: [number, number] }): Promise<void>;
 };
 declare const window: { __stage?: Api; __stageError?: string };
 
@@ -81,7 +82,7 @@ try {
   page.on("console", (m) => { if (m.type() === "error" && /pipeline|ShaderModule|WGSL/i.test(m.text())) failed = true; if (m.type() === "error" || (has("log") && m.type() !== "debug")) console.log(`[page ${m.type()}]`, m.text().slice(0, 1500)); });
   page.on("pageerror", (e) => console.log("[page error]", e.message));
   const u = new URLSearchParams({ capture: "1", year: years[0] });
-  for (const k of ["off", "standin", "tier", "renderer", "post", "set"]) if (arg(k, "")) u.set(k, arg(k, ""));
+  for (const k of ["off", "standin", "tier", "renderer", "post", "set", "lapse", "words", "fast"]) if (arg(k, "")) u.set(k, arg(k, ""));
   await page.goto(`${base}?${u}`);
   await page.waitForFunction(() => window.__stage || window.__stageError, undefined, { timeout: 420_000 });
   const err = await page.evaluate(() => window.__stageError);
@@ -100,6 +101,44 @@ try {
     await ff.end();
     console.log(`${name}, ${(n / fps).toFixed(1)} s`);
     await sound(page, name.replace(/\.\w+$/, ".mp4"), begin);
+    years.length = 0;
+  }
+  if (has("ride")) {
+    // the ride with one car (core/ride.ts). --stills 1914@921,1913@1085 pictures at these seconds of the plant; else the film, --until s, --from-s s; --lapse 10 other times as fast; --words 0 without text, --both writes a second film _notext beside it
+    await page.evaluate(() => window.__stage!.ride(true));
+    if (arg("stills", "")) for (const w of arg("stills", "").split(",")) {
+      const [y, p] = w.split("@"), file = resolve(out, `ride_${y}_${p}.jpg`);
+      mkdirSync(dirname(file), { recursive: true });
+      await page.evaluate(async ({ y, p, n }) => { const s = window.__stage!; await s.rideTo(y, p); for (let i = 0; i < n; i++) await s.step(1000 / 60); await s.wait(); }, { y, p: Number(p), n: settle });
+      writeFileSync(file, await page.screenshot({ type: "jpeg", quality: 88 })); console.log(file);
+    } else if (arg("parts", "")) {
+      // --parts 1913@745.3+3,1914@928+9: a silent film each of so many seconds from that second of the plant on, all from one page; 1913:2422@5838+9 with another car than the ride's, in real time; 1914:701@900+9:905:930 the same with scene ends (real to the first, fast to the second and so on); @3794.4~355+9: set up 355 s before
+      for (const w of arg("parts", "").split(",")) {
+        const [who, q, m] = w.split(/[@+]/), [y, car] = who.split(":"), [p, lead] = q.split("~"), [n, ...to] = m.split(":").map(Number), name = resolve(out, `${y}_${car ? `${car}_` : ""}${p}.mp4`), ff = film(name), sub = Math.max(1, Math.round(60 / fps));
+        mkdirSync(dirname(name), { recursive: true });
+        await page.evaluate(async ({ y, p, car, to, lead }) => { const s = window.__stage!; if (car) await s.trial(y, car, { from: p, to: to.length ? to : [p + 999], ...(lead ? { lead: [lead, 0.4] as [number, number] } : {}) }); else await s.rideTo(y, p); for (let i = 0; i < 20; i++) await s.step(1); }, { y, p: Number(p), car: Number(car ?? 0), to, lead: Number(lead ?? 0) });
+        for (let i = 0; i < n * fps; i++) {
+          await page.evaluate(async ({ sub, fps }) => { const s = window.__stage!; for (let k = 0; k < sub; k++) await s.step(1000 / fps / sub); await s.wait(); }, { sub, fps });
+          await ff.add(await page.screenshot({ type: "jpeg", quality: 95 }));
+        }
+        await ff.end(); console.log(name);
+      }
+    } else {
+      const name = extname(out) ? out : resolve(out, "ride.mp4"), bare = has("both") ? film(name.replace(/(\.\w+)$/, "_notext$1")) : null, ff = film(name), sub = Math.max(1, Math.round(60 / fps)), until = Number(arg("until", "200")), begin = Number(arg("from-s", "0"));
+      const jpeg = () => page.screenshot({ type: "jpeg", quality: 95 }), hud = (on: boolean) => page.evaluate((v) => { document.getElementById("hud")!.style.visibility = v; }, on ? "" : "hidden");
+      mkdirSync(dirname(name), { recursive: true });
+      await listen(page);
+      let n = 0;
+      for (let on = true; on && n / fps < until; n++) {
+        const r = await page.evaluate(async ({ sub, fps }) => { const s = window.__stage!; let r = await s.ride(); for (let k = 0; k < sub && r; k++) { await s.step(1000 / fps / sub); r = await s.ride(); } await s.wait(); return r; }, { sub, fps });
+        on = !!r;
+        if (r && n % fps === 0 && has("log")) console.log(`${(n / fps).toFixed(0)} s: ${r.year} ${r.plant.toFixed(1)} x${r.rate.toFixed(1)}`);
+        if (n / fps >= begin) { await ff.add(await jpeg()); if (bare) { await hud(false); await bare.add(await jpeg()); await hud(true); } }
+      }
+      await ff.end(); await bare?.end();
+      console.log(`${name}, ${(n / fps).toFixed(1)} s`);
+      await sound(page, name.replace(/\.\w+$/, ".mp4"), begin);
+    }
     years.length = 0;
   }
   for (const y of years) {

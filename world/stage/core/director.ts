@@ -12,11 +12,15 @@ import type { Lift } from "./tour";
 /** Events that make a sound or a small effect; everything else in the stream is bookkeeping. */
 export const STAGE_EVENTS = ["op.start", "op.end", "kit.delivered", "truck.round", "unit.completed", "part.arrive", "transport.state", "gang.move"];
 
+/** ms */
+const AFTER_JUMP = 33;
 export class Director {
   readonly choreo: ChoreoA | ChoreoB;
   private pending: SimEvent[] = [];
   private last = -1;
   finished = 0;
+  /** Longest step of the choreography (s) while time runs fast (core/ride.ts): men and cars then go their ways as they do at the speed of life; 0: one step a frame. */
+  finest = 0;
 
   constructor(readonly year: Year, layout: Layout, params: ParamLike[]) {
     this.choreo = year === "1913" ? new ChoreoA(layout, params) : new ChoreoB(layout);
@@ -36,7 +40,7 @@ export class Director {
     this.last = -1;
   }
 
-  set guest(p: { x: number; z: number } | null) { if (this.choreo instanceof ChoreoA) this.choreo.guest = p; }
+  set guest(p: { x: number; z: number } | null) { this.choreo.guest = p; }
 
   /**
    * Whom the drawn lines begin with, as seen from (x, z) looking along (dx, dz): in 1913 the man in view who sets out next for
@@ -71,8 +75,12 @@ export class Director {
   frame(t: number, speed: number, paused: boolean, dtWall: number): StageFrame {
     const c = this.choreo;
     const dt = this.last < 0 ? 0 : Math.max(0, (t - this.last) / 1000);
+    // after a jump of the clock men are put in their places; one small step more shows which of these places go along with a car
+    if (this.last < 0 || dt > 20) { c.frame(t - AFTER_JUMP, dt); c.frame(t, AFTER_JUMP / 1000); } else {
+      const n = this.finest > 0 ? Math.max(1, Math.ceil(dt / this.finest - 1e-6)) : 1;
+      for (let i = 1; i <= n; i++) c.frame(t - (dt * 1000 * (n - i)) / n, dt / n);
+    }
     this.last = t;
-    c.frame(t, dt);
     const events: StageEvent[] = [];
     if (speed <= 20) for (const e of this.pending) {
       const p = this.locate(e);

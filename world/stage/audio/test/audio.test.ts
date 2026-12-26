@@ -1,6 +1,11 @@
+import { existsSync, readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import type { ManPose } from "../../contract";
 import { CLIPS } from "../../men/clipdata";
-import { clipOf, phaseOf, walk, type Gait } from "../../men/timing";
+import { Crowd } from "../../men/crowd";
+import { createModule as createMen } from "../../men/index";
+import { looksFor } from "../../men/looks";
+import { clipOf, phaseOf, type ClipName } from "../../men/timing";
 import marks from "../../../../assets/stage/men/hits.json";
 import { Feet } from "../feet";
 import { idle, KIND, strokes, type Hands } from "../strokes";
@@ -165,38 +170,52 @@ describe("strokes of the hands", () => {
   });
 });
 
-describe("feet", () => {
-  it("sets a heel down when the walk of the picture does, also when the sound starts later", () => {
-    for (const year of ["1913", "1914"] as const) {
-      const score = new Score(year), feet = new Feet(), gaits = new Map<string, Gait>();
-      let due = 0, got = 0, heard = 0, wrong = 0, k = 0;
-      run(year, 12, (f) => {
-        const late = k++ > 300;
-        // as the men module counts
-        const heels = new Map<string, number>();
-        for (const p of f.men) {
-          let g = gaits.get(p.id);
-          if (!g) gaits.set(p.id, (g = { clip: "", phase: 0, x: p.x, z: p.z }));
-          const before = { ...g }, clip = clipOf(p, year, f.t, f.speed);
-          walk(g, p, clip, f.paused ? 0 : f.dt, f.speed);
-          if (before.clip !== clip || CLIPS[clip].speed === 0) continue;
-          for (const h of (marks.clips as Clips)[clip].hits) if (before.phase <= g.phase ? h.phase > before.phase && h.phase <= g.phase : h.phase > before.phase || h.phase <= g.phase) heels.set(p.id, (heels.get(p.id) ?? 0) + 1);
-        }
-        feet.follow(f);
-        for (const p of f.men) { const a = heels.get(p.id) ?? 0, b = feet.of(p.id).length; due += a; got += b; if (a !== b) wrong++; }
-        if (!late) score.follow(f);
-        else {
-          const near = f.men.filter((p) => p.y <= 0.2 && Math.abs(p.x - EAR.x) + Math.abs(p.z - EAR.z) <= 16), want = near.reduce((a, p) => a + (heels.get(p.id) ?? 0), 0);
-          const out = score.frame(f, EAR).sounds.filter((q) => q.shot === "step" && Math.abs(q.x - EAR.x) + Math.abs(q.z - EAR.z) <= 16);
-          if (k > 302 && out.length !== want) wrong++;
-          heard += out.length;
-        }
-      });
-      expect(wrong, year).toBe(0);
-      expect(got).toBe(due);
-      if (year === "1913") { expect(due).toBeGreaterThan(200); expect(heard).toBeGreaterThan(20); }
-    }
-  }, 60000);
+const CROWD = resolve(import.meta.dirname, "../../../../assets/stage/men/crowd.bin");
+describe.skipIf(!existsSync(CROWD))("feet", async () => {
+  // the men as they are drawn: the real module works out every man, nothing here repeats its rules
+  const real = globalThis.fetch; globalThis.fetch = (async () => new Response(readFileSync(CROWD))) as typeof fetch;
+  const t = () => new THREE.DataArrayTexture(new Uint8Array(4), 1, 1, 1);
+  const crowd = await Crowd.load("crowd.bin", { head: t(), headN: t(), arm: t(), armN: t(), mac: t(), mac2: t(), fabrics: t() } as never, looksFor, 620, 1);
+  globalThis.fetch = real;
+  const men = createMen(async () => crowd);
+  await men.init({ camera: new THREE.PerspectiveCamera(55, 1.6, 0.05, 400), scene: new THREE.Scene(), sun: { direction: new THREE.Vector3(0, 1, 0) }, renderer: { backend: { isWebGPUBackend: true } }, assetUrl: (p: string) => p, gap() {} } as never);
+  Object.assign(men.dev, { all: true, feet: false, hands: false });
+
+  it.each(["1913", "1914"] as const)("sets a heel down in %s when the walk of the picture does, also when the sound starts later", (year) => {
+    men.setYear(year);
+    const score = new Score(year), feet = new Feet(), last = new Map<string, { clip: string; phase: number }>();
+    let due = 0, got = 0, heard = 0, wrong = 0, busy = 0, k = 0;
+    run(year, 12, (f) => {
+      const late = k++ > 300, heels = new Map<string, number>();
+      men.update(f);
+      for (const p of f.men) {
+        const m = men.dev.slotOf(p.id) as unknown as { clip: string; plays: { clip: string; phase: number }[] }, clip = m.clip as ClipName, phase = m.plays.find((q) => q.clip === clip)!.phase, was = last.get(p.id);
+        last.set(p.id, { clip, phase });
+        if (!was || was.clip !== clip || CLIPS[clip].speed === 0) continue;
+        const way = phase - was.phase - Math.round(phase - was.phase);
+        for (const h of (marks.clips as Clips)[clip].hits) { const d = h.phase - was.phase - Math.round(h.phase - was.phase); if (way > 0 ? d > 0 && d <= way : d <= 0 && d > way) heels.set(p.id, (heels.get(p.id) ?? 0) + 1); }
+      }
+      feet.follow(f);
+      for (const p of f.men) {
+        const a = heels.get(p.id) ?? 0, b = feet.of(p.id).length;
+        due += a; got += b;
+        if (a !== b) wrong++;
+        // hands at work or at rest in the picture: no footfall, however he moves
+        if (CLIPS[last.get(p.id)!.clip as ClipName].speed === 0) { if (p.speed > 0.05) busy++; expect(b, `${p.id} ${last.get(p.id)!.clip}`).toBe(0); }
+      }
+      if (!late) score.follow(f);
+      else {
+        const near = f.men.filter((p) => p.y <= 0.2 && Math.abs(p.x - EAR.x) + Math.abs(p.z - EAR.z) <= 16), want = near.reduce((a, p) => a + (heels.get(p.id) ?? 0), 0);
+        const out = score.frame(f, EAR).sounds.filter((q) => q.shot === "step" && Math.abs(q.x - EAR.x) + Math.abs(q.z - EAR.z) <= 16);
+        if (k > 302 && out.length !== want) wrong++;
+        heard += out.length;
+      }
+    });
+    console.log(year, "heels", due, got, "heard", heard, "wrong", wrong, "moving without walking", busy);
+    expect(wrong).toBe(0);
+    expect(got).toBe(due);
+    if (year === "1913") { expect(due).toBeGreaterThan(200); expect(heard).toBeGreaterThan(20); }
+  }, 120_000);
 });
 
 describe("change of year", () => {

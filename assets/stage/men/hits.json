@@ -53,7 +53,7 @@
    ]
   },
   "frame_low": {
-   "seconds": 3.667,
+   "seconds": 3.7,
    "hits": [
     {
      "phase": 0.008,
@@ -94,7 +94,7 @@
    ]
   },
   "bend_low": {
-   "seconds": 3.367,
+   "seconds": 3.7,
    "hits": [
     {
      "phase": 0.008,
@@ -217,7 +217,7 @@
    ]
   },
   "line_low": {
-   "seconds": 3.667,
+   "seconds": 3.7,
    "hits": [
     {
      "phase": 0.008,
@@ -275,7 +275,7 @@
    ]
   },
   "line_hammer": {
-   "seconds": 2.433,
+   "seconds": 3.7,
    "hits": [
     {
      "phase": 0.215,
@@ -304,7 +304,7 @@
    ]
   },
   "line_tap": {
-   "seconds": 3.333,
+   "seconds": 3.7,
    "hits": [
     {
      "phase": 0.123,
@@ -339,7 +339,7 @@
    ]
   },
   "frame_tap": {
-   "seconds": 3.433,
+   "seconds": 3.7,
    "hits": [
     {
      "phase": 0.123,
@@ -374,7 +374,7 @@
    ]
   },
   "frame_fit": {
-   "seconds": 3.667,
+   "seconds": 3.7,
    "hits": [
     {
      "phase": 0.375,
@@ -408,7 +408,7 @@
    ]
   },
   "low_fit": {
-   "seconds": 3.667,
+   "seconds": 3.7,
    "hits": [
     {
      "phase": 0.375,
@@ -425,7 +425,7 @@
    ]
   },
   "line_brace": {
-   "seconds": 3.933,
+   "seconds": 3.7,
    "hits": [
     {
      "phase": 0.037,
@@ -474,6 +474,531 @@
      "hand": "R",
      "kind": "brace",
      "gain": -1.5
+    }
+   ]
+  },
+  "carry_side": {
+   "seconds": 0.933,
+   "hits": [
+    {
+     "phase": 0.4,
+     "hand": "L",
+     "kind": "heel",
+     "gain": -3.0
+    },
+    {
+     "phase": 0.9,
+     "hand": "R",
+     "kind": "heel",
+     "gain": -3.0
+    }
+   ]
+  },
+  "wheel_roll_r": {
+   "seconds": 1.333,
+   "hits": [
+    {
+     "phase": 0.25,
+     "hand": "R",
+     "kind": "heel",
+     "gain": -1.0
+    },
+    {
+     "phase": 0.7,
+     "hand": "L",
+     "kind": "heel",
+     "gain": 0.0
+    }
+   ]
+  },
+  "wheel_lift_r": {
+   "seconds": 4.433,
+   "hits": [
+    {
+     "phase": 0.145,
+     "hand": "L",
+     "kind": "heel",
+     "gain": -2.0
+    },
+    {
+     "phase": 0.273,
+     "hand": "R",
+     "kind": "heel",
+     "gain": -2.0
+    },
+    {
+     "phase": 0.918,
+     "hand": "R",
+     "kind": "set",
+     "gain": 0.0
+    }
+   ]
+  },
+  "wheel_roll_l": {
+   "seconds": 1.333,
+   "hits": [
+    {
+     "phase": 0.25,
+     "hand": "L",
+     "kind": "heel",
+     "gain": 0.0
+    },
+    {
+     "phase": 0.7,
+     "hand": "R",
+     "kind": "heel",
+     "gain": -1.0
+    }
+   ]
+  },
+  "wheel_lift_l": {
+   "seconds": 4.433,
+   "hits": [
+    {
+     "phase": 0.145,
+     "hand": "R",
+     "kind": "heel",
+     "gain": -2.0
+    },
+    {
+     "phase": 0.273,
+     "hand": "L",
+     "kind": "heel",
+     "gain": -2.0
+    },
+    {
+     "phase": 0.918,
+     "hand": "L",
+     "kind": "set",
+     "gain": 0.0
+    }
+   ]
+  },
+  "wheel_nut": {
+   "seconds": 3.7,
+   "hits": [
+    {
+     "phase": 0.3,
+     "hand": "R",
+     "kind": "set",
+     "gain": -9.0
+    }
+   ]
+  },
+  "wheel_wrench": {
+   "seconds": 3.7,
+   "hits": [
+    {
+     "phase": 0.008,
+     "hand": "R",
+     "kind": "wrench",
+     "gain": -0.0
+    },
+    {
+     "phase": 0.208,
+     "hand": "R",
+     "kind": "wrench",
+     "gain": -1.0
+    },
+    {
+     "phase": 0.408,
+     "hand": "R",
+     "kind": "wrench",
+     "gain": -0.0
+    },
+    {
+     "phase": 0.48,
+     "hand": "R",
+     "kind": "tighten",
+     "gain": 0.0
+    },
+    {
+     "phase": 0.608,
+     "hand": "R",
+     "kind": "wrench",
+     "gain": -1.0
+    },
+    {
+     "phase": 0.808,
+     "hand": "R",
+     "kind": "wrench",
+     "gain": -0.0
+    }
+   ]
+  },
+  "push_car_side": {
+   "seconds": 1.367,
+   "hits": [
+    {
+     "phase": 0.244,
+     "hand": "R",
+     "kind": "heel",
+     "gain": -1.0
+    },
+    {
+     "phase": 0.707,
+     "hand": "L",
+     "kind": "heel",
+     "gain": 0.0
+    }
+   ]
+  },
+  "push_car_rear": {
+   "seconds": 1.467,
+   "hits": [
+    {
+     "phase": 0.25,
+     "hand": "R",
+     "kind": "heel",
+     "gain": -1.0
+    },
+    {
+     "phase": 0.705,
+     "hand": "L",
+     "kind": "heel",
+     "gain": 0.0
+    }
+   ]
+  },
+  "fetch_lift_l": {
+   "seconds": 2.233,
+   "hits": [
+    {
+     "phase": 0.586,
+     "hand": "R",
+     "kind": "set",
+     "gain": -8.0
+    }
+   ]
+  },
+  "fetch_seat_l": {
+   "seconds": 2.933,
+   "hits": [
+    {
+     "phase": 0.81,
+     "hand": "R",
+     "kind": "set",
+     "gain": 0.0
+    }
+   ]
+  },
+  "fetch_carry_l": {
+   "seconds": 1.267,
+   "hits": [
+    {
+     "phase": 0.263,
+     "hand": "R",
+     "kind": "heel",
+     "gain": -1.0
+    },
+    {
+     "phase": 0.711,
+     "hand": "L",
+     "kind": "heel",
+     "gain": 0.0
+    }
+   ]
+  },
+  "fetch_lift_r": {
+   "seconds": 2.233,
+   "hits": [
+    {
+     "phase": 0.586,
+     "hand": "L",
+     "kind": "set",
+     "gain": -8.0
+    }
+   ]
+  },
+  "fetch_seat_r": {
+   "seconds": 2.933,
+   "hits": [
+    {
+     "phase": 0.81,
+     "hand": "L",
+     "kind": "set",
+     "gain": 0.0
+    }
+   ]
+  },
+  "fetch_carry_r": {
+   "seconds": 1.267,
+   "hits": [
+    {
+     "phase": 0.263,
+     "hand": "L",
+     "kind": "heel",
+     "gain": 0.0
+    },
+    {
+     "phase": 0.711,
+     "hand": "R",
+     "kind": "heel",
+     "gain": -1.0
+    }
+   ]
+  },
+  "crew_walk": {
+   "seconds": 1.233,
+   "hits": [
+    {
+     "phase": 0.216,
+     "hand": "R",
+     "kind": "heel",
+     "gain": -1.0
+    },
+    {
+     "phase": 0.703,
+     "hand": "L",
+     "kind": "heel",
+     "gain": 0.0
+    }
+   ]
+  },
+  "crew_seat": {
+   "seconds": 2.133,
+   "hits": [
+    {
+     "phase": 0.714,
+     "hand": "R",
+     "kind": "set",
+     "gain": 3.0
+    }
+   ]
+  },
+  "dash_lift_l": {
+   "seconds": 2.233,
+   "hits": [
+    {
+     "phase": 0.586,
+     "hand": "R",
+     "kind": "set",
+     "gain": -8.0
+    }
+   ]
+  },
+  "dash_seat_l": {
+   "seconds": 2.933,
+   "hits": [
+    {
+     "phase": 0.81,
+     "hand": "R",
+     "kind": "set",
+     "gain": 0.0
+    }
+   ]
+  },
+  "dash_lift_r": {
+   "seconds": 2.233,
+   "hits": [
+    {
+     "phase": 0.586,
+     "hand": "L",
+     "kind": "set",
+     "gain": -8.0
+    }
+   ]
+  },
+  "dash_seat_r": {
+   "seconds": 2.933,
+   "hits": [
+    {
+     "phase": 0.81,
+     "hand": "L",
+     "kind": "set",
+     "gain": 0.0
+    }
+   ]
+  },
+  "wheel_draw": {
+   "seconds": 0.5,
+   "hits": [
+    {
+     "phase": 0.96,
+     "hand": "R",
+     "kind": "set",
+     "gain": -6.0
+    }
+   ]
+  },
+  "tank_lift_l": {
+   "seconds": 2.233,
+   "hits": [
+    {
+     "phase": 0.586,
+     "hand": "R",
+     "kind": "set",
+     "gain": -8.0
+    }
+   ]
+  },
+  "tank_seat_l": {
+   "seconds": 2.933,
+   "hits": [
+    {
+     "phase": 0.81,
+     "hand": "R",
+     "kind": "set",
+     "gain": 0.0
+    }
+   ]
+  },
+  "tank_lift_r": {
+   "seconds": 2.233,
+   "hits": [
+    {
+     "phase": 0.586,
+     "hand": "L",
+     "kind": "set",
+     "gain": -8.0
+    }
+   ]
+  },
+  "tank_seat_r": {
+   "seconds": 2.933,
+   "hits": [
+    {
+     "phase": 0.81,
+     "hand": "L",
+     "kind": "set",
+     "gain": 0.0
+    }
+   ]
+  },
+  "crew_down": {
+   "seconds": 2.133,
+   "hits": [
+    {
+     "phase": 0.714,
+     "hand": "R",
+     "kind": "set",
+     "gain": 3.0
+    }
+   ]
+  },
+  "hoist_lead": {
+   "seconds": 10.067,
+   "hits": [
+    {
+     "phase": 0.122,
+     "hand": "L",
+     "kind": "heel",
+     "gain": -3.0
+    },
+    {
+     "phase": 0.191,
+     "hand": "R",
+     "kind": "heel",
+     "gain": -3.0
+    },
+    {
+     "phase": 0.304,
+     "hand": "L",
+     "kind": "heel",
+     "gain": 0.0
+    },
+    {
+     "phase": 0.751,
+     "hand": "L",
+     "kind": "heel",
+     "gain": -2.0
+    },
+    {
+     "phase": 0.923,
+     "hand": "R",
+     "kind": "set",
+     "gain": 3.0
+    }
+   ]
+  },
+  "board_l": {
+   "seconds": 4.733,
+   "hits": [
+    {
+     "phase": 0.285,
+     "hand": "L",
+     "kind": "heel",
+     "gain": 2.0
+    },
+    {
+     "phase": 0.679,
+     "hand": "R",
+     "kind": "heel",
+     "gain": 0.0
+    },
+    {
+     "phase": 0.872,
+     "hand": "R",
+     "kind": "set",
+     "gain": -6.0
+    }
+   ]
+  },
+  "board_r": {
+   "seconds": 4.733,
+   "hits": [
+    {
+     "phase": 0.285,
+     "hand": "R",
+     "kind": "heel",
+     "gain": 2.0
+    },
+    {
+     "phase": 0.679,
+     "hand": "L",
+     "kind": "heel",
+     "gain": 0.0
+    },
+    {
+     "phase": 0.872,
+     "hand": "R",
+     "kind": "set",
+     "gain": -6.0
+    }
+   ]
+  },
+  "walk_fast": {
+   "seconds": 1.0,
+   "hits": [
+    {
+     "phase": 0.333,
+     "hand": "L",
+     "kind": "heel",
+     "gain": 0.0
+    },
+    {
+     "phase": 0.867,
+     "hand": "R",
+     "kind": "heel",
+     "gain": -1.0
+    }
+   ]
+  },
+  "hoist_gear": {
+   "seconds": 9.167,
+   "hits": [
+    {
+     "phase": 0.684,
+     "hand": "R",
+     "kind": "set",
+     "gain": 2.0
+    }
+   ]
+  },
+  "wheel_carry": {
+   "seconds": 1.133,
+   "hits": [
+    {
+     "phase": 0.265,
+     "hand": "R",
+     "kind": "heel",
+     "gain": -1.0
+    },
+    {
+     "phase": 0.706,
+     "hand": "L",
+     "kind": "heel",
+     "gain": 0.0
     }
    ]
   }

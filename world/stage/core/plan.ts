@@ -26,7 +26,19 @@ export const CAR = { front: 1.78, rear: 1.66, axle: 1.27, wheelR: 0.381, hub: 0.
 
 /** Interior column half-size used for clearances (m); capital flare is above head height. Estimate. */
 export const COLUMN_HALF = 0.31;
+/** Coats, buckets and small boxes stand against the north and south faces of the columns, so deep (m, hall): men go round them. */
+export const COLUMN_THINGS = 0.3;
+/** What stands against the piers of the east wall (pails, hall) reaches out to here (x, m): behind the men of line 1. */
+export const EAST_THINGS = 249.37;
 export const COLUMN_X = JOHN_R.rowsX.map(wx); // [middle row, west row]
+/** The switchboards on the west face of the west row's columns stand out so far (m, hall). */
+export const COLUMN_BOARD = 0.21;
+/** What men walk round at a column: the column with its things, and its switchboard. */
+export function columnBox(i: number, z: number): ColumnBox {
+  const x = COLUMN_X[i], bare = { x0: x - COLUMN_HALF, x1: x + COLUMN_HALF, z0: z - COLUMN_HALF, z1: z + COLUMN_HALF };
+  return { x0: bare.x0 - (i === 1 ? COLUMN_BOARD : 0), x1: bare.x1, z0: bare.z0 - COLUMN_THINGS, z1: bare.z1 + COLUMN_THINGS, bare };
+}
+interface ColumnBox { x0: number; x1: number; z0: number; z1: number; bare?: ColumnBox }
 /** Column lines over the whole hall (20-ft grid, phase of the built rows). */
 export const COLUMN_Y_FT: number[] = JOHN_R.facadeY.filter((y) => y > 95 && y < 750);
 export const COLUMN_Z = COLUMN_Y_FT.map(wz);
@@ -41,8 +53,8 @@ export const SHAFTS_FT = [{ X: [742.5, 762.5], Y: [185, 207] }, ...JOHN_R.westSh
 
 /** Truck openings keep clear of this bay. */
 export const VISITOR_Y_FT = 333.3;
-/** Middles of the 20-ft bays on the west column line where returning trucks cross into the west bay (not at the visitor's bay). */
-export const TRUCK_OPENINGS_Z: number[] = COLUMN_Z.slice(0, -1).map((c, i) => (c + COLUMN_Z[i + 1]) / 2).filter((z) => Math.abs(z - wz(VISITOR_Y_FT)) > 2);
+/** Middles of the 20-ft bays on the west column line where returning trucks cross into the west bay (not at the visitor's bay, nor level with a shaft: the nose came into its door). */
+export const TRUCK_OPENINGS_Z: number[] = COLUMN_Z.slice(0, -1).map((c, i) => (c + COLUMN_Z[i + 1]) / 2).filter((z) => Math.abs(z - wz(VISITOR_Y_FT)) > 2 && !SHAFTS_FT.some((q) => z < wz(q.Y[0] - 4) && z > wz(q.Y[1] + 4)));
 
 // ------------------------------------------------------------------ 1913
 
@@ -53,19 +65,19 @@ export interface RowPlan {
   dir: 1 | -1;
   /** Truck aisle lanes (ft): stopping place, running lane, return lane. */
   pocket: number; lane: number; back: number;
-  /** Lane of a finished car being taken out (ft). */
+  /** Lane of a finished car being taken out (ft); the man who steers walks between it and the columns. */
   out: number;
 }
 export const A = {
   Y0: 120, pitchFt: 12, perRow: 50,
   rows: [
-    { X: 801.25, dir: 1, pocket: 811.0, lane: 813.4, back: 815.9, out: 814.6 },
-    { X: 782.5, dir: -1, pocket: 772.8, lane: 770.4, back: 764.7, out: 771.6 },
+    { X: 801.25, dir: 1, pocket: 811.0, lane: 813.4, back: 815.1, out: 813.8 },
+    { X: 782.5, dir: -1, pocket: 772.8, lane: 770.4, back: 764.4, out: 772.7 },
   ] as RowPlan[],
   /** Walking lanes (ft): between the two rows, window aisle, west aisle. */
   walk: { C: 790.2, E: 811.2, W: 771.6 },
   /** Loading docks at the south end: truck rows and the stock behind them (ft). */
-  dockCols: 11, dockY: [112.5, 105.6], dockStockY: 100.9, dockX: [747.5, 814.5] as [number, number], crossY: 120.6, crossBackY: 117.6,
+  dockCols: 11, dockY: [112.5, 105.6], dockStockY: 100.9, dockX: [747.5, 814.5] as [number, number], crossY: 119.9, crossBackY: 117.2,
   /** Finished cars of row 1 go round the north end of the rows (ft). */
   northY: 730,
   /** Gap line used for walking, measured from the car on the south side of the gap (m). */
@@ -74,9 +86,16 @@ export const A = {
 
 /** Kits beside a stand, chassis-local (a forward, l to the left, m) and turn relative to the chassis. */
 export const KIT_AT: Record<string, [number, number, number]> = {
-  front_axle: [2.05, 1.15, 0], rear_axle: [-2.05, 1.15, 0], frame: [0.1, 1.5, 0], wheels: [2.2, 1.15, 0],
-  motor: [0.9, 1.42, 0], dash: [2.2, -1.15, 0], radiator: [1.75, -1.4, 0], tank: [-0.1, 1.5, 0],
-  muffler: [-0.1, -1.5, 0], small_parts: [-2.0, 1.05, 0], fluids: [2.2, -1.15, 0],
+  // nothing lies farther ahead than 1.95 m: there the finished cars of the stands behind go by (F70; before, front axles, wheels, dashes and cans lay up to 2.8 m ahead and every car went over them)
+  front_axle: [1.15, 1.15, 0], rear_axle: [-2.05, 1.15, 0], frame: [-0.15, 1.5, 0], wheels: [0.3, 1.34, 0],
+  motor: [0.9, 1.42, 0], dash: [1.28, -1.24, 0], radiator: [0, -1.4, 0], tank: [-0.22, 1.5, 0],
+  muffler: [-1.1, -1.5, 0], small_parts: [-2.0, 1.05, 0], fluids: [1.48, -1.15, 0],
+};
+/** What each kit takes up on the floor, from its KIT_AT: ahead from and to, left from and to, height (m). Measured on the parts as drawn (way.test.ts). */
+export const KIT_BOX: Record<string, [number, number, number, number, number]> = {
+  front_axle: [-0.36, 0.42, -0.73, 0.8, 0.17], rear_axle: [-0.8, 0.78, -0.69, 0.81, 0.29], frame: [-1.35, 1.35, -0.81, 0.8, 0.37], wheels: [-0.45, 0.45, -0.32, 0.32, 0.79],
+  motor: [-0.57, 0.81, -0.33, 0.31, 0.79], dash: [-0.67, 0.66, -0.4, 0.4, 0.48], radiator: [-0.08, 0.05, -0.29, 0.28, 0.59], tank: [-0.39, 0.39, -0.2, 0.2, 0.37],
+  muffler: [-0.97, 0.97, -0.13, 0.1, 0.31], small_parts: [-1.63, 0.34, -0.7, 0.74, 0.51], fluids: [-0.14, 0.46, -0.59, 0.29, 0.48],
 };
 
 /** Stand centre (m, world) of location i. Rows run south to north from Y0 (estimate). */
@@ -116,19 +135,20 @@ export const WAIT_SPOTS: { x: number; z: number; line: 0 | 1 | 2 }[] = (() => {
   const pitch = 0.62, aside = 0.28;
   let side = 1;
   for (const line of [0, 1, 2] as const) {
-    for (let z = wz(122); z > wz(718); z -= pitch) {
+    for (let z = wz(122); z > wz(718); z -= line === 2 ? pitch : 0.1) {
       if (line === 2) {
         // third choice: along the stock of the west bay, clear of the shafts
-        if (!SHAFTS_FT.some((s) => z > wz(s.Y[1] + 2) && z < wz(s.Y[0] - 2)) && Math.floor(-z / 3.1) % 2) out.push({ x: wx(760.6) + (side = -side) * aside, z, line });
+        if (!SHAFTS_FT.some((s) => z > wz(s.Y[1] + 2) && z < wz(s.Y[0] - 2))) out.push({ x: wx(760.6) + (side = -side) * aside, z, line });
         continue;
       }
-      if (COLUMN_Z.some((c) => Math.abs(c - z) < COLUMN_HALF + 0.3)) continue;
+      if (COLUMN_Z.some((c) => Math.abs(c - z) < COLUMN_HALF + COLUMN_THINGS + 0.22)) continue; // clear of what stands against the columns
       if (Math.abs(z - wz(VISITOR_Y_FT)) < 1.6 && line === 1) continue;
       if (line === 0) {
         const g = columnDodge(gapZ(nearestGap(z)));
         if (Math.abs(g - z) < 0.5) continue;
       } else if (TRUCK_OPENINGS_Z.some((m) => Math.abs(m - z) < 0.95)) continue;
-      out.push({ x: COLUMN_X[line] + (side = -side) * aside, z, line });
+      // one row, no wider than the columns: men and trucks pass on both sides
+      const last = out[out.length - 1]; if (last?.line !== line || last.z - z > 0.8) out.push({ x: COLUMN_X[line] - (line ? 0.03 : 0.12), z, line });
     }
   }
   return out;

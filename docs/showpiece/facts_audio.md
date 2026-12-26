@@ -155,8 +155,11 @@ stage-men 38b49d20; format in `docs/showpiece/men_format.md` section 6 there. No
   wrench, tighten, hammer, tap, brace (one a turn), set (heard as the clink of a nut or small part). Further off, the
   list of movements of his operation goes on, whose strokes nobody can see. Near, the list keeps only what has
   weight or is not in the picture: parts set down, tools taken up, hoist, press.
-- **Feet** (`world/stage/audio/feet.ts`): `walk()` is counted for every walking man on every frame, also before
-  the sound starts, so heels fall as the picture shows them. Above 4x, steps are drawn for the bed as before.
+- **Feet** (`world/stage/audio/feet.ts`): which clip a man shows and how far he is in it is worked out in every frame
+  as `men/index.ts` does it (small steps, a new clip only once it has settled, sidestep, step kept from one gait to the
+  next), also before the sound starts, so heels fall as the picture shows them. Who moves in a clip of work or of
+  standing, such as the men of 1914's operation 2 beside the frame at 0.2 m/s, makes no footfall. The test compares
+  with the men module itself. Above 4x, steps are drawn for the bed as before.
 - **How many men.** The first version held this to the three nearest, because the clips pulled without pause. Since the
   men work in rounds of 30 to 90 s the limit is gone. Blows a second from within 7 m, over 60 s (counted in the score,
   not heard in the sound):

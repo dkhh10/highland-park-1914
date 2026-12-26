@@ -69,6 +69,7 @@ Fig.8 with the block length and the overall height as two separate scales; Fig.3
 | Tall horse under the rear end of the frame | top 22, heavy uprights, splayed boards, foot blocks | S143 plate R057 | shape S, sizes E |
 | Short stands under the axle tubes | top 12.6 (front beam) and 13.5 (rear tube) | R057; height follows from the 15 in hub | shape S, sizes E |
 | Stands go when the wheels are on, the tall horse stays | one hub height for all stages | the simulation has no lifting operation | E |
+| Tray of tools at a stand of 1913 | under the middle of the car, 0.03 to 0.38 m ahead of it, at most 5 cm to the side, long side along the car (at most 6 degrees off) | no source; there because beside the car men stand or walk on every spot sooner or later (measured by core) | E |
 | Hand trucks | 66 x 28 deck at 17, four iron wheels of 13.4 | no source found for the truck of the chassis department | E |
 | What lies where beside a stand | front of the car on the truck aisle, tank and frame along the side | R057 (tank on the floor beside the stand); the rest by the core's `KIT_AT` | E |
 | Dashes on a truck | upright, leaning against the handle, no rack | none | E |
@@ -91,7 +92,7 @@ Fig.8 with the block length and the overall height as two separate scales; Fig.3
 | Way down for tanks | same kind of slide | none | E |
 | Radiator slide | steep wooden trough with plank sides, table with a lip at its foot | S001 plate leaf 168, R012 | shape S, sizes E |
 | Where the slides end | one table between lines 1 and 2, used from both sides, one west of line 3 | room for the men; the place of a table is not in a source | E |
-| Wheel chute from the floor above, wheels on edge in rows | 36 x 12 clear | S147 p.23, S106 plan; R012 | E |
+| Wheels at the line, 1914 | stand on their treads in rows beside the lines, one behind the other along the line, up to 20 to a row, 14.5 cm apart (hub length of the model), up to 5 cm out of line; more lie flat behind the row | R013 (S001 p.146): wheels stand on their treads in a row beside the line | S that they stand so; numbers, spacing and the flat ones E |
 | Belt casing of a chain drive | riveted sheet steel, dark below, light above | R015 to R017 | shape S, sizes E |
 | Motor starting | grooved wheels in the floor under the rear tyres, weighted lever | S147 p.23, R016 | E in size; one pair per line at the end of operation 44 (E) |
 | Exhaust hood | sheet-iron box in a pipe frame with a duct, hose to the tail pipe | R018 | shape S, sizes E; weathered galvanised sheet, seams and rivets E |
@@ -120,11 +121,100 @@ man), so the part follows the hands, not the other way round. When a man fetches
 of the operation are untouched. A dash turns with its wheel towards him in 1.7 s while it comes off the table; the next one slides down
 1.4 s after the first was taken.
 
-**Estimate: heavy parts of 1913.** The crews are those of the simulation; who takes which corner is not in a source (`HAUL` in
-`world/stage/core/ops.ts`): front axle one man, rear axle two, frame three, motor three (two at the side with both hands under it, one at its
-nose with one hand) with the fourth ready at the far rail. They
-walk at 0.45 m/s and hold the part 0.7 s over its place. The part keeps its place to the middle of the group. Step 1 (both axles) lasts
-only 4 to 7 s in the simulation, too short for two axles by hand; about one axle in three is therefore set without hands being seen.
+**Wheels of 1914 in the hands of the men (D259).** One table, `world/stage/handling.ts`, holds grips, times and places for core, men, cars
+and the test `cars/test/contact.test.ts`. Sources: two men put on the four wheels and place the nuts (S001 p.149, operation 33); front wheels
+first (S143); a man keeps two standing wheels upright with one hand on each (R013). Not found, so **estimates**: that a man rolls the wheel on
+its tread with one hand on top (1 m/s), takes it left and right a little below the middle, lifts it with bent knees and slides it on over
+the last 12 cm; the share of each step in the time of the operation; the mass of 11.3 kg (25 lb); the wrench for running down and tightening
+(S001 p.135 names a special nut brace, but not for this operation). The time and the crew of the operation are those of the simulation.
+**Not shown honestly:** the man between line 1 and the east wall has no floor for a row; each of his wheels is suddenly there, standing at
+the hub, when he begins with it (10 m from the guided walk). The test names this one exception.
+
+**Estimate: pushing a car of 1913.** S001 p.136 says of 30 December 1913 that cars were "pushed along by hand". That one man steers and one
+pushes behind at the rear cross member is an estimate (`PUSH` in `handling.ts`), and so are their holds: the steering man walks at the car's left,
+level with the steering wheel, right hand on its rim, the left hand free (before 23 December also the left hand on the dash board; before that: hand on the tank, in front of
+the rear wheel, where his foot went into the tyre).
+
+**Estimate: steering** (`world/stage/steer.ts`). Front wheels turn about their king bolts, 48 apart (S131 Fig.4, Fig.32); the steering wheel turns about
+its column. S131 pp.127-128 with Fig.35: planet gears under the wheel, the post "moves in the same direction as the hand wheel but travels slower";
+Pagé gives no ratio (full text searched). 4 to 1 is an estimate, as is that a hand goes along with
+the rim for 0.6 rad before the rim slips through it. Pagé gives no turning circle either. The curve is D260's: 2.8 m at the rear axle, an
+estimate (`CIRCLE` in `core/way.ts`); a wider one does not fit the hall. The limit for the front wheels in the clash test (42.2 degrees plus 0.6 for the steps of
+the way) is computed from that same number and the wheelbase, so it is the same estimate and no second check of it. The 6 cars of 1913 and 2 of 1914 that an
+earlier limit of 37.8 degrees reported are settled by that ruling, not found to be right.
+
+**Estimate: motor of 1914 onto the drive shaft** (`JOINT` in `world/stage/hoist.ts`). It comes down 5 cm ahead of its place and slides back over the last 5 cm; straight down
+its rear end went 3.4 cm through the joint of the rear axle, now at most 1.9 cm.
+
+**Estimate: hand truck of 1913.** The man behind it has both palms on top of the bar, 0.22 m to either side of its middle (`BAR`, `pushedTruck()` in
+`world/stage/handling.ts`; used only once the men module calls it). Before, his palms were where the clip had them: 3.8 cm short of the bar to 6.1 cm beyond it, by his size.
+
+**Rule of the tests: who sits** (`SEATED` in `world/stage/cars/test/clash.ts`; lead, 23 December). A man who sits is measured by the body he is drawn in, clothes in the part or part
+in the clothes. He may sink 2 cm into what he sits on, the tank and its fittings (estimate: flesh and cloth give way); everything else keeps 3 cm, head and neck 1 cm. Every table prints
+the count with and without this rule.
+
+**Rule of the tests: a hand takes a new hold** (`REGRIP` in `world/stage/cars/test/contact.ts`). While the other hand carries, one palm may leave the part where the
+table of grips marks it (`regrip` on that palm in `handling.ts`), and only there: at most 0.5 s and 5 cm off, the other palm within 3 cm, the part neither jumps nor turns
+faster than before. The list prints every such stretch and the number of pictures left out. If one condition is broken, all its pictures count. Limits: ruling of the lead; what counts as a jump (2 cm more than the last picture's step): estimate.
+
+**Rule of the tests: men in parts** (`world/stage/cars/test/clash.ts`, since 24 December). A man is asked about against every part near him, whether he or the part moves or not; before, only against
+parts quicker than 5 cm/s, so nobody who stood at the line of 1914 (3 cm/s) was on the list. A limb right inside a solid counts from there on. One row for a man and a part, with every limb. Under the list stands what each rule leaves out.
+
+**Rule of the tests: hand trucks** (`world/stage/cars/test/contact.ts`). A truck carries what lies on it, but it rolls only with a palm within 3 cm of its bar that goes with it.
+
+**Estimate: axle nut and spokes.** The castle nut on the axle end is 36 mm over the corners, 16 mm thick and stands 14 mm out of the hub (E; the shape is that
+of the nut under the king bolt in the same asset). It is drawn within 20 m along the line only. A wheel that is not fitted has an open hub. When a wheel is lifted, a spoke lies level so that both hands find one; the small turn this
+needs is spread over the roll before (E).
+
+**Estimate: heavy parts of 1913** (`world/stage/crew.ts`). S001 pp.135-136: everything was brought to the standing car and put on by hand. The crews
+are those of the simulation; who holds what is in no source read here. Front axle one man in the middle, rear axle two men at its tube, frame one
+man at the front and two at the rear cross member, motor two men under its left side and one under its front, a fourth guides it down from the far
+side. Carried 0.30 to 0.47 m above its place, about 0.45 m/s. Masses (E): motor with transmission 190 kg, rear axle 60, frame 45, front axle 32.
+The place of the part depends on the car and the phase only, so all men of a group hold the same part.
+At 20 of the 50 stands of the east row the rear axle would lie in a column (12 ft pitch of the cars, 20 ft of the columns, D248); there it lies
+0.35 m farther from the car or 0.65 m nearer (E). Step 1 (both axles) lasts only 3 to 8 s in the simulation, too short for two axles by
+hand: the hands are quicker there, and the part can be on the car a little after the operation has ended. Times are not changed (D108).
+**Not shown honestly:** nobody lays a part of a kit down from the truck, because the simulation has no such work. It lies there as soon as the
+visitor does not look at the place or men stand before it (all of it nearer than 12 m, three quarters farther off, judged by points of the part itself; the test asks for 90 %), at the latest when somebody takes hold of it. A part for which the hands
+of the gang had no time (the operation was too short, D108) does not fly to the car: it lies beside it until the same holds for both places, at most until the car gets its next part or 2 minutes have gone (E). This is a trick, flaw F47;
+`contact.cli.ts` counts it ("ON THE CAR WITHOUT HANDS"). On 23 December, with the hall's 154c5232 merged: none in 1913, none in
+1914 within 15 m of the guided walk. When the film lets the plant run on behind a dark picture (400, 78 and 95 s) nothing of what was fitted meanwhile is
+laid beside a car (F48): a jump of more than 10 s beyond the clock starts afresh (`SKIP` in `cars/show.ts`).
+
+**Tank, dash and radiator of 1914** (`world/stage/fetch.ts`). Source: slide with a level table, radiators standing one behind the other on it,
+R012 (S001 p.146); a chute for the dash, S147 p.23 (about 1916). Estimates: the next piece lies where the slope ends; one man carries it, one hand
+under the lower corner and one over the top, 8 kg (empty tank), 14 kg (dash with column and wheel), 14 kg (radiator). Feed pipe and hoses
+come with their tank or radiator. The others slide after it by their weight, one after the other, 1.4 s after it was lifted. If the next man takes his piece before the row has come to rest, both moves of the row go on (no jump). Nobody of the
+simulation refills the slides from the platform, so the row gets shorter while the visitor is near and is full again when he is 18 m away.
+
+**Motor of 1914** (`world/stage/hoist.ts`). Source: S001 p.144 plate (see the table above). Estimates: two men of operation 10, one leads the
+tail of the hanging motor over the line, one lowers with the hand chain of the front block, 0.9 m/s of chain, hand over hand; over the line in
+3 s, down in 8.5 s, 0.62 m above its place while it crosses. The clock is the way the car has gone in the zone. The hoist fetches the next motor
+where it lies. **Not shown honestly:** the empty hoist goes back and lifts the next motor without a man; motors come to the hoist
+unseen while the visitor is 18 m away.
+
+**Driver of 1914** (`world/stage/board.ts`). Source: "The driver is sitting on the gasoline tank", S001 p.148, caption of R016. Estimates:
+where on it (0.20 m left of the middle, 0.30 m behind the middle of the wheelbase, 0.92 m up), and how he gets on: foot on the iron of the
+running board, one hand on the rim of the wheel, one on the tank, 4.7 s.
+
+**The contact test** (`world/stage/cars/test/contact.ts`) plays the guided walk at 30 pictures a second and asks of every part within 15 m that
+moves: what carries it? It accepts only the following. Palm limit 3 cm.
+- *hand*: a palm within 3 cm of its surface that goes along (slip under 0.12 m/s);
+- *car, truck, sling*: no movement against it (0.3 mm a picture; 1.5 mm on a car whose motor runs);
+- *floor and hand*: a wheel that rolls on its tread with a palm on it;
+- *slide*: tank, dash, radiator on their own slide only; within 3 cm of the runners, downhill between 0.3 and 0.7, at most 0.6 m/s;
+- *bolted on*: springs and brackets on a frame, hoses on a radiator, pipe on a tank: less than 0.5 mm against a part that is itself carried;
+- *a whole car*: the chain or the rollers behind it (1914, on its line), a driver on it, or a palm that goes along.
+The palm test looks up in the walk when a part is in hands; it holds no seconds. The two axles of 1913 are tested off the walk, at three cars each wherever they
+are next in hands (`beside`), because the walk need not show them; if nobody is found it fails.
+The first picture after a cut and pictures more than 0.1 s apart are not judged. A part that is suddenly more than 12 cm from any earlier one of its
+kind (more when the clock runs faster) counts as *from nothing*; if at least 90 % of it was hidden from the eye by men or by other parts at that moment it
+is listed apart. The steering wheel may turn about its column, a front wheel about its king bolt by the angle the car is steered, a nut with its wheel.
+
+**The clash test** (`world/stage/cars/test/clash.ts`) plays the same walk and lists what goes through what. Limits: body in a part, a rack or another
+man 3 cm, head and neck 1 cm; tyre sideways 0.03 m/s; a man's turn 360 degrees a second or 20 degrees in a picture; a man's leap 10 cm in a picture; a
+working hand empty for 0.8 s. The finish line (D260) is within 8 m and in view, 0.3 s or longer; the full list goes to 15 m. Bodies are capsules
+measured on the men's own skin, so clothes that hang loose are not judged.
 
 **What the tyres stand on.** Hall floor 0; the street outside door D as drawn by the hall module (`STREET` in `car.ts`, checked by
 `test/ground.test.ts`): 12 to 20 mm lower. Every wheel stands on its own ground, the body lies on the plane through the axles. A loaded
@@ -133,8 +223,3 @@ of an even sky that the tread hides from below, and tyre and rim (11.5 cm high) 
 
 **Levels of detail (drawing only, no fact).** Every part has four built levels and, where it pays, a fifth worked out from the fourth by
 `pack.mts` (at most 18 mm off, chain 15 mm). A level gives way to the next where the error of the next is about one screen pixel.
-
-**Driver.** He sits on the bare tank (E): no source read here says what the man who drove a chassis off sat on. Contact
-point 0.30 m left of the middle, 0.20 m behind the middle of the wheelbase, 0.92 m up.
-
-**Not shown.** The next motor of 1914 moves under the hoist on its cradle without a man, because the simulation has no operation for it.

@@ -56,9 +56,20 @@ export class Plant {
       if (left < 1e-6) return f;
     }
   }
-  /** As the page does it: on to 20 s before, then in small steps. */
-  seek(t: number): StageFrame {
-    if (t - 20 > this.t) { this.t = this.viewT = t - 20; this.sim.step(Math.round(this.t0 + this.t * 1000)); this.director.reset(); this.director.setView(this.sim.view(), []); this.evs = []; }
-    return this.step(t - this.t);
+  /** At once, in one frame, as the page does while time runs fast. */
+  to(t: number): StageFrame {
+    const d = Math.max(1e-5, t - this.t);
+    this.t += d;
+    if (this.t > this.viewT) { this.viewT = this.t; this.sim.step(Math.round(this.t0 + this.viewT * 1000)); this.director.setView(this.sim.view(), this.evs); this.evs = []; }
+    return this.director.frame(this.t0 + this.t * 1000, 1, false, d);
+  }
+  /** As the page does it: on to 20 s before, then in small steps; or on to `lead` seconds before, then in steps of `every` seconds. */
+  seek(t: number, lead = 20, every = 0): StageFrame {
+    if (t - lead > this.t) { this.t = this.viewT = t - lead; this.sim.step(Math.round(this.t0 + this.t * 1000)); this.director.reset(); this.director.setView(this.sim.view(), []); this.evs = []; }
+    if (!every) return this.step(t - this.t);
+    const fine = this.director.finest; this.director.finest = 0;
+    while (this.t < t - every) this.to(this.t + every);
+    const f = this.to(t); this.director.finest = fine;
+    return f;
   }
 }

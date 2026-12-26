@@ -15,16 +15,17 @@ function inPicture(l: Look, x: number, y: number, z: number): [number, number] |
 }
 
 describe("guided walk", () => {
-  const near: number[] = [], seen = { carried: 0, set: false, work10: 0, growing: [0, 0], out: { "1913": false, "1914": false }, last: null as Look | null }, said: string[] = [];
+  const near: number[] = [], seen = { carried: 0, set: false, work10: 0, growing: [0, 0], wheel: new Set<string>(), out: { "1913": false, "1914": false }, last: null as Look | null }, said: string[] = [];
   const r = led((l) => {
     near[l.shot] ??= 9;
     for (const m of l.f.men) { const p = inPicture(l, m.x, 1.62, m.z); if (p && Math.abs(p[0]) < 1 && Math.abs(p[1]) < 1) near[l.shot] = Math.min(near[l.shot], Math.hypot(m.x - l.at[0], 1.62 - l.at[1], m.z - l.at[2])); }
     const mid = (x: number, y: number, z: number) => { const p = inPicture(l, x, y, z); return !!p && Math.abs(p[0]) < 0.7 && Math.abs(p[1]) < 0.8; };
     if (l.shot === 0) {
-      if (l.f.men.filter((m) => m.carrying === "motor" && mid(m.x, 1, m.z)).length >= 3) seen.carried += 1 / 30;
+      if (l.f.men.filter((m) => m.handling?.part === "motor" && mid(m.x, 1, m.z)).length >= 3) seen.carried += 1 / 30;
       else if (seen.carried > 2 && l.f.cars.some((c) => c.fitted?.includes("motor") && mid(c.x, 0.8, c.z))) seen.set = true;
     }
     if (l.shot === 3 && l.f.cars.some((c) => /op10\b/.test(c.work?.op ?? "") && mid(c.x, 1.2, c.z - 0.6))) seen.work10 += 1 / 30;
+    if (l.shot === 5) for (const m of l.f.men) if (m.handling?.at === "fl" && m.target && mid(...m.target)) seen.wheel.add(m.handling.phase);
     for (const [i, op] of [[5, 33], [6, 38]] as const) if (l.shot === i && l.f.cars.some((c) => c.work?.op.endsWith(`op${op}.work`) && mid(c.x, 0.6, c.z))) seen.growing[i - 5] += 1 / 30;
     if ((l.shot === 1 || l.shot === 7) && l.f.cars.some((c) => c.stage === "driven_off" && c.x > HALL.maxX + 2 && mid(c.x, 0.8, c.z))) seen.out[l.year] = true;
     seen.last = l;
@@ -35,7 +36,7 @@ describe("guided walk", () => {
   });
   it("shows the same work under the hoist, then wheels and radiator going on", () => {
     expect(seen.work10).toBeGreaterThan(8);
-    expect(seen.growing[0]).toBeGreaterThan(5);
+    for (const p of ["grip", "roll", "regrip", "lift", "seat", "release", "start"]) expect(seen.wheel, p).toContain(p); // from the row to the hub in a man's hands (D259)
     expect(seen.growing[1]).toBeGreaterThan(5);
   });
   it("shows a finished car leaving in both years", () => { expect(seen.out).toEqual({ "1913": true, "1914": true }); });

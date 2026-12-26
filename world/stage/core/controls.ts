@@ -16,6 +16,8 @@ export class Visitor {
   enabled = false;
   /** Feet still, head free: while the year changes. */
   rooted = false;
+  /** On a mount: no motion of the head. */
+  steady = false;
   moved = 0;
   private readonly keys = new Set<string>();
   private vx = 0; private vz = 0; private vy = 0;
@@ -86,7 +88,7 @@ export class Visitor {
       const [x, y, z, yaw, pitch] = this.lead, d = Math.exp(-dt * 0.4), gone = Math.hypot(x - this.x, z - this.z);
       this.ownYaw = (this.ownYaw + this.dYaw * k) * d; this.ownPitch = (this.ownPitch + this.dPitch * k) * d; this.dYaw *= 1 - k; this.dPitch *= 1 - k;
       Object.assign(this, { x, y, z, yaw: yaw + this.ownYaw, pitch: Math.max(-1.45, Math.min(1.45, pitch + this.ownPitch)) });
-      return this.stand(gone < 1 ? gone : 0, dt, camera, y < 1.9);
+      return this.stand(gone < 1 ? gone : 0, dt, camera, y < 1.9 && !this.steady);
     }
     this.yaw += this.dYaw * k; this.dYaw *= 1 - k;
     this.pitch = Math.max(-1.45, Math.min(1.45, this.pitch + this.dPitch * k)); this.dPitch *= 1 - k;

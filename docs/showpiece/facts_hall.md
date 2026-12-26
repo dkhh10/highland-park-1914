@@ -55,7 +55,9 @@ places of `world/stage/core/plan.ts`.
 | Jackets, long coats, waistcoats, aprons, caps, derbies, soft hats on rails and column nails | estimate; cut and cloth of ordinary working clothes, hung by cloth simulation (`cloth.py`); stitched edges and seams, pocket flaps, buttons and holes placed on the pattern: estimate |
 | At the feet of the columns, at most 0.3 m deep: nail kegs, boxes, tins, oil cans, planks, waste; under the window sills: boxes, kegs, tins, rags | estimate |
 | On the floor: nuts, washers, bolts, split pins, chips, wire, rags, cotton waste, spilled tins, sweepings, chalk tallies | estimate; under and beside the three lines of 1914 and between the horses of 1913 most. The line-side racks, benches, stocks and tools belong to the cars module |
+| 1914: low plank platform beside the motor hoist of each line, outside the rail on the car's right (`hoist_plank`) | that one man of operation 10 stands on a low platform along the rail: S001 p.144 "Lowering Motor to Place on Chassis" = S147 p.23, as read by core (facts_core.md), medium confidence. Top 0.20 m, width 0.45 m, length 1.8 m, two boards on three pairs of short legs, 0.50 to 0.95 m from the line's axis, z -83.05 to -84.85: estimate; the length and the last place so that the men of operation 11 stand beside it, not in it |
 | Red fire buckets, brooms, spades, wooden buckets, barrels, ladders, stools, lantern, jugs, sawdust | estimate |
+| Window aisle: in 1913 nothing stands on its floor, for the finished cars are rolled along it; tins, pails, oil cans and jugs lie on the sills, brooms and spades lean on the piers. In 1914 kegs and boxes stand under the sills only beyond the ends of line 1, whose men have no more than a step to the wall. The columns between the lines and rows carry coats, and pails in 1913, nothing larger on the floor | estimate; checked against the ways of cars, trucks and men by `world/stage/hall/test/clear.test.ts` |
 
 ## 4. Outside
 
