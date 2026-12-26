@@ -15,7 +15,7 @@ import { PLACES_1913 } from "./places";
 import { CARRY, CREW, GANG_PLACES, HAUL, HAUL_PACE, HAUL_TOP, KIT_USED_AT, ON_CAR, PLACES, WAIT_PLACES } from "./ops";
 import { A, CAR, FT, COLUMN_X, COLUMN_Z, columnBox, EAST, HALL, KIT_AT, NORTH, SHAFTS_FT, TRUCK_OPENINGS_Z, WAIT_SPOTS, local, standAt, standHeading, wx, wz, B } from "./plan";
 import { routeA, type P2 } from "./route";
-import { LOADS, course, places as holds, slots, spot, ahead, lagOf } from "../deliver";
+import { clipFor, LOADS, course, places as holds, slots, spot, ahead, lagOf } from "../deliver";
 import { advance, barman, dockAt, fleet, stockAt, trailAt, truckAt, wait, type Fleet, type Job, type Plan } from "./rounds";
 import { WheelCrewA } from "./wheelsA";
 import { freeFor, gives, inWay, wayOut, type Way } from "./way";
@@ -424,7 +424,7 @@ export class ChoreoA {
       let e = Math.max(0, (t - j.t) / j.f - lagOf(L, slot)), phase: HandlingPhase = "reach", u = 0, down = false, ms = c.ms.reach;
       for (const k of ["reach", "grip", "lift", "move", "lower", "release"] as const) { ms = c.ms[k]; u = Math.min(1, Math.max(0, e / ms)); if (e < ms || k === "release") { down = k === "lower" || k === "release"; phase = k === "lower" ? "lift" : k === "release" ? "reach" : k; if (down) u = 1 - u; break; } e -= ms; }
       const floor = down && typeof j.carried.to === "number", load = down ? { ...j.carried, down: true as const } : j.carried, q = { load, phase, u, slot }, at = spot(q), held = phase === "lift" || phase === "move", key = `load:${p.key}:${p.jobs.indexOf(j)}`;
-      const handling: Handling = { part: L.part, at: floor ? L.lays : L.takes, slot, crew: holds(L).filter((o) => o.piece === holds(L)[slot].piece).length, phase, u, ms: ms * j.f, carId: null, load, ...(L.both && phase !== "move" ? {} : {}) };
+      const handling: Handling = { ...clipFor(L, q, at, floor), slot, crew: holds(L).filter((o) => o.piece === holds(L)[slot].piece).length, phase, u, ms: ms * j.f, carId: null, load, ...(L.both && phase === "move" ? { both: true as const } : {}) };
       return { ...base, key, ...at, fixed: true, action: "work", going: phase === "move" ? "carry" : "walk", reach: floor ? "floor" : "waist", target: [at.x + Math.sin(at.heading) * 0.5, floor ? 0.3 : 0.8, at.z + Math.cos(at.heading) * 0.5], carrying: L.arms && held ? name : null, handling };
     }
     const q = this.rolling.find((r) => r.id === p.truck)!, coming = p.legs.find((l) => l.t1 > t), leg = Math.max(0, q.leg + (q.leg >= 0 && t > p.legs[q.leg].t1 + 500 ? 1 : 0)), turns = holds(L).length === 1, rank = turns ? (i === barman(p, leg) ? 0 : 1) : i, pushes = turns || i === 0;

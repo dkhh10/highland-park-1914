@@ -119,7 +119,7 @@ export function fetched(q: Pick<Handling, "phase" | "u"> & { part?: string; at: 
   let m: THREE.Matrix4, on: Held["on"] = "hands", w = 1;
   if (q.phase === "reach" || q.phase === "grip") { m = from ?? onTable(part, tableOf(man.x)); on = "row"; w = q.phase === "reach" ? ease(u) : 1; }
   // off the table: a little up first, a short stop where the load is taken, then to the body
-  else if (q.phase === "lift") { const k = ease((u - 0.45) / 0.55); m = mix(F, from ?? onTable(part, tableOf(man.x)), carry, k, 0.035 * ease(u / 0.22) * (1 - k), ease((u - 0.35) / 0.5)); }   // turned first, then drawn in: its end does not go through his chest
+  else if (q.phase === "lift") { const k = from ? ease((u - 0.12) / 0.84) /* from a truck or the floor he comes up out of a bend, the part with him */ : ease((u - 0.45) / 0.55); m = mix(F, from ?? onTable(part, tableOf(man.x)), carry, k, 0.035 * ease(u / 0.22) * (1 - k), ease((u - (from ? 0.12 : 0.35)) / (from ? 0.7 : 0.5))); }   // turned first, then drawn in: its end does not go through his chest
   else if (q.phase === "move" || !car) m = carry;
   else {
     const home = carMatrix(car as CarPose, new THREE.Matrix4());

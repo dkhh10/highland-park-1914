@@ -103,7 +103,7 @@ interface Piece {
   /** So far it is drawn over the deck towards the gang before it is lifted (m). */ slide?: number;
   /** Seconds after the first piece that its men begin: they go in file and would stand in each other's place at the end. */ lag?: number;
 }
-export interface Load { pieces: Piece[]; /** The truck stands so far to the car's left of the stand's middle (m). */ level: number; /** Name of the part for clips and tests: the parts that one man has in a table keep theirs. */ part: string; /** Clip at the deck and on the floor (men/timing.ts, `at`). */ takes: string; lays: string; both?: true; /** Shown as a load before him on the way. */ arms?: true }
+export interface Load { pieces: Piece[]; /** The truck stands so far to the car's left of the stand's middle (m). */ level: number; /** Name of the part for clips and tests: the parts that one man has in a table keep theirs. */ part: string; /** Clip at the deck and on the floor (men/timing.ts, `at`). */ takes: string; lays: string; /** Laid so low on the floor that he has to squat for it: the clip of the crews who lift an axle (men/timing.ts, `crew_floor`). */ low?: true; both?: true; /** Shown as a load before him on the way. */ arms?: true }
 const g = (p: V3, out: V3, fingers: V3, thick = 0): Grip => ({ p, out, fingers, thick });
 const UP: V3 = [0, 1, 0], HALF = Math.PI / 2;
 /** Axle end: the hands under it one before the other, palms up, for the man who stands at the end `s` (+1 left). */
@@ -120,18 +120,18 @@ const M = (l: number, y: number, a: number, yaw: number, c: V3): M4 => T(l, y, a
 export const LOADS: Record<string, Load> = {
   dash: { part: "dash", takes: "l", lays: "kit", level: -1.75, pieces: [{ items: [0], hold: null, men: [{ at: [0, 0, 0], left: { i: 0, grip: TOP }, right: { i: 0, grip: EDGE } }], deck: beside(0.66, (i) => i * 0.142 - 0.96), via: [], stand: [1.25, -1.84, HALF] }] },
   tank: { part: "tank", takes: "l", lays: "kit", level: 1.75, pieces: [{ items: [0], hold: null, men: [{ at: [0, 0, 0] }], deck: beside(0.7, (i) => { const row = i < 5 ? 0 : i < 9 ? 1 : 2; return ((row ? i - (row === 1 ? 5 : 9) : i) - (4 - row) / 2) * 0.28; }), via: [[1.7, 1.95, Math.PI], [0.5, 1.95, Math.PI]], stand: [-0.22, 1.98, -HALF] }] },
-  radiator: { part: "radiator", takes: "r", lays: "kit", level: -1.8, pieces: [{ items: [0], hold: null, men: [{ at: [0, 0, 0] }], deck: beside(0.68, (i) => (i - 3.5) * 0.157), via: [[1.7, -1.95, Math.PI], [0.6, -1.95, Math.PI]], stand: [0, -1.95, HALF] }] },
-  muffler: { part: "muffler", takes: "", lays: "kit", level: -1.75, pieces: [{ items: [0], hold: M(-0.34, 0.76, 0.06, Math.PI, [-0.183, 0.555, -0.72]), men: [{ at: [0, 0, 0], right: { i: 0, grip: g([-0.16, 0.555, -0.72], [-1, 0, 0], [0, -1, 0], 0.046) } }], deck: (i) => [0.27, 0.67, 0], via: [[2.0, -1.95, Math.PI], [0.8, -1.95, Math.PI]], stand: [-1.33, -1.86, Math.PI] }] },
-  fluids: { part: "can", takes: "", lays: "kit", level: -1.2, pieces: [{ items: [0, 1], hold: null, men: [{ at: [0, 0, 0], left: { i: 1, grip: g([0.036, 0.405, 0], [-1, 0, 0], [0, 0, 1], 0.066) }, right: { i: 0, grip: g([-0.036, 0.405, 0], [1, 0, 0], [0, 0, 1], 0.066) } }], deck: (i) => [(i % 3) * 0.584 - 0.584, 0.68, -HALF], via: [], stand: [2.05, -1.15, Math.PI] }] },
-  small_parts: { part: "small", takes: "", lays: "kit", arms: true, level: 1.6, pieces: [
-    { items: [0], hold: M(0, 0.86, 0.36, -HALF, [0, 0.137, 0]), men: [{ at: [0, 0, 0], left: { i: 0, grip: g([0, 0.137, -0.3125], UP, [1, 0, 0], 0.03) }, right: { i: 0, grip: g([0, 0.137, 0.3125], UP, [1, 0, 0], 0.03) } }], deck: (i) => [0.42, 0.78, -HALF], via: [[1.7, 1.95, Math.PI], [-0.6, 1.85, Math.PI]], stand: [-1.4, 1.15, Math.PI] },
-    { items: [1, 2], hold: M(0, 0.84, 0.44, Math.PI, [0, 0.53, 0.88]), men: [{ at: [0, 0, 0], left: { i: 1, grip: g([-0.2875, 0.53, 0.84], [1, 0, 0], [0, 0, -1]) }, right: { i: 1, grip: g([0.2875, 0.53, 0.84], [-1, 0, 0], [0, 0, -1]) } }], deck: (i) => [-0.45, 0.86, -HALF], via: [[1.75, 1.95, Math.PI], [-1.6, 1.9, Math.PI]], stand: [-2.68, 1.66, -HALF] }] },
-  wheels: { part: "wheels", takes: "fl", lays: "fl", both: true, level: 1.75, pieces: (["rr", "fl"] as const).map((at, q): Piece => ({
-    items: q ? [0, 1] : [2, 3], hold: null, lag: q ? 2.8 : 0, men: [{ at: [0, 0, 0], left: rim(q ? 1 : 2, 1), right: rim(q ? 1 : 2, -1) }], deck: (i) => [q ? 0.39 : -0.39, Math.max(0.62, (i % 2 ? 0.1385 : -0.1385) + 0.5), -HALF], via: [[1.6, 1.95, Math.PI]], stand: [KIT_AT.wheels[0], KIT_AT.wheels[1] + (q ? 0.145 : -0.145) + 0.5, -HALF] })) },
-  front_axle: { part: "bring_axle", takes: "", lays: "kit", arms: true, level: 1.15, pieces: [{ items: [0], hold: M(0, 0.93, 0, 0, [0, 0.33, 1.27]), men: [{ at: [0, 1.0, -HALF], takes: -0.35, left: FL, right: FR }, { at: [0, -1.0, HALF], takes: 0.35, left: GL, right: GR }], deck: () => [0, 0.72, -HALF], via: [], stand: [1.482, 1.15, 0] }] },
-  rear_axle: { part: "bring_axle", takes: "", lays: "kit", arms: true, level: 1.5, pieces: [{ items: [0], slide: 1.16, hold: M(0, 0.95, 0, 0, [0, 0.36, -1.27]), men: [{ at: [0, 1.0, -HALF], left: RL, right: RR }, { at: [-0.42, -0.45, 0], left: axle(-0.32), right: axle(-0.56), after: true }], deck: () => [0, 1.16, 0], via: [[0.2, 1.4, HALF], [-1.4, 1.3, 0.8]], stand: [-2.7, 1.16, 0] }] },
-  frame: { part: "bring_frame", takes: "", lays: "kit", arms: true, level: 0.5, pieces: [{ items: [0, 1, 2], hold: M(0, 0.98, 0, 0, [0, 0.63, -0.02]), men: [{ at: [1.72, 0, Math.PI], left: front(-0.15), right: front(0.15) }, { at: [-1.72, 0, 0], left: rear(0.14), right: rear(-0.14) }], deck: (_, nose) => [nose * 0.5, 0, Math.PI], via: [[1.6, 0.45, -1], [0.6, 1.35, -0.35]], stand: [-0.15, 1.5, 0] }] },
-  motor: { part: "bring_motor", takes: "", lays: "kit", arms: true, level: 1.45, pieces: [{ items: [0, 1], slide: 0.8, hold: M(0, 0.66, 0, 0, [0, 0, 0]), men: [
+  radiator: { part: "radiator", takes: "r", lays: "kit", low: true, level: -1.8, pieces: [{ items: [0], hold: null, men: [{ at: [0, 0, 0] }], deck: beside(0.68, (i) => (i - 3.5) * 0.157), via: [[1.7, -1.95, Math.PI], [0.6, -1.95, Math.PI]], stand: [0, -1.95, HALF] }] },
+  muffler: { part: "muffler", takes: "", lays: "kit", level: -1.75, pieces: [{ items: [0], hold: M(-0.34, 0.76, 0.06, Math.PI, [-0.183, 0.555, -0.72]), men: [{ at: [0, 0, 0], takes: 0, right: { i: 0, grip: g([-0.16, 0.555, -0.72], [-1, 0, 0], [0, -1, 0], 0.046) } }], deck: (i) => [0.27, 0.47, 0], via: [[2.0, -1.95, Math.PI], [0.8, -1.95, Math.PI]], stand: [-1.33, -1.86, Math.PI] }] },
+  fluids: { part: "can", takes: "", lays: "kit", level: -1.2, pieces: [{ items: [0, 1], hold: null, men: [{ at: [0, 0, 0], left: { i: 1, grip: g([0.036, 0.405, 0], [-1, 0, 0], [0, 0, 1], 0.066) }, right: { i: 0, grip: g([-0.036, 0.405, 0], [1, 0, 0], [0, 0, 1], 0.066) } }], deck: (i) => [(i % 3) * 0.584 - 0.584, i < 3 ? 0.68 : 0.5, -HALF], via: [], stand: [2.05, -1.15, Math.PI] }] },
+  small_parts: { part: "small", takes: "", lays: "kit", low: true, arms: true, level: 1.6, pieces: [
+    { items: [0], hold: M(0, 0.98, 0.34, -HALF, [0, 0.137, 0]), men: [{ at: [0, 0, 0], left: { i: 0, grip: g([0, 0.137, -0.3125], UP, [1, 0, 0], 0.03) }, right: { i: 0, grip: g([0, 0.137, 0.3125], UP, [1, 0, 0], 0.03) } }], deck: (i) => [0.42, i % 2 ? 0.67 : 0.5, -HALF], via: [[1.7, 1.95, Math.PI], [-0.6, 1.85, Math.PI]], stand: [-1.4, 1.15, Math.PI] },
+    { items: [1, 2], hold: M(0, 0.97, 0.38, Math.PI, [0, 0.53, 0.88]), men: [{ at: [0, 0, 0], left: { i: 1, grip: g([-0.2875, 0.53, 0.84], [1, 0, 0], [0, 0, -1]) }, right: { i: 1, grip: g([0.2875, 0.53, 0.84], [-1, 0, 0], [0, 0, -1]) } }], deck: (i) => [-0.45, 0.52, -HALF], via: [[1.75, 1.95, Math.PI], [-1.6, 1.9, Math.PI]], stand: [-2.68, 1.66, -HALF] }] },
+  wheels: { part: "wheels", takes: "fl", lays: "kit", both: true, level: 1.75, pieces: (["rr", "fl"] as const).map((at, q): Piece => ({
+    items: q ? [0, 1] : [2, 3], hold: null, lag: q ? 2.8 : 0, men: [{ at: [0, 0, 0], left: rim(q ? 1 : 2, 1), right: rim(q ? 1 : 2, -1) }], deck: (i) => [q ? 0.39 : -0.39, i % 2 ? 0.64 : 0.5, -HALF], via: [[1.6, 1.95, Math.PI]], stand: [KIT_AT.wheels[0], KIT_AT.wheels[1] + (q ? 0.145 : -0.145) + 0.5, -HALF] })) },
+  front_axle: { part: "bring_axle", takes: "", lays: "kit", low: true, arms: true, level: 1.15, pieces: [{ items: [0], hold: M(0, 0.93, 0, 0, [0, 0.33, 1.27]), men: [{ at: [0, 1.0, -HALF], takes: -0.35, left: FL, right: FR }, { at: [0, -1.0, HALF], takes: 0.35, left: GL, right: GR }], deck: () => [0, 0.72, -HALF], via: [], stand: [1.482, 1.15, 0] }] },
+  rear_axle: { part: "bring_axle", takes: "", lays: "kit", low: true, arms: true, level: 1.5, pieces: [{ items: [0], slide: 1.16, hold: M(0, 0.95, 0, 0, [0, 0.36, -1.27]), men: [{ at: [0, 1.0, -HALF], left: RL, right: RR }, { at: [-0.42, -0.45, 0], left: axle(-0.32), right: axle(-0.56), after: true }], deck: (i) => [(i % 2 ? 0.15 : -0.15) - 0.65, 1.16, 0], via: [[0.2, 1.4, HALF], [-1.4, 1.3, 0.8]], stand: [-2.7, 1.16, 0] }] },
+  frame: { part: "bring_frame", takes: "", lays: "kit", low: true, arms: true, level: 0.5, pieces: [{ items: [0, 1, 2], hold: M(0, 0.98, 0, 0, [0, 0.63, -0.02]), men: [{ at: [1.72, 0, Math.PI], left: front(-0.15), right: front(0.15) }, { at: [-1.72, 0, 0], left: rear(0.14), right: rear(-0.14) }], deck: (_, nose) => [nose * 0.5, 0, Math.PI], via: [[1.6, 0.45, -1], [0.6, 1.35, -0.35]], stand: [-0.15, 1.5, 0] }] },
+  motor: { part: "bring_motor", takes: "", lays: "kit", arms: true, level: 1.45, pieces: [{ items: [0, 1], slide: 0.8, hold: M(0, 0.76, 0, 0, [0, 0, 0]), men: [
     { at: [-0.82, 0, 0], left: tail(0.18), right: tail(-0.18) }, { at: [-0.12, 0.56, -HALF], left: rail(1, 0.0), right: rail(1, -0.26) }, { at: [-0.45, -0.56, HALF], left: rail(-1, -0.45), right: rail(-1, -0.22) }, { at: [0.42, 0.56, -HALF], left: rail(1, 0.5), right: rail(1, 0.28), after: true }], deck: (i) => [i ? 0.39 : -0.39, 1.1, -HALF], via: [[1.5, 1.72, 0.05]], stand: [KIT_AT.motor[0], KIT_AT.motor[1], 0.087] }] },
 };
 /** Seconds of the phases at the deck (reach, grip, lift) and on the floor (lower, release); the way between goes at PACE (m/s), and a radian of turning counts for TURN metres. Estimates; `brisk`: what is left of them when a man hurries. */
@@ -205,6 +205,8 @@ function mix(a: M4, b: M4, mid: THREE.Vector3, k: number, kq: number): M4 {
 const palm = (m: M4, q: Grip, w: number): Palm => { const f = (v: V3): V3 => new THREE.Vector3(...v).transformDirection(m).toArray() as V3; return { p: new THREE.Vector3(...q.p).applyMatrix4(m).toArray() as V3, out: f(q.out), fingers: f(q.fingers), thick: q.thick, w }; };
 const ON_PANS = onFloor("small_parts")![1][1].clone().invert().multiply(onFloor("small_parts")![2][1]);
 const DASH = { mid: new THREE.Vector3(0, 0.979, 0.512), up: 1.16, ahead: 0.67, right: 0.08, turn: (-118 * Math.PI) / 180 }, MID: Record<string, V3> = { front_axle: [0, 0.35, 1.27], rear_axle: [0, 0.38, -1.27], frame: [0, 0.63, -0.02], motor: [0, 0.03, 0], muffler: [-0.183, 0.555, -0.72] };
+/** A wheel's place without the turn about its axle: the hands are at the sides of the tyre, whatever spoke is on top. */
+const upright = (m: M4): M4 => { const x = new THREE.Vector3().setFromMatrixColumn(m, 0).normalize(), z = new THREE.Vector3().crossVectors(x, new THREE.Vector3(0, 1, 0)).normalize(), y = new THREE.Vector3().crossVectors(z, x), o = new THREE.Vector3().setFromMatrixPosition(m); return new THREE.Matrix4().makeBasis(x, y, z).setPosition(o); };
 /** Items of the unit and his palms, wherever he stands. */
 export function carried(q: Q, man: Spot): Held & { items: M4[]; mine: number[] } {
   const c = course(q.load!), s = places(c.load)[q.slot ?? 0], P = c.load.pieces[s.piece], me = P.men[s.man], u = Math.min(1, Math.max(0, q.u)), comp = c.c.comp, lay_ = lays(q), end_ = lay_ ? c.b : c.a, f = P.men.length > 1 ? group(c, s.piece, q) : man;
@@ -218,19 +220,24 @@ export function carried(q: Q, man: Spot): Held & { items: M4[]; mine: number[] }
   P.items.forEach((i, n) => {
     const from = end_[i]; let to: M4;
     if (comp === "dash") to = F.clone().multiply(T(-DASH.right, DASH.up, DASH.ahead)).multiply(RY(DASH.turn)).multiply(T(-DASH.mid.x, -DASH.mid.y, -DASH.mid.z));
-    else if (comp === "wheels") to = F.clone().multiply(T(0, 1.02, 0.5 + (INNER.has(AT_CAR[i]) ? 0.0725 : -0.0725))).multiply(RY(HALF)).multiply(RX(spin(c.c.unit, i)));
-    else if (comp === "fluids") to = F.clone().multiply(T(n ? 0.3 : -0.3, 0.36, 0.1)).multiply(RY(n ? 0.4 : -0.4));
+    else if (comp === "wheels") to = F.clone().multiply(T(0, 1.1, 0.36 + (INNER.has(AT_CAR[i]) ? 0.0725 : -0.0725))).multiply(RY(HALF)).multiply(RX(spin(c.c.unit, i)));
+    else if (comp === "fluids") to = F.clone().multiply(T(n ? 0.3 : -0.3, 0.47, 0.13)).multiply(RY(n ? 0.4 : -0.4));
     else if (n === 0 || comp === "motor" || comp === "frame") { to = F.clone().multiply(P.hold!); if (comp === "motor" && n) to.multiply(ON_CRADLE); }
     else to = first!.clone().multiply(ON_PANS); // the irons lie on the pans
     if (n === 0) first = to;
     if (q.phase === "move") { items.push(to); return; }
     // drawn over the deck first, then up; the weight is taken before it leaves the ground, and it is turned while it rises
     const mid = new THREE.Vector3(...(comp === "dash" ? (DASH.mid.toArray() as V3) : MID[comp] ?? [0, 0.1, 0])), D = deckAt(c, q), d = P.slide && D ? P.slide : 0; let base = from, v = k;
-    if (d && D) { const g_ = d - drawn(c, P, q); base = T(g_ * Math.cos(D.heading), 0, -g_ * Math.sin(D.heading)).multiply(from); v = Math.max(0, (k - 0.5) / 0.5); }
+    if (d && D) { const g_ = d - drawn(c, P, q); base = T(g_ * Math.cos(D.heading), 0, -g_ * Math.sin(D.heading)).multiply(from); v = Math.min(1, Math.max(0, (k - 0.4) / 0.55)); }
     items.push(still ? base : mix(base, to, mid, ease((v - 0.08) / 0.92), ease((v - 0.12) / 0.8)));
   });
-  const hold = (h: Hand | undefined): Palm | null => { if (!h) return null; const at = P.items.indexOf(h.i); let v = w; if (me.after && deckAt(c, q)) v = q.phase === "lift" ? ease((u - 0.52) / 0.2) : still ? 0 : 1; return palm(items[at], h.grip, v); };
+  const hold = (h: Hand | undefined): Palm | null => { if (!h) return null; const at = P.items.indexOf(h.i); let v = w; if (me.after && deckAt(c, q)) v = q.phase === "lift" ? ease((u - 0.52) / 0.2) : still ? 0 : 1; return palm(comp === "wheels" ? upright(items[at]) : items[at], h.grip, v); };
   return done(hold(me.left), hold(me.right));
 }
 /** For the plant: where each item of the unit is now, by the men who have it; items nobody has yet stay where they lie. */
 export const mineOf = (load: Load, slot: number): { piece: number; first: boolean } => { const s = places(load)[slot]; return { piece: s.piece, first: s.man === 0 }; };
+/** Name and place by which the men module finds the clip (men/timing.ts): the way his body has to go is given by the height of the grip. On the floor he squats, at the deck he bends, at the upper wheels of a rack (grip above 1 m) he stands and takes them off as from a slide. */
+export function clipFor(L: Load, q: Q, man: Spot, floor: boolean): { part: string; at: string } {
+  if (q.phase === "move") return { part: L.part, at: L.takes }; if (floor) return L.low ? { part: "rear_axle", at: "" } : { part: L.part, at: L.lays };
+  const c = course(q.load!), h = carried({ ...q, phase: "reach", u: 0 } as Q, man), y = Math.max(h.left?.p[1] ?? 0, h.right?.p[1] ?? 0); return y > 1 && c.c.comp === "wheels" ? { part: "radiator", at: "r" } : { part: L.part, at: L.lays };
+}

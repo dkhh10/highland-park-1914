@@ -83,7 +83,7 @@ export class Carry {
     // what the truck gangs of 1913 have in their hands, from the deck to the floor and from the stock to the deck: the first man at each piece draws it (deliver.ts)
     for (const m of f.men) {
       const q = m.handling; if (!q?.load || (q.load.down && (q.phase === "reach" || q.phase === "grip")) || !mineOf(LOADS[q.load.comp], q.slot).first) continue;
-      const h = carried(q, m), names = onTruck(q.load.comp, q.load.unit, q.load.from.nose); h.items.forEach((w, k) => { const g = names[h.mine[k]][0]; this.put(g, `h/${q.part}/${m.id}/${g}${k}`, w, hash(q.load!.unit + k * 3.3)); });
+      const h = carried(q, m), names = onTruck(q.load.comp, q.load.unit, q.load.from.nose); h.items.forEach((w, k) => { const g = names[h.mine[k]][0]; this.put(g, `h/${q.load!.comp}/${m.id}/${g}${k}`, w, hash(q.load!.unit + k * 3.3)); });
     }
     for (const m of f.men) {
       const q = m.handling; if (!q || q.load || !isFetched(q.part) || q.phase === "reach" || q.phase === "grip" || q.phase === "release") { this.mine.delete(m.id); continue; }
@@ -160,7 +160,8 @@ export class Carry {
     const i = standNear(c.x, c.z);
     const base = this.plant.kitAt.get(`kit.${i}.${comp}`), it = this.plant.loads.unit(comp, 0, "kit").find((q) => q[0] === g);
     // on the floor the guard irons lie as single pieces ("irons"); on their way to the car they are the car's own part
-    if (base && g === "front_guards") return base.clone().multiply(pose(-46, 2, 6, 0, 0, 78)).multiply(this.plant.loads.rest(["front_guards"]).m);
+    const irons = this.plant.loads.unit(comp, 0, "kit").find((q) => q[0] === "irons");
+    if (base && irons && g === "front_guards") return base.clone().multiply(irons[1]).multiply(pose(0, 0, 6)).multiply(this.plant.loads.rest(["front_guards"]).m);
     return base && it ? new THREE.Matrix4().multiplyMatrices(base, it[1]) : null;
   }
 
