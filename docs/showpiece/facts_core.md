@@ -9,7 +9,9 @@ THREE COLUMNS: not run. bodies.ts must count regular rounds only (every 8 s), ex
 LEAD'S ORDERS OPEN: idle exceptions only shrink; the waiting 1913 crew looks at the man it waits for; films M1, M6, M2 last.
 PLATFORM MAN in `start`: place was the cause for his legs (14 cm farther out: rail and guard clear on all three lines). Left: line 1 chain 6 cm in the trunk for 1.2 s, line 2 0.1 s; and he straightens for 0.6 s and bends again when `start` ends: clip and hand-over, not looked into.
 RED contact, one row: bracket of kit.35.frame appears at 9.0 s, 13 m away: nobody lays a kit down in the simulation (facts_cars.md).
-DASH KIT of 1913: w167 has 6 cm of shin in the steering column (walk 0 to 10 s, 3 m). 1.36/-1.3 frees him but blocks stands 51, 61, 89; turned by 180 degrees he would have to spin it round.
+RED idle, one row: 1913, op 2, w22 waits 8.5 s at the frame of stand 54 (limit 8): the third man w23 comes late, held up by others on his way (0.8 m/s for the last 5 m). Not solved; the limit stays.
+BODIES (core/test/bodies.test.ts) red in both years, measured 26 December: 1913 714 rows (f70846f9: 704), 1914 196 (192). It counts single pictures of passing men too, see THREE COLUMNS.
+DASH KIT of 1913: a waiting man at 1.1/-1.65 touches it (166 man-s in 600 s over 100 stands); w167 has 6 cm of shin in the steering column (walk 0 to 10 s, 3 m). 1.36/-1.3 frees him but blocks stands 51, 61, 89; turned by 180 degrees he would have to spin it round.
 TOOLS (build/stage/w10, not in git): snap.sh frozen copy, allways.ts ways, inkit.ts men in kits, walk13.ts clash list for other kit places. sim/ and scorer/ frozen, build/stage/vA and vB stay.
 -->
 # Facts and estimates of the stage core (choreography, sun, start position)
@@ -53,6 +55,7 @@ owed (`restOwed`), and nearly everybody waits longer than that. Waiting is large
 | Place, side and posture of each man of a gang; changes of place inside an operation | estimate; S001 gives gang and work, not places |
 | Who fetches a part and how: one man for tank, dash, muffler and radiator, two for an axle, three for frame and motor (`CREW`); sets out 14 s before the part goes on, raises it in the last 0.9 s before he leaves the stock, 7 s before (`CARRY`) | estimate; S001 pp.135-136 gives only that parts were brought by hand |
 | Order in which kits go onto the car inside operation 4 (engine .08, dash .28, tank .42, muffler .58, radiator .72, small parts .90 of the operation) | estimate; the simulation times only the whole operation |
+| The dash of 1913 is taken up from the outside, not from the car's side, where the front wheel is | estimate |
 | Kits lie beside the stand; which kit lies where (`KIT_AT`, `KIT_BOX` in `plan.ts`: chosen so that pushed cars pass and waiting men do not stand in them) | estimate; that everything was brought by hand is S001 pp.135-136 |
 | The three men who bring the 1913 motor: the one in front goes round ahead of the front wheel (0.16 m), the one at the crank case steps back 0.18 m past its other side, the one at the gear case comes straight in; at the pile the two at the side stand 0.08 m further apart each (`aside` in `crew.ts`) | estimate, so that nobody walks through the wheel |
 | Men leave the car through the gap between its parts in which they stand (`GAPS` in `choreoA.ts`) | estimate |
