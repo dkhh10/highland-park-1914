@@ -447,7 +447,7 @@ export class ChoreoA {
     const back = TRUCK.half + 0.7 + (FILE0 + (FILE - FILE0) * Math.min(1, q.s / 4)) * rank, trail = q.leg >= 0 && (q.v > 0.02 || rank > 0) ? trailAt(p, q, back) : null, [bx, bz] = local(q.x, q.z, q.heading, -back, 0), off = trail && rank === 0 ? Math.hypot(trail[0] - bx, trail[1] - bz) : 0, k = off > ARM ? ARM / off : 1, /* in a tight turn the bar swings out: he goes with it as far as his arms need */ [x, z] = trail ? [bx + (trail[0] - bx) * k, bz + (trail[1] - bz) * k] : [bx, bz], rolls = q.v > 0.02, takes = rank === 0 && !rolls && q.v < 0.02 && p.legs.some((l) => l.t0 > t && l.t0 - t < GRASP); /* he has his hands on the bar before it moves */
     // still far from it he looks for a way through the hall, not straight through what stands there
     if (me && q.v < 0.02 && Math.hypot(me.x - x, me.z - z) > 4) return { ...base, key: `come:${p.key}`, x, z, heading: q.heading, action: "walk", going: "walk", target: null, carrying: null, by: t, max: 2.8 };
-    return { ...base, key: `push:${p.key}`, x, z, heading: trail && Math.hypot(q.x - x, q.z - z) > 0.2 ? faceTo(x, z, q.x, q.z) : q.heading, action: takes ? "push_truck" : !rolls ? "wait" : rank === 0 ? "push_truck" : "walk", going: rank === 0 && rolls ? "push_truck" : "walk", target: null, carrying: null, track: true, max: 3.2, pace: q.v };
+    return { ...base, key: `push:${p.key}`, x, z, heading: trail && Math.hypot(q.x - x, q.z - z) > 0.2 ? faceTo(x, z, q.x, q.z) : q.heading, action: takes ? "push_truck" : !rolls ? "wait" : rank === 0 ? "push_truck" : "walk", going: rank === 0 && rolls ? "push_truck" : "walk", target: null, carrying: null, track: true, max: 2.9, pace: q.v };
   }
 
   // ------------------------------------------------------------------ finished cars
@@ -625,6 +625,12 @@ export class ChoreoA {
       }
     }
   }
+  /** Both axles are carried at the same time: the men of the one named first, then those at the other, or those whose places are there when it is still to be taken up. */
+  private atAxles(stand: number, unit: number, t: number, first: string[], gang: readonly string[]): string[] {
+    const other = ["front_axle", "rear_axle"].flatMap((id) => { const q = this.lifted.get(`${stand}:${id}`); return !q || q.unit !== unit || t >= q.on ? [] : q.t === Infinity ? this.places(id, gang.length, stand).map((j) => gang[j] ?? "") : q.men; });
+    return [...new Set([...first, ...other.filter((m) => this.agents.has(m))])];
+  }
+
   /** What stands in front of a car now, for whoever follows it (need.ts); null when it is not here. Reads only. `fresh`: the men have just been put in their places after a jump of the clock, and what they carried before it is not known: heavy parts then count as on from their planned moment. */
   about(unit: number, t: number, fresh = false): Need | null {
     const F = this.view?.floor; if (!F) return null;
@@ -637,7 +643,7 @@ export class ChoreoA {
     for (const c of this.comps) {
       const q = this.lifted.get(`${stand}:${c.id}`); if (!q || q.unit !== unit || t >= q.on || (fresh && t >= this.timing(q.id, q).on)) continue;
       const owed = q.t === Infinity, G = this.gangs.get(q.gang), l = who(owed ? this.places(q.id, G?.men.length ?? 0, stand).map((j) => G?.men[j] ?? "") : q.men);
-      return { ...here, crew: "works", size: G?.men.length ?? l.length, part: PART(c.id), at: owed || !this.offFloor(q, t) || !l.length ? this.kitAt(stand, c.id) : mid(l), place: owed ? "floor" : "hands", bring: owed ? [] : l, fit: l, going: !owed, soon: 0 };
+      return { ...here, crew: "works", size: G?.men.length ?? l.length, part: PART(c.id), at: owed || !this.offFloor(q, t) || !l.length ? this.kitAt(stand, c.id) : mid(l), place: owed ? "floor" : "hands", bring: owed ? [] : l, fit: /axle/.test(c.id) ? this.atAxles(stand, unit, t, l, G?.men ?? []) : l, going: !owed, soon: 0 };
     }
     const at = r ? r.step : L.nextStep ? this.steps.indexOf(L.nextStep) : -1; if (at < 0) return null;
     const on = r ? this.fitted(stand, r, t) : [], done = (id: string): boolean => (id === "wheels" ? ["wheel_fl", "wheel_fr", "wheel_rl", "wheel_rr"].every((w) => on.includes(w)) : on.includes(id) || (fresh && !!r && this.byGroup(id, r.men) && t >= this.timing(id, r).on)), of = (s: number) => this.comps.filter((c) => this.steps.indexOf(c.step) === s).sort((a, b) => KIT_USED_AT[a.id] - KIT_USED_AT[b.id] || 0);
@@ -659,9 +665,9 @@ export class ChoreoA {
     if (/axle/.test(next.id)) fit = who(list.flatMap((c) => this.places(c.id, gang?.men.length ?? 0, stand)).map((j) => gang?.men[j] ?? "")); // both axles come at the same time
     const base2 = { ...here, crew, size: r?.men ?? gang?.men.length ?? 0, part: PART(next.id), missing: (lack?.id as PartId | undefined) ?? null, fit, going, soon };
     if (hold.length) return { ...base2, at: mid(hold), place: "hands", bring: hold };
-    if (have?.has(part.id)) return { ...base2, at: this.kitAt(stand, part.id), place: "floor" };
-    // on a truck for this stand, or asked for by one that is not under way yet
+    // on a truck for this stand, or asked for by one that is not under way yet. It lies there when the gang has set it down, which may be a little before or after the simulation counts it
     const run = this.fleet.plans.find((q) => q.round.component === part.id && q.jobs.some((j) => j.carried.to === stand && t < j.down)), round = F.rounds.find((q) => q.component === part.id && q.locations.includes(stand) && q.dropT[q.locations.indexOf(stand)] > t);
+    if (!run && (have?.has(part.id) || this.fleet.plans.some((q) => q.round.component === part.id && q.jobs.some((j) => j.stop >= 0 && j.carried.to === stand && t >= j.down && t < q.round.dropT[j.stop])))) return { ...base2, at: this.kitAt(stand, part.id), place: "floor" };
     if (run) {
       const q = this.rolling.find((e) => e.id === run.truck)!, j = run.jobs.find((e) => e.carried.to === stand)!, by = t >= j.t ? who(j.men) : [], off = t >= run.legs[0].t0;
       return { ...base2, at: by.length ? mid(by) : [q.x, 0.8, q.z], place: off ? "truck" : "loading", bring: by.length ? by : who(run.round.men) };
