@@ -397,8 +397,8 @@ export class ChoreoA {
   // ------------------------------------------------------------------ trucks
 
   /** Where every truck is now. */
-  private moveTrucks(t: number): void {
-    advance(this.fleet, this.view!.floor!.rounds, this.comps, t, this.jump); this.waits(t); const now = new Map<string, Plan>();
+  private moveTrucks(t: number, seen: boolean): void {
+    if (seen || this.jump) advance(this.fleet, this.view!.floor!.rounds, this.comps, t, this.jump); /* one round is planned in a picture, not in each of its steps: in quick motion a picture has many */ this.waits(t); const now = new Map<string, Plan>();
     for (const p of this.fleet.plans) if (p.from <= t || p.legs[0].t0 <= t) { const o = now.get(p.truck); if (!o || o.from <= p.from) now.set(p.truck, p); }
     this.rolling = this.fleet.trucks.map((q) => {
       const p = now.get(q.id) ?? null; if (p && t < p.end) return { p, id: q.id, ...truckAt(p, t) };
@@ -546,7 +546,7 @@ export class ChoreoA {
             for (const c of this.leaving) c.rolled = 0;
       for (let left = dt; left > 1e-9; left -= 0.5) this.moveLeaving(Math.min(0.5, left));
     }
-    this.moveTrucks(t);
+    this.moveTrucks(t, seen);
     const goals = new Map<string, Goal>();
     for (const [k, q] of this.lifted) if (q.t === Infinity && t > q.endT + OWED) { this.alone.push(`${q.unit}:${q.id}`); Object.assign(q, { t: q.endT, on: q.endT }); } else if (t > Math.max(q.on, q.endT) + 60000 /* not before its operation is over: else they would fetch the same part again */ || this.units.get(q.stand)?.unit !== q.unit) this.lifted.delete(k);
     for (const g of F.gangs) g.men.forEach((m, i) => goals.set(m, this.carry(m, t) ?? this.owed(g, i, t) ?? this.gangGoal(g, i, t)));

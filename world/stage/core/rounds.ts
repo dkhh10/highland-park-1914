@@ -100,7 +100,8 @@ function standing(near: readonly Plan[], x: number, z: number, t0: number, t1: n
   return c;
 }
 
-export function make(key: string, r: Round, truck: Truck, from: number, stock: Deck, /** Places in the stock, and how many units have been taken from it. */ stocked: number[], taken: number, others: readonly Plan[], hurry = false): Made {
+/** Plans a round, stop by stop: it halts after each, so that quick motion can spread the work over several pictures. */
+function* planning(key: string, r: Round, truck: Truck, from: number, stock: Deck, /** Places in the stock, and how many units have been taken from it. */ stocked: number[], taken: number, others: readonly Plan[], hurry = false): Generator<void, Made> {
   const comp = r.component, n = r.locations.length, row = A.rows[r.row], P = wx(row.pocket), one = single(comp), H = places(LOADS[comp]).length, slot = slots(comp, n), all = others.filter((o) => o.key !== key && o.way.length);
   // one-man parts: the two of the round take turns. Who has pushed the truck to a stand lifts there, the other comes from the stand before to the bar and pushes on (estimate; with one of them carrying everything the gang fell behind at every stand)
   const men = (j: number): string[] => (one ? [r.men[j % r.men.length]] : Array.from({ length: H }, (_, i) => r.men[i % r.men.length]));
@@ -133,7 +134,7 @@ d = one ? Math.min(d, t0 - clearMs(K, g) + jobMs(K, g), j + 2 < n ? legs[j + 2].
     }
     tries.sort((a, b) => a.q - b.q); let left = 120; for (const k of tries) { if (k.q >= best || left-- <= 0) break; k.test(k.q); }
     if (bad < 0.02 && best < 8) break; }
-    keep!(); if (bad > 0.1) clashes++;
+    keep!(); if (bad > 0.1) clashes++; yield;
   }
   // from the dock to the first stop: it may set off earlier and wait
   { const track = outward(truck.dock, r.row, zs[0]), D = track.total, near = all, known = new Map<number, number>(); const tries: { q: number; w: number; leg: Leg }[] = []; for (const v of [EVEN, 1.25, 1.7, 2.1, FASTEST]) for (const w of [0, 1, 2, 3, 4.5, 6, 8, 10, 13, 16, 20, 26, 33]) {
@@ -141,7 +142,7 @@ d = one ? Math.min(d, t0 - clearMs(K, g) + jobMs(K, g), j + 2 < n ? legs[j + 2].
   } let best = Infinity, bad = 0; tries.sort((a, b) => a.q - b.q);
   for (const k of tries) { if (k.q >= best) break; const hit = onWay(near, k.leg, (best - k.q) / 40) + (k.w ? standing(near, P, zs[0], k.leg.t1, grab[0], (best - k.q) / 40, known) : 0), q = k.q + 40 * hit; if (q < best) { best = q; bad = hit; legs[0] = k.leg; }
   } if (bad > 0.1) clashes++; }
-  if (!hurry && legs[0].t0 < from + SETOFF) return make(key, r, truck, from, stock, stocked, taken, others, true);
+  if (!hurry && legs[0].t0 < from + SETOFF) return yield* planning(key, r, truck, from, stock, stocked, taken, others, true);
   const plan: Plan = { key, rest: n, leave: 0, round: r, truck: truck.id, dock: truck.dock, to: -1, legs, jobs: [], stops: zs, from, end: Infinity, seen: from, held: 0, lost: [], first: 0, way: new Float32Array(0) };
   for (let j = 0; j < n; j++) plan.jobs.push({ t: grab[j], f: f[j], down: down[j], carried: cs[j], stop: j, men: men(j) });
   // men who come home too late for that set off as soon as they are there, hurry, and are behind until they have caught up: what they bring is then down a little after its moment
@@ -157,6 +158,10 @@ d = one ? Math.min(d, t0 - clearMs(K, g) + jobMs(K, g), j + 2 < n ? legs[j + 2].
   sample(plan);
   return { plan, early: plan.jobs.filter((q) => q.stop >= 0).map((q) => (r.dropT[q.stop] - q.down) / 1000), clash: clashes, load: hand / n };
 }
+/** What is being planned just now, kept out of the timetable: who leaves the year (away.ts) and comes back begins that round again. */
+const works = new WeakMap<Fleet, { key: string; job: Generator<void, Made> }>();
+/** Stops planned in one picture. */
+const STOPS = 2;
 /** A leg that cannot begin before `t0`. */
 function delay(l: Leg, t0: number, v: number): void { if (t0 <= l.t0) return; l.t0 = t0; l.t1 = Math.max(l.t1, t0 + takes(l.track.total, v) * 1000); }
 /** Everything that has not begun waits for what comes before it. */
@@ -241,7 +246,8 @@ export function advance(F: Fleet, rounds: readonly Round[], comps: readonly { id
     let truck = own ? F.trucks.find((q) => q.id === own.truck && q.rack === rack) : undefined; if (truck && own) truck.dock = own.to;
     if (!truck) { const st = stockAt(i, comps.length), l = F.trucks.filter((q) => q.rack === rack && !busy.has(q.id)); truck = l.sort((a, b) => far(a, st) - far(b, st))[0]; }
     if (!truck) continue; if (truck.dock < 0) truck.dock = dockFor(F, i, comps.length, from);
-    const m = make(key, r, truck, from, stockAt(i, comps.length), slots(r.component, comps[i].truckLoad), F.taken[r.component] ?? 0, F.plans); F.taken[r.component] = (F.taken[r.component] ?? 0) + m.plan.jobs.filter((q) => q.stop < 0).length; F.plans.push(m.plan); made.push(m); F.tight += m.clash; one++; F.legs += r.locations.length;
+    let work = works.get(F); if (work?.key !== key) works.set(F, (work = { key, job: planning(key, r, truck, from, stockAt(i, comps.length), slots(r.component, comps[i].truckLoad), F.taken[r.component] ?? 0, F.plans) }));
+    let d = work.job.next(); for (let k = 1; !d.done && (jump || k < STOPS); k++) d = work.job.next(); if (!d.done) return made; const m = d.value; works.delete(F); F.taken[r.component] = (F.taken[r.component] ?? 0) + m.plan.jobs.filter((q) => q.stop < 0).length; F.plans.push(m.plan); made.push(m); F.tight += m.clash; one++; F.legs += r.locations.length;
     if (jump && m.plan.leave < t + 1500) go(m.plan);
   }
   if (jump) { const s = taken(F, t), l = [...usable].reverse().concat(Array.from({ length: A.dockCols }, (_, k) => k).filter(IN_WAY)).filter((k) => !s.has(k)); for (const q of F.trucks) if (q.dock < 0) q.dock = l.shift() ?? 0; }
