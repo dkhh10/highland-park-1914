@@ -7,7 +7,7 @@ import { run } from "../../core/test/helpers";
 import { COLUMN_HALF, COLUMN_X, COLUMN_Z } from "../../core/plan";
 import type { ManPose, StageFrame } from "../../contract";
 
-const who = () => ({ broad: 1, apron: false });
+const who = () => ({ broad: 1, tall: 0.985, apron: false });
 const man = (i: number, x: number, z: number, heading = 0, o: Partial<ManPose> = {}): ManPose => ({ id: `w${i}`, x, y: 0, z, heading, action: "wait", reach: "waist", op: null, speed: 0, target: null, carrying: null, ...o }) as ManPose;
 const frame = (t: number, men: ManPose[]): StageFrame => ({ t, year: "1914", men, cars: [] }) as unknown as StageFrame;
 

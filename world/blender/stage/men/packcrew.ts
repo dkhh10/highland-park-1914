@@ -27,6 +27,28 @@ const c8 = (x: number) => Math.max(-127, Math.min(127, Math.round(x * 127)));
 const STEP = [1.5e-4, .03, .03];
 const st8 = (x: number, r: number, step: number) => c8((step * 127 > r * 1.5 ? Math.round(x / step) * step : x) / r);
 
+/**
+ * Who lies over whom. A pose nobody simulated brings skin through a shirt and a shirt through a waistcoat by a few millimetres to three centimetres.
+ * Every vertex therefore says how far its depth is set back along the line of sight (mm, second byte of the material word); the shader moves only the
+ * depth, not the place, so the outer garment wins at every point of the picture. Limbs keep nearly their own depth, or a folded arm would sink into the
+ * waistcoat it lies on. The figures are chosen, not measured: gaps wide enough for what comes through, all below the thickness of a neck.
+ */
+const DEEP: Record<string, number> = { coat: 6, waistcoat: 8, strap: 5, apron: 10, bib: 10, string: 7, braces: 8, belt: 9, tab: 5, tie: 13, collar: 16, trousers: 17, shirt: 24 };
+const NECK = 50, TRUNK = 62, FINGER = (b: number): boolean => (b >= 17 && b <= 31) || b >= 41, ARM = (b: number): boolean => (b >= 9 && b <= 12) || (b >= 33 && b <= 36);
+function deep(names: string[], pid: ArrayLike<number>, pos: ArrayLike<number>, wi: ArrayLike<number>, ww: ArrayLike<number>, i: number, nape: number): number {
+  const p = pid[i], n = names[p], at = (f: (b: number) => boolean): number => { let s = 0; for (let q = 0; q < 4; q++) if (f(wi[i * 4 + q])) s += ww[i * 4 + q]; return Math.min(1, s); };
+  if (n === "head") {   // by height, not by weight: the upper neck, which the collar covers, belongs to the head bone. Behind it reaches up to the hair, in front only to under the chin
+    const front = Math.min(1, Math.max(0, (pos[i * 3 + 2] - 0.055) / 0.06)), top = nape + 0.1 - 0.05 * front; return Math.round(NECK * Math.min(1, Math.max(0, (top - pos[i * 3 + 1]) / 0.02)));
+  }
+  const coat = names.includes("coat"), fingers = at(FINGER), limb = Math.min(1, (at(ARM) + fingers) / 0.6);
+  if (n === "arm") return Math.round((TRUNK + (9 - TRUNK) * limb) * (1 - Math.min(1, fingers / 0.5)));
+  if (n === "button") return names.slice(0, p).filter((x) => x === "button").length < 3 ? 19 : 4;
+  let d = DEEP[n] ?? 0; if (n === "collar" && coat && names.slice(0, p).includes("collar")) d = 4;
+  if (n === "trousers") d *= Math.min(1, Math.max(0, (pos[i * 3 + 1] - 0.3) / 0.12));
+  if (n === "shirt") d += ((coat ? 4 : 0) - d) * limb; else if (n === "coat") d *= 1 - limb;
+  return Math.round(d);
+}
+
 interface Raw { get(n: string): any; man: any }
 const read = (name: string): Raw => { const man = JSON.parse(readFileSync(resolve(RAW, name + ".json"), "utf8")), buf = readFileSync(resolve(RAW, name + ".bin")); return { man, get: (n) => { const [o, t, sh] = man.files[n]; const c = sh.reduce((a: number, b: number) => a * b, 1), T = TY[t]; return new T(buf.buffer.slice(buf.byteOffset + o, buf.byteOffset + o + c * T.BYTES_PER_ELEMENT)); } }; };
 const blocks: { n: string; b: Uint8Array; count: number; stride: number; kind: string }[] = [];
@@ -34,10 +56,27 @@ const wide = (n: string, a: Uint8Array, count: number, stride: number) => { for 
 
 let V = 0, I_ = 0, B = 0;
 function part(raw: Raw, h: { name: string; kind: string; body: string; layer: number; arm: number; looks: any; clips: any }) {
-  const { get, man } = raw, pos = get("pos"), nrm = get("nrm"), uv = get("uv"), uv2 = get("uv2"), mat = get("mat"), pid = get("part"), ao = get("ao"), wi = get("wi"), ww = get("ww"), idx: Uint32Array = get("idx"), { nv, nd, k: KR } = man, K = Math.min(KR, MOVES), names: string[] = man.parts;
+  const { get, man } = raw, pos = get("pos"), nrm = get("nrm"), uv = get("uv"), uv2 = get("uv2"), mat = get("mat"), pid = get("part"), ao = get("ao"), wi = get("wi"), ww = get("ww"), { nv, nd, k: KR } = man, K = Math.min(KR, MOVES), names: string[] = man.parts;
+  // the head brings the neck with it: the body's own neck beneath showed beside it inside the collar, in another tone and with a torn edge
+  const own = names.indexOf("arm"), neck = (i: number): boolean => { let s = 0; for (let q = 0; q < 4; q++) if (wi[i * 4 + q] === 5 || wi[i * 4 + q] === 6) s += ww[i * 4 + q]; return s > 0.25; };
+  // the two fronts of a coat lie 2 to 10 mm apart where they lap, and the rim of each stood out through the other: they crossed along a saw-tooth down the breast. The front that lies lower in the middle is set back as a whole near its rim
+  const under = new Float32Array(nv); if (names.includes("coat")) {
+    const coat = names.indexOf("coat"), I = get("idx") as Uint32Array, own = new Map<string, number>(), up: number[] = [], id = new Int32Array(nv).fill(-1), root = (i: number): number => { while (up[i] !== i) i = up[i] = up[up[i]]; return i; };
+    const of = (v: number): number => { if (id[v] < 0) { const key = [0, 1, 2].map((k) => Math.round(pos[v * 3 + k] * 1e5)).join(); if (!own.has(key)) { own.set(key, up.length); up.push(up.length); } id[v] = own.get(key)!; } return id[v]; };
+    const near = (v: number): boolean => pid[v] === coat && pos[v * 3 + 2] > 0.03 && Math.abs(pos[v * 3]) < 0.07;
+    for (let i = 0; i < I.length; i += 3) if (near(I[i]) && near(I[i + 1]) && near(I[i + 2])) { const r = root(of(I[i])); up[root(of(I[i + 1]))] = r; up[root(of(I[i + 2]))] = root(r); }
+    const sets = new Map<number, number[]>(); for (let v = 0; v < nv; v++) if (id[v] >= 0) { const r = root(id[v]); sets.set(r, []); }
+    for (let v = 0; v < nv; v++) if (id[v] >= 0) sets.get(root(id[v]))!.push(v);
+    const [A, B] = [...sets.values()].sort((p, q) => q.length - p.length), mid = (l: number[]): number => { const z = l.filter((v) => Math.abs(pos[v * 3]) < 0.012).map((v) => pos[v * 3 + 2]); return z.reduce((x, y) => x + y, 0) / z.length; };
+    console.log(`  ${h.name}: pieces of the front ${[...sets.values()].map((l) => l.length).sort((x, y) => y - x).slice(0, 5)}`);
+    if (B && B.length > A.length / 3) { const low = mid(A) < mid(B) ? A : B, side = Math.sign(low.reduce((x, v) => x + pos[v * 3], 0)); for (const v of low) under[v] = Math.max(0, Math.min(1, (0.05 - side * pos[v * 3]) / 0.025)); }
+  }
+  const idx: Uint32Array = (get("idx") as Uint32Array).filter((_, k, I) => { const t = k - (k % 3); return pid[I[t]] !== own || !(neck(I[t]) || neck(I[t + 1]) || neck(I[t + 2])); });
   const at = new Float32Array(nv * 6); for (let i = 0; i < nv; i++) { for (let q = 0; q < 3; q++) at[i * 6 + q] = nrm[i * 3 + q]; at[i * 6 + 3] = uv2[i * 2]; at[i * 6 + 4] = uv2[i * 2 + 1]; at[i * 6 + 5] = mat[i]; }
   const by = new Map<string, number[]>(), strands: { p: number; tri: number[] }[] = names.map((_, p) => ({ p, tri: [] }));
   for (let i = 0; i < idx.length; i += 3) { const p = pid[idx[i]], c = cls(names[p]); if (c === "strand") strands[p].tri.push(idx[i], idx[i + 1], idx[i + 2]); else { let l = by.get(c); if (!l) by.set(c, (l = [])); l.push(idx[i], idx[i + 1], idx[i + 2]); } }
+  // height at which the neck passes from the trunk to the head
+  let nape = 0, nn = 0; for (let i = 0; i < nv; i++) if (names[pid[i]] === "head") { let w = 0; for (let q = 0; q < 4; q++) if (wi[i * 4 + q] === 7) w += ww[i * 4 + q]; if (w > 0.4 && w < 0.6) { nape += pos[i * 3 + 1]; nn++; } } nape /= nn || 1;
   const base = new Map([...by].map(([c, t]) => [c, Uint32Array.from(t)]));
   const lods = LODS.map((L, li) => {
     const out: number[] = [];
@@ -65,7 +104,7 @@ function part(raw: Raw, h: { name: string; kind: string; body: string; layer: nu
   keep.forEach((i, j) => {
     for (let q = 0; q < 3; q++) { i16[j * 16 + q] = Math.round((pos[i * 3 + q] / R) * 32767); i8[j * 32 + 8 + q] = c8(nrm[i * 3 + q]); } i8[j * 32 + 11] = c8(ao[i]);
     for (let q = 0; q < 2; q++) { u16[j * 16 + 6 + q] = Math.round(((uv[i * 2 + q] - ru[q]) / (ru[q + 2] || 1)) * 65535); u16[j * 16 + 8 + q] = Math.round(((uv2[i * 2 + q] - ru2[q]) / (ru2[q + 2] || 1)) * 65535); }
-    let s = 0; for (let q = 0; q < 4; q++) { u8[j * 32 + 20 + q] = wi[i * 4 + q]; const w = q < 3 ? Math.round(ww[i * 4 + q] * 255) : 255 - s; u8[j * 32 + 24 + q] = Math.max(0, w); s += w; } u8[j * 32 + 28] = mat[i];
+    let s = 0; for (let q = 0; q < 4; q++) { u8[j * 32 + 20 + q] = wi[i * 4 + q]; const w = q < 3 ? Math.round(ww[i * 4 + q] * 255) : 255 - s; u8[j * 32 + 24 + q] = Math.max(0, w); s += w; } u8[j * 32 + 28] = mat[i]; u8[j * 32 + 29] = h.kind === "tool" ? 0 : deep(names, pid, pos, wi, ww, i, nape) + Math.round(12 * under[i]);
   });
   blocks.push({ n: h.name + ".vert", b: E.encodeVertexBuffer(new Uint8Array(vb), n, 32), count: n, stride: 32, kind: "ATTRIBUTES" });
   const sc: number[][] = []; if (K) {
