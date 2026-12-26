@@ -1,6 +1,6 @@
 # Status
 
-## HANDOVER FOR A RESTART (2026-12-26, 10:40). Read this first; it replaces all older "next steps"
+## HANDOVER FOR A RESTART (2026-12-26, 10:20). Read this first; it replaces all older "next steps"
 
 **Read:** this page, `docs/showpiece/brief.md` sections 5 and 6, D259, D260, D265 to D272 in `docs/decisions.md`, `docs/showpiece/flaws.md` (F70 to F102), the last report in `docs/showpiece/critics/`.
 
@@ -12,7 +12,7 @@
 | stage-ride, stage-men, stage-core | started from `showpiece` |
 | stage-cars 6298904a, stage-hall 41b4b44a, stage-audio 01b3ccb5 | clean, no agent |
 
-**Running (10:40)**
+**Running (10:20)**
 - Seventh ride on stage-ride: the change of year itself (F98), 1914 begins moving, a glide past men at work (F99), frozen man 1913 (F101). Film `ride7_<commit>.mp4`.
 - Men on stage-men: 1913 motor carriers (F96), hoist of 1914 (F97), driver only by another method (F77, F100). Film `men_motor_<commit>.mp4`; its commit goes to the ride agent before the final film.
 - Freezes (F93): done, 55a680ae merged into `showpiece` (24024081, not pushed): longest picture 67 ms (was 1733), first picture 3 to 4 s (was 11), browser memory up to 3.7 GB. The ride agent was told to merge it. WebGL2 (F94) open.
