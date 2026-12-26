@@ -10232,3 +10232,5 @@ Limits: not re-run by the lead. Men who are handling a part (`handling` set, so 
 ### D268: the clash check follows the visitor's path (2026-12-26)
 
 On core f4d904e9 the asserted check lists 71 rows on the old guided walk (35 in 1913, was 27; 36 in 1914, was 35): worse in 1913, partly from the new kit places. Six stage test files are red there (clash, contact, stock, idle, bodies, hall clear); nothing was loosened. The ride is now the opening (D267), so the same check, same limits (D260), is asserted on the ride's path, and its rows are mended first, nearest to the lens first. The rows of the old walk stay listed and red; free walking still meets them. This moves effort, it does not count anything as passed.
+
+**State after the merge of paths and men (stage-core 8a551fe8), run by the lead.** Whole stage suite on 3ee4c9a8: 7 of 35 files red (clash, spot, bodies, stock, hall clear, crews, contact). Mended on 8a551fe8 and re-run there: crews, spot. Clash re-run: 79 rows on the old walk (38 in 1913, 41 in 1914), 71 before the merge. The other files were not run again on 8a551fe8.
