@@ -1,6 +1,6 @@
 # Status
 
-## HANDOVER FOR A RESTART (2026-12-26, 22:10). Read this first; it replaces all older "next steps"
+## HANDOVER FOR A RESTART (2026-12-26, 21:58). Read this first; it replaces all older "next steps"
 
 **Read:** this page, `docs/showpiece/brief.md` sections 5 and 6, D259, D260, D265 to D278 in `docs/decisions.md`, `docs/showpiece/flaws.md` (F70 to F130), the last report in `docs/showpiece/critics/`.
 
@@ -14,9 +14,9 @@
 
 **Merged since round 2:** light 09d3a59f, stock of 1914 e0d95ae2, free walk with a car of one's own 628e61a2, near men 616a8bd8 (blind: better in 7 of 11 pairs, worse slightly in 2). Pushed by Dennis's word: 43db6fa2. After that: outlines of moving men bbe2344a (blind: better in 9 of 12 pairs, 3 no difference), not pushed.
 
-**Tests on c553bafd.** Stage suite 265 passed, 16 failed: 11 known, 3 of `free.test.ts`, 2 time limits under load (`quick.test.ts`, `tour.test.ts` "nor do the trucks"). Browser tests shell, walk, torn pass; 1913 runs at the limit (main thread 18 ms, 18 % of pictures late, load 133). Scorer, partial (`--skip-ui`): check 1 82.4 pass, 3 99.7 pass, 7 100 pass; 4, 5, 6 not run.
+**Tests on c553bafd.** Stage suite 265 passed, 16 failed: 11 known, 3 of `free.test.ts`, 2 time limits under load (`quick.test.ts`, `tour.test.ts` "nor do the trucks"); both pass on their own, the second only with a longer limit in a temporary copy. Browser tests shell, walk, torn pass; 1913 runs at the limit (main thread 18 ms, 18 % of pictures late, load 133). Scorer, partial (`--skip-ui`): check 1 82.4 pass, 3 99.7 pass, 7 100 pass; 4, 5, 6 not run.
 
-**Running (22:10)**
+**Running (21:58)**
 - Ride 11 (stage-ride 9ec77435, film `ride11_9ec77435.mp4`) with a blind critic against ride 9, key `build/round2/key_r11.txt`. Last round on the opening (D278): merge only on a clear win. Ride 10 lost and is not merged.
 - stage-cars: truck gangs of 1913 carry the parts (F124, D277). Film `delivery_<commit>.mp4`.
 - stage-hall: free walk, text true, own car kept and in view, waiting shown (F125 to F128). Film `walk2_<commit>.mp4`.
