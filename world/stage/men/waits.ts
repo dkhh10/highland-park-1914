@@ -14,6 +14,8 @@ const SHORT = { "1913": ["wait_shift", "wait_hips", "wait_wipe", "stand_pocket",
 export const IDLE: ReadonlySet<string> = new Set(["stand_rest", "stand_look", "stand_hips", "stand_fold", "stand_watch", "stand_wipe", "stand_tool", "stand_pocket"]);
 /** The face he leans on, behind his place in the clip (m at the figure's size; waitclips.py, WALL). */
 export const WALL = 0.15;
+/** The sill has one height: only men within 2 per cent of this size put their hands on it, or the palms would hang over it or sink in (2 % = 18 mm; waitclips.py). */
+const SILL = { size: 0.985, within: 0.02 } as const;
 /** Seconds: he settles down (folds his arms, leans, squats, talks) only after so long; how long he keeps to one way (from, to); how long a talk goes on, and one man's turn in it. */
 export const TIME = { settle: 4, squat: 14, bout: [24, 44], talk: 26, turn: 11 } as const;
 /** Metres: farthest a man goes to a post or to the sill; nearest and farthest a man he talks with; within this no two men wait in the same way. */
@@ -37,7 +39,7 @@ export class Waits {
   clear(): void { this.minds.clear(); this.last = NaN; }
   of(id: string): Way | null { const m = this.minds.get(id); return m && m.frame === this.count ? m.way : null; }
   /** `size`: his height and breadth against the figure; `apron`: he does not squat. */
-  plan(f: Pick<StageFrame, "t" | "year" | "men" | "cars">, who: (id: string) => { broad: number; apron: boolean }): void {
+  plan(f: Pick<StageFrame, "t" | "year" | "men" | "cars">, who: (id: string) => { broad: number; tall: number; apron: boolean }): void {
     const { t, year } = f, first = Number.isNaN(this.last); this.count++; this.last = t;
     const idle = f.men.filter(waitsNow), grid = new Map<number, ManPose[]>(), key = (x: number, z: number) => Math.floor(x / 2) * 4096 + Math.floor(z / 2) + 2048;
     for (const p of idle) { const k = key(p.x, p.z), l = grid.get(k); if (l) l.push(p); else grid.set(k, [p]); }
@@ -51,7 +53,7 @@ export class Waits {
       const q = near.get(p), pal = q && near.get(q) === p && long && t - this.minds.get(q.id)!.since > TIME.settle * 1000 ? talk(p, q, t) : null;
       if (m.slot !== slot) {
         // a new bout, or he has now waited long enough to settle down: what stands beside him decides first, then the lot
-        const k = Math.floor(turnOf), lot = hash(n, k, 1), g = who(p.id), lean = long && lot < 0.72 ? leanAt(p, year, g.broad, taken) : null, kept = m.slot === m.slot && Math.floor(m.slot / 4) === k && m.at !== null; m.slot = slot;
+        const k = Math.floor(turnOf), lot = hash(n, k, 1), g = who(p.id), lean = long && lot < 0.72 ? leanAt(p, year, g.broad, taken, Math.abs(g.tall - SILL.size) < SILL.within) : null, kept = m.slot === m.slot && Math.floor(m.slot / 4) === k && m.at !== null; m.slot = slot;
         if (!kept) {
           m.at = lean && { x: lean.x, z: lean.z }; m.h = lean ? lean.h : null;
           if (lean) m.clip = lean.clip;
@@ -75,9 +77,9 @@ function talk(p: ManPose, q: ManPose, t: number): { speaks: boolean; h: number }
   const one = (Math.floor(t / 1000 / TIME.turn + own) + (own > 0.5 ? 1 : 0)) % 2 === 0; return { speaks: (a === lo) === one, h: p.heading + Math.max(-TURNS, Math.min(TURNS, 0.8 * mine)) };
 }
 /** The nearest free thing for his back. */
-function leanAt(p: ManPose, year: Year, broad: number, taken: readonly { x: number; z: number }[]): { clip: ClipName; x: number; z: number; h: number } | null {
+function leanAt(p: ManPose, year: Year, broad: number, taken: readonly { x: number; z: number }[], sill: boolean): { clip: ClipName; x: number; z: number; h: number } | null {
   if (p.y > 0.05) return null; const L = LEANS[year], off = WALL * broad, free = (x: number, z: number): boolean => !taken.some((q) => Math.hypot(q.x - x, q.z - z) < 0.7);
-  if (L.sill.x - p.x > 0 && L.sill.x - off - p.x < REACH.lean) for (const [a, b] of L.sill.z) { const z = Math.max(a, Math.min(b, p.z)), x = L.sill.x - off; if (Math.abs(z - p.z) < 0.4 && free(x, z)) return { clip: "wait_sill", x, z, h: -Math.PI / 2 }; }
+  if (sill && L.sill.x - p.x > 0 && L.sill.x - off - p.x < REACH.lean) for (const [a, b] of L.sill.z) { const z = Math.max(a, Math.min(b, p.z)), x = L.sill.x - off; if (Math.abs(z - p.z) < 0.4 && free(x, z)) return { clip: "wait_sill", x, z, h: -Math.PI / 2 }; }
   for (const [x, z, way] of L.posts) { const Z = z + way * off, X = Math.max(x - 0.1, Math.min(x + 0.1, p.x)); if (Math.hypot(X - p.x, Z - p.z) < REACH.lean && free(X, Z)) return { clip: "wait_post", x: X, z: Z, h: way > 0 ? 0 : Math.PI }; }
   return null;
 }
