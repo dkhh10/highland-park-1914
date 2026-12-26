@@ -18,7 +18,7 @@ def tables():
     out["fetch_hold"] = [(p, S[p + "_hold"]["frames"]) for p in FETCHED["fetch"]]; m = lambda k, who: [("motor", K["%s_%s" % (i, k)]["frames"]) for i in who if "%s_%s" % (i, k) in K]
     out["crew_lift"], out["crew_seat"], out["crew_guide"] = m("lift", "012"), m("seat", "012"), m("seat", "3")
     for c, k, who in (("crew_floor", "lift", crewclips.LOWS), ("crew_down", "seat", crewclips.LOWS[:3])): out[c] = [(w.rsplit("_", 1)[0], K["%s_%s" % (w, k)]["frames"]) for w in who]
-    return out
+    P = json.load(open(os.path.join(CACHE, "handle_kit.json"))); out.update({"kit_" + k: [("dash", P[k]["frames"])] for k in ("lift", "seat")}); return out
 
 
 def solids_of(B, parts): return [solid_of(B, p, F) for p, F in parts]
@@ -49,6 +49,6 @@ if __name__ == "__main__":
     n = 0
     for m in BODIES:
         V, J = body(MEN[m]["body"], MEN[m]["height"]); _, W = mh_skel(); B = Body(V, J, W); C = {}
-        for g in ("wheel", "fetch", "crew", "hoist"): C.update(pickle.load(open(os.path.join(CACHE, "kept_%s_%s.pkl" % (m, g)), "rb"))[1])
+        for g in ("wheel", "fetch", "crew", "hoist", "kit"): C.update(pickle.load(open(os.path.join(CACHE, "kept_%s_%s.pkl" % (m, g)), "rb"))[1])
         heads(B, C); bad = measure(m, B, C); n += len(bad); print("body", m, bad or "clear", flush=True)
     sys.exit("%d grips not clear" % n if n else 0)

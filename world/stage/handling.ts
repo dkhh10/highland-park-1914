@@ -14,6 +14,7 @@ import { onRim, steerOf } from "./steer";
 import { isBoarding, onBoard } from "./board";
 import { crewed, isCrewed } from "./crew";
 import { fetched, isFetched } from "./fetch";
+import { fromKit, inKit } from "./kit";
 import { hoisted, isHoisted } from "./hoist";
 import type { CarPose, Handling, HandlingPhase } from "./contract";
 
@@ -75,8 +76,10 @@ export const STEPS: Record<"wheel", readonly Step[]> = {
 export const NEAR = 0.38, CLEAR = 0.12;
 /** While he rolls it, the wheel runs this far ahead of his body and beside it (men, tried on the body: with the wheel at his hip his wrist would break). */
 export const AHEAD = 0.5, BESIDE = 0.33;
-/** Height of the hub where `lift` ends when he lifts a wheel to carry it (m, as in the clip), and height and distance before him in which he then carries it: against his body, or the arms are too short and he hangs over it. Estimate. */
-export const BORNE = { up: 0.657, y: 0.8, z: 0.32 } as const;
+/** Height of the hub where `lift` ends when he lifts a wheel to carry it (m, as in the clip), and height and distance before him in which he then carries it: before his chest, the elbows bent. At 0.8 and 0.32 m his thighs went 8.5 cm deep through it with every step (F87). Estimate. */
+/** ... and the time in which he brings it up to there as he sets off (ms): later his thighs went through the rim. Estimate. */
+const RISE = 600;
+export const BORNE = { up: 0.657, y: 1.06, z: 0.44 } as const;
 /** His distance from the line's axis at the hub, and at the nut. */
 export const STAND = WHEEL.track + CLEAR + NEAR;
 const ease = (u: number): number => { const v = u < 0 ? 0 : u > 1 ? 1 : u; return v * v * (3 - 2 * v); };
@@ -180,7 +183,8 @@ const palm = (h: Held, g: Grip, w: number): Palm => ({ p: world(h, g.p), out: tu
  * The part and the palms in this phase, for the man where he stands. The wheel goes with him while it rolls, stands while he takes hold of both
  * sides, comes up with a short stop where the weight is taken, and slides on. After `release` it belongs to the car.
  */
-export function holding(q: Pick<Handling, "phase" | "u" | "at"> & Partial<Pick<Handling, "part" | "slot" | "fore" | "both">>, man: Spot, car: Pick<CarPose, "x" | "y" | "z" | "heading"> | null): Held {
+export function holding(q: Pick<Handling, "phase" | "u" | "at"> & Partial<Pick<Handling, "part" | "slot" | "fore" | "both" | "ms">>, man: Spot, car: Pick<CarPose, "x" | "y" | "z" | "heading"> | null): Held {
+  if (inKit(q) && car) return fromKit(q, man, car);
   if (isFetched(q.part)) return fetched(q, man, car);
   if (isBoarding(q.part)) return onBoard(q, man, car);
   if (isHoisted(q.part)) return hoisted(q, man, car);
@@ -199,7 +203,7 @@ export function holding(q: Pick<Handling, "phase" | "u" | "at"> & Partial<Pick<H
   if (q.phase === "reach") near(top(ease(u)));
   else if (q.both && (q.phase === "lift" || q.phase === "move" || q.phase === "seat")) {
     // 1913: up from the floor as in 1914, carried before him, let down to the hub, which is no higher than when it stood on the floor, and slid on
-    const [fx, fz] = dir(man.heading), hub = car ? hubOf(car, q.at) : null, k = q.phase === "lift" ? 0 : q.phase === "move" || !hub ? 0 : 1, on_ = part(u, 0.62, 1) * k, near_ = q.phase === "move" ? part(u, 0, 0.2) : k ? 1 - part(u, 0, 0.3) : 0; // it stays up until he bends: let down while he still walked, it was 6 cm beyond his arms
+    const [fx, fz] = dir(man.heading), hub = car ? hubOf(car, q.at) : null, k = q.phase === "lift" ? 0 : q.phase === "move" || !hub ? 0 : 1, on_ = part(u, 0.62, 1) * k, near_ = q.phase === "move" ? part(u, 0, q.ms ? Math.min(0.3, RISE / q.ms) : 0.2) : k ? 1 - part(u, 0, 0.3) : 0; // it stays up until he bends: let down while he still walked, it was 6 cm beyond his arms
     h.on = "hands"; h.yaw = wrap(man.heading + Math.PI / 2); h.y = q.phase === "lift" ? mix(WHEEL.r + 0.04 * part(u, 0, 0.22), BORNE.up, part(u, 0.47, 1)) : k ? mix(BORNE.y, hub![1], part(u, 0, 0.7)) : mix(BORNE.up, BORNE.y, near_);
     const far_ = mix(NEAR, BORNE.z, near_); h.x = man.x + fx * far_; h.z = man.z + fz * far_; if (k) { h.x = mix(h.x, hub![0], on_); h.z = mix(h.z, hub![2], on_); }
     h.left = palm(h, G.wheel_left, 1); h.right = palm(h, G.wheel_right, 1);

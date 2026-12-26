@@ -11,8 +11,8 @@ type V3 = [number, number, number];
 /** Seconds of the clips for each phase. While he lowers they run at two thirds of the pictures: hand and chain stay together, for both go by the way of the car. */
 const FPS = 30, V = 0.03, line = 0, z0 = B.southZ - ZONES[10].startM, long = (a: number, b: number): number => ((b - a) / V) * 0.667, D = DROP;
 const PARTS: Record<"lead" | "gear", { slot: 0 | 1; len: [HandlingPhase, number, number, number][] }> = {
-  lead: { slot: 0, len: [["reach", 0.7, 0, D.reach], ["move", 3, D.reach, D.across], ["regrip", long(D.across, D.lower), D.across, D.lower], ["seat", long(D.lower, D.down), D.lower, D.down], ["release", 0.67, D.down, D.unhook]] },
-  gear: { slot: 1, len: [["grip", 0.67, D.take, D.across], ["seat", long(D.across, D.down), D.across, D.down], ["release", 0.67, D.down, D.unhook], ["start", long(D.unhook, CLEAR_OF_HOIST), D.unhook, CLEAR_OF_HOIST]] },
+  lead: { slot: 0, len: [["reach", 0.7, 0, D.reach], ["move", 3, D.reach, D.across], ["regrip", long(D.across, D.lower), D.across, D.lower], ["seat", long(D.lower, D.down), D.lower, D.down], ["release", (D.free - D.down) / V, D.down, D.free]] },
+  gear: { slot: 1, len: [["grip", 0.67, D.take, D.across], ["seat", long(D.across, D.down), D.across, D.down], ["release", (D.unhook - D.down) / V, D.down, D.unhook], ["start", long(D.unhook, CLEAR_OF_HOIST), D.unhook, CLEAR_OF_HOIST]] },
 };
 const carAt = (a: number) => ({ id: 1, x: B.lineX[line], y: carYOnRail(line), z: z0 - a, heading: NORTH, stage: "motor", rolled: 0 }) as unknown as CarPose;
 const seenBy = (man: Spot & { y: number }) => { const s = Math.sin(man.heading), c = Math.cos(man.heading), turn = (v: readonly number[]): V3 => [v[0] * c - v[2] * s, v[1], v[0] * s + v[2] * c]; return { turn, point: (p: readonly number[]): V3 => turn([p[0] - man.x, p[1] - man.y, p[2] - man.z]) }; };

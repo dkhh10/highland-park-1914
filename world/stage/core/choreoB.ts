@@ -71,6 +71,10 @@ const FRAME_ABOVE_TYRE = 0.52;
 
 /** Farthest place his hands get to with a small step and a small lean (m on the floor plane, from the men's clips). */
 const ARM = 0.78, CLOSER = 0.22;
+/** So near to his place at the car (m) that the other man makes room for the dash (estimate). */
+const ROOM = 0.7;
+/** He stands so much farther out than the row then (m, estimate): at 0 the wheel passed by his face at a hand's breadth and from the ride looked as if it went through. */
+const BACK = 0.25;
 /** Whoever is first seen this long after his operation began has put his part on (ms, estimate). */
 const FETCH_LATE = 9000;
 /** The driver's place in the car, chassis-local: forward, left, up (m): where he touches the seat, the origin of his clip. Agreed with cars and men. */
@@ -395,9 +399,10 @@ const front = before(u.id, R.x, R.s);
     for (const line of [1, 2, 3] as const) for (const side of [1, -1] as const) {
       const row = this.rows[line * 2 + (side === 1 ? 0 : 1)].map((s) => { const q = this.seatS(s, t, W.get(s.m)); const w = W.get(s.m);
         const h = H.get(s.m) ?? null;
-        const lift = opNumber(s.st) === 10 ? this.hoistCar(s, W.get(s.m)) : null, put = lift ? hoistSpot(s.side > 0 ? 0 : 1, lift) : this.hands.get(s.m)?.put;
+        const lift = opNumber(s.st) === 10 ? this.hoistCar(s, W.get(s.m)) : null, dash = FETCHED[opNumber(s.st)] === "dash" && !!this.hands.get(s.m) && (this.atTable.get(`${line === 3}.dash`) === s.m || !!this.agents.get(s.m)?.goal?.handling),
+          put = lift ? hoistSpot(s.side > 0 ? 0 : 1, lift) : this.hands.get(s.m)?.put ?? (dash ? atTable("dash", line, s.side) : undefined); // from the table on his neighbours leave him room, not only at the car (F90)
         const firm = !h && !put && !!q.on && w?.state === "working" && s.anchor.stand !== undefined; // out of his place he would work through the wheel: his neighbour makes room
-        return { s, w, lift, firm, at: h ? B.southZ - h.z : put ? B.southZ - put.z : q.s, on: q.on, next: q.next, car: q.car, h, pin: !!(h || put) };
+        return { s, w, lift, firm, at: h ? B.southZ - h.z : put ? B.southZ - put.z : q.s, on: q.on, next: q.next, car: q.car, h, dash, pin: !!(h || put) };
       });
       const x = B.lineX[line - 1] - side * B.standOff; // left of the flow is west
       const pos = row.map((r) => r.at);
@@ -406,7 +411,7 @@ const front = before(u.id, R.x, R.s);
       const G = 0.62, beside = [...H].filter(([m, h]) => !row.some((r) => r.s.m === m) && Math.abs(h.x - x) < 0.5).map(([, h]) => B.southZ - h.z);
       for (let it = 0; it < 6; it++) {
         for (let i = 1; i < pos.length; i++) {
-          const gap = pos[i] - pos[i - 1], room = row[i].lift || row[i - 1].lift ? 0.8 : G; // the man at the hoist turns with his elbows out
+          const gap = pos[i] - pos[i - 1], room = row[i].lift || row[i - 1].lift || row[i].dash || row[i - 1].dash ? 0.8 : G; // the man at the hoist turns with his elbows out, the one with the dash with a board of 0.8 m
           if (gap < room) {
             const d = (room - gap) / 2 + 1e-4;
             const A = row[i - 1], C = row[i]; if (A.firm && C.firm && A.s.anchor.posture && C.s.anchor.posture) continue; /* both places were found together */ const a = A.pin || A.firm && !C.pin /* of two at one car the earlier operation keeps the place */, b = C.pin || C.firm && !A.pin && !A.firm; if (a && b) continue; // who handles a wheel, a tank or a radiator stays, his neighbour makes room
@@ -468,6 +473,8 @@ const front = before(u.id, R.x, R.s);
         const o = this.agents.get(r.s.m)!; // his place is close at the car, between its axles, until he has stepped back
         if (near > 0.01 || (o.inside && Math.abs(o.z - z) < 0.6 && side * (o.x - x) > 0.01)) { o.inside = true; this.close.add(r.s.m); } else this.close.delete(r.s.m);
         if (r.lift) this.atHoist(r.s, out.get(r.s.m)!, r.lift, t, line);
+        // the other man of operation 18 stands back, upright, from when it comes to the car until it is down on the frame: bent over it he had the steering wheel in his head (F90)
+        else if (FETCHED[opNumber(r.s.st)] === "dash" && side !== fetchSide(line) && r.on && op && this.dashComes(r.on.id)) Object.assign(out.get(r.s.m)!, { x: x - side * BACK, action: "wait", target: null, posture: undefined });
         if (side === fetchSide(line)) { if (isFetched(FETCHED[opNumber(r.s.st)])) this.fetchInHand(r.s, out.get(r.s.m)!, r.on, w, t, line); }
       });
     }
@@ -524,7 +531,7 @@ const front = before(u.id, R.x, R.s);
   /** The car whose motor these two men bring over next: they are at their places before it comes into their zone, unless they still work on the one before. */
   private hoistCar(s: Seat, w: WorkerView | undefined): Car | null {
     // the man on the platform stays at his place until the chains have gone up past him; then he works at the universal joint
-    const c = this.onLine[s.line].find((q) => { const a = dropAt(q); return a >= -HOIST_READY && (a < DROP.unhook || (s.side < 0 && a < CLEAR_OF_HOIST && w?.state === "working" && w.unit === q.id)); });
+    const c = this.onLine[s.line].find((q) => { const a = dropAt(q); return a >= -HOIST_READY && (a < DROP.free || (s.side < 0 && a < CLEAR_OF_HOIST && w?.state === "working" && w.unit === q.id)); });
     return c && (dropAt(c) >= 0 || w?.state !== "working" || w.unit === c.id) ? c : null;
   }
   /** Operation 10 (hoist.ts): one leads the hanging motor over by its front end, one takes the tail on the platform; both lower. The clock is the way of the car. */
@@ -542,7 +549,7 @@ const front = before(u.id, R.x, R.s);
   private fetchInHand(s: Seat, g: Goal, on: Car | null, w: WorkerView | undefined, t: number, line: 1 | 2 | 3): void {
     const part = FETCHED[opNumber(s.st)] as FetchPart, at = s.side > 0 ? "l" : "r", S = FETCH_STEPS, op = w?.op;
     const has = (id: number) => this.given.get(id)?.has(part) ?? false, give = (id: number) => (this.given.get(id) ?? this.given.set(id, new Set()).get(id)!).add(part);
-    const hold = (phase: Handling["phase"], u: number, sec: number, carId: number): void => { g.handling = { part, at, slot: 0, crew: 1, phase, u, ms: sec * 1000, carId }; g.carrying = null; g.reach = "waist"; g.going = "carry"; };
+    const hold = (phase: Handling["phase"], u: number, sec: number, carId: number): void => { g.handling = { part, at, slot: 0, crew: 1, phase, u, ms: sec * 1000, carId }; g.carrying = null; g.reach = "waist"; g.going = "carry"; if (part === "dash") g.round = s.side; };
     let q = this.hands.get(s.m);
     if (!q) { this.hands.set(s.m, (q = { have: false, at: -1 })); if (on && op && t - op.startT > FETCH_LATE) give(on.id); } // seen for the first time in the middle of it: the part is on
     const a = this.agents.get(s.m)!, stands = (p: Spot) => !a.moving && Math.hypot(a.x - p.x, a.z - p.z) < 0.05;
@@ -580,6 +587,11 @@ const front = before(u.id, R.x, R.s);
     if (e >= S.reach + S.grip + S.lift) { q.have = true; q.at = -1; this.atTable.delete(table); hold("move", 0, 1, on.id); return; }
     g.fixed = true;
     if (e < S.reach) hold("reach", e / S.reach, S.reach, on.id); else if (e < S.reach + S.grip) hold("grip", (e - S.reach) / S.grip, S.grip, on.id); else hold("lift", (e - S.reach - S.grip) / S.lift, S.lift, on.id);
+  }
+  /** The dash is on its way down to this car, or the man who has it is about to turn to it. */
+  private dashComes(car: number): boolean {
+    for (const [m, q] of this.hands) { const a = this.agents.get(m); if (q.seat ? q.seat.car === car && !this.given.get(car)?.has("dash") : q.put && a?.goal?.key === `put:${car}` && a.goal.handling?.part === "dash" && Math.hypot(a.x - q.put.x, a.z - q.put.z) < ROOM) return true; }
+    return false;
   }
   /** A place before the front axle, near the middle of the car: the wheel stands beside the straight way to it, so he goes in from ahead of the wheel. */
   private pastWheel(p: { x: number; z: number }, c: { x: number; z: number }, from: { x: number; z: number }): P2[] | undefined {

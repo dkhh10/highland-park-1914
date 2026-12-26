@@ -8,7 +8,7 @@ import { CHASSIS_LAYOUT, polylineAt } from "../../src/chassisLayout";
 import type { Part } from "./batch";
 import { isCrewed, pileAt } from "../crew";
 import { AT_CAR, wheelInKit } from "../core/wheelsA";
-import { CHAIN, DROP, dropAt, chainPath, handChain, hoistSpot, hung } from "../hoist";
+import { CHAIN, DROP, dropAt, chainPath, gathered, handChain, hoistSpot, hung, risen, rising, slingShape } from "../hoist";
 import { ROW_FULL, ROW_PITCH, WHEEL, rowPlace } from "../handling";
 import { AXLE_Z, IN, ease, carMatrix, groupsOf, runOut } from "./car";
 import { Supply } from "./supply";
@@ -201,7 +201,7 @@ export class Plant {
         for (let i = 0; i < n; i++) this.items(this.loads.unit(comp, i, "truck"), up, `${p.id}/${i}`, i);
       } else {
         const i = Number(p.id.split(".")[1]), spot = standAt(i), own = { ...spot, y: 0, heading: standHeading(spot.row) }, [px, pz] = isCrewed(comp) ? local(own.x, own.z, own.heading, ...pileAt(comp, own)) : [p.x, p.z];
-        const base = at(px, 0, pz, isCrewed(comp) || comp === "wheels" ? own.heading : p.heading + (hash(p.x * 3 + p.z) - 0.5) * 0.1); // what several men lift lies where their grips are (crew.ts)
+        const base = at(px, 0, pz, isCrewed(comp) || comp === "wheels" ? own.heading : p.heading + (comp === "dash" ? 0 : (hash(p.x * 3 + p.z) - 0.5) * 0.1)); // what is lifted by a table of grips lies where the grips are (crew.ts, kit.ts)
         this.kitAt.set(p.id, base);
         // the simulation has nobody who takes a part from the truck and lays it down: it lies there as soon as the visitor does not look at the place or men stand before it, at the latest when somebody reaches for it
         if (!this.laid.has(p.id) && f.dt * f.speed > 0 && f.dt * f.speed < 1 && this.running && !this.wanted.has(p.id) && !this.hidden(this.loads.unit(comp, 0, "kit").map(([part, m]) => [part, new THREE.Matrix4().multiplyMatrices(base, m)] as const))) continue;
@@ -387,7 +387,7 @@ export class Plant {
         const q = hung(mine!); X = q.x; Y = y0 + q.h; mm.copy(q.m);
       } else {
         const free = ease(st.r / 1.2), r = ease((st.r - BACK.up + 0.4) / (BACK.home - BACK.up + 0.4));
-        X = x + (hx - x) * r; S = track + (carS - at0) * (1 - free) + (hs - track) * r; Y = y0 + 0.02 + (LIFT - y0) * ease((st.r - 0.3) / BACK.up);
+        X = x + (hx - x) * r; S = track + (carS - at0) * (1 - free) + (hs - track) * r; Y = y0 + risen(st.r);
       }
     } else if (busy) Y = st.r < BACK.down ? LIFT - (LIFT - floorY) * ease((st.r - BACK.home) / (BACK.down - BACK.home)) : floorY + (LIFT - floorY) * ease((st.r - BACK.down - 0.15) / (BACK.end - BACK.down - 0.15)); /* the sling closes round it first, then it rises */;
     if (st.r >= 0 && st.r >= BACK.down) X = hx + (ready - hx) * ease((st.r - BACK.down - 0.8) / (BACK.end - BACK.down - 0.8)); // back to where the next one hangs ready
@@ -401,7 +401,7 @@ export class Plant {
     // from here to the end of the operation the car's own motor sits in the frame
     if (st.id >= 0 && mine && !groupsOf(f.year, mine.stage, mine.fitted).has("motor")) { if (st.r >= 0) carMatrix(mine, O2); this.put("motor", `op/${mine.id}`, st.r < 0 ? mm : O2, hash(mine.id), 1); }
     if (!away && load) this.put("motor", `${p.id}/hang${l}`, mm, 0.37);
-    N.copy(mm); if (!load) N.multiply(new THREE.Matrix4().makeScale(0.3, 1, 1));
+    N.copy(mm); if (away) N.multiply(st.r < 0 ? slingShape(gathered(st.a), 0) : slingShape(1, rising(st.r))); else if (!load) N.multiply(slingShape(1, 1)); // drawn off by hand (hoist.ts, SLING), not from one picture to the next (F91)
     this.put("sling", l, N, 0.4 + l * 0.1);
     const top = 129.5 * IN;
     [[40.4, 13.7], [13.0, -13.7]].forEach(([hook, side], k) => {

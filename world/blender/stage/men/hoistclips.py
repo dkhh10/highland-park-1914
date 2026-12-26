@@ -103,7 +103,7 @@ def hoist_gear(B, S):
     """On the platform: upright while it hangs, then he bends after it from the hips, the knees give a little; while the empty chains go up he rises, a hand left on the gear case."""
     J = B.J; Tb = S["gear"]; F = Tb["frames"]; n, ix, t = span(F); T = len(ix); ph = Tb["phases"]; (g0, g1), (s0, s1), (e0, e1), (h0, h1) = ph["grip"], ph["seat"], ph["release"], ph["start"]
     R, r = still(B, T, {"L": (.14, .08, 8), "R": (-.15, -.08, -14)}); low = ramp(t, s0 + .50 * (s1 - s0), s1) * (1 - .55 * ramp(t, e0 + .1, h0 + .7)); r[:, 1] -= .012 + .07 * low; r[:, 2] -= .13 * low; R = spine_pitch_t(R, 2 + 40 * low); R, r = knees(B, *feet_t(B, R, r))
-    H, W_ = hands_of(B, F, ix, t, ABOUT, AFTER((-.36, .88, .28))); solid = solid_of(B, "motor", F, ix); R, r = one_and_chain(B, R, r, H, W_, {"L": (.7, -.7, -.3), "R": (-.45, -1., -.3)}, .5, solid)
+    H, W_ = hands_of(B, F, ix, t, ABOUT, AFTER((-.28, .92, .5))); solid = solid_of(B, "motor", F, ix); R, r = one_and_chain(B, R, r, H, W_, {"L": (.7, -.7, -.3), "R": (-.45, -1., -.3)}, .5, solid)
     at = np.array([F[i]["left"]["p"] for i in ix]) + [-.05, 0, .1]; R = B.look(R, r, lambda i: at[i], .6); T_ = Tb["seconds"]
     return ended(B, S, R, r, F, ix, at, ph, T_, n, solid, hits=[dict(phase=round((s1 - .1) / T_, 3), hand="R", kind="set", gain=2.)])
 

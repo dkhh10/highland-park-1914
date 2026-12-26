@@ -8,6 +8,7 @@ import { hash01 } from "../../src/instances";
 import type { Handling, HandlingPhase } from "../contract";
 import { CREWED, CREW_STEPS, crewSpot, isCrewed, pileAt, type CrewPart } from "../crew";
 import { PUSH } from "../handling";
+import { atKit, KIT_STEPS, PUTS, TAKES } from "../kit";
 import { wrap, Agent, faceTo, boxesFor, pushOut, separate, turnTo, type Box, type Goal } from "./agent";
 import { PLACES_1913 } from "./places";
 import { CARRY, CREW, GANG_PLACES, HAUL, HAUL_PACE, HAUL_TOP, KIT_USED_AT, ON_CAR, PLACES, WAIT_PLACES } from "./ops";
@@ -224,7 +225,7 @@ export class ChoreoA {
       const look = i % 2 === 1 ? h : faceTo(x, z, s.x, s.z);
       return { key: `wait:${stand}:${step}`, x, z, heading: look + (num(g.men[i]) - 0.5) * 0.7, action: g.state === "resting" ? "rest" : "wait", reach: "waist", op: null, progress: -1, target: null, carrying: null };
     }
-    const n = table.length, ph = g.state === "walking" ? 0 : Math.min(n - 1, Math.floor(prog * n));
+    const n = table.length, row = g.state === "walking" ? 0 : Math.min(n - 1, Math.floor(prog * n)), ph = op && g.state === "working" && this.early(i, step, row, op, t) ? 2 : row;
     const p = PLACES[table[ph][i % table[ph].length]], place = `${GANG_PLACES[step] ? step : 4}.${ph}.${i % table[ph].length}`, own = PLACES_1913[place];
     let carrying: string | null = null;
     if (op && g.state === "working") {
@@ -270,8 +271,9 @@ export class ChoreoA {
       const men = crew.men.filter((m) => m < g.men.length), j = men.indexOf(i);
       if (j < 0) continue;
       const { on, k } = this.timing(c.id, op);
-      if (t < on - CARRY.go * k || t > on + CARRY.hold) continue;
+      if (t < on - CARRY.go * k || t > on + (c.id === "dash" ? Math.max(CARRY.hold, KIT_STEPS.release * 1000 * k + 900) : CARRY.hold)) continue;
       const s = standAt(stand), h = standHeading(s.row), kit = KIT_AT[c.id], end = crew.at[j];
+      if (c.id === "dash") return this.dash(stand, op, prog, t, on, k);
       const lifting = t < on - CARRY.lift * k, held = !lifting && t < on;
       const home: [number, number] = [crew.at.reduce((a, q) => a + q[0], 0) / crew.at.length, crew.at.reduce((a, q) => a + q[1], 0) / crew.at.length];
       if (lifting) {
@@ -285,6 +287,24 @@ export class ChoreoA {
       return { key: `bring:${stand}:${c.id}`, x, z, heading: faceTo(x, z, tx, tz), action: "work", going: held ? "carry" : "walk", reach: "waist", op: op.id, progress: prog, target: [tx, on1?.[2] ?? 0.8, tz], carrying: held ? c.id : null, by: on - 600 };
     }
     return null;
+  }
+
+  /** The dash, phase by phase in both his hands (kit.ts): set down exactly when the operation has it on, held until it stands. */
+  private dash(stand: number, op: { id: string }, prog: number, t: number, on: number, k: number): Goal {
+    const car = this.carAt(stand), S = KIT_STEPS, ms = (q: number): number => q * 1000 * k, start = on - ms(S.reach + S.grip + S.lift + S.move + S.seat), base = { op: op.id, progress: prog, carrying: null, reach: "waist" as const };
+    const [tx, tz] = local(car.x, car.z, car.heading, 0.55, -0.35), at = atKit(car, TAKES), to = atKit(car, PUTS);
+    if (t < start) return { ...base, key: `lift:${stand}:dash`, ...at, action: "wait", target: null, by: start - 400 };
+    let e = t - start, phase: HandlingPhase | null = null; for (const p of ["reach", "grip", "lift", "move", "seat", "release"] as const) { if (e < ms(S[p])) { phase = p; break; } e -= ms(S[p]); }
+    // he turns on the spot before he goes: walking off while he still turned, his body was 35 degrees ahead of his feet. Estimate
+    if (!phase) return { ...base, key: `off:${stand}:dash`, ...to, heading: wrap(to.heading - 2.4), action: "wait", target: null };
+    const taking = phase === "reach" || phase === "grip" || phase === "lift", handling: Handling = { part: "dash", at: "kit", slot: 0, crew: 1, phase, u: e / ms(S[phase]), ms: ms(S[phase]), carId: this.units.get(stand)?.unit ?? null };
+    return { ...base, key: `${taking ? "lift" : "bring"}:${stand}:dash`, ...(taking ? at : to), action: "work", going: "carry", via: [] /* one step on, beside the frame; round about he came too late and slid */, target: [tx, 0.9, tz], handling, fixed: phase !== "move", by: phase === "move" ? on - ms(S.seat) - 700 * k : undefined };
+  }
+  /** Who stands on the way of the dash goes on to his next place before it comes (F88: the steering wheel went through the hat of the man at the frame, and his next work there would be with his head in the dash): the man at the
+   *  left of the frame when it is lifted, a fifth man at the front wheel where the kit lies before the carrier gets there. Until 26 December they stayed until the end of their stretch. Estimate. */
+  private early(i: number, step: number, ph: number, op: { startT: number; endT: number }, t: number): boolean {
+    if (step !== 4 || ph > 1 || (i !== 1 && i !== 4)) return false;
+    const { on, k } = this.timing("dash", op), S = KIT_STEPS, lift = on - 1000 * k * (S.seat + S.move + S.lift); return t > (i === 4 ? lift - 4000 : lift);
   }
 
   /** When a group takes hold of a heavy part so that it is on the car in good time (simulated ms; crew.ts has the seconds of the phases). `least`: shortest it can be done. */
@@ -797,7 +817,7 @@ export class ChoreoA {
           // off the floor when its crew lifts it; without a crew when it is on the car
           const crew = CREW[c.id]?.men.some((m) => m < r.men), q = this.timing(c.id, r);
           if (t >= q.on && !this.byGroup(c.id, r.men)) continue;
-          if (crew && !(HAUL[c.id] && r.men >= Math.min(2, HAUL[c.id].men.length)) && t >= q.on - CARRY.lift * q.k - CARRY.up) continue;
+          if (crew && !(HAUL[c.id] && r.men >= Math.min(2, HAUL[c.id].men.length)) && t >= q.on - (c.id === "dash" ? 1000 * q.k * (KIT_STEPS.lift + KIT_STEPS.move + KIT_STEPS.seat) : CARRY.lift * q.k + CARRY.up)) continue;
         }
         const k = KIT_AT[c.id] ?? [2.2, 1.15, 0], [x, z] = local(s.x, s.z, h, ...pileAt(c.id, this.carAt(L.index)));
         out.push({ id: `kit.${L.index}.${c.id}`, x, y: 0, z, heading: h + k[2], part: c.id, count: 1, capacity: 1 });
