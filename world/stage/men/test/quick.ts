@@ -7,7 +7,7 @@ import { run } from "../../core/test/helpers";
 import { Crowd } from "../crowd";
 import { createModule } from "../index";
 import { looksFor } from "../looks";
-import { ARM_BONES, LEG_BONES, LEGS } from "../palm";
+import { ARMS, ARM_BONES, LEG_BONES, LEGS, NECK, NECK_BONES, type V3 } from "../palm";
 import { at } from "../reach";
 
 export const FILE = resolve(import.meta.dirname, "../../../../assets/stage/men/crowd.bin");
@@ -37,4 +37,23 @@ export async function quickest(year: Year, seconds: number, who: (p: ManPose) =>
     }
   }, { dtMs: o.dtMs ?? 33, warm: o.warm });
   return out.sort((a, b) => b.rate - a.rate);
+}
+export interface Moment { id: string; t: number; clip: string; phase: string; /** Turn of the hips, degrees a second, over 0.1 s. */ turn: number; /** How far the knee lies ahead of the line from hip to ankle, along the way the foot points (m), where the leg is bent by more than 15 degrees; the worse leg. */ knee: number; /** Turn of the foot against the hips (degrees), the worse one. */ toes: number; /** Turn of a foot in the hall, degrees a second, the quicker one. */ swing: number; /** Shin out of the upright over a foot that stands flat (degrees). */ shin: number; /** With one foot on its way through the air: how far the middle of the body (hips and shoulders) is from the middle of the other foot, level (m); 0 with both feet down. */ over: number; /** Seconds the foot has been in the air. */ air: number; /** Way of hips, shoulders and head in the hall over the last second, the longest of the three (m). */ life: number }
+/** Hips, knees and feet as drawn, picture by picture (33 ms). */
+export async function strides(year: Year, seconds: number, who: (p: ManPose) => boolean, o: { from?: number; men?: Awaited<ReturnType<typeof module_>> } = {}): Promise<Moment[]> {
+  const { men, crowd } = o.men ?? (await module_()), dt = 0.033, out: Moment[] = [], deg = 180 / Math.PI, wrap = (a: number) => ((((a + 180) % 360) + 360) % 360) - 180, sub = (a: M, b: M) => a.map((x, k) => x - b[k]), dot = (a: M, b: M) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], unit = (a: M) => { const l = Math.hypot(...a) || 1; return a.map((x) => x / l); }, level = (a: M) => Math.hypot(a[0], a[2]);
+  type Kept = { i: number; yaw: number; foot: M; ball: M[]; spots: M[]; air: number }; const past = new Map<string, Kept[]>(); men.setYear!(year);
+  run(year, seconds, (f, i) => {
+    if (i * dt < (o.from ?? 0)) return; const some = f.men.filter(who); men.update({ ...f, men: some, dt } as StageFrame); const D = crowd.data;
+    for (const p of some) {
+      const m = men.dev.slotOf(p.id) as { slot: number; body: string; clip: string } | null; if (!m) continue; const r = m.slot * crowd.stride * 4, P = (bone: number, v: V3): M => [...at(D, r + bone * 12, v)].map((x, k) => x + (k === 0 ? p.x : k === 2 ? p.z : 0)), S = (["L", "R"] as const).map((s) => { const g = LEGS[m.body][s], b = LEG_BONES[s], a = ARM_BONES[s]; return { hip: P(b.thigh, g.hip), knee: P(b.shin, g.knee), ankle: P(b.foot, g.ankle), heel: P(b.foot, g.heel), ball: P(b.toe, g.ball), shoulder: P(a.upper, ARMS[m.body][s].shoulder) }; });
+      const x = sub(S[0].hip, S[1].hip), yaw = Math.atan2(-x[2], x[0]) * deg, feet = S.map((s) => { const v = sub(s.ball, s.heel); return Math.atan2(v[0], v[2]) * deg; }), mid = (...v: M[]) => [0, 1, 2].map((k) => v.reduce((a, q) => a + q[k], 0) / v.length), spots = [mid(S[0].hip, S[1].hip), S[0].shoulder, S[1].shoulder, P(NECK_BONES[2], NECK[m.body][2])];
+      let l = past.get(p.id); if (!l || l[l.length - 1].i !== i - 1) past.set(p.id, (l = [])); const w = l[l.length - 3], h = l[l.length - 30];
+      const flies = S.map((s, k) => !!w && Math.min(s.heel[1], s.ball[1]) > 0.03 && Math.hypot(...sub(s.ball, w.ball[k])) / (3 * dt) > 0.25), one = flies[0] !== flies[1], down = S[flies[0] ? 1 : 0], air = one ? (l[l.length - 1]?.air ?? 0) + dt : 0;
+      let knee = 9, shin = 0; S.forEach((s, k) => { const a = unit(sub(s.ankle, s.hip)), t = sub(s.knee, s.hip), side = t.map((q, j) => q - a[j] * dot(t, a)), up = sub(s.knee, s.ankle), way = [Math.sin(feet[k] / deg), 0, Math.cos(feet[k] / deg)]; if (Math.acos(Math.min(1, dot(unit(t), unit(sub(s.ankle, s.knee))))) * deg > 15) knee = Math.min(knee, dot(side, way)); if (!flies[k] && Math.abs(s.heel[1] - s.ball[1]) < 0.035) shin = Math.max(shin, Math.atan2(level(up), up[1]) * deg); });
+      if (w) out.push({ id: p.id, t: i * dt, clip: m.clip, phase: p.handling?.phase ?? p.action, turn: Math.abs(wrap(yaw - w.yaw)) / (3 * dt), knee, toes: Math.max(...feet.map((q) => Math.abs(wrap(q - yaw)))), swing: Math.max(...feet.map((q, k) => Math.abs(wrap(q - w.foot[k])))) / (3 * dt), shin, over: one ? level(sub(mid(...S.flatMap((s) => [s.hip, s.shoulder])), mid(down.heel, down.ball))) : 0, air, life: h ? Math.max(...spots.map((s, k) => { let a = 0; for (let j = l.length - 29; j < l.length; j++) a = Math.max(a, Math.hypot(...sub(l[j].spots[k], h.spots[k]))); return a; })) : 1 });
+      l.push({ i, yaw, foot: feet, ball: S.map((s) => s.ball), spots, air }); if (l.length > 31) l.shift();
+    }
+  });
+  return out;
 }

@@ -131,6 +131,8 @@ export const FETCHED: ReadonlySet<string> = new Set(["tank", "dash", "radiator"]
 const END = (clip: ClipName): number => 1 - 1 / Math.round(CLIPS[clip].seconds * 30);
 /** Seconds in which the nut comes out of the pocket, and the wrench out of it or back into it (estimate). */
 const POCKET = 0.5;
+/** Seconds of one round of `wheel_hold`: from one foot to the other, a look along the line. As `idle` he stood quite still for 3 to 9 s, bent and on one hand (F44). Estimate. */
+const WAIT = 8;
 /** One pass through a clip that has the phases of the table in it. */
 function once(clip: ClipName, h: Handling): Playing { const p = CLIPS[clip].phases?.[h.phase]; if (!p) return { clip, phase: 0 }; return { clip, phase: (p[0] + (p[1] - p[0]) * Math.max(0, Math.min(1, h.u))) * END(clip) }; }
 function handles(h: Handling, n: number, t: number, moving: boolean): Playing | null {
@@ -151,7 +153,7 @@ function handles(h: Handling, n: number, t: number, moving: boolean): Playing | 
   const pocket = (clip: ClipName, k: number, back = false): Playing => { const c = Math.max(0, Math.min(1, k)); return { clip, phase: (back ? 1 - c : c) * END(clip) }; };
   switch (h.phase) {
     case "reach": case "grip": return { clip: lift, phase: 0 };   // stands behind the wheel; the hand comes down on it
-    case "roll": case "move": if (h.u >= 1) return idle(`wheel_hold_${side}`, n, t);   // there already: he waits for the car, the hand on the tread
+    case "roll": case "move": if (h.u >= 1) return { clip: `wheel_hold_${side}`, phase: frac(t / 1000 / WAIT + spread(n, 0)) };   // there already: he waits for the car, the hand on the tread, and shifts his weight
       return steady(`wheel_roll_${side}`, n, 0);   // the way moves his feet (`walk`)
     case "start": return s < POCKET ? pocket("wheel_fetch", s / POCKET, true) : { clip: "wheel_nut", phase: frac((s - POCKET) / CLIPS.wheel_nut.seconds) };   // the nut from the pocket, then spun on
     case "rundown": return s < POCKET ? pocket("wheel_fetch", s / POCKET) : s < 2 * POCKET ? pocket("wheel_draw", s / POCKET - 1) : { clip: "wheel_wrench", phase: frac((s - 2 * POCKET) / CLIPS.wheel_wrench.seconds) };   // the empty hand to the pocket, back with the wrench
