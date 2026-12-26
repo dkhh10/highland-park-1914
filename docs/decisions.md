@@ -10228,3 +10228,7 @@ Limits: not re-run by the lead. Men who are handling a part (`handling` set, so 
 **The missing proof.** Three critics in a row: nobody feels that cars were finished sooner or that more came. Any clock, length or count that shows it is a result under holdout. This is now the largest gap that only Dennis can open (holdout judgement).
 
 **Blindness.** Subagents see recent commit titles at their start. Commit titles are neutral from now on while a comparison is open.
+
+### D268: the clash check follows the visitor's path (2026-12-26)
+
+On core f4d904e9 the asserted check lists 71 rows on the old guided walk (35 in 1913, was 27; 36 in 1914, was 35): worse in 1913, partly from the new kit places. Six stage test files are red there (clash, contact, stock, idle, bodies, hall clear); nothing was loosened. The ride is now the opening (D267), so the same check, same limits (D260), is asserted on the ride's path, and its rows are mended first, nearest to the lens first. The rows of the old walk stay listed and red; free walking still meets them. This moves effort, it does not count anything as passed.
