@@ -10,6 +10,7 @@ import type { Part } from "./batch";
 import { FITTED, groupsOf, stand, standOn } from "./car";
 import { CREWED, isCrewed } from "../crew";
 import { isFetched } from "../fetch";
+import { inKit } from "../kit";
 import { holding } from "../handling";
 import { hash, pose, standNear, type Plant, type Put } from "./plant";
 import { Supply } from "./supply";
@@ -80,7 +81,7 @@ export class Carry {
     // tank and radiator of 1914: the table of the grips says where they are, phase by phase (fetch.ts)
     for (const m of f.men) {
       const q = m.handling; if (!q || !isFetched(q.part) || q.phase === "reach" || q.phase === "grip" || q.phase === "release") { this.mine.delete(m.id); continue; }
-      if (!this.mine.has(m.id)) { this.mine.add(m.id); if (q.phase === "lift" && !this.fresh) this.plant.supply.take(q.part, m.x); }
+      if (inKit(q)) this.led.set(`${q.part}/${q.carId}`, this.n); else if (!this.mine.has(m.id)) { this.mine.add(m.id); if (q.phase === "lift" && !this.fresh) this.plant.supply.take(q.part, m.x); }
       const h = holding(q, m, q.carId === null ? null : f.cars.find((c) => c.id === q.carId) ?? null);
       FITTED[q.part].forEach((g) => this.put(g, `h/${q.part}/${m.id}/${g}`, h.m!, hash(numberOf(m.id) + 0.3)));
     }

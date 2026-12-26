@@ -353,9 +353,9 @@ def kept(B, m, name, make, module, tables):
 
 def add(m):
     """Puts the clips into the crowd's clip file of body m; everything else in it stays as it is."""
-    import depth, fetch, crewclips, hoistclips, boardclips, wheelclips
+    import depth, fetch, crewclips, hoistclips, boardclips, wheelclips, kitclips
     V, J = body(MEN[m]["body"], MEN[m]["height"]); _, W = mh_skel(); B = Body(V, J, W); B.misses = []; C = {}
-    for name, make, module, tables in (("wheel", lambda: wheelclips.all_(B, m), wheelclips, ("wheel",)), ("fetch", lambda: fetch.clips(B, m), fetch, ("fetch",)), ("crew", lambda: crewclips.crew_all(B, m), crewclips, ("crew",)), ("hoist", lambda: hoistclips.hoist_all(B), hoistclips, ("hoist", "crew")), ("board", lambda: boardclips.board_all(B, m), boardclips, ("board",))): C.update(kept(B, m, name, make, module, tables))
+    for name, make, module, tables in (("wheel", lambda: wheelclips.all_(B, m), wheelclips, ("wheel",)), ("fetch", lambda: fetch.clips(B, m), fetch, ("fetch",)), ("crew", lambda: crewclips.crew_all(B, m), crewclips, ("crew",)), ("hoist", lambda: hoistclips.hoist_all(B), hoistclips, ("hoist", "crew")), ("board", lambda: boardclips.board_all(B, m), boardclips, ("board",)), ("kit", lambda: kitclips.kit_all(B), kitclips, ("kit",))): C.update(kept(B, m, name, make, module, tables))
     f = os.path.join(CACHE, "crowd_%s.npz" % m); g = os.path.join(CACHE, "clips_%s.json" % m); z = dict(np.load(f)); old = json.load(open(g)); [old.pop(q, None) for q in ("hoist_chain", "hoist_front")]
     depth.heads(B, C); bad = depth.measure(m, B, C); print("  head, neck and trunk, every point: %s" % (bad or "clear in all clips"), flush=True)
     if bad: sys.exit("body %s, inside the part" % m)

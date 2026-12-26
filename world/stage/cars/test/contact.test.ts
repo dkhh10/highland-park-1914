@@ -51,7 +51,7 @@ describe("both palms on the part while it hangs in them, 3 cm", () => {
     expect(wrong).toEqual([]);
   }, 900_000);
   // the guided walk need not show them, but a visitor also walks where he likes: three cars each, wherever the part is next in hands
-  it.each([["1913", "front_axle"], ["1913", "rear_axle"], ["1914", "dash"]] as const)("%s %s, at any car", async (year, part) => {
+  it.each([["1913", "front_axle"], ["1913", "rear_axle"], ["1913", "dash"], ["1914", "dash"]] as const)("%s %s, at any car", async (year, part) => {
     const b = beside(year, part, 3), r = await contact({ play: b.play }), mine = Object.entries(r.both).filter(([k]) => k.startsWith(`${part} `));
     expect(b.seen(), "cars at which it was seen in hands").toBe(3);
     for (const phase of ["lift", "move", "seat"]) expect(mine.filter(([k]) => k.includes(` ${phase} `)).reduce((n, [, q]) => n + q.n, 0), `pictures of ${phase}`).toBeGreaterThan(30);

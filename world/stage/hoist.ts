@@ -13,8 +13,8 @@ import type { Grip, Held, Palm, Spot } from "./handling";
 
 type V3 = [number, number, number];
 type Car = Pick<CarPose, "x" | "y" | "z" | "heading">;
-/** Metres of the car's way (0.03 m = 1 s). `take`: the man on the platform reaches for the tail; `across`: it is over the line; `front`: the first man's right hand goes to the chain; `lower`: down to the frame, when the guard iron of the car has passed the chain; `align`: from the runway over to the car's own place; then down on it until `down`, slings off at `unhook`. */
-export const DROP = { reach: 0.02, across: 0.11, take: 0.09, front: 0.2, lower: 0.215, hold: 0.265, align: 0.17, seat: 0.265, middle: 0.3, down: 0.365, unhook: 0.385, hover: 0.42, lift: 0.62, /** From the line to the place where the next motor hangs ready (m, to the car's left). */ from: 1.62 } as const;
+/** Metres of the car's way (0.03 m = 1 s). `take`: the man on the platform reaches for the tail; `across`: it is over the line; `front`: the first man's right hand goes to the chain; `lower`: down to the frame, when the guard iron of the car has passed the chain; `align`: from the runway over to the car's own place; then down on it until `down`; at `loose` each has his sling in his right hand, at `unhook` it is off the hook and drawn up, at `free` the first man has let go. */
+export const DROP = { reach: 0.02, across: 0.11, take: 0.09, front: 0.2, lower: 0.215, hold: 0.265, align: 0.17, seat: 0.265, middle: 0.3, down: 0.365, loose: 0.385, unhook: 0.415, free: 0.44, hover: 0.42, lift: 0.62, /** From the line to the place where the next motor hangs ready (m, to the car's left). */ from: 1.62 } as const;
 /** Middle between the two blocks, in the motor's own frame (m ahead), and their hand chains: ahead of the middle (front block, rear block), to either side of the trolley, height of the wheel. */
 export const HOOK = 26.7 * 0.0254, CHAIN = { ahead: [(13.7 + 4.85) * 0.0254, (-13.7 + 4.85) * 0.0254], half: 4.6 * 0.0254, /** With a motor in the slings the loops hang down beside it, not through it (front, rear). */ beside: [0.22, 0.33], wheel: 120 * 0.0254, length: 4.4 } as const;
 /** The middle runway, metres from the south end: over the middle of the way on which the motor is seated. */
@@ -28,7 +28,7 @@ export const dropAt = (car: Pick<CarPose, "z">): number => B.southZ - car.z - ZO
 /** What the man of a slot does at the way a, null while he has no hand on anything: 0 leads the front end over and stays at it, in `regrip` his foot goes up on the rail and his right hand to the chain; 1 takes the tail on the platform (`at` gear); while the empty chains go up past him (`start`) he stands upright, the left hand on the tail, which goes on with the car (men, 24 December; estimate). */
 export function dropPhase(a: number, slot: number): { phase: HandlingPhase; at: "front" | "gear"; u: number; m: number } | null {
   const s: [HandlingPhase, number, number][] = slot ? [["grip", DROP.take, DROP.across], ["seat", DROP.across, DROP.down], ["release", DROP.down, DROP.unhook], ["start", DROP.unhook, CLEAR_OF_HOIST]]
-    : [["reach", 0, DROP.reach], ["move", DROP.reach, DROP.across], ["regrip", DROP.across, DROP.lower], ["seat", DROP.lower, DROP.down], ["release", DROP.down, DROP.unhook]];
+    : [["reach", 0, DROP.reach], ["move", DROP.reach, DROP.across], ["regrip", DROP.across, DROP.lower], ["seat", DROP.lower, DROP.down], ["release", DROP.down, DROP.free]];
   for (const [phase, p, q] of s) if (a >= p && a < q) return { phase, at: slot ? "gear" : "front", u: (a - p) / (q - p), m: q - p };
   return null;
 }
@@ -51,7 +51,7 @@ export const PLANK = { near: 0.5, far: 0.95, from: ZONES[10].startM - 0.4, to: Z
 /** Feet of the man at the front end: the left one on the left rail, the right one on the floor beside it (m to the car's left, from the south end of the zone). At 0.87 he leaned 25 degrees over, the leg and the back in one line, to reach the motor (estimate). */
 export const FEET = { rail: [0.4, 1.8], floor: [0.75, 1.96] } as const;
 /** Way of the car in the zone (m) from which on the empty hoist has gone up and back and is out of the way of the man on the platform. */
-export const CLEAR_OF_HOIST = 0.48;
+export const CLEAR_OF_HOIST = 0.51;
 /** Height of what a man of 1914 stands on at (x, z): the platforms, with the step up to them. */
 export function plankAt(x: number, z: number): number {
   const s = B.southZ - z; if (s < PLANK.from - STEP || s > PLANK.to + STEP) return 0;
@@ -93,6 +93,18 @@ export function handChain(car: Car, slot: number): { path: V3[]; run: number; ha
   const free = x + side * CHAIN.beside[slot], hx = free + (car.x - DRAWN[slot][0] - free) * k, hz = z + (B.southZ - ZONES[10].startM - DRAWN[slot][1] - z) * k; // drawn over to him
   const q = r / CYCLE + slot * 0.4, f = q - Math.floor(q); return { path: chainPath(x, z, side, hx, hz, k, slot ? 0 : (HIGH[1] - HIGH[0]) * k), run: r, hand: [hx, HIGH[slot] - CYCLE * STROKE * (f < STROKE ? f / STROKE : 1 - ease((f - STROKE) / (1 - STROKE))), hz] };
 }
+/** The two slings (F91: until 26 December both were off the motor from one picture to the next and went up, and no hand was near). Each man goes from his hand chain to his sling a hand's breadth under the hook,
+ * takes its legs together, slips it off and draws it up in his fist; when the hoist has it he lets go. `at`: metres ahead in the motor's frame, `side`: which leg he has, `top`: where it hangs, `hold`: height of his fist. Estimate: no source shows the unhooking. */
+export const SLING = { at: [1.075, 0.3], side: [1, -1], top: 1.05, hold: 0.95, leg: 0.075, narrow: 0.42, short: 0.28 } as const;
+/** How far the slings have been drawn together (0..1) at the way a of the car. */
+export const gathered = (a: number): number => ease((a - DROP.loose) / (DROP.unhook - DROP.loose));
+/** How far the empty hoist has gone up `sec` seconds after the unhooking (0..1), and by how many metres. */
+export const rising = (sec: number): number => ease((sec - 0.3) / 1.8);
+export const risen = (sec: number): number => (sec <= 0 ? 0 : 0.02 * ease(sec / 0.3) + (DROP.lift + 0.018) * rising(sec));
+/** The sling as drawn, in the motor's frame: narrower and shorter as it is gathered, its full length again as it goes up. */
+export function slingShape(k: number, up: number): THREE.Matrix4 { return new THREE.Matrix4().makeTranslation(0, SLING.top, 0).multiply(new THREE.Matrix4().makeScale(1 - (1 - SLING.narrow) * k, 1 - (1 - SLING.short) * k * (1 - up), 1)).multiply(new THREE.Matrix4().makeTranslation(0, -SLING.top, 0)); }
+/** Speed of the line of 1914 (m/s) by which the seconds after the unhooking are told from the car's way. */
+const PACE = 0.0305;
 /** From here on his right hand lets go of the nose. */
 const LET = 0.16;
 /** Part and palms for the two men. */
@@ -103,7 +115,12 @@ export function hoisted(q: { phase: HandlingPhase; u: number; slot?: number }, m
   // his left hand on the motor, the right one round the chain
   // the fist goes round the chain with the thumb up; the higher it is, the more it points up with the forearm (a level fist would need a wrist bent by 100 degrees)
   const s = Math.sin(man.heading), c = Math.cos(man.heading), p = handChain(car, slot).hand, up = Math.max(0, Math.min(1, (p[1] - (slot ? PLANK.top : 0) - 0.95) / 0.45)) * 0.75, f = Math.cos(up), fist: Palm = { p, out: [c - 0.15 * s, 0, -s - 0.15 * c], fingers: [(s + 0.15 * c) * f, Math.sin(up), (c - 0.15 * s) * f], thick: 0.02, w };
-  if (slot) return { x: e[12], y: e[13], z: e[14], yaw, on: "hands", left: { ...palm(GEAR), w: q.phase === "release" ? 1 : w }, right: { ...fist, w: q.phase === "start" ? 0 : w }, m };
+  if (a > DROP.down) { // from the chain to the sling, and with it until the hoist has it
+    const k = ease((a - DROP.down) / (DROP.loose - DROP.down)), q = new THREE.Vector3(SLING.side[slot] * SLING.leg * (1 - (1 - SLING.narrow) * gathered(a)), SLING.hold, SLING.at[slot]).applyMatrix4(m), end = slot ? CLEAR_OF_HOIST : DROP.free, off = slot ? DROP.free - 0.008 : DROP.unhook + 0.01;
+    q.y += risen((Math.min(a, off) - DROP.unhook) / PACE); /* he opens his hand, it does not go up with the hook */ const out = 6.75 * k * (1 - k) ** 2 * (slot ? 0.18 : 0.06); // in a bow before him: straight across it passed his bent shoulder and the arm flicked over
+    fist.p = [p[0] + (q.x - p[0]) * k + s * out, p[1] + (q.y - p[1]) * k, p[2] + (q.z - p[2]) * k + c * out]; fist.w = 1 - ease((a - off) / Math.min(slot ? 0.03 : 0.015, end - off));
+  }
+  if (slot) return { x: e[12], y: e[13], z: e[14], yaw, on: "hands", left: { ...palm(GEAR), w: q.phase === "release" ? 1 : w }, right: a > DROP.down ? fist : { ...fist, w }, m };
   const flat = (g: Grip, l: number, n: number, k: number): Palm => ({ ...palm(g), fingers: [l * c + n * s, 0, -l * s + n * c], w: k }), under = q.phase === "regrip" ? 1 - ease((a - LET) / (DROP.front - LET)) : w; // never both at once
-  return { x: e[12], y: e[13], z: e[14], yaw, on: "hands", left: flat(FRONT, 0.39, 0.92, w), right: a < DROP.front ? flat(LEAD, 0.2, 0.98, under) : { ...fist, w: q.phase === "regrip" ? ease((a - DROP.front) / (DROP.lower - DROP.front)) : w }, m };
+  return { x: e[12], y: e[13], z: e[14], yaw, on: "hands", left: flat(FRONT, 0.39, 0.92, q.phase === "release" ? 1 - ease((u - 0.7) / 0.3) : w), right: a > DROP.down ? fist : a < DROP.front ? flat(LEAD, 0.2, 0.98, under) : { ...fist, w: q.phase === "regrip" ? ease((a - DROP.front) / (DROP.lower - DROP.front)) : w }, m };
 }

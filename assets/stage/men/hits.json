@@ -877,34 +877,34 @@
    ]
   },
   "hoist_lead": {
-   "seconds": 10.067,
+   "seconds": 11.9,
    "hits": [
     {
-     "phase": 0.122,
+     "phase": 0.103,
      "hand": "L",
      "kind": "heel",
      "gain": -3.0
     },
     {
-     "phase": 0.191,
+     "phase": 0.162,
      "hand": "R",
      "kind": "heel",
      "gain": -3.0
     },
     {
-     "phase": 0.304,
+     "phase": 0.257,
      "hand": "L",
      "kind": "heel",
      "gain": 0.0
     },
     {
-     "phase": 0.751,
+     "phase": 0.635,
      "hand": "L",
      "kind": "heel",
      "gain": -2.0
     },
     {
-     "phase": 0.923,
+     "phase": 0.781,
      "hand": "R",
      "kind": "set",
      "gain": 3.0
@@ -975,10 +975,10 @@
    ]
   },
   "hoist_gear": {
-   "seconds": 9.167,
+   "seconds": 10.167,
    "hits": [
     {
-     "phase": 0.684,
+     "phase": 0.617,
      "hand": "R",
      "kind": "set",
      "gain": 2.0
@@ -998,6 +998,28 @@
      "phase": 0.706,
      "hand": "L",
      "kind": "heel",
+     "gain": 0.0
+    }
+   ]
+  },
+  "kit_lift": {
+   "seconds": 3.033,
+   "hits": [
+    {
+     "phase": 0.55,
+     "hand": "R",
+     "kind": "set",
+     "gain": -8.0
+    }
+   ]
+  },
+  "kit_seat": {
+   "seconds": 3.333,
+   "hits": [
+    {
+     "phase": 0.773,
+     "hand": "R",
+     "kind": "set",
      "gain": 0.0
     }
    ]
