@@ -36,7 +36,7 @@ export interface Held {
 export const WHEEL = { r: 0.381, tyre: 0.077, /** Half track; hubs ahead of and behind the middle of the car. */ track: 0.7112, axle: 1.27 } as const;
 /** kg. 25 lb with tyre: the figure the work content of op 33 already uses (chassis.B.op33.work, "about 25 lb each"), itself an `estimate`. */
 export const MASS = { wheel_f: 11.3, wheel_r: 11.3 } as const;
-const STEADY = (52 * Math.PI) / 180;
+const DRAPE = (35 * Math.PI) / 180, STEADY = (52 * Math.PI) / 180;
 /**
  * He lifts it by its wooden spokes, one in each hand, from below: the two that rise 30 degrees from the hub to either side, 20 cm out. The fingers go along his forearm, down and away from
  * him, under the spoke and up behind it, so it hangs in them and cannot slip. At the tread it would have to be held from below, and there an arm of 0.52 m only gets with the face over the
@@ -49,7 +49,8 @@ const spoke = (z: 1 | -1): Grip => {
   return { p: [-out[0] * HALF, OUT * Math.sin(SPOKE) - out[1] * HALF, z * OUT * Math.cos(SPOKE) - out[2] * HALF], out, fingers: [-c, -n[0] * s, -n[1] * s], thick: 2 * HALF };
 };
 export const GRIPS: Record<"wheel_top" | "wheel_left" | "wheel_right" | "wheel_steady", Grip> = {
-  wheel_top: { p: [0, WHEEL.r, 0], out: [0, -1, 0], fingers: [-1, 0, 0], thick: WHEEL.tyre },
+  /** The hand lies over the crown of the tyre, a little to the far side, the wrist above it: flat on top of it his arm was 6 cm too short and he hung over the wheel with one shoulder up (F44). */
+  wheel_top: { p: [-0.5 * WHEEL.tyre * Math.sin(DRAPE), WHEEL.r - 0.5 * WHEEL.tyre * (1 - Math.cos(DRAPE)), 0], out: [Math.sin(DRAPE), -Math.cos(DRAPE), 0], fingers: [-Math.cos(DRAPE), -Math.sin(DRAPE), 0], thick: WHEEL.tyre },
   wheel_left: spoke(1),
   wheel_right: spoke(-1),
   /** The left hand steadies the wheel on the hub while the right one is at the nut: on his left, 52 degrees up. */
@@ -175,15 +176,16 @@ export function holding(q: Pick<Handling, "phase" | "u" | "at"> & Partial<Pick<H
   const s = rolls ? 0 : q.phase === "regrip" ? stepUp(u) : 1, by = mix(BESIDE, NEAR, s), on = AHEAD * (1 - s); // beside him, ahead of him
   const h: Held = { x: man.x + ax * by + wx * on, y: WHEEL.r, z: man.z + az * by + wz * on, yaw: wrap(across + Math.PI / 2), on: q.phase === "reach" ? "row" : "floor", left: null, right: null };
   const G = GRIPS, top = (w: number): Palm => { // the fingers lie across the tyre, turned a little into his way while he walks
-    const p = palm(h, G.wheel_top, w), t = wrap(across - man.heading), f = man.heading + t * 0.5; p.fingers = [Math.sin(f), 0, Math.cos(f)]; return p;
+    const p = palm(h, G.wheel_top, w), t = wrap(across - man.heading), f = man.heading + t * 0.8, a = Math.sin(f), c = Math.cos(f), d = a * p.out[0] + c * p.out[2], v: V3 = [a - d * p.out[0], -d * p.out[1], c - d * p.out[2]], l = Math.hypot(...v); p.fingers = [v[0] / l, v[1] / l, v[2] / l]; return p;
   };
   const near = (p: Palm): void => { if (side > 0) h.left = p; else h.right = p; }, far = (p: Palm): void => { if (side > 0) h.right = p; else h.left = p; };
   const mine = side > 0 ? G.wheel_left : G.wheel_right, other = side > 0 ? G.wheel_right : G.wheel_left;
   if (q.phase === "reach") near(top(ease(u)));
   else if (q.phase === "grip" || q.phase === "roll" || q.phase === "move") near(top(1));
   else if (q.phase === "regrip") {
-    far(palm(h, other, part(u, 0.3, 0.68)));   // one hand has a spoke before the other leaves the tread
-    near(u < 0.77 ? top(1 - part(u, 0.68, 0.77)) : palm(h, mine, part(u, 0.77, 1)));
+    // he turns with his hand on the tread and goes down when he faces the wheel; one hand has a spoke before the other leaves the tread
+    far(palm(h, other, part(u, 0.45, 0.82)));
+    near(u < 0.88 ? top(1 - part(u, 0.82, 0.88)) : palm(h, mine, part(u, 0.88, 1)));
   } else if (car) {
     const hub = hubOf(car, q.at), yaw = wrap(car.heading + (sideOf(q.at) > 0 ? 0 : Math.PI));
     if (done) { h.x = hub[0]; h.y = hub[1]; h.z = hub[2]; h.yaw = yaw; h.on = "car"; }
