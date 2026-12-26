@@ -2,8 +2,8 @@ import * as THREE from "three/webgpu";
 import { describe, expect, it } from "vitest";
 import { Plant } from "../../core/test/helpers";
 import { AT_CAR } from "../../core/wheelkit";
-import { carried, deckMatrix, down, LOADS, mineOf, onTruck, places, spot } from "../../deliver";
-import type { Deck } from "../../contract";
+import { ahead, carried, course, deckMatrix, down, LOADS, mineOf, onTruck, places, spot } from "../../deliver";
+import type { Carried } from "../../contract";
 
 // F124, D277: in 1913 every part comes from its truck to its stand in the hands of the men of that round. Ten minutes of the plant at 30 pictures a second, all deliveries.
 const MINUTES = Number(process.env.DELIVER_MIN ?? 10), HAND = 0.1; // a hand's breadth (m)
@@ -14,7 +14,7 @@ const MID: Record<string, [number, number, number]> = { front_axle: [0, 0.35, 1.
 describe("1913: from the truck to the floor", () => {
   it("every part goes in the hands of the men of its round, never jumps and lies where it stays", { timeout: 3_600_000 }, () => {
     const p = new Plant("1913"); p.step(0.1);
-    const A = (p.director as unknown as { choreo: { fleet: { plans: { key: string; truck: string; round: { component: string; men: string[]; locations: number[]; dropT: number[] }; jobs: { t: number; f: number; down: number; stop: number; men: string[]; carried: { unit: number; from: Deck; to: number | Deck } }[] }[] } } }).choreo;
+    const A = (p.director as unknown as { choreo: { fleet: { plans: { key: string; truck: string; round: { component: string; men: string[]; locations: number[]; dropT: number[] }; jobs: { t: number; f: number; down: number; stop: number; men: string[]; carried: Carried }[] }[] } } }).choreo;
     type Way = { comp: string; stand: number; last: Map<string, THREE.Vector3>; bare: string[]; step: number; start: number; end: number; stood: number; off: number; seen: number; truck: number; down: number; due: number };
     const ways = new Map<string, Way>(), t0 = p.step(1 / 30).t, whole = new Set<string>();
     for (let i = 0; i < MINUTES * 1800; i++) {
@@ -27,7 +27,7 @@ describe("1913: from the truck to the floor", () => {
         const T = trucks.get(q.truck)!; if (places(L).length > 1) w.stood = Math.max(w.stood, T.rolled); // one-man parts: another man may push on once the part is off
         const names = onTruck(comp, j.carried.unit, j.carried.from.nose), floor = down(comp, stand, j.carried.unit);
         j.men.forEach((id, slot) => {
-          const m = men.get(id)!, h = m.handling; if (!mineOf(L, slot).first) return;
+          const m = men.get(id)!, h = m.handling; if (!mineOf(L, slot).first) return; if (f.t > j.down + (course(j.carried).ms.release - ahead(L, slot)) * j.f) return; // his wheels are down already
           if (!h?.load || h.load.to !== stand || h.slot !== slot) { if (w!.last.size === names.length || !w!.last.has(`${L.pieces[mineOf(L, slot).piece].items[0]}`)) w!.bare.push(`${id} without it`); return; }
           const s = spot(h); w!.off = Math.max(w!.off, Math.hypot(m.x - s.x, m.z - s.z)); if (h.load.down && h.phase === "reach") return;
           const c = carried(h, m); c.items.forEach((M, k) => {
@@ -42,6 +42,7 @@ describe("1913: from the truck to the floor", () => {
     const late = all.map((w) => (w.down - w.due) / 1000), n = (f: (x: number) => boolean): number => late.filter(f).length;
     console.log(`${all.length} deliveries of ${new Set(all.map((w) => w.comp)).size} components; longest step between two pictures ${worst((w) => w.step)} m; from its place on the truck ${worst((w) => w.start)} m; to its place on the floor ${worst((w) => w.end)} m; truck from its place ${worst((w) => w.truck)} m; men from theirs ${worst((w) => w.off)} m; not in hands ${all.filter((w) => w.bare.length).length}`);
     console.log(`down within 0.3 s of the moment of the simulation: ${n((x) => Math.abs(x) <= 0.3)}; earlier ${n((x) => x < -0.3)} (over 10 s: ${n((x) => x < -10)}, most ${(-Math.min(...late)).toFixed(1)} s); later ${n((x) => x > 0.3)} (over 3 s: ${n((x) => x > 3)}, over 10 s: ${n((x) => x > 10)}, most ${Math.max(...late).toFixed(1)} s)`);
+    for (const [k, w] of l) if (w.down - w.due > 15_000) console.log(`late ${w.comp} ${k} ${((w.down - w.due) / 1000).toFixed(0)} s, down at ${((w.down - t0) / 1000).toFixed(0)} s`);
     expect(new Set(all.map((w) => w.comp)).size).toBe(Object.keys(LOADS).length); expect(AT_CAR.length).toBe(4);
     expect(l.filter(([, w]) => w.bare.length).map(([k, w]) => `${w.comp} ${k}: ${w.bare[0]}`)).toEqual([]);
     for (const w of all) { expect(w.step, `${w.comp} at stand ${w.stand}`).toBeLessThan(HAND); expect(w.start, w.comp).toBeLessThan(0.03); expect(w.end, w.comp).toBeLessThan(0.03); expect(w.truck, w.comp).toBeLessThan(0.02); expect(w.off, w.comp).toBeLessThan(0.12); }

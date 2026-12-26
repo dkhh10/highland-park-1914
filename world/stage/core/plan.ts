@@ -77,7 +77,7 @@ export const A = {
   /** Walking lanes (ft): between the two rows, window aisle, west aisle. */
   walk: { C: 790.2, E: 811.2, W: 771.6 },
   /** Loading docks at the south end: truck rows and the stock behind them (ft). */
-  dockCols: 24, dockY: 112.5, dockStockY: 100.9, dockX: [745.5, 815.5] as [number, number], crossY: 119.9, crossBackY: 117.2,
+  dockCols: 30, dockY: 112.5, dockStockY: 100.9, dockX: [745.5, 815.5] as [number, number], crossY: 119.9, crossBackY: 117.2,
   /** Finished cars of row 1 go round the north end of the rows (ft). */
   northY: 730,
   /** Gap line used for walking, measured from the car on the south side of the gap (m). */

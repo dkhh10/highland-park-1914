@@ -12,7 +12,7 @@ import { Track } from "./track";
 
 export type Round = FloorView["rounds"][number];
 /** A piece in the hands of its men: ms at which the first hand reaches out, share of the usual seconds, ms at which it is down. */
-export interface Job { t: number; f: number; down: number; carried: Carried; /** Stop it is for; -1: loading. */ stop: number; /** The men by their places in the table of the part. */ men: string[] }
+export interface Job { t: number; f: number; down: number; carried: Carried; /** Stop it is for; -1: loading. */ stop: number; /** The men by their places in the table of the part. */ men: string[]; /** Ms it has waited for them. */ late?: number }
 /** The truck goes along a track between these ms. */
 export interface Leg { t0: number; t1: number; track: Track; home?: true }
 export interface Plan {
@@ -72,6 +72,10 @@ export interface Made { plan: Plan; /** s by which each piece is down before its
 const jobMs = (c: Course, f: number): number => lasts(c) * f;
 /** After the unit is off the truck and he is out of its way it may go on (one-man parts: another man is at the bar). */
 const clearMs = (c: Course, f: number): number => (c.ms.reach + c.ms.grip + c.ms.lift) * f + 350;
+/** Ms from a stand to the bar of the truck at the next stop. */
+const toBar = (foot: { x: number; z: number }, x: number, z: number): number => 1000 * (TURN + 0.4 + Math.hypot(foot.x - x, foot.z - (z + 1.65)) / STEP);
+/** Which of the round's men has the bar on this leg. */
+export const barman = (p: Plan, leg: number): number => (single(p.round.component) ? leg % p.round.men.length : 0);
 const single = (comp: string): boolean => LOADS[comp].pieces.length === 1 && LOADS[comp].pieces[0].men.length === 1;
 
 /** Those of the others who come into this stretch of the aisle in that time. */
@@ -93,9 +97,10 @@ function standing(near: readonly Plan[], x: number, z: number, t0: number, t1: n
 
 export function make(key: string, r: Round, truck: Truck, from: number, stock: Deck, /** Places in the stock, and how many units have been taken from it. */ stocked: number[], taken: number, others: readonly Plan[], hurry = false): Made {
   const comp = r.component, n = r.locations.length, row = A.rows[r.row], P = wx(row.pocket), one = single(comp), H = places(LOADS[comp]).length, slot = slots(comp, n), all = others.filter((o) => o.key !== key && o.way.length);
-  const men = (): string[] => (one ? [r.men[Math.min(1, r.men.length - 1)]] : Array.from({ length: H }, (_, i) => r.men[i % r.men.length]));
+  // one-man parts: the two of the round take turns. Who has pushed the truck to a stand lifts there, the other comes from the stand before to the bar and pushes on (estimate; with one of them carrying everything the gang fell behind at every stand)
+  const men = (j: number): string[] => (one ? [r.men[j % r.men.length]] : Array.from({ length: H }, (_, i) => r.men[i % r.men.length]));
   const zs = new Array<number>(n), grab = new Array<number>(n), down = new Array<number>(n), off = new Array<number>(n), f = new Array<number>(n).fill(1), cs = new Array<Carried>(n), C = new Array<Course>(n), legs = new Array<Leg>(n); let clashes = 0;
-  const pre = one ? 900 : 2300; // who comes from the bar has to walk round to the side of the truck
+  const pre = one ? 1900 : 2300; // who comes from the bar has to walk round to the side of the truck
   // from the last stand back to the first: each piece is down at its moment, earlier only when the men or the truck could not be at the next stand in time otherwise, or when another truck stands there then
   for (let j = n - 1; j >= 0; j--) {
     let best = Infinity, bad = 0; const nominal = stopZ(comp, r.locations[j]), near = about(all, P, nominal + 6, (j < n - 1 ? zs[j + 1] : nominal) - 6, r.dropT[j] - 75_000, (j < n - 1 ? grab[j + 1] : r.dropT[j]) + 9000); let keep: (() => void) | null = null;
@@ -107,8 +112,8 @@ export function make(key: string, r: Round, truck: Truck, from: number, stock: D
           // when must this piece be down, so that the truck and the man are at the next one in time?
           let d = r.dropT[j], t1 = 0, t0 = 0; const own = K.ms.release * g;
           if (track) {
-            const T = takes(track.total, hurry ? FASTEST : 1.75) * 1000; t1 = grab[j + 1] - pre - late * 1000; t0 = t1 - T; const e = spot({ load: cs[j + 1], phase: "reach", u: 0, slot: 0 });
-            d = one ? Math.min(d, grab[j + 1] - own - (Math.hypot(foot.x - e.x, foot.z - e.z) / STEP) * 1000 - 1300, t0 - clearMs(K, g) + jobMs(K, g)) : Math.min(d, t0 - own - 1000 * (TURN + bar / STEP));
+            const T = takes(track.total, hurry ? FASTEST : 1.75) * 1000; t1 = grab[j + 1] - pre - late * 1000; t0 = t1 - T;
+d = one ? Math.min(d, t0 - clearMs(K, g) + jobMs(K, g), j + 2 < n ? legs[j + 2].t0 - own - toBar(foot, P, zs[j + 1]) : Infinity) : Math.min(d, t0 - own - 1000 * (TURN + bar / STEP));
           }
           d -= w * 1000; const a = d - jobMs(K, g), b = one ? a + clearMs(K, g) : d + own + 1000 * (TURN + bar / STEP);
           let q = (hurry ? 1.2 : 0.3) * (r.dropT[j] - d) / 1000 + (hurry ? 0.5 : 1.5) * (1 - g) + Math.abs(o) * 0.8 + late * 0.05 + (lane === "P" ? 0.05 : 0); if (q >= best) continue;
@@ -127,7 +132,7 @@ export function make(key: string, r: Round, truck: Truck, from: number, stock: D
   } if (bad > 0.1) clashes++; }
   if (!hurry && legs[0].t0 < from + SETOFF) return make(key, r, truck, from, stock, stocked, taken, others, true);
   const plan: Plan = { key, rest: n, leave: 0, round: r, truck: truck.id, dock: truck.dock, to: -1, legs, jobs: [], stops: zs, from, end: Infinity, seen: from, held: 0, lost: [], first: 0, way: new Float32Array(0) };
-  for (let j = 0; j < n; j++) plan.jobs.push({ t: grab[j], f: f[j], down: down[j], carried: cs[j], stop: j, men: men() });
+  for (let j = 0; j < n; j++) plan.jobs.push({ t: grab[j], f: f[j], down: down[j], carried: cs[j], stop: j, men: men(j) });
   // men who come home too late for that set off as soon as they are there, hurry, and are behind until they have caught up: what they bring is then down a little after its moment
   if (legs[0].t0 < from + SETOFF) { delay(legs[0], from + SETOFF, FASTEST); follow(plan); }
   // --- loading: every piece from the stock onto the deck, one after the other, in the time that is left
@@ -136,7 +141,7 @@ export function make(key: string, r: Round, truck: Truck, from: number, stock: D
   // as many as they can do if they hurry; the lowest lay there before
   let hand = 0, need = one2 > 1 ? each[n - 1] / 2 : 0; while (hand < n && (need + each[n - 1 - hand] / one2) * BRISK < room) need += each[n - 1 - hand++] / one2;
   const g = Math.min(1, room / Math.max(1, need)); let t = T0; plan.rest = n - hand;
-  for (let i = n - hand; i < n; i++) { const c = course_(i, stocked[stocked.length - 1 - (taken++ % stocked.length)]); list.push({ t, f: g, down: t + jobMs(course(c), g), carried: c, stop: -1, men: one ? [r.men[one2 > 1 ? 1 - (i % 2) : 0]] : men() }); t += (each[i] * g) / one2; }
+  for (let i = n - hand; i < n; i++) { const c = course_(i, stocked[stocked.length - 1 - (taken++ % stocked.length)]); list.push({ t, f: g, down: t + jobMs(course(c), g), carried: c, stop: -1, men: one ? [r.men[one2 > 1 ? 1 - (i % 2) : 0]] : men(0) }); t += (each[i] * g) / one2; }
   plan.jobs = [...list, ...plan.jobs]; plan.leave = leaves(plan); plan.seen = from;
   sample(plan);
   return { plan, early: plan.jobs.filter((q) => q.stop >= 0).map((q) => (r.dropT[q.stop] - q.down) / 1000), clash: clashes, load: hand / n };
@@ -149,20 +154,19 @@ function follow(p: Plan): void {
   if (last) delay(p.legs[0], last.down + course(last.carried).ms.release * last.f + 1000, FASTEST);
   const l = p.jobs.filter((j) => j.stop >= 0);
   l.forEach((j, k) => {
-    const c = course(j.carried); let a = Math.max(j.t, p.legs[k].t1 + pre), o = l[k - 1];
-    if (one && o) { const e = spot({ load: { ...o.carried, down: true }, phase: "release", u: 1, slot: 0 }), b = spot({ load: j.carried, phase: "reach", u: 0, slot: 0 }); a = Math.max(a, o.down + course(o.carried).ms.release * o.f + (Math.hypot(e.x - b.x, e.z - b.z) / STEP) * 1000 + 300); }
+    const c = course(j.carried); const a = Math.max(j.t, p.legs[k].t1 + pre), o = l[k - 1];
     j.down += a - j.t; j.t = a; const foot = spot({ load: { ...j.carried, down: true }, phase: "release", u: 1, slot: 0 }), next = p.legs[k + 1];
-    if (next && !next.home) delay(next, one ? a + clearMs(c, j.f) : j.down + c.ms.release * j.f + 1000 * (TURN + Math.hypot(foot.x - P, foot.z - (p.stops[k] + 1.65)) / STEP), FASTEST);
+    if (next && !next.home) delay(next, one ? Math.max(a + clearMs(c, j.f), o ? o.down + course(o.carried).ms.release * o.f + toBar(spot({ load: { ...o.carried, down: true }, phase: "release", u: 1, slot: 0 }), P, p.stops[k]) : 0) : j.down + c.ms.release * j.f + 1000 * (TURN + Math.hypot(foot.x - P, foot.z - (p.stops[k] + 1.65)) / STEP), FASTEST);
   });
   p.leave = leaves(p); const h = p.legs[p.legs.length - 1]; if (h.home) { delay(h, p.leave, EMPTY); p.end = h.t1; }
 }
 /** Nobody lifts what he does not stand at, and no truck rolls without its man at the bar: what should begin between the last look and t waits until they are there, and all that follows waits with it. True: it had to wait. */
-export function wait(p: Plan, t: number, there: (j: Job) => boolean, bar: () => boolean): boolean {
+export function wait(p: Plan, t: number, there: (j: Job) => boolean, bar: (leg: number) => boolean): boolean {
   let held = false; const step = 120;
-  for (const j of p.jobs) if (j.t > p.seen && j.t <= t && !there(j)) { const by = t + step - j.t; for (const q of p.jobs) if (q.stop < 0 ? j.stop < 0 && q.t >= j.t : q === j) { q.t += by; q.down += by; } held = true; break; }
+  for (const j of p.jobs) if (j.t > p.seen && j.t <= t && !there(j)) { const by = t + step - j.t; j.late = (j.late ?? 0) + by; for (const q of p.jobs) if (q.stop < 0 ? j.stop < 0 && q.t >= j.t : q === j) { q.t += by; q.down += by; } held = true; break; }
   // kept from the stock too long: what is not in anybody's hands by then goes up unseen like the rest, or the whole round would come late
   if (held && p.jobs.some((q) => q.stop < 0 && q.t > t)) { p.held += t - p.seen; if (p.held > 2500) { for (const q of p.jobs) if (q.stop < 0 && q.t > t) p.lost.push(q.carried.to2!); p.jobs = p.jobs.filter((q) => q.stop >= 0 || q.t <= t); } }
-  if (!held) for (const l of p.legs) if (l.t0 > p.seen && l.t0 <= t && !bar()) { delay(l, t + step, l.home ? EMPTY : FASTEST); held = true; break; }
+  if (!held) for (const l of p.legs) if (l.t0 > p.seen && l.t0 <= t && !bar(p.legs.indexOf(l))) { delay(l, t + step, l.home ? EMPTY : FASTEST); held = true; break; }
   if (held) { follow(p); sample(p); } p.seen = t; return held;
 }
 /** From the stock round the tail of the truck to its gang's side. */
@@ -190,8 +194,8 @@ export function home(p: Plan, dock: number, others: readonly Plan[]): { clash: n
 }
 
 // ------------------------------------------------------------------ all of them
-/** The trucks of the hall: always the same ones; nine have a rack for wheels. More than are ever out at once (42 counted), so nobody waits for one. The number is an estimate. */
-const TRUCKS = 52, RACKS = 9;
+/** The trucks of the hall: always the same ones; eight have a rack for wheels. More than are ever at work at once (46 counted), so nobody waits for one. The number is an estimate. */
+const TRUCKS = 49, RACKS = 8;
 export interface Fleet { /** Units taken so far from the stock of each component. */ taken: Record<string, number>; plans: Plan[]; trucks: Truck[]; /** Until when each man is busy with his last round (ms). */ men: Map<string, number>; /** Legs on which no way clear of all others was found, legs, homes without a free dock. */ tight: number; legs: number; full: number }
 const usable: number[] = Array.from({ length: A.dockCols }, (_, k) => k).filter((k) => !IN_WAY(k));
 export const fleet = (): Fleet => ({ taken: {}, plans: [], trucks: Array.from({ length: TRUCKS }, (_, i) => ({ id: `truck.${i + 1}`, rack: i < RACKS, dock: -1, heading: NORTH })), men: new Map(), tight: 0, legs: 0, full: 0 });
@@ -221,7 +225,7 @@ export function advance(F: Fleet, rounds: readonly Round[], comps: readonly { id
     const m = make(key, r, truck, from, stockAt(i, comps.length), slots(r.component, comps[i].truckLoad), F.taken[r.component] ?? 0, F.plans); F.taken[r.component] = (F.taken[r.component] ?? 0) + m.plan.jobs.filter((q) => q.stop < 0).length; F.plans.push(m.plan); made.push(m); F.tight += m.clash; F.legs += r.locations.length;
     if (m.plan.leave < t + 1500) go(m.plan);
   }
-  if (jump) { let k = 0; const s = taken(F, t); for (const q of F.trucks) if (q.dock < 0) { while (k < usable.length && s.has(usable[usable.length - 1 - k])) k++; q.dock = usable[Math.max(0, usable.length - 1 - k)]; k++; } }
+  if (jump) { const s = taken(F, t), l = [...usable].reverse().concat(Array.from({ length: A.dockCols }, (_, k) => k).filter(IN_WAY)).filter((k) => !s.has(k)); for (const q of F.trucks) if (q.dock < 0) q.dock = l.shift() ?? 0; }
   for (const p of F.plans) if (p.to >= 0 && p.end <= t) { const q = F.trucks.find((e) => e.id === p.truck)!; if (!F.plans.some((o) => o !== p && o.truck === p.truck && o.from >= p.from)) q.dock = p.to; }
   F.plans = F.plans.filter((p) => Math.max(p.end, p.round.endT) > t - 1000); return made;
 }

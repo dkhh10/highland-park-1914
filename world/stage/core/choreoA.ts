@@ -16,7 +16,7 @@ import { CARRY, CREW, GANG_PLACES, HAUL, HAUL_PACE, HAUL_TOP, KIT_USED_AT, ON_CA
 import { A, CAR, FT, COLUMN_X, COLUMN_Z, columnBox, EAST, HALL, KIT_AT, NORTH, SHAFTS_FT, TRUCK_OPENINGS_Z, WAIT_SPOTS, local, standAt, standHeading, wx, wz, B } from "./plan";
 import { routeA, type P2 } from "./route";
 import { LOADS, course, places as holds, slots, spot, ahead, lagOf } from "../deliver";
-import { advance, dockAt, fleet, stockAt, trailAt, truckAt, wait, type Fleet, type Job, type Plan } from "./rounds";
+import { advance, barman, dockAt, fleet, stockAt, trailAt, truckAt, wait, type Fleet, type Job, type Plan } from "./rounds";
 import { WheelCrewA } from "./wheelsA";
 import { freeFor, gives, inWay, wayOut, type Way } from "./way";
 export { dockAt } from "./rounds";
@@ -406,7 +406,7 @@ export class ChoreoA {
       if (this.jump) { p.seen = t; continue; }
       const busy = F.plans.some((o) => o !== p && o.truck === p.truck && o.from < p.from && o.end > t);
       const there = (j: Job): boolean => !(busy && j.stop < 0) && j.men.every((m, slot) => { const a = this.agents.get(m), q = spot({ load: j.carried, phase: "reach", u: 0, slot }); return !a || Math.hypot(a.x - q.x, a.z - q.z) < 0.08; });
-      const bar = (): boolean => { if (busy) return false; const q = truckAt(p, p.seen), [x, z] = local(q.x, q.z, q.heading, -(TRUCK.half + 0.7), 0), a = this.agents.get(p.round.men[0]); return !a || Math.hypot(a.x - x, a.z - z) < 0.3; };
+      const bar = (leg: number): boolean => { if (busy) return false; const q = truckAt(p, p.seen), [x, z] = local(q.x, q.z, q.heading, -(TRUCK.half + 0.7), 0), a = this.agents.get(p.round.men[barman(p, leg)]); return !a || Math.hypot(a.x - x, a.z - z) < 0.3; };
       if (wait(p, t, there, bar)) for (const o of F.plans) if (o !== p && o.from > p.from && o.from < p.end && o.round.men.some((m) => p.round.men.includes(m))) o.from = p.end;
       if (p.end < Infinity) for (const m of p.round.men) F.men.set(m, Math.max(F.men.get(m) ?? 0, p.end));
     }
@@ -427,18 +427,17 @@ export class ChoreoA {
       const handling: Handling = { part: L.part, at: floor ? L.lays : L.takes, slot, crew: holds(L).filter((o) => o.piece === holds(L)[slot].piece).length, phase, u, ms: ms * j.f, carId: null, load, ...(L.both && phase !== "move" ? {} : {}) };
       return { ...base, key, ...at, fixed: true, action: "work", going: phase === "move" ? "carry" : "walk", reach: floor ? "floor" : "waist", target: [at.x + Math.sin(at.heading) * 0.5, floor ? 0.3 : 0.8, at.z + Math.cos(at.heading) * 0.5], carrying: L.arms && held ? name : null, handling };
     }
-    const q = this.rolling.find((r) => r.id === p.truck)!, coming = p.legs.find((l) => l.t1 > t), first = p.legs[0].t0, pushes = i === 0;
+    const q = this.rolling.find((r) => r.id === p.truck)!, coming = p.legs.find((l) => l.t1 > t), leg = Math.max(0, q.leg + (q.leg >= 0 && t > p.legs[q.leg].t1 + 500 ? 1 : 0)), turns = holds(L).length === 1, rank = turns ? (i === barman(p, leg) ? 0 : 1) : i, pushes = turns || i === 0;
     if (next) {
       const slot = next.men.indexOf(m), at = spot({ load: next.carried, phase: "reach", u: 0, slot }), a = this.agents.get(m), far = a ? Math.hypot(a.x - at.x, a.z - at.z) : 0, by = next.t - 150;
       // from the floor straight on to where the truck will stand next; with a long way before them they go with it. Who pushes stays at the bar until it stands
       const free = !pushes || !coming || coming.t0 > next.t || t > coming.t1 - 50 || next.stop < 0;
-      if (free && (next.stop < 0 || (next.stop === 0 ? t > p.legs[0].t1 - 3500 : (next.t - t) / 1000 < 4 + far / 1.2 || far < 5))) return { ...base, key: `next:${p.key}:${p.jobs.indexOf(next)}`, ...at, action: "wait", target: null, carrying: null, by: t < by - 900 ? by - 600 : t, max: 2.1, ...(far < 4.5 ? { via: [] } : {}) };
+      if (free && (next.stop < 0 || (next.stop === 0 ? t > p.legs[0].t1 - 3500 : (next.t - t) / 1000 < 4 + far / 1.2 || far < 5))) return { ...base, key: `next:${p.key}:${p.jobs.indexOf(next)}${(next.late ?? 0) > 3000 && far < 4 ? "!" : ""}`, ...at, /* kept from it by a kit that was laid in his way: he steps over the corner of it */ fixed: (next.late ?? 0) > 3000 && far < 4, action: "wait", target: null, carrying: null, by: t < by - 900 ? by - 600 : t, max: 2.1, ...(far < 4.5 ? { via: [] } : {}) };
     }
-    void first;
     // one man at the bar behind the truck, which is 0.58 m wide (cars, plant.py): two do not fit side by side. The others come after him in single file: beside
     // the truck they would walk through piers, shafts and the men who wait along the columns. They go where the truck has gone, not where its tail swings
-    const back = TRUCK.half + 0.7 + (FILE0 + (FILE - FILE0) * Math.min(1, q.s / 4)) * i, trail = q.leg >= 0 && (q.v > 0.02 || i > 0) ? trailAt(p, q, back) : null, [x, z] = trail ?? local(q.x, q.z, q.heading, -back, 0), rolls = q.v > 0.02;
-    return { ...base, key: `push:${p.key}`, x, z, heading: trail && Math.hypot(q.x - x, q.z - z) > 0.2 ? faceTo(x, z, q.x, q.z) : q.heading, action: !rolls ? "wait" : pushes ? "push_truck" : "walk", going: pushes && rolls ? "push_truck" : "walk", target: null, carrying: null, track: true, max: 3.2, pace: q.v };
+    const back = TRUCK.half + 0.7 + (FILE0 + (FILE - FILE0) * Math.min(1, q.s / 4)) * rank, trail = q.leg >= 0 && (q.v > 0.02 || rank > 0) ? trailAt(p, q, back) : null, [x, z] = trail ?? local(q.x, q.z, q.heading, -back, 0), rolls = q.v > 0.02;
+    return { ...base, key: `push:${p.key}`, x, z, heading: trail && Math.hypot(q.x - x, q.z - z) > 0.2 ? faceTo(x, z, q.x, q.z) : q.heading, action: !rolls ? "wait" : rank === 0 ? "push_truck" : "walk", going: rank === 0 && rolls ? "push_truck" : "walk", target: null, carrying: null, track: true, max: 3.2, pace: q.v };
   }
 
   // ------------------------------------------------------------------ finished cars
