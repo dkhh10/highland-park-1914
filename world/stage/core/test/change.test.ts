@@ -24,6 +24,19 @@ describe("the change of year on the ride", () => {
     expect(old[old.length - 1]).toBe(0); expect(now[0]).toBe(0);
     expect(c.view(F, 0)).toBe(F);
   });
+  it("lets the men beside the visitor walk up to their places: nobody jumps, nobody is quicker than a brisk walk, all stand where they belong before it is over", () => {
+    let year = "1913" as Year; const c = new Change({ hold: () => undefined, reveal: () => undefined, release: () => undefined, turn: (y) => { year = y; } }), man = (id: string, x: number, z: number) => ({ id, x, y: 0, z, heading: 1, action: "wait", speed: 0, handling: null }), G = { men: [man("w32", -1, -2), man("w33", 1.2, -2.1), man("w34", -1, -2.7), man("w9", -4, -2)], cars: [], trucks: [], piles: [], events: [] } as unknown as StageFrame;
+    c.start("1914", false, true); const was = new Map<string, number>(), first = new Map<string, number>(); let most = 0, walked = 0;
+    for (; c.running; ) {
+      c.advance(1 / 60); if (year === "1913" || !c.running) continue;
+      const f = c.view(G, 0, 0), at = (id: string) => f.men.find((m) => m.id === id)?.z; if (f.men.some((m) => m.action === "walk")) walked++;
+      for (const m of f.men) { const z = was.get(m.id); if (z === undefined) first.set(m.id, m.z); else most = Math.max(most, Math.abs(m.z - z) * 60); was.set(m.id, m.z); if (m.action === "walk") expect(m.speed).toBeGreaterThan(0); }
+      if (at("w32") !== undefined && at("w34") !== undefined) expect(at("w32")! - at("w34")!).toBeGreaterThan(0.45);
+    }
+    expect(walked).toBeGreaterThan(60); expect(most).toBeGreaterThan(1); expect(most).toBeLessThan(1.8); // m/s: the fastest walk of the choreography
+    expect(first.get("w32")).toBeLessThan(-3.5); expect(first.get("w9")).toBe(-2); // who is not beside him is simply there
+    for (const m of G.men) expect(was.get(m.id)).toBeCloseTo(m.z, 2); expect(c.view(G, 0, 0)).toBe(G);
+  });
   it("leaves the key's change as it was: in full the first time, then short", () => {
     const c = new Change({ hold: () => undefined, reveal: () => undefined, release: () => undefined, turn: () => undefined }), long = () => { let t = 0; for (; c.running; t += 1 / 60) c.advance(1 / 60); return t; };
     c.start("1914"); expect(long()).toBeCloseTo(6.95, 1); c.start("1914"); expect(long()).toBeCloseTo(1.1, 1); expect(c.view(F, 0)).toBe(F);

@@ -24,27 +24,27 @@ const LATER = 1.7;
 /** The mounts. The usual one, behind the driver's place; HIGH for the dash; for the long way of 1914 higher, so that the men who pass are seen with their hands and what they do, and no face or cap is level with the lens; for the last scene, with the driver on, a little back. */
 export const MOUNT: Mount = { eye: [-1.0, 0, 1.66], at: [1.7, 0, 0.75] }, LOW: Mount = { eye: [-1.3, 0, 1.8], at: [1.9, 0, 0.65] }, HIGH: Mount = { eye: [-1.05, 0, 2.15], at: [1.9, 0, 0.7] }, BACK: Mount = { eye: [-2.3, 0.3, 1.8], at: [1.5, 0, 0.9] };
 /** The finished car of 1913 is so far along the row when the hall begins to empty (z, m). */
-const AWAY_Z = -91;
+const AWAY_Z = -88.3;
 /** Cars of the simulation (seed 1) and their hours: found by looking through both years (test: they are still there). 1913: the stand of the window row where in 1914 the motor comes down. 1914: line 1, close along the windows, so that piers and men pass at arm's length. */
 export const RIDE: Record<Year, { car: number; scenes: Scene[]; /** Men who must have hold of it before it goes. */ there: number; /** The year is over when it is so far on its way. */ gone(c: CarPose): boolean }> = {
   "1913": {
     car: 2219, there: 2, gone: (c) => c.z < AWAY_Z,
     scenes: [
-      { from: 2100, to: [2114.9] }, // the hall; three men bring the frame
-      { from: 2355.8, to: [2366.7], lead: [23.6, 0.1] }, // two men bring the front wheels, put them on and run the nuts down
-      { from: 2697.4, to: [2704, 2803.4, 2812, 2833], lead: [9, 0.1] }, // the motor; the gang at work all round the car; dash and steering wheel: lifted, brought, set, held till it stands; and on
-      { from: 3262, to: [3263], lead: [20, 0.1] }, // two men take it out
+      { from: 2103.2, to: [2114.7, 2141.5] }, // the hall; three men bring the frame, bolt it on
+      { from: 2355.9, to: [2366.7, 2377], lead: [23.6, 0.1] }, // two men bring the front wheels, put them on and run the nuts down
+      { from: 2697.2, to: [2704.7, 2803.6, 2811.5, 2830], lead: [9, 0.1] }, // the motor; the gang at work all round the car; dash and steering wheel: lifted, brought, set, held till it stands; and on
+      { from: 3234, to: [3234.05, 3262.2, 3263.9], lead: [20, 0.1] }, // the last work; two men take it out
     ],
   },
   "1914": {
     car: 729, there: 1, gone: (c) => c.x > HALL.maxX + 1.4,
     scenes: [
       // the line is there, then the cars, then the men; the chain takes the bare frame along; the motor swings in on its hoist, hangs while the man takes the chain, goes down; the two gather their slings in the hand and let them go
-      { from: 2126, to: [2128, 2170.6, 2171.9, 2178.8, 2183] },
+      { from: 2146.9, to: [2150, 2170.6, 2171.9, 2178.8, 2183] },
       { from: 2703.8, to: [2710.3, 2714], mount: HIGH }, // dash and steering wheel, set on by hand
       { from: 3383, to: [3383.2, 3705.5, 3712.2], mount: LOW }, // the long way, without a cut, along the stretch where most is being done beside a car (found by a search over a day's cars); it ends in the front wheels
       // Off the chain: the driver walks up, gets on, and out under its own power. The choreography knows this car only while it is on the line, so it is set up there and runs on unseen.
-      { from: 5039.6, to: [5041.6], lead: [342, 0.4], mount: BACK },
+      { from: 5039.8, to: [5041.6], lead: [342, 0.4], mount: BACK },
     ],
   },
 };
@@ -55,7 +55,7 @@ export const FINEST = 0.1;
 /** Whoever takes the car out comes when he is free, not by the clock: longest wait for him, and longest last scene (s of the plant). */
 const PATIENCE = 240, LAST = 24;
 
-/** 1913 on foot. Seconds since the scene began; where he stands and the point he looks at, on the car's stand: ahead (to the windows), to the left (north), the point also above the floor (m). All estimates. */
+/** 1913 on foot. Seconds since the scene began; where he stands and the point he looks at, on the car's stand: ahead (to the windows), to the left (north), the point also above the floor (m); when the car rolls away, the point goes with it. Each scene begins where the one before it ends, and there he stands: time is left out, his place is not. All estimates. */
 type Step = readonly [s: number, a: number, l: number, toA: number, toL: number, toY: number];
 /** Eye above the floor (m), and by how much it rises and falls with his steps at walking pace; length of a step. */
 export const EYE = 1.64;
@@ -63,13 +63,13 @@ export const EYE = 1.64;
 const UP = 1.1;
 const BOB = 0.012, STRIDE = 0.68;
 export const WALK: readonly (readonly Step[])[] = [
-  [[0, 2.6, -10.4, 1.7, 3, 0.95], [1.5, 2.6, -9.75, 1.6, 3, 0.9], [5, 2.55, -6.7, 1.3, 1.6, 0.8], [8, 2.5, -3.6, 0.8, 0.9, 0.7], [10, 2.45, -2.1, 0.3, 0.6, 0.62], [11.7, 2.4, -1.85, 0.1, 0.4, 0.6], [13.6, 2.35, -1.75, 0.1, 0.3, 0.6], [14.9, 1.75, -1.55, 0.3, 0.3, 0.6]],
-  [[0, -0.5, -1.0, 1.2, 0.85, 0.65], [1.8, -0.98, -0.97, 1.3, 0.25, 0.62], [9.2, -1.02, -0.95, 1.25, 0.2, 0.55], [10.9, -0.95, -0.96, 1.25, 0.2, 0.55]],
-  [[0, 2.5, -2.3, 0.8, 0.9, 0.75], [1.8, 2.62, -1.65, 0.75, 0.75, 0.75], [4.4, 2.72, -1.0, 0.6, 0.3, 0.7], [6.8, 2.75, -0.8, 0.6, 0.15, 0.7], [9.8, 2.8, 0.25, 0.5, -0.1, 0.7], [13, 2.65, 1.65, 0.75, -0.7, 0.8], [21.5, 2.55, 1.7, 0.6, -0.4, 0.8], [23.2, 2.5, 1.75, 0.5, -0.2, 0.8]],
-  [[0, 2.9, -5.9, 1.4, -0.3, 0.8], [1.6, 2.95, -5.45, 1.8, 0, 0.8], [7.6, 3.5, -1.75, 3.45, 7, 0.85], [8.8, 3.56, -1.4, 3.56, 9, 0.85], [14, 3.56, -1.4, 3.58, 10, 0.85]],
+  [[0, 2.45, -7.3, 0.2, 1.4, 0.85], [0.8, 2.45, -6.95, 0.15, 1.3, 0.83], [4.2, 2.45, -4.7, 0.05, 0.8, 0.72], [6.7, 2.3, -3.05, 0.05, 0.5, 0.65], [8.8, 1.7, -2.1, 0.1, 0.4, 0.6], [11.5, 1.1, -1.9, 0.1, 0.3, 0.65], [12.9, 0.75, -1.8, 0.2, 0.3, 0.6], [14, 0.75, -1.8, 0.2, 0.3, 0.6]],
+  [[0, 0.75, -1.8, 0.2, 0.3, 0.6], [0.3, 0.75, -1.8, 0.2, 0.3, 0.6], [1.7, 0.55, -1.15, 0.5, 0.6, 0.8], [4, -0.2, -0.95, 1.1, 0.12, 0.74], [6, -0.85, -0.95, 1.05, 0, 0.62], [9, -1.1, -0.95, 0.9, 0.05, 0.6], [11.3, -1.75, -0.45, 0.7, 0.05, 0.6], [11.8, -1.75, -0.45, 0.7, 0.05, 0.6]],
+  [[0, -1.75, -0.45, 0.7, 0.05, 0.6], [6, -1.75, -0.45, 0.7, 0.05, 0.65], [8, -1.93, 0.45, 0.6, 0, 0.65], [9.4, -1.97, 1.3, 0.6, 0, 0.65], [10.7, -1.78, 1.96, 0.6, -0.1, 0.65], [12.4, -0.95, 2.05, 0.6, -0.2, 0.7], [20.8, -0.95, 2, 0.5, -0.2, 0.7], [22.6, -1.7, 1.9, 0.3, 0, 0.7], [23, -1.7, 1.9, 0.3, 0, 0.7]],
+  [[0, -1.7, 1.9, 0.3, 0, 0.7], [0.3, -1.7, 1.9, 0.3, 0, 0.7], [2.5, -1.25, 1.85, 0.4, 0, 0.7], [4.7, -1.4, 1.15, 0.4, 0, 0.7], [6, -0.8, 0.75, 0.3, 0.15, 0.7], [7, 0, 0.2, 0.3, 0.2, 0.75], [8, 1, -0.2, 0.2, 0.1, 0.8], [9, 2.05, -0.42, 0, 0, 0.8], [10.2, 3.2, -0.55, 0, 0, 0.8], [11, 3.56, -0.57, 0, 0, 0.8], [15, 3.56, -0.57, 0, 0, 0.8]],
 ];
 /** Where he is so many seconds into a scene. From mark to mark without a jump in speed; he stands where two marks are the same. */
-export function onFoot(scene: number, sec: number): Pose {
+export function onFoot(scene: number, sec: number, car: { x: number; z: number } = STAND): Pose {
   const K = WALK[scene], s = Math.max(K[0][0], Math.min(K[K.length - 1][0], sec)), i = Math.max(0, Math.min(K.length - 2, K.findIndex((k) => k[0] > s) < 0 ? K.length - 2 : K.findIndex((k) => k[0] > s) - 1));
   const slope = (j: number, c: number) => { // never past a mark (Fritsch and Carlson)
     const d = (m: number) => (K[m + 1][c] - K[m][c]) / (K[m + 1][0] - K[m][0]);
@@ -79,7 +79,7 @@ export function onFoot(scene: number, sec: number): Pose {
   const h = K[i + 1][0] - K[i][0], t = (s - K[i][0]) / h, [a, l, ta, tl, ty] = [1, 2, 3, 4, 5].map((c) => {
     const p = K[i][c], q = K[i + 1][c]; return (2 * t ** 3 - 3 * t * t + 1) * p + (t ** 3 - 2 * t * t + t) * h * slope(i, c) + (3 * t * t - 2 * t ** 3) * q + (t ** 3 - t * t) * h * slope(i + 1, c);
   });
-  return mounted(STAND, { eye: [a, l, EYE], at: [ta, tl, ty] });
+  return mounted(STAND, { eye: [a, l, EYE], at: [ta + car.x - STAND.x, tl - car.z + STAND.z, ty] });
 }
 
 interface Piece { w: number; p: number; secs: number; r0: number; r1: number; scene: number }
@@ -222,7 +222,7 @@ export class Ride {
       if (c) this.last = { x: c.x, y: c.y, z: c.z, heading: c.heading };
       return mounted(this.last, R.scenes[this.cut].mount ?? MOUNT);
     }
-    const at = onFoot(this.cut, this.shown - this.left);
+    const at = onFoot(this.cut, this.shown - this.left, c);
     // the eye rises and falls with his steps, as much as he walks
     const gone = Math.min(0.1, Math.hypot(at[0] - this.foot[0], at[2] - this.foot[1])), v = this.fresh1 ? 0 : gone / Math.max(this.dt, 1e-3);
     this.fresh1 = false; this.foot = [at[0], at[2]]; this.way += v * this.dt; this.pace += (Math.min(1, v) - this.pace) * Math.min(1, this.dt / 0.4);

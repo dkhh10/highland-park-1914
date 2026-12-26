@@ -307,7 +307,7 @@ function show(f: StageFrame, dt: number, still = false): void {
   calm.behind = ride.running ? ride.behind * 1000 : null;
   if (ride.running) visitor.led(ride.pose(f)); // from this very frame: the mount is on the car, not behind it
   if (!still) visitor.update(dt, camera, blockers()); // first, or the modules choose what is in view for where he looked a frame ago
-  const slack = ride.slack, now = change.view(f, visitor.z), seen = slack === undefined ? now : { ...now, slack };
+  const slack = ride.slack, now = change.view(f, visitor.z, visitor.x), seen = slack === undefined ? now : { ...now, slack };
   for (const m of modules) {
     if (broken.has(m)) continue;
     try { m.update(m.id === "trace" ? f : seen); } catch (e) { // one module at fault must not freeze the walk; it stands still and is listed as a gap
