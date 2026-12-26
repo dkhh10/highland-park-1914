@@ -3,6 +3,7 @@ the casting, lowers his block with the other. `hoist_gear`: the second man on th
 platform beside the rear end, a hand on the gear case, the other at his chain; upright while it hangs, bent at the last. Hands, place and turn from the shared table
 (world/stage/hoist.ts, sampled by tools/men_hoist.ts); the body from capture 40_10 (a standing man), steps, back and knees by hand (estimate)."""
 import json, os, sys
+from scipy.ndimage import gaussian_filter1d
 from crewclips import *
 
 LINK = ([(66, 84, 48), (68, 86, 50), (70, 86, 50), (72, 84, 48)], (26, 36, 32, 16))   # round a chain of 2 cm
@@ -11,10 +12,28 @@ def ended(B, S, R, r, F, ix, at, ph, T_, n, solid, **k):
     s = slice(PAD, PAD + n); return R[s], r[s], dict(solid=solid.cut(s), part=at[s], phases={q: [round(a / T_, 4), round(b / T_, 4)] for q, (a, b) in ph.items()}, **k)
 
 
-def one_and_chain(B, R, r, H, W_, poles, lever, solid, right=None, most=.20):
+def elbow_back(B, R, r, H, was, w, hold):
+    """Direction of the right elbow while his hand works the chain close before his shoulder: level, square to the way from shoulder to chain, behind him and out; before and after (`hold`) as at the first and last touch. The hand goes up and down in the plane square to it, so the elbow stays where it is
+    when the hand passes the height of the shoulder; with a direction fixed in the hall it whipped from behind him to his side and back with every pull (up to 1,400 degrees a second)."""
+    P = np.stack([fk(B.J, R[t], r[t])[BI["uparm.R"]] for t in range(len(R))]); h = (np.array([q[0] for q in H["R"]]) - P) * [1, 0, 1]; at = np.where(hold)[0]; h = h[np.clip(np.arange(len(h)), at[0], at[-1])]; h = np.stack([gaussian_filter1d(h[:, q], 4., mode="nearest") for q in range(3)], 1)
+    n = np.cross(h, [0, 1., 0]); n *= np.where(n[:, 0] + n[:, 2] > 0, -1, 1)[:, None]; n /= np.maximum(np.linalg.norm(n, axis=1), 1e-6)[:, None]; return np.asarray(was) / np.linalg.norm(was) * (1 - w[:, None]) + n * w[:, None]
+def spine_yaw_t(R, deg):
+    """Trunk turned about the upright, frame by frame: to the left (+) or to the right (-); hips and head stay."""
+    R = R.copy()
+    for i, k in ((1, .3), (2, .6), (3, .9), (4, 1.), (5, .6), (6, .2), (BI["clav.L"], 1.), (BI["clav.R"], 1.)): R[:, i] = rot((0, 1, 0), np.radians(np.asarray(deg) * k)) @ R[:, i]
+    return R
+TURN, BACK, OVER = -25., .015, (.165, .213)   # while he lowers: right shoulder back (deg), hips back from the chain (m); way of the motor (m) over which he does it. Estimates
+
+
+def one_and_chain(B, R, r, H, W_, poles, lever, solid, right=None, most=.20, chain=None):
     """Left palm flat on the casting, right fist round the hand chain (or, `right(i)`, whatever that hand has just then)."""
     B.loose = {k: W_[k] < .3 for k in "LR"}; pose = lambda k, i: TOPS if k == "L" else right(i) if right else LINK; near = lambda k, i: 1. if right and k == "R" else np.clip(1.6 * W_[k][i] - .6, 0, 1)
-    def solve(R, r): R, r = closer(B, R, r, H, most=most); B.fixed = True; R, r = B.reach(R, r, lambda i: [(k, *H[k][i], poles[k], mixp(OPEN, pose(k, i), near(k, i))) for k in "LR"], lever=lever); B.fixed = False; return R, r
+    go = lambda R, r, p: B.reach(R, r, lambda i: [(k, *H[k][i], p[k][i] if np.ndim(p[k]) == 2 else p[k], mixp(OPEN, pose(k, i), near(k, i))) for k in "LR"], lever=lever)
+    def solve(R, r):
+        R, r = closer(B, R, r, H, most=most); B.fixed = True
+        if chain is None: R, r = go(R, r, poles)
+        else: had = len(B.misses); Q, q = go(R.copy(), r, poles); del B.misses[had:]; R, r = go(R, r, dict(poles, R=elbow_back(B, Q, q, H, poles["R"], *chain)))   # once for the trunk, then with the elbow that goes with it
+        B.fixed = False; return R, r
     R, r = keep_out(B, R, r, solve, solid); B.loose = None; return R, r
 
 
@@ -45,29 +64,30 @@ def hoist_lead(B, S):
         A = fr(u); A = A @ rexp(rlog((A.T @ fr(v))[None])[0] * q); F[i]["right"] = dict(p=list(np.array(u["p"]) * (1 - q) + np.array(v["p"]) * q), out=list(A[:, 1]), fingers=list(A[:, 2]), thick=0, w=1.)
     R, r = still(B, T, {"L": (.14, .08, 10), "R": (-.15, -.08, -14)}); mp = np.array([F[i]["man"]["p"] for i in ix]); my = np.array([F[i]["man"]["yaw"] for i in ix]); an, fr_ = {}, {}
     # his feet stand in the hall, he turns over them: the left one goes first, to the side he moves to, then the right one, to where it stays, and from the floor the left one goes up on the rail while the motor comes to rest
-    own = lambda q, x, z: q[0] * [1, 0, 1] + rot((0, 1, 0), q[1]) @ [x, 0, z]; im = int(np.argmin(abs(t - (m0 + .5 * d)))); a, b, c = (mp[PAD], my[PAD]), (mp[im], my[im]), (mp[-1], my[-1]); rail, floor = (np.array(Tb["feet"][k]) for k in ("rail", "floor")); up1 = m0 + .55 * d, m1 + .05 * d; up = ramp(t, *up1) * (1 - ramp(t, e0 - .15, e1)); w = np.sin(np.pi * np.clip(up, 0, 1)); deg = np.degrees; from_ = own(b, .14, .06)
+    own = lambda q, x, z: q[0] * [1, 0, 1] + rot((0, 1, 0), q[1]) @ [x, 0, z]; im = int(np.argmin(abs(t - (m0 + .5 * d)))); a, b, c = (mp[PAD], my[PAD]), (mp[im], my[im]), (mp[-1], my[-1]); rail, floor = (np.array(Tb["feet"][k]) for k in ("rail", "floor")); up1 = m0 + .55 * d, m1 + .05 * d; tq = lambda a: float(np.interp(a, a_, np.arange(n) / 30.)); d0, d1 = tq(.243), tq(.284); dn = ramp(t, d0, d1); up = ramp(t, *up1) * (1 - dn); N_, O_ = np.array([-.813, 0, -.582]), np.array([-.582, 0, .813]); w = np.sin(np.pi * np.clip(up, 0, 1)); deg = np.degrees; from_ = own(b, .14, .06)
     A, wa, pa = step(t, m0 + .04 * d, m0 + .26 * d, own(a, .14, .08), from_, deg(a[1]) + 10, deg(b[1]) + 10, .06); C, wc, pc = step(t, m0 + .27 * d, m0 + .53 * d, own(a, -.15, -.08), floor, deg(a[1]) - 14, deg(c[1]) - 24, .07)
     for k, q, yaw, pit in (("L", A, wa, pa), ("R", C, wc, pc)):
-        if k == "L":   # up along the rail first and then over it, and back the same way: straight across, the knee went through the rail
-            ax = lambda v: rot((0, 1, 0), c[1]) @ np.array(v, float); low_ = np.where((t < s0)[:, None], from_, own(c, .17, -.10)); C1 = low_ + ax([-.68, 0, .73]) * .28 + [0, .25, 0]; C2 = rail + ax([-.73, 0, -.68]) * .24 + [0, .23, 0]; u_ = up[:, None]
+        if k == "L":   # up along the rail first and then over it: straight across, the knee went through the rail. Down again before the car's front axle has come up behind his foot: after way .285 m his knee would have to go through it
+            ax = lambda v: rot((0, 1, 0), c[1]) @ np.array(v, float); low_ = np.where((t < s0)[:, None], from_, own(c, .17, -.10) + O_ * .09); C1 = low_ + ax([-.68, 0, .73]) * .28 + [0, .25, 0]; C2 = rail + ax([-.73, 0, -.68]) * .24 + [0, .23, 0]; u_ = up[:, None];
             q = np.where((t < up1[0])[:, None], q, low_ * (1 - u_) ** 3 + 3 * C1 * u_ * (1 - u_) ** 2 + 3 * C2 * u_ ** 2 * (1 - u_) + rail * u_ ** 3); e = c[1] + np.radians(10); yaw = np.where(t < s0, yaw * (1 - up) + (e + .1) * up, e + .1 * up); pit = pit + .35 * w
         q[:, 1] += h_; an[k] = np.einsum("tij,tj->ti", rot((0, 1, 0), -my), q - mp * [1, 0, 1]); fr_[k] = np.stack([rot((0, 1, 0), u - v) @ rot((1, 0, 0), p) for u, v, p in zip(yaw, my, pit)])
     low = ramp(t, s0 + .35 * (s1 - s0), s1) * (1 - ramp(t, e0 + .1, e1 + .3)); there = ramp(t, m0 + .42 * d, m0 + .66 * d)[:, None]; P = fk_all(J, R, r)[:, 0]; goes = r + np.stack([.35 * (an["L"][:, 0] + an["R"][:, 0]) / 2, np.full(T, -.015), .5 * (an["L"][:, 2] + an["R"][:, 2]) / 2], 1)
-    stands = r + np.stack([an["R"][:, 0] + .10 - P[:, 0], -.008 - .01 * up - .05 * low, an["R"][:, 2] + .09 - P[:, 2] - .03 * low], 1); r = goes * (1 - there) + stands * there
-    R = spine_pitch_t(R, 2 + 4 * ramp(t, *ph["reach"]) + 24 * ramp(t, m0 + .35 * d, m1) * (1 - ramp(t, e0, e1 + .2)) + 14 * low); R, r = legs_t(B, R, r, an, fr_); R, r = knees(B, R, r, .15)
+    stands = r + np.stack([an["R"][:, 0] + .10 - P[:, 0], -.008 - .01 * up - .05 * low, an["R"][:, 2] + .09 - P[:, 2] - .03 * low], 1); stands = stands + np.einsum('tij,tj->ti', rot((0, 1, 0), -my), np.outer(.05 * low + .11 * ramp(t, e0 - .7, e1), N_) + np.outer(.10 * dn + .04 * ramp(t, e0 - .7, e1), O_)); stands[:, 2] -= BACK * ramp(t, tq(OVER[0]), tq(OVER[1])) * (1 - ramp(t, e0 + .1, e1 + .3)); r = goes * (1 - there) + stands * there
+    R = spine_pitch_t(R, 2 + 4 * ramp(t, *ph["reach"]) + 24 * ramp(t, m0 + .35 * d, m1) * (1 - ramp(t, e0 - .3, e1 + .1)) + 12 * low); R, r = legs_t(B, R, r, an, fr_); R, r = knees(B, R, r, .15)
     raised(B, R, r, "L", up)
-    H, W_ = hands_of(B, F, ix, t, ABOUT, AFTER((-.28, .85, .40))); solid = solid_of(B, "motor", F, ix); at_ = a_[ix]; R, r = one_and_chain(B, R, r, H, true, {"L": (.6, -.8, -.3), "R": (-.45, -1., -.3)}, .5, solid, lambda i: mixp(UNDER, LINK, float(np.clip((at_[i] - .185) / .02, 0, 1))), most=.15)   # he leans over to it; with the hips there his thigh stood in the rail
+    c_ = ramp(t, tq(OVER[0]), tq(OVER[1])) * (1 - ramp(t, e0 + .1, e1 + .3)); R = spine_yaw_t(R, TURN * c_)   # bent over the chain he had the right shoulder 6 to 9 cm from his hand and the arm folded shut
+    H, W_ = hands_of(B, F, ix, t, ABOUT, AFTER((-.28, .85, .40))); solid = solid_of(B, "motor", F, ix); at_ = a_[ix]; R, r = one_and_chain(B, R, r, H, true, {"L": (.6, -.8, -.3), "R": (-.45, -1., -.3)}, .5, solid, lambda i: mixp(UNDER, LINK, float(np.clip((at_[i] - .185) / .02, 0, 1))), most=.15, chain=(ramp(t, tq(OVER[0]), tq(OVER[1])), (at_ > .2005) & (t < e0)))   # he leans over to it; with the hips there his thigh stood in the rail
    
     at = np.array([F[i]["left"]["p"] for i in ix]) + [0, -.05, .1]; R = B.look(R, r, lambda i: at[i], .6); T_ = Tb["seconds"]; hit = lambda s_, h, k, g: dict(phase=round(s_ / T_, 3), hand=h, kind=k, gain=g)
     if B.__dict__.get("tell"): Q = fk_all(J, R, r); print("  t, knees L-R, ankles L-R", [(round(float(t[i]), 1), round(float(Q[i, BI["shin.L"], 0] - Q[i, BI["shin.R"], 0]), 2), round(float(Q[i, BI["foot.L"], 0] - Q[i, BI["foot.R"], 0]), 2)) for i in range(0, T, 6)])
-    return ended(B, S, R, r, F, ix, at, ph, T_, n, solid, hits=[hit(m0 + q * d, k, "heel", -3.) for k, q in (("L", .26), ("R", .53))] + [hit(up1[1], "L", "heel", 0.), hit(s1 - .1, "R", "set", 3.), hit(e1 - .03, "L", "heel", -2.)])
+    return ended(B, S, R, r, F, ix, at, ph, T_, n, solid, hits=[hit(m0 + q * d, k, "heel", -3.) for k, q in (("L", .26), ("R", .53))] + [hit(up1[1], "L", "heel", 0.), hit(d1 - .03, "L", "heel", -2.), hit(s1 - .1, "R", "set", 3.)])
 
 
 def hoist_gear(B, S):
-    """On the platform: upright while it hangs, then he bends after it from the hips, the knees give a little."""
-    J = B.J; Tb = S["gear"]; F = Tb["frames"]; n, ix, t = span(F); T = len(ix); ph = Tb["phases"]; (g0, g1), (s0, s1), (e0, e1) = ph["grip"], ph["seat"], ph["release"]
-    R, r = still(B, T, {"L": (.14, .08, 8), "R": (-.15, -.08, -14)}); low = ramp(t, s0 + .50 * (s1 - s0), s1) * (1 - .8 * ramp(t, e0 + .1, e1 + .3)); r[:, 1] -= .012 + .07 * low; r[:, 2] -= .13 * low; R = spine_pitch_t(R, 2 + 40 * low); R, r = knees(B, *feet_t(B, R, r))
-    H, W_ = hands_of(B, F, ix, t, ABOUT, AFTER((-.50, 1.0, .30))); solid = solid_of(B, "motor", F, ix); R, r = one_and_chain(B, R, r, H, W_, {"L": (.7, -.7, -.3), "R": (-.45, -1., -.3)}, .5, solid)
+    """On the platform: upright while it hangs, then he bends after it from the hips, the knees give a little; while the empty chains go up he rises, a hand left on the gear case."""
+    J = B.J; Tb = S["gear"]; F = Tb["frames"]; n, ix, t = span(F); T = len(ix); ph = Tb["phases"]; (g0, g1), (s0, s1), (e0, e1), (h0, h1) = ph["grip"], ph["seat"], ph["release"], ph["start"]
+    R, r = still(B, T, {"L": (.14, .08, 8), "R": (-.15, -.08, -14)}); low = ramp(t, s0 + .50 * (s1 - s0), s1) * (1 - .55 * ramp(t, e0 + .1, h0 + .7)); r[:, 1] -= .012 + .07 * low; r[:, 2] -= .13 * low; R = spine_pitch_t(R, 2 + 40 * low); R, r = knees(B, *feet_t(B, R, r))
+    H, W_ = hands_of(B, F, ix, t, ABOUT, AFTER((-.36, .88, .28))); solid = solid_of(B, "motor", F, ix); R, r = one_and_chain(B, R, r, H, W_, {"L": (.7, -.7, -.3), "R": (-.45, -1., -.3)}, .5, solid)
     at = np.array([F[i]["left"]["p"] for i in ix]) + [-.05, 0, .1]; R = B.look(R, r, lambda i: at[i], .6); T_ = Tb["seconds"]
     return ended(B, S, R, r, F, ix, at, ph, T_, n, solid, hits=[dict(phase=round((s1 - .1) / T_, 3), hand="R", kind="set", gain=2.)])
 
