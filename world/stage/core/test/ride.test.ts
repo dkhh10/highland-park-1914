@@ -15,7 +15,18 @@ const inPicture = (at: Pose, x: number, y: number, z: number): number => {
   return deep <= 0 ? Infinity : Math.max(Math.abs(right / deep) / ((h * 16) / 9), Math.abs(up / deep) / h);
 };
 
+/** How much of the picture's width a chassis takes up, 0..1, and how far its middle is from the picture's middle (half widths): the box of its frame and wheels, as far as it is in the picture. */
+const inView = (at: Pose, c: { x: number; y: number; z: number; heading: number }): { wide: number; off: number } => {
+  const s = Math.sin(c.heading), k = Math.cos(c.heading), h = (Math.tan((29 * Math.PI) / 180) * 16) / 9, side = (a: number, l: number, u: number): number | null => {
+    const dx = c.x + a * s + l * k - at[0], dy = c.y + u - at[1], dz = c.z + a * k - l * s - at[2], S = Math.sin(at[3]), C = Math.cos(at[3]), deep = (-dx * S - dz * C) * Math.cos(at[4]) + dy * Math.sin(at[4]); return deep > 0.05 ? (dx * C - dz * S) / deep / h : null;
+  };
+  const x: number[] = []; for (const a of [-1.65, -0.8, 0, 0.8, 1.65]) for (const l of [-0.7, 0.7]) for (const u of [0.1, 0.7]) { const q = side(a, l, u); if (q !== null) x.push(Math.max(-1, Math.min(1, q))); }
+  return { wide: x.length ? (Math.max(...x) - Math.min(...x)) / 2 : 0, off: Math.abs(side(0, 0, 0.5) ?? 9) };
+};
+
 describe("the ride with one car", () => {
+  /** 1913, the car of the ride: its least width in the picture until it is pushed away, and while it is; farthest from the middle; farthest the viewpoint has gone or turned in one picture where time was left out. */
+  const seen = { stands: 9, rolls: 9, off: 0, frames: 0, step: 0, twist: 0, cuts: 0 };
   /** 1913 on foot: height of the eye, speed (m/s), how fast that changes (m/s2), turn (degrees a second), nearest man at the speed of life and in fast time (m), pictures with a hand on a part, and those of them in which the man's head or his hands are not in the picture; metres walked. */
   const foot = { low: 9, high: 0, fastest: 0, jerk: 0, turn: 0, near: 99, nearFast: 99, hands: 0, unseen: [] as string[], way: 0, fastWalk: 0 }; let speed = 0, gait: [number, number] | null = null;
   const off: number[] = [], cuts: Record<Year, number> = { "1913": 0, "1914": 0 }, top: Record<Year, number> = { "1913": 0, "1914": 0 }, wrong: string[] = [];
@@ -29,6 +40,9 @@ describe("the ride with one car", () => {
     const c = s.f.cars.find((q) => q.id === carOf(s.year, s.ride.scene)), eye = c && s.year === "1914" ? onCar(s.at, c) : null;
     if (s.year === "1913") {
       if (!s.changing) {
+        const v = c ? inView(s.at, c) : { wide: 0, off: 9 }, rolls = c?.stage === "driven_off"; seen.frames++;
+        if (rolls) seen.rolls = Math.min(seen.rolls, v.wide); else seen.stands = Math.min(seen.stands, v.wide); seen.off = Math.max(seen.off, v.off);
+        if (last && s.skipped) { seen.cuts++; seen.step = Math.max(seen.step, apart(s.at, last.at)); seen.twist = Math.max(seen.twist, turned(s.at, last.at)); }
         foot.low = Math.min(foot.low, s.at[1]); foot.high = Math.max(foot.high, s.at[1]);
         for (const m of s.f.men) { const d = Math.hypot(m.x - s.at[0], m.z - s.at[2]); if (s.rate === 1) foot.near = Math.min(foot.near, d); else foot.nearFast = Math.min(foot.nearFast, d); }
         if (s.rate === 1 && !s.ride.dissolving) for (const m of s.f.men) if (m.handling?.carId === c?.id && m.handling!.phase !== "reach" && m.handling!.part !== "car" && m.target) { foot.hands++; const far = Math.max(inPicture(s.at, ...m.target), inPicture(s.at, m.x, 1.6, m.z)); if (far > 1) foot.unseen.push(`${s.t.toFixed(1)} ${m.id} ${m.handling!.part} ${m.handling!.phase} ${far.toFixed(2)}`); }
@@ -79,11 +93,15 @@ describe("the ride with one car", () => {
     if (s.year === "1913" && s.rate < 1.01 && s.f.men.filter((m) => m.handling?.part === "car" && m.handling.carId === c?.id && m.action === "push_truck").length === 2) pushed += 1 / 60;
     last = { at: s.at, year: s.year, plant: s.plant, car: c ? { ...c } : null, scene: s.ride.scene, f: s.f, eye };
   });
-  it("numbers", () => { console.log({ foot, change, crept, set, jump, turn, rode, glide, barest, driven, driverless, walked, dash, motor, long, end: r.end }); });
+  it("numbers", () => { console.log({ seen, foot, change, crept, set, jump, turn, rode, glide, barest, driven, driverless, walked, dash, motor, long, end: r.end }); });
   it("goes on foot in 1913: at the height of a man's eyes, at the pace of one who watches, without a jerk", () => {
     expect(foot.low).toBeGreaterThan(EYE - 0.02); expect(foot.high).toBeLessThan(EYE + 0.02); expect(EYE).toBeGreaterThan(1.55); expect(EYE).toBeLessThan(1.7);
     expect(foot.fastest).toBeLessThan(1.25); expect(foot.fastWalk).toBeLessThan(0.7); expect(foot.jerk).toBeLessThan(2); expect(foot.turn).toBeLessThan(30);
     expect(foot.way).toBeGreaterThan(12);
+  });
+  it("never loses the car of 1913: it is in the picture from the first to the last, near its middle, never small; and where time is left out the viewpoint stays where it is", () => {
+    expect(seen.frames).toBeGreaterThan(3000); expect(seen.stands).toBeGreaterThan(0.15); expect(seen.rolls).toBeGreaterThan(0.12); expect(seen.off).toBeLessThan(0.6);
+    expect(seen.cuts).toBe(RIDE["1913"].scenes.length - 1); expect(seen.step).toBeLessThan(0.02); expect(seen.twist).toBeLessThan(0.005);
   });
   it("lets nobody through the lens in 1913", () => { expect(foot.near).toBeGreaterThan(0.75); expect(foot.nearFast).toBeGreaterThan(0.5); });
   it("has the man and his hands in the picture whenever somebody has hold of a part for the car of 1913", () => { expect(foot.hands).toBeGreaterThan(1500); expect(foot.unseen).toEqual([]); });

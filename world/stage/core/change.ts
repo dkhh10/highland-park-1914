@@ -5,7 +5,8 @@
 // The sound turns with the plant (audio/engine.ts turn()): silence at once, the three chains take up their
 // slack 0.2, 0.35 and 0.5 s later, the hall opens after 0.4 s. The wave of the new plant runs in that time.
 
-import type { StageFrame, Year } from "../contract";
+import type { ManPose, StageFrame, Year } from "../contract";
+import { hash01 } from "../../src/instances";
 
 export interface Stagehand {
   /** Keeps the picture shown last. */
@@ -30,13 +31,17 @@ const FULL: Step[] = [
 /**
  * On the ride. Time does not stop: the men and cars of 1913 go one after the other, from the visitor's feet to the end of the hall, each
  * at once and in the middle of what he does, so that nobody freezes and nobody is seen half there. Only the empty hall goes over into
- * the empty hall of 1914 with its line; then the cars come the same way, then the men.
+ * the empty hall of 1914 with its line; then the cars come the same way, then the men; those beside him walk up.
  */
 const RIDDEN: Step[] = [
   { at: 0, do: "leave", over: 1.0, far: 0 },
   { at: 1.15, do: "turn", over: 1.2, far: 5 },
-  { at: 2.4, do: "come", over: 0.7, far: 0 },
+  { at: 2.4, do: "come", over: 1.8, far: 0 },
 ];
+/** Seconds in which that wave runs down the hall. The men beside the visitor do not stand there all at once: they walk down the line towards him to their places, so far (m), in so long (s) with the last part to come to a stand, each up to so much later than the next (s). Staging, estimates. */
+const WAVE = 0.7, WALK = { far: 1.9, secs: 1.55, stop: 0.6, late: 0.1 } as const;
+/** Who walks: whoever waits so near ahead of him (m) and so near beside his way (m). */
+const NEAR = 7, BESIDE = 1.6;
 /** How far down the hall such a wave is at a share of its time (m): to the eye it runs evenly. */
 const front = (q: number): number => (q <= 0 ? -Infinity : q >= 1 ? Infinity : 2 * 75 ** q);
 /** The men come so much later than the cars (share of the wave). */
@@ -45,6 +50,16 @@ const SHORT: Step[] = [{ at: 0, do: "turn", over: 1.1, far: 2.2 }];
 /** The clock never stands quite still: a speed of nought has no meaning for the modules. */
 const CREEP = 0.02;
 const ease = (x: number) => { const q = Math.max(0, Math.min(1, x)); return q * q * (3 - 2 * q); };
+
+const arrives = (m: ManPose, x: number, z: number): boolean => m.action === "wait" && !m.handling && z - m.z > 0 && z - m.z < NEAR && Math.abs(m.x - x) < BESIDE;
+/** A man on his way to his place from further down the line (north), `t` seconds after the first men of the year come; nobody before he sets off. */
+function arriving(m: ManPose, t: number): ManPose[] {
+  const s = t - 0.15 - WALK.late * hash01(Number(/\d+/.exec(m.id)?.[0] ?? 0), 14, 3), { far, secs, stop } = WALK, v = far / (secs - stop / 2), left = secs - s;
+  if (s < 0) return [];
+  if (left <= 0) return [m];
+  const way = left > stop ? v * (left - stop / 2) : (v * left * left) / (2 * stop), turn = Math.max(0, 1 - left / stop);
+  return [{ ...m, z: m.z - way, heading: Math.atan2(Math.sin(m.heading), Math.cos(m.heading)) * turn * turn * (3 - 2 * turn), action: "walk", speed: left > stop ? v : (v * left) / stop, posture: undefined, place: undefined, target: null, op: null }];
+}
 
 export class Change {
   private t = -1;
@@ -98,12 +113,13 @@ export class Change {
     const down = 1 - ease(this.t / this.steps[0].at), up = ease((this.t - this.last.at - 0.5) / WAKE);
     return CREEP + (1 - CREEP) * Math.max(down, up);
   }
-  /** The frame as this moment shows it, to a visitor at this place (z). */
-  view(f: StageFrame, z = 0): StageFrame {
+  /** The frame as this moment shows it, to a visitor at this place. */
+  view(f: StageFrame, z = 0, x?: number): StageFrame {
     if (this.running && this.next && this.steps === RIDDEN) {
-      const s = this.steps[this.next - 1], q = (this.t - s.at) / s.over, come = s.do === "come", seen = (k: number) => { const to = front(k); return (o: { z: number }) => s.do !== "turn" && z - o.z < to === come; };
+      const s = this.steps[this.next - 1], come = s.do === "come", q = (this.t - s.at) / (come ? WAVE : s.over), seen = (k: number) => { const to = front(k); return (o: { z: number }) => s.do !== "turn" && z - o.z < to === come; };
       const thing = seen(come ? q * (1 + AFTER) : q), man = seen(come ? q * (1 + AFTER) - AFTER : q);
-      return { ...f, men: f.men.filter(man), cars: f.cars.filter(thing), trucks: f.trucks.filter(thing), piles: f.piles.filter(thing), events: q > 1 || s.do === "turn" ? [] : f.events };
+      const men = come && x !== undefined ? f.men.flatMap((m) => (arrives(m, x, z) ? arriving(m, this.t - s.at) : man(m) ? [m] : [])) : f.men.filter(man);
+      return { ...f, men, cars: f.cars.filter(thing), trucks: f.trucks.filter(thing), piles: f.piles.filter(thing), events: q > 1 || s.do === "turn" ? [] : f.events };
     }
     if (this.men && this.cars) return f;
     const none: never[] = [];
