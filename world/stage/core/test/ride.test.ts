@@ -1,53 +1,86 @@
 import { describe, expect, it } from "vitest";
+import type { Year } from "../../contract";
 import { HALL } from "../plan";
-import { MOUNTS, RIDE, Warp, type Pose } from "../ride";
+import { LAPSE, MOUNT, RIDE, Warp, type Pose } from "../ride";
 import { ridden } from "./ridden";
 
 /** The eye as seen from a car: ahead, to the left, up (m). */
 const onCar = (at: Pose, c: { x: number; y: number; z: number; heading: number }) => { const s = Math.sin(c.heading), k = Math.cos(c.heading), dx = at[0] - c.x, dz = at[2] - c.z; return [dx * s + dz * k, dx * k - dz * s, at[1] - c.y]; };
+const apart = (a: Pose, b: Pose) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+const turned = (a: Pose, b: Pose) => Math.max(Math.abs(Math.atan2(Math.sin(a[3] - b[3]), Math.cos(a[3] - b[3]))), Math.abs(a[4] - b[4]));
 
 describe("the ride with one car", () => {
-  const still = new Set<string>(), off: number[] = [], eye = MOUNTS.driver.eye;
-  let went = 0, jump = 0, turned = 0, last: { at: Pose; year: string; x: number; z: number } | null = null, out = false, lost = 0, pushed = 0;
-  const motor = { "1913": 0, "1914": 0 };
+  const still = new Set<string>(), off: number[] = [], cuts: Record<Year, number> = { "1913": 0, "1914": 0 }, top: Record<Year, number> = { "1913": 0, "1914": 0 }, wrong: string[] = [];
+  let jump = 0, turn = 0, went = 0, rode = 0, lost = 0, out = false, pushed = 0, change = -1, unsaid = 0, backwards = 0;
+  let last: { at: Pose; year: Year; plant: number; car: [number, number] | null; eye: number[] | null } | null = null;
+  const motor = { "1913": 0, "1914": 0 }, dash = { "1913": 0, "1914": 0 };
   const r = ridden((s) => {
-    const c = s.f.cars.find((q) => q.id === RIDE[s.year].car);
-    if (s.year === "1913") still.add(s.at.join());
-    else if (!c) { if (s.since > 3) lost++; } // the first seconds of the change show no car
+    const c = s.f.cars.find((q) => q.id === RIDE[s.year].car), eye = c && s.year === "1914" ? onCar(s.at, c) : null;
+    if (s.year === "1913") { if (s.ride.settled) still.add(s.at.join()); }
+    else if (!c) { if (s.since > 3) lost++; } // while the year changes its cars are not there yet
     else {
-      // once the mount has gone round into the line it is on the car to the millimetre, until it moves back a little for the driver
-      if (s.since > 4.9 && s.plant < 3300) onCar(s.at, c).forEach((v, i) => off.push(Math.abs(v - eye[i])));
-      if (last?.year === "1914") went += Math.hypot(c.x - last.x, c.z - last.z);
+      if (s.ride.scene < RIDE["1914"].scenes.length - 1) eye!.forEach((v, i) => off.push(Math.abs(v - MOUNT.eye[i])));
       if (c.x > HALL.maxX + 2) out = true;
     }
-    if (last?.year === s.year) { // 60 pictures a second
-      jump = Math.max(jump, Math.hypot(...[0, 1, 2].map((i) => s.at[i] - last!.at[i])));
-      turned = Math.max(turned, Math.abs(Math.atan2(Math.sin(s.at[3] - last.at[3]), Math.cos(s.at[3] - last.at[3]))));
-    }
-    if (s.year === "1913" && s.f.men.some((m) => c && m.handling?.part === "motor" && Math.hypot(m.x - c.x, m.z - c.z) < 3) && s.rate === 1) motor["1913"]++;
+    top[s.year] = Math.max(top[s.year], s.rate);
+    // time is not real: it runs fast, or some of it has been left out; the change of year speaks for itself
+    if (!s.changing && (s.rate > 1.001 ? s.sign !== `${LAPSE}x` : s.skipped || s.ride.dissolving ? s.sign !== "later" : s.sign !== "" && s.sign !== "later")) wrong.push(`${s.t.toFixed(2)} ${s.rate.toFixed(1)} "${s.sign}"`);
+    if (last && last.year === s.year) {
+      if (s.skipped) { cuts[s.year]++; if (s.sign !== "later") unsaid++; }
+      else {
+        jump = Math.max(jump, apart(s.at, last.at)); turn = Math.max(turn, turned(s.at, last.at));
+        if (s.plant - last.plant > (LAPSE + 0.1) / 60) unsaid++;
+        if (c && last.car && s.year === "1914") {
+          const d = Math.hypot(c.x - last.car[0], c.z - last.car[1]); if (s.ride.scene === 0) rode += d;
+          if (eye && last.eye && Math.hypot(...eye.map((v, i) => v - last!.eye![i])) > 1e-4) went = Math.max(went, d); // the mount moves on the car: the hall must stand
+        }
+      }
+      if (s.plant < last.plant) backwards++;
+    } else if (last) change = Math.max(apart(s.at, last.at), turned(s.at, last.at));
+    const hand = (p: string) => s.rate === 1 && s.f.men.some((m) => m.handling?.part === p && m.handling.carId === RIDE[s.year].car);
+    if (hand("motor")) motor["1913"] += 1 / 60;
+    if (hand("hoist_motor")) motor["1914"] += 1 / 60;
+    if (hand("dash")) dash["1914"] += 1 / 60;
+    if (s.year === "1913" && s.rate === 1 && s.ride.scene === 2 && s.f.men.some((m) => m.carrying === "dash" && c && Math.hypot(m.x - c.x, m.z - c.z) < 3)) dash["1913"] += 1 / 60;
     if (s.year === "1913" && s.rate < 1.01 && s.f.men.filter((m) => m.handling?.part === "car" && m.handling.carId === c?.id && m.action === "push_truck").length === 2) pushed += 1 / 60;
-    if (s.year === "1914" && c?.work?.op.includes("op10.") && s.rate === 1) motor["1914"]++;
-    last = { at: s.at, year: s.year, x: c?.x ?? 0, z: c?.z ?? 0 };
+    last = { at: s.at, year: s.year, plant: s.plant, car: c ? [c.x, c.z] : null, eye };
   });
-  it("does not move in 1913", () => { expect(still.size).toBe(1); });
-  it("goes exactly with the car in 1914, the whole length of the line", () => {
+  it("is fixed to the floor in 1913 once it has settled", () => { expect(still.size).toBe(1); });
+  it("goes exactly with the car in 1914", () => {
     expect(lost).toBe(0);
     expect(off.length).toBeGreaterThan(3000);
     expect(Math.max(...off)).toBeLessThan(0.001);
-    expect(went).toBeGreaterThan(90);
+    expect(rode).toBeGreaterThan(4.5);
   });
-  it("never jumps within a year", () => { expect(jump).toBeLessThan(0.13); expect(turned).toBeLessThan(0.03); });
-  it("shows both motors at the speed of life", () => { expect(motor["1913"] / 60).toBeGreaterThan(4); expect(motor["1914"] / 60).toBeGreaterThan(4); });
-  it("ends with the car pushed out, and outside the door", () => { expect(r.finished).toBe(true); expect(pushed).toBeGreaterThan(3); expect(out).toBe(true); expect(r.end).toBeLessThan(135); });
+  it("backs off for the driver only while the car stands", () => { expect(went).toBeLessThan(1e-3); });
+  it("never jumps but across a dissolve that is announced, and the year changes at one and the same viewpoint", () => {
+    expect(jump).toBeLessThan(0.08); expect(turn).toBeLessThan(0.02);
+    expect(change).toBeGreaterThanOrEqual(0); expect(change).toBeLessThan(0.02);
+    expect(cuts).toEqual({ "1913": RIDE["1913"].scenes.length - 1, "1914": RIDE["1914"].scenes.length - 1 });
+    expect(unsaid).toBe(0); expect(backwards).toBe(0);
+  });
+  it("runs equally fast in both years, and says so whenever time is not real", () => {
+    expect(LAPSE).toBeLessThanOrEqual(20);
+    for (const y of ["1913", "1914"] as const) expect(top[y]).toBeCloseTo(LAPSE, 6);
+    expect(wrong).toEqual([]);
+  });
+  it("shows motor and dash of both years in the men's hands, at the speed of life", () => { for (const y of ["1913", "1914"] as const) { expect(motor[y]).toBeGreaterThan(4); expect(dash[y]).toBeGreaterThan(2.5); } });
+  it("ends 1913 with the car pushed out, and 1914 outside the door", () => { expect(r.finished).toBe(true); expect(pushed).toBeGreaterThan(3); expect(out).toBe(true); expect(r.end).toBeLessThanOrEqual(100); });
 }, 180_000);
 
 describe("its clock", () => {
-  it("goes on without a jump, in time and in speed, and hits every moment", () => {
+  it("goes on without a jump inside a scene, in time and in speed, and hits every moment", () => {
     for (const y of ["1913", "1914"] as const) {
-      const W = new Warp(RIDE[y].beats);
-      for (let w = 0, a = W.at(0); w < W.end; w += 1 / 60) { const b = W.at(w); expect(b.p).toBeGreaterThanOrEqual(a.p); expect(Math.abs(Math.log(b.rate / a.rate))).toBeLessThan(0.1); expect(b.p - a.p).toBeLessThan((Math.max(a.rate, b.rate) + 0.1) / 60 + 1e-6); a = b; }
-      for (const b of RIDE[y].beats) expect(W.at(W.when(b.from) + 0.01).rate / b.rate).toBeCloseTo(1, 1);
-      expect(W.at(W.end).p).toBeCloseTo(RIDE[y].beats[RIDE[y].beats.length - 1].to, 3);
+      const W = new Warp(RIDE[y].scenes);
+      for (let w = 0, a = W.at(0); w < W.end; w += 1 / 60) {
+        const b = W.at(w);
+        if (b.scene === a.scene) { expect(b.p).toBeGreaterThanOrEqual(a.p); expect(Math.abs(Math.log(b.rate / a.rate))).toBeLessThan(0.15); expect(b.p - a.p).toBeLessThan((Math.max(a.rate, b.rate) + 0.1) / 60 + 1e-6); }
+        a = b;
+      }
+      RIDE[y].scenes.forEach((s, i) => {
+        expect(W.at(W.starts[i] + 1e-6).p).toBeCloseTo(s.from, 3);
+        s.to.slice(0, -1).forEach((p) => expect(W.at(W.when(p)).p).toBeCloseTo(p, 3));
+      });
     }
   });
 });

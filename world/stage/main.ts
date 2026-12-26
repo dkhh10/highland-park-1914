@@ -7,7 +7,7 @@ import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { KTX2Loader } from "three/examples/jsm/loaders/KTX2Loader.js";
 import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
 import type { StageContext, StageFrame, StageModule, StageTier, WalkBlocker, Year } from "./contract";
-import { Change } from "./core/change";
+import { Change, type Stagehand } from "./core/change";
 import { Governor, START_LEVEL } from "./core/governor";
 import { Visitor } from "./core/controls";
 import { Pipeline, makeSun, sunDirection, skin } from "./core/pipeline";
@@ -16,7 +16,7 @@ import { START, WAIT_NOTE, ZONE_NOTE } from "./core/plan";
 import { SPEEDS, YearSim } from "./core/simhost";
 import { Guide, type Hint } from "./core/guide";
 import { OPENING, Tour, untilDrop } from "./core/tour";
-import { FINEST, MOUNTS, Ride } from "./core/ride";
+import { FINEST, LAPSE, Ride } from "./core/ride";
 import borrowed from "virtual:stage-from";
 import { standInCars, standInHall, standInMen } from "./core/standins";
 
@@ -128,12 +128,13 @@ function holdPicture(): void {
   f.getContext("2d")!.drawImage(src, 0, 0);
   f.style.opacity = "1";
 }
-const change = new Change({
+const stagehand: Stagehand = {
   hold: () => (pipe.full ? pipe.hold() : holdPicture()),
   reveal: (a, far) => { if (pipe.full) pipe.reveal(a, far); else $("fade").style.opacity = String(1 - a * a * (3 - 2 * a)); },
   release: () => { pipe.release(); $("fade").style.opacity = "0"; },
   turn: (y) => applyYear(y),
-});
+};
+const change = new Change(stagehand);
 const brief = matchMedia("(prefers-reduced-motion: reduce)").matches;
 let wantYear: Year | null = null;
 /** The key again while it changes: straight to the end. */
@@ -194,18 +195,16 @@ function showRound(): void {
 
 const ride = new Ride({
   turn: (y) => change.start(y, brief),
-  anew: () => sims["1914"].director.reset(),
+  skip: (sec, lead) => { stagehand.hold(); skipping = Promise.resolve().then(() => sims[year].seek(sec, ...(lead ?? [8, 0.1]))).catch(() => undefined).then(() => { skipping = null; pipe.cut(); }); },
+  reveal: (a) => (a < 1 ? stagehand.reveal(a, 0) : change.running || stagehand.release()),
   words: (big, small, seconds) => { if (q.get("words") !== "0") words(big, small, seconds); },
-  sign: (rate) => { const s = $("lapse"), on = rate > 1.5 && q.get("words") !== "0"; s.classList.toggle("on", on); if (on) s.textContent = `${Math.round(rate)}x`; pipe.exposure = lapseLight(rate); },
+  sign: (text) => { const s = $("lapse"), on = text !== "" && q.get("words") !== "0"; s.classList.toggle("on", on); s.classList.toggle("fast", /x$/.test(text)); if (on && s.textContent !== text) s.textContent = text; },
   over: () => {
-    visitor.led(null); visitor.steady = false; pipe.exposure = 0;
+    visitor.led(null); visitor.steady = false;
     for (const y of ["1913", "1914"] as const) sims[y].director.finest = 0;
     document.body.classList.remove("led");
   },
-});
-ride.mount = MOUNTS[q.get("mount") ?? "driver"] ?? MOUNTS.driver;
-/** Seconds over which the picture gathers light while time runs faster than life. */
-const lapseLight = (rate: number) => (rate <= 1.5 ? 0 : 0.45 * Math.min(1, Math.log(rate / 1.5) / Math.log(20)));
+}, Number(q.get("lapse") ?? LAPSE));
 /** Both plants at the hour of the ride; a plant that is past it begins its shift again. */
 async function board(): Promise<void> {
   let first: StageFrame | null = null;
@@ -235,7 +234,7 @@ function beside(dt: number): void {
   change.advance(dt);
   ride.advance(dt, change.pace, year); // after it: from the frame of the turn on it is the other year's clock
   visitor.rooted = change.rooted;
-  for (const y of ["1913", "1914"] as const) if (sims[y].ready) sims[y].director.guest = (entered || tour.running) && !visitor.fly && visitor.y < 2.2 ? visitor : null;
+  for (const y of ["1913", "1914"] as const) if (sims[y].ready) sims[y].director.guest = (entered || tour.running) && !ride.running && !visitor.fly && visitor.y < 2.2 ? visitor : null;
   wordsTick(dt);
   traceTick(dt);
 }
@@ -321,6 +320,7 @@ function loop(now: number): void {
   const t0 = performance.now();
   if (wantYear && sims[wantYear].ready) { change.start(wantYear, brief); wantYear = null; }
   beside(dt);
+  if (skipping) return;
   hints(dt);
   show(sims[year].tick(real, ride.running ? ridden(real) : SPEEDS[speedI] * ahead * change.pace, paused), dt);
   cpu.push(performance.now() - t0);
@@ -485,6 +485,7 @@ function captureApi(): void {
     async step(dtMs: number, speed = 1) {
       await skipping; await readying;
       beside(dtMs / 1000);
+      await skipping;
       if (ride.running) {
         const s = sims[year], to = s.origin + ride.plant * 1000;
         const f = await s.stepTo(Math.max(s.t + 0.01, to), Math.max(0.02, ride.rate * change.pace), dtMs / 1000);
@@ -509,7 +510,7 @@ function captureApi(): void {
     /** The ride with one car from its beginning, or how far it is: seconds since the beginning, -1 when it is over. */
     async ride(start = false) { if (start) await board(); return ride.running ? { t: ride.t, year: ride.year, plant: ride.plant, rate: ride.rate } : null; },
     /** For looking at mounts: on to a moment of a year without the pictures between. */
-    async rideTo(y: Year, p: number) { if (y !== year) applyYear(y); await sims[y].seek(p); ride.jump(y, p); },
+    async rideTo(y: Year, p: number) { if (y !== year) applyYear(y); await sims[y].seek(p); ride.jump(y, p); pipe.cut(); },
     async wait() { await (pipe.renderer.backend as unknown as { device?: { queue: { onSubmittedWorkDone(): Promise<void> } } }).device?.queue.onSubmittedWorkDone(); },
     info: () => ({ ...pipe.info, men: lastFrame?.men.length, cars: lastFrame?.cars.length, trucks: lastFrame?.trucks.length }),
     passes: () => pipe.passes(),

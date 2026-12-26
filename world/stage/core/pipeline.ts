@@ -116,9 +116,6 @@ export class Pipeline {
   private held = false; private flat = false; private lastShown: THREE.Texture | null = null;
   private tKeep: any; private tHeld: any; private tNew: any;
   private readonly h = { amount: uniform(0), far: uniform(0), z0: uniform(0), turn: uniform(new THREE.Matrix4()) };
-  /** Long exposure for time lapse: seconds over which the picture gathers light, 0 for none. */
-  exposure = 0;
-  private longRT: THREE.RenderTarget[] | null = null; private longOn = false; private tLong: any; private readonly uGather = uniform(1);
   private readonly heldView = new THREE.Matrix4();
   private readonly eyeRT = [rt("eye a", THREE.FloatType, THREE.RGBAFormat, false), rt("eye b", THREE.FloatType, THREE.RGBAFormat, false)];
 
@@ -129,7 +126,7 @@ export class Pipeline {
     reset: uniform(1), steps: uniform(18, "int"), litOld: uniform(new THREE.Vector2()), outOld: uniform(new THREE.Vector2()), ssrOld: uniform(new THREE.Vector2()), air: uniform(0), walks: uniform(0), dt: uniform(1 / 60), sun: uniform(new THREE.Color()), aoOn: uniform(1), ssrOn: uniform(1), shaftOn: uniform(1), bloomOn: uniform(1), lensOn: uniform(1),
   };
   private readonly texel = uniform(new THREE.Vector2());
-  private m!: Record<"ao" | "ssr" | "shafts" | "lit" | "down" | "down0" | "down0t" | "up" | "eye" | "final" | "finalt" | "taa" | "near" | "fit" | "fit2" | "gather" | "keep" | "mixed", THREE.NodeMaterial>;
+  private m!: Record<"ao" | "ssr" | "shafts" | "lit" | "down" | "down0" | "down0t" | "up" | "eye" | "final" | "finalt" | "taa" | "near" | "fit" | "fit2" | "keep" | "mixed", THREE.NodeMaterial>;
   private tHist: any; private tSsr: any; private tSsrOld: any; private tLit: any; private tOld: any; private tEye: any; private tDown: any; private tUpSmall: any; private tUpBig: any; private tFinal: any; private tEyeNow: any; private tMeter: any; private tFit: any; private tFit2: any; private tNear: any; private tTrace: any;
 
   constructor(readonly scene: THREE.Scene, readonly camera: THREE.PerspectiveCamera, readonly sun: StageSun, readonly o: PipelineOptions, forceWebGL: boolean) {
@@ -455,9 +452,6 @@ export class Pipeline {
       return vec4(mix(select(seen, this.tHeld.sample(o).level(0).rgb, now.rgb), now.rgb, m), 1);
     })();
 
-    this.tLong = texture(this.hist[0].texture);
-    const gather = Fn(() => { const p = uv(), a = this.tNew.sample(p).level(0).rgb.min(vec3(40)); return vec4(mix(this.tLong.sample(p).level(0).rgb, a, this.uGather), 1); })();
-
     // ---------------------------------------------------------- bloom, the eye, the curve
     this.tDown = texture(this.hist[0].texture);
     // with the light traces the hall goes to dusk; their light is given after exposure, so it is divided by the eye's here
@@ -530,7 +524,7 @@ export class Pipeline {
       return vec4(s.add(g.mul(mix(float(1 / 255), float(0.016).mul(s.oneMinus().mul(0.6).add(0.4)), u.lensOn))), 1);
     })();
 
-    this.m = { gather: quad(gather, "long exposure"), keep: quad(keep, "year change"), mixed: quad(mixed, "year change"), ao: quad(ao, "contact occlusion"), ssr: quad(ssr, "floor reflection"), shafts: quad(shafts, "haze and shafts"), lit: quad(lit, "combine"), taa: quad(taa, "temporal upscaling"), near: quad(near9, "temporal upscaling"), fit: quad(fit, "local exposure"), fit2: quad(fit2, "local exposure"), down0: quad(down(true), "bloom"), down: quad(down(false), "bloom"), up: quad(up, "bloom"), eye: quad(eye, "exposure"), final: quad(final(false), "curve and lens"), finalt: quad(final(true), "curve and lens"), down0t: quad(down(true, true), "bloom") };
+    this.m = { keep: quad(keep, "year change"), mixed: quad(mixed, "year change"), ao: quad(ao, "contact occlusion"), ssr: quad(ssr, "floor reflection"), shafts: quad(shafts, "haze and shafts"), lit: quad(lit, "combine"), taa: quad(taa, "temporal upscaling"), near: quad(near9, "temporal upscaling"), fit: quad(fit, "local exposure"), fit2: quad(fit2, "local exposure"), down0: quad(down(true), "bloom"), down: quad(down(false), "bloom"), up: quad(up, "bloom"), eye: quad(eye, "exposure"), final: quad(final(false), "curve and lens"), finalt: quad(final(true), "curve and lens"), down0t: quad(down(true, true), "bloom") };
     overlay.depth = tDepth;
     void normalize; void step;
   }
@@ -659,16 +653,6 @@ export class Pipeline {
       this.h.turn.value.multiplyMatrices(this.heldView, c.matrixWorld);
       this.tHeld.value = this.heldRT!.texture; this.tNew.value = H.texture;
       this.pass(this.m.mixed, (shown = this.mixRT!));
-    }
-    if (this.exposure > 0 || this.longOn) {
-      this.longRT ??= [rt("long exposure a"), rt("long exposure b")];
-      const now = this.longRT[a], was = this.longRT[1 - a];
-      if (now.width !== this.out.x || now.height !== this.out.y) now.setSize(this.out.x, this.out.y);
-      this.uGather.value = this.longOn && was.width === this.out.x ? 1 - Math.exp(-dt / Math.max(this.exposure, 0.004)) : 1;
-      this.tLong.value = was.texture; this.tNew.value = shown.texture;
-      this.pass(this.m.gather, now);
-      shown = now;
-      this.longOn = this.exposure > 0;
     }
     this.lastShown = shown.texture;
     const traced = overlay.shown > 0;

@@ -10,7 +10,7 @@
 //   ... --seconds 8 --fps 30 --speed 1 --to near --out build/walk.mp4   video, optionally moving to a second view
 //   ... --turn 1914 --at 0,1,2,4,6                                     the change of year, stills at so many seconds after the key; with --seconds as video
 //   ... --tour --out build/tour.mp4                                     the guided walk through both years, with its sound
-//   ... --ride --out build/ride.mp4                                     the ride with one car (core/ride.ts), see below for --stills and --mount
+//   ... --ride --out build/ride.mp4                                     the ride with one car (core/ride.ts), see below for --stills
 //   ... --silent                                                        a video without sound (default: tours and videos get it, tools/stage_audio_render.ts)
 //   ... --gpu 60                                                        GPU ms per pass over 60 moving frames
 //   ... --trace 600                                                     paths of light over 600 s of the plant's time; with --seconds and --speed 60 it is drawn during the video
@@ -82,7 +82,7 @@ try {
   page.on("console", (m) => { if (m.type() === "error" && /pipeline|ShaderModule|WGSL/i.test(m.text())) failed = true; if (m.type() === "error" || (has("log") && m.type() !== "debug")) console.log(`[page ${m.type()}]`, m.text().slice(0, 1500)); });
   page.on("pageerror", (e) => console.log("[page error]", e.message));
   const u = new URLSearchParams({ capture: "1", year: years[0] });
-  for (const k of ["off", "standin", "tier", "renderer", "post", "set", "mount", "words"]) if (arg(k, "")) u.set(k, arg(k, ""));
+  for (const k of ["off", "standin", "tier", "renderer", "post", "set", "lapse", "words"]) if (arg(k, "")) u.set(k, arg(k, ""));
   await page.goto(`${base}?${u}`);
   await page.waitForFunction(() => window.__stage || window.__stageError, undefined, { timeout: 420_000 });
   const err = await page.evaluate(() => window.__stageError);
@@ -104,10 +104,10 @@ try {
     years.length = 0;
   }
   if (has("ride")) {
-    // the ride with one car (core/ride.ts). --stills 1914@921,1913@1085 pictures at these seconds of the plant; else the film, --until s, --from-s s; --mount rear|wheel|driver; --words 0 without text, --both writes a second film _notext beside it
+    // the ride with one car (core/ride.ts). --stills 1914@921,1913@1085 pictures at these seconds of the plant; else the film, --until s, --from-s s; --lapse 10 other times as fast; --words 0 without text, --both writes a second film _notext beside it
     await page.evaluate(() => window.__stage!.ride(true));
     if (arg("stills", "")) for (const w of arg("stills", "").split(",")) {
-      const [y, p] = w.split("@"), file = resolve(out, `${arg("mount", "rear")}_${y}_${p}.jpg`);
+      const [y, p] = w.split("@"), file = resolve(out, `ride_${y}_${p}.jpg`);
       mkdirSync(dirname(file), { recursive: true });
       await page.evaluate(async ({ y, p, n }) => { const s = window.__stage!; await s.rideTo(y, p); for (let i = 0; i < n; i++) await s.step(1000 / 60); await s.wait(); }, { y, p: Number(p), n: settle });
       writeFileSync(file, await page.screenshot({ type: "jpeg", quality: 88 })); console.log(file);
