@@ -9,7 +9,8 @@ import type { Part } from "./batch";
 import { AXLE_Z, GIVE, GROUPS, HUB_Y, WHEEL_X, Shares, arrivals, groupsOf, rolls, spinning, stand, standOn, wheelMatrix } from "./car";
 import { WHEEL, holding, type Held } from "../handling";
 import { Carry } from "./carry";
-import { Loads, Plant, STARTER_S, type Put, type Sees } from "./plant";
+import { eyes, type Sees } from "../eyes";
+import { Loads, Plant, STARTER_S, type Put } from "./plant";
 
 const hash = (n: number): number => { const x = Math.sin(n * 127.1 + 11.7) * 43758.5453; return x - Math.floor(x); };
 const M = new THREE.Matrix4(), A = new THREE.Matrix4(), B = new THREE.Matrix4(), W = new THREE.Vector3(), eul = new THREE.Euler(), Q = new THREE.Quaternion();
@@ -44,7 +45,7 @@ export class Show {
     // the film lets the plant run on for minutes behind a dark picture (skipTo in core/tour.ts): what was done meanwhile is done, nothing of it is still to be shown
     const on = frame.t - this.last; if (this.last && (on < 0 || on > frame.dt * frame.speed * 1000 + SKIP)) this.forget(); this.last = frame.t;
     const f: StageFrame = { ...frame, cars: this.shares.apply(frame) };
-    this.blockers = []; this.eyeZ = eyeZ; this.plant.sees = sees; this.plant.eye = eye; this.plant.men = f.men;
+    this.blockers = []; this.eyeZ = eyeZ; this.plant.sees = sees; eyes.sees = f.dt * f.speed > 2 ? undefined : sees; this.plant.eye = eye; this.plant.men = f.men;
     this.carry.hands(f);
     this.taken(f);
     this.cars(f);

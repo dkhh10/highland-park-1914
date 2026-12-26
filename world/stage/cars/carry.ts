@@ -176,7 +176,7 @@ export class Carry {
       if (before?.has(g)) l.n ??= before.size;
       if ((before && l.n !== undefined && before.size > l.n) || f.t - l.t0 >= LIE || f.t < l.t0 || f.dt * f.speed >= 1 || (free(home) && free(l.at))) this.lies.delete(key);
     }
-    if (this.lies.has(lead)) { const own = this.lies.get(key); if (own) this.put(g, `lies/${key}`, own.at, hash(c.id)); return null; }
+    if (this.lies.has(lead)) { const own = this.lies.get(key); if (own && comp !== "small_parts" /* irons and pans are drawn where they lie (plant.ts, left) */) this.put(g, `lies/${key}`, own.at, hash(c.id)); return null; }
     this.lies.delete(key);
     const w = this.going.get(key);
     if (!w) return home;

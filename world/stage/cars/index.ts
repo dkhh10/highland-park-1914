@@ -4,6 +4,7 @@ import { KTX2Loader } from "three/examples/jsm/loaders/KTX2Loader.js";
 import { HALL } from "../core/plan";
 import type { StageContext, StageFrame, StageModule, Year } from "../contract";
 import { Batch, CarPool, readParts, type Part, type View } from "./batch";
+import { EYESIGHT } from "../eyes";
 import { CAP } from "./caps";
 import { Contacts } from "./contact";
 import { Show } from "./show";
@@ -53,7 +54,7 @@ export function createModule(): StageModule {
       const d = ctx.sun.direction; view.shadowX = d.x > 0.05 && d.y > 0.02 ? HALL.maxX - (3.7 * d.x) / d.y - 1 : -Infinity;
       for (const b of batches.values()) b.begin();
       contacts.begin();
-      show.frame(frame, view.eye.z, (x, z) => { spot.center.set(x, 0.4, z); return Math.hypot(x - view.eye.x, z - view.eye.z) < 20 && view.frustum.intersectsSphere(spot); }, view.eye);
+      show.frame(frame, view.eye.z, (x, z, y = 0.4) => { spot.center.set(x, y, z); return Math.hypot(x - view.eye.x, z - view.eye.z) < EYESIGHT && view.frustum.intersectsSphere(spot); }, view.eye);
       contacts.end();
       pool.draw.begin();
       for (const b of batches.values()) b.end(frameNo);

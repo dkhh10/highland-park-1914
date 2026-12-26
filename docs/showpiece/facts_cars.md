@@ -184,8 +184,8 @@ laid beside a car (F48): a jump of more than 10 s beyond the clock starts afresh
 **Tank, dash and radiator of 1914** (`world/stage/fetch.ts`). Source: slide with a level table, radiators standing one behind the other on it,
 R012 (S001 p.146); a chute for the dash, S147 p.23 (about 1916). Estimates: the next piece lies where the slope ends; one man carries it, one hand
 under the lower corner and one over the top, 8 kg (empty tank), 14 kg (dash with column and wheel), 14 kg (radiator). Feed pipe and hoses
-come with their tank or radiator. The others slide after it by their weight, one after the other, 1.4 s after it was lifted. If the next man takes his piece before the row has come to rest, both moves of the row go on (no jump). Nobody of the
-simulation refills the slides from the platform, so the row gets shorter while the visitor is near and is full again when he is 18 m away.
+come with their tank or radiator. The others slide after it by their weight, one after the other, 1.4 s after it was lifted. If the next man takes his piece before the row has come to rest, both moves of the row go on (no jump). How the slides
+are filled again: see "How each stock is filled again" at the end.
 
 **Motor of 1914** (`world/stage/hoist.ts`). Source: S001 p.144 plate (see the table above). Estimates: two men of operation 10, one leads the
 tail of the hanging motor over the line, one lowers with the hand chain of the front block, 0.9 m/s of chain, hand over hand; over the line in
@@ -223,3 +223,22 @@ of an even sky that the tread hides from below, and tyre and rim (11.5 cm high) 
 
 **Levels of detail (drawing only, no fact).** Every part has four built levels and, where it pays, a fifth worked out from the fourth by
 `pack.mts` (at most 18 mm off, chain 15 mm). A level gives way to the next where the error of the next is about one screen pixel.
+
+**How each stock is filled again** (F116). The simulation books most deliveries of 1914 as a level that rises at one moment; it names nobody who brings them, and no man is
+invented (D253). So for the stocks marked *own number* what is drawn is not the simulated level. *Unseen* = every sample point is out of the
+visitor's picture (up to 60 m) or behind a man. After a jump of the clock, and while it runs fast, everything is set at once. All of it is an estimate of ours
+unless a source is named.
+
+| Stock | Drawn now | Left over |
+|---|---|---|
+| 1914 axles, mufflers | own number: unit by unit from the top, only unseen | the men who fit them are not seen to take them from the stack; they come onto the car without hands (F68) |
+| 1914 tanks, dashes, radiators | slide full at the start (9 tanks, 8 dashes, 9 radiators each side); a man's taking alone makes the row shorter; refilled at the upper end, unseen. Dashes stand 8 in apart, not 13. The 6 pieces on the platform never change | who loads the slide is not shown |
+| 1914 motors | simulated level; a place on the floor is filled or cleared only unseen; the hoist takes them away | line 2 has room for one motor under its runway: who watches that hoist for about four minutes sees one come. No delivery in the simulation |
+| 1914 wheels | full rows at the start (`core/wheels.ts`); each wheel rolled away makes its row shorter; full again unseen, and when no man is on his way there | a row watched for more than 8 minutes is empty and gets a set; by then a man may have to hurry his first wheel; the first wheel of the man east of line 1 leaves its row before he is there |
+| 1913 frame, axles, motor, tank, dash, wheels, radiator, muffler at the stand | laid unseen after the truck has brought them, at the latest when a man wants them | in the second case it is seen to appear: the truck men have a part in hand for 0.2 to 0.4 s in most deliveries, or not at all |
+| 1913 cans, crates, irons, pans | laid as above; when used up they lie on until unseen | nobody carries them away |
+| 1913 loads on trucks | go on and off unseen; an empty one back at the docks is loaded when it has stood 20 s with nobody at it; a truck that sets out has its load; what lies on a parked truck stays when it is sent out | a truck watched while it is loaded gets its load as it sets out |
+| 1913 trucks at the docks | as the choreography says | whole trucks come and go in view (`newRun`, `freeDock` in `core/choreoA.ts`) |
+| 1913 stock at the docks | constant | none |
+
+`world/stage/cars/test/free.test.ts` watches these stocks with eleven visitors in 1914 and six in 1913 who do not look away. It is red where the last column says so.
