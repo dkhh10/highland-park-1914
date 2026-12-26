@@ -2,7 +2,7 @@
 
 ## HANDOVER FOR A RESTART (2026-12-26, 07:00). Read this first; it replaces all older "next steps"
 
-**Read:** this page, `docs/showpiece/brief.md` sections 5 and 6, D259, D260, D265 to D270 in `docs/decisions.md`, `docs/showpiece/flaws.md` (F70 to F92), the last report in `docs/showpiece/critics/`.
+**Read:** this page, `docs/showpiece/brief.md` sections 5 and 6, D259, D260, D265 to D270 in `docs/decisions.md`, `docs/showpiece/flaws.md` (F70 to F94), the last report in `docs/showpiece/critics/`.
 
 **Where we are.** The opening of the showpiece is "the ride": camera on one car, 1913 standing, 1914 moving. The fourth ride (`build/clips/ride4_55c2971f.mp4`) beat the second clearly in a blind comparison (D270) and is merged into `showpiece` (9e940d52, local). `origin/showpiece` is at 6767f93d; a push needs Dennis's word.
 
@@ -15,11 +15,11 @@
 **Running (07:00)**
 - Fifth ride on stage-ride: the car must be felt to travel (F92), no bare frame for eight seconds (F89). Film `build/clips/ride5_<commit>.mp4`.
 - Men on stage-men: dash of both years (F88, F90), sling (F91), knees through the wheel (F87). Film `men_dash_<commit>.mp4`.
-- Browser checks in stage-core, measuring only: WebGL2, memory, frame times, loading, WebKit sound.
+- Freezes at scene changes (F93) on stage-core. Measured first on 9e940d52: WebGPU 60 pictures a second (p95 18.5 ms) but freezes of 0.9 to 1.8 s; memory does not grow on replay (browser peak 3.6 GB); first picture 9 to 13 s, 67.8 MB; WebKit sound starts without errors; WebGL2 runs but looks flat and stutters (F94).
 
 **Next, in order**
 1. Look at the men's film at FULL SIZE, give the commit to the ride agent, final film, then a fresh `qa-critic` blind: fifth against fourth ride (random unlabelled copies without sound, key in `build/round2/`, neutral commit titles). Two rounds without a clear win: change the approach.
-2. Moments M1 to M8 to fresh critics, 8 or more pictures per second. Then critic round 2 (`docs/showpiece/critics/round-02.md`) on the running walkthrough.
+2. Merge stage-core (freezes) before anything live is judged. Moments M1 to M8 to fresh critics, 8 or more pictures per second. Then critic round 2 (`docs/showpiece/critics/round-02.md`) on the running walkthrough.
 3. The one report to Dennis (video, honest verdict), then slices 3 to 5.
 
 **Easy to forget.** Old agents cannot be resumed after a restart. No holdout files, not even `docs/research/chassis.md` (use `chassis_open.md`); no counts, rates or total times of chassis anywhere. `sim/`, `scorer/`, crews, times frozen. Keep `stage-men/build/men/raw` and `cache`, `stage-core/build/stage/vA`, `vB`. `CLAUDE.md` has a change by Dennis: leave it. One GPU job at a time.

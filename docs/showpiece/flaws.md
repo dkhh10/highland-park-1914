@@ -112,6 +112,8 @@ Seconds of round 1 refer to `build/round1/tour.mp4`. "v4" is `build/clips/guided
 | F90 | 1914 dash (ride 4, 70 to 73.6 s; ride 2 too): carrier walks into the man in the apron, steering wheel through the left man's head (critic; clash check 8 to 16 cm) | **Not proven** | none | 0 | no |
 | F91 | 1914 hoist (ride 4, 62.6 to 63.4 s): the sling comes loose with no hand on it (critic) | **Not proven** | none | 0 | no |
 | F92 | 1914 (ride 4): the car covers little ground, about 3 m on film; at life speed it hardly seems to move (critic of ride 3, lead) | Known: chain speed is slow and the scenes are cut at the stops | none | 0 | no |
+| F93 | Live in the browser, not in films (26 December, build of 9e940d52): the picture stands still for 0.9 to 1.8 s at scene changes of the ride; hitches in 1913's fast time (measured, M2 Air, WebGPU) | **Not proven** (the next scene is prepared ahead and it still freezes) | in work | 0 | no |
+| F94 | WebGL2 fallback: no haze, no contact shading, much brighter, white windows, lamps missing in 1913; freezes up to 5.7 s (measured) | **Not proven** | none; after F93, only for browsers without WebGPU | 0 | no |
 
 Note on F41: palms pressed on the tread above the hub cannot carry a wheel; it would slip down between them. Above the hub the fingers have to hook under the rim or round the spokes.
 
