@@ -1,6 +1,6 @@
 # Status
 
-## HANDOVER FOR A RESTART (2026-12-26, 08:35). Read this first; it replaces all older "next steps"
+## HANDOVER FOR A RESTART (2026-12-26, 10:00). Read this first; it replaces all older "next steps"
 
 **Read:** this page, `docs/showpiece/brief.md` sections 5 and 6, D259, D260, D265 to D271 in `docs/decisions.md`, `docs/showpiece/flaws.md` (F70 to F97), the last report in `docs/showpiece/critics/`.
 
@@ -12,13 +12,14 @@
 | stage-ride, stage-men, stage-core | started from 9e940d52 |
 | stage-cars 6298904a, stage-hall 41b4b44a, stage-audio 01b3ccb5 | clean, no agent |
 
-**Running (08:35)**
-- Fifth ride (096a5a36 on stage-ride, `ride5_096a5a36.mp4`, not merged) beat the fourth only slightly (D271): travel clearly better, 1914 dash and driver missing. Sixth ride on stage-ride: both back, travel kept, up to 120 s. Film `ride6_<commit>.mp4`.
-- Men on stage-men: dash of both years (F88, F90), sling (F91), knees through the wheel (F87). Film `men_dash_<commit>.mp4`.
+**Running (10:00)**
+- Fifth ride (096a5a36, `ride5_096a5a36.mp4`, not merged) beat the fourth only slightly (D271): travel clearly better, 1914 dash and driver missing.
+- Sixth ride on stage-ride: both back, travel kept, high view over the row. Draft seen by the lead (radiator scene taken out). It merges the men's e477e039, then the final film `ride6_<commit>.mp4`.
+- Men: dash of both years, sling, knees done (e477e039, F87, F88, F90, F91). Now on stage-men: 1913 motor carriers (F96), hoist of 1914 (F97), driver only by another method (F77). Film `men_motor_<commit>.mp4`.
 - Freezes (F93): done, 55a680ae merged into `showpiece` (24024081, not pushed): longest picture 67 ms (was 1733), first picture 3 to 4 s (was 11), browser memory up to 3.7 GB. The ride agent was told to merge it. WebGL2 (F94) open.
 
 **Next, in order**
-1. Look at the men's film at FULL SIZE, give the commit to the ride agent, final film, then a fresh `qa-critic` blind: sixth against fifth ride (random unlabelled copies without sound, key in `build/round2/`, neutral commit titles). Two rounds without a clear win: change the approach.
+1. Look at the final sixth ride at FULL SIZE, then a fresh `qa-critic` blind: sixth against fifth ride (random unlabelled copies without sound, key in `build/round2/`, neutral commit titles). Two rounds without a clear win: change the approach.
 2. Moments M1 to M8 to fresh critics, 8 or more pictures per second. Then critic round 2 (`docs/showpiece/critics/round-02.md`) on the running walkthrough.
 3. The one report to Dennis (video, honest verdict), then slices 3 to 5.
 
