@@ -1,5 +1,6 @@
 // The dash with its steering column in both years (F88, F90), at whatever cars it is next brought, not only at that of the ride: no picture in which it moves with no palm
 // at it, and it goes through nobody. Asked of what is drawn, so it does not matter how the choreography says it (red on 9e940d52, where 1913 had no table of grips).
+// A spare one may be laid on the slide where the visitor does not see it (D253, F116), as in contact, stock and ride tests; what moves without a palm counts everywhere.
 import { describe, expect, it } from "vitest";
 import type { ManPose, StageFrame, Year } from "../../contract";
 import { Plant } from "../../core/test/helpers";
@@ -28,7 +29,7 @@ const DASH = /^(dash|steering)$/;
 describe.each([["1913", 2740], ["1914", 1440]] as const)("the dash of %s", (year, from) => {
   it("never moves without a palm at it", async () => {
     const seen: string[] = [], r = await contact({ play: watch(year, from, seen) }); console.log(year, seen.join(", ")); expect(seen.length).toBe(CARS);
-    expect([...r.bad, ...r.popped.filter((e) => !e.behind)].filter((e) => DASH.test(e.part)).map((e) => `${e.part} ${e.key} ${e.why} ${e.from.toFixed(1)}-${e.to.toFixed(1)} s, ${e.way.toFixed(2)} m, palm ${(e.mid * 100).toFixed(0)} cm`)).toEqual([]);
+    expect([...r.bad, ...r.popped.filter((e) => e.view && !e.behind)].filter((e) => DASH.test(e.part)).map((e) => `${e.part} ${e.key} ${e.why} ${e.from.toFixed(1)}-${e.to.toFixed(1)} s, ${e.way.toFixed(2)} m, palm ${(e.mid * 100).toFixed(0)} cm`)).toEqual([]);
   }, 900_000);
   // Deeper than 3 cm (clash.ts, DEEP), of a dash that is in hands, let down, or (1913, old state) settles by itself in the 2.5 s after it was let go. Not asked: his own arms, which hold it, and in 1914 his thigh under it (as on 9e940d52); who works at a dash that is on, or stands at a kit
   // that lies: these are only written down.

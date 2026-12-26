@@ -1,6 +1,6 @@
 # Status
 
-## HANDOVER FOR A RESTART (2026-12-26, 15:29). Read this first; it replaces all older "next steps"
+## HANDOVER FOR A RESTART (2026-12-26, 20:04). Read this first; it replaces all older "next steps"
 
 **Read:** this page, `docs/showpiece/brief.md` sections 5 and 6, D259, D260, D265 to D276 in `docs/decisions.md`, `docs/showpiece/flaws.md` (F70 to F121), the last report in `docs/showpiece/critics/`.
 
@@ -8,20 +8,24 @@
 
 | Branch (`.claude/worktrees/`) | State |
 |---|---|
-| `showpiece` da70a293 + docs | holds everything. Known red: clash on old walk (1) and ride (2 tests, 61 rows), contact 1, stock 2, hall clear 2, bodies 2, idle 1 |
+| `showpiece` 43db6fa2 + docs | holds everything. Known red: clash on old walk (1) and ride (2 tests, 61 rows), contact 1, stock 2, hall clear 2, bodies 2, idle 1 |
 | stage-ride, stage-men, stage-core | started from `showpiece` |
 | stage-cars 6298904a, stage-hall 41b4b44a, stage-audio 01b3ccb5 | clean, no agent |
 
-**Running (15:29)**, one owner each (D276)
-- stage-ride: free walk with a car of one's own (F114). Film `walk_car_<commit>.mp4`.
-- stage-core: light away from the windows, pale glow, saw-tooth edges (F115, F120). Stills `light_<commit>/`.
-- stage-cars: nothing appears from nothing (F116, F117). Clip `stock_<commit>.mp4`.
-- stage-men: shirts, hair, leaning, aprons, wheel man (F118, F119, F108, F109, F111). Folder `near_men_<commit>/`.
+**Merged since round 2:** light 09d3a59f, stock of 1914 e0d95ae2, free walk with a car of one's own 628e61a2, near men 616a8bd8 (blind: better in 7 of 11 pairs, worse slightly in 2). Pushed by Dennis's word: 43db6fa2.
+
+**Stage suite on 43db6fa2:** 263 passed, 15 failed: 11 known, 3 of the new `free.test.ts`, 1 time limit under load (`quick.test.ts`, wheels of 1913; passes with a longer limit). Scorer not run since f4ea55f5.
+
+**Running (20:04)**
+- stage-ride: 1914 of the ride with a camera that shows the car moving (F112, F113). Film `ride10_<commit>.mp4`.
+- stage-core: whole men in motion and the GPU budget (F120). Folder `edges_<commit>/`.
+- stage-cars: truck gangs of 1913 carry the parts (F124, D277). Film `delivery_<commit>.mp4`.
+- stage-hall: free walk, text true, own car kept and in view, waiting shown (F125 to F128; `critics/visitor-2026-12-26.md`). Film `walk2_<commit>.mp4`.
 
 **Next, in order**
 1. Look at each result at FULL SIZE, merge one by one (types, stage suite, scorer), then live measurement on a quiet Mac.
-2. The 1914 half of the ride with another camera: riding on the car hides that it moves (F112, F113).
-3. Fresh critics: free walk blind against da70a293; moments M1 to M8 at 8 or more pictures per second (not done yet). Then slices 3 to 5.
+2. Near men, rest: men inside men (F122), apron (F123), hair like a cap (F118).
+3. Moments M1 to M8 to fresh critics at 8 or more pictures per second (not done yet). Then slices 3 to 5.
 
 **Easy to forget.** Old agents cannot be resumed after a restart. No holdout files, not even `docs/research/chassis.md` (use `chassis_open.md`); no counts, rates or total times of chassis anywhere. `sim/`, `scorer/`, crews, times frozen. Keep `stage-men/build/men/raw` and `cache`, `stage-core/build/stage/vA`, `vB`. `CLAUDE.md` has a change by Dennis: leave it. One GPU job at a time.
 

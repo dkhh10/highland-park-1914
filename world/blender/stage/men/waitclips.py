@@ -114,11 +114,12 @@ def waits(B):
     R, r, an, fr = back("18_08", 60, 480, (300, 360), -2, .035, {"L": (.13, .07, 16), "R": (-.10, .20, -12)})
     for _ in range(4): X = skin(B.V, B.W, J, R[0], fk(J, R[0], r[0]))[:13380]; X = X[(np.abs(X[:, 0]) < .2) & (X[:, 1] > .8) & (X[:, 1] < 1.45)]; r[:, 2] += WALL + .012 - X[:, 2].min()
     R = legs_at(B, R, r, an, fr); R = W.crossed(R, r); out["wait_post"] = R, r, dict(wall=WALL)
-    R, r, an, fr = back("18_08", 60, 480, (300, 360), 7, .10, {"L": (.17, .36, 18), "R": (-.13, .27, -14)})
-    for _ in range(3): X = skin(B.V, B.W, J, R[0], fk(J, R[0], r[0]))[:13380]; X = X[(np.abs(X[:, 0]) < .2) & (np.abs(X[:, 1] - SILL + .04) < .06)]; r[:, 2] += WALL - .035 - X[:, 2].min()
+    # he stands with his seat against the edge, legs nearly straight and a little ahead of him, the heels of his hands on the sill beside his hips. Until 26 December his hips hung 10 cm lower with bent knees, his seat under the sill and before it: he sat on nothing (F119). A sill this high (0.905 m) is no seat for a man with his feet on the floor
+    R, r, an, fr = back("18_08", 60, 480, (300, 360), 1, .028, {"L": (.12, .12, 14), "R": (-.11, .17, -12)})
+    for _ in range(4): X = skin(B.V, B.W, J, R[0], fk(J, R[0], r[0]))[:13380]; X = X[(np.abs(X[:, 0]) < .2) & (np.abs(X[:, 1] - SILL + .04) < .06)]; r[:, 2] += WALL + .008 - X[:, 2].min()
     R = legs_at(B, R, r, an, fr); T = len(R)
-    def lap(k): sg = 1 if k == "L" else -1; return lambda t, P, G: (k, P[BI["thigh." + k]] * .52 + P[BI["shin." + k]] * .48 + [0, .10, .012], (1., -.1 * sg, sg * .35), (0, -1., -.35), (sg * 1., -.35, -.5), "flat")
-    Q = W.lay(R, r, W.both(lap("L"), lap("R"))); w = during(T, [(3.0, 8.6)]); out["wait_sill"] = arms(Q, (W.crossed(R, r), {"L": w, "R": w}), 0), r, dict(wall=WALL)
+    def edge(k): sg = 1 if k == "L" else -1; o = np.array([0, -1., 0]); return lambda t, P, G: (k, np.array([sg * .285, SILL / .985 + .004, WALL - .022]), across(J, k, (sg * .45, -.05, 1.), o), o, (sg * .45, 0, -1.), "flat")
+    Q = W.lay(R, r, W.both(edge("L"), edge("R"))); w = during(T, [(3.0, 7.0)]); out["wait_sill"] = arms(Q, (W.crossed(R, r), {"L": w, "R": w}), 0), r, dict(wall=WALL)
     # 9 on his heels, forearms on the knees
     R, r = B.cut("18_08", 60, 480, (330, 400), 20); R = calmed(R, .6); m = r.mean(0); r = m + (r - m) * [.7, .1, .7]; T = len(R); f_ = (R[:, PV] @ np.array([0, 0, 1.])).mean(0); R, r = yaw_fix(R, r, f_); r = r - r.mean(0); r += [0, .335, -.17]; R = spine_pitch(R, 34, (.55, .75, .9, 1, 1, .55, .25, .05)); fr = {k: own(k, d) @ rot((1, 0, 0), np.radians(p)) for k, d, p in (("L", 24, 26), ("R", -20, 12))}; an = {}
     for k, x, z in (("L", .15, -.04), ("R", -.15, .06)): b_ = J[BI["toe." + k]] - J[BI["foot." + k]]; an[k] = np.array([x, J[BI["toe." + k]][1] + SOLE, z]) + own(k, 24 if k == "L" else -20) @ (b_ * [1, 0, 1]) - fr[k] @ b_

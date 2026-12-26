@@ -13,4 +13,5 @@ describe("clothes", () => {
     const men = new Set<string>(); run(year, seconds, (f: StageFrame) => { for (const m of f.men) if (m.handling && !/^(driver|car)$/.test(m.handling.part)) men.add(m.id); }, { dtMs: 400, viewMs: 400 });
     expect(men.size).toBeGreaterThan(least); expect(w.outfits.some((o) => o.apron)).toBe(true); for (const id of men) expect(w.outfits[castOf(numberOf(id), w, year).outfit].apron, id).toBeFalsy();
   }, 240_000);
+  it("gives no apron to the men who drive the cars off", () => { for (const n of [82, 146, 210]) expect(w.outfits[castOf(n, w, "1914").outfit].apron).toBeFalsy(); });
 });
