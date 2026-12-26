@@ -10306,3 +10306,16 @@ After that the 1914 half of the ride gets another camera, because riding on the 
 **Evidence** (`docs/showpiece/facts_delivery_1913.md`): S143 p.443, one dash "being left beside each assembly stand, and so on with the various parts", from the big truck; S142 p.761, "A truck goes down the aisle and leaves a front axle assembly", "gangs of truckers"; S001 p.136, component carriers. The simulation has the work: men, part, stands and the moment each part is down, with 4 paces from truck to stand.
 **Decision.** Yes: it is simulated work the picture left out, not invented work. The men of the round carry each part; it touches the floor at its simulated moment.
 **Conflicts.** (1) "By hand" (S001) and trucks (S142, S143): read together, truck down the aisle, last metres by hand; estimate. (2) Axles: on the floor (S001 p.135), as the simulation has them; high stands (S143 p.442) are said of the rear axle at its assembly. (3) Frame: laid beside the car as simulated; "placed in position by a third gang" (S142) also allows straight on the axles; left, for the ride shows the set-down by the frame crew. How many men per part, grip and exact spot: estimate, said so on screen where delivery is explained. Times, crews and order stay frozen (D108).
+
+### D278: 1913, how the truck gangs' work is shown where the simulation leaves it open (2026-12-26)
+
+**Context.** Carries out D277. The simulation gives each round its men, part, stands, loading seconds and the moment each part is down (`dropT`). It has no way back to the truck, no stock, no trucks as objects, and does not say when its men are home. All choices below are estimates of the picture; crews, times and order are untouched (D108).
+**Cause of F124 (measured, ten minutes, 429 deliveries).** 72 had no truck round yet, at 223 the truck was more than 1 m from its stop, mostly held up by other trucks: the timetable had no slack for traffic.
+**Decisions.**
+1. **Timetable** (`world/stage/core/rounds.ts`): each round is planned backwards from its last stand, clear of the trucks planned before it.
+2. **The way back to the truck is not in the simulated time.** A part is therefore set down at `dropT`, or some seconds earlier when the gang could not be at the next stand in time otherwise. Where the simulation starts a gang's next round before its men can be home, the part comes later; nobody lifts what he does not stand at, and no truck rolls without its man. Numbers: `facts_cars.md`. The simulation counts the part at `dropT` in every case.
+3. **One-man parts** (tank, dash, radiator, muffler, cans): the two men take turns, one pushes, the other carries.
+4. **Rear axle:** stays where it lies. The men draw it off the truck and carry it through the empty stand; the truck leaves late.
+5. **Docks:** a fixed set of 49 trucks, 8 with a wheel rack. As many pieces as the time allows are loaded by hand, about a quarter to a third; the rest lie on the truck, and the stock is refilled, while the visitor does not see it.
+6. **Waiting crews** stand behind the car, no longer in front of it, where the trucks unload.
+**Rejected.** Moving `dropT` or adding men (simulation frozen); laying the axle nearer (it would lie in the finished cars' way, F70).

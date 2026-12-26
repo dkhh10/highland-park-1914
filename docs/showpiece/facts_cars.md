@@ -174,8 +174,15 @@ The place of the part depends on the car and the phase only, so all men of a gro
 At 20 of the 50 stands of the east row the rear axle would lie in a column (12 ft pitch of the cars, 20 ft of the columns, D248); there it lies
 0.35 m farther from the car or 0.65 m nearer (E). Step 1 (both axles) lasts only 3 to 8 s in the simulation, too short for two axles by
 hand: the hands are quicker there, and the part can be on the car a little after the operation has ended. Times are not changed (D108).
-**Not shown honestly:** nobody lays a part of a kit down from the truck, because the simulation has no such work. It lies there as soon as the
-visitor does not look at the place or men stand before it (all of it nearer than 12 m, three quarters farther off, judged by points of the part itself; the test asks for 90 %), at the latest when somebody takes hold of it. A part for which the hands
+**From the truck to the stand, 1913** (`world/stage/deliver.ts`, `core/rounds.ts`; D277, D278). That truck gangs left the parts stand by stand is
+sourced (S142 p.761, S143 p.443, `facts_delivery_1913.md`); the men, the stands and the moment each part is down come from the simulation. Estimates:
+all the rest. One man carries a tank, dash, radiator, muffler or two cans, and the two of the round take turns with the truck; two an axle, a frame,
+the wheels (two each, one after the other) and the small parts (box, and pans with the irons on them); four a motor on its cradle. Pace 1.15 m/s; reach,
+grip, lift, set down and let go 0.6, 0.25, 1.1 to 2.6, 1.3 and 0.5 s, down to 0.7 of that in a hurry. Truck 1.0 to 2.5 m/s. 49 trucks, 8 with a rack.
+Not shown honestly: the simulation does not count the way back to the truck. Measured over ten minutes (422 deliveries): 204 down within 0.3 s of their moment,
+149 more than 1 s earlier (at most 51 s), 69 later, 38 of these by more than 3 s, at most 34 s. About a quarter to a third of the pieces are loaded by hand before the
+visitor's eyes; the rest, and the stock, are there when he does not look.
+**Not shown honestly:** A part for which the hands
 of the gang had no time (the operation was too short, D108) does not fly to the car: it lies beside it until the same holds for both places, at most until the car gets its next part or 2 minutes have gone (E). This is a trick, flaw F47;
 `contact.cli.ts` counts it ("ON THE CAR WITHOUT HANDS"). On 23 December, with the hall's 154c5232 merged: none in 1913, none in
 1914 within 15 m of the guided walk. When the film lets the plant run on behind a dark picture (400, 78 and 95 s) nothing of what was fitted meanwhile is

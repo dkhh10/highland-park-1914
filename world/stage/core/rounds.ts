@@ -18,7 +18,7 @@ export interface Leg { t0: number; t1: number; track: Track; home?: true }
 export interface Plan {
   key: string; /** Of its pieces so many, the lowest on the deck, are loaded by nobody whom one sees: there was no time for them. */ rest: number; round: Round; truck: string; dock: number; /** Dock it comes home to, once it is on its way. */ to: number;
   legs: Leg[]; /** From when it can go home (ms). */ leave: number; jobs: Job[]; /** Where it stands at each stop (z). */ stops: number[]; /** From when its men are there for this round (ms). */ from: number; /** Home again (ms). */ end: number; /** Ms its men have waited at the stock. */ held: number; /** Units meant to be loaded by hand that were not. */ lost: number[]; /** Up to here it has been seen to that everybody was in his place (ms). */ seen: number;
-  /** Every TICK ms from `first`: x, z, heading. */ first: number; way: Float32Array;
+  /** Every TICK ms from `first`: x, z, sine and cosine of the heading. */ first: number; way: Float32Array;
 }
 export interface Truck { id: string; rack: boolean; dock: number; heading: number }
 
@@ -55,12 +55,13 @@ export function trailAt(p: Plan, q: { s: number; leg: number }, far: number): P2
 /** Set out from the dock and home again it looks north: it comes in from the south, by the way between the trucks and the stock. */
 const facing = (l: Leg, s: number, k: number): number => (k === 0 && s < 0.02 ? NORTH : l.track.heading(s, 0.55));
 /** Where trucks of other plans are at a tick; null: not on its way then (at a dock, or done). */
-const at = (p: Plan, k: number): number => { const i = k - p.first; return i < 0 || i * 3 >= p.way.length ? -1 : i * 3; };
+const at = (p: Plan, k: number): number => { const i = k - p.first; return i < 0 || i * 4 >= p.way.length ? -1 : i * 4; };
 /** How near two trucks are: middles of three circles each, and one for the man at the bar; 0 = clear. */
-function clash(x: number, z: number, h: number, q: Float32Array, i: number): number {
-  const dx = q[i] - x, dz = q[i + 1] - z; if (dx * dx + dz * dz > 12) return 0;
-  const s = Math.sin(h), c = Math.cos(h), S = Math.sin(q[i + 2]), C = Math.cos(q[i + 2]); let w = 0;
-  for (const a of BODY) for (const b of BODY) { const d = Math.hypot(dx + b * S - a * s, dz + b * C - a * c), r = 0.76 - (a < -1.1 ? 0.12 : 0) - (b < -1.1 ? 0.12 : 0); if (d < r) w = Math.max(w, r - d); }
+function clash(x: number, z: number, s: number, c: number, q: Float32Array, i: number): number {
+  // the middles of the two rows of circles first: farther apart than both are long they cannot touch
+  const S = q[i + 2], C = q[i + 3], dx = q[i] - x, dz = q[i + 1] - z, mx = dx - 0.535 * (S - s), mz = dz - 0.535 * (C - c); if (mx * mx + mz * mz > 8.94) return 0;
+  let w = 0;
+  for (let a = 0; a < 4; a++) for (let b = 0; b < 4; b++) { const A_ = BODY[a], B_ = BODY[b], ex = dx + B_ * S - A_ * s, ez = dz + B_ * C - A_ * c, r = 0.76 - (a === 3 ? 0.12 : 0) - (b === 3 ? 0.12 : 0), d = ex * ex + ez * ez; if (d < (r - w) * (r - w)) w = r - Math.sqrt(d); }
   return w;
 }
 const BODY = [0.58, 0, -0.58, -1.65];
@@ -80,7 +81,7 @@ const single = (comp: string): boolean => LOADS[comp].pieces.length === 1 && LOA
 
 /** Those of the others who come into this stretch of the aisle in that time. */
 function about(l: readonly Plan[], x: number, z0: number, z1: number, t0: number, t1: number): Plan[] {
-  return l.filter((o) => { for (let k = Math.max(o.first, Math.floor(t0 / TICK)), e = Math.min(o.first + o.way.length / 3 - 1, Math.ceil(t1 / TICK)); k <= e; k += 4) { const i = (k - o.first) * 3; if (Math.abs(o.way[i] - x) < 3.5 && o.way[i + 1] < z0 + 3 && o.way[i + 1] > z1 - 3) return true; } return false; });
+  return l.filter((o) => { for (let k = Math.max(o.first, Math.floor(t0 / TICK)), e = Math.min(o.first + o.way.length / 4 - 1, Math.ceil(t1 / TICK)); k <= e; k += 4) { const i = (k - o.first) * 4; if (Math.abs(o.way[i] - x) < 3.5 && o.way[i + 1] < z0 + 3 && o.way[i + 1] > z1 - 3) return true; } return false; });
 }
 /** Lanes of a row's aisle and the ways between two stops in it: beside those who stand, or straight on. */
 function between(r: 0 | 1 | number, z0: number, z1: number, lane: "P" | "L"): Track | null {
@@ -92,8 +93,12 @@ function outward(dock: number, r: number, z: number): Track {
   return new Track([[xd, zd], [xd, cross], ...(near ? [[P, cross]] : r ? [[P, cross], [P, cross - 2.2], [L, cross - 4.4]] : [[L, cross]]) as P2[], ...(near || z + 2.55 > cross - (r ? 4.6 : 1) ? [] : [[L, z + 2.55], [P, z + 0.9]]) as P2[], [P, z]], 1.1);
 }
 /** Cost of standing at a place, or going a way, while the others go theirs. */
-function onWay(near: readonly Plan[], l: Leg, most: number): number { let c = 0; const k0 = l.home || l.track.total > 60 ? 1 : 0; for (let k = Math.ceil(l.t0 / TICK); k * TICK <= l.t1 && c < most; k++) { const s = way(l, k * TICK), [x, z] = l.track.point(s), h = facing(l, s, k0 ? 0 : 1); for (const o of near) { const i = at(o, k); if (i >= 0) c += clash(x, z, h, o.way, i); } } return c; }
-function standing(near: readonly Plan[], x: number, z: number, t0: number, t1: number, most: number): number { let c = 0; for (let k = Math.ceil(t0 / TICK); k * TICK <= t1 && c < most; k++) for (const o of near) { const i = at(o, k); if (i >= 0) c += clash(x, z, NORTH, o.way, i); } return c; }
+function onWay(near: readonly Plan[], l: Leg, most: number): number { let c = 0; const k0 = l.home || l.track.total > 60 ? 1 : 0; for (let k = Math.ceil(l.t0 / TICK); k * TICK <= l.t1 && c < most; k++) { const s = way(l, k * TICK), [x, z] = l.track.point(s), h = facing(l, s, k0 ? 0 : 1), sn = Math.sin(h), cs = Math.cos(h); for (const o of near) { const i = at(o, k); if (i >= 0) c += clash(x, z, sn, cs, o.way, i); } } return c; }
+function standing(near: readonly Plan[], x: number, z: number, t0: number, t1: number, most: number, known: Map<number, number>): number {
+  let c = 0;
+  for (let k = Math.ceil(t0 / TICK); k * TICK <= t1 && c < most; k++) { let w = known.get(k); if (w === undefined) { w = 0; for (const o of near) { const i = at(o, k); if (i >= 0) w += clash(x, z, 0, -1, o.way, i); } known.set(k, w); } c += w; }
+  return c;
+}
 
 export function make(key: string, r: Round, truck: Truck, from: number, stock: Deck, /** Places in the stock, and how many units have been taken from it. */ stocked: number[], taken: number, others: readonly Plan[], hurry = false): Made {
   const comp = r.component, n = r.locations.length, row = A.rows[r.row], P = wx(row.pocket), one = single(comp), H = places(LOADS[comp]).length, slot = slots(comp, n), all = others.filter((o) => o.key !== key && o.way.length);
@@ -104,11 +109,12 @@ export function make(key: string, r: Round, truck: Truck, from: number, stock: D
   // from the last stand back to the first: each piece is down at its moment, earlier only when the men or the truck could not be at the next stand in time otherwise, or when another truck stands there then
   for (let j = n - 1; j >= 0; j--) {
     let best = Infinity, bad = 0; const nominal = stopZ(comp, r.locations[j]), near = about(all, P, nominal + 6, (j < n - 1 ? zs[j + 1] : nominal) - 6, r.dropT[j] - 75_000, (j < n - 1 ? grab[j + 1] : r.dropT[j]) + 9000); let keep: (() => void) | null = null;
-    search: for (const wide of [false, true]) for (const o of wide ? [0, -0.8, 0.8, -1.6, 1.6, -2.4, 2.4] : [0]) {
-      const z = nominal + o, c: Carried = { comp, unit: slot[n - 1 - j], from: deckOf({ x: P, z, heading: NORTH }, r.row), to: r.locations[j] }, K = course(c), foot = spot({ load: { ...c, down: true }, phase: "release", u: 1, slot: 0 }), bar = Math.hypot(foot.x - P, foot.z - (z + 1.65));
+    // all that could be done, the cheapest first; what already costs more than the best found is not looked at
+    for (const wide of [false, true]) { const tries: { q: number; test: (q: number) => void }[] = []; for (const o of wide ? [0, -0.8, 0.8, -1.6, 1.6, -2.4, 2.4] : [0]) {
+      const z = nominal + o, known = new Map<number, number>(), c: Carried = { comp, unit: slot[n - 1 - j], from: deckOf({ x: P, z, heading: NORTH }, r.row), to: r.locations[j] }, K = course(c), foot = spot({ load: { ...c, down: true }, phase: "release", u: 1, slot: 0 }), bar = Math.hypot(foot.x - P, foot.z - (z + 1.65));
       for (const lane of (j < n - 1 ? ["P", "L"] : ["P"]) as ("P" | "L")[]) {
         const track = j < n - 1 ? between(r.row, z, zs[j + 1], lane) : null; if (j < n - 1 && !track) continue;
-        for (const g of hurry ? [1, 0.8, HURRY] : [1, 0.86, BRISK]) for (const w of wide ? [0, 1.5, 3, 5, 8, 12, 17] : [0]) for (const late of j < n - 1 ? [0, 1.5, 3.5, 7] : [0]) {
+        for (const g of hurry ? [1, 0.8, HURRY] : wide ? [1, BRISK] : [1, 0.86, BRISK]) for (const w of wide ? [0, 1, 2, 3.5, 5, 7, 10, 14, 19] : [0]) for (const late of j < n - 1 ? (wide ? [0, 1, 2, 3, 4.5, 6, 8, 11] : [0, 1.5, 3.5]) : [0]) {
           // when must this piece be down, so that the truck and the man are at the next one in time?
           let d = r.dropT[j], t1 = 0, t0 = 0; const own = K.ms.release * g;
           if (track) {
@@ -116,19 +122,24 @@ export function make(key: string, r: Round, truck: Truck, from: number, stock: D
 d = one ? Math.min(d, t0 - clearMs(K, g) + jobMs(K, g), j + 2 < n ? legs[j + 2].t0 - own - toBar(foot, P, zs[j + 1]) : Infinity) : Math.min(d, t0 - own - 1000 * (TURN + bar / STEP));
           }
           d -= w * 1000; const a = d - jobMs(K, g), b = one ? a + clearMs(K, g) : d + own + 1000 * (TURN + bar / STEP);
-          let q = (hurry ? 1.2 : 0.3) * (r.dropT[j] - d) / 1000 + (hurry ? 0.5 : 1.5) * (1 - g) + Math.abs(o) * 0.8 + late * 0.05 + (lane === "P" ? 0.05 : 0); if (q >= best) continue;
+          const q = (hurry ? 1.2 : 0.3) * (r.dropT[j] - d) / 1000 + (hurry ? 0.5 : 1.5) * (1 - g) + Math.abs(o) * 0.8 + late * 0.05 + (lane === "P" ? 0.05 : 0); if (q >= best) continue;
+          tries.push({ q, test: (q) => {
           let leg: Leg | null = null; if (track) { const go = Math.max(b, t0 - 0); leg = { t0: go, t1, track }; }
-          const hit = standing(near, P, z, a - 700, leg ? leg.t0 : b + 1500, (best - q) / 40) + (leg ? onWay(near, leg, (best - q) / 40) : 0); q += 40 * hit; if (q >= best) continue;
+          const hit = standing(near, P, z, a - 700, leg ? leg.t0 : b + 1500, (best - q) / 40, known) + (leg ? onWay(near, leg, (best - q) / 40) : 0); q += 40 * hit; if (q >= best) return;
           best = q; bad = hit; keep = () => { zs[j] = z; cs[j] = c; C[j] = K; f[j] = g; down[j] = d; grab[j] = a; off[j] = b; if (leg) legs[j + 1] = leg; };
+          } });
         }
       }
-      if (wide || o === 0) { if (!wide && bad < 0.02 && best < 8) break search; }
     }
+    tries.sort((a, b) => a.q - b.q); let left = 120; for (const k of tries) { if (k.q >= best || left-- <= 0) break; k.test(k.q); }
+    if (bad < 0.02 && best < 8) break; }
     keep!(); if (bad > 0.1) clashes++;
   }
   // from the dock to the first stop: it may set off earlier and wait
-  { const track = outward(truck.dock, r.row, zs[0]), D = track.total, near = all; let best = Infinity, bad = 0; for (const v of [EVEN, 1.25, 1.7, 2.1, FASTEST]) for (const w of [0, 1.5, 3, 5, 8, 11, 15, 20, 26, 33]) {
-    const t1 = grab[0] - pre - w * 1000, leg: Leg = { t0: t1 - takes(D, v) * 1000, t1, track }; let q = 0.06 * w + Math.max(EVEN - v, (v - EVEN) * 1.5) * 0.5 + 3 * Math.max(0, (from + SETOFF - leg.t0) / 1000); if (q >= best) continue; const hit = onWay(near, leg, (best - q) / 40) + (w ? standing(near, P, zs[0], t1, grab[0], (best - q) / 40) : 0); q += 40 * hit; if (q < best) { best = q; bad = hit; legs[0] = leg; }
+  { const track = outward(truck.dock, r.row, zs[0]), D = track.total, near = all, known = new Map<number, number>(); const tries: { q: number; w: number; leg: Leg }[] = []; for (const v of [EVEN, 1.25, 1.7, 2.1, FASTEST]) for (const w of [0, 1, 2, 3, 4.5, 6, 8, 10, 13, 16, 20, 26, 33]) {
+    const t1 = grab[0] - pre - w * 1000, leg: Leg = { t0: t1 - takes(D, v) * 1000, t1, track }; tries.push({ q: 0.06 * w + Math.max(EVEN - v, (v - EVEN) * 1.5) * 0.5 + 3 * Math.max(0, (from + SETOFF - leg.t0) / 1000), w, leg });
+  } let best = Infinity, bad = 0; tries.sort((a, b) => a.q - b.q);
+  for (const k of tries) { if (k.q >= best) break; const hit = onWay(near, k.leg, (best - k.q) / 40) + (k.w ? standing(near, P, zs[0], k.leg.t1, grab[0], (best - k.q) / 40, known) : 0), q = k.q + 40 * hit; if (q < best) { best = q; bad = hit; legs[0] = k.leg; }
   } if (bad > 0.1) clashes++; }
   if (!hurry && legs[0].t0 < from + SETOFF) return make(key, r, truck, from, stock, stocked, taken, others, true);
   const plan: Plan = { key, rest: n, leave: 0, round: r, truck: truck.id, dock: truck.dock, to: -1, legs, jobs: [], stops: zs, from, end: Infinity, seen: from, held: 0, lost: [], first: 0, way: new Float32Array(0) };
@@ -173,21 +184,21 @@ export function wait(p: Plan, t: number, there: (j: Job) => boolean, bar: (leg: 
 function over(stock: Deck, dk: Deck): [number, number][] { const side = dk.nose > 0 ? -1 : 1, z = Math.min(stock.z - 1.1, dk.z + 1.35); return [[dk.x + side * 0.7, z]]; }
 /** The places at every tick, for those who are planned later. */
 export function sample(p: Plan): void {
-  p.first = Math.floor(p.legs[0].t0 / TICK); const last = Math.ceil((p.end < Infinity ? p.end : p.legs[p.legs.length - 1].t1 + 20_000) / TICK), w = new Float32Array(Math.max(0, last - p.first + 1) * 3);
-  for (let k = p.first, i = 0; k <= last; k++) { const q = truckAt(p, k * TICK); w[i++] = q.x; w[i++] = q.z; w[i++] = q.heading; } p.way = w;
+  p.first = Math.floor(p.legs[0].t0 / TICK); const last = Math.ceil((p.end < Infinity ? p.end : p.legs[p.legs.length - 1].t1 + 20_000) / TICK), w = new Float32Array(Math.max(0, last - p.first + 1) * 4);
+  for (let k = p.first, i = 0; k <= last; k++) { const q = truckAt(p, k * TICK); w[i++] = q.x; w[i++] = q.z; w[i++] = Math.sin(q.heading); w[i++] = Math.cos(q.heading); } p.way = w;
 }
 /** Ms at which the truck can go home: the last piece is down and its men are back at the bar. */
 function leaves(p: Plan): number { const j = p.jobs[p.jobs.length - 1], c = course(j.carried), e = spot({ load: { ...j.carried, down: true }, phase: "release", u: 1, slot: 0 }); return single(p.round.component) ? Math.max(j.t + clearMs(c, j.f), j.down + c.ms.release * j.f + 1500) : j.down + c.ms.release * j.f + 1000 * (TURN + Math.hypot(e.x - wx(A.rows[p.round.row].pocket), 1.65) / STEP); }
 /** The way home from the last stop to a free dock: up the aisle, round to the return lane and south. */
 export function home(p: Plan, dock: number, others: readonly Plan[]): { clash: number; late: number } {
-  const row = A.rows[p.round.row], lane = wx(row.lane), back = wx(row.back), P = wx(row.pocket), cross = (dockAt(0)[1] + 0.95 + wz(A.dockStockY) - 0.4) / 2, z = p.stops[p.stops.length - 1], [xd, zd] = dockAt(dock), near = others.filter((o) => o !== p && o.way.length), t0 = p.leave; p.to = dock;
+  const row = A.rows[p.round.row], lane = wx(row.lane), back = wx(row.back), P = wx(row.pocket), cross = (dockAt(0)[1] + 0.95 + wz(A.dockStockY) - 0.4) / 2, z = p.stops[p.stops.length - 1], [xd, zd] = dockAt(dock), near = others.filter((o) => o !== p && o.way.length), known = new Map<number, number>(), t0 = p.leave; p.to = dock;
   const turns = p.round.row === 0 ? [z - 1.8, z - 3.6, z - 6] : TRUCK_OPENINGS_Z.filter((q) => q < z - 1.7).sort((a, b) => b - a).slice(0, 2); if (!turns.length) turns.push(z - 3.6);
   let best = Infinity, leg: Leg | null = null, bad = 0;
   for (const turn of turns) {
     const track = new Track([[P, z], ...(z - turn > 3.4 ? [[P, z - 0.9], [lane, z - 2.6], [lane, turn]] : [[P, turn]]) as P2[], [back, turn], [back, cross], [xd, cross], [xd, zd]], 0.9), D = track.total, T = Math.max(takes(D, EMPTY), Math.min(takes(D, 1.2), (p.round.endT - t0) / 1000));
-    for (const w of [0, 1.5, 3, 5, 8, 12]) for (const g of [1, 0.9, 1.12]) {
+    for (const w of [0, 1, 2, 3, 4.5, 6, 8, 11, 14]) for (const g of [1, 0.9, 1.12]) {
       const q: Leg = { t0: t0 + w * 1000, t1: t0 + w * 1000 + 1000 * Math.max(takes(D, EMPTY), T * g), track, home: true }; let c = 0.6 * Math.max(0, (q.t1 - p.round.endT) / 1000) + 0.05 * w + (g === 1 ? 0 : 0.3); if (c >= best) continue;
-      const hit = onWay(near, q, (best - c) / 40) + (w ? standing(near, P, z, t0, q.t0, (best - c) / 40) : 0); c += 40 * hit; if (c < best) [best, leg, bad] = [c, q, hit];
+      const hit = onWay(near, q, (best - c) / 40) + (w ? standing(near, P, z, t0, q.t0, (best - c) / 40, known) : 0); c += 40 * hit; if (c < best) [best, leg, bad] = [c, q, hit];
     }
   }
   p.legs.push(leg!); p.end = leg!.t1; sample(p); return { clash: bad, late: (p.end - p.round.endT) / 1000 };
@@ -212,9 +223,10 @@ function dockFor(F: Fleet, comp: number, comps: number, t: number): number {
 /** Brings the timetable up to the moment t: rounds that have begun get their plan, trucks that are empty their way home. `jump`: everything is new, the trucks stand where they would. */
 export function advance(F: Fleet, rounds: readonly Round[], comps: readonly { id: string; truckLoad: number }[], t: number, jump: boolean): Made[] {
   const made: Made[] = [], go = (p: Plan): void => { if (p.to >= 0) return; const at_ = p.leave, r = home(p, dockFor(F, comps.findIndex((c) => c.id === p.round.component), comps.length, at_ + 1000 * takes(Math.abs(p.stops[p.stops.length - 1] - wz(A.crossBackY)) + 14, 1.7)), F.plans); if (r.clash > 0.1) F.tight++; for (const m of p.round.men) F.men.set(m, p.end); };
-  for (const p of [...F.plans].filter((q) => q.to < 0 && q.leave < t + 1500).sort((a, b) => a.leave - b.leave)) go(p);
-  for (const r of [...rounds].sort((a, b) => a.startT - b.startT || a.id - b.id)) {
-    const key = `${r.id}@${r.startT}`; if (F.plans.some((p) => p.key === key)) continue;
+  for (const p of [...F.plans].filter((q) => q.to < 0 && q.leave < t + 1500).sort((a, b) => a.leave - b.leave)) { go(p); if (!jump) return made; }
+  // one piece of planning in a picture, so that none is held up by several
+  let one = 0; for (const r of [...rounds].sort((a, b) => a.startT - b.startT || a.id - b.id)) {
+    if (!jump && one) break; const key = `${r.id}@${r.startT}`; if (F.plans.some((p) => p.key === key)) continue;
     for (const p of F.plans) if (p.to < 0 && p.round.men.some((m) => r.men.includes(m))) go(p);
     const i = comps.findIndex((c) => c.id === r.component), rack = r.component === "wheels", from = jump ? r.startT : Math.max(r.startT, ...r.men.map((m) => F.men.get(m) ?? 0));
     // the truck they came home with, else the nearest that stands there without work
@@ -222,8 +234,8 @@ export function advance(F: Fleet, rounds: readonly Round[], comps: readonly { id
     let truck = own ? F.trucks.find((q) => q.id === own.truck && q.rack === rack) : undefined; if (truck && own) truck.dock = own.to;
     if (!truck) { const st = stockAt(i, comps.length), l = F.trucks.filter((q) => q.rack === rack && !busy.has(q.id)); truck = l.sort((a, b) => far(a, st) - far(b, st))[0]; }
     if (!truck) continue; if (truck.dock < 0) truck.dock = dockFor(F, i, comps.length, from);
-    const m = make(key, r, truck, from, stockAt(i, comps.length), slots(r.component, comps[i].truckLoad), F.taken[r.component] ?? 0, F.plans); F.taken[r.component] = (F.taken[r.component] ?? 0) + m.plan.jobs.filter((q) => q.stop < 0).length; F.plans.push(m.plan); made.push(m); F.tight += m.clash; F.legs += r.locations.length;
-    if (m.plan.leave < t + 1500) go(m.plan);
+    const m = make(key, r, truck, from, stockAt(i, comps.length), slots(r.component, comps[i].truckLoad), F.taken[r.component] ?? 0, F.plans); F.taken[r.component] = (F.taken[r.component] ?? 0) + m.plan.jobs.filter((q) => q.stop < 0).length; F.plans.push(m.plan); made.push(m); F.tight += m.clash; one++; F.legs += r.locations.length;
+    if (jump && m.plan.leave < t + 1500) go(m.plan);
   }
   if (jump) { const s = taken(F, t), l = [...usable].reverse().concat(Array.from({ length: A.dockCols }, (_, k) => k).filter(IN_WAY)).filter((k) => !s.has(k)); for (const q of F.trucks) if (q.dock < 0) q.dock = l.shift() ?? 0; }
   for (const p of F.plans) if (p.to >= 0 && p.end <= t) { const q = F.trucks.find((e) => e.id === p.truck)!; if (!F.plans.some((o) => o !== p && o.truck === p.truck && o.from >= p.from)) q.dock = p.to; }
