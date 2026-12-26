@@ -10276,3 +10276,9 @@ On core f4d904e9 the asserted check lists 71 rows on the old guided walk (35 in 
 **Not merged as a whole.** The sixth ride stays the standard. The loosened viewpoint limit (0.02 to 0.03 m) is not accepted.
 
 **Decision: a change of approach, not of details.** Both films hold one window view for about 40 s in 1913, and critics call that a drag. The same mount in both years was the lead's rule (D266) and is dropped for 1913: there the visitor **goes on foot** round the standing car, as the men had to; in 1914 he sits still and is **carried** past them. The camera itself then tells the difference. Taken over: the sixth ride's change of year (no freeze, no half-transparent bodies near the lens), set at the end of the seventh's push along the row; the seventh's glide.
+
+### D274: 1913 on foot, 1914 carried wins clearly (2026-12-26)
+
+**Eighth ride** (stage-ride b7311291, `build/clips/ride8_b7311291.mp4`, 119.5 s). **Verdict** (`docs/showpiece/critics/interim-2026-12-26-ride8.md`): better as a whole **clearly**, alive clearly, photoreal, correct and engaging slightly, change of year clearer, travel in 1914 stronger. Weaker than the sixth: "men go to the car" in 1913, and at three "later" dissolves (15, 26, 49 s) the viewer loses his car. Kept and merged as the new standard. Ride clash rows 89 (76 in ride 6), red.
+
+**Next.** The viewer must never lose the car in 1913: one unbroken way round it, or time that passes while he stands still with the car in view, never a dissolve onto a new viewpoint. Then motor in view while it is seated, and the men's work from stage-men (F96, F97, F77).
