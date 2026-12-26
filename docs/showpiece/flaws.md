@@ -143,6 +143,7 @@ Seconds of round 1 refer to `build/round1/tour.mp4`. "v4" is `build/clips/guided
 | F121 | Yard side: sky-coloured slit between ground and upper floor; yard without people, ground to a bare horizon (critic) | **Not proven** | none | 0 | no |
 | F122 | Near men: men inside men, walkers' legs through each other, a hidden man's hand beside another (near men, 07b, 01b, 09b) | **Not proven** | none | 0 | no |
 | F123 | Aproned man, 1914 X803 Y430: angular brown hole with a pale triangle below the right hand, perhaps a rag (near men, 06b) | **Not proven** | none | 0 | no |
+| F124 | 1913: sets of parts appear beside a car, from 3 m; at 34 of 70 deliveries the truck is over 6 m away; whole trucks come and go at the docks (builders of stock and walk) | Proven: the round of the simulation has men, part and moment, the picture draws only the truck (choreoA.ts `newRun`, `freeDock`) | none; D277 | 0 | no |
 
 Note on F41: palms pressed on the tread above the hub cannot carry a wheel; it would slip down between them. Above the hub the fingers have to hook under the rim or round the spokes.
 
