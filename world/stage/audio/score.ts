@@ -27,6 +27,8 @@ export interface ScoreOut {
   sounds: Sound[]; steady: Steady[];
   /** Chains that run now, 0..1 of the three. */
   chains: number;
+  /** Seconds until the chain takes hold after a cut to 1914; undefined at all other times. */
+  slack?: number;
   /** Clock above REAL_SPEED: nothing keeps a place of its own. */
   bed: boolean;
   /** Pace of the plant, 1 at its own speed or faster; below that while the clock comes to rest or wakes (change of year). */
@@ -96,7 +98,7 @@ export class Score {
 
   frame(f: StageFrame, ear: Ear): ScoreOut {
     this.feet.follow(f);
-    const out: ScoreOut = { sounds: [], steady: [], chains: 0, bed: f.speed > REAL_SPEED, pace: Math.min(1, f.speed), changing: !Number.isInteger(f.speed), empty: !f.men.length && !f.cars.length, rush: Math.max(0, Math.min(1, Math.log(f.speed / REAL_SPEED) / Math.log(1000 / REAL_SPEED))), reach: this.reach };
+    const out: ScoreOut = { sounds: [], steady: [], chains: 0, slack: f.slack, bed: f.speed > REAL_SPEED, pace: Math.min(1, f.speed), changing: !Number.isInteger(f.speed), empty: !f.men.length && !f.cars.length, rush: Math.max(0, Math.min(1, Math.log(f.speed / REAL_SPEED) / Math.log(1000 / REAL_SPEED))), reach: this.reach };
     const jump = this.last >= 0 && (f.t < this.last - 1 || f.t - this.last > 3000 * Math.max(1, f.speed));
     if (jump) this.reset();
     const first = this.last < 0, dt = Math.min(0.25, Math.max(0, f.dt)), dtSim = first ? 0 : (f.t - this.last) / 1000;
@@ -120,7 +122,7 @@ export class Score {
     out.reach = this.near(f, ear, dt);
     this.ownSteps(ear, dt, f, out);
     this.steady(f, out, dtSim, bed, ear);
-    out.chains = f.chains.length ? (out.pace * f.chains.filter((c) => c.running).length) / f.chains.length : 0;
+    out.chains = f.chains.length && !f.slack ? (out.pace * f.chains.filter((c) => c.running).length) / f.chains.length : 0;
     return out;
   }
 
@@ -283,6 +285,11 @@ export class Score {
       const n = Math.floor(c.odometer / CHAIN_PITCH + LINE_PHASE[line]), was = this.links.get(c.transport);
       this.links.set(c.transport, n);
       if (was === undefined || n <= was) continue;
+      // the ride, just after the cut to 1914: the chain that has taken hold is heard running under the visitor, every second link, though time runs fast
+      if (f.slack === 0 && line === 0) {
+        if (Math.floor(n / 2) > Math.floor(was / 2)) { const z = Math.max(LINES.driveZ + 3, Math.min(LINES.idlerZ - 3, ear.z)), r = Math.max(1, Math.hypot(LINES.x[0] - ear.x, LINES.top[0] - 0.15 - ear.y, z - ear.z)); say("link", LINES.x[0], LINES.top[0] - 0.15, z, 10 * Math.log10(r) - 8, 0, false, LINE_WHO[0]); say("linkdrop", LINES.x[0], LINES.top[0] - 0.15, z, 10 * Math.log10(r) - 4, DROP, false, LINE_WHO[0]); }
+        continue;
+      }
       if (bed && this.rnd() > (2.5 * dt) / (n - was)) continue;
       const x = LINES.x[line], y = LINES.top[line] - 0.15, late = bed ? this.rnd() * dt : 0;
       // a link seats on the idler and on the driving sprocket, then its roller drops

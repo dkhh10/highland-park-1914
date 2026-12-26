@@ -119,6 +119,8 @@ export interface StageFrame {
   chains: readonly ChainState[];
   /** Events since the last frame; dropped when speed > 20. */
   events: readonly StageEvent[];
+  /** After a cut from one year to the next (core/ride.ts): seconds until the chain is heard and seen to take hold, then 0 while the car sets off; absent at all other times. */
+  slack?: number;
   /** Cars finished since the visitor started watching this year. */
   finished: number;
 }

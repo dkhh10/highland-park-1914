@@ -215,7 +215,7 @@ const ride = new Ride({
 }, Number(q.get("lapse") ?? LAPSE));
 /** Both plants at the hour of the ride; a plant that is past it begins its shift again. */
 async function board(): Promise<void> {
-  const [, first] = await Promise.all((["1913", "1914"] as const).map(async (y) => { // each in its own worker
+  await Promise.all((["1913", "1914"] as const).map(async (y) => { // each in its own worker
     const s = sims[y], at = ride.warp[y].at(0).p;
     if (!s.ready || s.t > s.origin + at * 1000) await s.load(() => undefined);
     s.director.guest = null; s.director.finest = FINEST;
@@ -226,7 +226,7 @@ async function board(): Promise<void> {
   visitor.fly = false; visitor.steady = true;
   document.body.classList.add("led");
   $("hud").hidden = false;
-  ride.start(Ride.car(first, "1914"));
+  ride.start();
   pipe.cut();
 }
 async function boardLive(): Promise<void> {
@@ -307,7 +307,7 @@ function show(f: StageFrame, dt: number, still = false): void {
   calm.behind = ride.running ? ride.behind * 1000 : null;
   if (ride.running) visitor.led(ride.pose(f)); // from this very frame: the mount is on the car, not behind it
   if (!still) visitor.update(dt, camera, blockers()); // first, or the modules choose what is in view for where he looked a frame ago
-  const seen = change.view(f);
+  const slack = ride.slack, seen = slack === undefined ? change.view(f) : { ...change.view(f), slack };
   for (const m of modules) {
     if (broken.has(m)) continue;
     try { m.update(m.id === "trace" ? f : seen); } catch (e) { // one module at fault must not freeze the walk; it stands still and is listed as a gap

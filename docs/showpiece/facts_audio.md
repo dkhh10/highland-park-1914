@@ -62,6 +62,11 @@ Change of year (all of it dramaturgy, an estimate; steps from `world/stage/core/
   0.58 and 0.81 s after the turn). The drive runs up with the waking clock.
 - Later changes, 1.1 s: the old year is cut, the hall rings out, the chains follow after 0.3, 0.51 and 0.71 s.
 - Skipped with the key: 0.06, 0.14 and 0.22 s; clanks still to come are pulled forward.
+- On the ride the years meet in a hard cut: the sound of 1913 (the last heard are the steps of the two who push)
+  is shut off in 0.045 s and rings out; about a second of quiet while the car of 1914 stands to the eye; then
+  the chains take hold, the nearest at the moment the car sets off, the others 0.25 and 0.47 s after it, and
+  the line is heard. While time runs fast in that one scene, every second link of the visitor's own chain is
+  heard, though the plant's other single noises are not. The chain itself never stood: the quiet is dramaturgy.
 - The ear does not adapt to the pause, so 1914 is heard against 1913 and not against silence.
 
 Films: `tools/stage_shot.ts` has the audio module write its score down frame by frame while the pictures are

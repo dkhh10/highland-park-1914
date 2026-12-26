@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import type { Year } from "../../contract";
-import { HALL } from "../plan";
-import { LAPSE, MOUNT, RIDE, Warp, type Pose } from "../ride";
+import type { CarPose, StageFrame, Year } from "../../contract";
+import { FT, HALL } from "../plan";
+import { carOf, LAPSE, MOUNT, RIDE, Warp, type Pose } from "../ride";
 import { ridden } from "./ridden";
 
 /** The eye as seen from a car: ahead, to the left, up (m). */
@@ -11,15 +11,16 @@ const turned = (a: Pose, b: Pose) => Math.max(Math.abs(Math.atan2(Math.sin(a[3] 
 
 describe("the ride with one car", () => {
   const still = new Set<string>(), off: number[] = [], cuts: Record<Year, number> = { "1913": 0, "1914": 0 }, top: Record<Year, number> = { "1913": 0, "1914": 0 }, wrong: string[] = [];
-  let jump = 0, turn = 0, went = 0, rode = 0, lost = 0, out = false, pushed = 0, change = -1, unsaid = 0, backwards = 0;
-  let last: { at: Pose; year: Year; plant: number; car: [number, number] | null; eye: number[] | null } | null = null;
+  let jump = 0, turn = 0, went = 0, rode = 0, lost = 0, out = false, pushed = 0, change = -1, hands = 0, none = -1, cutAt = 0, crept = 0, set = 0, unsaid = 0, backwards = 0;
+  let from: CarPose | null = null;
+  let last: { at: Pose; year: Year; plant: number; car: CarPose | null; scene: number; f: StageFrame; eye: number[] | null } | null = null;
   const motor = { "1913": 0, "1914": 0 }, dash = { "1913": 0, "1914": 0 }, brought: Record<Year, Set<string>> = { "1913": new Set(), "1914": new Set() }, seated: Record<Year, Set<string>> = { "1913": new Set(), "1914": new Set() }, long: Record<Year, number> = { "1913": 0, "1914": 0 };
   /** 1914: metres on the chain in one scene, without a cut. 1913: longest time (s) for which the car stands there and nobody has a hand on it. Frames of the last scene since the driver sits, and those of them without him; seconds for which he is seen to walk up. */
   const glide: number[] = []; let bare = 0, barest = 0, driven = 0, driverless = 0, walked = 0;
   const r = ridden((s) => {
-    const c = s.f.cars.find((q) => q.id === RIDE[s.year].car), eye = c && s.year === "1914" ? onCar(s.at, c) : null;
+    const c = s.f.cars.find((q) => q.id === carOf(s.year, s.ride.scene)), eye = c && s.year === "1914" ? onCar(s.at, c) : null;
     if (s.year === "1913") { if (s.ride.settled) still.add(s.at.join()); }
-    else if (!c) { if (s.since > 3) lost++; } // while the year changes its cars are not there yet
+    else if (!c) lost++;
     else {
       const end = s.ride.scene === RIDE["1914"].scenes.length - 1;
       eye!.forEach((v, i) => off.push(Math.abs(v - (RIDE["1914"].scenes[s.ride.scene].mount ?? MOUNT).eye[i])));
@@ -36,12 +37,19 @@ describe("the ride with one car", () => {
         jump = Math.max(jump, apart(s.at, last.at)); turn = Math.max(turn, turned(s.at, last.at));
         if (s.plant - last.plant > (LAPSE + 0.1) / 60) unsaid++;
         if (c && last.car && s.year === "1914") {
-          const d = Math.hypot(c.x - last.car[0], c.z - last.car[1]); if (s.ride.scene < RIDE["1914"].scenes.length - 1) { rode += d; glide[s.ride.scene] = (glide[s.ride.scene] ?? 0) + d; }
+          const d = Math.hypot(c.x - last.car.x, c.z - last.car.z); if (s.ride.scene < RIDE["1914"].scenes.length - 1) { rode += d; glide[s.ride.scene] = (glide[s.ride.scene] ?? 0) + d; }
           if (eye && last.eye && Math.hypot(...eye.map((v, i) => v - last!.eye![i])) > 1e-4) went = Math.max(went, d); // the mount moves on the car: the hall must stand
         }
       }
       if (s.plant < last.plant) backwards++;
-    } else if (last) change = Math.max(apart(s.at, last.at), turned(s.at, last.at));
+    } else if (last) {
+      // the two years meet at one cut: the car and the camera's place on it the same; the hall the same but for whole bays between them; the car of 1914 on its rails
+      const a = onCar(last.at, last.car!), b = onCar(s.at, c!), bays = (s.at[2] - last.at[2]) / (20 * FT);
+      change = Math.max(...a.map((v, i) => Math.abs(v - b[i])), turned(s.at, last.at), Math.abs(s.at[0] - last.at[0]) - 0.03, Math.abs(bays - Math.round(bays)) * 20 * FT);
+      hands = last.f.men.filter((m) => m.handling?.part === "car" && m.handling.carId === carOf("1913", last!.scene) && m.action === "push_truck").length; none = s.f.men.filter((m) => m.handling?.carId === c!.id && m.handling.part === "car").length;
+      cutAt = s.t; from = c!;
+    }
+    if (s.year === "1914" && c && s.ride.scene === 0) { if (s.t < cutAt + 1) crept = Math.hypot(c.x - from!.x, c.z - from!.z); if (s.t < cutAt + 3) set = Math.hypot(c.x - from!.x, c.z - from!.z); }
     const hand = (p: string) => s.rate === 1 && s.f.men.some((m) => m.handling?.part === p && m.handling.carId === RIDE[s.year].car);
     if (hand("motor")) motor["1913"] += 1 / 60;
     if (hand("hoist_motor")) motor["1914"] += 1 / 60;
@@ -51,9 +59,9 @@ describe("the ride with one car", () => {
     long[s.year] += 1 / 60;
     if (s.year === "1913" && s.ride.settled && c) { bare = s.f.men.some((m) => m.handling?.carId === c.id || (m.action === "work" && Math.abs(m.x - c.x) < 2.4 && Math.abs(m.z - c.z) < 1.3)) ? 0 : bare + 1 / 60; barest = Math.max(barest, bare); }
     if (s.year === "1913" && s.rate < 1.01 && s.f.men.filter((m) => m.handling?.part === "car" && m.handling.carId === c?.id && m.action === "push_truck").length === 2) pushed += 1 / 60;
-    last = { at: s.at, year: s.year, plant: s.plant, car: c ? [c.x, c.z] : null, eye };
+    last = { at: s.at, year: s.year, plant: s.plant, car: c ? { ...c } : null, scene: s.ride.scene, f: s.f, eye };
   });
-  it("numbers", () => { console.log({ rode, glide, barest, driven, driverless, walked, dash, motor, long, end: r.end }); });
+  it("numbers", () => { console.log({ change, crept, set, jump, turn, rode, glide, barest, driven, driverless, walked, dash, motor, long, end: r.end }); });
   it("is fixed to the floor in 1913 once it has settled", () => { expect(still.size).toBe(1); });
   it("goes exactly with the car in 1914", () => {
     expect(lost).toBe(0);
@@ -64,10 +72,11 @@ describe("the ride with one car", () => {
   it("never moves on the car", () => { expect(went).toBeLessThan(1e-3); });
   it("never jumps but across a dissolve that is announced, and the year changes at one and the same viewpoint", () => {
     expect(jump).toBeLessThan(0.08); expect(turn).toBeLessThan(0.02);
-    expect(change).toBeGreaterThanOrEqual(0); expect(change).toBeLessThan(0.02);
+    expect(change).toBeGreaterThanOrEqual(0); expect(change).toBeLessThan(0.03);
     expect(cuts).toEqual({ "1913": RIDE["1913"].scenes.length - 1, "1914": RIDE["1914"].scenes.length - 1 });
     expect(unsaid).toBe(0); expect(backwards).toBe(0);
   });
+  it("cuts from two men who push the car to one nobody touches, and there the chain is seen to set it off", () => { expect(hands).toBe(2); expect(none).toBe(0); expect(crept).toBeLessThan(0.05); expect(set).toBeGreaterThan(0.6); });
   it("runs equally fast in both years, and says so whenever time is not real", () => {
     expect(LAPSE).toBeLessThanOrEqual(20);
     for (const y of ["1913", "1914"] as const) expect(top[y]).toBeCloseTo(LAPSE, 6);
