@@ -15,7 +15,7 @@ describe("the ride with one car", () => {
   let last: { at: Pose; year: Year; plant: number; car: [number, number] | null; eye: number[] | null } | null = null;
   const motor = { "1913": 0, "1914": 0 }, dash = { "1913": 0, "1914": 0 }, brought: Record<Year, Set<string>> = { "1913": new Set(), "1914": new Set() }, seated: Record<Year, Set<string>> = { "1913": new Set(), "1914": new Set() }, long: Record<Year, number> = { "1913": 0, "1914": 0 };
   /** 1914: metres on the chain in one scene, without a cut. 1913: longest time (s) for which the car stands there and nobody has a hand on it. Frames of the last scene since the driver sits, and those of them without him; seconds for which he is seen to walk up. */
-  const glide: number[] = []; let bare = 0, barest = 0, driven = 0, driverless = 0, walked = 0; let radiator = 0;
+  const glide: number[] = []; let bare = 0, barest = 0, driven = 0, driverless = 0, walked = 0;
   const r = ridden((s) => {
     const c = s.f.cars.find((q) => q.id === RIDE[s.year].car), eye = c && s.year === "1914" ? onCar(s.at, c) : null;
     if (s.year === "1913") { if (s.ride.settled) still.add(s.at.join()); }
@@ -46,7 +46,6 @@ describe("the ride with one car", () => {
     if (hand("motor")) motor["1913"] += 1 / 60;
     if (hand("hoist_motor")) motor["1914"] += 1 / 60;
     if (s.rate === 1 && c && s.f.men.some((m) => (m.handling?.part === "dash" || m.carrying === "dash") && Math.hypot(m.x - c.x, m.z - c.z) < 4)) dash[s.year] += 1 / 60;
-    if (s.year === "1913" && s.rate === 1 && c && s.f.men.some((m) => (m.handling?.part === "radiator" || m.carrying === "radiator") && Math.hypot(m.x - c.x, m.z - c.z) < 2.5)) radiator += 1 / 60;
     // a wheel that a man rolls (1914) or carries (1913) here, and lifts on to its axle, all at the speed of life
     if (s.rate === 1 && !s.ride.dissolving) for (const m of s.f.men) if (m.handling?.part === "wheel_f" && m.handling.carId === RIDE[s.year].car) { if (m.handling.phase === (s.year === "1914" ? "roll" : "move")) brought[s.year].add(m.handling.at); if (m.handling.phase === "seat" && brought[s.year].has(m.handling.at)) seated[s.year].add(m.handling.at); }
     long[s.year] += 1 / 60;
@@ -54,7 +53,7 @@ describe("the ride with one car", () => {
     if (s.year === "1913" && s.rate < 1.01 && s.f.men.filter((m) => m.handling?.part === "car" && m.handling.carId === c?.id && m.action === "push_truck").length === 2) pushed += 1 / 60;
     last = { at: s.at, year: s.year, plant: s.plant, car: c ? [c.x, c.z] : null, eye };
   });
-  it("numbers", () => { console.log({ rode, glide, barest, driven, driverless, walked, radiator, dash, motor, long, end: r.end }); });
+  it("numbers", () => { console.log({ rode, glide, barest, driven, driverless, walked, dash, motor, long, end: r.end }); });
   it("is fixed to the floor in 1913 once it has settled", () => { expect(still.size).toBe(1); });
   it("goes exactly with the car in 1914", () => {
     expect(lost).toBe(0);
@@ -74,7 +73,7 @@ describe("the ride with one car", () => {
     for (const y of ["1913", "1914"] as const) expect(top[y]).toBeCloseTo(LAPSE, 6);
     expect(wrong).toEqual([]);
   });
-  it("shows motor, dash and front wheels of both years, and the radiator of 1913, in the men's hands, at the speed of life", () => { for (const y of ["1913", "1914"] as const) { expect(motor[y]).toBeGreaterThan(4); expect(dash[y]).toBeGreaterThan(1.5); expect([...seated[y]].sort()).toEqual(["fl", "fr"]); } expect(radiator).toBeGreaterThan(1.5); });
+  it("shows motor, dash and front wheels of both years, in the men's hands, at the speed of life", () => { for (const y of ["1913", "1914"] as const) { expect(motor[y]).toBeGreaterThan(4); expect(dash[y]).toBeGreaterThan(1.5); expect([...seated[y]].sort()).toEqual(["fl", "fr"]); } });
   it("shows the driver walk up to his car, and has him on it from when he sits to the last picture", () => { expect(walked).toBeGreaterThan(1); expect(driven).toBeGreaterThan(300); expect(driverless).toBe(0); });
   it("never leaves the car of 1913 alone for more than three seconds", () => { expect(barest).toBeLessThanOrEqual(3); });
   it("is no longer in 1914 than in 1913", () => { expect(long["1914"]).toBeLessThanOrEqual(long["1913"]); });

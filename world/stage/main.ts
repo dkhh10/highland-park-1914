@@ -197,7 +197,7 @@ function showRound(): void {
 
 const next = new Ahead((y) => new YearSim(y), { year: "1914", scene: RIDE["1914"].scenes[RIDE["1914"].scenes.length - 1] });
 const ride = new Ride({
-  turn: (y) => change.start(y, brief),
+  turn: (y) => change.start(y, brief, true),
   skip: (sec, lead) => {
     stagehand.hold(); pipe.pinned = true;
     const there = capture ? null : next.take(year, sec, sims[year]);

@@ -28,20 +28,19 @@ export const RIDE: Record<Year, { car: number; scenes: Scene[]; /** Men who must
     car: 2219, there: 2, gone: (c) => c.x > wx(801.25) + 1.6,
     scenes: [
       { from: 2101.2, to: [2114.9] }, // the hall; three men bring the frame
-      { from: 2355.8, to: [2363.1], lead: [23.6, 0.1] }, // two men bring the front wheels and put them on
-      { from: 2697.4, to: [2704, 2804.2, 2805.9, 2810.9, 2813, 2877], lead: [9, 0.1] }, // the motor; the gang at work all round the car; dash and steering wheel: brought, held till there is room, set; and on
-      { from: 3041, to: [3051.4], lead: [20, 0.1] }, // the radiator: one man fetches it, goes round and sets it on, two others are at work
+      { from: 2355.8, to: [2366.2], lead: [23.6, 0.1] }, // two men bring the front wheels, put them on and run the nuts down
+      { from: 2697.4, to: [2704, 2803.4, 2813, 2866], lead: [9, 0.1] }, // the motor; the gang at work all round the car; dash and steering wheel: lifted, brought, set, held till it stands; and on
       { from: 3262, to: [3263], lead: [20, 0.1] }, // two men take it out
     ],
   },
   "1914": {
     car: 700, there: 1, gone: (c) => c.x > HALL.maxX + 1.4,
     scenes: [
-      { from: 1029, to: [1029.1, 1044.5, 1047.5, 1053, 1055.3] }, // the hall starts to move; the motor swings in on its hoist, hangs while the man takes the chain, goes down
-      { from: 1578.8, to: [1585, 1914], mount: HIGH }, // dash and steering wheel, set on by hand; and from there the long way without a cut, past man after man, each at his one job
-      { from: 2580.7, to: [2588.5], mount: HIGH }, // the front wheels
+      { from: 1044.2, to: [1046.9, 1053.8, 1058.9] }, // the motor swings in on its hoist, hangs while the man takes the chain, goes down; the two gather their slings in the hand and let them go
+      { from: 1578.8, to: [1585.3, 1920], mount: HIGH }, // dash and steering wheel, set on by hand; and from there the long way without a cut, past man after man, each at his one job
+      { from: 2581.6, to: [2588.5], mount: HIGH }, // the front wheels
       // Off the chain: the driver walks up, gets on, and out under its own power. The choreography knows this car only while it is on the line, so it is set up there and runs on unseen.
-      { from: 3912.3, to: [3914.6], lead: [342, 0.4], mount: BACK },
+      { from: 3912.7, to: [3914.6], lead: [342, 0.4], mount: BACK },
     ],
   },
 };
