@@ -5,6 +5,8 @@
 - **Test:** `through.test.ts` (new, 8 to 13 minutes), two cars per year, six pictures a second. It can miss what lasts less than 0.17 s. Limits are estimates.
 - **Ways of 1913 changed:** `ways1913.json` must be written anew after the merge.
 - **Still seen:** legs up to 6 cm in frame rail, bracket or tank for a few pictures while a man steps over; after the motor, on changing into other work, an arm in the jacket for up to 0.2 s; near man 1914: the bib stands off with a dark edge.
+- **Start of the lift 1913:** the crew takes hold as soon as all are at their places; with the new places car 2219 starts 0.4 to 1.0 s earlier than before. The operation keeps its times.
+- **Phase of `crew_side`** (`PASS` in `timing.ts`) is 0.70; `feet.test.ts` measures it sideways. In the walk of `clash.test.ts`, 12.1 s, two men still slide 11 to 14 cm in one picture as they reach the motor (before: one, 10 cm).
 - **Pack:** `build/men/job/pack41.sh`. After a change of `handle.py` that other groups do not use, `build/men/mm/rekey.py` keeps their solutions.
 - **F77 (driver) not touched**, no other method tried. Still open: 1914 head in the dash, foot in the tyre 1913, men who come too late slide, `idle.test.ts` 1913.
 
