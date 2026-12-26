@@ -12,7 +12,7 @@ import type { Grip, Held, Palm, Spot } from "./handling";
 
 type Car = Pick<CarPose, "x" | "y" | "z" | "heading">;
 /** Seconds of the phases. `move` is the way and a short wait until the operation has the dash on. Estimates. */
-export const KIT_STEPS = { reach: 0.8, grip: 0.4, lift: 1.8, move: 2.6, seat: 2.6, release: 0.7 } as const;
+export const KIT_STEPS = { reach: 1, grip: 0.4, lift: 1.8, move: 2.6, seat: 2.6, release: 0.7 } as const;
 export const inKit = (q: { part?: string; at?: string } | null | undefined): boolean => q?.part === "dash" && q.at === "kit";
 /** Middle of the board as the kit lies (cars/plant.ts: on its lower edge and the wheel): from KIT_AT to the left, up, ahead (m), and how it leans and is turned (rad). kit.test.ts holds it against what is drawn. */
 const LIES = { mid: [-0.001, 0.261, -0.077], lean: (-43 * Math.PI) / 180, turn: Math.PI / 180 } as const;
