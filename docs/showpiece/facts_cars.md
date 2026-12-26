@@ -237,7 +237,7 @@ unless a source is named.
 | 1914 wheels | full rows at the start (`core/wheels.ts`); each wheel rolled away makes its row shorter; full again unseen, and when no man is on his way there | a row watched for more than 8 minutes is empty and gets a set; by then a man may have to hurry his first wheel; the first wheel of the man east of line 1 leaves its row before he is there |
 | 1913 frame, axles, motor, tank, dash, wheels, radiator, muffler at the stand | laid unseen after the truck has brought them, at the latest when a man wants them | in the second case it is seen to appear: the truck men have a part in hand for 0.2 to 0.4 s in most deliveries, or not at all |
 | 1913 cans, crates, irons, pans | laid as above; when used up they lie on until unseen | nobody carries them away |
-| 1913 loads on trucks | go on and off unseen; a truck that sets out has its load; what lies on a parked truck stays when it is sent out | a truck watched while it is loaded gets its load as it sets out |
+| 1913 loads on trucks | go on and off unseen; an empty one back at the docks is loaded when it has stood 20 s with nobody at it; a truck that sets out has its load; what lies on a parked truck stays when it is sent out | a truck watched while it is loaded gets its load as it sets out |
 | 1913 trucks at the docks | as the choreography says | whole trucks come and go in view (`newRun`, `freeDock` in `core/choreoA.ts`) |
 | 1913 stock at the docks | constant | none |
 
