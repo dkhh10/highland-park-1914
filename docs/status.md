@@ -1,30 +1,29 @@
 # Status
 
-## HANDOVER FOR A RESTART (2026-12-26, 20:04). Read this first; it replaces all older "next steps"
+## HANDOVER FOR A RESTART (2026-12-26, 22:10). Read this first; it replaces all older "next steps"
 
-**Read:** this page, `docs/showpiece/brief.md` sections 5 and 6, D259, D260, D265 to D276 in `docs/decisions.md`, `docs/showpiece/flaws.md` (F70 to F121), the last report in `docs/showpiece/critics/`.
+**Read:** this page, `docs/showpiece/brief.md` sections 5 and 6, D259, D260, D265 to D278 in `docs/decisions.md`, `docs/showpiece/flaws.md` (F70 to F130), the last report in `docs/showpiece/critics/`.
 
-**Where we are.** Ninth ride merged (da70a293, not pushed; film `build/clips/ride9_b422ddd4.mp4`). Critic round 2 (`docs/showpiece/critics/round-02.md`): very clearly better than round 1; the free walk does not keep the ride's promise (D276). The one report to Dennis went out with the film. `origin/showpiece` is at 1008cd20; each further push needs Dennis's word. Disk 18 GB free, watch it.
+**Where we are.** Ninth ride merged (da70a293, not pushed; film `build/clips/ride9_b422ddd4.mp4`). Critic round 2 (`docs/showpiece/critics/round-02.md`): very clearly better than round 1; the free walk does not keep the ride's promise (D276). The one report to Dennis went out with the film. `origin/showpiece` is at 43db6fa2; each further push needs Dennis's word. Disk 18 GB free, watch it.
 
 | Branch (`.claude/worktrees/`) | State |
 |---|---|
-| `showpiece` 43db6fa2 + docs | holds everything. Known red: clash on old walk (1) and ride (2 tests, 61 rows), contact 1, stock 2, hall clear 2, bodies 2, idle 1 |
+| `showpiece` c553bafd + docs | holds everything. Known red: clash on old walk (1) and ride (2 tests, 61 rows), contact 1, stock 2, hall clear 2, bodies 2, idle 1 |
 | stage-ride, stage-men, stage-core | started from `showpiece` |
 | stage-cars 6298904a, stage-hall 41b4b44a, stage-audio 01b3ccb5 | clean, no agent |
 
-**Merged since round 2:** light 09d3a59f, stock of 1914 e0d95ae2, free walk with a car of one's own 628e61a2, near men 616a8bd8 (blind: better in 7 of 11 pairs, worse slightly in 2). Pushed by Dennis's word: 43db6fa2.
+**Merged since round 2:** light 09d3a59f, stock of 1914 e0d95ae2, free walk with a car of one's own 628e61a2, near men 616a8bd8 (blind: better in 7 of 11 pairs, worse slightly in 2). Pushed by Dennis's word: 43db6fa2. After that: outlines of moving men bbe2344a (blind: better in 9 of 12 pairs, 3 no difference), not pushed.
 
-**Stage suite on 43db6fa2:** 263 passed, 15 failed: 11 known, 3 of the new `free.test.ts`, 1 time limit under load (`quick.test.ts`, wheels of 1913; passes with a longer limit). Scorer not run since f4ea55f5.
+**Tests on c553bafd.** Stage suite 265 passed, 16 failed: 11 known, 3 of `free.test.ts`, 2 time limits under load (`quick.test.ts`, `tour.test.ts` "nor do the trucks"). Browser tests shell, walk, torn pass; 1913 runs at the limit (main thread 18 ms, 18 % of pictures late, load 133). Scorer, partial (`--skip-ui`): check 1 82.4 pass, 3 99.7 pass, 7 100 pass; 4, 5, 6 not run.
 
-**Running (20:04)**
-- stage-ride: 1914 of the ride with a camera that shows the car moving (F112, F113). Film `ride10_<commit>.mp4`.
-- stage-core: whole men in motion and the GPU budget (F120). Folder `edges_<commit>/`.
+**Running (22:10)**
+- Ride 11 (stage-ride 9ec77435, film `ride11_9ec77435.mp4`) with a blind critic against ride 9, key `build/round2/key_r11.txt`. Last round on the opening (D278): merge only on a clear win. Ride 10 lost and is not merged.
 - stage-cars: truck gangs of 1913 carry the parts (F124, D277). Film `delivery_<commit>.mp4`.
-- stage-hall: free walk, text true, own car kept and in view, waiting shown (F125 to F128; `critics/visitor-2026-12-26.md`). Film `walk2_<commit>.mp4`.
+- stage-hall: free walk, text true, own car kept and in view, waiting shown (F125 to F128). Film `walk2_<commit>.mp4`.
 
 **Next, in order**
 1. Look at each result at FULL SIZE, merge one by one (types, stage suite, scorer), then live measurement on a quiet Mac.
-2. Near men, rest: men inside men (F122), apron (F123), hair like a cap (F118).
+2. Near men, rest: men inside men (F122), apron (F123), hair like a cap (F118); dark patch in clothing (F129); main thread of 1913 (F130).
 3. Moments M1 to M8 to fresh critics at 8 or more pictures per second (not done yet). Then slices 3 to 5.
 
 **Easy to forget.** Old agents cannot be resumed after a restart. No holdout files, not even `docs/research/chassis.md` (use `chassis_open.md`); no counts, rates or total times of chassis anywhere. `sim/`, `scorer/`, crews, times frozen. Keep `stage-men/build/men/raw` and `cache`, `stage-core/build/stage/vA`, `vB`. `CLAUDE.md` has a change by Dennis: leave it. One GPU job at a time.
