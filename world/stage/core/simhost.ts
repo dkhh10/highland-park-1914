@@ -4,7 +4,7 @@
 import { warmupMs, type Layout, type ParamTable, type SimEvent, type ViewState } from "../../../sim/src/index";
 import { SimClient, type WorkerLike } from "../../../sim/worker/client";
 import type { StageFrame, Year } from "../contract";
-import { thaw, type SeekAway, type Sought, type Wanted } from "./away";
+import { freeze, thaw, type SeekAway, type Sought, type Wanted } from "./away";
 import { Director, STAGE_EVENTS } from "./director";
 import { ofRecord } from "./record";
 
@@ -141,7 +141,9 @@ export class YearSim {
   async seekAway(seconds: number, lead = 20, step = 0.1): Promise<StageFrame> { await this.away({ seconds, lead, step }); return this.director.picture(); }
   /** On to the moment at which a car stands before the same step (away.ts); that car, or null when none came. */
   async findAway(find: Wanted): Promise<number | null> { return this.away({ seconds: 0, lead: 20, step: 0.1, find }); }
-  private async away(how: Pick<SeekAway, "seconds" | "lead" | "step" | "find">): Promise<number | null> {
+  /** On until this finished car is taken out (away.ts), from the plant exactly as it stands now; false when it was lost on the way. */
+  async onAway(unit: number, limit: number): Promise<boolean> { while (this.busy) await new Promise((ok) => setTimeout(ok, 2)); this.take(); /* what the last request brought must not be lost */ this.director.guest = null; /* the visitor himself cannot be handed over */ return (await this.away({ seconds: 0, lead: 0, step: 0.1, on: { state: freeze(this.director), t: this.t, unit, limit } })) !== null; }
+  private async away(how: Pick<SeekAway, "seconds" | "lead" | "step" | "find" | "on">): Promise<number | null> {
     while (this.busy) await new Promise((ok) => setTimeout(ok, 2)); // the live clock's last request is still on its way
     const id = ++this.asked, ask: SeekAway = { stage: "seek", id, year: this.year, origin: this.origin, ...how, trucks: "truckNo" in this.director.choreo ? this.director.choreo.truckNo : 0 };
     const r = await new Promise<Sought>((ok) => { this.waiting.set(id, ok); this.worker.postMessage(ask); });

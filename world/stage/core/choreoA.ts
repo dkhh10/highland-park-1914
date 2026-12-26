@@ -10,7 +10,7 @@ import { CREWED, CREW_STEPS, crewSpot, isCrewed, pileAt, type CrewPart } from ".
 import { PUSH } from "../handling";
 import { atKit, KIT_STEPS, PUTS, TAKES } from "../kit";
 import { wrap, Agent, faceTo, boxesFor, pushOut, separate, turnTo, type Box, type Goal } from "./agent";
-import type { Need, PartId } from "./need";
+import { comesIn, type Need, type PartId } from "./need";
 import { PLACES_1913 } from "./places";
 import { bringers, CARRY, CREW, GANG_PLACES, HAUL, HAUL_PACE, HAUL_TOP, KIT_USED_AT, ON_CAR, PLACES, WAIT_PLACES } from "./ops";
 import { A, CAR, FT, COLUMN_X, COLUMN_Z, columnBox, EAST, HALL, KIT_AT, NORTH, SHAFTS_FT, TRUCK_OPENINGS_Z, WAIT_SPOTS, local, standAt, standHeading, wx, wz, B } from "./plan";
@@ -788,7 +788,7 @@ export class ChoreoA {
     const F = this.view?.floor; if (!F) return null;
     const gone = this.leaving.find((c) => c.unit === unit), who = (l: string[]): string[] => l.filter((m) => this.agents.has(m)), mid = (l: string[], y = 0.8): [number, number, number] => { const a = l.map((m) => this.agents.get(m)!); return [a.reduce((q, m) => q + m.x, 0) / a.length, y, a.reduce((q, m) => q + m.z, 0) / a.length]; };
     const base = { unit, year: "1913" as const, y: 0, op: 0, missing: null, bring: [] as string[] };
-    if (gone) return { ...base, x: gone.x, z: gone.z, heading: gone.heading, crew: "none", size: 0, part: "out", at: [gone.x, 0.7, gone.z], place: "hands", fit: who(gone.men), going: gone.s > 0.02, out: gone.x > HALL.door.x + 2.5 && Math.hypot(gone.x - HALL.door.x, gone.z - HALL.door.z) > OUTSIDE ? "parked" : gone.s > 0.02 ? "rolls" : gone.men.some((m) => this.pushers.get(m)?.hold !== undefined) ? "hands" : gone.men.length ? "comes" : "waits", ...(gone.s > 0.02 && Math.abs(gone.v) < 0.02 ? { halts: true as const } : {}), soon: gone.men.length ? 0 : null };
+    if (gone) return { ...base, x: gone.x, z: gone.z, heading: gone.heading, crew: "none", size: 0, part: "out", at: [gone.x, 0.7, gone.z], place: "hands", fit: who(gone.men), going: gone.s > 0.02, out: gone.x > HALL.door.x + 2.5 && Math.hypot(gone.x - HALL.door.x, gone.z - HALL.door.z) > OUTSIDE ? "parked" : gone.s > 0.02 ? "rolls" : gone.men.some((m) => this.pushers.get(m)?.hold !== undefined) ? "hands" : gone.men.length ? "comes" : "waits", ...(gone.s > 0.02 && Math.abs(gone.v) < 0.02 ? { halts: true as const } : {}), soon: gone.men.length ? (gone.s > 0.02 ? 0 : Math.max(...who(gone.men).map((m) => comesIn(this.agents.get(m)!, gone)), 0)) : null };
     let stand = -1; for (const [k, u] of this.units) if (u.unit === unit) stand = k; if (stand < 0) return null;
     const car = this.carAt(stand), L = F.locations[stand], r = this.running(stand, t), g = L.gang ? this.gangs.get(L.gang) : undefined, here = { ...base, x: car.x, z: car.z, heading: car.heading };
     // what is in a group's hands, or still owed after its operation, comes before everything else
@@ -802,7 +802,7 @@ export class ChoreoA {
     const left = of(at).filter((c) => !r || !done(c.id)), step = left.length || !r ? at : at + 1, now = step === at, list = now ? left : of(step), next = list[0];
     // water and gasoline are counted as in soon after the last operation has begun, but its men go on to its end: only then is the car finished (F125)
     if (!next && r) return { ...here, crew: "works", size: r.men, part: "fluids", at: this.kitAt(stand, "fluids"), place: "floor", fit: [], going: true, finish: true, soon: (r.endT - t) / 1000 };
-    if (!next) return { ...here, crew: "none", size: 0, part: "out", out: [...this.pushers.values()].some((p) => p.unit === unit) ? "comes" : "waits", at: [car.x, 0.7, car.z], place: "floor", fit: who([...this.pushers].filter(([, p]) => p.unit === unit).map(([m]) => m)), going: false, soon: null };
+    if (!next) return { ...here, crew: "none", size: 0, part: "out", out: [...this.pushers.values()].some((p) => p.unit === unit) ? "comes" : "waits", at: [car.x, 0.7, car.z], place: "floor", fit: who([...this.pushers].filter(([, p]) => p.unit === unit).map(([m]) => m)), going: false, soon: (() => { const l = who([...this.pushers].filter(([, p]) => p.unit === unit).map(([m]) => m)); return l.length ? Math.max(...l.map((m) => comesIn(this.agents.get(m)!, car))) : null; })() };
     const have = this.kits.get(stand), gang = now ? g : undefined, waits = !!gang && gang.state === "waiting_part", lack = waits ? list.find((c) => !have?.has(c.id)) : undefined, part = lack ?? next;
     const crew: Need["crew"] = r ? "works" : !gang ? "none" : gang.state === "walking" ? "coming" : "here", men = gang ? gang.men.filter((m) => !this.pushers.has(m)) : [];
     let fit: string[] = [], soon: number | null = null, going = false, hold: string[] = [];

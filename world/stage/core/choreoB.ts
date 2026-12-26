@@ -12,7 +12,7 @@ import { atCar, atTable, FETCH, FETCH_STEPS, isFetched, type FetchPart } from ".
 import type { Spot } from "../handling";
 import { CLEAR_OF_HOIST, DROP, dropAt, dropPhase, hoistSpot, PLANK, plankAt } from "../hoist";
 import { PLACES_1914 } from "./places";
-import { FITS, type Need } from "./need";
+import { comesIn, FITS, type Need } from "./need";
 import { FETCHED, fetchSide, HELD, FITTING_OPS, LINE_OPS, SIDE_SLOTS, opNumber, type Anchor, CARRY } from "./ops";
 import { B, CAR, EAST_THINGS, COLUMN_HALF, COLUMN_THINGS, COLUMN_X, COLUMN_Z, columnBox, HALL, NORTH, ZONES, carYOnRail, local, wx, wz } from "./plan";
 import type { P2 } from "./route";
@@ -657,7 +657,7 @@ const front = before(u.id, R.x, R.s);
   about(unit: number, t: number, _fresh = false): Need | null {
     const v = this.view; if (!v) return null;
     const o = this.out.find((q) => q.id === unit), base = { unit, year: "1914" as const, missing: null, crew: "here" as const };
-    if (o) { const m = o.driver ? [o.driver] : [], d = o.driver ? this.drive.get(o.driver) : undefined; return { ...base, x: o.x, y: o.y, z: o.z, heading: o.heading, op: 0, size: 1, part: "out", at: [o.x, 0.8, o.z], place: "line", bring: m, fit: m, going: o.phase === "drive" && o.s > 0 && o.v > 0.02, out: o.phase === "drive" ? (o.v > 0.02 ? "rolls" : "hands") : o.phase === "parked" ? "parked" : d?.phase === "board" ? "hands" : o.driver ? "comes" : o.phase === "ready" ? "waits" : "line", soon: o.phase === "chain" ? this.toEnd(o.m + o.s, o.line, t) : null }; }
+    if (o) { const m = o.driver ? [o.driver] : [], d = o.driver ? this.drive.get(o.driver) : undefined; return { ...base, x: o.x, y: o.y, z: o.z, heading: o.heading, op: 0, size: 1, part: "out", at: [o.x, 0.8, o.z], place: "line", bring: m, fit: m, going: o.phase === "drive" && o.s > 0 && o.v > 0.02, out: o.phase === "drive" ? (o.v > 0.02 ? "rolls" : "hands") : o.phase === "parked" ? "parked" : d?.phase === "board" ? "hands" : o.driver ? "comes" : o.phase === "ready" ? "waits" : "line", soon: o.phase === "chain" ? this.toEnd(o.m + o.s, o.line, t) : d?.phase === "go" ? comesIn(this.agents.get(o.driver!)!, o) : null }; }
     const c = this.body.get(unit), l = c?.line as 1 | 2 | 3; if (!c || c.mode !== "line" || !l) return null;
     const d = B.southZ - c.z, line = `chassis.B.line${l}`, on = v.stations.filter((s) => s.unit === unit && s.op).sort((a, b) => a.op!.startT - b.op!.startT), number = (s: { op: { id: string } | null }) => opNumber(s.op?.id);
     const has = this.given.get(unit), wheels = [...this.wheels.fitted(unit, t)].length, STAGES = FITS.map((f) => f.stage), past = STAGES.indexOf(c.stage === "front_guards" ? "axles" : c.stage ?? "");

@@ -6,14 +6,14 @@ import type { P2, P3 } from "./journey";
 import { COLUMN_HALF, COLUMN_X, COLUMN_Z, local, SLIDE_FOOT } from "./plan";
 
 /** Something upright on a rectangle of floor, as high as `top` (m). */
-interface Block { x0: number; x1: number; z0: number; z1: number; top: number }
+export interface Block { x0: number; x1: number; z0: number; z1: number; top: number }
 const FIXED = Supply.fixed();
 /** Posts of the three platforms of 1914, a pair 0.86 m either side of the middle (cars/supply.ts, cars/plant.py bridge_post). */
 export const POSTS: readonly P2[] = FIXED.filter(([id]) => id === "bridge_post").flatMap(([, m]) => [-0.86, 0.86].map((d): P2 => [m.elements[12], m.elements[14] + d]));
 /** The slides of 1914 run from the platform down to the table, their timber on both sides. */
 const SLIDES: readonly Block[] = FIXED.filter(([id]) => id === "slide" || id === "skid").map(([, m]) => ({ x0: m.elements[12] - 0.55, x1: m.elements[12] + 0.55, z0: m.elements[14] - 0.2, z1: m.elements[14] + SLIDE_FOOT, top: 2.3 }));
 const COLUMNS: readonly Block[] = COLUMN_X.flatMap((x) => COLUMN_Z.map((z): Block => ({ x0: x - COLUMN_HALF, x1: x + COLUMN_HALF, z0: z - COLUMN_HALF, z1: z + COLUMN_HALF, top: 9 })));
-const TIMBER: Record<Year, readonly Block[]> = { "1913": COLUMNS, "1914": [...COLUMNS, ...SLIDES, ...POSTS.map(([x, z]): Block => ({ x0: x - 0.11, x1: x + 0.11, z0: z - 0.11, z1: z + 0.11, top: 2.3 }))] };
+export const TIMBER: Record<Year, readonly Block[]> = { "1913": COLUMNS, "1914": [...COLUMNS, ...SLIDES, ...POSTS.map(([x, z]): Block => ({ x0: x - 0.11, x1: x + 0.11, z0: z - 0.11, z1: z + 0.11, top: 2.3 }))] };
 /** Half a man's width; how high he is, and at low work; how near to the eye he stands right before it (m), and within which angle of the way to the car. */
 const MAN = 0.25, TALL = 1.74, BENT = 1.15, FACE = 1.35, WIDE = 0.6;
 /** Points of a car that he should see: ahead, to the left, up (m). */

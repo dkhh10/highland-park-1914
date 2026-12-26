@@ -70,6 +70,18 @@ const DOES: Record<PartId, (n: number) => string> = {
   wheels: (n) => `${men(n)} put${n === 1 ? "s" : ""} on the wheels.`, motor: (n) => `${men(n)} carry the motor to your car.`, dash: () => "One man brings the dash with the steering wheel and sets it on.", tank: () => "One man brings the gasoline tank and sets it on.", muffler: () => "One man brings the muffler and puts it on.",
   radiator: () => "One man brings the radiator and sets it on.", pans: (n) => `${men(n)} fix the pans under the motor.`, small_parts: (n) => `${men(n)} fix the small parts.`, fluids: (n) => `${men(n)} finish your car.`, water: (n) => `${men(n)} start the motor.`, out: () => "",
 };
+/** What is taken from the rack beside the line and set on by one man; only then do others fix it, if there are any. */
+const SETS: Partial<Record<PartId, string>> = { tank: "the gasoline tank", dash: "the dash with the steering wheel", radiator: "the radiator" };
+/** Farther than this from the middle of the car (m) the part is still on its way to it. Estimate. */
+const AT_CAR = 1.3;
+/** What the men of the car's operation do just now, by what they have in their hands and not only by the name of the operation. */
+function doing(n: Need): string {
+  const set = SETS[n.part]; if (set && n.going && n.place === "hands" && n.bring.length) return `One man ${Math.abs(n.at[0] - n.x) > AT_CAR ? "brings" : "sets on"} ${set}.`;
+  if (set && n.going && FITS.some((f) => f.op === n.op && f.part === n.part)) return `One man takes ${set} from the rack.`;
+  return n.op === 10 && n.part !== "motor" ? "The motor is in. Two men free it from the hoist." : LINE_SAYS[n.op];
+}
+/** Said of a finished car of 1914, S001 pp.139 and 156: the body is set on at the chute in the street. For 1913 no source says where it was done, so nothing is said (facts_core.md 3c). */
+const BODY = { "1913": "", "1914": "The body goes on later, outside in the street." } as const;
 /** The simulation has it, the picture does not: said on the page. No man of either year is drawn with a can or a hose at this work. */
 const UNSEEN = "They also fill it up; the picture does not show that.";
 /** What the men of 1914 do at each operation, in a few words (S001 pp.142-150). */
@@ -85,6 +97,10 @@ export const LINE_SAYS: Readonly<Record<number, string>> = {
 /** What the clock runs to when the visitor lets it run: the part is beside the car, or on its way; a crew has set out, or is here; hands are on the part; it is on; the finished car is moved; it is outside. */
 export type Goal = "here" | "fetched" | "sent" | "crew" | "hands" | "on" | "away" | "outside";
 export interface Told { now: string; next: string; /** Name at the part's mark; "" for no mark. */ part: string; /** And at the car's: whether it waits. */ car: string; /** What the key for running time on waits for; "" when there is nothing more to wait for. */ until: string; goal: Goal | null }
+/** Whoever takes the finished car out is so near (s of his way) that time runs as in life again: he is to be seen getting on, or taking hold. Estimate. */
+export const NEARLY = 3;
+/** So long (s) until this man is at the car, at a walk; at its side he counts as there. For the clock only. Estimate. */
+export const comesIn = (m: { x: number; z: number }, c: { x: number; z: number }): number => Math.max(0, Math.hypot(m.x - c.x, m.z - c.z) - 2) / 1.2;
 /** Is that reached? `was`: what stood in front of the car when he let the clock run. */
 export function reached(g: Goal, was: Need, n: Need | null): boolean {
   if (!n || n.unit !== was.unit) return true;
@@ -96,7 +112,7 @@ export function reached(g: Goal, was: Need, n: Need | null): boolean {
     case "crew": return other || n.crew === "here" || n.crew === "works";
     case "hands": return other || n.going;
     case "on": return other || (was.going && !n.going);
-    case "away": return n.going || n.out === "hands";
+    case "away": return n.part === "out" && (n.going || n.out === "hands" || (n.out === "comes" && n.soon !== null && n.soon < NEARLY));
     case "outside": return n.out === "parked";
   }
 }
@@ -104,24 +120,33 @@ export function reached(g: Goal, was: Need, n: Need | null): boolean {
 export function tell(n: Need, beside = false, soon = false): Told {
   const p = spoken(n), [the, many, short] = NAME[p], is = many ? "are" : "is", it = many ? "They" : "It", them = many ? "them" : "it", on = { until: `until ${many ? "they are" : "it is"} on`, goal: "on" as Goal };
   if (n.part === "out") {
-    const o = n.out ?? "waits", end = { next: "", part: "", car: o === "waits" || o === "line" ? "your car waits" : "your car" };
+    const o = n.out ?? "waits", nearly = n.soon !== null && n.soon < NEARLY, end = { next: o === "hands" || o === "rolls" ? "" : BODY[n.year], part: "", car: o === "waits" || o === "line" ? "your car waits" : "your car" };
     if (n.year === "1914") return { ...end, ...{
-      line: { now: "Finished. The chain carries it on to the end of the line.", next: "There its driver gets on.", car: "your car", until: "until its driver gets on", goal: "away" as Goal }, waits: { now: "Finished. It waits at the end of the line for its driver.", until: "until its driver gets on", goal: "away" as Goal },
-      comes: { now: "Finished. Its driver comes.", until: "until he gets on", goal: "away" as Goal }, hands: { now: "Finished. Its driver gets on.", until: "until it stands outside", goal: "outside" as Goal },
+      line: { now: "Finished. The chain carries it on to its driver, at the end of the line.", car: "your car", until: "until its driver gets on", goal: "away" as Goal }, waits: { now: "Finished. It waits at the end of the line for its driver.", until: "until its driver gets on", goal: "away" as Goal },
+      comes: { now: "Finished. Its driver comes.", ...(nearly ? { until: "until it stands outside", goal: "outside" as Goal } : { until: "until he gets on", goal: "away" as Goal }) }, hands: { now: "Finished. Its driver gets on.", until: "until it stands outside", goal: "outside" as Goal },
       rolls: { now: "It drives out under its own power.", until: "until it stands outside", goal: "outside" as Goal }, parked: { now: "Your car stands outside, finished.", until: "", goal: null } }[o] };
     return { ...end, ...{
       line: { now: "Finished.", until: "", goal: null }, parked: { now: "Your car is outside, finished. The men push it on down the street.", until: "", goal: null }, waits: { now: "Finished. It waits for two men to push it out.", until: "until they push it", goal: "away" as Goal },
-      comes: { now: "Finished. Two men come to push it out.", until: "until they push it", goal: "away" as Goal }, hands: { now: "Finished. Two men take hold of it.", until: "until it is outside", goal: "outside" as Goal }, rolls: { ...(n.halts ? { now: "Finished. Two men wait with it until the way is clear.", car: "your car waits" } : { now: "Finished. Two men push it out." }), until: "until it is outside", goal: "outside" as Goal } }[o] };
+      comes: { now: "Finished. Two men come to push it out.", ...(nearly ? { until: "until it is outside", goal: "outside" as Goal } : { until: "until they push it", goal: "away" as Goal }) }, hands: { now: "Finished. Two men take hold of it.", until: "until it is outside", goal: "outside" as Goal }, rolls: { ...(n.halts ? { now: "Finished. Two men wait with it until the way is clear.", car: "your car waits" } : { now: "Finished. Two men push it out." }), until: "until it is outside", goal: "outside" as Goal } }[o] };
   }
   if (n.year === "1914") {
-    const now = n.op ? LINE_SAYS[n.op] : "The chain carries your car to the next men.";
-    if (n.going) return { now, next: p === "water" ? UNSEEN : "", part: short, car: "your car", ...on };
+    const now = n.op ? doing(n) : "The chain carries your car to the next men.", driver = { until: "until its driver gets on", goal: "away" as Goal };
+    // the motor is started: no part comes, and little of it is to be seen. It is told while it goes on, but not announced and waited for (F137)
+    if (p === "water") return { now: n.op ? now : "All its parts are on. The chain carries it past the last men.", next: n.going ? UNSEEN : "At the end of the line its driver gets on.", part: "", car: "your car", ...driver };
+    if (n.going) return { now, next: "", part: short, car: "your car", ...on };
     if (n.soon === 0 && !n.busy) return { now: "Your car has reached the next men.", next: `Next: ${the}.`, part: short, car: "your car", ...on };
     return { now, next: `Next: ${the}. ${n.busy ? `${n.size === 1 ? "Its man is" : `Its ${COUNT[n.size]?.toLowerCase() ?? ""} men are`} still at another car.` : `${men(n.size)} wait${n.size === 1 ? "s" : ""} up the line.`}`, part: n.busy ? short : `${short}: ready`, car: "your car", ...(soon || n.soon === 0 ? on : { until: "until your car gets there", goal: "hands" as Goal }) };
   }
   if (n.finish) return { now: DOES.fluids(n.size), next: UNSEEN, part: "", car: "your car", until: "until they are done", goal: "on" };
   if (n.going) return { now: DOES[p](n.fit.length), next: "", part: short, car: "your car", ...on };
   const where = { stock: `${it} ${is} still at the stock. Nobody has fetched ${them} yet.`, called: `${men(n.bring.length)} will put ${them} on a truck.`, loading: `${it} ${is} being put on a truck.`, truck: `${it} ${is} on a truck, on the way here.`, floor: `${it} ${n.part === "fluids" ? "stand" : `lie${many ? "" : "s"}`} ready beside the car.`, table: "", line: "", hands: "" }[n.place];
+  // the last work: its men are what there is to see. Water and gasoline are not announced, for nobody is drawn with a can in his hands (F137)
+  if (p === "fluids" && !n.missing) {
+    const done = { until: "until the finishing crew is at work", goal: "on" as Goal }, last = "All its parts are on.";
+    if (n.crew === "works" && n.soon !== null) return { now: DOES.fluids(n.size), next: UNSEEN, part: "", car: "your car", until: "until they are done", goal: "on" };
+    if (n.crew === "works") return { now: `${men(n.size)} work${n.size === 1 ? "s" : ""} on your car.`, next: "Next: the finishing crew.", part: "", car: "your car", ...done };
+    return { now: { none: `${last} Your car waits for the finishing crew. None has been sent yet.`, coming: "Your car waits. The finishing crew is on its way.", here: "The finishing crew is here.", works: "" }[n.crew], next: "", part: "", car: n.crew === "here" ? "your car" : "your car waits", ...(n.crew === "none" ? { until: "until a crew is sent", goal: "sent" as Goal } : n.crew === "coming" ? { until: "until the crew is here", goal: "crew" as Goal } : done) };
+  }
   const far = n.place !== "floor", go: { until: string; goal: Goal } = far && beside && n.place !== "truck" ? { until: `until ${many ? "they are" : "it is"} fetched`, goal: "fetched" } : far && (n.missing || beside || n.crew === "works") ? { until: `until ${many ? "they are" : "it is"} here`, goal: "here" }
     : n.crew === "none" ? { until: "until a crew is sent", goal: "sent" } : n.crew === "coming" ? { until: "until the crew is here", goal: "crew" } : p === "small_parts" || p === "fluids" ? { until: `until ${many ? "they are" : "it is"} on`, goal: "on" } : soon ? on : { until: `until a man takes ${them}`, goal: "hands" };
   if (n.missing) return { now: `The ${crewOf(n.part)} is here and waits for ${the}.`, next: where, part: `${short}: awaited`, car: "your car waits", ...go };
