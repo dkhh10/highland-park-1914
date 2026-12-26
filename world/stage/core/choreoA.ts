@@ -820,7 +820,7 @@ export class ChoreoA {
 /** A heavy part in the hands of its group: since when, when it is on the car, and the ms of each phase; `men` by their places at it (crew.ts). */
 interface Lifted { t: number; on: number; ms: Record<"reach" | "grip" | "lift" | "move" | "seat" | "release", number>; id: CrewPart; stand: number; unit: number; men: string[]; op: string; stage: string | null; gang: string; endT: number; startT: number }
 /** The quickest that men do it by hand: share of the seconds in crew.ts for each phase, and the pace with it (m/s). Estimates. */
-const BRISK = { reach: 0.45, grip: 0.4, lift: 0.8, seat: 0.6, release: 0.6 } as const, HANDS = ["reach", "grip", "lift", "seat"] as const, HAUL_BRISK = 0.9;
+const BRISK = { reach: 1, grip: 0.4, lift: 0.88, seat: 0.63, release: 0.6 } as const, HANDS = ["reach", "grip", "lift", "seat"] as const, HAUL_BRISK = 0.9;
 /** After this a part whose group never came is on the car without them (ms). */
 const OWED = 25000;
 /** A finished car: a man takes hold of it, and leans his weight against it before it rolls (ms, estimates). */

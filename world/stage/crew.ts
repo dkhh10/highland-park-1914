@@ -40,8 +40,8 @@ export const CREWED: Record<CrewPart, Crewed> = {
     { at: [0.75, -0.62], face: [0, 1], left: under(-0.05, 0.86, 0.65, [1, 0, 0], 0, [0, -1, 0]), right: under(-0.05, 0.868, 0.88, [1, 0, 0], 0, [0, -1, 0]), ready: true }] },
 };
 export const isCrewed = (part: string | undefined): part is CrewPart => part !== undefined && part in CREWED;
-/** Seconds of the phases, shrunk together when the operation is short; `move` is the way, u = the share of it that is done. Estimates. */
-export const CREW_STEPS = { reach: 0.8, grip: 0.4, lift: 1.6, seat: 1.6, release: 0.5 } as const;
+/** Seconds of the phases, shrunk together when the operation is short; `move` is the way, u = the share of it that is done. Estimates; `reach` is what going down into the crouch takes without falling (F73). */
+export const CREW_STEPS = { reach: 1, grip: 0.4, lift: 1.6, seat: 1.6, release: 0.5 } as const;
 /** The ready man's hands come to it at the start of `seat`; he has no other phases. */
 const ease = (u: number): number => { const v = u < 0 ? 0 : u > 1 ? 1 : u; return v * v * (3 - 2 * v); };
 const wrap = (a: number): number => a - 2 * Math.PI * Math.round(a / (2 * Math.PI));

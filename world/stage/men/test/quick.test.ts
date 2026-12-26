@@ -15,7 +15,7 @@ describe.skipIf(!existsSync(FILE))("as fast as a person", async () => {
     for (const [name, b] of men.crowd.bodies) for (const [clip, c] of Object.entries(b.h.clips)) {
       if (!(CLIPS as Record<string, { phases?: unknown }>)[clip]?.phases) continue; expect(c.once, clip).toBe(true);
       const outfit = men.crowd.parts.findIndex((p) => p.kind === "outfit" && p.body === name); men.crowd.begin();
-      const slot = men.crowd.put(name, outfit, { x: 0, y: 0, z: 0, heading: 0, scale: 1 } as never, [{ clip, phase: 0.999, w: 1 }], null, [], true), st = men.crowd.h.bones * 12, o = slot * men.crowd.stride * 4, last = (c.at + c.frames - 1) * st;
+      const slot = men.crowd.put(name, outfit, { x: 0, y: 0, z: 0, heading: 0, scale: 1 } as never, [{ clip, phase: 0.999, w: 1 }], null, [[1, 1, 1], [1, 1, 1], [1, 1, 1], [1, 1, 1]], true), st = men.crowd.h.bones * 12, o = slot * men.crowd.stride * 4, last = (c.at + c.frames - 1) * st;
       let off = 0; for (let j = 0; j < st; j++) off = Math.max(off, Math.abs(men.crowd.data[o + j] - b.rows[last + j])); expect(off, `${name} ${clip}`).toBeLessThan(1e-4);
     }
   });
@@ -23,8 +23,8 @@ describe.skipIf(!existsSync(FILE))("as fast as a person", async () => {
     const seen = new Set<string>(), l = await quickest("1914", 200, (p) => { const d = p.op === "stage.drive" && (!!p.handling || p.action === "rest"); if (d) seen.add(p.id); return d || !!p.handling; }, { men, from: 150 });
     expect(seen.size).toBeGreaterThan(1); expect(l.filter((q) => q.what === "height" && q.rate > MOST).slice(0, 5)).toEqual([]);
   }, 120_000);
-  // F73: crew.ts gives them 0.36 s to go down for the axle, the frame and the motor; the clip takes 0.81 s for it. Stays red-marked until the time or the movement is changed.
-  it.fails("lets the crews of 1913 go down at the pace of men who lift", async () => {
+  // F73: they had 0.36 s to go down for the axle, the frame and the motor; the clip takes 0.81 s for it
+  it("lets the crews of 1913 go down at the pace of men who lift", async () => {
     const l = await quickest("1913", 60, (p) => !!p.handling, { men }); expect(l.filter((q) => q.what === "height" && q.rate > MOST).slice(0, 5)).toEqual([]);
   }, 120_000);
 });
