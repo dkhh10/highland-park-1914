@@ -145,13 +145,16 @@ export interface Course {
   /** Turn of the group against the load at the start (0 or half a turn when the group is taken the other way round). */ c: Carried;
 }
 const world = (f: { x: number; z: number; heading: number }, a: number, l: number, h: number): [number, number, number] => { const s = Math.sin(f.heading), o = Math.cos(f.heading); return [f.x + a * s + l * o, f.z + a * o - l * s, f.heading + h]; };
-const courses = new Map<string, Course>();
+const courses = new Map<string, Course>(), known = new WeakMap<Carried, Course>(), downs = new WeakMap<Carried, Carried>(), held = new WeakMap<Load, { piece: number; man: number }[]>(); // every man of every gang asks in every step
+/** The same load while it is put down: one object for each, not a new one in every step. */
+export function asDown(c: Carried): Carried { let d = downs.get(c); if (!d) downs.set(c, (d = { ...c, down: true })); return d; }
 const key = (c: Carried): string => { const d = (q: Deck): string => `${q.x.toFixed(2)},${q.z.toFixed(2)},${q.heading.toFixed(2)},${q.y.toFixed(2)}`; return `${c.comp}/${c.unit}/${d(c.from)}/${typeof c.to === "number" ? c.to : d(c.to)}/${c.to2 ?? ""}`; };
 /** Chaikin: corners of a way cut off. */
 function smooth(p: [number, number, number][]): [number, number, number][] {
   for (let r = 0; r < 3; r++) { const o = [p[0]]; for (let i = 0; i + 1 < p.length; i++) { const A = p[i], B = p[i + 1], at = (k: number): [number, number, number] => [A[0] + (B[0] - A[0]) * k, A[1] + (B[1] - A[1]) * k, A[2] + (B[2] - A[2]) * k]; if (i) o.push(at(0.25)); if (i + 2 < p.length) o.push(at(0.75)); } o.push(p[p.length - 1]); p = o; } return p;
 }
-export function course(c: Carried): Course {
+export function course(c: Carried): Course { let r = known.get(c); if (!r) known.set(c, (r = made(c))); return r; }
+function made(c: Carried): Course {
   const k = key(c), had = courses.get(k); if (had) return had;
   const load = LOADS[c.comp], A = deckMatrix(c.from), a = onTruck(c.comp, c.unit, c.from.nose).map(([, m]) => A.clone().multiply(m)), b = typeof c.to === "number" ? down(c.comp, c.to, c.unit) : onTruck(c.comp, c.to2 ?? 0, c.to.nose).map(([, m]) => deckMatrix(c.to as Deck).multiply(m));
   let long = 0; const ways = load.pieces.map((q) => {
@@ -172,7 +175,7 @@ const lagMax = (l: Load): number => 1000 * Math.max(...l.pieces.map((q) => q.lag
 export const ahead = (l: Load, slot: number): number => lagMax(l) - lagOf(l, slot);
 export const lasts = (c: Course): number => lagMax(c.load) + c.ms.reach + c.ms.grip + c.ms.lift + c.ms.move + c.ms.lower;
 /** Which piece the man with this number has, and which place at it. */
-export function places(load: Load): { piece: number; man: number }[] { return load.pieces.flatMap((p, piece) => p.men.map((_, man) => ({ piece, man }))); }
+export function places(load: Load): { piece: number; man: number }[] { let l = held.get(load); if (!l) held.set(load, (l = load.pieces.flatMap((p, piece) => p.men.map((_, man) => ({ piece, man }))))); return l; }
 /** Share of the way that is gone at u: off and to a stand gently. */
 const pace = (u: number): number => { const r = 0.22; return (u < r ? (u * u) / (2 * r) : u > 1 - r ? 1 - r - ((1 - u) * (1 - u)) / (2 * r) : u - r / 2) / (1 - r); };
 function along(w: Course["ways"][number], u: number): [number, number, number] {
@@ -239,5 +242,6 @@ export const mineOf = (load: Load, slot: number): { piece: number; first: boolea
 /** Name and place by which the men module finds the clip (men/timing.ts): the way his body has to go is given by the height of the grip. On the floor he squats, at the deck he bends, at the upper wheels of a rack (grip above 1 m) he stands and takes them off as from a slide. */
 export function clipFor(L: Load, q: Q, man: Spot, floor: boolean): { part: string; at: string } {
   if (q.phase === "move") return { part: L.part, at: L.takes }; if (floor) return L.low ? { part: "rear_axle", at: "" } : { part: L.part, at: L.lays };
-  const c = course(q.load!), h = carried({ ...q, phase: "reach", u: 0 } as Q, man), y = Math.max(h.left?.p[1] ?? 0, h.right?.p[1] ?? 0); return y > 1 && c.c.comp === "wheels" ? { part: "radiator", at: "r" } : { part: L.part, at: L.lays };
+  const c = course(q.load!); if (c.c.comp !== "wheels") return { part: L.part, at: L.lays };
+  const h = carried({ ...q, phase: "reach", u: 0 } as Q, man), y = Math.max(h.left?.p[1] ?? 0, h.right?.p[1] ?? 0); return y > 1 ? { part: "radiator", at: "r" } : { part: L.part, at: L.lays };
 }

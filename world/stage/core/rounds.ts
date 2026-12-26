@@ -230,8 +230,8 @@ export function advance(F: Fleet, rounds: readonly Round[], comps: readonly { id
   const made: Made[] = [], go = (p: Plan): void => { if (p.to >= 0) return; const at_ = p.leave, r = home(p, dockFor(F, comps.findIndex((c) => c.id === p.round.component), comps.length, at_ + 1000 * takes(Math.abs(p.stops[p.stops.length - 1] - wz(A.crossBackY)) + 14, 1.7)), F.plans); if (r.clash > 0.1) F.tight++; for (const m of p.round.men) F.men.set(m, p.end); };
   for (const p of [...F.plans].filter((q) => q.to < 0 && q.leave < t + 1500).sort((a, b) => a.leave - b.leave)) { go(p); if (!jump) return made; }
   // one piece of planning in a picture, so that none is held up by several
-  let one = 0; for (const r of [...rounds].sort((a, b) => a.startT - b.startT || a.id - b.id)) {
-    if (!jump && one) break; const key = `${r.id}@${r.startT}`; if (F.plans.some((p) => p.key === key)) continue;
+  let one = 0; const have = new Set(F.plans.map((p) => p.key)); for (const r of rounds.filter((q) => !have.has(`${q.id}@${q.startT}`)).sort((a, b) => a.startT - b.startT || a.id - b.id)) {
+    if (!jump && one) break; const key = `${r.id}@${r.startT}`; 
     for (const p of F.plans) if (p.to < 0 && p.round.men.some((m) => r.men.includes(m))) go(p);
     const i = comps.findIndex((c) => c.id === r.component), rack = r.component === "wheels", from = jump ? r.startT : Math.max(r.startT, ...r.men.map((m) => F.men.get(m) ?? 0));
     // the truck they came home with, else the nearest that stands there without work
