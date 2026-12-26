@@ -42,8 +42,8 @@ describe("the ride with one car", () => {
     if (hand("motor")) motor["1913"] += 1 / 60;
     if (hand("hoist_motor")) motor["1914"] += 1 / 60;
     if (s.rate === 1 && c && s.f.men.some((m) => (m.handling?.part === "dash" || m.carrying === "dash") && Math.hypot(m.x - c.x, m.z - c.z) < 4)) dash[s.year] += 1 / 60;
-    // a wheel that rolls here under a man's hand, and is lifted on to its axle, all at the speed of life
-    if (s.rate === 1 && !s.ride.dissolving) for (const m of s.f.men) if (m.handling?.part === "wheel_f" && m.handling.carId === RIDE[s.year].car) { if (m.handling.phase === "roll") brought[s.year].add(m.handling.at); if (m.handling.phase === "seat" && brought[s.year].has(m.handling.at)) seated[s.year].add(m.handling.at); }
+    // a wheel that a man rolls (1914) or carries (1913) here, and lifts on to its axle, all at the speed of life
+    if (s.rate === 1 && !s.ride.dissolving) for (const m of s.f.men) if (m.handling?.part === "wheel_f" && m.handling.carId === RIDE[s.year].car) { if (m.handling.phase === (s.year === "1914" ? "roll" : "move")) brought[s.year].add(m.handling.at); if (m.handling.phase === "seat" && brought[s.year].has(m.handling.at)) seated[s.year].add(m.handling.at); }
     long[s.year] += 1 / 60;
     const by = s.f.men.find((m) => m.op === "stage.drive" && m.action === "walk" && !m.handling && c && Math.hypot(m.x - c.x, m.z - c.z) < 5); if (s.year === "1914" && by && s.rate === 1 && !s.ride.dissolving) walked += 1 / 60;
     if (s.year === "1913" && s.rate < 1.01 && s.f.men.filter((m) => m.handling?.part === "car" && m.handling.carId === c?.id && m.action === "push_truck").length === 2) pushed += 1 / 60;

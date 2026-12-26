@@ -26,9 +26,9 @@ export const RIDE: Record<Year, { car: number; scenes: Scene[]; /** Men who must
     car: 2219, there: 2, gone: (c) => c.x > wx(801.25) + 1.6,
     scenes: [
       { from: 2101.2, to: [2115.4] }, // the hall; three men bring the frame
-      { from: 2160, to: [2160.6, 2250] }, // the stand is left alone
-      { from: 2352, to: [2362.2], lead: [20, 0.1] }, // two men roll the front wheels up and put them on
-      { from: 2696.1, to: [2704], lead: [8, 0.1] }, // the motor
+      { from: 2160, to: [2160.6, 2255] }, // the stand is left alone
+      { from: 2352.2, to: [2363.1], lead: [20, 0.1] }, // two men roll the front wheels up and put them on
+      { from: 2697.1, to: [2704], lead: [9, 0.1] }, // the motor
       { from: 2804.1, to: [2805.9, 2810.9, 2813], lead: [20, 0.1] }, // dash and steering wheel: brought, held till there is room, set
       { from: 3262, to: [3263], lead: [20, 0.1] }, // two men take it out
     ],
@@ -39,7 +39,7 @@ export const RIDE: Record<Year, { car: number; scenes: Scene[]; /** Men who must
       { from: 904, to: [904.1, 919.5, 923, 928, 931.2, 944] }, // the hall starts to move; the motor swings in on its hoist, hangs while the man takes the chain, goes down
       { from: 990, to: [990.1, 1052] }, // past the next men
       { from: 1457.3, to: [1463.6] }, // dash and steering wheel
-      { from: 2453, to: [2460.4], lead: [4, 0.1] }, // the front wheels
+      { from: 2455.2, to: [2462.5], lead: [4, 0.1] }, // the front wheels
       // Off the chain, the driver. The choreography knows this car only while it is on the line, so it is set up there and runs on unseen.
       { from: 3795, to: [3797], lead: [355, 0.4] },
     ],
