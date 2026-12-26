@@ -10,6 +10,7 @@ import { Crowd, KEEP, lodAt, type Placed, type Play } from "./crowd";
 import { faceOf } from "./face";
 import { looksFor } from "./looks";
 import { feet, plant, sink, standing, type Feet } from "./feet";
+import { ARM_BONES } from "./palm";
 import { lean, reach, type Aim, type Done } from "./reach";
 import { FREE, holding, pushedTruck, type Palm } from "../handling";
 import { plankAt, underFoot } from "../hoist";
@@ -29,6 +30,13 @@ const TALL = 1.95, WIDE = 1.1;
 const WALL = HALL.maxX, WINDOW_TOP = JOHN_R.clearHeight * FT;
 /** What lies in the hands of a man in this clip; parts that are carried belong to the cars module. */
 export const TOOLS: Partial<Record<keyof typeof CLIPS, "wrench" | "hub_wrench" | "nut" | "bolt" | "rag" | "hammer" | "brace">> = { line_wrench: "wrench", frame_low: "wrench", line_low: "wrench", bend_low: "wrench", kneel: "wrench", stand_tool: "wrench", line_hammer: "hammer", line_tap: "hammer", frame_tap: "hammer", line_brace: "brace", wheel_wrench: "hub_wrench", wheel_draw: "hub_wrench", wheel_nut: "nut", line_fit: "bolt", rail_fit: "bolt", frame_fit: "bolt", low_fit: "bolt", stand_wipe: "rag", wait_wipe: "rag" };
+/** Grip of the left hand at rest, per body (m; world/blender/stage/men/crew.py tools prints it). */
+const GRIP: Record<string, readonly [number, number, number]> = { A: [0.5266, 1.0106, 0.2874], B: [0.5035, 1.0074, 0.2702], C: [0.4896, 1.006, 0.2599], D: [0.5389, 1.0341, 0.294] };
+/** The rag hangs: its bone is where the left grip is in this picture, upright, turned with the man. Fixed to the hand it stood out stiffly when the arm hung and looked like a hole in his trousers (F123). */
+export function hang(d: Float32Array, o: number, bones: number, body: string, heading: number, size: number): void {
+  const h = o + ARM_BONES.L.hand * 12, g = GRIP[body], t = o + (bones - 1) * 12, c = Math.cos(heading) * size, s = Math.sin(heading) * size, at = [0, 4, 8].map((r) => d[h + r] * g[0] + d[h + r + 1] * g[1] + d[h + r + 2] * g[2] + d[h + r + 3]);
+  d.set([c, 0, s, at[0], 0, size, 0, at[1], -s, 0, c, at[2]], t);
+}
 /** Beyond this distance shadows of men are not drawn; nearer than NEAR they come from the finer mesh. */
 const SHADOW = 26, NEAR = 7;
 
@@ -114,7 +122,7 @@ export function createModule(load: (c: StageContext) => Promise<Crowd> = (c) => 
           m.aim.L = aimAt(m.aim.L, held?.left ?? null, a, since, gap); m.aim.R = aimAt(m.aim.R, held?.right ?? null, a, since, gap);
           if (dev.hands && (lod < 3 || dev.all)) { const o = slot * crowd.stride * 4, g = { L: m.aim.L && world(m.aim.L, a.heading), R: m.aim.R && world(m.aim.R, a.heading) }; if (g.L || g.R) lean(crowd.data, o, crowd.h.bones, part.body, g); for (const side of ["L", "R"] as const) { const e = g[side]; if (!e) continue; const done = reach(crowd.data, o, part.body, side, e, side === "R" ? crowd.h.bones - 1 : -1); dev.done?.(p, side, e.w, done); } }
         }
-        const held = TOOLS[m.ch.clip as ClipName], tool = held && lod < 3 ? tools.get(held === "rag" ? `rag_${part.body}` : held) : undefined; if (tool !== undefined && seen) crowd.draw(tool, lod, slot, before);
+        const held = TOOLS[m.ch.clip as ClipName], tool = held && lod < 3 ? tools.get(held) : undefined; if (tool !== undefined && held === "rag") hang(crowd.data, slot * crowd.stride * 4, crowd.h.bones, part.body, m.at.heading, m.at.scale); if (tool !== undefined && seen) crowd.draw(tool, lod, slot, before);
         for (const q of [outfits[m.cast.outfit], heads[m.cast.head]]) { if (seen) crowd.draw(q, lod, slot, before); if (cast) crowd.draw(q, d < NEAR ? 2 : 3, slot, before, true); }
         if (seen) drawn++; if (cast) casters++;
       }

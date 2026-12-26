@@ -60,10 +60,17 @@ const TURN_LOADED = 2.2;
 const GO_WITH = 0.15;
 /** Who gets no nearer for so long (s) goes round the man in his way, so far behind him (m). Estimates. */
 const HELD = 0.7, ROOM = 0.62;
+/** So long he gets no further before one who stands there: then he squeezes past him (s), sooner when his gang waits for him at a heavy part. Estimates. */
+const SQUEEZE = 1.5, HASTE = 0.4;
 /** Pace of the last centimetres to such a place (m/s). */
 const FIX = 0.6;
-/** A walking man keeps out of the way of others: how far ahead he sees them, room from middle to middle, and how fast he steps aside (m, m/s). Estimates. */
-const AVOID = { see: 1.4, room: 0.56, pace: 0.7 } as const;
+/** A walking man keeps out of the way of others: how far ahead he sees them (m, s), room from middle to middle where they pass, and how fast he steps aside (m/s). He reckons with where both will be: until 26 December he
+ * only gave way to who stood in his way just then, and two who met at 2.7 m/s had half a second for it: they went through each other (F122). Estimates. */
+const AVOID = { see: 3, soon: 2.2, room: 0.64, close: 0.6, pace: 0.7 } as const;
+/** Who waits makes room for one who comes past: seen so far ahead (s at his pace, m at the least), room between the two, pace, how far from his own place, and how long he stays there after (m, m/s, s). Estimates. */
+const YIELD = { see: 1.1, room: 0.62, pace: 0.6, far: 0.4, stay: 0.5 } as const;
+/** He goes to a heavy part that his gang lifts together: they wait for the last one, so the others let him through, and he slows only for who is right before him. */
+const urgent = (m: Agent): boolean => !!m.goal?.key.startsWith("lift:");
 const BESIDE = 0.72, SIDESTEP = 0.75;
 /** With Goal.round he takes that way round only for a turn of more than this (rad); the last bit he turns the short way. */
 const ABOUT = 1;
@@ -82,6 +89,10 @@ export class Agent {
   placed = false;
   /** He has set a part down inside the outline of a car and is still stepping out of it. */
   inside = false;
+  /** So long he still stands aside for one who comes past (s): until then he does not go back to his place. */
+  yields = 0;
+  /** Pace that the man in front of him leaves him in the next step (m/s). */
+  cap = Infinity;
   /** On that way his path leads him out by a gap between the parts: nothing shoves him. */
   own = false;
   /** Seconds that he has been walking against something without getting on. */
@@ -117,7 +128,7 @@ export class Agent {
   }
 
   /** Least way that was left so far, and how long he has not got nearer (s). */
-  private least = Infinity; private stood = 0;
+  private least = Infinity; stood = 0;
   /** Does he get no farther? Then somebody stands in his way for good. */
   stuck(dt: number): boolean {
     if (this.left < this.least - 0.05 || this.left > this.least + 1.5) { this.least = this.left; this.stood = 0; } else this.stood += dt;
@@ -179,7 +190,7 @@ export class Agent {
       if (this.path.length > 1 && !g.led) this.path = back ? [this.path[0], ...rounded(this.path[0], this.path.slice(1))] : rounded([this.x, this.z], this.path);
       this.backing = back ? this.path.length : 0;
     } else if (this.path.length) this.path[this.path.length - 1] = [g.x, g.z];
-    const x0 = this.x, z0 = this.z;
+    const x0 = this.x, z0 = this.z; if (this.yields > 0) { this.yields = this.goal === g && old?.key === g.key && dt > 0 ? this.yields - dt : 0; if (this.yields > 0) { this.path = []; this.left = this.v = 0; this.moving = this.steps = false; this.turn(g.heading, TURN_STAND, dt); return; } }
     // who stands at his place goes with it, exactly: with a dead band he followed a car in jolts of 5 mm, and stood elsewhere at another picture rate
     if (!this.path.length) { const d = Math.hypot(g.x - this.x, g.z - this.z); if (d <= Math.max(GO_WITH, 1.3 * (g.along ?? 0)) * Math.max(dt, 1 / 30)) { this.x = g.x; this.z = g.z; } else this.path = [[g.x, g.z]]; }
     if (this.path.length && dt > 0) {
@@ -196,6 +207,7 @@ export class Agent {
       else if (!g.track && !this.steps && this.left > 0.3) { const turn = Math.abs(wrap(this.ahead() - this.heading)); if (!this.off && turn > FIRST) want = Math.min(want, turn > ROUND ? SLOW : EDGE); else if (turn > STEPS) { want = Math.min(want, SLOW); brake = 4; } }
       if (this.v > EDGE + 0.05) this.off = true;
       if (this.steps) want = Math.min(want, PACE);
+      if (this.cap < want) { want = this.cap; brake = 4; } this.cap = Infinity;
       const acc = 3 * dt;
       this.v += Math.max(-acc * brake, Math.min(acc, want - this.v));
       this.advance(this.v * dt);
@@ -313,7 +325,31 @@ function goRound(m: Agent, l: Box[], x: number, z: number, dt: number): void {
   m.round = cost(ways[0]) <= cost(ways[1]) ? ways[0] : ways[1]; m.path.unshift(...m.round);
 }
 
-export function separate(men: Agent[], boxes: Box[], dt: number, guest: { x: number; z: number } | null = null): void {
+/** Middle to middle of two places (m), and farthest from the drawn one. Estimates. */
+const PLACES = { room: 0.66, far: 1 } as const;
+/** Two gangs may wait at the same spot, and a man who is to be fetched for a part was sent to where another already waited: they stood in one another (F122). Who only waits gets the free spot nearest to his place; he keeps
+ *  it until his goal changes. `kept` is the memory of the choreography. */
+export function apart(men: readonly Agent[], goals: Map<string, Goal>, boxes: readonly Box[], kept: Map<string, { key: string; x: number; z: number; dx: number; dz: number }>): void {
+  const C = 1.7, grid = new Map<number, { x: number; z: number; id: string }[]>(), key = (x: number, z: number): number => Math.floor(x / C) * 4096 + Math.floor(z / C), put = (id: string, x: number, z: number): void => { const k = key(x, z), l = grid.get(k); if (l) l.push({ x, z, id }); else grid.set(k, [{ x, z, id }]); };
+  const only = (g: Goal): boolean => g.action === "wait" && !g.key.startsWith("lift:") && !g.fixed && !g.led && !g.track && !g.handling && !g.carrying && !g.target && g.y === undefined, late: Agent[] = [];
+  for (const m of men) { const g = goals.get(m.id); if (!g) continue; if (only(g)) late.push(m); else put(m.id, g.x, g.z); }
+  const free = (x: number, z: number, room: number): boolean => { for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (const q of grid.get(key(x + i * C, z + j * C)) ?? []) if (Math.hypot(q.x - x, q.z - z) < room) return false; return true; };
+  // who already has a spot of his own keeps it before others choose
+  late.sort((a, b) => (kept.has(b.id) ? 1 : 0) - (kept.has(a.id) ? 1 : 0) || (a.id < b.id ? -1 : 1));
+  for (const m of late) {
+    const g = goals.get(m.id)!, k = kept.get(m.id); let dx = 0, dz = 0;
+    if (k && k.key === g.key && Math.hypot(g.x - k.x, g.z - k.z) < 0.02 && free(g.x + k.dx, g.z + k.dz, PLACES.room - 0.1)) { dx = k.dx; dz = k.dz; }
+    else if (free(g.x, g.z, 0.5)) kept.delete(m.id); // places drawn close together on purpose stay as they are (0.56 and 0.62 m)
+    else {
+      kept.delete(m.id); const c = Math.cos(g.heading), s = Math.sin(g.heading);
+      out: for (const r of [0.35, 0.5, 0.68, 0.85, PLACES.far]) for (const [b, l] of [[0, 1], [0, -1], [-0.7, 0.7], [-0.7, -0.7], [-1, 0]]) { const X = r * (l * c + b * s), Z = r * (-l * s + b * c); if (free(g.x + X, g.z + Z, PLACES.room) && !boxes.some((q) => holds(q, g.x + X, g.z + Z))) { dx = X; dz = Z; kept.set(m.id, { key: g.key, x: g.x, z: g.z, dx, dz }); break out; } }
+    }
+    if (dx || dz) goals.set(m.id, { ...g, x: g.x + dx, z: g.z + dz });
+    put(m.id, g.x + dx, g.z + dz);
+  }
+}
+
+export function separate(men: Agent[], boxes: Box[], dt: number, guest: { x: number; z: number } | null = null, /** where nobody steps aside to */ solid: Box[] = boxes): void {
   const cell = AVOID.see + 0.1;
   const grid = new Map<number, Agent[]>();
   const key = (x: number, z: number) => Math.floor(x / cell) * 4096 + Math.floor(z / cell);
@@ -335,15 +371,25 @@ export function separate(men: Agent[], boxes: Box[], dt: number, guest: { x: num
           if (o === m || Math.abs(o.y - m.y) > 0.5 || (m.goal?.carrying && o.goal?.carrying && m.goal.key === o.goal.key)) continue; // two at one part keep their places at it
           // he sees who is in his way ahead and steps aside in time, not when their shoulders touch
           { const d = Math.hypot(m.x - o.x, m.z - o.z); if (!o.moving && d < near) { near = d; by = o; } }
-          const dx = m.x - o.x, dz = m.z - o.z, on = -(dx * hx + dz * hz), aside = dx * hz - dz * hx, room = AVOID.room - Math.abs(aside);
-          if (room <= 0 || on < -0.3 || on > AVOID.see) continue;
+          if (!o.moving && m.stood > (urgent(m) ? HASTE : SQUEEZE)) continue;
+          const dx = m.x - o.x, dz = m.z - o.z, on = -(dx * hx + dz * hz); if (on < -0.7 || on > AVOID.see) continue;
+          { const d = Math.hypot(dx, dz), free = o.moving && !o.goal?.led && !o.goal?.fixed; // shoulder to shoulder already: apart, whichever way; men of one gang take the same way round the same corner
+            if (d < AVOID.close && d > 0.01) { const k = Math.min(1, (AVOID.close - d) / 0.15) * (free ? 0.8 : 1); const back = o.moving ? 0 : Math.max(0, on) / d; px += (dx / d + hx * back) * k; pz += (dz / d + hz * back) * k; } } // who stands turns him aside, never back: he hung before a waiting man for 25 s
+          if (on < -0.3) continue;
+          // when they come closest, and how far apart they are then; `aside`: by how much of it he passes beside him
+          const ov = o.moving ? o.v : 0, wx = hx * m.v - Math.sin(o.heading) * ov, wz = hz * m.v - Math.cos(o.heading) * ov, ww = wx * wx + wz * wz, soon = ww > 1e-3 ? Math.max(0, Math.min(AVOID.soon, -(dx * wx + dz * wz) / ww)) : 0, nx = dx + wx * soon, nz = dz + wz * soon;
+          const aside = nx * hz - nz * hx, lack = AVOID.room - Math.abs(aside); if (lack <= 0 || Math.hypot(nx, nz) >= AVOID.room) continue;
           const same = Math.cos(o.heading - m.heading) > 0.5 && o.moving, s = Math.abs(aside) < 0.06 ? (same ? (m.id < o.id ? 1 : -1) : -1) : Math.sign(aside); // straight in front of one another both go to their right
-          const k = Math.min(1, room * 2.5) * Math.min(1, 1.25 - Math.max(0, on) / AVOID.see);
+          const k = Math.min(1, (lack * (o.moving && !o.goal?.led && !o.goal?.fixed ? 0.6 : 1.1)) / Math.max(0.2, soon) / AVOID.pace) * (urgent(m) && o.moving && !urgent(o) && !o.goal?.led ? 0.4 : 1); // the one who stands leaves all of it to him
           px += s * hz * k; pz += -s * hx * k;
-          if (on > 0 && on < 0.6 && Math.abs(aside) < 0.4) m.v = Math.min(m.v, same ? Math.max(0.3, o.v - 0.1) : 0.5); // never through him: slower until there is room
+          const side = Math.abs(dx * hz - dz * hx), d = Math.hypot(dx, dz); // never through him: who follows keeps a stride behind, of two who cross one lets the other go first
+          if (urgent(m)) { if ((!o.moving || urgent(o) || o.goal?.led) && on > 0 && on < 0.6 && side < 0.4) m.v = Math.min(m.v, same ? Math.max(0.3, o.v - 0.1) : 0.5); }
+          else if (same) { if (on > 0.1 && on < 1.2 && side < 0.45) m.cap = Math.min(m.cap, Math.max(0.3, o.v - 0.9 * (1.2 - on))); }
+          else if (on > 0 && on < 0.8 && side < 0.5 && d > 0.5 && (!o.moving || o.goal?.led || urgent(o) || m.id > o.id)) m.cap = Math.min(m.cap, 0.4);
         }
       }
     if (m.stuck(dt) && by && m.left < 3) { m.behind(by); continue; }
+    { const on = px * hx + pz * hz; if (on > 0) { px -= on * hx; pz -= on * hz; } } // who comes from behind turns him aside, but does not shove him on: that came on top of his own pace
     px *= maxPush; pz *= maxPush;
     if (guest) {
       // the visitor counts as a man who keeps his place, with a little more room round him
@@ -361,6 +407,19 @@ export function separate(men: Agent[], boxes: Box[], dt: number, guest: { x: num
       m.z += pz * k;
     }
   }
+  // who only waits steps aside for the one who comes: between a car and a row of waiting men there is no room to go round them all
+  for (const m of men) {
+    const g = m.goal; if (!g || m.moving || g.fixed || g.led || g.track || g.handling || g.carrying || g.target || g.action !== "wait" || urgent(m) || m.left > 0.5) continue;
+    let px = 0, pz = 0;
+    for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (const o of grid.get(key(m.x + i * cell, m.z + j * cell)) ?? []) {
+      if (o === m || !o.moving || o.v < 0.3 || Math.abs(o.y - m.y) > 0.5) continue;
+      const hx = Math.sin(o.heading), hz = Math.cos(o.heading), dx = m.x - o.x, dz = m.z - o.z, on = dx * hx + dz * hz, aside = dx * hz - dz * hx; if (on < -0.35 || on > YIELD.see * Math.max(1, o.v) || Math.abs(aside) >= YIELD.room) continue;
+      const s = Math.sign(aside) || 1; px += s * hz * (YIELD.room - Math.abs(aside)); pz -= s * hx * (YIELD.room - Math.abs(aside)); m.yields = YIELD.stay;
+    }
+    const L = Math.hypot(px, pz); if (L < 0.01) continue;
+    const k = Math.min(L, YIELD.pace * dt) / L, x = m.x + px * k, z = m.z + pz * k; if (Math.hypot(x - g.x, z - g.z) > YIELD.far || solid.some((b) => holds(b, x, z))) continue;
+    m.x = x; m.z = z;
+  }
   // boxes by strips of the hall, so that a man asks only those beside him
   const strip = new Map<number, Box[]>();
   for (const b of boxes) for (let k = Math.floor((b.z0 - 0.2) / STRIP); k <= Math.floor((b.z1 + 0.2) / STRIP); k++) {
@@ -370,6 +429,7 @@ export function separate(men: Agent[], boxes: Box[], dt: number, guest: { x: num
   }
   for (const m of men) if (!m.goal?.led && !m.goal?.fixed) { const near = strip.get(Math.floor(m.z / STRIP)); if (!near) continue; enters(m, near); if (!m.moving) continue; const l = boxesFor(m, near);
     const x = m.x, z = m.z; pushOut(m, l, 0.2);
+    { const d = Math.hypot(m.x - x, m.z - z), most = 2 * dt; if (d > most && d < 0.15) { m.x = x + ((m.x - x) / d) * most; m.z = z + ((m.z - z) / d) * most; } } // round a corner in two steps, not in one leap on top of his pace
     // a corner of his way that lies in an outline cannot be reached: he goes on to the next, or he would press against it for good
     if (m.path.length > 1 && (m.x !== x || m.z !== z) && Math.hypot(m.path[0][0] - m.x, m.path[0][1] - m.z) < 0.35 && l.some((b) => m.path[0][0] > b.x0 - 0.2 && m.path[0][0] < b.x1 + 0.2 && m.path[0][1] > b.z0 - 0.2 && m.path[0][1] < b.z1 + 0.2)) m.path.shift();
     if (!m.inside && !m.free) goRound(m, l, x, z, dt);

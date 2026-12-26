@@ -9,7 +9,7 @@ import type { Handling, HandlingPhase } from "../contract";
 import { CREWED, CREW_STEPS, crewSpot, isCrewed, pileAt, type CrewPart } from "../crew";
 import { PUSH } from "../handling";
 import { atKit, KIT_STEPS, PUTS, TAKES } from "../kit";
-import { wrap, Agent, faceTo, boxesFor, pushOut, separate, turnTo, type Box, type Goal } from "./agent";
+import { apart, wrap, Agent, faceTo, boxesFor, pushOut, separate, turnTo, type Box, type Goal } from "./agent";
 import type { Need, PartId } from "./need";
 import { PLACES_1913 } from "./places";
 import { CARRY, CREW, GANG_PLACES, HAUL, HAUL_PACE, HAUL_TOP, KIT_USED_AT, ON_CAR, PLACES, WAIT_PLACES } from "./ops";
@@ -67,6 +67,8 @@ export class ChoreoA {
   trucks: TruckPose[] = [];
   piles: PilePose[] = [];
   boxes: Box[] = [];
+  /** Who waits beside the spot drawn for him, for another man has it (agent.ts apart). */
+  private readonly beside = new Map<string, { key: string; x: number; z: number; dx: number; dz: number }>();
   /** Finished cars on their way out. */
   leaving: Leaving[] = [];
   runs: Run[] = [];
@@ -726,6 +728,8 @@ export class ChoreoA {
       goals.set(c.worker, { key: `free:${k}`, x: wx(746.5 + (k % 40) * 1.8), z: wz(116.4) - Math.floor(k / 40) * 0.6, heading: num(c.worker) * 6 - 3, action: "wait", reach: "waist", op: null, progress: -1, target: null, carrying: null });
     }
 
+    if (this.jump) this.beside.clear();
+    apart(this.men, goals, this.boxes, this.beside);
     const x0 = this.men.map((a) => a.x), z0 = this.men.map((a) => a.z);
     for (const a of this.men) {
       const g = goals.get(a.id);

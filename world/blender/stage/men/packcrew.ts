@@ -7,6 +7,8 @@ import { gzipSync } from "node:zlib";
 import { MeshoptSimplifier as S, MeshoptEncoder as E } from "meshoptimizer";
 /** Cloth movements each outfit keeps: 24 leave a mean error of about 5 mm (32: 4 mm) and save a sixth of the download. */
 const MOVES = 24;
+/** Movements of the light alone (crew.py light), eight: four after the sixteen that the middle level uses, four at the end (LOD_K in crowd.ts). `l` = number of the light, `m` = number of the cloth movement. */
+const ORDER = Array.from({ length: MOVES + 8 }, (_, k) => (k < 16 ? { m: k } : k < 20 ? { l: k - 16 } : k < 28 ? { m: k - 4 } : { l: k - 24 }) as { m?: number; l?: number });
 
 const REPO = resolve(import.meta.dirname, "../../../.."), RAW = resolve(REPO, "build/men/raw"), OUT = resolve(REPO, "assets/stage/men");
 await S.ready; await E.ready; mkdirSync(OUT, { recursive: true });
@@ -56,7 +58,7 @@ const wide = (n: string, a: Uint8Array, count: number, stride: number) => { for 
 
 let V = 0, I_ = 0, B = 0;
 function part(raw: Raw, h: { name: string; kind: string; body: string; layer: number; arm: number; looks: any; clips: any }) {
-  const { get, man } = raw, pos = get("pos"), nrm = get("nrm"), uv = get("uv"), uv2 = get("uv2"), mat = get("mat"), pid = get("part"), ao = get("ao"), wi = get("wi"), ww = get("ww"), { nv, nd, k: KR } = man, K = Math.min(KR, MOVES), names: string[] = man.parts;
+  const { get, man } = raw, pos = get("pos"), nrm = get("nrm"), uv = get("uv"), uv2 = get("uv2"), mat = get("mat"), pid = get("part"), ao = get("ao"), wi = get("wi"), ww = get("ww"), { nv, nd, k: KR } = man, lit = !!man.files.lm, order: { m?: number; l?: number }[] = lit ? ORDER : Array.from({ length: Math.min(KR, MOVES) }, (_, m) => ({ m })), K = order.length, names: string[] = man.parts;
   // the head brings the neck with it: the body's own neck beneath showed beside it inside the collar, in another tone and with a torn edge
   const own = names.indexOf("arm"), neck = (i: number): boolean => { let s = 0; for (let q = 0; q < 4; q++) if (wi[i * 4 + q] === 5 || wi[i * 4 + q] === 6) s += ww[i * 4 + q]; return s > 0.25; };
   // the two fronts of a coat lie 2 to 10 mm apart where they lap, and the rim of each stood out through the other: they crossed along a saw-tooth down the breast. The front that lies lower in the middle is set back as a whole near its rim
@@ -96,28 +98,30 @@ function part(raw: Raw, h: { name: string; kind: string; body: string; layer: nu
   });
   const used = new Uint8Array(nv); for (const l of lods) for (const x of l) used[x] = 1;
   // order for the vertex cache inside the two groups (moving, rigid)
+  const lm = lit ? (get("lm") as Float32Array) : null;   // what the light lacks in all clips
   const keep: number[] = [], seen = new Uint8Array(nv); for (const g of [0, 1]) for (const l of lods) for (const x of l) if (!seen[x] && (x < nd ? 0 : 1) === g) { seen[x] = 1; keep.push(x); }
   const map = new Int32Array(nv).fill(-1); let d = 0; keep.forEach((v, i) => { map[v] = i; if (v < nd) d++; }); const n = keep.length;
   let R = 0; for (const i of keep) for (let q = 0; q < 3; q++) R = Math.max(R, Math.abs(pos[i * 3 + q]));
   const rng = (a: Float32Array) => { const lo = [1e9, 1e9], hi = [-1e9, -1e9]; for (const i of keep) for (let q = 0; q < 2; q++) { lo[q] = Math.min(lo[q], a[i * 2 + q]); hi[q] = Math.max(hi[q], a[i * 2 + q]); } return [lo[0], lo[1], hi[0] - lo[0], hi[1] - lo[1]]; }, ru = rng(uv), ru2 = rng(uv2);
   const vb = new ArrayBuffer(n * 32), i16 = new Int16Array(vb), i8 = new Int8Array(vb), u16 = new Uint16Array(vb), u8 = new Uint8Array(vb);
   keep.forEach((i, j) => {
-    for (let q = 0; q < 3; q++) { i16[j * 16 + q] = Math.round((pos[i * 3 + q] / R) * 32767); i8[j * 32 + 8 + q] = c8(nrm[i * 3 + q]); } i8[j * 32 + 11] = c8(ao[i]);
+    for (let q = 0; q < 3; q++) { i16[j * 16 + q] = Math.round((pos[i * 3 + q] / R) * 32767); i8[j * 32 + 8 + q] = c8(nrm[i * 3 + q]); } i8[j * 32 + 11] = c8(ao[i] + (lm && i < nd ? lm[i] : 0));
     for (let q = 0; q < 2; q++) { u16[j * 16 + 6 + q] = Math.round(((uv[i * 2 + q] - ru[q]) / (ru[q + 2] || 1)) * 65535); u16[j * 16 + 8 + q] = Math.round(((uv2[i * 2 + q] - ru2[q]) / (ru2[q + 2] || 1)) * 65535); }
     let s = 0; for (let q = 0; q < 4; q++) { u8[j * 32 + 20 + q] = wi[i * 4 + q]; const w = q < 3 ? Math.round(ww[i * 4 + q] * 255) : 255 - s; u8[j * 32 + 24 + q] = Math.max(0, w); s += w; } u8[j * 32 + 28] = mat[i]; u8[j * 32 + 29] = h.kind === "tool" ? 0 : deep(names, pid, pos, wi, ww, i, nape) + Math.round(12 * under[i]);
   });
   blocks.push({ n: h.name + ".vert", b: E.encodeVertexBuffer(new Uint8Array(vb), n, 32), count: n, stride: 32, kind: "ATTRIBUTES" });
   const sc: number[][] = []; if (K) {
-    const bp = get("bp"), bn = get("bn"), ba = get("ba");
+    const none = new Float32Array(nd * 3), bp_ = get("bp"), bn_ = get("bn"), ba_ = get("ba"), lb = lit ? get("lb") : none;
     for (let k = 0; k < K; k++) {
-      let a = 1e-9, b = 1e-9, c = 1e-9; for (let i = 0; i < d; i++) { const v = keep[i]; for (let q = 0; q < 3; q++) { a = Math.max(a, Math.abs(bp[(k * nd + v) * 3 + q])); b = Math.max(b, Math.abs(bn[(k * nd + v) * 3 + q])); } c = Math.max(c, Math.abs(ba[k * nd + v])); }
+      const { m, l } = order[k], of = (a: Float32Array, n: number, j: number): Float32Array => a.subarray(j * nd * n, (j + 1) * nd * n), bp = m === undefined ? none : of(bp_, 3, m), bn = m === undefined ? none : of(bn_, 3, m), ba = m === undefined ? of(lb, 1, l!) : of(ba_, 1, m);
+      let a = 1e-9, b = 1e-9, c = 1e-9; for (let i = 0; i < d; i++) { const v = keep[i]; for (let q = 0; q < 3; q++) { a = Math.max(a, Math.abs(bp[v * 3 + q])); b = Math.max(b, Math.abs(bn[v * 3 + q])); } c = Math.max(c, Math.abs(ba[v])); }
       b = Math.min(b, 1); sc.push([a, b, c]); const bb = new Int8Array(d * 8);
-      for (let i = 0; i < d; i++) { const v = keep[i]; for (let q = 0; q < 3; q++) { bb[i * 8 + q] = st8(bp[(k * nd + v) * 3 + q], a, STEP[0]); bb[i * 8 + 4 + q] = st8(bn[(k * nd + v) * 3 + q], b, STEP[1]); } bb[i * 8 + 3] = st8(ba[k * nd + v], c, STEP[2]); }
+      for (let i = 0; i < d; i++) { const v = keep[i]; for (let q = 0; q < 3; q++) { bb[i * 8 + q] = st8(bp[v * 3 + q], a, STEP[0]); bb[i * 8 + 4 + q] = st8(bn[v * 3 + q], b, STEP[1]); } bb[i * 8 + 3] = st8(ba[v], c, STEP[2]); }
       blocks.push({ n: `${h.name}.basis${k}`, b: E.encodeVertexBuffer(bytes(bb), d, 8), count: d, stride: 8, kind: "ATTRIBUTES" });
     }
   }
   const ranges = lods.map((l, i) => { const I = l.map((x) => map[x]), big = n > 65535, r = [I_, I.length]; if (I.length) blocks.push({ n: `${h.name}.lod${i}`, b: E.encodeIndexBuffer(bytes(big ? I : Uint16Array.from(I)), I.length, big ? 4 : 2), count: I.length, stride: big ? 4 : 2, kind: "TRIANGLES" }); I_ += I.length; return r; });
-  const all = K ? (get("w") as Float32Array) : null, w = all ? Float32Array.from({ length: (all.length / KR) * K }, (_, i) => all[Math.floor(i / K) * KR + (i % K)]) : null; /* sorted by how much they move: the first ones count */ if (w) { const q = Int16Array.from(w, (x) => Math.round(Math.max(-1, Math.min(1, x)) * 32767)), T = w.length / K; blocks.push({ n: h.name + ".w", b: E.encodeVertexBuffer(bytes(q), T, K * 2), count: T, stride: K * 2, kind: "ATTRIBUTES" }); }
+  const all = K ? (get("w") as Float32Array) : null, lw = lit ? (get("lw") as Float32Array) : null, w = all ? Float32Array.from({ length: (all.length / KR) * K }, (_, i) => { const f = Math.floor(i / K), { m, l } = order[i % K]; return m === undefined ? lw![f * (K - MOVES) + l!] : all[f * KR + m]; }) : null; /* sorted by how much they move: the first ones count */ if (w) { const q = Int16Array.from(w, (x) => Math.round(Math.max(-1, Math.min(1, x)) * 32767)), T = w.length / K; blocks.push({ n: h.name + ".w", b: E.encodeVertexBuffer(bytes(q), T, K * 2), count: T, stride: K * 2, kind: "ATTRIBUTES" }); }
   const p = { ...h, nv: n, nd: K ? d : 0, k: K, posR: R, uvR: ru, uv2R: ru2, basis: sc, lods: ranges, at: { v: V, b: B } }; V += n; B += (K ? d : 0) * K * 2; console.log(h.name.padEnd(12), `verts ${n} (moving ${K ? d : 0}) tris ${lods.map((l) => l.length / 3).join(" ")}`); return p;
 }
 /** Bone rows as a turn (quaternion) and a shift of 16 bits each; the viewer turns them back into matrices. */
