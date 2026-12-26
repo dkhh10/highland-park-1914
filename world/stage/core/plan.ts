@@ -65,14 +65,16 @@ export interface RowPlan {
   dir: 1 | -1;
   /** Truck aisle lanes (ft): stopping place, running lane, return lane. */
   pocket: number; lane: number; back: number;
+  /** Free strip of the aisle beside the lanes, for the men of a truck who walk ahead of it (ft, estimate). */
+  walk: number;
   /** Lane of a finished car being taken out (ft); the man who steers walks between it and the columns. */
   out: number;
 }
 export const A = {
   Y0: 120, pitchFt: 12, perRow: 50,
   rows: [
-    { X: 801.25, dir: 1, pocket: 810.8, lane: 813.4, back: 816.1, out: 813.8 },
-    { X: 782.5, dir: -1, pocket: 773.0, lane: 770.4, back: 764.4, out: 772.7 },
+    { X: 801.25, dir: 1, pocket: 810.8, lane: 813.45, back: 816.1, walk: 818.1, out: 813.8 },
+    { X: 782.5, dir: -1, pocket: 773.0, lane: 770.35, back: 764.4, walk: 767.4, out: 772.7 },
   ] as RowPlan[],
   /** Walking lanes (ft): between the two rows, window aisle, west aisle. */
   walk: { C: 790.2, E: 811.2, W: 771.6 },
