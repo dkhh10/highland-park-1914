@@ -4,8 +4,8 @@ import type { Year } from "../../contract";
 import { apart, at, type Man } from "./same";
 
 const CM = 0.01, RAD = 0.02;
-/** Two pictures at 30 a second: as good as the same moment. SHIFT: so much sooner or later may a crew lift (s; found: 0.27 at 10 pictures a second). Who is in the middle of a lift at another moment of it is not drawn wrongly (26 December). */
-const SAME = 0.067, SHIFT = 0.4;
+/** The same moment of a lift: hips rise at up to 1.3 m/s (quick.test), so 1 cm is 0.008 s; with 0.067 a man one picture later in his lift counted as drawn wrongly. SHIFT: so much sooner or later may a crew lift (s; found: 0.27 at 10 pictures a second). Who is in the middle of a lift at another moment of it is not drawn wrongly (26 December). */
+const SAME = 0.008, SHIFT = 0.4;
 describe.each(["1914", "1913"] as Year[])("the same second of %s", (year) => {
   // two moments, for at one of them only some twenty men of 1914 are half a second and more at the same work
   const MOMENTS = [60, 83], refs = new Map<number, Map<string, Man>>(), first = async (s: number) => { if (!refs.has(s)) refs.set(s, await at(year, s, 1 / 30)); return refs.get(s)!; };
