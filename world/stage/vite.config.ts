@@ -64,6 +64,7 @@ export default defineConfig({
   // three as it is, never bundled apart: two copies of it break the node system
   resolve: { dedupe: ["three"] },
   optimizeDeps: { exclude: ["three"], noDiscovery: true, include: [] },
-  worker: { format: "es" },
+  // the plants' workers reckon with vectors and matrices only: they get three without its renderers
+  worker: { format: "es", plugins: () => [{ name: "three-core", enforce: "pre", resolveId: (s: string) => (s === "three/webgpu" ? resolve(REPO, "node_modules/three/build/three.core.js") : null) }] },
   build: { outDir: OUT, emptyOutDir: true, target: "es2022", chunkSizeWarningLimit: 3000 },
 });

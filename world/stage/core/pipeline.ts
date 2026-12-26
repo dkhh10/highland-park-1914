@@ -745,9 +745,10 @@ export class Pipeline {
    * the tail of the frame before as well when frames queue up.
    */
   async passes(): Promise<Record<string, number>[]> {
-    type Pool = { queryOffsets: Map<string, number>; currentQueryIndex: number; querySet: unknown; resolveBuffer: unknown; resultBuffer: { mapAsync(m: number, o: number, n: number): Promise<void>; getMappedRange(o: number, n: number): ArrayBuffer; unmap(): void } };
+    type Pool = { queryOffsets: Map<string, number>; currentQueryIndex: number; querySet: unknown; resolveBuffer: unknown; resultBuffer: { mapState: string; mapAsync(m: number, o: number, n: number): Promise<void>; getMappedRange(o: number, n: number): ArrayBuffer; unmap(): void } };
     const be = this.renderer.backend as unknown as { device?: any; timestampQueryPool: Record<string, Pool | null> }, pool = be.timestampQueryPool?.render;
     if (!be.device || !pool?.currentQueryIndex) return [];
+    if (pool.resultBuffer.mapState !== "unmapped") return []; // three reads it itself whenever nobody has asked for some 40 pictures (a change of year): "used in submit while mapped"
     const at = new Map(pool.queryOffsets), n = pool.currentQueryIndex;
     pool.currentQueryIndex = 0;
     pool.queryOffsets.clear();

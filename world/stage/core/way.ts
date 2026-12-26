@@ -2,6 +2,7 @@
 // circle; the steering is turned over RAMP metres, not at once. Where an aisle is too short for that circle the car is shifted back once.
 // Wheelbase: S001 p.20. Circle: estimate (no period source found): 2.8 m at the rear axle, 42 degrees at the front wheels.
 
+import found from "./ways1913.json";
 import { A, B, CAR, COLUMN_X, COLUMN_Z, COLUMN_HALF, HALL, KIT_AT, KIT_BOX, local, NORTH, SHAFTS_FT, standAt, standHeading, wx, wz } from "./plan";
 
 export const CIRCLE = 2.8, RAMP = 0.9;
@@ -112,6 +113,8 @@ export class Room {
 /** Lane along the window wall (m); a car goes in it, with the man who steers at its left. */
 const LANE_E = wx(A.rows[0].out), Q = Math.PI / 2;
 const ways = new Map<number, Way>();
+/** Which of the ways that are tried below is the one, for each stand: the search takes some hundredths of a second a stand, seven seconds for the hall. Written by way.test.ts, which also checks it (WRITE_WAYS=1). */
+const FOUND = found as number[];
 let full: Room | undefined;
 /** Every kit that can lie beside a stand (they are not all there at once): a car goes under none and over none. Those lower than its axles may pass between its wheels. */
 const kitRects = (k: number): Rect[] => { const q = standAt(k), h = standHeading(q.row); return Object.entries(KIT_AT).map(([id, [a, l]]) => { const [a0, a1, l0, l1, up] = KIT_BOX[id], [x, z] = local(q.x, q.z, h, a + (a0 + a1) / 2, l + (l0 + l1) / 2); return { x, z, hx: (l1 - l0) / 2, hz: (a1 - a0) / 2, h, stand: k, ...(up < AXLE_LOW ? { low: true as const } : {}) }; }); };
@@ -137,16 +140,18 @@ const BY_SHAFT: Record<number, (typeof WEST)[number]> = {
   72: { legs: [1.56, [42.91], -0.13, [16.13, "back"], [18.63], 1.02, [12.33]], X: 772.8 },
   89: { legs: [2.2, [27.77], -0.12, [23.16, "back"], -0.18, [17.74], 0.83, [21.33]], X: 772.9 },
 };
-/** Finds the ways ahead of time, one at a call: a search takes some hundredths of a second. */
-export function prepare(): void { if (ways.size < 2 * A.perRow) for (let k = 0; k < 2 * A.perRow; k++) if (!ways.has(k)) { wayOut(k); return; } }
 /** Out of a stand of 1913, to the lane, through door D and down the street: the first of these ways that touches nothing, with every other stand taken and all kits beside it. */
-export function wayOut(stand: number): Way { return ways.get(stand) ?? find(stand, FULL()); }
-function find(stand: number, room: Room): Way {
+export function wayOut(stand: number): Way { let w = ways.get(stand); if (!w) ways.set(stand, (w = find(stand, null, FOUND[stand]).way)); return w; }
+/** The search itself; with `nth` only that one of the ways is made, and not asked whether it touches anything. */
+export function find(stand: number, room: Room | null, nth = -1): { way: Way; nth: number } {
   const s = standAt(stand), h = standHeading(s.row), T = QUARTER(), rx = s.x - Math.sin(h) * CAR.axle, from: Rear = { x: rx, z: s.z, h };
   const street = (e: number, lane: number): Leg[] => [{ go: lane + 0.05 }, { turn: -Q }, { go: Math.abs(B.streetEndZ - (D.z + e + T)) }];
-  let best: Way | null = null, bestGap = -1;
-  const take = (legs: Leg[]): boolean => { const w = new Way(from, legs); for (const gap of [0.1, 0.04, 0.01]) if (gap > bestGap && !room.blocked(w, gap, stand)) { best = w; bestGap = gap; } return bestGap >= 0.1; };
-  const done = (): Way => { if (!best) throw new Error(`no way out of stand ${stand}`); ways.set(stand, best); return best; };
+  let best: Way | null = null, bestGap = -1, n = -1, bestN = -1;
+  const take = (legs: Leg[]): boolean => {
+    n++; if (!room) { if (n === nth) { best = new Way(from, legs); bestN = n; } return n === nth; }
+    const w = new Way(from, legs); for (const gap of [0.1, 0.04, 0.01]) if (gap > bestGap && !room.blocked(w, gap, stand)) { best = w; bestGap = gap; bestN = n; } return bestGap >= 0.1;
+  };
+  const done = (): { way: Way; nth: number } => { if (!best) throw new Error(`no way out of stand ${stand}`); return { way: best, nth: bestN }; };
   if (s.row === 1) {
     // north between the row and the columns, round the north end, south along the window
     const W = BY_SHAFT[stand] ?? WEST[stand % 5], xW = wx(W.X), zN = wz(A.northY), head: Leg[] = W.legs.map((l) => (typeof l === "number" ? { go: l } : { turn: (-l[0] * Math.PI) / 180, back: l[1] === "back" })), e0 = new Way(from, head).end, in0 = shift(e0.x - xW);

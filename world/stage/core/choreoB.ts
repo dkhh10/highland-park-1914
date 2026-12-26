@@ -594,7 +594,7 @@ const front = before(u.id, R.x, R.s);
     return a.z > B.southZ + 1 ? [[x, a.z]] : [[a.x, zs], [x, zs]].filter((p) => Math.abs(p[1] - z) > 0.3 || p[0] !== x) as P2[];
   }
 
-  frame(t: number, dt: number): void {
+  frame(t: number, dt: number, _seen = true): void {
     if (!this.view) return;
     if (dt > 20) {
       const v = this.view;
