@@ -208,13 +208,13 @@ export function phaseOf(p: TimedPose, year: Year, t: number, speed = 1): number 
 export const sizeOf = (n: number): number => 0.926 + 0.062 * (spread(n, 1) + spread(n, 3));
 /** Breadth and depth of a man against his height, 0.93 slight to 1.09 heavy (estimate). */
 export const widthOf = (n: number): number => 0.93 + 0.08 * (spread(n, 2) + spread(n, 4));
-/** A man who carries his end of a long part faces it and steps sideways: how much of his way lies across his facing (-1 to his right, 1 to his left), eased so that he does not change feet at every turn. Nobody sidesteps faster than 0.9 m/s. */
+/** A man who carries his end of a long part faces it and steps sideways: how much of his way lies across his facing (-1 to his right, 1 to his left), eased so that he does not change feet at every turn. Nobody sidesteps faster than 0.9 m/s; the few steps of a crew in step at a heavy part may go at up to 1.7 (estimate). */
 export interface Side { across: number; on: boolean; /** +1 ahead, -1 backwards: one end of a long load goes backwards */ along?: number }
 export function aside(s: Side, clip: ClipName, dx: number, dz: number, heading: number, dt: number): ClipName {
   const way = Math.hypot(dx, dz); if (clip !== "carry" && clip !== "crew_walk") { s.across = s.along = 0; s.on = false; return clip; }
   if (way > 1e-4) s.across += ((dx * Math.cos(heading) - dz * Math.sin(heading)) / way - s.across) * Math.min(1, dt / 0.15);
   if (way > 1e-4) s.along = (s.along ?? 0) + ((dx * Math.sin(heading) + dz * Math.cos(heading)) / way - (s.along ?? 0)) * Math.min(1, dt / 0.15);
-  const a = Math.abs(s.across); s.on = a > (s.on ? 0.65 : 0.8) && way < 0.9 * Math.max(dt, 1e-3); return s.on ? "carry_side" : clip;
+  const a = Math.abs(s.across); s.on = a > (s.on ? 0.65 : clip === "crew_walk" ? 0.92 : 0.8) && way < (clip === "crew_walk" ? 1.7 : 0.9) * Math.max(dt, 1e-3); return !s.on ? clip : clip === "crew_walk" ? "crew_side" : "carry_side";
 }
 /** Short steps back or to the side with empty hands while he waits or works (F53): he keeps his face to the work and moves his feet, he does not turn into the way and walk off. True while he does; the stance then makes the steps. Way and facing more than 0.7 rad apart, no faster than 0.6 m/s (core's rule), with a margin so that it does not flicker. */
 export interface Shuffle { on: boolean; x: number; z: number }
@@ -226,7 +226,7 @@ export function shuffles(s: Shuffle, p: Pick<TimedPose, "action" | "carrying" | 
 /** Where a man is in his walking clip. Whoever wants to know (picture, footsteps) keeps one of these per man and calls `walk` on every frame for every man; equal frames give equal steps. `back` = -1 runs the clip backwards (sidestep to the right). */
 export interface Gait { clip: ClipName | ""; phase: number; x: number; z: number; /** Facing in the last frame. */ h?: number }
 /** Phase of every walking clip at which the man stands on his left foot and the right one passes it; half a round later the other way about (read off the bones; feet.test.ts checks it). Who sets off begins there, for his feet stood side by side; who changes from one walk to another keeps his step. */
-export const PASS: Partial<Record<ClipName, number>> = { walk: 0.09, walk_fast: 0.033, carry: 0.09, push: 0.1, carry_side: 0.86, wheel_roll_r: 0.1, wheel_roll_l: 0.6, wheel_carry: 0.09, push_car_side: 0.07, push_car_rear: 0.09, fetch_carry_l: 0.09, fetch_carry_r: 0.61, crew_walk: 0.08 };
+export const PASS: Partial<Record<ClipName, number>> = { walk: 0.09, walk_fast: 0.033, carry: 0.09, push: 0.1, carry_side: 0.86, wheel_roll_r: 0.1, wheel_roll_l: 0.6, wheel_carry: 0.09, push_car_side: 0.07, push_car_rear: 0.09, fetch_carry_l: 0.09, fetch_carry_r: 0.61, crew_walk: 0.08, crew_side: 0.86 };
 /** Who turns nearly on the spot also has to move his feet: metres of way that a turn by one radian counts for (estimate: a quarter turn takes one step). */
 const PIVOT = 0.45;
 /** Moves a gait on by the way really gone. `dt` = seconds of wall clock of the frame (StageFrame.dt), 0 when paused. Returns the clip of this frame. */

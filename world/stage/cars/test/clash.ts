@@ -149,7 +149,7 @@ const dense = new Map<string, V[]>(), Q = new THREE.Vector3(), M1 = new THREE.Ma
 /** Measured on a man who sits (w82): 0.97 and more on the axis of thigh and shin, 0.57 between his knees, where cloth hangs over nothing. */
 const FLESH = 0.8;
 /** Is the point inside the clothes? How often they go round it, by the angle under which each triangle is seen: open cuffs, a collar and double cloth do not mislead it as the nearest triangle alone does. */
-function wound(T: Float32Array, p: V, least = 0.5): boolean {
+export function wound(T: Float32Array, p: V, least = 0.5): boolean {
   let sum = 0;
   for (let i = 0; i < T.length; i += 9) {
     const ax = T[i] - p.x, ay = T[i + 1] - p.y, az = T[i + 2] - p.z, bx = T[i + 3] - p.x, by = T[i + 4] - p.y, bz = T[i + 5] - p.z, cx = T[i + 6] - p.x, cy = T[i + 7] - p.y, cz = T[i + 8] - p.z, a = Math.hypot(ax, ay, az), b = Math.hypot(bx, by, bz), c = Math.hypot(cx, cy, cz);

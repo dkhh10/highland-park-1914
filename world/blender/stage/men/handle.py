@@ -92,15 +92,23 @@ def worst(B, R, r, hands, n=4):
         for h in hands(t): i = BI["hand." + h[0]]; e.append((round(float(np.linalg.norm(P[i] + R[t][i] @ (hand_frame(J, h[0])[1] - J[i]) - h[1])), 3), t - PAD, h[0]))
     return sorted(e, reverse=True)[::3][:n]
 def solid_of(B, name, F, ix=None): return Solid(name=name, cache=CACHE, M=np.array([F[i]["m"] for i in (range(len(F)) if ix is None else ix)]).reshape(-1, 3, 4))
-def keep_out(B, R, r, solve, solid, gap=.015, most=9, loop=False):
+def own_arms(B, R, r):
+    """Shortest way (m) from the lower arms, elbow to the last third, to the line from the hips to the shoulders, frame by frame."""
+    P = fk_all(B.J, R, r); q = lambda b: P[:, BI[b]]; lo = (q("thigh.L") + q("thigh.R")) / 2; hi = (q("uparm.L") + q("uparm.R")) / 2; hi = hi + (lo - hi) * .15; ax = hi - lo; out = np.full(len(R), 9.)
+    for k in "LR":
+        e, w = q("forea." + k), q("hand." + k)
+        for u in np.linspace(0, .67, 6): p = e + (w - e) * u; v = np.clip(((p - lo) * ax).sum(1) / (ax * ax).sum(1), 0, 1); out = np.minimum(out, np.linalg.norm(p - lo - ax * v[:, None], axis=1))
+    return out
+def keep_out(B, R, r, solve, solid, gap=.015, most=9, loop=False, own=None):
     """A man does not put his face through what he lifts. solve(R, r) brings the palms to the grips; where head, neck or chest then come nearer to the part than
-    `gap` (cloth and air) his hips go back from it, the feet stay (up to 15 cm), and if that is not enough he straightens his back; the hands are solved anew each time. The best try counts."""
+    `gap` (cloth and air) his hips go back from it, the feet stay (up to 15 cm), and if that is not enough he straightens his back; the hands are solved anew each time. The best try counts.
+    own: so far (m) his lower arms stay from the middle of his own trunk, by the same means."""
     T = len(R); R0, r0 = R, r; J = B.J; P0 = fk_all(J, R, r); an = {k: P0[:, BI["foot." + k]].copy() for k in "LR"}; fr = {k: R[:, BI["foot." + k]].copy() for k in "LR"}; back = np.zeros(T); off = np.zeros(T); best = None; had = len(B.misses)
     c = solid.middle(T); d = (P0[:, 0] - c) * [1, 0, 1]; d /= np.maximum(np.linalg.norm(d, axis=1), 1e-6)[:, None]; d = np.stack([gaussian_filter1d(d[:, q], 4., mode="nearest") for q in range(3)], 1); B.once = not loop; soft = lambda q: gaussian_filter1d(maximum_filter1d(q, 9, mode="nearest"), 3., mode="nearest")
     for i in range(most):
         Q, q = (spine_pitch_t(R0, -back) if back.any() else R0.copy()), r0 + d * off[:, None]
         if off.any(): Q, q = legs_t(B, Q, q, an, fr)
-        R, r = solve(Q, q); e = inside(B, R, r, solid) + gap; u_ = B.above + gap; m = max(B.misses[had:] or [0]); del B.misses[had:]; c = max(u_.max(), 0) + .5 * max(e.max(), 0) + 5 * max(0, m - .004) + .0002 * back.max()
+        R, r = solve(Q, q); e = inside(B, R, r, solid) + gap; e = e if own is None else np.maximum(e, own - own_arms(B, R, r)); u_ = B.above + gap; m = max(B.misses[had:] or [0]); del B.misses[had:]; c = max(u_.max(), 0) + .5 * max(e.max(), 0) + 5 * max(0, m - .004) + .0002 * back.max()
         if best is None or c < best[0]: best = (c, R, r, m, e.max() - gap, back.max(), off.max())
         print("    try %d: nearest %.3f at %d, miss %.3f, hips back %.3f, trunk up %.0f" % (i, gap - e.max(), e.argmax(), m, off.max(), back.max()), flush=True)
         if e.max() < .003 and m < .01: break
