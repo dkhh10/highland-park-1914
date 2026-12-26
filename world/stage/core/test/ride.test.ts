@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest";
 import type { CarPose, StageFrame, Year } from "../../contract";
 import { HALL } from "../plan";
-import { carOf, EYE, LAPSE, RIDE, Warp, type Pose } from "../ride";
+import { ABOARD, carOf, EYE, LAPSE, MOUNT, RIDE, Warp, type Pose } from "../ride";
 import { ridden } from "./ridden";
 
+/** The eye as seen from a car: ahead, to the left, up (m). */
+const onCar = (at: Pose, c: { x: number; y: number; z: number; heading: number }) => { const s = Math.sin(c.heading), k = Math.cos(c.heading), dx = at[0] - c.x, dz = at[2] - c.z; return [dx * s + dz * k, dx * k - dz * s, at[1] - c.y]; };
 const apart = (a: Pose, b: Pose) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
 const turned = (a: Pose, b: Pose) => Math.max(Math.abs(Math.atan2(Math.sin(a[3] - b[3]), Math.cos(a[3] - b[3]))), Math.abs(a[4] - b[4]));
 
@@ -34,6 +36,8 @@ describe("the ride with one car", () => {
   const foot = { low: 9, high: 0, fastest: 0, jerk: 0, turn: 0, near: 99, nearFast: 99, hands: 0, unseen: [] as string[], way: 0, fastWalk: 0 }; let speed = 0, gait: [number, number] | null = null;
   /** 1914 from the floor and from above the line. Least width of his car in the picture and farthest from its middle; way of the car (m) while the eye stands quite still, by scene; in the first ten seconds of the year: way of the car, way of the eye once the line is there, way of the car's front axle and tank up the picture (half heights); fastest eye; nearest man at the speed of life and in fast time; pictures with a hand on a part, and those without man or hands in them; other cars that go out by the door in the picture. */
   const by = { wide: 9, off: 0, frames: 0, still: [0, 0, 0, 0], car10: 0, eye10: 0, up10: 0, fastest: 0, near: 99, nearFast: 99, hands: 0, unseen: [] as string[], leave: new Set<string>() }; const outside = new Map<number, boolean>();
+  /** 1914 on the car: farthest the eye is from its place on it (m), pictures, metres on the chain in all and in each scene without a cut; at the dissolves: farthest the eye moves as seen from the car. The end: for how long (s) the eye has stood still, by how much the car has gone away in that time (m), whether a wall was between them. */
+  const aboard = { off: 0, frames: 0, rode: 0, glide: [0, 0, 0, 0], kept: 0 }, end = { still: 0, away: 0, near: 0, inside: false }; let began = 0;
   const cuts: Record<Year, number> = { "1913": 0, "1914": 0 }, top: Record<Year, number> = { "1913": 0, "1914": 0 }, wrong: string[] = [];
   let jump = 0, turn = 0, lost = 0, out = false, pushed = 0, change = -1, hands = 0, took = 0, crept = 0, set = 0, unsaid = 0, backwards = 0;
   let from: CarPose | null = null, turned14 = 0; const paces = new Set<number>();
@@ -61,15 +65,21 @@ describe("the ride with one car", () => {
     }
     else if (!c) lost++;
     else {
-      const end = s.ride.scene === RIDE["1914"].scenes.length - 1;
+      const last14 = s.ride.scene === RIDE["1914"].scenes.length - 1;
       const v = inView(s.at, c), t = s.t - turned14, same = last && last.year === "1914" && !s.skipped ? last : null, d = same?.car ? Math.hypot(c.x - same.car.x, c.z - same.car.z) : 0, e = same ? apart(s.at, same.at) : 0;
       by.frames++; by.wide = Math.min(by.wide, v.wide); by.off = Math.max(by.off, v.off); by.fastest = Math.max(by.fastest, e * 60);
       if (e < 1e-4 && (!same || turned(s.at, same.at) < 1e-4)) by.still[s.ride.scene] += d;
       if (t < 10 && same) { by.car10 += d; by.eye10 += e; for (const a of [1.27]) { const p = spot(s.at, c.x, c.y + 0.4, c.z - a), q = spot(same.at, same.car!.x, same.car!.y + 0.4, same.car!.z - a); if (p && q && Math.abs(q[0]) < 1 && Math.abs(q[1]) < 1) by.up10 += p[1] - q[1]; } }
+      if (!same) began = s.t; { // his place on the car, and at the end of the way
+        const [a, b] = ABOARD[s.ride.scene], sec = s.t - began, eye = onCar(s.at, c);
+        if (sec >= a && sec <= b) { aboard.frames++; aboard.off = Math.max(aboard.off, Math.abs(eye[0] - MOUNT.ahead), Math.abs(eye[1]), Math.abs(s.at[1] - MOUNT.up)); aboard.rode += d; aboard.glide[s.ride.scene] += d; }
+        if (s.skipped && last?.car) { const was = onCar(last.at, last.car); aboard.kept = Math.max(aboard.kept, ...eye.map((v, i) => Math.abs(v - was[i]))); }
+        const gone = Math.hypot(c.x - s.at[0], c.z - s.at[2]); if (e < 0.05 / 60) end.still += 1 / 60; else { end.still = 0; end.near = gone; } end.away = gone - end.near; end.inside = s.at[0] < HALL.maxX;
+      }
       for (const m of s.f.men) { if (m.op === "stage.drive" && m.action === "rest") continue; const n = Math.hypot(m.x - s.at[0], m.z - s.at[2], Math.max(0, s.at[1] - m.y - 1.78)); if (s.rate === 1) by.near = Math.min(by.near, n); else by.nearFast = Math.min(by.nearFast, n); }
       if (s.rate === 1 && !s.ride.dissolving) for (const m of s.f.men) if (m.handling?.carId === c.id && m.handling.phase !== "reach" && m.handling.part !== "driver" && m.target) { by.hands++; const far = Math.max(inPicture(s.at, ...m.target), inPicture(s.at, m.x, m.y + 1.5, m.z)); if (far > 1) by.unseen.push(`${s.t.toFixed(1)} ${m.id} ${m.handling.part} ${m.handling.phase} ${far.toFixed(2)}`); }
       for (const q of s.f.cars) if (q.id !== c.id) { const o = q.x > HALL.maxX, was = outside.get(q.id); if (o && was === false && Math.hypot(q.x - s.at[0], q.z - s.at[2]) < 40 && inPicture(s.at, q.x, 0.8, q.z) < 1) by.leave.add(`${q.id} at ${s.t.toFixed(1)}`); outside.set(q.id, o); }
-      if (end) { const on = s.f.men.some((m) => m.op === "stage.drive" && m.action === "rest" && Math.hypot(m.x - c.x, m.z - c.z) < 1.2); if (on || driven) driven++; if (driven && !on) driverless++; }
+      if (last14) { const on = s.f.men.some((m) => m.op === "stage.drive" && m.action === "rest" && Math.hypot(m.x - c.x, m.z - c.z) < 1.2); if (on || driven) driven++; if (driven && !on) driverless++; }
       if (!driven && s.rate === 1 && !s.ride.dissolving && s.f.men.some((m) => m.op === "stage.drive" && m.action === "walk" && !m.handling && Math.hypot(m.x - c.x, m.z - c.z) < 5)) walked += 1 / 60;
       if (c.x > HALL.maxX) out = true;
     }
@@ -101,7 +111,7 @@ describe("the ride with one car", () => {
     if (s.year === "1913" && s.rate < 1.01 && s.f.men.filter((m) => m.handling?.part === "car" && m.handling.carId === c?.id && m.action === "push_truck").length === 2) pushed += 1 / 60;
     last = { at: s.at, year: s.year, plant: s.plant, car: c ? { ...c } : null, scene: s.ride.scene, f: s.f };
   });
-  it("numbers", () => { console.log({ seen, foot, change, crept, set, jump, turn, by, barest, driven, driverless, walked, dash, motor, long, end: r.end }); });
+  it("numbers", () => { console.log({ seen, foot, change, crept, set, jump, turn, by, aboard, ending: end, barest, driven, driverless, walked, dash, motor, long, end: r.end }); });
   it("goes on foot in 1913: at the height of a man's eyes, at the pace of one who watches, without a jerk", () => {
     expect(foot.low).toBeGreaterThan(EYE - 0.02); expect(foot.high).toBeLessThan(EYE + 0.02); expect(EYE).toBeGreaterThan(1.55); expect(EYE).toBeLessThan(1.7);
     expect(foot.fastest).toBeLessThan(1.25); expect(foot.fastWalk).toBeLessThan(0.7); expect(foot.jerk).toBeLessThan(2); expect(foot.turn).toBeLessThan(30);
@@ -116,10 +126,15 @@ describe("the ride with one car", () => {
   it("lets the car of 1914 come: in the first ten seconds of the year he stands, and it moves through his picture", () => {
     expect(by.car10).toBeGreaterThan(2.8); expect(by.up10).toBeGreaterThan(0.6); expect(by.eye10).toBeLessThan(0.3);
   });
-  it("never loses the car of 1914: it is in the picture from the first to the last, and never small; at every man the chain moves it on while the eye stands still", () => {
+  it("never loses the car of 1914: it is in the picture from the first to the last, and never small", () => {
     expect(lost).toBe(0); expect(by.frames).toBeGreaterThan(3000); expect(by.wide).toBeGreaterThan(0.12); expect(by.off).toBeLessThan(0.9);
-    for (const i of [0, 1, 2]) expect(by.still[i]).toBeGreaterThan(0.8); expect(by.fastest).toBeLessThan(1.25);
+    expect(by.still[0]).toBeGreaterThan(0.8); expect(by.fastest).toBeLessThan(1.25);
   });
+  it("then carries him: he goes exactly with this one car, never moves on it, and past the men without a cut", () => {
+    expect(aboard.frames).toBeGreaterThan(800); expect(aboard.off).toBeLessThan(0.001); expect(aboard.rode).toBeGreaterThan(4.2); expect(Math.max(...aboard.glide)).toBeGreaterThan(4);
+  });
+  it("keeps his place to the car of 1914 whenever time is left out", () => { expect(aboard.kept).toBeLessThan(0.1); });
+  it("ends on the car as it drives away from him, seen from the door, while he stands", () => { expect(end.still).toBeGreaterThan(2); expect(end.away).toBeGreaterThan(3); expect(end.inside).toBe(false); });
   it("has the man and his hands in the picture whenever somebody has hold of a part for the car of 1914", () => { expect(by.hands).toBeGreaterThan(1500); expect(by.unseen).toEqual([]); });
   it("lets nobody through the lens in 1914", () => { expect(by.near).toBeGreaterThan(0.75); expect(by.nearFast).toBeGreaterThan(0.5); });
   it("does not show one car after the other leave", () => { expect([...by.leave]).toEqual([]); });

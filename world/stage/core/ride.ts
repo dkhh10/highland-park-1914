@@ -1,9 +1,11 @@
-// The ride with one car (D265, D266, D273, D276): the way of the camera tells what changed. In 1913 the visitor goes on foot round the one
-// standing car, as the men had to, and stands where each job is seen. In 1914 he stands, and the car comes: it goes along under his eyes to a man
-// who waits, is worked on and goes on; only when its driver takes it out does he go with it. Riding on the car hid that it moved (F112).
+// The ride with one car (D265, D266, D273, D278): the way of the camera tells what changed. In 1913 the visitor goes on foot round the one
+// standing car, as the men had to, and stands where each job is seen. In 1914 he first stands above the line: the men stand, one car glides out
+// under him to the first of them. Then he steps on to that very car and is carried past the men. Once he leaves it, at the front wheels, and
+// sees them put on from outside; from the same place he sees the car finished, its driver get on, and it drives away from him through the door.
 // Work is seen in real time; between it time runs LAPSE times as fast, the same in both years, with a sign. What does not fit is left out
-// openly: a dissolve and the sign "later". The hall empties where the finished car of 1913 was pushed away, the line is there, and the chain
-// brings the car. The clock of the plant only runs faster or slower: no time, crew, order or place is changed.
+// openly: a dissolve and the sign "later", and across it he keeps his place to the car. The hall empties where the finished car of 1913 was
+// pushed away, the line is there, and the chain brings the car. The clock of the plant only runs faster or slower: no time, crew, order or
+// place is changed.
 
 import type { CarPose, StageFrame, Year } from "../contract";
 import { B, EAST, HALL, local, wx, wz } from "./plan";
@@ -32,13 +34,14 @@ export const RIDE: Record<Year, { car: number; scenes: Scene[]; /** Men who must
     ],
   },
   "1914": {
-    car: 735, there: 1, gone: (c) => c.x > HALL.maxX + 3,
+    car: 735, there: 1, gone: (c) => c.x > HALL.maxX + 3 && c.z > -175.7,
     scenes: [
-      { from: 2324, to: [2326.5, 2418.2, 2429.9] }, // the line is there with its men, the chain takes the bare frame along; the motor is led over on its hoist, guided down by two men, let go
-      { from: 2900, to: [2900.05, 2953.4, 2960] }, // farther on a man waits; the car comes; dash and steering wheel: lifted, brought, set on
-      { from: 3919, to: [3919.05, 3955.2, 3961.9] }, // the same at the front wheels: rolled up, lifted, put on by one man on each side
+      // the line is there with its men, the chain takes the bare frame along; the motor is led over on its hoist, guided down by two men
+      { from: 2324, to: [2326.5, 2425.5, 2430.2] },
+      { from: 2955, to: [2960.2] }, // dash and steering wheel: lifted, brought, set on
+      { from: 3823, to: [3823.05, 3955.4, 3964.1] }, // the way with most work beside this car, without a cut into the front wheels: rolled up, lifted, put on by one man on each side, nuts started
       // Off the chain: the driver walks up, gets on, and out under its own power. The choreography knows this car only while it is on the line, so it is set up there and runs on unseen.
-      { from: 5276.2, to: [5279], lead: [342, 0.4] },
+      { from: 5276.6, to: [5279], lead: [342, 0.4] },
     ],
   },
 };
@@ -83,13 +86,28 @@ export function onFoot(scene: number, sec: number, car: { x: number; z: number }
 /** Axis of the line beside the windows. */
 const L1 = B.lineX[0];
 
-/** 1914. Seconds since the scene began; where the eye is and what it looks at, in the room (m); `go`: by how much of the car's way from the mark both go along with it (0: he stands, 1: at its pace). All estimates. */
+/** 1914. Seconds since the scene began; where the eye is and what it looks at, in the room (m), while the car is at the mark; `go`: by how much of the car's way from the mark both go along with it (0: he stands, 1: exactly with it). All estimates. */
 interface Look { s: number; eye: V3; at: V3; go?: readonly [eye: number, at: number] }
+/** The place on the car, over the tank: ahead of the car's middle, above the floor, and the point it looks at. High enough that the hands beside the car are seen, and no face or cap is level with the lens. */
+export const MOUNT = { ahead: -1.05, up: 2.42, toAhead: 1.9, toLeft: 0.15, toUp: 0.97 } as const;
+const on = (s: number, z: number): Look => ({ s, eye: [L1, MOUNT.up, z - MOUNT.ahead], at: [L1 - MOUNT.toLeft, MOUNT.toUp, z - MOUNT.toAhead], go: [1, 1] });
+/** Off the car, ahead of it on the left: so he sees the wheels go on, and from there the finished car. */
+const off = (s: number, z: number, low = 0): Look => ({ s, eye: [L1 - 0.6, 2.44 - low, z - 3], at: [L1 + 0.05, 0.65, z - 1], go: [1, 1] });
+/** Seconds of each scene during which he is on the car. */
+export const ABOARD: readonly (readonly [from: number, to: number])[] = [[12.6, 99], [0, 99], [0, 7.7], [99, 99]];
 export const STANDS: readonly { mark: readonly [x: number, z: number]; way: readonly Look[] }[] = [
-  { mark: [L1, -80], way: [{ s: 0, eye: [L1, 2.2, -80.6], at: [L1, 0.8, -84.6] }, { s: 9.4, eye: [L1, 2.2, -80.6], at: [L1, 0.8, -84.6] }, { s: 12.8, eye: [246.5, 1.95, -82], at: [L1 - 0.1, 0.95, -84.8] }, { s: 22, eye: [246.4, 1.95, -82.1], at: [L1 - 0.1, 0.9, -84.8] }] },
-  { mark: [L1, -99.8], way: [{ s: 0, eye: [247.3, 2.35, -102.1], at: [247.5, 0.95, -99.6] }, { s: 2.8, eye: [247.3, 2.35, -102.1], at: [247.5, 0.95, -99.6] }, { s: 5.4, eye: [247.2, 2, -102.3], at: [247.45, 1.05, -99.9] }, { s: 12, eye: [247.2, 1.95, -102.35], at: [247.45, 1.05, -100] }] },
-  { mark: [L1, -130.2], way: [{ s: 0, eye: [247.5, 2.6, -133.9], at: [247.75, 0.6, -131] }, { s: 2.1, eye: [247.5, 2.6, -133.9], at: [247.75, 0.6, -131] }, { s: 4.9, eye: [247.5, 2.15, -133.7], at: [247.75, 0.6, -131.1] }, { s: 13, eye: [247.5, 2.1, -133.65], at: [247.75, 0.55, -131.2] }] },
-  { mark: [L1, -176.46], way: [{ s: 0, eye: [245.6, EYE, -179.2], at: [L1 - 0.1, 0.95, -176.8], go: [0, 0] }, { s: 5.4, eye: [245.6, EYE, -179.2], at: [L1 - 0.1, 0.95, -176.8], go: [0, 1] }, { s: 8, eye: [245.6, EYE, -179.3], at: [L1, 1, -176.6], go: [0.2, 1] }, { s: 11, eye: [245.7, EYE, -179.3], at: [L1, 1, -176.5], go: [0.4, 1] }, { s: 30, eye: [245.7, EYE, -179.3], at: [L1, 1, -176.5], go: [0.4, 1] }] },
+  { mark: [L1, -83.45], way: [{ s: 0, eye: [L1, 2.2, -80.6], at: [L1, 0.8, -84.6] }, { s: 10, eye: [L1, 2.2, -80.6], at: [L1, 0.8, -84.6] }, on(12.6, -83.45), on(30, -83.45)] },
+  { mark: [L1, -99.8], way: [on(0, -99.8)] },
+  { mark: [L1, -130.4], way: [
+    on(0, -130.4), on(7.7, -130.4), { s: 9.8, eye: [246.3, 2.42, -129.9], at: [247.45, 0.8, -131.6], go: [1, 1] }, { s: 11.6, eye: [246.1, 2.45, -130.2], at: [247.4, 0.8, -131.65], go: [1, 1] }, // down on the left, behind the man at the wheel
+    { s: 13, eye: [245.85, 2.48, -131.5], at: [247.55, 0.75, -131.65], go: [1, 1] }, { s: 14.4, eye: [246.25, 2.42, -132.85], at: [247.75, 0.7, -131.6], go: [1, 1] }, off(15.7, -130.4), off(30, -130.4), // round him, until both are seen from ahead
+  ] },
+  { mark: [L1, -176.48], way: [
+    { ...off(0, -176.48, 0.27), go: [0, 1] }, { ...off(0.4, -176.48, 0.27), go: [0, 1] }, { s: 3.4, eye: [246.8, 1.95, -180.35], at: [L1 - 0.1, 0.95, -176.9], go: [0, 1] }, // back, until it is whole with the man who gets on
+    { s: 5.4, eye: [246.6, 1.9, -180.35], at: [L1 - 0.05, 0.95, -176.8], go: [0, 1] }, { s: 8, eye: [245.6, 1.7, -180.1], at: [L1, 0.9, -176.8], go: [0, 1] }, // aside, to let it by
+    { s: 11, eye: [246, EYE, -181.7], at: [L1, 0.85, -176.48], go: [0, 1] }, { s: 14, eye: [247.2, EYE, -183.7], at: [L1, 0.85, -176.48], go: [0, 1] }, { s: 17.6, eye: [249.8, EYE, -186], at: [L1, 0.85, -176.48], go: [0, 1] }, // after it, out of the door
+    { s: 20.5, eye: [252.1, EYE, -185.2], at: [L1, 0.85, -176.48], go: [0, 1] }, { s: 30, eye: [252.1, EYE, -185.2], at: [L1, 0.85, -176.48], go: [0, 1] },
+  ] },
 ];
 export function stands(scene: number, sec: number, car: { x: number; z: number } | null): Pose {
   const { mark, way } = STANDS[scene], c = car ?? { x: mark[0], z: mark[1] }, v = along(way.map((k) => [k.s, ...k.eye, ...k.at, ...(k.go ?? [0, 0])]), sec), dx = c.x - mark[0], dz = c.z - mark[1];
@@ -148,7 +166,8 @@ const SAY: Record<Year, { at: number; big: string; small: string; secs: number }
   ],
   "1914": [
     { at: 1.2, big: "1914", small: "April. The men stand. The car goes to them.", secs: 5.2 },
-    { at: 19.9, big: "", small: "Farther on the next man waits. The same car comes.", secs: 4 },
+    { at: 9.6, big: "", small: "We go with this one.", secs: 3 },
+    { at: 35, big: "", small: "The same car, finished.", secs: 3 },
   ],
 };
 
