@@ -336,15 +336,15 @@ const front = before(u.id, R.x, R.s);
       o.y = carYOnRail(o.line - 1) * (1 - f) - (X > 818 ? 0.012 + 0.008 * Math.max(0, Math.min(1, (X - 819.3) / 10)) : 0) + ride;
     }
     this.clearKerb();
-    // the man of operation 45 fetches the car that stands on the starting drive
-    for (const line of this.wantDriver.splice(0)) {
+    // the man of operation 45 fetches the car that stands on the starting drive; the call waits until one stands there and he is free or on his way back (F75)
+    this.wantDriver = this.wantDriver.filter((line) => {
       const o = this.out.find((q) => q.line === line && q.phase === "ready" && !q.driver);
-      const m = [...this.seats.values()].find((s) => s.line === line && opNumber(this.layout.stations.find((q) => q.id === s.st)?.ops[0]) === 45);
-      if (o && m && !this.drive.has(m.m)) {
-        o.driver = m.m;
-        this.drive.set(m.m, { out: o, phase: "go", clock: 0 });
-      }
-    }
+      const m = [...this.seats.values()].find((s) => s.line === line && opNumber(this.layout.stations.find((q) => q.id === s.st)?.ops[0]) === 45)?.m;
+      if (!o || !m || (this.drive.get(m)?.phase ?? "back") !== "back") return true;
+      o.driver = m;
+      this.drive.set(m, { out: o, phase: "go", clock: 0 });
+      return false;
+    });
     for (const [m, d] of this.drive) {
       const a = this.agents.get(m)!;
       if (!this.out.includes(d.out)) d.phase = "back";
