@@ -71,13 +71,13 @@ export interface RowPlan {
 export const A = {
   Y0: 120, pitchFt: 12, perRow: 50,
   rows: [
-    { X: 801.25, dir: 1, pocket: 811.0, lane: 813.4, back: 815.1, out: 813.8 },
-    { X: 782.5, dir: -1, pocket: 772.8, lane: 770.4, back: 764.4, out: 772.7 },
+    { X: 801.25, dir: 1, pocket: 810.8, lane: 813.4, back: 816.1, out: 813.8 },
+    { X: 782.5, dir: -1, pocket: 773.0, lane: 770.4, back: 764.4, out: 772.7 },
   ] as RowPlan[],
   /** Walking lanes (ft): between the two rows, window aisle, west aisle. */
   walk: { C: 790.2, E: 811.2, W: 771.6 },
   /** Loading docks at the south end: truck rows and the stock behind them (ft). */
-  dockCols: 11, dockY: [112.5, 105.6], dockStockY: 100.9, dockX: [747.5, 814.5] as [number, number], crossY: 119.9, crossBackY: 117.2,
+  dockCols: 24, dockY: 112.5, dockStockY: 100.9, dockX: [745.5, 815.5] as [number, number], crossY: 119.9, crossBackY: 117.2,
   /** Finished cars of row 1 go round the north end of the rows (ft). */
   northY: 730,
   /** Gap line used for walking, measured from the car on the south side of the gap (m). */

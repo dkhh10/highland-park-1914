@@ -8,13 +8,10 @@ import type { Goal } from "./agent";
 import { COLUMN_X, COLUMN_Z, columnBox, KIT_AT, local, toLocal } from "./plan";
 import { BACK, BACK_MAX, onSpot, type Piece, timetable, turned, turning } from "./wheels";
 
+import { AT_CAR, wheelInKit, type Corner } from "./wheelkit";
+export { AT_CAR, wheelInKit, type Corner };
+
 type Car = Pick<CarPose, "x" | "y" | "z" | "heading">;
-export const AT_CAR = ["fl", "fr", "rl", "rr"] as const;
-export type Corner = (typeof AT_CAR)[number];
-/** The wheels stand one beside the other, treads along the car, the last to go nearest to it (m from the middle of the kit to the left). */
-const ROW: Record<Corner, number> = { rr: -0.2175, rl: -0.0725, fl: 0.0725, fr: 0.2175 };
-/** Where each stands beside its car (chassis-local, ahead and left), and a little turned as men set them down (rad). */
-export const wheelInKit = (at: Corner, seed = 0): { a: number; l: number; turn: number } => ({ a: KIT_AT.wheels[0] + 0.05 * Math.sin(seed * 7.3 + ROW[at] * 40), l: KIT_AT.wheels[1] + ROW[at], turn: 0.06 * Math.sin(seed * 3.1 + ROW[at] * 90) });
 /** The man who carries a wheel round the front or the back of the car (m ahead of its middle), the wheel clear of the ends of the frame; and beside it on the far side (m). */
 const FRONT = 2.3, REAR = -2.2, FAR = 1.62, /** Metres in which he turns from the row into his way. */ SWING = 0.6;
 /** The man behind it needs the floor from here on (chassis-local, m): a column in it, and he takes the way round the front. */

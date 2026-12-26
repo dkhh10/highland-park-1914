@@ -12,12 +12,11 @@ import { CHAIN, DROP, dropAt, besideAt, chainPath, gathered, handChain, hoistSpo
 import { ROW_FULL, ROW_PITCH, WHEEL, rowPlace } from "../handling";
 import { AXLE_Z, IN, ease, carMatrix, groupsOf, runOut } from "./car";
 import { Supply } from "./supply";
+import { deckMatrix, deckOf, kitBase, onFloor, onTruck, SKID, slots } from "../deliver";
 import type { Sees } from "../eyes";
 
 export type Put = (part: string, key: string | number, m: THREE.Matrix4, seed: number, dirt?: number, old?: THREE.Matrix4) => void;
 export type { Sees };
-/** An empty truck back at the docks is loaded again when it has stood this long (ms) and nobody is at it (estimate). */
-const PARKED = 20_000;
 /** Number of the stand of 1913 a car at (x, z) stands on. */
 export const standNear = (x: number, z: number): number => { const row = Math.abs(x - standAt(0).x) < 0.2 ? 0 : 1; return row * A.perRow + Math.round((standAt(row * A.perRow).z - z) / (A.pitchFt * FT)); };
 export const hash = (n: number): number => { const x = Math.sin(n * 127.1 + 11.7) * 43758.5453; return x - Math.floor(x); };
@@ -71,6 +70,7 @@ export class Loads {
     return q;
   }
   private make(comp: string, i: number, where: string): Item[] {
+    if (where === "kit") { const l = onFloor(comp); if (l) return l; }
     const j = (k: number, a: number) => (hash(i * 7.7 + k + comp.length) - 0.5) * 2 * a, kit = where === "kit", truck = where === "truck";
     switch (comp) {
       case "front_axle":
@@ -146,16 +146,15 @@ export class Plant {
     }
     return open <= (near ? 0 : 0.25 * n);
   }
-  /** Parts of the kits that lie on the floor, and those a gang takes hold of now. */
-  private readonly laid = new Set<string>();
-  private readonly wanted = new Set<string>();
+  /** Pieces that have been taken from the stocks at the docks, for as long as the visitor sees the gap. */
+  private readonly taken = new Set<string>();
   private running = false;
   readonly supply: Supply;
   constructor(readonly loads: Loads, private readonly put: Put) {
     this.supply = new Supply(loads, put, (items) => this.hidden(items, true));
     this.fixed = { "1913": [], "1914": this.lines() };
   }
-  forget(): void { this.supply.forget(); this.odo.clear(); this.roll.clear(); this.kitAt.clear(); this.laid.clear(); this.shown.clear(); this.left.clear(); this.stood.clear(); this.parked = []; this.running = false; for (const h of this.hoists) { h.id = -1; h.r = -1; h.floor = []; h.next = -1; h.at = 0; } }
+  forget(): void { this.supply.forget(); this.odo.clear(); this.roll.clear(); this.kitAt.clear(); this.taken.clear(); this.shown.clear(); this.left.clear(); this.running = false; for (const h of this.hoists) { h.id = -1; h.r = -1; h.floor = []; h.next = -1; h.at = 0; } }
   /** Units drawn of a stock at which nobody of the simulation is seen to lay down or to take away (axles, mufflers): it changes, unit by unit from the top, only where the visitor does not see it. */
   private readonly shown = new Map<string, number>();
   private shelf(key: string, want: number, fast: boolean, at: (i: number) => (readonly [string, THREE.Matrix4])[]): number {
@@ -163,10 +162,6 @@ export class Plant {
     while (n < want && this.hidden(at(n), true)) n++; while (n > want && this.hidden(at(n - 1), true)) n--;
     this.shown.set(key, n); return n;
   }
-  /** Since when each truck stands (ms). */
-  private readonly stood = new Map<string, number>();
-  /** The trucks of the last picture. */
-  private parked: { id: string; component: string; x: number; z: number }[] = [];
   /** 1913: cans, crates, irons and pans have no hands that take them up either: they lie on until the visitor does not see the place, or until the next ones come there. */
   private readonly left = new Map<string, { items: [string, THREE.Matrix4][]; seed: number }>();
   private items(list: Item[], base: THREE.Matrix4, key: string, seed: number): void {
@@ -193,42 +188,35 @@ export class Plant {
       if (hash(i + 0.77) > 0.25) this.put("tools", i, N.multiplyMatrices(M, pose(8 + j(30, 7), j(32, 2), 0, 0, 0, j(33, 6))), hash(i + 0.6));
       this.put("horse", i, N.multiplyMatrices(M, pose(HORSE_X + j(20, 0.8), j(21, 0.8), 0, 0, 0, j(22, 2))), hash(i + 0.3));
     }
-    const fast = f.dt * f.speed > 1 || !this.running, dock = new Map(f.piles.filter((p) => p.id.startsWith("dock.")).map((p) => [componentOf(p.part), Math.round(p.count / 3)]));
+    const fast = f.dt * f.speed > 1 || !this.running;
     for (const t of f.trucks) {
-      // a parked truck that is sent out gets another number (core/choreoA.ts): what lies on it stays on it
-      if (!this.shown.has(t.id)) { const o = this.parked.find((q) => q.component === t.component && Math.hypot(q.x - t.x, q.z - t.z) < 0.3), n = o && this.shown.get(o.id); if (n !== undefined) this.shown.set(t.id, n); }
-      if (t.rolled || !this.stood.has(t.id)) this.stood.set(t.id, f.t);
       const r = (this.roll.get(t.id) ?? 0) + t.rolled / (6.7 * IN); this.roll.set(t.id, r);
-      const base = at(t.x, t.y, t.z, t.heading), comp = componentOf(t.component), seed = hash(t.id.length + r * 0 + Number(/(\d+)$/.exec(t.id)?.[1] ?? 0));
+      const row = t.x > COLUMN_X[0] ? 0 : 1, base = at(t.x, t.y, t.z, t.heading), comp = componentOf(t.component), seed = hash(t.id.length + Number(/(\d+)$/.exec(t.id)?.[1] ?? 0));
       this.put("truck", t.id, base, seed);
       TRUCK_WHEELS.forEach((w, k) => this.put("truck_wheel", `${t.id}/${k}`, N.multiplyMatrices(base, w).multiply(O.makeRotationX(r + k)), seed));
-      if (comp === "wheels") this.put("truck_rack", t.id, base, seed);
-      O.copy(base).multiply(pose(0, 0, 17)); const deck = O.clone();
-      // the simulation says how many are on it, not who loads and unloads: a part goes on or off while the visitor does not see it; a truck that sets out has its load
-      const full = t.load || (t.z > wz(A.crossBackY) && f.t - (this.stood.get(t.id) ?? f.t) > PARKED && !f.men.some((m) => Math.hypot(m.x - t.x, m.z - t.z) < 1.6) ? dock.get(comp) ?? 0 : 0), n = this.shelf(t.id, full, fast || (!!t.rolled && (this.shown.get(t.id) ?? 0) < t.load), (i) => this.loads.unit(comp, i, "truck").map(([part, m]) => [part, new THREE.Matrix4().multiplyMatrices(deck, m)] as const));
-      for (let i = 0; i < n; i++) this.items(this.loads.unit(comp, i, "truck"), deck, `${t.id}/${i}`, i + seed * 50);
+      if (t.rack) this.put("truck_rack", t.id, base, seed);
+      // the men of the round load it piece by piece as far as the simulated time goes; what they could not do lies on it as soon as the visitor does not look, at the latest when the first hand reaches for a piece or it sets out
+      const u = t.units ?? [], nose = t.nose ?? 1, deck = deckMatrix(deckOf(t, nose > 0 ? 0 : 1)), rest = t.rest ?? 0, items = (i: number): [string, THREE.Matrix4][] => onTruck(comp, i, nose).map(([part, m]) => [part, new THREE.Matrix4().multiplyMatrices(deck, m)]); void row;
+      const n = rest ? this.shelf(t.id, rest, fast || t.rolled > 0 || u.length > rest || t.z < wz(A.crossY), (k) => items(u[k])) : 0; if (!rest) this.shown.set(t.id, 0);
+      u.forEach((i, k) => { if (k < rest && k >= n) return; items(i).forEach(([part, m], q) => this.put(part, `${t.id}/${i}/${q}`, m, hash(i + q * 3.3))); });
       block.push({ minX: t.x - 0.45, maxX: t.x + 0.45, minZ: t.z - 0.95, maxZ: t.z + 0.95 });
     }
-    this.parked = f.trucks.map(({ id, component, x, z }) => ({ id, component, x, z })); for (const k of this.shown.keys()) if (k.startsWith("truck.") && !f.trucks.some((t) => t.id === k)) { this.shown.delete(k); this.stood.delete(k); }
-    const here = new Set(f.piles.map((p) => p.id)); for (const k of this.laid) if (!here.has(k)) this.laid.delete(k);
-    this.wanted.clear(); for (const m of f.men) if (m.handling && isCrewed(m.handling.part) && m.handling.carId !== null) { const c = f.cars.find((q) => q.id === m.handling!.carId); if (c) this.wanted.add(`kit.${standNear(c.x, c.z)}.${m.handling.part}`); }
-    const gone = new Set<string>(); for (const m of f.men) if (m.handling?.part.startsWith("wheel_") && m.handling.carId !== null) { const c = f.cars.find((q) => q.id === m.handling!.carId); if (c) { const k = `kit.${standNear(c.x, c.z)}.wheels`; this.wanted.add(k); if (m.handling.phase !== "reach" && m.handling.phase !== "grip") gone.add(`${k}.${m.handling.at}`); } }
+    const here = new Set(f.piles.map((p) => p.id));
+    
+    const gone = new Set<string>(); for (const m of f.men) if (m.handling?.part.startsWith("wheel_") && m.handling.carId !== null) { const c = f.cars.find((q) => q.id === m.handling!.carId); if (c) { const k = `kit.${standNear(c.x, c.z)}.wheels`; if (m.handling.phase !== "reach" && m.handling.phase !== "grip") gone.add(`${k}.${m.handling.at}`); } }
     for (const c of on.values()) for (const w of c.fitted ?? []) if (w.startsWith("wheel_")) gone.add(`kit.${standNear(c.x, c.z)}.wheels.${w.slice(6)}`);
     const there = new Set<string>();
     for (const p of f.piles) {
       const comp = componentOf(p.part);
       if (p.id.startsWith("dock.")) {
-        const base = at(p.x, 0, p.z, EAST), n = Math.round(p.count / 3);
+        const base = at(p.x, 0, p.z, EAST), full = slots(comp, Math.round(p.count / 3)), up = deckMatrix({ x: p.x, y: SKID, z: p.z, heading: EAST, nose: 1 });
         for (const y of [-20, 20]) this.put("bearer", `${p.id}/b${y}`, N.multiplyMatrices(base, pose(y, 0, 0)), hash(y));
-        const up = O.copy(base).multiply(pose(0, 0, 3.5)).clone();
-        for (let i = 0; i < n; i++) this.items(this.loads.unit(comp, i, "truck"), up, `${p.id}/${i}`, i);
+        // the simulation has no level for the stock: a piece that the men have taken is there again when the visitor does not see the place, at the latest when it is taken again
+        for (const i of full) { const key = `${p.id}/${i}`, items = onTruck(comp, i, 1).map(([part, m]) => [part, new THREE.Matrix4().multiplyMatrices(up, m)] as [string, THREE.Matrix4]); if (p.gone?.includes(i)) this.taken.add(key); else if (this.taken.has(key) && (fast || this.hidden(items, true))) this.taken.delete(key); if (!this.taken.has(key)) items.forEach(([part, m], q) => this.put(part, `${key}/${q}`, m, hash(i + q * 3.3))); }
       } else {
-        const i = Number(p.id.split(".")[1]), spot = standAt(i), own = { ...spot, y: 0, heading: standHeading(spot.row) }, [px, pz] = isCrewed(comp) ? local(own.x, own.z, own.heading, ...pileAt(comp, own)) : [p.x, p.z];
-        const base = at(px, 0, pz, isCrewed(comp) || comp === "wheels" ? own.heading : p.heading + (comp === "dash" ? 0 : (hash(p.x * 3 + p.z) - 0.5) * 0.1)); // what is lifted by a table of grips lies where the grips are (crew.ts, kit.ts)
+        const i = Number(p.id.split(".")[1]); const spot = standAt(i), own = { ...spot, y: 0, heading: standHeading(spot.row) }, [px, pz] = isCrewed(comp) ? local(own.x, own.z, own.heading, ...pileAt(comp, own)) : [p.x, p.z];
+        const base = isCrewed(comp) || comp === "dash" ? at(px, 0, pz, own.heading) : kitBase(comp, i); // what is lifted by a table of grips lies where the grips are (crew.ts, kit.ts)
         this.kitAt.set(p.id, base);
-        // the simulation has nobody who takes a part from the truck and lays it down: it lies there as soon as the visitor does not look at the place or men stand before it, at the latest when somebody reaches for it
-        if (!this.laid.has(p.id) && f.dt * f.speed > 0 && f.dt * f.speed < 1 && this.running && !this.wanted.has(p.id) && !this.hidden(this.loads.unit(comp, 0, "kit").map(([part, m]) => [part, new THREE.Matrix4().multiplyMatrices(base, m)] as const))) continue;
-        this.laid.add(p.id);
         if (comp === "wheels") { // each has its number and keeps it when others are taken; the one that is rolled away goes on as it stood
           this.loads.unit(comp, i, "kit").forEach(([part, m], k) => { if (gone.has(`${p.id}.${AT_CAR[k]}`)) return; const w = new THREE.Matrix4().multiplyMatrices(base, m); this.put(part, `${p.id}/${k}`, w, hash(p.z + k)); this.rowWheels.push(w); }); continue;
         }

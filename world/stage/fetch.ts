@@ -112,14 +112,14 @@ function over(F: Fetch, k: number): Grip {
 }
 
 /** Part and palms for the man where he stands. */
-export function fetched(q: Pick<Handling, "phase" | "u"> & { part?: string; at: string }, man: Spot, car: Pick<CarPose, "x" | "y" | "z" | "heading"> | null): Held {
+export function fetched(q: Pick<Handling, "phase" | "u"> & { part?: string; at: string }, man: Spot, car: Pick<CarPose, "x" | "y" | "z" | "heading"> | null, /** Where it lies, when not on a table of 1914 (deliver.ts). */ from?: THREE.Matrix4): Held {
   const part = q.part as FetchPart, F = FETCH[part], side: 1 | -1 = q.at === "r" ? -1 : 1, u = Math.min(1, Math.max(0, q.u)), sh = Math.sin(man.heading), ch = Math.cos(man.heading);
   // drawn to the body it stands aslant before him, the near end at the same hand as on the table
   const carry = put(F, man.x + sh * F.hold.ahead, F.hold.up, man.z + ch * F.hold.ahead, man.heading + side * ((F.hold.turn ?? 135) * Math.PI) / 180);
   let m: THREE.Matrix4, on: Held["on"] = "hands", w = 1;
-  if (q.phase === "reach" || q.phase === "grip") { m = onTable(part, tableOf(man.x)); on = "row"; w = q.phase === "reach" ? ease(u) : 1; }
+  if (q.phase === "reach" || q.phase === "grip") { m = from ?? onTable(part, tableOf(man.x)); on = "row"; w = q.phase === "reach" ? ease(u) : 1; }
   // off the table: a little up first, a short stop where the load is taken, then to the body
-  else if (q.phase === "lift") { const k = ease((u - 0.45) / 0.55); m = mix(F, onTable(part, tableOf(man.x)), carry, k, 0.035 * ease(u / 0.22) * (1 - k), ease((u - 0.35) / 0.5)); }   // turned first, then drawn in: its end does not go through his chest
+  else if (q.phase === "lift") { const k = ease((u - 0.45) / 0.55); m = mix(F, from ?? onTable(part, tableOf(man.x)), carry, k, 0.035 * ease(u / 0.22) * (1 - k), ease((u - 0.35) / 0.5)); }   // turned first, then drawn in: its end does not go through his chest
   else if (q.phase === "move" || !car) m = carry;
   else {
     const home = carMatrix(car as CarPose, new THREE.Matrix4());
