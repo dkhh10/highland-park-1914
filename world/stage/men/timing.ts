@@ -181,8 +181,10 @@ function play(p: TimedPose, year: Year, t: number): Playing {
     }
   }
 }
+/** On the ride (core/ride.ts) the hands keep the pace of life while time runs fast: ms by which their clock is behind the plant's; null: no ride. */
+export const calm: { behind: number | null } = { behind: null };
 /** At high playback speeds the clips run at a whole fraction of the clock. */
-const clock = (t: number, speed: number): number => t / Math.max(1, Math.ceil(speed / MAX_RATE - 1e-9));
+const clock = (t: number, speed: number): number => calm.behind !== null ? t - calm.behind : t / Math.max(1, Math.ceil(speed / MAX_RATE - 1e-9));
 
 /** Clip and phase in one go, for whoever asks for hundreds of men in every frame. */
 export const playOf = (p: TimedPose, year: Year, t: number, speed = 1): Playing => play(p, year, clock(t, speed));

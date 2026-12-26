@@ -110,8 +110,8 @@ export class YearSim {
     }
     return false;
   }
-  /** Seconds after the opening, with men and trucks settled into their motion: they are set up `lead` seconds before and go on in such steps. */
-  async seek(seconds: number, lead = 20, step = 0.1): Promise<StageFrame> {
+  /** Seconds after the opening, with men and trucks settled into their motion: they are set up `lead` seconds before and go on in such steps; `pause` is asked before each. */
+  async seek(seconds: number, lead = 20, step = 0.1, pause?: () => Promise<void>): Promise<StageFrame> {
     const end = this.origin + seconds * 1000, from = Math.max(this.origin, end - lead * 1000);
     if (from > this.t + 1) {
       const r = await this.client.step(Math.round(from), { view: true });
@@ -124,6 +124,7 @@ export class YearSim {
     let f = this.director.frame(from, 1, false, 0);
     for (let t = from; t < end - 1;) {
       t = Math.min(end, t + step * 1000);
+      if (pause) await pause();
       f = await this.stepTo(t, 1, 0);
     }
     this.director.finest = fine;

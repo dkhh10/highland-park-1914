@@ -82,7 +82,7 @@ try {
   page.on("console", (m) => { if (m.type() === "error" && /pipeline|ShaderModule|WGSL/i.test(m.text())) failed = true; if (m.type() === "error" || (has("log") && m.type() !== "debug")) console.log(`[page ${m.type()}]`, m.text().slice(0, 1500)); });
   page.on("pageerror", (e) => console.log("[page error]", e.message));
   const u = new URLSearchParams({ capture: "1", year: years[0] });
-  for (const k of ["off", "standin", "tier", "renderer", "post", "set", "lapse", "words"]) if (arg(k, "")) u.set(k, arg(k, ""));
+  for (const k of ["off", "standin", "tier", "renderer", "post", "set", "lapse", "words", "fast"]) if (arg(k, "")) u.set(k, arg(k, ""));
   await page.goto(`${base}?${u}`);
   await page.waitForFunction(() => window.__stage || window.__stageError, undefined, { timeout: 420_000 });
   const err = await page.evaluate(() => window.__stageError);
@@ -111,6 +111,18 @@ try {
       mkdirSync(dirname(file), { recursive: true });
       await page.evaluate(async ({ y, p, n }) => { const s = window.__stage!; await s.rideTo(y, p); for (let i = 0; i < n; i++) await s.step(1000 / 60); await s.wait(); }, { y, p: Number(p), n: settle });
       writeFileSync(file, await page.screenshot({ type: "jpeg", quality: 88 })); console.log(file);
+    } else if (arg("parts", "")) {
+      // --parts 1913@745.3+3,1914@928+9: a silent film each of so many seconds from that second of the plant on, all from one page
+      for (const w of arg("parts", "").split(",")) {
+        const [y, p, n] = w.split(/[@+]/), name = resolve(out, `${y}_${p}.mp4`), ff = film(name), sub = Math.max(1, Math.round(60 / fps));
+        mkdirSync(dirname(name), { recursive: true });
+        await page.evaluate(async ({ y, p }) => { const s = window.__stage!; await s.rideTo(y, p); for (let i = 0; i < 20; i++) await s.step(1); }, { y, p: Number(p) });
+        for (let i = 0; i < Number(n) * fps; i++) {
+          await page.evaluate(async ({ sub, fps }) => { const s = window.__stage!; for (let k = 0; k < sub; k++) await s.step(1000 / fps / sub); await s.wait(); }, { sub, fps });
+          await ff.add(await page.screenshot({ type: "jpeg", quality: 95 }));
+        }
+        await ff.end(); console.log(name);
+      }
     } else {
       const name = extname(out) ? out : resolve(out, "ride.mp4"), bare = has("both") ? film(name.replace(/(\.\w+)$/, "_notext$1")) : null, ff = film(name), sub = Math.max(1, Math.round(60 / fps)), until = Number(arg("until", "200")), begin = Number(arg("from-s", "0"));
       const jpeg = () => page.screenshot({ type: "jpeg", quality: 95 }), hud = (on: boolean) => page.evaluate((v) => { document.getElementById("hud")!.style.visibility = v; }, on ? "" : "hidden");

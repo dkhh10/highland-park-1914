@@ -61,9 +61,9 @@ kbd { font: inherit; font-size: 0.82em; display: inline-block; min-width: 1.9em;
 body.led #trace-note strong { display: none; }
 #trace-note small { display: block; margin-top: 9px; font-size: 0.92em; }
 body.led #years, body.led #time, body.led #trace, body.led #more, body.led #keys, body.led #hints { opacity: 0; pointer-events: none; visibility: hidden; }
-/* the sign of the ride: time runs faster than life, or some of it is left out */
-#lapse { position: absolute; right: 26px; bottom: max(28px, env(safe-area-inset-bottom)); display: flex; align-items: center; gap: 0.45em; font-size: clamp(18px, 1.9vw, 32px); font-variant-numeric: tabular-nums; opacity: 0; transition: opacity 0.25s ease; text-shadow: 0 1px 8px rgba(0, 0, 0, 0.8); }
-#lapse.on { opacity: 0.9; }
+/* the sign of the ride: time runs faster than life, or some of it is left out; on its own dark plate, or it is lost on a sunlit floor */
+#lapse { position: absolute; right: 26px; bottom: max(28px, env(safe-area-inset-bottom)); display: flex; align-items: center; gap: 0.4em; padding: 0.22em 0.6em 0.26em; border-radius: 0.24em; background: rgba(14, 11, 8, 0.74); color: #fff; font-size: clamp(24px, 2.7vw, 50px); font-weight: 600; line-height: 1.1; font-variant-numeric: tabular-nums; opacity: 0; transition: opacity 0.25s ease; }
+#lapse.on { opacity: 1; }
 #lapse.fast::before { content: ""; width: 1.1em; height: 0.72em; background: currentColor; clip-path: polygon(0 0, 50% 50%, 50% 0, 100% 50%, 50% 100%, 50% 50%, 0 100%); }
 @media (prefers-reduced-motion: reduce) { .call { animation: none; outline: 2px solid var(--paper); } }
 @media (max-width: 1080px) { #more #tour { display: none; } }

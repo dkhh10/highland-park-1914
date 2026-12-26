@@ -10,13 +10,15 @@ import { EAST, HALL, wx, wz } from "./plan";
 export type Pose = [x: number, y: number, z: number, yaw: number, pitch: number];
 type V3 = readonly [number, number, number];
 /** A scene without a cut: from this moment of the plant (s after the opening state) on, in real time to the first of `to`, fast to the second, real to the third and so on. */
-interface Scene { from: number; to: number[]; /** How the choreography gets to its beginning: set up so long before (s), then on in such steps (s). When the men take hold depends on it by a second or two. */ lead?: [secs: number, step: number] }
+export interface Scene { from: number; to: number[]; /** How the choreography gets to its beginning: set up so long before (s), then on in such steps (s). When the men take hold depends on it by a second or two. */ lead?: [secs: number, step: number] }
 
 /** Times as fast as life between the moments of work: one value for both years. */
 export const LAPSE = 20;
 /** Seconds in which the clock gathers and loses speed; in which one scene dissolves into the next; for which "later" stands. */
 const RAMP = 0.4;
 export const DISSOLVE = 1.1;
+/** Fast time is shown softly: seconds in which the last picture of what goes fast melts away, reached at so many times the speed of life. */
+export const SOFT = { linger: 0.12, full: 8 };
 const LATER = 1.9;
 /** Cars of the simulation (seed 1) and their hours: found by looking through both years (test: they are still there). 1913: the stand of the window row where in 1914 the motor comes down. */
 export const RIDE: Record<Year, { car: number; scenes: Scene[]; /** Men who must have hold of it before it goes. */ there: number; /** The year is over when it is so far on its way. */ gone(c: CarPose): boolean }> = {
@@ -122,18 +124,24 @@ export class Ride {
   w = -1; t = 0;
   readonly warp: Record<Year, Warp>;
   /** After the last scene's clock: plant seconds since, the rate now, seconds since the car has gone, -1 before. */
-  private more = 0; private tail = 1; private there = false; private done = -1;
+  private more = 0; private past = 0; private tail = 1; private there = false; private done = -1;
   /** Seconds since the last dissolve began, and since this year is shown. */
   private since = 99; private shown = 0; private cut = 0; private said = 0; private asked = false; private open = false;
   private last: Frame = STAND;
   constructor(private readonly hand: RideHand, readonly lapse = LAPSE) { this.warp = { "1913": new Warp(RIDE["1913"].scenes, lapse), "1914": new Warp(RIDE["1914"].scenes, lapse) }; }
   get running(): boolean { return this.w >= 0; }
   get scene(): number { return this.warp[this.year].at(this.w).scene; }
+  /** The scene after this one, null in the last. */
+  get next(): Scene | null { return RIDE[this.year].scenes[this.cut + 1] ?? null; }
   get plant(): number { return this.warp[this.year].at(this.w).p + this.more; }
   get rate(): number { return this.w < this.warp[this.year].end ? this.warp[this.year].at(this.w).rate : this.tail; }
+  /** Seconds by which a man's hands, which keep the pace of life, are behind the plant's clock since the scene began: nought in its first moment of work, and without a jump whenever the speed changes. */
+  get behind(): number { const W = this.warp[this.year], i = this.scene; return this.plant - W.scenes[i].from - (this.w - W.starts[i]) - this.past; }
+  /** Seconds for which what has gone is still seen (core/pipeline.ts): grows and shrinks with the speed. */
+  get linger(): number { const q = Math.max(0, Math.min(1, Math.log(this.rate / 1.5) / Math.log(SOFT.full / 1.5))); return this.running ? SOFT.linger * q * q * (3 - 2 * q) : 0; }
   /** One scene goes over into the next. */
   get dissolving(): boolean { return this.since < DISSOLVE; }
-  private fresh(): void { this.w = this.more = this.shown = this.cut = this.said = 0; this.tail = 1; this.done = -1; this.there = this.asked = this.open = false; this.since = 99; }
+  private fresh(): void { this.w = this.more = this.past = this.shown = this.cut = this.said = 0; this.tail = 1; this.done = -1; this.there = this.asked = this.open = false; this.since = 99; }
   /** `car`: the car of 1914 where its year begins: there the mount goes at the end of 1913. */
   start(car: Frame): void { this.t = 0; this.year = "1913"; this.fresh(); this.last = { x: car.x, y: car.y, z: car.z, heading: car.heading }; }
   stop(finished = false): void { if (!this.running) return; this.w = -1; this.hand.reveal(1); this.hand.sign(""); this.hand.over(finished); }
@@ -160,7 +168,7 @@ export class Ride {
       if (over > 0) {
         const to = this.there || this.more > PATIENCE ? 1 : this.lapse, k = Math.log(this.lapse) / RAMP;
         this.tail = to > this.tail ? Math.min(to, this.tail * Math.exp(k * over)) : Math.max(to, this.tail * Math.exp(-k * over));
-        this.more += this.tail * over;
+        this.more += this.tail * over; this.past += over;
       }
       if (this.since < 90) this.hand.reveal(Math.min(1, this.since / DISSOLVE));
     }
