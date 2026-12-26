@@ -15,8 +15,9 @@ export function ridden(each: (s: Seen) => void, fps = 60): { finished: boolean; 
     turn: (y) => change.start(y, false, true), skip: (sec, lead) => { skip = () => plants[year].seek(sec, ...(lead ?? [8, 0.1])); }, reveal: () => undefined,
     words: () => undefined, sign: (s) => { sign = s; }, over: (d) => { finished = d; },
   });
-  for (const y of ["1913", "1914"] as const) { plants[y].director.finest = FINEST; plants[y].seek(ride.warp[y].at(0).p, 20, 0.1); }
-  ride.start();
+  let first!: StageFrame;
+  for (const y of ["1913", "1914"] as const) { plants[y].director.finest = FINEST; first = plants[y].seek(ride.warp[y].at(0).p, 20, 0.1); }
+  ride.start(Ride.car(first, "1914"));
   let end = 0;
   for (const dt = 1 / fps; ride.running; ) {
     change.advance(dt);

@@ -48,7 +48,7 @@ const SOFT_DB = 5;
 /** The hall is heard but does not fill the gaps between blows: share of its level kept (mix, as above). */
 const HALL = 0.5;
 /** Seconds after the turn at which the picture's new plant has reached places so far off (m); core/change.ts and reveal(), held together by a test. */
-/** The ride's cut: when after the slack has run out, how far up the line, how loud (dB) and how deep each of the three chains takes hold (estimates). */
+/** The ride: when after the slack has run out, how far up the line, how loud (dB) and how deep each of the three chains takes hold (estimates). */
 const TAKES = [[-0.05, 2.5, 5, 0.86], [0.2, 9, 0, 0.95], [0.42, 18, -3, 1]] as const;
 export const WAVE = { away: [2, 14, 34], full: [0.38, 0.85, 1.27], short: [0.3, 0.51, 0.71], skipped: [0.06, 0.14, 0.22] } as const;
 /** A gain and distance law shared by everything that sounds. */
@@ -425,9 +425,9 @@ export class Engine {
     if (t?.year === "1914") {
       // the new plant runs along the hall away from the visitor's feet: each chain a stretch further off, when
       // the wave of the picture is there (reveal(): the first time and later nearly alike); after a skip at once
-      this.wave = s.empty;
+      this.wave = s.empty && s.slack === undefined;
       if (s.slack !== undefined) {
-        // the ride's cut: the hall of 1913 rings out, a breath of quiet, the nearest chain takes up its slack, the others after it, and the line runs
+        // the ride: the hall of 1913 has emptied and rings out, quiet while the line comes and the cars, the nearest chain takes up its slack, the others after it, and the line runs
         this.gate(now, 0.045, s.slack, 0.3); this.quietUntil = this.reopen = now + s.slack;
         TAKES.forEach(([d, away, gain, rate], i) => this.clank(i, now + s.slack! + d, away, gain, rate));
       } else (!s.empty && t.changing ? WAVE.skipped : s.empty ? WAVE.full : WAVE.short).forEach((d, i) => this.clank(i, now + d, WAVE.away[i], -3, 1 - 0.04 * i));
