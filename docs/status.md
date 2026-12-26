@@ -4,22 +4,22 @@
 
 **Read:** this page, `docs/showpiece/brief.md` sections 5 and 6, D259, D260, D265 to D271 in `docs/decisions.md`, `docs/showpiece/flaws.md` (F70 to F97), the last report in `docs/showpiece/critics/`.
 
-**Where we are.** The opening of the showpiece is "the ride": camera on one car, 1913 standing, 1914 moving. The fourth ride (`build/clips/ride4_55c2971f.mp4`) beat the second clearly in a blind comparison (D270) and is merged into `showpiece` (9e940d52, local). `origin/showpiece` is at 6767f93d; a push needs Dennis's word.
+**Where we are.** The opening of the showpiece is "the ride": camera on one car, 1913 standing, 1914 moving. The fourth ride (`build/clips/ride4_55c2971f.mp4`) beat the second clearly in a blind comparison (D270) and is merged into `showpiece` (9e940d52, local). `origin/showpiece` is at 1008cd20 (pushed 26 December, fourth ride); each further push needs Dennis's word.
 
 | Branch (`.claude/worktrees/`) | State |
 |---|---|
-| `showpiece` 9e940d52 | holds everything. Known red: clash on old walk (1) and ride (2 tests, 87 rows), contact 1, stock 2, hall clear 2, bodies 2, idle 1 |
+| `showpiece` 24024081 | holds everything. Known red: clash on old walk (1) and ride (2 tests, 87 rows), contact 1, stock 2, hall clear 2, bodies 2, idle 1 |
 | stage-ride, stage-men, stage-core | started from 9e940d52 |
 | stage-cars 6298904a, stage-hall 41b4b44a, stage-audio 01b3ccb5 | clean, no agent |
 
 **Running (08:35)**
 - Fifth ride (096a5a36 on stage-ride, `ride5_096a5a36.mp4`, not merged) beat the fourth only slightly (D271): travel clearly better, 1914 dash and driver missing. Sixth ride on stage-ride: both back, travel kept, up to 120 s. Film `ride6_<commit>.mp4`.
 - Men on stage-men: dash of both years (F88, F90), sling (F91), knees through the wheel (F87). Film `men_dash_<commit>.mp4`.
-- Freezes at scene changes (F93) on stage-core. Measured first on 9e940d52: WebGPU 60 pictures a second (p95 18.5 ms) but freezes of 0.9 to 1.8 s; memory does not grow on replay (browser peak 3.6 GB); first picture 9 to 13 s, 67.8 MB; WebKit sound starts without errors; WebGL2 runs but looks flat and stutters (F94).
+- Freezes (F93): done, 55a680ae merged into `showpiece` (24024081, not pushed): longest picture 67 ms (was 1733), first picture 3 to 4 s (was 11), browser memory up to 3.7 GB. The ride agent was told to merge it. WebGL2 (F94) open.
 
 **Next, in order**
 1. Look at the men's film at FULL SIZE, give the commit to the ride agent, final film, then a fresh `qa-critic` blind: sixth against fifth ride (random unlabelled copies without sound, key in `build/round2/`, neutral commit titles). Two rounds without a clear win: change the approach.
-2. Merge stage-core (freezes) before anything live is judged. Moments M1 to M8 to fresh critics, 8 or more pictures per second. Then critic round 2 (`docs/showpiece/critics/round-02.md`) on the running walkthrough.
+2. Moments M1 to M8 to fresh critics, 8 or more pictures per second. Then critic round 2 (`docs/showpiece/critics/round-02.md`) on the running walkthrough.
 3. The one report to Dennis (video, honest verdict), then slices 3 to 5.
 
 **Easy to forget.** Old agents cannot be resumed after a restart. No holdout files, not even `docs/research/chassis.md` (use `chassis_open.md`); no counts, rates or total times of chassis anywhere. `sim/`, `scorer/`, crews, times frozen. Keep `stage-men/build/men/raw` and `cache`, `stage-core/build/stage/vA`, `vB`. `CLAUDE.md` has a change by Dennis: leave it. One GPU job at a time.
