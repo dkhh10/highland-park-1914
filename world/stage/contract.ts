@@ -111,7 +111,7 @@ export interface TruckPose {
 }
 
 /** Parts lying beside a stand (1913) or at a line-side stock (1914). */
-export interface PilePose { id: string; x: number; y: number; z: number; heading: number; part: string; count: number; capacity: number; /** 1913, stock at the docks: units that somebody has just taken. */ gone?: number[] }
+export interface PilePose { id: string; x: number; y: number; z: number; heading: number; part: string; count: number; capacity: number; /** 1913, stock at the docks: units that somebody has just taken; wheels of a kit: those not set down yet. */ gone?: number[] }
 
 export interface ChainState { transport: string; running: boolean; speed: number; odometer: number }
 

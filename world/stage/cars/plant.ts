@@ -218,7 +218,7 @@ export class Plant {
         const base = isCrewed(comp) || comp === "dash" ? at(px, 0, pz, own.heading) : kitBase(comp, i); // what is lifted by a table of grips lies where the grips are (crew.ts, kit.ts)
         this.kitAt.set(p.id, base);
         if (comp === "wheels") { // each has its number and keeps it when others are taken; the one that is rolled away goes on as it stood
-          this.loads.unit(comp, i, "kit").forEach(([part, m], k) => { if (gone.has(`${p.id}.${AT_CAR[k]}`)) return; const w = new THREE.Matrix4().multiplyMatrices(base, m); this.put(part, `${p.id}/${k}`, w, hash(p.z + k)); this.rowWheels.push(w); }); continue;
+          this.loads.unit(comp, i, "kit").forEach(([part, m], k) => { if (gone.has(`${p.id}.${AT_CAR[k]}`) || p.gone?.includes(k)) return; const w = new THREE.Matrix4().multiplyMatrices(base, m); this.put(part, `${p.id}/${k}`, w, hash(p.z + k)); this.rowWheels.push(w); }); continue;
         }
         const seed = hash(p.z) * 100; this.items(this.loads.unit(comp, 0, "kit"), base, p.id, seed); if (comp === "small_parts" || comp === "fluids") { this.left.set(p.id, { items: this.loads.unit(comp, 0, "kit").map(([part, m]) => [part, new THREE.Matrix4().multiplyMatrices(base, m)]), seed }); there.add(p.id); }
       }

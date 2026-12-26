@@ -86,8 +86,8 @@ export const GANG_PLACES: Record<number, PlaceId[][]> = {
   ],
   5: [["F", "S4", "S1"], ["S2", "F", "S3"]],
 };
-/** Where a gang waits beside a stand for its kit: chassis-local, turned to the aisle. */
-export const WAIT_PLACES: [number, number][] = [[0.42, 0.84], [2.08, -0.4], [-0.42, -0.84], [2.05, 0.4], [-0.42, 0.84], [0.42, -0.84]];
+/** Where a gang waits beside a stand for its kit: chassis-local. Not in front of the car: there the truck gangs lift off what they bring (deliver.ts), and a man who waited there held one of them up for two minutes. */
+export const WAIT_PLACES: [number, number][] = [[0.42, 0.84], [-2.35, -0.85], [-0.42, -0.84], [-2.3, -0.25], [-0.42, 0.84], [0.42, -0.84]];
 
 /** Share of op04 after which a component has left the floor beside the stand (order S142 p.761, S143 p.443; shares are estimates). */
 export const KIT_USED_AT: Record<string, number> = { front_axle: 0.62, rear_axle: 0.8, frame: 0.4, motor: 0.08, dash: 0.28, tank: 0.42, muffler: 0.58, radiator: 0.72, small_parts: 0.9 };

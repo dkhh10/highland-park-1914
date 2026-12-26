@@ -79,7 +79,7 @@ export function onFloor(comp: string): Item[] | null {
   return null;
 }
 /** Everything of one unit on the floor, in the world, in the order of onTruck(). */
-function down(comp: string, stand: number, unit: number): M4[] {
+export function down(comp: string, stand: number, unit: number): M4[] {
   const c = car(stand);
   switch (comp) {
     case "front_axle": case "rear_axle": return [crewKit(comp as CrewPart, c)];
@@ -101,7 +101,7 @@ interface Piece {
   /** Place of the group from the load (load frame: ahead = along the truck, left = towards the gang) and heading there. */ deck: (i: number, nose: number) => [number, number, number];
   /** At the stand, in the car's frame (ahead, left, heading), and points of the way between. */ via: [number, number, number][]; stand: [number, number, number];
   /** So far it is drawn over the deck towards the gang before it is lifted (m). */ slide?: number;
-  /** So much earlier than the last piece of the unit it is down (s). */ early?: number;
+  /** Seconds after the first piece that its men begin: they go in file and would stand in each other's place at the end. */ lag?: number;
 }
 export interface Load { pieces: Piece[]; /** The truck stands so far to the car's left of the stand's middle (m). */ level: number; /** Name of the part for clips and tests: the parts that one man has in a table keep theirs. */ part: string; /** Clip at the deck and on the floor (men/timing.ts, `at`). */ takes: string; lays: string; both?: true; /** Shown as a load before him on the way. */ arms?: true }
 const g = (p: V3, out: V3, fingers: V3, thick = 0): Grip => ({ p, out, fingers, thick });
@@ -124,10 +124,10 @@ export const LOADS: Record<string, Load> = {
   muffler: { part: "muffler", takes: "", lays: "kit", level: -1.75, pieces: [{ items: [0], hold: M(-0.34, 0.76, 0.06, Math.PI, [-0.183, 0.555, -0.72]), men: [{ at: [0, 0, 0], right: { i: 0, grip: g([-0.16, 0.555, -0.72], [-1, 0, 0], [0, -1, 0], 0.046) } }], deck: (i) => [0.27, 0.67, 0], via: [[2.0, -1.95, Math.PI], [0.8, -1.95, Math.PI]], stand: [-1.33, -1.86, Math.PI] }] },
   fluids: { part: "can", takes: "", lays: "kit", level: -1.2, pieces: [{ items: [0, 1], hold: null, men: [{ at: [0, 0, 0], left: { i: 1, grip: g([0.036, 0.405, 0], [-1, 0, 0], [0, 0, 1], 0.066) }, right: { i: 0, grip: g([-0.036, 0.405, 0], [1, 0, 0], [0, 0, 1], 0.066) } }], deck: (i) => [(i % 3) * 0.584 - 0.584, 0.68, -HALF], via: [], stand: [2.05, -1.15, Math.PI] }] },
   small_parts: { part: "small", takes: "", lays: "kit", arms: true, level: 1.6, pieces: [
-    { items: [0], hold: M(0, 0.86, 0.36, -HALF, [0, 0.137, 0]), men: [{ at: [0, 0, 0], left: { i: 0, grip: g([0, 0.137, -0.3125], UP, [1, 0, 0], 0.03) }, right: { i: 0, grip: g([0, 0.137, 0.3125], UP, [1, 0, 0], 0.03) } }], deck: (i) => [0.42, 0.78, -HALF], via: [[1.7, 1.95, Math.PI], [-0.6, 1.85, Math.PI]], stand: [-1.4, 1.15, Math.PI], early: 0.9 },
+    { items: [0], hold: M(0, 0.86, 0.36, -HALF, [0, 0.137, 0]), men: [{ at: [0, 0, 0], left: { i: 0, grip: g([0, 0.137, -0.3125], UP, [1, 0, 0], 0.03) }, right: { i: 0, grip: g([0, 0.137, 0.3125], UP, [1, 0, 0], 0.03) } }], deck: (i) => [0.42, 0.78, -HALF], via: [[1.7, 1.95, Math.PI], [-0.6, 1.85, Math.PI]], stand: [-1.4, 1.15, Math.PI] },
     { items: [1, 2], hold: M(0, 0.84, 0.44, Math.PI, [0, 0.53, 0.88]), men: [{ at: [0, 0, 0], left: { i: 1, grip: g([-0.2875, 0.53, 0.84], [1, 0, 0], [0, 0, -1]) }, right: { i: 1, grip: g([0.2875, 0.53, 0.84], [-1, 0, 0], [0, 0, -1]) } }], deck: (i) => [-0.45, 0.86, -HALF], via: [[1.75, 1.95, Math.PI], [-1.6, 1.9, Math.PI]], stand: [-2.68, 1.66, -HALF] }] },
   wheels: { part: "wheels", takes: "fl", lays: "fl", both: true, level: 1.75, pieces: (["rr", "fl"] as const).map((at, q): Piece => ({
-    items: q ? [0, 1] : [2, 3], hold: null, early: q ? 0 : 2.3, men: [{ at: [0, 0, 0], left: rim(q ? 1 : 2, 1), right: rim(q ? 1 : 2, -1) }], deck: (i) => [q ? 0.39 : -0.39, Math.max(0.62, (i % 2 ? 0.1385 : -0.1385) + 0.5), -HALF], via: [[1.6, 1.95, Math.PI]], stand: [KIT_AT.wheels[0], KIT_AT.wheels[1] + (q ? 0.145 : -0.145) + 0.5, -HALF] })) },
+    items: q ? [0, 1] : [2, 3], hold: null, lag: q ? 2.8 : 0, men: [{ at: [0, 0, 0], left: rim(q ? 1 : 2, 1), right: rim(q ? 1 : 2, -1) }], deck: (i) => [q ? 0.39 : -0.39, Math.max(0.62, (i % 2 ? 0.1385 : -0.1385) + 0.5), -HALF], via: [[1.6, 1.95, Math.PI]], stand: [KIT_AT.wheels[0], KIT_AT.wheels[1] + (q ? 0.145 : -0.145) + 0.5, -HALF] })) },
   front_axle: { part: "bring_axle", takes: "", lays: "kit", arms: true, level: 1.15, pieces: [{ items: [0], hold: M(0, 0.93, 0, 0, [0, 0.33, 1.27]), men: [{ at: [0, 1.0, -HALF], takes: -0.35, left: FL, right: FR }, { at: [0, -1.0, HALF], takes: 0.35, left: GL, right: GR }], deck: () => [0, 0.72, -HALF], via: [], stand: [1.482, 1.15, 0] }] },
   rear_axle: { part: "bring_axle", takes: "", lays: "kit", arms: true, level: 1.5, pieces: [{ items: [0], slide: 1.16, hold: M(0, 0.95, 0, 0, [0, 0.36, -1.27]), men: [{ at: [0, 1.0, -HALF], left: RL, right: RR }, { at: [-0.42, -0.45, 0], left: axle(-0.32), right: axle(-0.56), after: true }], deck: () => [0, 1.16, 0], via: [[0.2, 1.4, HALF], [-1.4, 1.3, 0.8]], stand: [-2.7, 1.16, 0] }] },
   frame: { part: "bring_frame", takes: "", lays: "kit", arms: true, level: 0.5, pieces: [{ items: [0, 1, 2], hold: M(0, 0.98, 0, 0, [0, 0.63, -0.02]), men: [{ at: [1.72, 0, Math.PI], left: front(-0.15), right: front(0.15) }, { at: [-1.72, 0, 0], left: rear(0.14), right: rear(-0.14) }], deck: (_, nose) => [nose * 0.5, 0, Math.PI], via: [[1.6, 0.45, -1], [0.6, 1.35, -0.35]], stand: [-0.15, 1.5, 0] }] },
@@ -166,7 +166,11 @@ export function course(c: Carried): Course {
   if (courses.size > 800) courses.clear(); courses.set(k, r); return r;
 }
 /** ms from the moment the first hand reaches out until the last piece is down. */
-export const lasts = (c: Course): number => c.ms.reach + c.ms.grip + c.ms.lift + c.ms.move + c.ms.lower;
+export const lagOf = (l: Load, slot: number): number => 1000 * (l.pieces[places(l)[slot].piece].lag ?? 0);
+const lagMax = (l: Load): number => 1000 * Math.max(...l.pieces.map((q) => q.lag ?? 0));
+/** ms before the last piece at which this man's is down. */
+export const ahead = (l: Load, slot: number): number => lagMax(l) - lagOf(l, slot);
+export const lasts = (c: Course): number => lagMax(c.load) + c.ms.reach + c.ms.grip + c.ms.lift + c.ms.move + c.ms.lower;
 /** Which piece the man with this number has, and which place at it. */
 export function places(load: Load): { piece: number; man: number }[] { return load.pieces.flatMap((p, piece) => p.men.map((_, man) => ({ piece, man }))); }
 /** Share of the way that is gone at u: off and to a stand gently. */

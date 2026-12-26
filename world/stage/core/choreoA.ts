@@ -15,7 +15,7 @@ import { PLACES_1913 } from "./places";
 import { CARRY, CREW, GANG_PLACES, HAUL, HAUL_PACE, HAUL_TOP, KIT_USED_AT, ON_CAR, PLACES, WAIT_PLACES } from "./ops";
 import { A, CAR, FT, COLUMN_X, COLUMN_Z, columnBox, EAST, HALL, KIT_AT, NORTH, SHAFTS_FT, TRUCK_OPENINGS_Z, WAIT_SPOTS, local, standAt, standHeading, wx, wz, B } from "./plan";
 import { routeA, type P2 } from "./route";
-import { LOADS, course, places as holds, slots, spot } from "../deliver";
+import { LOADS, course, places as holds, slots, spot, ahead, lagOf } from "../deliver";
 import { advance, dockAt, fleet, stockAt, trailAt, truckAt, wait, type Fleet, type Job, type Plan } from "./rounds";
 import { WheelCrewA } from "./wheelsA";
 import { freeFor, gives, inWay, wayOut, type Way } from "./way";
@@ -420,8 +420,8 @@ export class ChoreoA {
     const m = p.round.men[i], L = LOADS[p.round.component], base = { op: "chassis.A.carriers", progress: -1, reach: "waist" as const }, name = p.round.component === "small_parts" ? "muffler" : p.round.component;
     let next: Job | null = null;
     for (const j of p.jobs) {
-      const slot = j.men.indexOf(m); if (slot < 0) continue; const c = course(j.carried); if (t < j.t) { next = j; break; } if (t > j.down + c.ms.release * j.f) continue;
-      let e = (t - j.t) / j.f, phase: HandlingPhase = "reach", u = 0, down = false, ms = c.ms.reach;
+      const slot = j.men.indexOf(m); if (slot < 0) continue; const c = course(j.carried); if (t < j.t) { next = j; break; } const early = ahead(L, slot); if (t > j.down + (c.ms.release - early) * j.f) continue;
+      let e = Math.max(0, (t - j.t) / j.f - lagOf(L, slot)), phase: HandlingPhase = "reach", u = 0, down = false, ms = c.ms.reach;
       for (const k of ["reach", "grip", "lift", "move", "lower", "release"] as const) { ms = c.ms[k]; u = Math.min(1, Math.max(0, e / ms)); if (e < ms || k === "release") { down = k === "lower" || k === "release"; phase = k === "lower" ? "lift" : k === "release" ? "reach" : k; if (down) u = 1 - u; break; } e -= ms; }
       const floor = down && typeof j.carried.to === "number", load = down ? { ...j.carried, down: true as const } : j.carried, q = { load, phase, u, slot }, at = spot(q), held = phase === "lift" || phase === "move", key = `load:${p.key}:${p.jobs.indexOf(j)}`;
       const handling: Handling = { part: L.part, at: floor ? L.lays : L.takes, slot, crew: holds(L).filter((o) => o.piece === holds(L)[slot].piece).length, phase, u, ms: ms * j.f, carId: null, load, ...(L.both && phase !== "move" ? {} : {}) };
@@ -432,7 +432,7 @@ export class ChoreoA {
       const slot = next.men.indexOf(m), at = spot({ load: next.carried, phase: "reach", u: 0, slot }), a = this.agents.get(m), far = a ? Math.hypot(a.x - at.x, a.z - at.z) : 0, by = next.t - 150;
       // from the floor straight on to where the truck will stand next; with a long way before them they go with it. Who pushes stays at the bar until it stands
       const free = !pushes || !coming || coming.t0 > next.t || t > coming.t1 - 50 || next.stop < 0;
-      if (free && (next.stop < 0 || (next.stop === 0 ? t > p.legs[0].t1 - 3500 : (next.t - t) / 1000 < 4 + far / 1.2 || far < 5))) return { ...base, key: `next:${p.key}:${p.jobs.indexOf(next)}`, ...at, action: "wait", target: null, carrying: null, by, max: 2.1, ...(far < 4.5 ? { via: [] } : {}) };
+      if (free && (next.stop < 0 || (next.stop === 0 ? t > p.legs[0].t1 - 3500 : (next.t - t) / 1000 < 4 + far / 1.2 || far < 5))) return { ...base, key: `next:${p.key}:${p.jobs.indexOf(next)}`, ...at, action: "wait", target: null, carrying: null, by: t < by - 900 ? by - 600 : t, max: 2.1, ...(far < 4.5 ? { via: [] } : {}) };
     }
     void first;
     // one man at the bar behind the truck, which is 0.58 m wide (cars, plant.py): two do not fit side by side. The others come after him in single file: beside
@@ -691,7 +691,8 @@ export class ChoreoA {
     const out: PilePose[] = [];
     const F = this.view!.floor!;
     // what the truck men have set down lies there from that moment, also when it was a little before the simulation counts it
-    const early = new Map<number, Set<string>>(); for (const p of this.fleet.plans) for (const j of p.jobs) if (j.stop >= 0 && t >= j.down && t < p.round.dropT[j.stop] + 200) { const k = j.carried.to as number; early.set(k, (early.get(k) ?? new Set<string>()).add(p.round.component)); }
+    const early = new Map<number, Set<string>>(); for (const p of this.fleet.plans) for (const j of p.jobs) if (j.stop >= 0 && t >= j.down - (p.round.component === "wheels" ? ahead(LOADS.wheels, 0) * j.f : 0) && t < p.round.dropT[j.stop] + 200) { const k = j.carried.to as number; early.set(k, (early.get(k) ?? new Set<string>()).add(p.round.component)); }
+    const still = new Set<string>(), half = new Set<string>(); for (const p of this.fleet.plans) for (const j of p.jobs) if (j.stop >= 0 && t < j.down) { const w = p.round.component === "wheels" && t >= j.down - ahead(LOADS.wheels, 0) * j.f; (w ? half : still).add(`${j.carried.to as number}:${p.round.component}`); } // counted already, but still on its way in their hands
     for (const L of F.locations) {
       const now = this.kits.get(L.index), soon = early.get(L.index), have = soon ? new Set([...(now ?? []), ...soon]) : now;
       if (!have || have.size === 0) continue;
@@ -699,7 +700,7 @@ export class ChoreoA {
       const due = L.nextStep ? this.steps.indexOf(L.nextStep) : 0;
       const r = this.running(L.index, t);
       for (const c of this.comps) {
-        if (!have.has(c.id) || (this.lifted.has(`${L.index}:${c.id}`) && !soon?.has(c.id))) continue;
+        if (!have.has(c.id) || (still.has(`${L.index}:${c.id}`) && !soon?.has(c.id)) || (this.lifted.has(`${L.index}:${c.id}`) && !soon?.has(c.id))) continue;
         const step = this.steps.indexOf(c.step);
         if (step < due && !soon?.has(c.id)) continue;
         if (r && !soon?.has(c.id) && step === r.step && c.id !== "wheels" /* those that are taken are left out where the kit is drawn (cars/plant.ts) */) {
@@ -709,7 +710,7 @@ export class ChoreoA {
           if (crew && !(HAUL[c.id] && r.men >= Math.min(2, HAUL[c.id].men.length)) && t >= q.on - (c.id === "dash" ? 1000 * q.k * (KIT_STEPS.lift + KIT_STEPS.move + KIT_STEPS.seat) : CARRY.lift * q.k + CARRY.up)) continue;
         }
         const k = KIT_AT[c.id] ?? [2.2, 1.15, 0], [x, z] = local(s.x, s.z, h, ...pileAt(c.id, this.carAt(L.index)));
-        out.push({ id: `kit.${L.index}.${c.id}`, x, y: 0, z, heading: h + k[2], part: c.id, count: 1, capacity: 1 });
+        out.push({ id: `kit.${L.index}.${c.id}`, x, y: 0, z, heading: h + k[2], part: c.id, count: 1, capacity: 1, ...(half.has(`${L.index}:${c.id}`) ? { gone: [...LOADS.wheels.pieces[1].items] } : {}) });
       }
     }
     for (const q of this.lifted.values()) if (!this.offFloor(q, t)) { // in their hands, but still on the floor
@@ -727,8 +728,8 @@ export class ChoreoA {
     this.trucks = this.rolling.map((q) => {
       const o = this.was.get(q.id), rolled = o && !this.jump ? Math.hypot(q.x - o[0], q.z - o[1]) : 0; this.was.set(q.id, [q.x, q.z]);
       const p = q.p, rack = this.fleet.trucks.find((e) => e.id === q.id)!.rack, base = { id: q.id, x: q.x, y: 0, z: q.z, heading: q.heading, rolled: rolled > 1e-5 ? rolled : 0, rack }; if (!p) return { ...base, component: rack ? "wheels" : "", load: 0, units: [], rest: 0 };
-      const comp = p.round.component, S = slots(comp, p.round.locations.length), units = S.filter((u, i) => (i < p.rest || p.jobs.some((j) => j.stop < 0 && j.carried.to2 === u && t >= j.down)) && !p.jobs.some((j) => j.stop >= 0 && j.carried.unit === u && t >= j.t));
-      return { ...base, component: comp, load: units.length, units, nose: p.round.row ? -1 : 1, rest: Math.min(p.rest, units.length) };
+      const comp = p.round.component, S = slots(comp, p.round.locations.length), bare = S.filter((u, i) => i < p.rest || p.lost.includes(u)), units = [...bare, ...S.filter((u) => !bare.includes(u))].filter((u) => (bare.includes(u) || p.jobs.some((j) => j.stop < 0 && j.carried.to2 === u && t >= j.down)) && !p.jobs.some((j) => j.stop >= 0 && j.carried.unit === u && t >= j.t));
+      return { ...base, component: comp, load: units.length, units, nose: p.round.row ? -1 : 1, rest: units.filter((u) => bare.includes(u)).length };
     });
   }
 }
