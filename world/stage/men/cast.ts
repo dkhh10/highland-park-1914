@@ -16,9 +16,9 @@ export const FOREMAN_EVERY = 48;
 export const ARM_TONE = [.45, .275, .195];
 
 /** Who takes the big parts in his arms or lifts them from the floor (numbers of the simulation, checked in test/dress.test.ts) wears no apron: it would catch between his chest and his knees or the part (estimate).
- * 1913: axles and frames, then the motor gangs. 1914: tank, motor hoist, dash, wheels, radiator. */
+ * 1913: axles and frames, wheels, then the motor gangs. 1914: tank, motor hoist, dash, wheels, radiator. */
 const LIFTS_1914: ReadonlySet<number> = new Set([29, 32, 33, 44, 66, 67, 74, 94, 96, 97, 109, 130, 131, 138, 157, 160, 161, 172, 194, 195, 202]);
-export const lifts = (n: number, year: Year): boolean => (year === "1914" ? LIFTS_1914.has(n) : (n >= 1 && n <= 32) || (n >= 59 && n <= 320));
+export const lifts = (n: number, year: Year): boolean => (year === "1914" ? LIFTS_1914.has(n) : n >= 1 && n <= 320);
 /** Men this far apart in number share neither outfit nor head. */
 export const APART = 4;
 const range = (n: number) => Array.from({ length: n }, (_, i) => i);

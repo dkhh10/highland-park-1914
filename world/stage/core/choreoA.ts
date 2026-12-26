@@ -21,7 +21,7 @@ type Gang = FloorView["gangs"][number];
 type Round = FloorView["rounds"][number];
 const COLUMN_BOXES: Box[] = [...COLUMN_X.flatMap((_, i) => COLUMN_Z.map((z) => columnBox(i, z))), ...SHAFTS_FT.map((s) => ({ x0: wx(s.X[0]), x1: wx(s.X[1]), z0: wz(s.Y[1]), z1: wz(s.Y[0]) }))];
 /** Men after a truck, one behind the other (m). */
-const FILE = 0.88;
+const FILE = 0.88, FILE0 = 0.75; // closer between the stocks, where he has no room behind him: the gap opens over the first metres
 /** So long before the part comes down who helps with it takes his exact place (ms, estimate). */
 const SET = 600;
 /** To the next heavy part he walks as fast as he must to be there when its operation begins, up to where walking turns into running (m/s, estimate): he need not run then. */
@@ -516,7 +516,7 @@ export class ChoreoA {
   }
   /** Place of man i behind the truck: where it has gone, not where its tail swings. */
   private behind(r: Run, i: number): { at: P2; trail: boolean } {
-    const far = TRUCK.half + 0.7 + FILE * i, trail = r.s > far + 0.05 && r.track ? r.track.point(r.s - far) : null;
+    const far = TRUCK.half + 0.7 + (FILE0 + (FILE - FILE0) * Math.min(1, r.s / 4)) * i, trail = r.s > far + 0.05 && r.track ? r.track.point(r.s - far) : null;
     return { at: trail ?? local(r.x, r.z, r.heading, -far, 0), trail: trail !== null };
   }
   /** Something stands or rolls in the way just ahead. */
