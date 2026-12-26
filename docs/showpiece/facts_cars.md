@@ -179,9 +179,13 @@ sourced (S142 p.761, S143 p.443, `facts_delivery_1913.md`); the men, the stands 
 all the rest. One man carries a tank, dash, radiator, muffler or two cans, and the two of the round take turns with the truck; two an axle, a frame,
 the wheels (two each, one after the other) and the small parts (box, and pans with the irons on them); four a motor on its cradle. Pace 1.15 m/s; reach,
 grip, lift, set down and let go 0.6, 0.25, 1.1 to 2.6, 1.3 and 0.5 s, down to 0.7 of that in a hurry. Truck 1.0 to 2.5 m/s. 49 trucks, 8 with a rack.
-Not shown honestly: the simulation does not count the way back to the truck. Measured over ten minutes (422 deliveries): 204 down within 0.3 s of their moment,
-149 more than 1 s earlier (at most 51 s), 69 later, 38 of these by more than 3 s, at most 34 s. About a quarter to a third of the pieces are loaded by hand before the
+Not shown honestly: the simulation does not count the way back to the truck. Measured over ten minutes (423 deliveries): 144 down more than
+1 s early (at most 52 s), 73 more than 0.3 s late, 35 of these by more than 3 s, at most 37 s; the other 206 within that. About a quarter to a third of the pieces are loaded by hand before the
 visitor's eyes; the rest, and the stock, are there when he does not look.
+**Hands (E).** No clip exists for lifting from a deck 0.45 m high. The nearest are played: taking up from the kit (`kit_lift`), from the floor
+(`crew_floor`), a wheel from the rack as a radiator from its table (`fetch_lift_r`); arms go to the grips of `deliver.ts`. Drawn palms, 90 s of 1913:
+about 4 % more than 5 cm from their grip, at most 0.17 to 0.25 m (before the grips were set: 35 %, 0.7 m); `deliver.test.ts` holds under 5 % and 0.25 m.
+Wanted from the men's clips: one man lifting tank, dash or radiator from a low deck; two men bending to an axle; four men at a cradle.
 **Not shown honestly:** A part for which the hands
 of the gang had no time (the operation was too short, D108) does not fly to the car: it lies beside it until the same holds for both places, at most until the car gets its next part or 2 minutes have gone (E). This is a trick, flaw F47;
 `contact.cli.ts` counts it ("ON THE CAR WITHOUT HANDS"). On 23 December, with the hall's 154c5232 merged: none in 1913, none in
