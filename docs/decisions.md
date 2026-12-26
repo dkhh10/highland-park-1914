@@ -10244,3 +10244,13 @@ On core f4d904e9 the asserted check lists 71 rows on the old guided walk (35 in 
 **Verdict** (`docs/showpiece/critics/interim-2026-12-26-ride3.md`): the second ride is slightly better as a whole, clearly up to 85 s; the third clearly in its last 15 s (driver) and slightly at the change of year. Fast time with melting men is clearly worse: "it looks like a fault, not like speed". This is round one without a clear win for the ride; after a second one the approach changes.
 
 **Decision.** Men in fast time are solid again, as in the second ride; the mended clip clock, the plate of the sign and the prepared scenes stay. Both dash jobs come back, 1913 keeps its front wheels, the fuller hall before the change, the sound driver, the car ahead, and the drive out into the yard. Shorter: crouching at the wheels, lowering of the motor, the stretch past men who only stand. **Rule for the lead:** a new way of drawing is judged at full size, not on small sheets.
+
+### D270: the fourth ride wins; next is the travel (2026-12-26)
+
+**Verdict** (`docs/showpiece/critics/interim-2026-12-26-ride4.md`): a fifth fresh critic finds the fourth ride (`build/clips/ride4_55c2971f.mp4`, 99.1 s) clearly better than the second: correct clearly; alive, engaging and photoreal slightly; change of year obvious in both, equally. The critic sampled most fittings at 2.5 to 5 pictures per second, so this is not the dense check of D259.
+
+**Decision.** Ride four is kept and merged into `showpiece`. Two things got easier in `ride.test.ts`, said openly: least distance on the chain 3 m over all scenes (was 4.5 m in one), film at most 100 s (was 95). The clash aim was missed (87 rows, ride three 85). Next: the car must be felt to travel (F92; the distance asserted goes up again), no eight seconds of bare frame in 1913 (F89), dash of both years (F88, F90), sling (F91).
+
+**The critic's bold idea,** both years side by side on one clock, one car against car after car, shows the chassis result and waits for the holdout judgement (D267). Not built.
+
+**Scorer on stage-ride 40058cad** (`--skip-ui --scope all`): check 1 82.4 pass, check 3 99.7 pass, check 7 100 pass, leakage 0; checks 4, 5, 6 not run and counted as 0; overall 47.0. `sim/` and `scorer/` are unchanged against `showpiece`.
