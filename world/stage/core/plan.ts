@@ -88,7 +88,7 @@ export const A = {
 export const KIT_AT: Record<string, [number, number, number]> = {
   // nothing lies farther ahead than 1.95 m: there the finished cars of the stands behind go by (F70; before, front axles, wheels, dashes and cans lay up to 2.8 m ahead and every car went over them)
   front_axle: [1.15, 1.15, 0], rear_axle: [-2.05, 1.15, 0], frame: [-0.15, 1.5, 0], wheels: [0.3, 1.4, 0],
-  motor: [0.9, 1.3, 0], dash: [1.28, -1.24, 0], radiator: [0, -1.4, 0], tank: [-0.22, 1.5, 0],
+  motor: [0.9, 1.42, 0], dash: [1.28, -1.24, 0], radiator: [0, -1.4, 0], tank: [-0.22, 1.5, 0],
   muffler: [-1.1, -1.5, 0], small_parts: [-2.0, 1.05, 0], fluids: [1.48, -1.15, 0],
 };
 /** What each kit takes up on the floor, from its KIT_AT: ahead from and to, left from and to, height (m). Measured on the parts as drawn (way.test.ts). */
