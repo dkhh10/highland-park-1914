@@ -25,9 +25,9 @@ export const isHoisted = (part: string | undefined): boolean => part === "hoist_
 const JOINT = 0.05;
 /** Way the car has gone in the zone of operation 10 (m). */
 export const dropAt = (car: Pick<CarPose, "z">): number => B.southZ - car.z - ZONES[10].startM;
-/** What the man of a slot does at the way a, null while he has no hand on anything: 0 leads the front end over and stays at it, in `regrip` his foot goes up on the rail and his right hand to the chain; 1 takes the tail on the platform (`at` gear). */
+/** What the man of a slot does at the way a, null while he has no hand on anything: 0 leads the front end over and stays at it, in `regrip` his foot goes up on the rail and his right hand to the chain; 1 takes the tail on the platform (`at` gear); while the empty chains go up past him (`start`) he stands upright, the left hand on the tail, which goes on with the car (men, 24 December; estimate). */
 export function dropPhase(a: number, slot: number): { phase: HandlingPhase; at: "front" | "gear"; u: number; m: number } | null {
-  const s: [HandlingPhase, number, number][] = slot ? [["grip", DROP.take, DROP.across], ["seat", DROP.across, DROP.down], ["release", DROP.down, DROP.unhook]]
+  const s: [HandlingPhase, number, number][] = slot ? [["grip", DROP.take, DROP.across], ["seat", DROP.across, DROP.down], ["release", DROP.down, DROP.unhook], ["start", DROP.unhook, CLEAR_OF_HOIST]]
     : [["reach", 0, DROP.reach], ["move", DROP.reach, DROP.across], ["regrip", DROP.across, DROP.lower], ["seat", DROP.lower, DROP.down], ["release", DROP.down, DROP.unhook]];
   for (const [phase, p, q] of s) if (a >= p && a < q) return { phase, at: slot ? "gear" : "front", u: (a - p) / (q - p), m: q - p };
   return null;
@@ -59,10 +59,17 @@ export function plankAt(x: number, z: number): number {
   return 0;
 }
 const STEP = 0.25;
+/** The platform itself, with its edge: its top if (x, z) is on it or nearer than `within` to it, else the floor. For a single foot (men/feet.ts); plankAt is for the body, which goes up and down smoothly. */
+export function underFoot(x: number, z: number, within = 0): number {
+  const s = B.southZ - z; if (s < PLANK.from - within || s > PLANK.to + within) return 0;
+  for (const l of B.lineX) { const q = x - l; if (q > PLANK.near - within && q < PLANK.far + within) return PLANK.top; }
+  return 0;
+}
 /** Where the two men stand. */
 export function hoistSpot(slot: number, car: Car, a = dropAt(car)): Spot {
   const z0 = B.southZ - ZONES[10].startM; // until the motor comes he waits a step back from the rail: standing upright at it he had his shins in it (8 cm)
-  if (slot) return { x: car.x + 0.7 + 0.08 * (1 - ease((a - 0.04) / 0.04)), z: z0 - 0.75, heading: -Math.PI / 2 };
+  // before the slings come off he sets his feet 14 cm farther out: bent over the tail in `start` he had thigh and shin 6 to 9 cm in rail and guard iron, and the rising chain in his head (estimate)
+  if (slot) return { x: car.x + 0.7 + 0.08 * (1 - ease((a - 0.04) / 0.04)) + 0.14 * ease((a - 0.34) / 0.03), z: z0 - 0.75, heading: -Math.PI / 2 };
   const k = ease((a - DROP.reach) / (DROP.across - DROP.reach)); return { x: car.x - 1.06 + 0.34 * k, /* clear of the motors on the floor, which reach to 1.31 */ z: z0 - 1.97 + 0.07 * k - 0.56 * k * (1 - k), /* a bow, or the nose comes to 36 cm before his chest */ heading: -0.95 + 1.7 * k };
 }
 /** Metres of hand chain that have run through a hand: only while the motor goes down. A stroke is 0.35 m, then the hand goes up the chain again. */
@@ -94,7 +101,7 @@ export function hoisted(q: { phase: HandlingPhase; u: number; slot?: number }, m
   // his left hand on the motor, the right one round the chain
   // the fist goes round the chain with the thumb up; the higher it is, the more it points up with the forearm (a level fist would need a wrist bent by 100 degrees)
   const s = Math.sin(man.heading), c = Math.cos(man.heading), p = handChain(car, slot).hand, up = Math.max(0, Math.min(1, (p[1] - (slot ? PLANK.top : 0) - 0.95) / 0.45)) * 0.75, f = Math.cos(up), fist: Palm = { p, out: [c - 0.15 * s, 0, -s - 0.15 * c], fingers: [(s + 0.15 * c) * f, Math.sin(up), (c - 0.15 * s) * f], thick: 0.02, w };
-  if (slot) return { x: e[12], y: e[13], z: e[14], yaw, on: "hands", left: palm(GEAR), right: fist, m };
+  if (slot) return { x: e[12], y: e[13], z: e[14], yaw, on: "hands", left: { ...palm(GEAR), w: q.phase === "release" ? 1 : w }, right: { ...fist, w: q.phase === "start" ? 0 : w }, m };
   const flat = (g: Grip, l: number, n: number, k: number): Palm => ({ ...palm(g), fingers: [l * c + n * s, 0, -l * s + n * c], w: k }), under = q.phase === "regrip" ? 1 - ease((a - LET) / (DROP.front - LET)) : w; // never both at once
   return { x: e[12], y: e[13], z: e[14], yaw, on: "hands", left: flat(FRONT, 0.39, 0.92, w), right: a < DROP.front ? flat(LEAD, 0.2, 0.98, under) : { ...fist, w: q.phase === "regrip" ? ease((a - DROP.front) / (DROP.lower - DROP.front)) : w }, m };
 }

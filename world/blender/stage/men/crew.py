@@ -11,7 +11,7 @@ from scipy.spatial import cKDTree
 
 K, GAIT = 32, ("walk", "carry", "push", "carry_side", "wheel_roll_r", "wheel_roll_l", "wheel_lift_r", "wheel_lift_l", "push_car_side", "push_car_rear", "fetch_carry_l", "fetch_carry_r", "crew_walk", "walk_fast"); ROWS = 12
 RAW = os.path.join(BUILD, "raw"); WEAR = os.path.join(CACHE, "wear"); os.makedirs(RAW, exist_ok=True)
-CLIPN = ["stand_rest", "stand_hips", "stand_fold", "stand_watch", "stand_look", "stand_wipe", "stand_hold", "walk", "walk_fast", "carry", "push", "push_stand", "frame_low", "bend_low", "kneel", "line_wrench", "line_low", "line_fit", "line_hammer", "sit", "line_tap", "frame_tap", "frame_fit", "low_fit", "rail_fit", "line_brace", "hold_load", "stand_tool", "stand_pocket", "carry_side", "wheel_roll_r", "wheel_roll_l", "wheel_lift_r", "wheel_lift_l", "wheel_nut", "wheel_wrench", "wheel_hold_r", "wheel_hold_l", "push_car_side", "push_car_side_stand", "push_car_rear", "push_car_rear_stand", "fetch_lift_l", "fetch_lift_r", "fetch_seat_l", "fetch_seat_r", "fetch_hold_l", "fetch_hold_r", "fetch_carry_l", "fetch_carry_r", "crew_lift", "crew_walk", "crew_seat", "crew_guide", "crew_floor", "crew_down", "tank_lift_l", "tank_seat_l", "tank_lift_r", "tank_seat_r", "dash_lift_l", "dash_seat_l", "dash_lift_r", "dash_seat_r", "wheel_fetch", "wheel_draw", "hoist_lead", "hoist_gear", "board_l", "board_r"]
+CLIPN = ["stand_rest", "stand_hips", "stand_fold", "stand_watch", "stand_look", "stand_wipe", "stand_hold", "walk", "walk_fast", "carry", "push", "push_stand", "frame_low", "bend_low", "kneel", "line_wrench", "line_low", "line_fit", "line_hammer", "sit", "line_tap", "frame_tap", "frame_fit", "low_fit", "rail_fit", "line_brace", "hold_load", "stand_tool", "stand_pocket", "carry_side", "wheel_roll_r", "wheel_roll_l", "wheel_lift_r", "wheel_lift_l", "wheel_nut", "wheel_wrench", "wheel_hold_r", "wheel_hold_l", "push_car_side", "push_car_side_stand", "push_car_rear", "push_car_rear_stand", "fetch_lift_l", "fetch_lift_r", "fetch_seat_l", "fetch_seat_r", "fetch_hold_l", "fetch_hold_r", "fetch_carry_l", "fetch_carry_r", "crew_lift", "crew_walk", "crew_seat", "crew_guide", "crew_floor", "crew_down", "tank_lift_l", "tank_seat_l", "tank_lift_r", "tank_seat_r", "dash_lift_l", "dash_seat_l", "dash_lift_r", "dash_seat_r", "wheel_fetch", "wheel_draw", "hoist_lead", "hoist_gear", "board_l", "board_r", "wait_shift", "wait_hips", "wait_fold", "wait_wipe", "wait_talk", "wait_hear", "wait_post", "wait_sill", "wait_squat"]
 once = lambda c: "_lift" in c or "_seat" in c or c in ("crew_guide", "crew_floor", "crew_down", "wheel_fetch", "wheel_draw", "hoist_lead", "hoist_gear", "board_l", "board_r")   # played through once, never as a loop
 # simulations that failed (sleeves torn off in the squat, 23 Dec) or no longer fit the pose; the men who play these clips wear no apron (cast.ts)
 FAILED = {("apron_c", c) for c in ("wheel_lift_l", "wheel_nut", "wheel_wrench")}
@@ -44,7 +44,7 @@ def resampled(A, n):
 
 def clips_of(m):
     z = np.load(os.path.join(CACHE, "crowd_%s.npz" % m)); out, at = {}, 0
-    for c in CLIPN: T = len(z[c + "_R"]); n = T if c in GAIT else int(round(T / 2)); out[c] = (at, n, 30 if c in GAIT else 15); at += n
+    for c in CLIPN: T = len(z[c + "_R"]); every = 1 if c in GAIT else 3 if c.startswith("wait_") else 2; n = int(round(T / every)); out[c] = (at, n, 30 // every); at += n   # slow waiting: ten pictures a second
     return z, out, at
 
 

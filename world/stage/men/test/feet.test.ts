@@ -10,6 +10,8 @@ import { looksFor } from "../looks";
 import { LEG_BONES, LEGS } from "../palm";
 import { at } from "../reach";
 import { stance, stand } from "../stance";
+import { B } from "../../core/plan";
+import { PLANK, plankAt, underFoot } from "../../hoist";
 import { PASS, shuffles } from "../timing";
 
 const FILE = resolve(import.meta.dirname, "../../../../assets/stage/men/crowd.bin");
@@ -51,6 +53,21 @@ describe.skipIf(!existsSync(FILE))("feet on the floor", async () => {
   it.each(Object.entries(PASS))("one foot passes the other in %s at phase %f and half a round later", (clip, phase) => {
     for (const [body, b] of crowd.bodies) { const q = b.h.clips[clip]; if (!q) continue; const N = crowd.h.bones; let wide = 0; const gap = (u: number) => { const o = (q.at + Math.floor((((u % 1) + 1) % 1) * q.frames)) * N * 12, f = (s: "L" | "R") => at(b.rows, o + LEG_BONES[s].foot * 12, LEGS[body][s].ankle), l = f("L"), r = f("R"); return clip === "carry_side" ? 0 : l[2] - r[2]; };
       for (let i = 0; i < 20; i++) wide = Math.max(wide, Math.abs(gap(i / 20))); if (wide) for (const u of [phase!, phase! + 0.5]) expect(Math.abs(gap(u)), `${body} ${u}`).toBeLessThan(0.4 * wide); }
+  });
+  it("steps down from the platform of the hoist and up to it with each foot on what is under it", () => {
+    // straight across the outer edge, at walking pace and slowly; how deep heel or ball of either foot is in the platform (m), and how high the lower foot hangs over what is under it
+    for (const [v, dir] of [[1.1, 1], [0.6, 1], [1.1, -1]] as const) {
+      const id = "w33", dt = 1 / 60, edge = B.lineX[0] + PLANK.far, zc = B.southZ - (PLANK.from + PLANK.to) / 2, h = (dir * Math.PI) / 2; let x = dir > 0 ? edge - 0.3 : edge + 0.9, deep = 0, over = 0, i = 0, when = ""; men.setYear("1914");
+      while (dir > 0 ? x < edge + 0.9 : x > edge - 0.25) {
+        x += dir * v * dt; i++; const p = { id, x, y: plankAt(x, zc), z: zc, heading: h, action: "walk", reach: "waist", op: null, progress: 0, speed: v, target: null, carrying: null } as ManPose;
+        men.update({ year: "1914", t: 9e6 + i * 1000 * dt, speed: 1, paused: false, dt, men: [p], cars: [], trucks: [], piles: [], chains: [], events: [], finished: 0 } as StageFrame);
+        const m = men.dev.slotOf(id)!, D = crowd.data, o = m.slot * crowd.stride * 4, w = o + crowd.h.bones * 12 + 40; let low = Infinity;
+        for (const s of ["L", "R"] as const) for (const [b, k] of [["foot", "heel"], ["toe", "ball"]] as const) { const q = at(D, o + LEG_BONES[s][b] * 12, LEGS[m.body][s][k]), X = q[0] + D[w], Y = q[1] + D[w + 1], Z = q[2] + D[w + 2]; if (underFoot(X, Z, -0.02) && Y > 0.02 && PLANK.top - Y > deep) { deep = PLANK.top - Y; when = `${s} ${k} ${(X - edge).toFixed(2)}`; } low = Math.min(low, Y - underFoot(X, Z)); }
+        if (process.env.TELL) console.log((x - edge).toFixed(2), "body", p.y.toFixed(3), ...(["L", "R"] as const).flatMap((s) => (["heel", "ball"] as const).map((k) => { const q = at(D, o + LEG_BONES[s][k === "heel" ? "foot" : "toe"] * 12, LEGS[m.body][s][k]); return `${s}${k} ${(q[0] + D[w] - edge).toFixed(2)}/${(q[1] + D[w + 1]).toFixed(3)}`; })));
+        over = Math.max(over, low);
+      }
+      console.log(v, dir, "deep", deep.toFixed(3), when, "over", over.toFixed(3)); if (!process.env.TELL) expect(deep, `${v} ${dir}`).toBeLessThan(0.03); if (!process.env.TELL) expect(over, `${v} ${dir}`).toBeLessThan(0.1);
+    }
   });
   it("forgets a step he broke off: at the next stop his foot starts from where it is, not from the last stop", () => {
     const dt = 1 / 30, id = "w58"; let z = 0, most = 0, old: number[][] = [], i = 0; const put = (action: string, v: number, heading: number): void => { z += v * dt; i++;

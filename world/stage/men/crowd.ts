@@ -4,9 +4,12 @@
 // not more objects.
 import * as THREE from "three/webgpu";
 import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
+import { CLIPS } from "./clipdata";
 import { CrowdMaterial, MATS, TABLE, TEXELS, type CrowdTextures, type MatLook } from "./crowdMaterial";
 
-export interface ClipRange { at: number; frames: number; fps: number }
+export interface ClipRange { at: number; frames: number; fps: number; /** Done once, not a round: it does not go over from its last frame into its first. */ once?: boolean }
+/** The movements of one piece of work, from its first moment to its last, and the hand's way to the pocket. */
+const isOnce = (clip: string): boolean => clip === "wheel_fetch" || clip === "wheel_draw" || (CLIPS as Record<string, { phases?: unknown }>)[clip]?.phases !== undefined;
 export interface PartHeader {
   name: string; kind: "outfit" | "head" | "tool"; body: string; nv: number; nd: number; k: number; posR: number; uvR: number[]; uv2R: number[]; basis: number[][];
   /** Texture layers: outfit map or head map, arm map. */
@@ -126,6 +129,7 @@ export class Crowd {
     }
     const g = new THREE.BufferGeometry(); g.setAttribute("aPos", new THREE.BufferAttribute(pos, 4, true)); g.setAttribute("position", g.getAttribute("aPos")); g.setAttribute("aNrm", new THREE.BufferAttribute(nrm, 4, true)); g.setAttribute("normal", g.getAttribute("aNrm")); g.setAttribute("aUv", new THREE.BufferAttribute(uv, 2, true)); g.setAttribute("aUv2", new THREE.BufferAttribute(uv2, 2, true)); g.setAttribute("aWi", new THREE.BufferAttribute(wi, 4)); g.setAttribute("aWw", new THREE.BufferAttribute(ww, 4, true)); g.setAttribute("aMat", new THREE.BufferAttribute(mat, 4)); g.setIndex(new THREE.BufferAttribute(idx, 1));
     const c = new Crowd(h, g, new THREE.StorageBufferAttribute(basis, 1), tex, looks, capacity, shadowLayer, gl);
+    for (const q of [...h.bodies, ...h.parts]) for (const n in q.clips) if (isOnce(n)) q.clips[n].once = true;
     for (const b of h.bodies) c.bodies.set(b.name, new Body(b, new Int16Array(wide(b.name + ".rows", b.frames, b.stride).buffer), h.bones));
     for (const p of h.parts) { const all = Object.values(p.clips), f = all.reduce((a, q) => Math.max(a, q.at + q.frames), 0); if (!f) { c.weights.push(new Float32Array(0)); continue; } const w = new Int16Array(block(p.name + ".w").buffer), o = new Float32Array(w.length); for (let i = 0; i < w.length; i++) o[i] = w[i] / 32767; c.weights.push(o); }
     return c;
@@ -137,7 +141,7 @@ export class Crowd {
 
   private readonly blend: { r: Float32Array; o: number; w: number }[] = [];
   private frames(R: Float32Array, st: number, c: ClipRange, phase: number, w: number, fine: boolean): void {
-    const f = (((phase % 1) + 1) % 1) * c.frames, a = Math.floor(f) % c.frames, u = fine ? f - Math.floor(f) : 0;
+    const last = c.frames - 1, f = c.once ? Math.max(0, Math.min(last, phase * c.frames)) : (((phase % 1) + 1) % 1) * c.frames, a = Math.floor(f) % c.frames, u = fine ? f - Math.floor(f) : 0;   // a movement done once ends in its last frame: between that and its first lies no movement (the driver on the tank was mixed with himself on the floor)
     if (u > 0.01) { this.blend.push({ r: R, o: (c.at + a) * st, w: w * (1 - u) }, { r: R, o: (c.at + ((a + 1) % c.frames)) * st, w: w * u }); } else this.blend.push({ r: R, o: (c.at + a) * st, w });
   }
   /** Writes a man's rows for this frame: `plays` is what he does and what is left of what he did; `face` the eight weights of his face. Returns the slot for draw(), good until KEEP frames later. */

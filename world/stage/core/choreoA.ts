@@ -269,7 +269,7 @@ export class ChoreoA {
       if (lifting) {
         const up = Math.max(0, 1 - (on - CARRY.lift * k - t) / CARRY.up); // the part rises with the hands before the feet move
         // a pair takes the part at its ends, a single man steps up to it from the car's side
-        const at: [number, number] = men.length > 1 ? [kit[0] + (end[0] - home[0]) * 0.8, kit[1] + (end[1] - home[1]) * 0.62] : [kit[0], kit[1] - Math.sign(kit[1]) * 0.5];
+        const at: [number, number] = men.length > 1 ? [kit[0] + (end[0] - home[0]) * 0.8, kit[1] + (end[1] - home[1]) * 0.62] : [kit[0], kit[1] + Math.sign(kit[1]) * (c.id === "dash" ? 0.55 : -0.5)]; // the dash lies beside the front wheel: from the car's side he stood in the wheel (13 cm), so he takes it from the outside
         const [x, z] = local(s.x, s.z, h, at[0], at[1]), [kx, kz] = local(s.x, s.z, h, kit[0], kit[1]);
         return { key: `lift:${stand}:${c.id}`, x, z, heading: faceTo(x, z, kx, kz), action: "work", reach: "floor", op: op.id, progress: prog, target: [kx, 0.3 + 0.55 * up, kz], carrying: t >= on - CARRY.lift * k - CARRY.up ? c.id : null };
       }
@@ -820,7 +820,7 @@ export class ChoreoA {
 /** A heavy part in the hands of its group: since when, when it is on the car, and the ms of each phase; `men` by their places at it (crew.ts). */
 interface Lifted { t: number; on: number; ms: Record<"reach" | "grip" | "lift" | "move" | "seat" | "release", number>; id: CrewPart; stand: number; unit: number; men: string[]; op: string; stage: string | null; gang: string; endT: number; startT: number }
 /** The quickest that men do it by hand: share of the seconds in crew.ts for each phase, and the pace with it (m/s). Estimates. */
-const BRISK = { reach: 0.45, grip: 0.4, lift: 0.8, seat: 0.6, release: 0.6 } as const, HANDS = ["reach", "grip", "lift", "seat"] as const, HAUL_BRISK = 0.9;
+const BRISK = { reach: 1, grip: 0.4, lift: 0.88, seat: 0.63, release: 0.6 } as const, HANDS = ["reach", "grip", "lift", "seat"] as const, HAUL_BRISK = 0.9;
 /** After this a part whose group never came is on the car without them (ms). */
 const OWED = 25000;
 /** A finished car: a man takes hold of it, and leans his weight against it before it rolls (ms, estimates). */

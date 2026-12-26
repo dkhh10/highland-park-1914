@@ -7,9 +7,9 @@ import type { Stance } from "./stance";
 import { add, arc, at, dot, move, sub, turn, unit } from "./reach";
 
 /** What is kept of one foot between two frames; positions in the world (m), `fx`.. = where heel and ball were drawn, `off` and `yaw` = how far the drawn foot is from the clip's. */
-interface Foot { yaw: number; off: [number, number]; heel: [number, number]; ball: [number, number]; raw: number; /** Lift off the floor because the leg is too short (m). */ up: number; down: boolean; /** Ankle in the world and way the foot points, as drawn in the last frame; and when it left the floor to go to its print. */ at: [number, number, number]; from: [number, number, number]; flies: boolean }
+interface Foot { yaw: number; off: [number, number]; heel: [number, number]; ball: [number, number]; raw: number; /** Lift off the floor because the leg is too short (m). */ up: number; down: boolean; /** Ankle in the world and way the foot points, as drawn in the last frame; and when it left the floor to go to its print. */ at: [number, number, number]; from: [number, number, number]; flies: boolean; /** Height of what is under this foot (m, world), as drawn. */ high: number }
 export interface Feet { L: Foot; R: Foot; on: boolean; /** By how much the bearing leg fell short of the floor in the last frame (m), and how far his hips are let down because of it. */ short: number; drop: number }
-const foot = (): Foot => ({ yaw: 0, off: [0, 0], heel: [0, 0], ball: [0, 0], raw: 0, up: 0, down: false, at: [0, 0, 0], from: [0, 0, 0], flies: false });
+const foot = (): Foot => ({ yaw: 0, off: [0, 0], heel: [0, 0], ball: [0, 0], raw: 0, up: 0, down: false, at: [0, 0, 0], from: [0, 0, 0], flies: false, high: 0 });
 export const feet = (): Feet => ({ L: foot(), R: foot(), on: false, short: 0, drop: 0 });
 
 /** The bare sole of a standing foot is up to this high (m): 26 mm of boot and what the clips have in them. */
@@ -51,11 +51,15 @@ type Leg3 = "L" | "R";
 const wrap = (a: number): number => a - 2 * Math.PI * Math.round(a / (2 * Math.PI)), ease = (u: number): number => u * u * (3 - 2 * u);
 /** How a man who stands wants his feet: his clip and its phase, breadth against the figure, and his stance (stance.ts). */
 export interface Stand { rows: Rows; bones: number; clip: string; phase: number; broad: number; s: Pick<Stance, "x" | "z" | "h" | "ex" | "ez" | "eh" | "left" | "dur" | "print"> }
+/** What he stands on where the floor has a step (hoist.ts, plankAt): height of the floor under his middle, which his body follows, and how high it is under a foot at (x, z). */
+export interface Ground { y: number; at(x: number, z: number, within: number): number }
+/** A foot in the air rises for what lies so far ahead of its toes, the way it points (m); it counts as on the edge from so near (m); the quickest it goes up or down (m/s; estimates). */
+const AHEAD = 0.4, HALF = 0.02, CLIMB = 2;
 /** Keeps the feet of one man. Who walks: the bearing foot is held (`down`: 1 left, 2 right foot stands). Who stands: both are on their prints, or on the way there. `rows`: his first number in the palette; x, z: where he is drawn. Returns the metres the legs were too short. Called for every near man in every frame: no garbage unless a leg must be bent. */
-export function plant(D: Float32Array, rows: number, body: string, s: Feet, x: number, z: number, down: number, dt: number, fresh: boolean, still: Stand | null = null): number {
+export function plant(D: Float32Array, rows: number, body: string, s: Feet, x: number, z: number, down: number, dt: number, fresh: boolean, still: Stand | null = null, ground: Ground | null = null): number {
   if (!down && !still && s.on && s.L.down !== s.R.down) down = s.L.down ? 1 : 2;   // nobody walks on air: the last foot bears until the next one does
   if (!still || fresh || !s.on) s.L.flies = s.R.flies = false;   // a step he broke off to walk on is over: else his next one would begin where this one did
-  const G = LEGS[body], goes = s.on && !fresh, a = one(D, rows, s.L, G.L, LEG_BONES.L, s.drop, x, z, still ? true : (down & 1) !== 0, dt, goes, still && goal(still, body, "L", s.L, x, z, goes)), b = one(D, rows, s.R, G.R, LEG_BONES.R, s.drop, x, z, still ? true : (down & 2) !== 0, dt, goes, still && goal(still, body, "R", s.R, x, z, goes)); if (still) down = 3;
+  const G = LEGS[body], goes = s.on && !fresh, a = one(D, rows, s.L, G.L, LEG_BONES.L, s.drop, x, z, still ? true : (down & 1) !== 0, dt, goes, still && goal(still, body, "L", s.L, x, z, goes), ground), b = one(D, rows, s.R, G.R, LEG_BONES.R, s.drop, x, z, still ? true : (down & 2) !== 0, dt, goes, still && goal(still, body, "R", s.R, x, z, goes), ground); if (still) down = 3;
   s.on = true; s.short = Math.min(down & 1 ? s.L.up : Infinity, down & 2 ? s.R.up : Infinity); if (s.short === Infinity) s.short = 0; return a > b ? a : b;
 }
 /** Ankle seen from the man, way of the foot and lift for this frame; null = it still stands where it is. */
@@ -66,7 +70,7 @@ function goal(q: Stand, body: string, k: Leg3, f: Foot, x: number, z: number, go
   if (!f.flies) { f.flies = true; f.from = [...f.at]; }
   const u = ease(p.swing), d = wrap(g[2] - f.from[2]), far = Math.hypot(X - f.from[0], Z - f.from[1]) + 0.3 * Math.abs(d); return [f.from[0] + (X - f.from[0]) * u - x, f.from[1] + (Z - f.from[1]) * u - z, f.from[2] + d * u, p.up + SWING * Math.min(1, far / 0.08) * Math.sin(Math.PI * p.swing)];
 }
-function one(D: Float32Array, rows: number, f: Foot, G: Leg, B: { thigh: number; shin: number; foot: number; toe: number }, drop: number, x: number, z: number, stands: boolean, dt: number, goes: boolean, to: [number, number, number, number] | null): number {
+function one(D: Float32Array, rows: number, f: Foot, G: Leg, B: { thigh: number; shin: number; foot: number; toe: number }, drop: number, x: number, z: number, stands: boolean, dt: number, goes: boolean, to: [number, number, number, number] | null, ground: Ground | null): number {
   const o = rows + B.foot * 12, q = rows + B.toe * 12, H = G.heel, T = G.ball, A = G.ankle;   // heel and ball lie on y = 0 in the rest pose
   const hx = D[o] * H[0] + D[o + 2] * H[2] + D[o + 3], hy = D[o + 4] * H[0] + D[o + 6] * H[2] + D[o + 7], hz = D[o + 8] * H[0] + D[o + 10] * H[2] + D[o + 11];
   const bx = D[q] * T[0] + D[q + 2] * T[2] + D[q + 3], by = D[q + 4] * T[0] + D[q + 6] * T[2] + D[q + 7], bz = D[q + 8] * T[0] + D[q + 10] * T[2] + D[q + 11];
@@ -80,9 +84,11 @@ function one(D: Float32Array, rows: number, f: Foot, G: Leg, B: { thigh: number;
     } else { const k = Math.exp(-dt / GIVE); yaw = f.yaw * k; sx = f.off[0] * k; sz = f.off[1] * k; }
   }
   if (to) { yaw = wrap(to[2] - raw); up += to[3]; }
+  // off a platform and on to it: his body goes down with his middle, but the foot behind still stands on it
+  if (ground) { const hX = hx + x + sx, hZ = hz + z + sz, bX = bx + x + sx, bZ = bz + z + sz, k = stands ? 0 : AHEAD / (Math.hypot(bx - hx, bz - hz) || 1), w = Math.max(ground.at(hX, hZ, HALF), ground.at(bX, bZ, HALF), k ? ground.at(bX + (bx - hx) * k, bZ + (bz - hz) * k, HALF) : 0), d = CLIMB * dt; f.high = goes ? f.high + Math.max(-d, Math.min(d, w - f.high)) : w; up += f.high - ground.y; } else f.high = 0;
   const c = Math.cos(yaw), n = Math.sin(yaw); if (to) { cx = ax; cz = az; sx = to[0] - ax; sz = to[1] - az; } const wx = cx + sx + c * (ax - cx) + n * (az - cz), wz = cz + sz + c * (az - cz) - n * (ax - cx); f.yaw = yaw; f.off[0] = wx - ax; f.off[1] = wz - az; f.raw = raw; f.down = stands;
   let lx = 0, lz = 0, short = 0, ly = 0;
-  if (Math.abs(f.off[0]) + Math.abs(f.off[1]) > 6e-4 || Math.abs(yaw) > 2e-3 || up > 0) {
+  if (Math.abs(f.off[0]) + Math.abs(f.off[1]) > 6e-4 || Math.abs(yaw) > 2e-3 || Math.abs(up) > 1e-4) {
     const r = (b: number): number => rows + b * 12, S = at(D, r(B.thigh), G.hip), E = at(D, r(B.thigh), G.knee), W = at(D, o, G.ankle), want: V3 = [wx, W[1] + up, wz], la = Math.hypot(...sub(E, S)), lb = Math.hypot(...sub(W, E)), sw = sub(want, S), full = Math.hypot(...sw), d = Math.min((la + lb) * 0.9985, full), dir = unit(sw), W1 = add(S, dir, d);
     short = full - d; lx = W1[0] - wx; lz = W1[2] - wz; ly = W1[1] - want[1];
     const k = (d * d + la * la - lb * lb) / (2 * d), y = Math.sqrt(Math.max(0, la * la - k * k)), e = turn(arc(unit(sub(W, S)), dir), sub(E, S)); let pole = add(e, dir, -dot(e, dir)); if (Math.hypot(...pole) < 0.01) pole = [bx - hx, 0, bz - hz];

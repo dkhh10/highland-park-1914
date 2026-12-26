@@ -90,7 +90,7 @@ export class Loads {
         const p = truck ? pose(i ? 15.5 : -15.5, 0, 0, 0, 0, i ? 90 : -90) : pose(0, 0, 0, 0, 0, kit ? 5 : j(1, 3)), low = this.parts.get("motor")!.lods[2]; low.computeBoundingBox();
         return [["cradle", p.clone()], ["motor", p.clone().multiply(pose(-26, 0, 2.6 - low.boundingBox!.min.y / IN))]];
       }
-      case "dash": return kit ? this.group(["dash"], pose(0, 0, 0, 0, 0, 12), 0, -43, 0) : truck ? this.group(["dash"], pose(i * 5.6 - 30, j(1, 0.6), 0, 0, 0, j(2, 1.2)), 0, -10, 0) // leaning against the handle
+      case "dash": return kit ? this.group(["dash"], pose(0, 0, 0, 0, 0, 1), 0, -43, 0) : truck ? this.group(["dash"], pose(i * 5.6 - 30, j(1, 0.6), 0, 0, 0, j(2, 1.2)), 0, -10, 0) // leaning against the handle
         : this.group(["dash"], pose(i * 5.2 - 30, j(1, 0.6), 0, 0, 0, j(2, 1.2)));
       case "radiator": return this.group(["radiator"], pose(kit ? 0 : (i - 3.5) * 6.2, j(1, 0.5), 0, 0, kit ? -4 : -3 + j(3, 1), kit ? 0 : j(2, 1.5)));
       case "tank": {
@@ -369,7 +369,7 @@ export class Plant {
     }
     const goal = st.next >= 0 ? st.next : st.at, ready = x - DROP.from, /* where the next one hangs: as far from the line as hoist.ts takes it over, not over the pile, which stands 23 cm farther off at line 2 */ [fx, hs] = slots[st.r >= 0 ? goal : 0], hx = st.r >= 0 ? fx : ready, LIFT = y0 + DROP.lift + 0.018; // hangs as high as hoist.ts takes it over
     for (const k of st.floor) this.items(this.loads.unit("motor", 0, "floor"), at(slots[k][0], 0, B.southZ - slots[k][1] + 0.018, NORTH), `${p.id}/${k}`, k); // 18 mm: so that it lies plumb under the slings
-    for (let k = 0; k < own; k++) if (!st.floor.includes(k)) this.put("cradle", `${p.id}/c${k}`, at(slots[k][0], 0, B.southZ - slots[k][1] + 0.018, NORTH), hash(k + 0.5)); // an empty cradle stays where it stands
+    for (let k = 0; k < own; k++) if (!st.floor.includes(k)) this.put("cradle", `${p.id}/c${k}`, lies(k)[0][1], hash(k)); // an empty cradle stays where it stands, turned and coloured as it was under its motor
     let X = hx, S = hs, Y = LIFT, load = p.count > 0 && (!busy || st.r >= BACK.down);
     const track = this.tracks[row0], floorY = 2.6 * IN - mb, mm = new THREE.Matrix4();
     if (away) {

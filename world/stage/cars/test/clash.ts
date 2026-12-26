@@ -54,6 +54,9 @@ const SITS = (clip: string | null): boolean => clip === "sit", SOFT = /^(trunk|t
 /** Bones of a man's arms and hands (men/palm.ts), and what the others are called here. */
 const ARM = (b: number): boolean => (b >= 9 && b <= 12) || (b >= 17 && b <= 31) || (b >= 33 && b <= 36) || (b >= 41 && b <= 55), LIMB: Record<number, string> = { 13: "thigh", 14: "shin", 15: "foot", 16: "foot", 37: "thigh", 38: "shin", 39: "foot", 40: "foot" };
 export interface Clash { /** Of a man who sits: found by the rule for who sits ("with"), or only by the simple body, as it was before the rule ("without"). */ rule?: "with" | "without"; kind: "prop" | "part" | "held" | "man" | "men" | "skid" | "turn" | "leap" | "frozen" | "empty"; year: Year; a: string; b: string; from: number; to: number; pictures: number; /** Metres deep; for skid the worst value in its own unit. */ most: number; nearest: number; at: string; /** Man in a part: how deep each limb was at most (m). */ limbs?: Record<string, number>; /** He walked, the part moved, in at least one picture. */ walks?: true; moves?: true }
+/** The finish line of D260: within NEAR metres of the visitor and in view, LONG seconds or longer; turns, leaps and empty hands all. Rows that only the simple body of a man who sits gives do not count. */
+export const NEAR = 8, LONG = 0.3;
+export const counts = (e: Clash): boolean => e.rule !== "without" && e.nearest <= NEAR && (/turn|leap|empty/.test(e.kind) || e.to - e.from >= LONG - 1e-6);
 /** What a rule leaves out: how many cases (a picture of one man, one part or a pair), who, and how deep the deepest was (m), when that was measured. */
 export interface Left { why: string; cases: number; who: Set<string>; most: number }
 export interface Found { rows: Clash[]; left: Left[] }

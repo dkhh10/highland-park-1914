@@ -8,7 +8,7 @@ import { Plant } from "../../core/test/helpers";
 import { B, ZONES } from "../../core/plan";
 import { OPENING } from "../../core/tour";
 import { wheelMatrix, carMatrix } from "../car";
-import { clash, limbsIn, type Limb } from "./clash";
+import { clash, counts, limbsIn, LONG, NEAR, type Clash, type Limb } from "./clash";
 import { parts } from "./parts";
 
 describe("the list of clashes", () => {
@@ -29,4 +29,13 @@ describe("the list of clashes", () => {
     const p = parts.get("motor")!, c = p.centre, l: Limb = { a: c.clone().add(new THREE.Vector3(0, -0.01, 0)), b: c.clone().add(new THREE.Vector3(0, 0.01, 0)), r: 0.02, name: "trunk" };
     expect(limbsIn([l], { part: "motor", key: "x", m: new THREE.Matrix4(), c }, new THREE.Matrix4()).get("trunk") ?? 0).toBeGreaterThan(0.03);
   });
+});
+
+// The finish line of D260 itself, on the whole guided walk. It may be red: then the list below is what is still wrong. Nothing is named here as allowed.
+describe("the guided walk", () => {
+  it(`shows nobody and nothing inside something else: within ${NEAR} m, in view, ${LONG} s or longer; no turn, leap or empty hand`, async () => {
+    const { rows } = await clash(), what = (e: Clash): string => (/skid|turn|leap|frozen|empty/.test(e.kind) ? e.most.toFixed(2) : `${(e.most * 100).toFixed(0)} cm`);
+    expect([...new Set(rows.map((e) => e.year))].sort(), "years looked at").toEqual(["1913", "1914"]); // a list that has seen nothing is no proof
+    expect(rows.filter(counts).sort((a, b) => a.from - b.from).map((e) => `${e.year} ${e.from.toFixed(1)}-${e.to.toFixed(1)} s ${e.kind}: ${e.a}${e.limbs ? ` (${Object.entries(e.limbs).sort((a, b) => b[1] - a[1]).map(([l, d]) => `${l} ${(d * 100).toFixed(0)}`).join(", ")})` : ""} | ${e.b} | ${what(e)}, ${e.nearest.toFixed(1)} m away`)).toEqual([]);
+  }, 1_500_000);
 });

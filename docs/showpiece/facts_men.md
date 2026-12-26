@@ -1,3 +1,27 @@
+# Handover, 26 December, 02:30 (delete when done)
+
+- **Ways of waiting (F74):** `waitclips.py add A B C D`, `tools/men_leans.ts` (writes `leans.ts`: where a column or sill is free), `waits.ts`, `gaze.ts`.
+- **Driver (F77):** new hands in `crowdclips.py drive()`; the grip `drive` in `board.ts` must agree with it. He stood up again after sitting down because near men were drawn between the last and the FIRST picture of a clip done once; corrected in `crowd.ts` (`once`). This touched every lift, seat, hoist, fetch and wheel clip near the camera.
+- **F73, cause proven, not corrected:** `crew.ts` gives reach 0.36 s, the crouch in `crew_lift` and `crew_floor` takes 0.81 s; hips fall at 3.2 m/s. Test in `quick.test.ts`, marked `fails`.
+- **Pack:** `build/men/addboard.sh [sit]` solves the board clips anew and packs; `pack37.sh` only packs.
+
+# Handover, 26 December, 01:25 (delete when done)
+
+- **Packed, tested, seen in the hall.** `crowd.bin`, `.gz`, `clipdata.ts` and `hits.json` (heel and hand sounds, written by the pack) belong together. Contains core f70846f9.
+- **Tests as measured:** types clean; men, handling, same, wheels 91 of 91; audio 20 of 20. Not run: the rest of core, cars and hall, `npm run score`, WebGL2, GPU cost.
+- **Wheel clips:** bodies A to D clear of the tyre with every point (`build/men/m1/deep.py`, and the guard in the pack).
+- **Fault found by `packed.test.ts` after the first pack, corrected:** `hoist_lead`, right arm of body D 74 degrees between two packed frames, the others the same way but under the limit of 70. Cause: bent over, his shoulder stood 6 to 9 cm from the hand chain; the arm folded shut and the elbow whipped round with every pull. Now he turns the right shoulder back (25 degrees), hips 1.5 cm back, elbow square to the way from shoulder to chain (`TURN`, `BACK`, `elbow_back` in `hoistclips.py`; estimates). More than that and C's left hand no longer reaches (7 cm back: 3.8 cm short).
+- **M1 in motion** (`build/men/film26/m1_draft.mp4`, t = 77 s, and `m1_side.mp4`): eyes on the line, no longer on the ceiling; squat takes about 1 s; lift believable, hands on the spokes. **Still wrong:** the turn to the wheel (7.2 to 7.8 s) goes a quarter round in about 0.6 s, for about 0.4 s of it both shins point backwards as if he knelt in the air (F42 not gone; cause not proven); the wait of 3.5 s looks still, the shoulder away from the wheel is high (F44 half gone); while he starts the nut his head is at the tyre.
+- **M6 in motion** (`build/men/film27/`, three lines from the front; `m6_draft.mp4`): hands stay on motor and chain, the leading man's shoulders are calm, foot goes up on the rail and down again. **Still wrong:** the platform man rises within about 0.4 s when `start` ends, stands about 0.6 s with a hand on his hip and bends down again to work. The leading man leans over the rail as before (on purpose, core checks the place).
+- **M6 measured, all three lines, walk 53 to 67 s** (`build/men/clash38_lines.log`, copy of clash.ts in `build/men/keep_lines/` that also asks for lines 2, 3 and the chains; put it back beside clash.ts to run): leading man at most 5 cm in anything (front guard, motor, cradle), at most 0.4 s, on line 2 neck 3 cm in the guard for 1 s; chain 5 cm in the head on line 1 for 0.3 s (not in the old list, probably from the new turn of the trunk). Platform man in `start`: line 1 thigh 7 and shin 6 cm in rail and guard and chain up to 9 cm in head and trunk, 1.1 to 1.6 s; line 2 thigh 9 cm in the rail, 2.5 s; line 3 shin 4 cm, 0.4 s, chain 6 cm in the trunk. The finish line of the walk has 2 rows (both w33), before 1 (w32).
+- **For the next pack:** `build/men/pack36.sh` (about 8 min). `build/men/rekey_fcb.py` no longer blesses hoist clips; a change of `handle.py` needs the wheel solved anew, which happens by itself.
+- **Next:** platform man in `start` (stand up while the chains go, or another place: core), rise and bend again without the stop; the turn to the wheel (feet).
+- **For core to check:** `handling.ts` STEPS.wheel regrip 2 s (min 1.5), rundown 5.38 (was 6.13); one row in `dropPhase` and `underFoot` in his `hoist.ts`.  Lead approved these on 26 December; core has not answered.
+- **Shift per place: dropped, not in the code.** Search and tables are in `build/men/ease/` (`kept/`, logs e13c, e14c). Places over 3 cm: feet up to 6 cm 1914 66 to 63, 1913 21 to 18; body up to 12 cm too 66 to 56, 21 to 17. Useful are only small changes of place for `places.ts` (man's left / ahead, cm): 1914 16.0.1 0/-6, 23.0.1 0/-3, 34.0.1 -6/-1, 34.0.3 0/-6, 38.0.1 0/-2, 44.1.2 2/0, 16.1.3 -3/-4; 1913 4.4.1 0/-6, 4.5.2 1/-3 (to be confirmed with core's list).
+- **Core's list, items 4 to 8: no clip made.** Ops 41, 40, 39, 31, 29 and 1913 S1 to S4 need another place or posture height; op 44 (15 cm) and op 20 (7 cm) another place or a step to stand on. The depth in the list cannot exceed the limb's radius (shin 7.5, thigh 10.5, upper arm 4.5, forearm 3.5 cm): on thin parts that value means right through.
+- **Cause found:** `Body.look` in `crowdclips.py` reckons with eyes 37 degrees lowered; for men who look ahead use `eyes_on` in `handle.py`. Other clips with far targets (push_car, wheel_lift going down) not checked for it.
+- **Still open from before:** WebGL2 and GPU cost once under the lock against D258; critics' films; F02 isolation; F38 steering men; F40; dry run of old clips (`build/men/drymiss.py`); cars' lists; `build/men/raw` and `build/men/cache` are needed for every pack. `cache/wear` (2.8 GB): not checked whether it is.
+
 # Facts behind the men
 
 Every value is sourced or marked **estimate**. Source ids: `docs/sources.md`.
@@ -61,7 +85,9 @@ What was built from it, and what is estimate on top:
 
 | Stains: own place and size per man, three in ten nearly clean, the foreman clean | | estimate |
 | Reflectance as rendered in the hall: skin about 0.24, pale shirt 0.47, brown jacket 0.13 | measured in the picture against a flat 0.30 grey; what real skin and cloth have is an estimate | estimate |
-| Waiting with the wrench hanging in the hand, with a hand in the pocket, with a rag; no talking, no sorting of parts (D253) | | estimate |
+| Nine ways of waiting (`waitclips.py`, `waits.ts`): weight from leg to leg, hands on the hips, arms folded, rag, two men talking, one listening, back against a column, half sitting on the window sill, on the heels (only 1913, long waits, no apron). Which one follows from the neighbour, what is within reach and how long he already waits; no sorting of parts (D253) | loops 10.0 to 12.1 s, pace and start differ per man | estimate; nothing is known here about rest, talk or sitting rules |
+| Waiting men follow the car or a working man with head and eyes (`gaze.ts`) | side at most 60 degrees, down 24, up 7 | estimate |
+| Driver: hands on the lower half of the rim, elbows at the ribs, back 13 degrees forward | wrist bend 35 to 45 degrees | estimate |
 | Holding a big part: hands 1.02 m up, 0.36 ahead, 0.24 to each side | agreed with the cars' builder | estimate |
 | Sidestep with a load at 0.45 m/s, 0.42 m per double step | pace of the choreography | estimate |
 
@@ -126,3 +152,13 @@ apron here (`lifts` in `cast.ts`): cloth and part would run through each other, 
 
 So 1913 falls short of the source, most of all near the visitor's start: nearly all men numbered up to 320 are in the groups that lift axles, frames
 and motors, and beyond them no more than one man in five can wear one without two aprons side by side. Accepted by the lead, 24 Dec.
+
+## Waiting at the wheel, going down to it, and the platform (24 December, morning)
+
+| What | Value | Source |
+|---|---|---|
+| Man with a wheel who waits for the car (op 33) | looks at the axle that comes (1 m beside, 1 to 2.6 m ahead of him), one palm on the tread, his weight goes 5 cm to either side in 3 s | estimate. Before, his face pointed at the ceiling: the aim for the head reckoned with eyes lowered by 37 degrees, which is right only for a man bent over his work |
+| Turn and squat before he lifts the wheel | 2.0 s, at least 1.5 s; hips go down at most 0.54 m/s (before 1.24) | estimate; the 0.75 s more come off the run-down of the nut, the operation keeps its length |
+| Man at the front end of the hoisted motor | takes his foot off the rail at way 0.243 to 0.284 m, before the car's front axle has come up behind it | geometry of rail and axle; when he did it: estimate |
+| Man on the platform after the slings are off | bent by about 20 degrees, the left hand on the tail, for way 0.385 to 0.48 m (3.2 s), while the empty chains go up past him | estimate |
+| Feet on the platform's edge | each foot stands on what is under it (0.2 m or 0); a foot in the air rises for what lies 0.4 m ahead of its toes, at most 2 m/s | estimate |

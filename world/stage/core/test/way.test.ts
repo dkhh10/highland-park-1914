@@ -1,6 +1,9 @@
 // Cars on their own wheels (F36, F37): the rear axle never slides, the wheels turn no farther than the lock, and the way is free.
 import { describe, expect, it } from "vitest";
-import { A, B, CAR, HALL } from "../plan";
+import * as THREE from "three/webgpu";
+import { Show } from "../../cars/show";
+import { parts } from "../../cars/test/parts";
+import { A, B, CAR, HALL, KIT_AT, KIT_BOX } from "../plan";
 import { CIRCLE, FIXED, FULL, Room, kerbZ, wayOut, wayToKerb, type Way } from "../way";
 
 /** Sideways way of the rear axle per metre, tightest circle, largest angle of the front wheels. */
@@ -13,15 +16,25 @@ function measure(w: Way) {
   return { slip, lock, jump };
 }
 describe("the way of a car on its wheels", () => {
-  it("is free and without a skid from every stand of 1913", () => {
+  it("is free and without a skid from every stand of 1913, also of the kits beside the stands (F70)", () => {
     const lock = Math.atan((2 * CAR.axle) / CIRCLE) + 1e-6;
     for (let k = 0; k < 2 * A.perRow; k++) {
-      const w = wayOut(k), m = measure(w), gap = k === 89 ? 0.01 : 0.04;
+      const w = wayOut(k), m = measure(w), gap = 0.04;
       expect(m.slip, `stand ${k}`).toBeLessThan(0.01); expect(m.lock, `stand ${k}`).toBeLessThan(lock); expect(m.jump, `stand ${k}`).toBeLessThan(0.05);
       expect(FULL().blocked(w, gap, k), `stand ${k}`).toBeNull(); expect(w.stops.length, `stand ${k}`).toBeLessThanOrEqual(k === 99 ? 4 : 2);
       expect(w.at(w.total).z, `stand ${k}`).toBeCloseTo(B.streetEndZ + CAR.axle, 0);
     }
   }, 120_000);
+  it("knows every kit as large as it is drawn", () => {
+    const loads = (new Show(parts as never, () => {}) as unknown as { plant: { loads: { unit(c: string, i: number, w: string): [string, THREE.Matrix4][] } } }).plant.loads, v = new THREE.Vector3(), out: string[] = [];
+    expect(Object.keys(KIT_BOX).sort()).toEqual(Object.keys(KIT_AT).sort());
+    for (const id of Object.keys(KIT_AT)) {
+      const b = new THREE.Box3(), items = loads.unit(id, 0, "kit"); expect(items.length, id).toBeGreaterThan(0);
+      for (const [part, m] of items) { const a = parts.get(part)!.lods[0].getAttribute("position"); for (let i = 0; i < a.count; i++) b.expandByPoint(v.fromBufferAttribute(a as THREE.BufferAttribute, i).applyMatrix4(m)); }
+      const [a0, a1, l0, l1, up] = KIT_BOX[id], t = KIT_AT[id][2]; expect(t, id).toBe(0); const over = Math.max(a0 - b.min.z, b.max.z - a1, l0 - b.min.x, b.max.x - l1, b.max.y - up); if (over > 0.01) out.push(`${id}: ${(over * 100).toFixed(1)} cm outside its box`);
+    }
+    expect(out).toEqual([]);
+  });
   it("is free and without a skid from the lines of 1914 to the kerb", () => {
     const hall = new Room(FIXED.filter((q) => Math.abs(q.z - (B.southZ - B.starterM)) > 6)); // on the last metres of the chain line 3 runs close by a column
     for (const line of [1, 2, 3] as const) for (const place of [0, 1, 2, 3]) {

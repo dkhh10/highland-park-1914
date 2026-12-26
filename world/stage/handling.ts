@@ -59,14 +59,14 @@ export const GRIPS: Record<"wheel_top" | "wheel_left" | "wheel_right" | "wheel_s
 export interface Step { phase: HandlingPhase; /** Seconds at the usual pace, and the shortest a man can do it in. */ s: number; min: number }
 /**
  * One wheel of op 33. The seconds add up to what the operation is already made of (sim/params/chassis_estimates.json, elements medium 5.14 less its
- * four paces 2.16, align 1.72, start 3.11 (0.55 of it spent on taking hold: a quarter turn and a squat take a man more than a second), rundown 6.13, tighten 1.73); the walk back to the row is the return walk and the four paces.
+ * four paces 2.16, align 1.72, start 3.11 (0.55 of it spent on taking hold: a quarter turn and a squat take a man two seconds: at 1.25 s he dropped into it; the 0.75 s are taken from the run-down), rundown 6.13, tighten 1.73); the walk back to the row is the return walk and the four paces.
  * They are shares of the operation's real length, never a time of their own (D108).
  */
 export const STEPS: Record<"wheel", readonly Step[]> = {
   wheel: [
-    { phase: "reach", s: 0.4, min: 0.35 }, { phase: "grip", s: 0.25, min: 0.2 }, { phase: "roll", s: 1.35, min: 1.1 }, { phase: "regrip", s: 1.25, min: 1 },
+    { phase: "reach", s: 0.4, min: 0.35 }, { phase: "grip", s: 0.25, min: 0.2 }, { phase: "roll", s: 1.35, min: 1.1 }, { phase: "regrip", s: 2, min: 1.5 },
     { phase: "lift", s: 1.3, min: 1.2 }, { phase: "seat", s: 0.8, min: 0.6 }, { phase: "release", s: 0.3, min: 0.25 },
-    { phase: "start", s: 2.56, min: 1.6 }, { phase: "rundown", s: 6.13, min: 3 }, { phase: "tighten", s: 1.73, min: 1 },
+    { phase: "start", s: 2.56, min: 1.6 }, { phase: "rundown", s: 5.38, min: 3 }, { phase: "tighten", s: 1.73, min: 1 },
   ],
 };
 

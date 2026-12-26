@@ -23,8 +23,13 @@ export const ARMS: Record<string, { L: Arm; R: Arm }> = {
 };
 /** The legs: joints, and the two points of the bare sole that bear a man (on the floor of the rest pose; the boot's sole is 26 mm under them). */
 export interface Leg { hip: V3; knee: V3; ankle: V3; heel: V3; ball: V3 }
+/** Neck, from below: the joints that turn the head to what a man looks at. */
+export const NECK_BONES = %s as const;
+export const NECK: Record<string, readonly V3[]> = {
+%s
+};
 export const LEG_BONES = { L: %s, R: %s } as const;
 export const LEGS: Record<string, { L: Leg; R: Leg }> = {
 %s
 };
-""" % (b("L"), b("R"), "\n".join(L), lb("L"), lb("R"), "\n".join(LG)))
+""" % (b("L"), b("R"), "\n".join(L), "[%d, %d, %d]" % tuple(BI[x] for x in ("neck", "neck2", "head")), "\n".join("  %s: [%s]," % (m, ", ".join(v(figure(m)["J"][BI[x]]) for x in ("neck", "neck2", "head"))) for m in "ABCD"), lb("L"), lb("R"), "\n".join(LG)))
