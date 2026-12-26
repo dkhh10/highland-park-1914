@@ -4,6 +4,7 @@ import { resolve } from "node:path";
 import * as THREE from "three/webgpu";
 import type { ManPose, StageFrame, Year } from "../../contract";
 import { run } from "../../core/test/helpers";
+import { holding } from "../../handling";
 import { Crowd } from "../crowd";
 import { createModule } from "../index";
 import { looksFor } from "../looks";
@@ -69,4 +70,25 @@ export async function leaps(year: Year, seconds: number, who: (p: ManPose) => bo
     }
   });
   return { men: last.size, far };
+}
+export interface Weight { id: string; t: number; clip: string; phase: string; /** How far the middle of his weight lies outside the ground his feet cover (m); below 0 inside. */ out: number; /** Between the ankles, level (m). */ apart: number; /** Trunk out of the upright (degrees). */ lean: number; /** Metres from each palm to where the part has its grip; null: that hand holds nothing now. */ grip: [number | null, number | null] }
+/** Shares of the body's weight by the points it is reckoned from (Winter, Biomechanics and Motor Control of Human Movement, table of segments: trunk .50, head and neck .08, arm .05 taken at the elbow, thigh .10 at .433 of its length, shin and foot .06). */
+export async function balance(year: Year, seconds: number, who: (p: ManPose) => boolean, o: { from?: number; men?: Awaited<ReturnType<typeof module_>> } = {}): Promise<Weight[]> {
+  const { men, crowd } = o.men ?? (await module_()), dt = 0.033, out: Weight[] = [], deg = 180 / Math.PI, mix = (a: M, b: M, k: number) => a.map((x, i) => x + (b[i] - x) * k); men.setYear!(year);
+  /** Level distance of p from the hull of the points, below 0 inside it. */
+  const beyond = (p: M, q: M[]): number => {
+    const s = [...q].sort((u, v) => u[0] - v[0] || u[1] - v[1]), cr = (a: M, b: M, c: M) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]), half = (l: M[]): M[] => { const h: M[] = []; for (const x of l) { while (h.length > 1 && cr(h[h.length - 2], h[h.length - 1], x) <= 0) h.pop(); h.push(x); } h.pop(); return h; }, H = [...half(s), ...half([...s].reverse())]; let inside = H.length > 2, d = Infinity;
+    H.forEach((u, i) => { const v = H[(i + 1) % H.length], e = [v[0] - u[0], v[1] - u[1]], k = Math.max(0, Math.min(1, ((p[0] - u[0]) * e[0] + (p[1] - u[1]) * e[1]) / (e[0] ** 2 + e[1] ** 2 || 1))); d = Math.min(d, Math.hypot(p[0] - u[0] - k * e[0], p[1] - u[1] - k * e[1])); if (cr(u, v, p) < 0) inside = false; }); return inside ? -d : d;
+  };
+  run(year, seconds, (f, i) => {
+    if (i * dt < (o.from ?? 0)) return; const some = f.men.filter(who); men.update({ ...f, men: some, dt } as StageFrame); const D = crowd.data;
+    for (const p of some) {
+      const m = men.dev.slotOf(p.id) as { slot: number; body: string; clip: string } | null; if (!m) continue; const r = m.slot * crowd.stride * 4, w = r + crowd.h.bones * 12 + 40, P = (bone: number, v: V3): M => [...at(D, r + bone * 12, v)], S = (["L", "R"] as const).map((s) => { const g = LEGS[m.body][s], b = LEG_BONES[s], a = ARM_BONES[s], A = ARMS[m.body][s]; return { hip: P(b.thigh, g.hip), knee: P(b.shin, g.knee), ankle: P(b.foot, g.ankle), heel: P(b.foot, g.heel), ball: P(b.toe, g.ball), shoulder: P(a.upper, A.shoulder), elbow: P(a.fore, A.elbow), palm: P(a.hand, A.palm) }; });
+      const hip = mix(S[0].hip, S[1].hip, 0.5), sh = mix(S[0].shoulder, S[1].shoulder, 0.5), parts: [M, number][] = [[mix(hip, sh, 0.5), 0.5], [P(NECK_BONES[2], NECK[m.body][2]), 0.08], ...S.flatMap((s): [M, number][] => [[s.elbow, 0.05], [mix(s.hip, s.knee, 0.433), 0.1], [mix(s.knee, s.ankle, 0.5), 0.06]])], com = [0, 2].map((k) => parts.reduce((a, [q, n]) => a + q[k] * n, 0)), ground: M[] = [];
+      for (const s of S) if (s.ball[1] < 0.06) { const tip = mix(s.heel, s.ball, 1.36); ground.push([s.ball[0], s.ball[2]], [tip[0], tip[2]]); if (s.heel[1] < 0.06) ground.push([s.heel[0], s.heel[2]]); }
+      const h = p.handling, c = h && f.cars.find((q) => q.id === h.carId), held = h && c ? holding(h, p, c) : null, grip = ([held?.left, held?.right] as const).map((g, k) => (!g || g.w < 1 || g.shift ? null : Math.hypot(S[k].palm[0] + D[w] - g.p[0], S[k].palm[1] + D[w + 1] - g.p[1], S[k].palm[2] + D[w + 2] - g.p[2]))) as [number | null, number | null];
+      if (ground.length > 1) out.push({ id: p.id, t: i * dt, clip: m.clip, phase: h?.phase ?? p.action, out: beyond(com, ground), apart: Math.hypot(S[0].ankle[0] - S[1].ankle[0], S[0].ankle[2] - S[1].ankle[2]), lean: Math.atan2(Math.hypot(sh[0] - hip[0], sh[2] - hip[2]), sh[1] - hip[1]) * deg, grip });
+    }
+  });
+  return out;
 }

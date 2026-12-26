@@ -20,10 +20,10 @@ def ended(B, S, R, r, F, ix, at, ph, T_, n, solid, **k):
 
 
 def elbow_back(B, R, r, H, was, w, hold):
-    """Direction of the right elbow while his hand works the chain close before his shoulder: level, square to the way from shoulder to chain, behind him and out; before and after (`hold`) as at the first and last touch. The hand goes up and down in the plane square to it, so the elbow stays where it is
+    """Direction of the right elbow while his hand works the chain close before his chest: down, a little behind him and out; before and after (`hold`) as at the first and last touch. The hand goes up and down in the plane square to it, so the elbow stays where it is
     when the hand passes the height of the shoulder; with a direction fixed in the hall it whipped from behind him to his side and back with every pull (up to 1,400 degrees a second)."""
     P = np.stack([fk(B.J, R[t], r[t])[BI["uparm.R"]] for t in range(len(R))]); h = (np.array([q[0] for q in H["R"]]) - P) * [1, 0, 1]; at = np.where(hold)[0]; h = h[np.clip(np.arange(len(h)), at[0], at[-1])]; h = np.stack([gaussian_filter1d(h[:, q], 4., mode="nearest") for q in range(3)], 1)
-    n = np.cross(h, [0, 1., 0]); n *= np.where(n[:, 0] + n[:, 2] > 0, -1, 1)[:, None]; n /= np.maximum(np.linalg.norm(n, axis=1), 1e-6)[:, None]; return np.asarray(was) / np.linalg.norm(was) * (1 - w[:, None]) + n * w[:, None]
+    n = np.cross(h, [0, 1., 0]); n *= np.where(n[:, 0] + n[:, 2] > 0, -1, 1)[:, None]; n /= np.maximum(np.linalg.norm(n, axis=1), 1e-6)[:, None]; n = n * .45 - [0, 1., 0]; n /= np.linalg.norm(n, axis=1)[:, None]; return np.asarray(was) / np.linalg.norm(was) * (1 - w[:, None]) + n * w[:, None]   # hangs under the arm, a little behind him and out: level with the shoulder it did not read as a pull (F84)
 def spine_yaw_t(R, deg):
     """Trunk turned about the upright, frame by frame: to the left (+) or to the right (-); hips and head stay."""
     R = R.copy()

@@ -75,6 +75,8 @@ export const STEPS: Record<"wheel", readonly Step[]> = {
 export const NEAR = 0.38, CLEAR = 0.12;
 /** While he rolls it, the wheel runs this far ahead of his body and beside it (men, tried on the body: with the wheel at his hip his wrist would break). */
 export const AHEAD = 0.5, BESIDE = 0.33;
+/** Height of the hub where `lift` ends when he lifts a wheel to carry it (m, as in the clip), and height and distance before him in which he then carries it: against his body, or the arms are too short and he hangs over it. Estimate. */
+export const BORNE = { up: 0.657, y: 0.8, z: 0.32 } as const;
 /** His distance from the line's axis at the hub, and at the nut. */
 export const STAND = WHEEL.track + CLEAR + NEAR;
 const ease = (u: number): number => { const v = u < 0 ? 0 : u > 1 ? 1 : u; return v * v * (3 - 2 * v); };
@@ -98,7 +100,7 @@ export function hubOf(c: Pick<CarPose, "x" | "y" | "z" | "heading">, at: string)
  * What footing() needs: the wheel's place on the car, the hub's place half way through seat and release (`hub`; until he lifts it, the wheel stands on the floor) and half way through start to tighten
  * (`nut`), and the wheel he takes: the row's end that is nearer to the tail of the car. `heading` is the car's.
  */
-export interface Job { at: string; heading: number; hub: { x: number; z: number }; nut: { x: number; z: number }; row: { x: number; z: number }; /** Way of the wheel's middle instead of the one bend from the row (1913: from the kit beside the car, round its front or back), and whether it comes to the hub going forward along the car. */ path?: readonly { x: number; z: number }[]; fore?: boolean }
+export interface Job { at: string; heading: number; hub: { x: number; z: number }; nut: { x: number; z: number }; row: { x: number; z: number }; /** Way of the wheel's middle instead of the one bend from the row (1913: from the kit beside the car, round its front or back), and whether it comes to the hub going forward along the car. */ path?: readonly { x: number; z: number }[]; fore?: boolean; /** He lifts it at the row, facing the car from its left, and carries it before him: his own way from there to the hub, with the way he faces. */ both?: readonly Spot[] }
 /** Side on which the car is of the man who rolls the wheel: left +1, right -1. */
 const hand = (at: string, fore?: boolean): 1 | -1 => (fore ? (-sideOf(at) as 1 | -1) : sideOf(at));
 const dir = (h: number): [number, number] => [Math.sin(h), Math.cos(h)];
@@ -133,20 +135,34 @@ function behind(side: 1 | -1, x: number, z: number, heading: number): Spot {
 }
 /** Metres a second he rolls it on the average, starting and stopping (1.4 at most; a brisk walk; estimate). */
 export const ROLL = 1;
-/** Metres the wheel rolls: `roll` takes rollWay / ROLL seconds, the figure in STEPS is for the nearest wheel. */
-export const rollWay = (j: Job): number => { const w = way(j); return w[w.length - 1].d; };
+/** The carrier's way with the metres gone at each point: his own or the wheel's before him, whichever has farther to go, so that he takes time for a turn. */
+function borne(p: readonly Spot[]): { x: number; z: number; heading: number; d: number }[] {
+  let d = 0; const w = (q: Spot): [number, number] => [q.x + Math.sin(q.heading) * NEAR, q.z + Math.cos(q.heading) * NEAR];
+  return p.map((q, i) => { if (i) { const a = p[i - 1], u = w(a), v = w(q); d += Math.max(Math.hypot(q.x - a.x, q.z - a.z), Math.hypot(v[0] - u[0], v[1] - u[1])); } return { ...q, d }; });
+}
+/** Metres the wheel rolls or is carried: `roll` takes rollWay / ROLL seconds, the figure in STEPS is for the nearest wheel. */
+export const rollWay = (j: Job): number => { if (j.both) { const b = borne(j.both); return b[b.length - 1].d; } const w = way(j); return w[w.length - 1].d; };
 
 /** Where the man's feet are and which way he faces. From regrip to release, and again from start to tighten, they do not move. */
 export function footing(j: Job, phase: HandlingPhase, u: number): Spot {
-  const w = way(j), to = facing(j.at, j.heading), side = hand(j.at, j.fore);
+  const to = facing(j.at, j.heading), side = hand(j.at, j.fore), pace = (l: number): number => { const r = 0.25, v = u < r ? (u * u) / (2 * r) : u > 1 - r ? 1 - r - ((1 - u) * (1 - u)) / (2 * r) : u - r / 2; return (l * v) / (1 - r); }; // starts and stops within a quarter of the time
+  if (j.both && !["seat", "release", "start", "rundown", "tighten"].includes(phase)) {
+    const b = j.both, h0 = side < 0 ? j.heading : wrap(j.heading + Math.PI), s = behind(side, j.row.x, j.row.z, h0);
+    if (phase === "reach" || phase === "grip") return s;
+    if (phase === "regrip") { const k = stepUp(u); return { x: mix(s.x, b[0].x, k), z: mix(s.z, b[0].z, k), heading: wrap(h0 + wrap(b[0].heading - h0) * k) }; }
+    if (phase === "lift") return { ...b[0] };
+    const w = borne(b), d = pace(w[w.length - 1].d); let i = 1; while (i < w.length - 1 && w[i].d < d) i++;
+    const p = w[i - 1], q = w[i], k = Math.min(1, Math.max(0, (d - p.d) / (q.d - p.d || 1))); return { x: mix(p.x, q.x, k), z: mix(p.z, q.z, k), heading: wrap(p.heading + wrap(q.heading - p.heading) * k) };
+  }
+  const w = way(j);
   if (phase === "reach" || phase === "grip") return behind(side, w[0].x, w[0].z, w[0].heading);
   if (phase === "roll" || phase === "move") {
-    const L = w[w.length - 1].d, r = 0.25, v = u < r ? (u * u) / (2 * r) : u > 1 - r ? 1 - r - ((1 - u) * (1 - u)) / (2 * r) : u - r / 2, d = (L * v) / (1 - r); // starts and stops within a quarter of the time
+    const d = pace(w[w.length - 1].d);
     let i = 1; while (i < w.length - 1 && w[i].d < d) i++;
     const a = w[i - 1], b = w[i], k = Math.min(1, Math.max(0, (d - a.d) / (b.d - a.d || 1)));
     return behind(side, mix(a.x, b.x, k), mix(a.z, b.z, k), wrap(a.heading + wrap(b.heading - a.heading) * k));
   }
-  const q = w[w.length - 1], [fx, fz] = dir(to), e = { x: q.x - fx * NEAR, z: q.z - fz * NEAR };
+  const q = w[w.length - 1], [fx, fz] = dir(to), e = j.both ? j.both[j.both.length - 1] : { x: q.x - fx * NEAR, z: q.z - fz * NEAR };
   if (phase === "regrip") { const k = stepUp(u), s = behind(side, q.x, q.z, q.heading); return { x: mix(s.x, e.x, k), z: mix(s.z, e.z, k), heading: wrap(q.heading + wrap(to - q.heading) * k) }; }
   if (phase === "lift" || phase === "seat" || phase === "release") return { x: e.x, z: e.z, heading: to };
   // a step along with the car, then he stands again
@@ -164,15 +180,15 @@ const palm = (h: Held, g: Grip, w: number): Palm => ({ p: world(h, g.p), out: tu
  * The part and the palms in this phase, for the man where he stands. The wheel goes with him while it rolls, stands while he takes hold of both
  * sides, comes up with a short stop where the weight is taken, and slides on. After `release` it belongs to the car.
  */
-export function holding(q: Pick<Handling, "phase" | "u" | "at"> & Partial<Pick<Handling, "part" | "slot" | "fore">>, man: Spot, car: Pick<CarPose, "x" | "y" | "z" | "heading"> | null): Held {
+export function holding(q: Pick<Handling, "phase" | "u" | "at"> & Partial<Pick<Handling, "part" | "slot" | "fore" | "both">>, man: Spot, car: Pick<CarPose, "x" | "y" | "z" | "heading"> | null): Held {
   if (isFetched(q.part)) return fetched(q, man, car);
   if (isBoarding(q.part)) return onBoard(q, man, car);
   if (isHoisted(q.part)) return hoisted(q, man, car);
   if (isCrewed(q.part)) return crewed(q, man, car);
   if (q.part === "car") return pushing(q.phase, q.u, q.slot ?? 0, man, car);
-  const side = hand(q.at, q.fore), u = Math.min(1, Math.max(0, q.u)), to = facing(q.at, car?.heading ?? NORTH), done = q.phase === "release" || q.phase === "start" || q.phase === "rundown" || q.phase === "tighten";
+  const side = hand(q.at, q.fore), u = Math.min(1, Math.max(0, q.u)), at = !!q.both && (q.phase === "regrip" || q.phase === "lift"), to = facing(at ? "fl" : q.at, car?.heading ?? NORTH), done = q.phase === "release" || q.phase === "start" || q.phase === "rundown" || q.phase === "tighten";
   // the wheel is at the hand next to the car: his right on the right side of the car, his left on the left; when he steps up and turns to it, it stays where it is
-  const rolls = q.phase === "reach" || q.phase === "grip" || q.phase === "roll" || q.phase === "move", across = rolls ? wrap(man.heading + side * (Math.PI / 2)) : to, [ax, az] = dir(across), [wx, wz] = dir(across - side * (Math.PI / 2));
+  const rolls = q.phase === "reach" || q.phase === "grip" || q.phase === "roll" || q.phase === "move" && !q.both, across = rolls ? wrap(man.heading + side * (Math.PI / 2)) : to, [ax, az] = dir(across), [wx, wz] = dir(across - side * (Math.PI / 2));
   const s = rolls ? 0 : q.phase === "regrip" ? stepUp(u) : 1, by = mix(BESIDE, NEAR, s), on = AHEAD * (1 - s); // beside him, ahead of him
   const h: Held = { x: man.x + ax * by + wx * on, y: WHEEL.r, z: man.z + az * by + wz * on, yaw: wrap(across + Math.PI / 2), on: q.phase === "reach" ? "row" : "floor", left: null, right: null };
   const G = GRIPS, top = (w: number): Palm => { // the fingers lie across the tyre, turned a little into his way while he walks
@@ -181,6 +197,13 @@ export function holding(q: Pick<Handling, "phase" | "u" | "at"> & Partial<Pick<H
   const near = (p: Palm): void => { if (side > 0) h.left = p; else h.right = p; }, far = (p: Palm): void => { if (side > 0) h.right = p; else h.left = p; };
   const mine = side > 0 ? G.wheel_left : G.wheel_right, other = side > 0 ? G.wheel_right : G.wheel_left;
   if (q.phase === "reach") near(top(ease(u)));
+  else if (q.both && (q.phase === "lift" || q.phase === "move" || q.phase === "seat")) {
+    // 1913: up from the floor as in 1914, carried before him, let down to the hub, which is no higher than when it stood on the floor, and slid on
+    const [fx, fz] = dir(man.heading), hub = car ? hubOf(car, q.at) : null, k = q.phase === "lift" ? 0 : q.phase === "move" || !hub ? 0 : 1, on_ = part(u, 0.62, 1) * k, near_ = q.phase === "move" ? part(u, 0, 0.2) : k ? 1 - part(u, 0, 0.3) : 0; // it stays up until he bends: let down while he still walked, it was 6 cm beyond his arms
+    h.on = "hands"; h.yaw = wrap(man.heading + Math.PI / 2); h.y = q.phase === "lift" ? mix(WHEEL.r + 0.04 * part(u, 0, 0.22), BORNE.up, part(u, 0.47, 1)) : k ? mix(BORNE.y, hub![1], part(u, 0, 0.7)) : mix(BORNE.up, BORNE.y, near_);
+    const far_ = mix(NEAR, BORNE.z, near_); h.x = man.x + fx * far_; h.z = man.z + fz * far_; if (k) { h.x = mix(h.x, hub![0], on_); h.z = mix(h.z, hub![2], on_); }
+    h.left = palm(h, G.wheel_left, 1); h.right = palm(h, G.wheel_right, 1);
+  }
   else if (q.phase === "grip" || q.phase === "roll" || q.phase === "move") near(top(1));
   else if (q.phase === "regrip") {
     // he turns with his hand on the tread and goes down when he faces the wheel; one hand has a spoke before the other leaves the tread

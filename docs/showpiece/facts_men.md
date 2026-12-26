@@ -1,3 +1,12 @@
+# Handover, 26 December, 06:00 (delete when done)
+
+- **F83:** the wheels of 1913 are carried in both hands from the kit to the hub (`wheel_carry` in `wheelclips.py`, `Handling.both`, `BORNE` in `handling.ts`), let down with bent knees, slid on. No source shows how it was done: carried, not rolled, is an estimate; so are 0.80 m carrying height and 1.6 s for letting down. Length of the operation unchanged. The far wheel (`fl`) is seated at 5562.3 to 5563.9 s of the plant, `fr` 5563.6 to 5565.2; the ride goes faster from 5564.6 on.
+- **F85, cause measured:** at the 1914 wheels the ankles were 0.44 to 0.49 m apart and who waited with a wheel hung 28 to 41 degrees over it (in the middle of the capture its man bends 25 degrees more). Now `CROUCH` in `handle.py`, and `wheel_hold` upright with a hand on the tyre, bent to its side (`SIDE`, `SINK`). Estimates.
+- **F84:** a pull begins at 1.35 m, not 1.56 (`HIGH` in `hoist.ts`), elbow hangs (`elbow_back`); hand chain 4.4 m, was 4.2 (estimate, so that the loop reaches lower). One hand pulls, the other guides the motor: kept. A pedal still passes before his face for about 1 s, for he stands behind it.
+- **F77, better, not cured:** clash check of the ride, trunk in the steering column 6 cm (was 11), in the dash none (was 7), in the tank 5 cm for 0.3 s (new).
+- **Open, not from here:** 1913 a man who reaches his next car too late slides on while his hands already work (w37, 382.8 s, 1.1 m; in the old state as well).
+- **Tables:** `tools/men_tables.sh` samples all grips anew, and fetch and crew then differ a little from the packed clips; use the single tools (`men_handle`, `men_hoist`, `men_board`). Pack: `build/men/pack39.sh`.
+
 # Handover, 26 December, 04:00 (delete when done)
 
 - **F42, F44, F62: cause proven in the bones.** `stance.ts` began a new stand in every picture while the choreography turned a man bound to a part: both feet stayed at their old place until the turn ended (hips 72 to 86 degrees ahead of the feet), then swung round at 470 (wheel) and 590 (hoist) degrees/s. Clips in `STEPS_ITSELF` (`wheel_lift_`, `hoist_lead`) now bring their own steps; `feet.ts` only carries over where the walk left a foot.

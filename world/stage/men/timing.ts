@@ -153,6 +153,8 @@ function handles(h: Handling, n: number, t: number, moving: boolean): Playing | 
   const pocket = (clip: ClipName, k: number, back = false): Playing => { const c = Math.max(0, Math.min(1, k)); return { clip, phase: (back ? 1 - c : c) * END(clip) }; };
   /** Nut and wrench go round and round: while time runs fast they keep the pace of life, as all hands do (`calm`). */
   const round = (clip: ClipName, from: number): Playing => ({ clip, phase: frac((s - from - (calm.behind ?? 0) / 1000) / CLIPS[clip].seconds) });
+  // 1913: the wheel in both hands from beside the car to the hub, which is as low as the wheel stood on the floor: he goes down to it as he came up with the wheel, and is down there when he lets go
+  if (h.both) { const [a, b] = CLIPS[lift].phases!.lift, down = (k: number): Playing => ({ clip: lift, phase: (b - 0.53 * (b - a) * k) * END(lift) }); if (h.phase === "move") return moving ? steady("wheel_carry", n, 0) : down(0); if (h.phase === "seat") return down(Math.min(1, u / 0.7)); if (h.phase === "release") return down(1); }
   switch (h.phase) {
     case "reach": case "grip": return { clip: lift, phase: 0 };   // stands behind the wheel; the hand comes down on it
     case "roll": case "move": if (h.u >= 1) return { clip: `wheel_hold_${side}`, phase: frac(t / 1000 / WAIT + spread(n, 0)) };   // there already: he waits for the car, the hand on the tread, and shifts his weight
@@ -222,7 +224,7 @@ export function shuffles(s: Shuffle, p: Pick<TimedPose, "action" | "carrying" | 
 /** Where a man is in his walking clip. Whoever wants to know (picture, footsteps) keeps one of these per man and calls `walk` on every frame for every man; equal frames give equal steps. `back` = -1 runs the clip backwards (sidestep to the right). */
 export interface Gait { clip: ClipName | ""; phase: number; x: number; z: number; /** Facing in the last frame. */ h?: number }
 /** Phase of every walking clip at which the man stands on his left foot and the right one passes it; half a round later the other way about (read off the bones; feet.test.ts checks it). Who sets off begins there, for his feet stood side by side; who changes from one walk to another keeps his step. */
-export const PASS: Partial<Record<ClipName, number>> = { walk: 0.09, walk_fast: 0.033, carry: 0.09, push: 0.1, carry_side: 0.86, wheel_roll_r: 0.1, wheel_roll_l: 0.6, push_car_side: 0.07, push_car_rear: 0.09, fetch_carry_l: 0.09, fetch_carry_r: 0.61, crew_walk: 0.08 };
+export const PASS: Partial<Record<ClipName, number>> = { walk: 0.09, walk_fast: 0.033, carry: 0.09, push: 0.1, carry_side: 0.86, wheel_roll_r: 0.1, wheel_roll_l: 0.6, wheel_carry: 0.09, push_car_side: 0.07, push_car_rear: 0.09, fetch_carry_l: 0.09, fetch_carry_r: 0.61, crew_walk: 0.08 };
 /** Who turns nearly on the spot also has to move his feet: metres of way that a turn by one radian counts for (estimate: a quarter turn takes one step). */
 const PIVOT = 0.45;
 /** Moves a gait on by the way really gone. `dt` = seconds of wall clock of the frame (StageFrame.dt), 0 when paused. Returns the clip of this frame. */

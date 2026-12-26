@@ -16,7 +16,7 @@ type Car = Pick<CarPose, "x" | "y" | "z" | "heading">;
 /** Metres of the car's way (0.03 m = 1 s). `take`: the man on the platform reaches for the tail; `across`: it is over the line; `front`: the first man's right hand goes to the chain; `lower`: down to the frame, when the guard iron of the car has passed the chain; `align`: from the runway over to the car's own place; then down on it until `down`, slings off at `unhook`. */
 export const DROP = { reach: 0.02, across: 0.11, take: 0.09, front: 0.2, lower: 0.215, hold: 0.265, align: 0.17, seat: 0.265, middle: 0.3, down: 0.365, unhook: 0.385, hover: 0.42, lift: 0.62, /** From the line to the place where the next motor hangs ready (m, to the car's left). */ from: 1.62 } as const;
 /** Middle between the two blocks, in the motor's own frame (m ahead), and their hand chains: ahead of the middle (front block, rear block), to either side of the trolley, height of the wheel. */
-export const HOOK = 26.7 * 0.0254, CHAIN = { ahead: [(13.7 + 4.85) * 0.0254, (-13.7 + 4.85) * 0.0254], half: 4.6 * 0.0254, /** With a motor in the slings the loops hang down beside it, not through it (front, rear). */ beside: [0.22, 0.33], wheel: 120 * 0.0254, length: 4.2 } as const;
+export const HOOK = 26.7 * 0.0254, CHAIN = { ahead: [(13.7 + 4.85) * 0.0254, (-13.7 + 4.85) * 0.0254], half: 4.6 * 0.0254, /** With a motor in the slings the loops hang down beside it, not through it (front, rear). */ beside: [0.22, 0.33], wheel: 120 * 0.0254, length: 4.4 } as const;
 /** The middle runway, metres from the south end: over the middle of the way on which the motor is seated. */
 export const RUNWAY = ZONES[10].startM + DROP.middle + HOOK;
 const ease = (u: number): number => { const v = u < 0 ? 0 : u > 1 ? 1 : u; return v * v * (3 - 2 * v); };
@@ -77,11 +77,13 @@ const RUN = 13, CYCLE = 0.5, STROKE = 0.7;
 const run = (a: number): number => RUN * (Math.max(0, Math.min(a, DROP.hold) - DROP.lower) + Math.max(0, Math.min(a, DROP.down) - DROP.seat));
 /** Where each man draws his chain to: beside the motor, before his outer shoulder (m to the car's left, from the start of the zone). */
 const DRAWN: [number, number][] = [[0.63, 1.45], [-0.33, 1.07]];
-/** Corners of a hand chain whose wheel is over (x, z): straight down while nobody holds it (k = 0), or drawn over to a hand at (hx, hz). The loop keeps its length. */
-export function chainPath(x: number, z: number, side: 1 | -1 = 1, hx = x + side * CHAIN.half, hz = z, k = 0): V3[] {
-  const top: V3 = [x + side * CHAIN.half, CHAIN.wheel, z], back: V3 = [x - side * CHAIN.half, CHAIN.wheel, z], u: V3 = [hx, 1.6, hz], l: V3 = [hx, 1.12, hz], to = Math.hypot(back[0] - hx, z - hz), f = Math.min(1, (0.234 * (1 - k) + 0.05 * k) / to), bx = hx + (back[0] - hx) * f, bz = hz + (z - hz) * f;
+/** Where a pull begins (m above the floor): before the man's chest, no higher than his chin. From 1.56 m the man on the floor had his elbow level with his shoulder (F84); the other one stands on the planks. Estimate. */
+const HIGH = [1.35, 1.56] as const;
+/** Corners of a hand chain whose wheel is over (x, z): straight down while nobody holds it (k = 0), or drawn over to a hand at (hx, hz). The loop keeps its length. `lower`: the stretch in his hand lies so much lower (m). */
+export function chainPath(x: number, z: number, side: 1 | -1 = 1, hx = x + side * CHAIN.half, hz = z, k = 0, lower = 0): V3[] {
+  const top: V3 = [x + side * CHAIN.half, CHAIN.wheel, z], back: V3 = [x - side * CHAIN.half, CHAIN.wheel, z], u: V3 = [hx, 1.6 - lower, hz], l: V3 = [hx, 1.12 - lower, hz], to = Math.hypot(back[0] - hx, z - hz), f = Math.min(1, (0.234 * (1 - k) + 0.05 * k) / to), bx = hx + (back[0] - hx) * f, bz = hz + (z - hz) * f;
   // what is left of the loop hangs between his hand and the other side of the wheel: its lowest point is found by halving
-  const low = Math.hypot(bx - hx, bz - hz), up = Math.hypot(bx - back[0], bz - z), rest = CHAIN.length - Math.hypot(top[0] - u[0], top[1] - u[1], z - hz) - 0.48; let p = -1, q = l[1];
+  const low = Math.hypot(bx - hx, bz - hz), up = Math.hypot(bx - back[0], bz - z), rest = CHAIN.length - Math.hypot(top[0] - u[0], top[1] - u[1], z - hz) - 0.48; let p = -1, q = l[1]; 
   for (let i = 0; i < 24; i++) { const c = (p + q) / 2; if (Math.hypot(low, l[1] - c) + Math.hypot(up, back[1] - c) > rest) p = c; else q = c; }
   return [top, u, l, [bx, (p + q) / 2, bz], back];
 }
@@ -89,7 +91,7 @@ export function chainPath(x: number, z: number, side: 1 | -1 = 1, hx = x + side 
 export function handChain(car: Car, slot: number): { path: V3[]; run: number; hand: V3 } {
   const { x, a } = hung(car), side = slot ? 1 : -1, z = B.southZ - (RUNWAY + CHAIN.ahead[slot]), r = run(a), from = slot ? DROP.across : DROP.lower - 0.005, k = ease((a - from) / (slot ? 0.03 : 0.02)) * (1 - ease((a - DROP.down - (slot ? 0.015 : 0)) / 0.01)); // let go, the rear one hangs beside him for half a second until he stands upright: at once it fell through his neck
   const free = x + side * CHAIN.beside[slot], hx = free + (car.x - DRAWN[slot][0] - free) * k, hz = z + (B.southZ - ZONES[10].startM - DRAWN[slot][1] - z) * k; // drawn over to him
-  const q = r / CYCLE + slot * 0.4, f = q - Math.floor(q); return { path: chainPath(x, z, side, hx, hz, k), run: r, hand: [hx, 1.56 - CYCLE * STROKE * (f < STROKE ? f / STROKE : 1 - ease((f - STROKE) / (1 - STROKE))), hz] };
+  const q = r / CYCLE + slot * 0.4, f = q - Math.floor(q); return { path: chainPath(x, z, side, hx, hz, k, slot ? 0 : (HIGH[1] - HIGH[0]) * k), run: r, hand: [hx, HIGH[slot] - CYCLE * STROKE * (f < STROKE ? f / STROKE : 1 - ease((f - STROKE) / (1 - STROKE))), hz] };
 }
 /** From here on his right hand lets go of the nose. */
 const LET = 0.16;

@@ -35,6 +35,8 @@ export interface Handling {
   carId: number | null;
   /** A wheel that is rolled forward along the car to its hub, not back along it: his other hand is then at it. */
   fore?: true;
+  /** 1913, a wheel: he lifts it where it stands and brings it in both hands (`move`), instead of rolling it to the hub. */
+  both?: true;
 }
 
 /** Standing with the hands high, at the rail, low before the knees, at the frame, on one knee, bent down. */
