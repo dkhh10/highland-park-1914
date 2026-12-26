@@ -50,7 +50,8 @@ type Pose = Pick<ManPose, "x" | "y" | "z" | "heading" | "action" | "target" | "c
 export const bound = (p: Pose): boolean => p.carrying !== null || !!p.handling && !FREE.has(p.handling.phase) || p.action === "push_truck" || p.action === "rest" && (p.target !== null || p.op === "stage.drive");
 
 /** Movements made as a whole, steps included, along the way and the facing of the choreography: at the wheel and at the motor on its hoist. Until 26 December the stance began a new stand in every picture in which
- *  the choreography turned such a man: both feet stayed where they were until he had turned by 90 degrees (his shins pointed backwards, F42) and while his foot went up on the rail (F62), then swung round in 0.2 s. */
+ *  the choreography turned such a man: both feet stayed where they were until he had turned by 90 degrees (his shins pointed backwards, F42) and while his foot went up on the rail (F62), then swung round in 0.2 s.
+ *  Only while the part binds him: such a clip is still shown for 0.2 s after he has let go, and then his own place, up to 0.24 m off, is reached by a step like any other. */
 export const STEPS_ITSELF = /^wheel_lift_|^hoist_lead$/;
 const BEFORE = /^wheel_(roll|hold)_/;
 /** Where a man who waits goes to lean, and which way he turns (waits.ts); without it his own place and facing. */
@@ -96,7 +97,7 @@ export function stand(s: Stance, p: Pose, clip: ClipName, n: number, dt: number,
   else if (dt > 0) { const k = Math.min(1, dt / (walks ? 0.12 : 0.4)); s.vx += ((p.x - s.px) / dt - s.vx) * k; s.vz += ((p.z - s.pz) / dt - s.vz) * k; }
   // whose work goes with the line; it runs along z, against it. A man who shifts his place otherwise (small steps without a walk) is seen by the way he makes
   const mz = !walks && (p.speed ?? 0) > RESTS ? (fresh || !s.stands || Math.abs(p.z - s.pz) < 0.2 * RESTS * dt ? -1 : Math.sign(p.z - s.pz)) : 0, mx = mz && !fresh && s.stands && Math.abs(p.x - s.px) > 0.02 * dt ? Math.sign(p.x - s.px) : 0, other = !!mz !== !!s.go.z || !!mx !== !!s.go.x; s.go.z = mz; s.go.x = mx;
-  s.px = p.x; s.pz = p.z; const own = STEPS_ITSELF.test(clip) && !/^(reach|grip)$/.test(p.handling?.phase ?? ""), goes = own && s.own; if (!goes) s.carried = own && !fresh && (BEFORE.test(s.clip) || s.clip === clip); s.own = own; if (s.carried) s.go.x = s.go.z = 0;
+  s.px = p.x; s.pz = p.z; const own = tied && STEPS_ITSELF.test(clip) && !/^(reach|grip)$/.test(p.handling?.phase ?? ""), goes = own && s.own; if (!goes) s.carried = own && !fresh && (BEFORE.test(s.clip) || s.clip === clip); s.own = own; if (s.carried) s.go.x = s.go.z = 0;
   let up = 0; if (hand && !walks) { // the clip has its work at one height; the arms make up the difference to the work he really has
     const [sy, sz] = pivotOf(clip), b = hand[2] - sz, a = hand[1] - sy, r = Math.hypot(a, b), at = Math.atan2(a, b); if ((works || p.handling) && p.target) up = Math.max(-LIFT, Math.min(LIFT, Math.asin(Math.max(-1, Math.min(1, ((p.target[1] - p.y) / size - sy) / r))) - at));
     s.hand[0] = hand[0] * size * wide; s.hand[1] = (sy + r * Math.sin(at + up)) * size; s.hand[2] = (sz + r * Math.cos(at + up)) * size * wide;

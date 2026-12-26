@@ -57,3 +57,16 @@ export async function strides(year: Year, seconds: number, who: (p: ManPose) => 
   });
   return out;
 }
+/** Ways of the hips over the floor (m) of more than `most` between two pictures (33 ms), as drawn: of the men `who` names, and until a second and a half after. */
+export async function leaps(year: Year, seconds: number, who: (p: ManPose) => boolean, most: number, o: { from?: number; men?: Awaited<ReturnType<typeof module_>> } = {}): Promise<{ men: number; far: { id: string; t: number; clip: string; way: number }[] }> {
+  const { men, crowd } = o.men ?? (await module_()), dt = 0.033, far: { id: string; t: number; clip: string; way: number }[] = [], last = new Map<string, number>(), old = new Map<string, { i: number; x: number; z: number }>(); men.setYear!(year);
+  run(year, seconds, (f, i) => {
+    if (i * dt < (o.from ?? 0)) return; for (const p of f.men) if (who(p)) last.set(p.id, i);
+    const some = f.men.filter((p) => i - (last.get(p.id) ?? -99) < 45); men.update({ ...f, men: some, dt } as StageFrame);
+    for (const p of some) {
+      const m = men.dev.slotOf(p.id) as { slot: number; body: string; plays: { clip: string }[] } | null; if (!m) continue; const r = m.slot * crowd.stride * 4, G = LEGS[m.body], a = at(crowd.data, r + LEG_BONES.L.thigh * 12, G.L.hip), b = at(crowd.data, r + LEG_BONES.R.thigh * 12, G.R.hip), o0 = r + crowd.h.bones * 12 + 40, w = { x: crowd.data[o0], z: crowd.data[o0 + 2] }, h = { i, x: (a[0] + b[0]) / 2 + w.x, z: (a[2] + b[2]) / 2 + w.z }, q = old.get(p.id);
+      if (q && q.i === i - 1) { const way = Math.hypot(h.x - q.x, h.z - q.z); if (way > most) far.push({ id: p.id, t: i * dt, clip: m.plays.map((x) => x.clip).join("+"), way }); } old.set(p.id, h);
+    }
+  });
+  return { men: last.size, far };
+}

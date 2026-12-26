@@ -2,7 +2,8 @@
 import { existsSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { CLIPS } from "../clipdata";
-import { FILE, module_, quickest, strides, type Moment } from "./quick";
+import { LEAP } from "../../cars/test/clash";
+import { FILE, leaps, module_, quickest, strides, type Moment } from "./quick";
 
 /**
  * Hips up and down (m/s). A man who lets himself fall from standing into a deep crouch (0.45 m) reaches 3 m/s at the very end, one who goes down
@@ -50,4 +51,8 @@ describe.skipIf(!existsSync(FILE))("as fast as a person", async () => {
     // breath and weight: in a second hips, shoulders or head go at least 6 mm (estimate)
     expect.soft(worst(l, (m) => m.phase !== "move" && m.life < 0.006), "frozen").toEqual([]);
   }, 120_000);
+  // the clip is shown for 0.2 s after he has let go; there his own place, up to 0.24 m off, was taken in one picture
+  it("lets nobody leap who lets go of a wheel or a motor, 1914", async () => {
+    const r = await leaps("1914", 190, (p) => /^wheel/.test(p.handling?.part ?? "") || p.handling?.part === "hoist_motor", LEAP, { men, from: 70 }); expect(r.men).toBeGreaterThan(8); expect(r.far.slice(0, 8)).toEqual([]);
+  }, 170_000);
 });
