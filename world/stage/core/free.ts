@@ -12,7 +12,9 @@ export function freeWay(p: P2, q: P2, boxes: Box[], men: Who[]): P2[] | null {
   const mark = (a: number, b: number, c: number, d: number, hit: (x: number, z: number) => number): void => { for (let i = Math.max(0, cell(a, x0)); i <= Math.min(n - 1, cell(b, x0)); i++) for (let k = Math.max(0, cell(c, z0)); k <= Math.min(n - 1, cell(d, z0)); k++) { const v = hit(x0 + i * CELL, z0 + k * CELL); if (v > cost[i * n + k]) cost[i * n + k] = v; } };
   // near his own place and where he is now he may be close to a thing; nobody walks through the thing itself
   const loose = (x: number, z: number): boolean => Math.hypot(x - p[0], z - p[1]) < 0.35 || Math.hypot(x - q[0], z - q[1]) < 0.6;
-  for (const b of boxes) mark(b.x0 - SKIN, b.x1 + SKIN, b.z0 - SKIN, b.z1 + SKIN, (x, z) => (x <= b.x0 - SKIN || x >= b.x1 + SKIN || z <= b.z0 - SKIN || z >= b.z1 + SKIN ? 0 : loose(x, z) ? 6 : 1e6));
+  // half a cell more, or a thin thing would lie between two points of the grid; one he is in already, or in which his place lies, lets him
+  const has = (b: Box, x: number, z: number, r: number): boolean => x > b.x0 - r && x < b.x1 + r && z > b.z0 - r && z < b.z1 + r, within = (b: Box, x: number, z: number): boolean => has(b, x, z, CELL / 2 + 0.001) && !has(b, p[0], p[1], 0) && !has(b, q[0], q[1], 0);
+  for (const b of boxes) mark(b.x0 - SKIN, b.x1 + SKIN, b.z0 - SKIN, b.z1 + SKIN, (x, z) => (x <= b.x0 - SKIN || x >= b.x1 + SKIN || z <= b.z0 - SKIN || z >= b.z1 + SKIN ? 0 : loose(x, z) && !within(b, x, z) ? 6 : 1e6));
   for (const m of men) mark(m.x - MAN, m.x + MAN, m.z - MAN, m.z + MAN, (x, z) => (Math.hypot(x - m.x, z - m.z) >= MAN ? 0 : loose(x, z) ? 4 : m.moving ? 8 : 1e6));
   const start = cell(p[0], x0) * n + cell(p[1], z0), gi = cell(q[0], x0), gk = cell(q[1], z0), far = !inside(gi, gk), h = (i: number, k: number): number => Math.hypot(i - gi, k - gk);
   const best = new Float32Array(n * n).fill(Infinity), from = new Int32Array(n * n).fill(-1), done = new Uint8Array(n * n), heap: [number, number][] = [[0, start]]; best[start] = 0; cost[start] = 1;
