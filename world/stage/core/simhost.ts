@@ -2,9 +2,9 @@
 // line as it stands after one shift). Same worker, same code and same JSON as the scorer.
 
 import { warmupMs, type Layout, type ParamTable, type SimEvent, type ViewState } from "../../../sim/src/index";
-import { spawnSimWorker } from "../../../sim/worker/spawn";
-import type { SimClient } from "../../../sim/worker/client";
+import { SimClient, type WorkerLike } from "../../../sim/worker/client";
 import type { StageFrame, Year } from "../contract";
+import { thaw, type SeekAway, type Sought } from "./away";
 import { Director, STAGE_EVENTS } from "./director";
 import { ofRecord } from "./record";
 
@@ -22,6 +22,8 @@ export const SPEEDS = [1, 2, 5, 15, 60, 300, 1000] as const;
 /** Warm-up pieces, only to report progress. */
 const CHUNK = 30 * 60 * 1000;
 
+const spawnPlant = (name: string): WorkerLike => new Worker(new URL("./plant.worker.ts", import.meta.url), { type: "module", name }) as unknown as WorkerLike;
+
 export class YearSim {
   director!: Director;
   layout!: Layout;
@@ -35,8 +37,12 @@ export class YearSim {
   private newest: ViewState | null = null;
   ready = false;
 
-  constructor(readonly year: Year, private readonly seed = 1) {
-    this.client = spawnSimWorker(`sim-${year}`);
+  private asked = 0;
+  private readonly waiting = new Map<number, (r: Sought) => void>();
+
+  constructor(readonly year: Year, private readonly seed = 1, private readonly worker: WorkerLike = spawnPlant(`sim-${year}`)) {
+    worker.addEventListener("message", ({ data }) => { const r = data as Sought; if (r.stage === "sought") { this.waiting.get(r.id)?.(r); this.waiting.delete(r.id); } });
+    this.client = new SimClient(worker);
     this.client.onEvents((e) => { for (const x of e) this.events.push(x); });
   }
 
@@ -130,5 +136,16 @@ export class YearSim {
     this.director.finest = fine;
     this.t = end;
     return f;
+  }
+  /** The same, all of it in the worker (away.ts): the page goes on meanwhile. Nothing else may be asked of this plant until it is there. */
+  async seekAway(seconds: number, lead = 20, step = 0.1): Promise<StageFrame> {
+    while (this.busy) await new Promise((ok) => setTimeout(ok, 2)); // the live clock's last request is still on its way
+    const id = ++this.asked, ask: SeekAway = { stage: "seek", id, year: this.year, origin: this.origin, seconds, lead, step, trucks: "truckNo" in this.director.choreo ? this.director.choreo.truckNo : 0 };
+    const r = await new Promise<Sought>((ok) => { this.waiting.set(id, ok); this.worker.postMessage(ask); });
+    if ("error" in r) throw new Error(r.error);
+    const was = this.director;
+    this.director = thaw(r.state); this.director.finest = was.finest;
+    this.events = []; this.newest = null; this.viewT = r.viewT; this.t = r.t;
+    return this.director.picture();
   }
 }
