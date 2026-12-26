@@ -1,10 +1,10 @@
 // The ride with one car in a real browser, from the key to the end: does the picture ever stand still, above all where one scene goes over into the next (F82)?
-//   tools/gpu_lock.sh ride-live npx tsx world/stage/core/test/ride.ui.ts [--size 1600x900] [--until 100] [--spare 0: without the second plant, as it was]
+//   tools/gpu_lock.sh ride-live npx tsx world/stage/core/test/ride.ui.ts [--size 1600x900] [--until 130] [--spare 0: without the second plant, as it was]
 import { loadavg } from "node:os";
 import { resolve } from "node:path";
 
 const arg = (n: string, d: string) => { const i = process.argv.indexOf(`--${n}`); return i > 0 ? process.argv[i + 1] : d; };
-const [W, H] = arg("size", "1600x900").split("x").map(Number), until = Number(arg("until", "105"));
+const [W, H] = arg("size", "1600x900").split("x").map(Number), until = Number(arg("until", "130"));
 /** Longest time one and the same picture may stand (s). */
 const HOLD = 0.3;
 const { createServer } = await import("vite");
