@@ -3,10 +3,10 @@
 import type { Box } from "./agent";
 
 type P2 = [number, number];
-const CELL = 0.1, REACH = 3.2, SKIN = 0.21, MAN = 0.42, /** So near he passes one who stands, sideways, when there is no other way (m, axis to axis; estimate). */ PAST = 0.26;
+const CELL = 0.1, REACH = 3.2, SKIN = 0.21, MAN = 0.42, /** So near he passes one who stands, sideways, when there is no other way for long (m, axis to axis; estimate). */ PAST = 0.26;
 interface Who { x: number; z: number; moving: boolean }
 
-/** Way from p to q (or to the edge of the window in its direction) round boxes and men; null if there is none. */
+/** Way from p to q (or to the edge of the window in its direction) round boxes and men; null if there is none. `tight`: close past one who stands. */
 export function freeWay(p: P2, q: P2, boxes: Box[], men: Who[], tight = false): P2[] | null {
   const n = Math.ceil((2 * REACH) / CELL) + 1, x0 = p[0] - REACH, z0 = p[1] - REACH, cost = new Float32Array(n * n).fill(1), cell = (v: number, o: number): number => Math.round((v - o) / CELL), inside = (i: number, k: number): boolean => i >= 0 && k >= 0 && i < n && k < n;
   const mark = (a: number, b: number, c: number, d: number, hit: (x: number, z: number) => number): void => { for (let i = Math.max(0, cell(a, x0)); i <= Math.min(n - 1, cell(b, x0)); i++) for (let k = Math.max(0, cell(c, z0)); k <= Math.min(n - 1, cell(d, z0)); k++) { const v = hit(x0 + i * CELL, z0 + k * CELL); if (v > cost[i * n + k]) cost[i * n + k] = v; } };
@@ -26,8 +26,7 @@ export function freeWay(p: P2, q: P2, boxes: Box[], men: Who[], tight = false): 
     if (far ? i === 0 || k === 0 || i === n - 1 || k === n - 1 : i === gi && k === gk) { end = o; break; }
     for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) { if ((!a && !b) || !inside(i + a, k + b)) continue; const w = (i + a) * n + k + b; if (done[w] || cost[w] >= 1e6 || (a && b && (cost[(i + a) * n + k] >= 1e6 || cost[i * n + k + b] >= 1e6))) continue; const g = best[o] + Math.hypot(a, b) * cost[w]; if (g < best[w] - 1e-6) { best[w] = g; from[w] = o; push([g + h(i + a, k + b), w]); } }
   }
-  // shut in between a car and men who stand at their work (29 s at stand 21): he squeezes past one of them, and only then
-  if (end < 0) return tight ? null : freeWay(p, q, boxes, men, true);
+  if (end < 0) return null;
   const line: P2[] = []; for (let o = end; o >= 0; o = from[o]) line.unshift([x0 + ((o / n) | 0) * CELL, z0 + (o % n) * CELL]);
   // straight where nothing is between
   const sees = (a: P2, b: P2): boolean => { const L = Math.hypot(b[0] - a[0], b[1] - a[1]), m = Math.ceil(L / 0.05); for (let s = 1; s < m; s++) if (cost[cell(a[0] + ((b[0] - a[0]) * s) / m, x0) * n + cell(a[1] + ((b[1] - a[1]) * s) / m, z0)] > 1) return false; return true; };

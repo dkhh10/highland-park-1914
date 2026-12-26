@@ -60,6 +60,8 @@ const TURN_LOADED = 2.2;
 const GO_WITH = 0.15;
 /** Who gets no nearer for so long (s) goes round the man in his way, so far behind him (m). Estimates. */
 const HELD = 0.7, ROOM = 0.62;
+/** After so many seconds shut in he squeezes past (estimate). */
+const SHUT = 2;
 /** Pace of the last centimetres to such a place (m/s). */
 const FIX = 0.6;
 /** A walking man keeps out of the way of others: how far ahead he sees them, room from middle to middle, and how fast he steps aside (m, m/s). Estimates. */
@@ -132,11 +134,13 @@ export class Agent {
     if (Math.hypot(this.x - this.mark[0], this.z - this.mark[1]) > 0.25) { this.mark = [this.x, this.z]; this.idle = 0; } else this.idle += dt;
     if (this.idle < 1) return false; this.idle = 0; return true;
   }
+  /** How often in a row, a second apart, there was no way: shut in between a car and men who stand at their work (29 s at stand 21). Then he squeezes past one of them; at once would be too early, the crews came later with their axles (crews.test.ts). */
+  private shut = 0;
   /** Takes a new way as far as the first point of the old one that can be reached, or to his place. */
   goFree(boxes: Box[], men: Agent[]): void {
     const near = boxes.filter((b) => b.x1 > this.x - 4 && b.x0 < this.x + 4 && b.z1 > this.z - 4 && b.z0 < this.z + 4), others = men.filter((o) => o !== this && Math.abs(o.x - this.x) < 4 && Math.abs(o.z - this.z) < 4), last = this.path.length - 1;
     let k = 0; while (k < last && (Math.hypot(this.path[k][0] - this.x, this.path[k][1] - this.z) < 1.5 || near.some((b) => this.path[k][0] > b.x0 - 0.21 && this.path[k][0] < b.x1 + 0.21 && this.path[k][1] > b.z0 - 0.21 && this.path[k][1] < b.z1 + 0.21))) k++;
-    const w = freeWay([this.x, this.z], this.path[k], near, others); if (!w) return;
+    const w = freeWay([this.x, this.z], this.path[k], near, others, this.shut >= SHUT); if (!w) { this.shut++; return; } this.shut = 0;
     this.path = [...w, ...this.path.slice(k + (Math.hypot(w[w.length - 1][0] - this.path[k][0], w[w.length - 1][1] - this.path[k][1]) < 0.05 ? 1 : 0))]; this.left = length([this.x, this.z], this.path); this.free = true; this.stood = 0; this.least = Infinity; this.round = [];
   }
   /** Round behind the back of a man who stands at his work, then to his own place from behind. */
