@@ -23,22 +23,21 @@ const LATER = 1.9;
 /** Cars of the simulation (seed 1) and their hours: found by looking through both years (test: they are still there). 1913: the stand of the window row where in 1914 the motor comes down. */
 export const RIDE: Record<Year, { car: number; scenes: Scene[]; /** Men who must have hold of it before it goes. */ there: number; /** The year is over when it is so far on its way. */ gone(c: CarPose): boolean }> = {
   "1913": {
-    car: 2136, there: 2, gone: (c) => c.x > wx(801.25) + 1.6,
+    car: 2422, there: 2, gone: (c) => c.x > wx(801.25) + 1.6,
     scenes: [
-      { from: 732.3, to: [746.3, 776] }, // the hall; three men bring the frame
-      { from: 1088.6, to: [1095.4, 1118], lead: [20.6, 0.1] }, // the motor
-      { from: 1152, to: [1156.4, 1188] }, // dash and steering wheel
-      { from: 1482.2, to: [1484], lead: [22.2, 0.1] }, // two men take it out
+      { from: 5414.8, to: [5427, 5445] }, // the hall; three men bring the frame
+      { from: 5551.4, to: [5564.6, 5612] }, // two men roll the front wheels up and put them on
+      { from: 5838, to: [5845.4, 5867], lead: [20, 0.1] }, // the motor
+      { from: 6365.2, to: [6366.4], lead: [23, 0.1] }, // two men take it out
     ],
   },
   "1914": {
-    car: 701, there: 1, gone: (c) => c.x > HALL.maxX + 3.5,
+    car: 701, there: 1, gone: (c) => c.x > HALL.maxX + 0.4,
     scenes: [
-      { from: 872.6, to: [873.6, 922.2, 929.3, 1044] }, // the hall starts to move; the motor on its hoist
-      { from: 1456.3, to: [1463.9, 1490] }, // dash and steering wheel
-      { from: 2455.3, to: [2461.3, 2490] }, // wheels
+      { from: 880, to: [880.1, 925.8, 930.2, 1029] }, // the hall starts to move; the motor on its hoist
+      { from: 2436, to: [2436.1, 2452.6, 2462, 2486] }, // the front wheels, rolled up from their row
       // Off the chain, the driver. The choreography knows this car only while it is on the line, so it is set up there and runs on unseen.
-      { from: 3793.8, to: [3797], lead: [355, 0.4] },
+      { from: 3794.4, to: [3797], lead: [355, 0.4] },
     ],
   },
 };
@@ -50,7 +49,7 @@ const PATIENCE = 240, LAST = 24;
 /** The mount: eye and the point it looks at, chassis-local: ahead, to the left, above the tyre plane (m); and for the driver, a little back. */
 export const MOUNT = { eye: [-1.0, 0, 1.66], at: [1.7, 0, 0.75] } as const, BACK = { eye: [-2.3, 0.3, 1.8], at: [1.5, 0, 0.9] } as const;
 /** 1913 begins here, over the row; after so many seconds the eye goes to the stand, in so many. */
-const OPEN = { eye: [wx(800.3), 2.45, wz(237)] as V3, yaw: -0.08, pitch: -0.12, still: 2, go: 5.8 };
+const OPEN = { eye: [wx(800.3), 2.45, wz(237)] as V3, yaw: -0.08, pitch: -0.12, still: 1.6, go: 5.4 };
 /** The end of 1913: seconds of the turn along the row, to where the mount of 1914 will be, and of standing there. */
 const ROUND = { go: 3.2, still: 0.4 };
 /** The mount backs off for the driver: seconds after the car's last scene has begun, and how long. The car stands meanwhile. */

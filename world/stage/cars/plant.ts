@@ -3,10 +3,11 @@
 // world/blender/stage/cars/plant.py. Everything here is an estimate of arrangement unless facts_cars.md says otherwise.
 import * as THREE from "three/webgpu";
 import type { CarPose, ManPose, PilePose, StageFrame, WalkBlocker } from "../contract";
-import { A, B, local, COLUMN_HALF, COLUMN_X, COLUMN_Z, EAST, NORTH, ZONES, standAt, standHeading, wx, wz, FT } from "../core/plan";
+import { A, B, local, COLUMN_HALF, COLUMN_X, COLUMN_Z, EAST, KIT_AT, NORTH, ZONES, standAt, standHeading, wx, wz, FT } from "../core/plan";
 import { CHASSIS_LAYOUT, polylineAt } from "../../src/chassisLayout";
 import type { Part } from "./batch";
 import { isCrewed, pileAt } from "../crew";
+import { AT_CAR, wheelInKit } from "../core/wheelsA";
 import { CHAIN, DROP, dropAt, chainPath, handChain, hoistSpot, hung } from "../hoist";
 import { ROW_FULL, ROW_PITCH, WHEEL, rowPlace } from "../handling";
 import { AXLE_Z, IN, ease, carMatrix, groupsOf, runOut } from "./car";
@@ -78,10 +79,11 @@ export class Loads {
       case "frame": return this.group(GROUPS_OF.frame, pose(truck ? 20 : 0, j(1, 0.6), i * 7.2, 0, 0, j(2, 1)));
       case "wheels": {
         const out: Item[] = [];
+        // beside a stand they stand on their treads, as they were set down: a wheel is rolled to its hub (core/wheelsA.ts)
+        if (kit) { AT_CAR.forEach((at, k) => { const w = wheelInKit(at, i), t = 0.05 * (hash(i * 5.3 + k) - 0.5); out.push([k < 2 ? "wheel_f" : "wheel_r", new THREE.Matrix4().makeTranslation(w.l - KIT_AT.wheels[1], WHEEL.r * Math.cos(t), w.a - KIT_AT.wheels[0]).multiply(O.makeRotationY(w.turn)).multiply(O.makeRotationZ(t)).multiply(O.makeRotationX(hash(i * 3 + k) * 6.28))]); }); return out; }
         for (let k = 0; k < 4; k++) {
           const w = i * 4 + k, g = k < 2 ? "wheel_f" : "wheel_r";
-          if (kit) out.push([g, pose(j(k, 0.8), j(k + 9, 0.8), 2.2 + k * 4.3, -90 + 0.01, 0, 0).multiply(pose(0, 0, 0, 0, hash(k + 3) * 360, 0))]);
-          else { const row = w % 4, col = (w >> 2) % 2, tier = w >> 3; out.push([g, pose(col ? 15.6 : -15.4, -8.4 + row * 5.0, 15.2 + tier * 28.6, 0, 0, 0).multiply(pose(0, 0, 0, 0, hash(w) * 360, 0))]); }
+          { const row = w % 4, col = (w >> 2) % 2, tier = w >> 3; out.push([g, pose(col ? 15.6 : -15.4, -8.4 + row * 5.0, 15.2 + tier * 30.2, 0, 0, 0).multiply(pose(0, 0, 0, 0, hash(w) * 360, 0))]); }
         }
         return out;
       }
@@ -187,6 +189,8 @@ export class Plant {
     }
     const here = new Set(f.piles.map((p) => p.id)); for (const k of this.laid) if (!here.has(k)) this.laid.delete(k);
     this.wanted.clear(); for (const m of f.men) if (m.handling && isCrewed(m.handling.part) && m.handling.carId !== null) { const c = f.cars.find((q) => q.id === m.handling!.carId); if (c) this.wanted.add(`kit.${standNear(c.x, c.z)}.${m.handling.part}`); }
+    const gone = new Set<string>(); for (const m of f.men) if (m.handling?.part.startsWith("wheel_") && m.handling.carId !== null) { const c = f.cars.find((q) => q.id === m.handling!.carId); if (c) { const k = `kit.${standNear(c.x, c.z)}.wheels`; this.wanted.add(k); if (m.handling.phase !== "reach" && m.handling.phase !== "grip") gone.add(`${k}.${m.handling.at}`); } }
+    for (const c of on.values()) for (const w of c.fitted ?? []) if (w.startsWith("wheel_")) gone.add(`kit.${standNear(c.x, c.z)}.wheels.${w.slice(6)}`);
     for (const p of f.piles) {
       const comp = componentOf(p.part);
       if (p.id.startsWith("dock.")) {
@@ -196,11 +200,14 @@ export class Plant {
         for (let i = 0; i < n; i++) this.items(this.loads.unit(comp, i, "truck"), up, `${p.id}/${i}`, i);
       } else {
         const i = Number(p.id.split(".")[1]), spot = standAt(i), own = { ...spot, y: 0, heading: standHeading(spot.row) }, [px, pz] = isCrewed(comp) ? local(own.x, own.z, own.heading, ...pileAt(comp, own)) : [p.x, p.z];
-        const base = at(px, 0, pz, isCrewed(comp) ? own.heading : p.heading + (hash(p.x * 3 + p.z) - 0.5) * 0.1); // what several men lift lies where their grips are (crew.ts)
+        const base = at(px, 0, pz, isCrewed(comp) || comp === "wheels" ? own.heading : p.heading + (hash(p.x * 3 + p.z) - 0.5) * 0.1); // what several men lift lies where their grips are (crew.ts)
         this.kitAt.set(p.id, base);
         // the simulation has nobody who takes a part from the truck and lays it down: it lies there as soon as the visitor does not look at the place or men stand before it, at the latest when somebody reaches for it
         if (!this.laid.has(p.id) && f.dt * f.speed > 0 && f.dt * f.speed < 1 && this.running && !this.wanted.has(p.id) && !this.hidden(this.loads.unit(comp, 0, "kit").map(([part, m]) => [part, new THREE.Matrix4().multiplyMatrices(base, m)] as const))) continue;
         this.laid.add(p.id);
+        if (comp === "wheels") { // each has its number and keeps it when others are taken; the one that is rolled away goes on as it stood
+          this.loads.unit(comp, i, "kit").forEach(([part, m], k) => { if (gone.has(`${p.id}.${AT_CAR[k]}`)) return; const w = new THREE.Matrix4().multiplyMatrices(base, m); this.put(part, `${p.id}/${k}`, w, hash(p.z + k)); this.rowWheels.push(w); }); continue;
+        }
         this.items(this.loads.unit(comp, 0, "kit"), base, p.id, hash(p.z) * 100);
       }
     }

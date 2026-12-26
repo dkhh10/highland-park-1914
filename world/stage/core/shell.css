@@ -30,7 +30,7 @@ body.ready #bar { opacity: 0; }
 #time output { min-width: 44px; text-align: center; font-variant-numeric: tabular-nums; }
 #caption { position: absolute; left: clamp(20px, 4vw, 60px); top: clamp(20px, 5vh, 56px); max-width: 46vw; opacity: 0; text-shadow: 0 1px 8px rgba(0, 0, 0, 0.7); }
 #caption b { display: block; font-family: "Didot", "Bodoni 72", "Playfair Display", Georgia, serif; font-weight: 400; font-size: clamp(40px, 6vw, 84px); line-height: 1; margin-bottom: 8px; }
-#caption span { display: block; font-size: clamp(19px, 2.1vw, 34px); line-height: 1.35; max-width: 26ch; text-wrap: balance; }
+#caption span { display: block; font-size: clamp(19px, 2.1vw, 34px); line-height: 1.35; max-width: 26ch; text-wrap: balance; /* the face pulls "September. The" together */ font-kerning: none; word-spacing: 0.16em; }
 /* a quiet dark ground in the corner behind words that lie over bright windows */
 #caption::before, #trace-note::before { content: ""; position: absolute; z-index: -1; top: calc(-1 * clamp(20px, 5vh, 56px)); bottom: -110px; pointer-events: none; }
 #caption::before { left: calc(-1 * clamp(20px, 4vw, 60px)); right: -45%; background: radial-gradient(farthest-side ellipse at 0 0, rgba(9, 7, 5, 0.86), rgba(9, 7, 5, 0.7) 45%, rgba(9, 7, 5, 0)); }

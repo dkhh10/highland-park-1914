@@ -14,13 +14,14 @@ import { CARRY, CREW, GANG_PLACES, HAUL, HAUL_PACE, HAUL_TOP, KIT_USED_AT, ON_CA
 import { A, CAR, FT, COLUMN_X, COLUMN_Z, columnBox, EAST, HALL, KIT_AT, NORTH, SHAFTS_FT, TRUCK_OPENINGS_Z, WAIT_SPOTS, local, standAt, standHeading, wx, wz, B } from "./plan";
 import { routeA, type P2 } from "./route";
 import { Track } from "./track";
+import { WheelCrewA } from "./wheelsA";
 import { freeFor, gives, inWay, prepare, wayOut, type Way } from "./way";
 
 type Gang = FloorView["gangs"][number];
 type Round = FloorView["rounds"][number];
 const COLUMN_BOXES: Box[] = [...COLUMN_X.flatMap((_, i) => COLUMN_Z.map((z) => columnBox(i, z))), ...SHAFTS_FT.map((s) => ({ x0: wx(s.X[0]), x1: wx(s.X[1]), z0: wz(s.Y[1]), z1: wz(s.Y[0]) }))];
 /** Men after a truck, one behind the other (m). */
-const FILE = 0.75;
+const FILE = 0.88;
 /** So long before the part comes down who helps with it takes his exact place (ms, estimate). */
 const SET = 600;
 /** To the next heavy part he walks as fast as he must to be there when its operation begins, up to where walking turns into running (m/s, estimate): he need not run then. */
@@ -80,6 +81,8 @@ export class ChoreoA {
   private workers = new Map<string, WorkerView>();
   private gangs = new Map<string, Gang>();
   private jump = true;
+  /** The third step: the wheels, each in a man's hands from the kit to its hub. */
+  readonly wheels = new WheelCrewA();
 
   constructor(layout: Layout, params: ParamLike[]) {
     const f = layout.transports.find((t) => t.floor)?.floor;
@@ -96,7 +99,7 @@ export class ChoreoA {
   reset(): void {
     this.jump = true;
     this.runs = []; this.leaving = []; this.parked = [];
-    this.idle.clear(); this.spotTaken.fill(0); this.pushers.clear(); this.lifted.clear(); this.last.clear(); this.kits.clear(); this.units.clear();
+    this.idle.clear(); this.spotTaken.fill(0); this.pushers.clear(); this.wheels.reset(); this.lifted.clear(); this.last.clear(); this.kits.clear(); this.units.clear();
     for (const a of this.men) a.placed = false;
   }
 
@@ -210,6 +213,11 @@ export class ChoreoA {
         const spot = crewSpot(c.id as CrewPart, this.places(c.id, crew.length, stand).indexOf(j), { x: s.x, y: 0, z: s.z, heading: h }, 0);
         return { key: `lift:${stand}:${c.id}`, ...spot, action: g.state === "resting" ? "rest" : "wait", reach: "waist", op: null, progress: -1, target: null, carrying: null, by: g.endT ? g.endT : undefined, max: BRISK_WALK };
       }
+    }
+    if (step === WHEELS && i < 2) { // each has two wheels of the car
+      const base = { key: `wheels:${stand}`, reach: "low" as const, op: op?.id ?? null, progress: op ? prog : -1, carrying: null };
+      if (op && g.state === "working") { const q = this.wheels.goal(stand, this.units.get(stand)?.unit ?? -1, this.carAt(stand), i as 0 | 1, op, t); return { ...base, ...q, fixed: true, action: q.handling ? "work" : "wait", going: "walk", max: 1.6 }; }
+      return { ...base, ...this.wheels.waits(this.carAt(stand), stand, i as 0 | 1), action: g.state === "resting" ? "rest" : "wait", target: null, by: g.state === "walking" && g.endT ? g.endT : undefined };
     }
     if (g.state === "waiting_part" || (g.state === "resting" && !op)) {
       const [a, l] = WAIT_PLACES[i % WAIT_PLACES.length], [x, z] = local(s.x, s.z, h, a, l);
@@ -749,8 +757,8 @@ export class ChoreoA {
   /** Do several men carry it here? A gang of one brings it alone. */
   private byGroup(id: string, men: number): id is CrewPart { return isCrewed(id) && men >= Math.min(2, HAUL[id].men.length); }
   /** Components of the running step that are on the car already: what a group carries, from the moment they let go of it. */
-  private fitted(stand: number, r: { step: number; progress: number; men: number }, t: number): string[] {
-    return this.comps.filter((c) => { if (this.steps.indexOf(c.step) !== r.step) return false; const q = this.lifted.get(`${stand}:${c.id}`); return this.byGroup(c.id, r.men) ? !!q && t >= q.on : r.progress > (KIT_USED_AT[c.id] ?? 0.1); }).map((c) => c.id);
+  private fitted(stand: number, r: { step: number; progress: number; men: number; startT: number; endT: number }, t: number): string[] {
+    return this.comps.filter((c) => { if (this.steps.indexOf(c.step) !== r.step) return false; const q = this.lifted.get(`${stand}:${c.id}`); if (c.id === "wheels") return false; return this.byGroup(c.id, r.men) ? !!q && t >= q.on : r.progress > (KIT_USED_AT[c.id] ?? 0.1); }).map((c) => c.id).concat(r.step + 1 === WHEELS ? this.wheels.fitted(stand, this.units.get(stand)?.unit ?? -1, this.carAt(stand), r, t, r.men) : []);
   }
 
   private buildCars(t: number): void {
@@ -785,7 +793,7 @@ export class ChoreoA {
         if (!have.has(c.id) || this.lifted.has(`${L.index}:${c.id}`)) continue;
         const step = this.steps.indexOf(c.step);
         if (step < due) continue;
-        if (r && step === r.step) {
+        if (r && step === r.step && c.id !== "wheels" /* those that are taken are left out where the kit is drawn (cars/plant.ts) */) {
           // off the floor when its crew lifts it; without a crew when it is on the car
           const crew = CREW[c.id]?.men.some((m) => m < r.men), q = this.timing(c.id, r);
           if (t >= q.on && !this.byGroup(c.id, r.men)) continue;
@@ -823,6 +831,8 @@ interface Lifted { t: number; on: number; ms: Record<"reach" | "grip" | "lift" |
 /** Two men with the front axle (32 kg, facts_cars) go at a walk when they are late. At 0.9 m/s its crew fell farther behind with every car once they took 1 s to go down (F73). Estimate. */
 const AXLE_BRISK = 1.3;
 const BRISK = { reach: 1, grip: 0.4, lift: 0.88, seat: 0.63, release: 0.6 } as const, HANDS = ["reach", "grip", "lift", "seat"] as const, HAUL_BRISK = 0.9;
+/** Step of the gang that puts the wheels on. */
+const WHEELS = 3;
 /** After this a part whose group never came is on the car without them (ms). */
 const OWED = 25000;
 /** A finished car: a man takes hold of it, and leans his weight against it before it rolls (ms, estimates). */

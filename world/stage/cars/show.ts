@@ -48,7 +48,7 @@ export class Show {
     this.carry.hands(f);
     this.taken(f);
     this.cars(f);
-    if (f.year === "1913") this.plant.year1913(f, this.blockers); else { this.plant.eyeZ = eyeZ; this.plant.rowWheels = []; this.plant.year1914(f, this.blockers); this.row = this.plant.rowWheels; }
+    if (f.year === "1913") { this.plant.rowWheels = []; this.plant.year1913(f, this.blockers); this.row = this.plant.rowWheels; } else { this.plant.eyeZ = eyeZ; this.plant.rowWheels = []; this.plant.year1914(f, this.blockers); this.row = this.plant.rowWheels; }
   }
 
   /** Wheels that a man rolls or lifts now, by car and place, and how each of them is turned about its axle. */

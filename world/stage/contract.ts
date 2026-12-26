@@ -33,6 +33,8 @@ export interface Handling {
   u: number; ms: number;
   /** Car it goes on; null when that is not known yet. */
   carId: number | null;
+  /** A wheel that is rolled forward along the car to its hub, not back along it: his other hand is then at it. */
+  fore?: true;
 }
 
 /** Standing with the hands high, at the rail, low before the knees, at the frame, on one knee, bent down. */

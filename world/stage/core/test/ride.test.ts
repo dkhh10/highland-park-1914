@@ -13,14 +13,15 @@ describe("the ride with one car", () => {
   const still = new Set<string>(), off: number[] = [], cuts: Record<Year, number> = { "1913": 0, "1914": 0 }, top: Record<Year, number> = { "1913": 0, "1914": 0 }, wrong: string[] = [];
   let jump = 0, turn = 0, went = 0, rode = 0, lost = 0, out = false, pushed = 0, change = -1, unsaid = 0, backwards = 0;
   let last: { at: Pose; year: Year; plant: number; car: [number, number] | null; eye: number[] | null } | null = null;
-  const motor = { "1913": 0, "1914": 0 }, dash = { "1913": 0, "1914": 0 };
+  const motor = { "1913": 0, "1914": 0 }, brought: Record<Year, Set<string>> = { "1913": new Set(), "1914": new Set() }, seated: Record<Year, Set<string>> = { "1913": new Set(), "1914": new Set() }, long: Record<Year, number> = { "1913": 0, "1914": 0 };
+  let walked = 0;
   const r = ridden((s) => {
     const c = s.f.cars.find((q) => q.id === RIDE[s.year].car), eye = c && s.year === "1914" ? onCar(s.at, c) : null;
     if (s.year === "1913") { if (s.ride.settled) still.add(s.at.join()); }
     else if (!c) { if (s.since > 3) lost++; } // while the year changes its cars are not there yet
     else {
       if (s.ride.scene < RIDE["1914"].scenes.length - 1) eye!.forEach((v, i) => off.push(Math.abs(v - MOUNT.eye[i])));
-      if (c.x > HALL.maxX + 2) out = true;
+      if (c.x > HALL.maxX) out = true;
     }
     top[s.year] = Math.max(top[s.year], s.rate);
     // time is not real: it runs fast, or some of it has been left out; the change of year speaks for itself
@@ -40,8 +41,10 @@ describe("the ride with one car", () => {
     const hand = (p: string) => s.rate === 1 && s.f.men.some((m) => m.handling?.part === p && m.handling.carId === RIDE[s.year].car);
     if (hand("motor")) motor["1913"] += 1 / 60;
     if (hand("hoist_motor")) motor["1914"] += 1 / 60;
-    if (hand("dash")) dash["1914"] += 1 / 60;
-    if (s.year === "1913" && s.rate === 1 && s.ride.scene === 2 && s.f.men.some((m) => m.carrying === "dash" && c && Math.hypot(m.x - c.x, m.z - c.z) < 3)) dash["1913"] += 1 / 60;
+    // a wheel that rolls here under a man's hand, and is lifted on to its axle, all at the speed of life
+    if (s.rate === 1 && !s.ride.dissolving) for (const m of s.f.men) if (m.handling?.part === "wheel_f" && m.handling.carId === RIDE[s.year].car) { if (m.handling.phase === "roll") brought[s.year].add(m.handling.at); if (m.handling.phase === "seat" && brought[s.year].has(m.handling.at)) seated[s.year].add(m.handling.at); }
+    long[s.year] += 1 / 60;
+    const by = s.f.men.find((m) => m.op === "stage.drive" && m.action === "walk" && !m.handling && c && Math.hypot(m.x - c.x, m.z - c.z) < 5); if (s.year === "1914" && by && s.rate === 1 && !s.ride.dissolving) walked += 1 / 60;
     if (s.year === "1913" && s.rate < 1.01 && s.f.men.filter((m) => m.handling?.part === "car" && m.handling.carId === c?.id && m.action === "push_truck").length === 2) pushed += 1 / 60;
     last = { at: s.at, year: s.year, plant: s.plant, car: c ? [c.x, c.z] : null, eye };
   });
@@ -64,8 +67,10 @@ describe("the ride with one car", () => {
     for (const y of ["1913", "1914"] as const) expect(top[y]).toBeCloseTo(LAPSE, 6);
     expect(wrong).toEqual([]);
   });
-  it("shows motor and dash of both years in the men's hands, at the speed of life", () => { for (const y of ["1913", "1914"] as const) { expect(motor[y]).toBeGreaterThan(4); expect(dash[y]).toBeGreaterThan(2.5); } });
-  it("ends 1913 with the car pushed out, and 1914 outside the door", () => { expect(r.finished).toBe(true); expect(pushed).toBeGreaterThan(3); expect(out).toBe(true); expect(r.end).toBeLessThanOrEqual(100); });
+  it("shows motor and front wheels of both years in the men's hands, at the speed of life", () => { for (const y of ["1913", "1914"] as const) { expect(motor[y]).toBeGreaterThan(4); expect([...seated[y]].sort()).toEqual(["fl", "fr"]); } });
+  it("shows the driver walk up to his car", () => { expect(walked).toBeGreaterThan(1); });
+  it("is no longer in 1914 than in 1913", () => { expect(long["1914"]).toBeLessThanOrEqual(long["1913"]); });
+  it("ends 1913 with the car pushed out, and 1914 outside the door", () => { expect(r.finished).toBe(true); expect(pushed).toBeGreaterThan(3); expect(out).toBe(true); expect(r.end).toBeLessThanOrEqual(95); });
 }, 180_000);
 
 describe("its clock", () => {

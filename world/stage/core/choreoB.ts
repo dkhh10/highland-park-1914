@@ -61,6 +61,8 @@ const COLUMN_BOXES: Box[] = COLUMN_X.flatMap((_, i) => COLUMN_Z.map((z) => colum
 const PRESS = wz(polyY("chassis.B.side1", 0.12)); // cars/plant.ts: one on either side of the line, 1.05 m from its axis
 const SIDE_LINE = { start: PRESS + 1.4, end: wz(polyY("chassis.B.side1", 0.75)), first: 3.3, second: 2.1, pace: 0.2, most: 0.35, gap: 2.9 } as const;
 const FRAME_SEAT_SIDE = 0.61; // side-line track height: chassisLayout SIDE_SEAT_FT (2 ft, estimate)
+/** The runways of the hoists lie so far apart (m; cars/plant.ts), and one of the gaps between them is here (m from the north end). */
+const RUNWAY = 54 * 0.0254, GAP0 = ZONES[10].startM + DROP.middle + 26.7 * 0.0254 + RUNWAY / 2;
 /** From the lane down to the floor beside the platform of the hoist (m). */
 const OFF_PLANK = PLANK.far + 0.25 + 0.02 - B.standOff;
 const STACK = 0.152; // 6 in per frame lying flat: chassisLayout STACK_PITCH_FT (estimate)
@@ -417,6 +419,13 @@ const front = before(u.id, R.x, R.s);
           const c = blocked[Math.max(0, Math.min(blocked.length - 1, Math.round((pos[i] - blocked[0]) / pitch)))], d = pos[i] - c, need = COLUMN_HALF + COLUMN_THINGS + 0.15;
           if (Math.abs(d) < need) pos[i] = c + (d < 0 ? -need : need);
         }
+      }
+      // the motors of the stock lie under the runways, right behind the platform of the hoist: who steps down from it to wait stands between two rows of them, each in a gap of his own
+      if (side < 0) for (let i = 0, last = -Infinity; i < pos.length; i++) {
+        if (row[i].pin || works(i) || plankAt(x, B.southZ - pos[i]) <= 0) continue;
+        const g = Math.max(Math.round((pos[i] - GAP0) / RUNWAY), last + 1), q = GAP0 + g * RUNWAY;
+        if (row.some((r, j) => j !== i && (r.pin || works(j)) && Math.abs(pos[j] - q) < 0.3)) continue;
+        pos[i] = q; last = g;
       }
       // a waiting man between two who keep their places has no room along the line: he steps back from the car, so far that he is clear of the man at work
       const back = row.map((r, i) => {

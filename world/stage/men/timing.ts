@@ -146,15 +146,17 @@ function handles(h: Handling, n: number, t: number, moving: boolean): Playing | 
   // the driver gets on (world/stage/board.ts)
   if (h.part === "driver") return once(h.at === "r" ? "board_r" : "board_l", h);
   if (!/^wheel/.test(h.part)) return null;
-  const side = h.at[1] === "l" ? "l" : "r", lift: ClipName = `wheel_lift_${side}`, u = Math.max(0, Math.min(1, h.u)), s = (u * h.ms) / 1000, left = h.ms / 1000 - s;
+  const side = (h.at[1] === "l") !== !!h.fore ? "l" : "r", lift: ClipName = `wheel_lift_${side}`, u = Math.max(0, Math.min(1, h.u)), s = (u * h.ms) / 1000, left = h.ms / 1000 - s;
   /** A short stretch at the hip pocket, k = the share of it that is done; `back` runs it the other way. */
   const pocket = (clip: ClipName, k: number, back = false): Playing => { const c = Math.max(0, Math.min(1, k)); return { clip, phase: (back ? 1 - c : c) * END(clip) }; };
+  /** Nut and wrench go round and round: while time runs fast they keep the pace of life, as all hands do (`calm`). */
+  const round = (clip: ClipName, from: number): Playing => ({ clip, phase: frac((s - from - (calm.behind ?? 0) / 1000) / CLIPS[clip].seconds) });
   switch (h.phase) {
     case "reach": case "grip": return { clip: lift, phase: 0 };   // stands behind the wheel; the hand comes down on it
     case "roll": case "move": if (h.u >= 1) return idle(`wheel_hold_${side}`, n, t);   // there already: he waits for the car, the hand on the tread
       return steady(`wheel_roll_${side}`, n, 0);   // the way moves his feet (`walk`)
-    case "start": return s < POCKET ? pocket("wheel_fetch", s / POCKET, true) : { clip: "wheel_nut", phase: frac((s - POCKET) / CLIPS.wheel_nut.seconds) };   // the nut from the pocket, then spun on
-    case "rundown": return s < POCKET ? pocket("wheel_fetch", s / POCKET) : s < 2 * POCKET ? pocket("wheel_draw", s / POCKET - 1) : { clip: "wheel_wrench", phase: frac((s - 2 * POCKET) / CLIPS.wheel_wrench.seconds) };   // the empty hand to the pocket, back with the wrench
+    case "start": return s < POCKET ? pocket("wheel_fetch", s / POCKET, true) : round("wheel_nut", POCKET);   // the nut from the pocket, then spun on
+    case "rundown": return s < POCKET ? pocket("wheel_fetch", s / POCKET) : s < 2 * POCKET ? pocket("wheel_draw", s / POCKET - 1) : round("wheel_wrench", 2 * POCKET);   // the empty hand to the pocket, back with the wrench
     case "tighten": return left < POCKET ? pocket("wheel_draw", 1 - left / POCKET, true) : { clip: "wheel_wrench", phase: 0.385 + 0.4 * u };   // two slow pulls, the first the strongest
     default: return once(lift, h);
   }

@@ -24,7 +24,7 @@ export const rowOf = (line: number, side: number): number => (side === 1 ? line 
 /** Two men of neighbouring lines share a row and its end: s from one man's `reach` to the other's. */
 export const TURN = 4;
 /** Where he waits, metres along the line into his zone: clear of the other man's way at the row. Walking back to the row (m/s), and at the briskest; the wait with the wheel standing at his hand before the car is there (s). */
-const WAIT = 0.75, BACK = 1.2, BACK_MAX = 1.6, EARLY = 1.2;
+const WAIT = 0.75, EARLY = 1.2; export const BACK = 1.2, BACK_MAX = 1.6;
 
 /**
  * All three lines run in step, but six men do not squat in the same second: each begins a little later than the operation (s; seeded by man and car). The
@@ -42,10 +42,11 @@ const NUT: readonly HandlingPhase[] = ["rundown", "start", "tighten"];
 
 /**
  * The pieces from the start of the operation (s): the first wheel on, back to the row, the second one on. `late` moves the second fetch
- * back by so much (or forward), taken from the work on the other nut; `turn`: s on the spot before and after the way back; `lag`: s from the start of the operation to his first piece. `short`: seconds missing even at the shortest times.
+ * back by so much (or forward), taken from the work on the other nut; `turn`: s on the spot before and after the way back; `lag`: s from the start of the operation to his first piece. `first`: metres that the first wheel is still to be rolled when the operation begins (1913). `short`: seconds missing even at the shortest times.
  */
-export function timetable(whole: number, back: number, roll: number, here: boolean, late = 0, lag = 0, turn = 0): { pieces: Piece[]; short: number; lag: number } {
+export function timetable(whole: number, back: number, roll: number, here: boolean, late = 0, lag = 0, turn = 0, first?: number): { pieces: Piece[]; short: number; lag: number } {
   const L: { wheel: 0 | 1; phase: Piece["phase"]; s: number; min: number }[] = PUT.map((p) => ({ wheel: 0, ...step(p) }));
+  if (first !== undefined) L.unshift({ wheel: 0, ...step("reach") }, { wheel: 0, ...step("grip") }, { wheel: 0, phase: "roll", s: first / ROLL, min: first / 1.3 });
   L.push({ wheel: 0, phase: "back", s: back / BACK + 0.3 + turn, min: back / BACK_MAX + 0.2 });
   if (!here) L.push({ wheel: 1, ...step("reach") }, { wheel: 1, ...step("grip") }, { wheel: 1, phase: "roll", s: roll / ROLL, min: roll / 1.3 });
   for (const p of PUT) L.push({ wheel: 1, ...step(p) });
@@ -64,10 +65,10 @@ export function timetable(whole: number, back: number, roll: number, here: boole
   const k = miss > 1e-6 ? D / (D + miss) : 1; let t = lag;
   return { short: Math.max(0, miss), lag, pieces: L.map((q) => ({ wheel: q.wheel, phase: q.phase, t0: t, t1: (t += q.s * k) })) };
 }
-const turned = (a: number, b: number, k: number): number => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * Math.max(0, Math.min(1, k));
+export const turned = (a: number, b: number, k: number): number => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * Math.max(0, Math.min(1, k));
 const angle = (p: number, q: number): number => Math.abs(Math.atan2(Math.sin(q - p), Math.cos(q - p)));
 /** A quarter turn takes him 0.74 s, so he never turns faster than 180 degrees a second (s; estimate). On the spot he turns until only OPEN (rad) is left of it: the rest he turns as he walks (F53). */
-const turning = (p: number, q: number): number => Math.max(0.35, 0.47 * angle(p, q)), OPEN = 0.7, onSpot = (p: number, q: number): number => 0.47 * Math.max(0, angle(p, q) - OPEN), SIDE = 0.7;
+export const turning = (p: number, q: number): number => Math.max(0.35, 0.47 * angle(p, q)); const OPEN = 0.7, SIDE = 0.7; export const onSpot = (p: number, q: number): number => 0.47 * Math.max(0, angle(p, q) - OPEN);
 const wayOf = (a: Spot, b: Spot): { far: number; way: number } => ({ far: Math.hypot(b.x - a.x, b.z - a.z), way: Math.atan2(b.x - a.x, b.z - a.z) });
 /** Seconds on the spot at both ends of a way; none on a way so short that he goes it in side steps. */
 export const turns = (a: Spot, b: Spot): number => { const { far, way } = wayOf(a, b); return far < SIDE ? 0 : onSpot(a.heading, way) + onSpot(way, b.heading); };

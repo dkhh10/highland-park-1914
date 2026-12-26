@@ -10,7 +10,7 @@ const STEP = 0.1;
 const by = <T extends { id: string | number }>(l: readonly T[]) => new Map(l.map((p) => [String(p.id).replace(/^\d+~/, ""), p]));
 
 describe("fast time on the ride", () => {
-  const fast = new Fast(), top: Record<Year, number> = { "1913": 0, "1914": 0 }, wrong: string[] = [], seen = { fast: 0, real: 0 }, turns = { fast: 0, real: 0 };
+  const fast = new Fast(), top: Record<Year, number> = { "1913": 0, "1914": 0 }, wrong: string[] = [], alone: string[] = [], seen = { fast: 0, real: 0 }, turns = { fast: 0, real: 0 };
   let off = 0, step = 0, realAway = 0, realMoved = 0, twice = 0, invented = 0, own = 0, behind = 0, away = 0, all = 0, year = "", last: { t: number; f: StageFrame; raw: StageFrame; b: number; men: Map<string, ManPose>; scene: number } | null = null;
   ridden((s) => {
     if (s.skipped || s.year !== year) { fast.clear(); last = null; year = s.year; }
@@ -30,6 +30,13 @@ describe("fast time on the ride", () => {
         const q = old?.get(id); if (q && q.id === p.id && !(k === "cars" && Number(id) === RIDE[s.year].car)) { const g = Math.hypot(p.x - q.x, p.z - q.z); if (s.rate > 1.5) step = Math.max(step, g); if (s.rate > 1.5 && g > STEP) wrong.push(`${s.year} ${s.t.toFixed(2)} ${k} ${id} ${g.toFixed(2)}`); }
       }
     }
+    // a truck that rolls has its man at the bar, in what is drawn as in the simulation (F80)
+    for (const t of f.trucks) {
+      const q = last?.f.trucks.find((u) => u.id === t.id); if (!q || Math.hypot(t.x - q.x, t.z - q.z) < 0.004) continue;
+      const bar = (m: ManPose, u: { x: number; z: number; heading: number } = t) => Math.hypot(m.x - u.x + Math.sin(u.heading) * 1.65, m.z - u.z + Math.cos(u.heading) * 1.65); // others go by behind him, with trucks of their own
+      const his = raw.men.filter((m) => m.action === "push_truck" && bar(m) < 1.2 && !raw.trucks.some((u) => u.id !== t.id && bar(m, u) < bar(m))).sort((a, b) => bar(a) - bar(b))[0]?.id;
+      if (his && !f.men.some((m) => m.id === his || m.id.endsWith(`~${his}`))) alone.push(`${s.year} ${s.t.toFixed(2)} ${t.id}`);
+    }
     // the hands' own clock goes on as life does at most, whatever the plant's does, and never back
     if (last && last.scene === s.ride.scene) { const go = raw.t / 1000 - b - (last.raw.t / 1000 - last.b); behind = Math.max(behind, go - (s.t - last.t), -go); }
     if (last) for (const m of f.men) {
@@ -46,6 +53,7 @@ describe("fast time on the ride", () => {
   it("shows everybody and everything where the simulation has it, at what it does there, once", () => { expect(off).toBeLessThanOrEqual(LAG); expect(invented).toBe(0); expect(twice).toBe(0); expect(own).toBe(0); });
   it("leaves nobody out, and nobody beside his place, while time is real", () => { expect(realAway).toBe(0); expect(realMoved).toBeLessThan(0.05); });
   it("lets nothing jump that is seen", () => { expect(wrong.slice(0, 5)).toEqual([]); });
+  it("shows no truck that rolls without the man at its bar", () => { expect(alone.slice(0, 5)).toEqual([]); });
   it("keeps the hands at the pace of life", () => { expect(behind).toBeLessThan(0.002); expect(turns.fast / seen.fast).toBeLessThan(0.01); });
 }, 180_000);
 

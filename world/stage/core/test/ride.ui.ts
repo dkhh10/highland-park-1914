@@ -22,8 +22,10 @@ try {
   await page.waitForFunction("window.__stageError || !document.getElementById('enter').disabled", undefined, { timeout: 300_000 });
   await page.mouse.click(W / 2, H / 3); await page.waitForTimeout(500);
   await page.evaluate(`(() => { const L = (window.__log = []); let n = -1, was = 0; const go = (now) => { const s = window.__stageLive(); if (s.frame !== n) { if (n >= 0) L.push([now, now - was, s.ride ? s.ride.plant : -1, s.ride ? s.ride.rate : 0, s.year === "1914" ? 1 : 0, s.cpu]); n = s.frame; was = now; } requestAnimationFrame(go); }; requestAnimationFrame(go); })()`);
+  const key = Date.now();
   await page.keyboard.press("KeyR");
   await page.waitForFunction("window.__stageLive().ride", undefined, { timeout: 60_000 });
+  console.log(`  begins ${((Date.now() - key) / 1000).toFixed(1)} s after its key`);
   const t0 = Date.now();
   while (Date.now() - t0 < until * 1000 && (await page.evaluate("!!window.__stageLive().ride"))) await page.waitForTimeout(500);
   const L = (await page.evaluate("window.__log")) as number[][], on = L.map((r, i) => ({ t: r[0], dt: r[1] / 1000, p: r[2], rate: r[3], y: r[4], first: i })).filter((r) => r.p >= 0).slice(5);
