@@ -179,8 +179,8 @@ sourced (S142 p.761, S143 p.443, `facts_delivery_1913.md`); the men, the stands 
 all the rest. One man carries a tank, dash, radiator, muffler or two cans, and the two of the round take turns with the truck; two an axle, a frame,
 the wheels (two each, one after the other) and the small parts (box, and pans with the irons on them); four a motor on its cradle. Pace 1.15 m/s; reach,
 grip, lift, set down and let go 0.6, 0.25, 1.1 to 2.6, 1.3 and 0.5 s, down to 0.7 of that in a hurry. Truck 1.0 to 2.5 m/s. 49 trucks, 8 with a rack.
-Not shown honestly: the simulation does not count the way back to the truck. Measured over ten minutes (423 deliveries): 144 down more than
-1 s early (at most 52 s), 73 more than 0.3 s late, 35 of these by more than 3 s, at most 37 s; the other 206 within that. About a quarter to a third of the pieces are loaded by hand before the
+Not shown honestly: the simulation does not count the way back to the truck. Measured over ten minutes (423 deliveries): 146 down more than
+1 s early (at most 52 s), 64 more than 0.3 s late, 34 of these by more than 3 s, at most 32 s; the other 213 in between. About a quarter to a third of the pieces are loaded by hand before the
 visitor's eyes; the rest, and the stock, are there when he does not look.
 **Hands (E).** No clip exists for lifting from a deck 0.45 m high. The nearest are played: taking up from the kit (`kit_lift`), from the floor
 (`crew_floor`), a wheel from the rack as a radiator from its table (`fetch_lift_r`); arms go to the grips of `deliver.ts`. Drawn palms, 90 s of 1913:
