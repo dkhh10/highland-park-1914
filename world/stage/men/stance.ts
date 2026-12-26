@@ -47,8 +47,11 @@ type Pose = Pick<ManPose, "x" | "y" | "z" | "heading" | "action" | "target" | "c
 /** What he carries or pushes, and the car he drives, are drawn at the place of the choreography, so there he must be exactly there. */
 export const bound = (p: Pose): boolean => p.carrying !== null || !!p.handling && !FREE.has(p.handling.phase) || p.action === "push_truck" || p.action === "rest" && (p.target !== null || p.op === "stage.drive");
 
+/** Where a man who waits goes to lean, and which way he turns (waits.ts); without it his own place and facing. */
+export interface Post { at: { x: number; z: number } | null; h: number | null }
 /** Where the feet belong for facing h: under the work, or beside the drawn-up place. */
-function place(s: Stance, p: Pose, clip: ClipName, n: number, h: number): [number, number] {
+function place(s: Stance, p: Pose, clip: ClipName, n: number, h: number, to: Post | null): [number, number] {
+  if (to?.at) return [to.at.x, to.at.z];
   let x: number, z: number;
   if (p.action === "work" && p.target && CLIPS[clip].hand) { const c = Math.cos(h), q = Math.sin(h), [a, , b] = s.hand; x = p.target[0] - (c * a + q * b) - p.x; z = p.target[2] - (c * b - q * a) - p.z; }
   else { x = 0.17 * both(n, 1); z = 0.17 * both(n, 2); }
@@ -80,7 +83,7 @@ function swings(s: Stance): void {
 }
 
 /** Moves the stance on by dt seconds of wall clock (0 when paused). `size` = his height against the figure, `wide` = his breadth against his height. */
-export function stand(s: Stance, p: Pose, clip: ClipName, n: number, dt: number, size: number, wide = 1): Stance {
+export function stand(s: Stance, p: Pose, clip: ClipName, n: number, dt: number, size: number, wide = 1, to: Post | null = null): Stance {
   const gone = Math.hypot(p.x - s.px, p.z - s.pz), walks = CLIPS[clip].speed > 0, tied = bound(p), works = p.action === "work" && !tied && !walks, hand = CLIPS[clip].hand, fresh = !s.set || gone > 1.2;
   // who has just come into the picture, or has jumped with the clock, has no way behind him: counted from there it gave thousands of metres a second, and for a second he faced wherever that pointed
   if (fresh) { s.vx = s.vz = 0; }
@@ -99,8 +102,8 @@ export function stand(s: Stance, p: Pose, clip: ClipName, n: number, dt: number,
   // coming to his place he turns to the work while he still walks: seen by the choreography's facing leaving his way
   const from = wrap(p.heading - s.ph); s.ph = p.heading;
   if (off === 0 || Math.abs(off) < 0.12) s.arrive = 0; else if (s.set && dt > 0 && Math.abs(from) > 0.6 * dt && from * off < 0) s.arrive = Math.min(1, s.arrive + dt / 0.12);
-  const want = p.heading + (Math.abs(off) < ABOUT ? off * (1 - s.arrive) : 0) + (tied || walks ? 0 : works ? FACING.work * both(n, 4) : FACING.wait * both(n, 5));
-  const [X, Z] = tied || walks ? [p.x, p.z] : place(s, p, clip, n, want), rests = !walks && clip !== "sit"; s.lx = s.lz = 0;
+  const want = to && to.h !== null && !tied && !walks ? to.h : p.heading + (Math.abs(off) < ABOUT ? off * (1 - s.arrive) : 0) + (tied || walks ? 0 : works ? FACING.work * both(n, 4) : FACING.wait * both(n, 5));
+  const [X, Z] = tied || walks ? [p.x, p.z] : place(s, p, clip, n, want, to), rests = !walks && clip !== "sit"; s.lx = s.lz = 0;
   if (fresh) { // the first time, and after a jump of the clock
     s.h = want; s.x = X; s.z = Z; s.lift = up; s.tied = tied; s.step = -1; s.left = s.ex = s.ez = s.eh = s.el = 0; s.set = true; s.walked = walks; s.stands = rests; s.x0 = s.z0 = 0; s.rx = X - p.x; s.rz = Z - p.z; s.rh = want; s.clip = clip; prints(s, n, X, Z); swings(s); return s;
   }

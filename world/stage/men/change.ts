@@ -5,10 +5,10 @@ import { CLIPS, type ClipName } from "./clipdata";
 
 export interface Change { clip: string; phase: number; from: Play[]; mix: number; time: number }
 export const change = (): Change => ({ clip: "", phase: 0, from: [], mix: 0, time: 1 });
-/** Seconds of wall time: other work for the hands, one way of waiting to another, down to low work or up from it, into a car or out of it. */
-export const TIMES = { hands: 0.35, calm: 0.85, rise: 0.45, climb: 0.9 };
-const deep = (c: string): boolean => (CLIPS[c as ClipName]?.hand?.[1] ?? 1) < 0.85, calm = (c: string): boolean => c.startsWith("stand");
-export const timeOf = (a: string, b: string): number => (a === "sit" || b === "sit" ? TIMES.climb : deep(a) !== deep(b) ? TIMES.rise : calm(a) && calm(b) ? TIMES.calm : TIMES.hands);
+/** Seconds of wall time: other work for the hands, one way of waiting to another, down to low work or up from it, into a car or out of it, down on his heels or up from them. */
+export const TIMES = { hands: 0.35, calm: 0.85, rise: 0.45, climb: 0.9, heels: 1.1 };
+const deep = (c: string): boolean => (CLIPS[c as ClipName]?.hand?.[1] ?? 1) < 0.85, calm = (c: string): boolean => /^stand|^wait/.test(c), heels = (a: string, b: string): boolean => (a === "wait_squat") !== (b === "wait_squat");
+export const timeOf = (a: string, b: string): number => (a === "sit" || b === "sit" ? TIMES.climb : heels(a, b) ? TIMES.heels : deep(a) !== deep(b) ? TIMES.rise : calm(a) && calm(b) ? TIMES.calm : TIMES.hands);
 const ease = (u: number): number => u * u * (3 - 2 * u);
 /** Share of what he did before. */
 export const left = (c: Change): number => (c.from.length ? ease(c.mix) : 0);

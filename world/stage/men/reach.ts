@@ -4,7 +4,7 @@
 import { ARMS, ARM_BONES, type Arm, type V3 } from "./palm";
 
 export interface Aim { /** Under the middle of the palm, and the ways palm and fingers point, all from the man's place (m). */ p: V3; out: V3; fingers: V3; /** 0..1: how much of the way from the clip's hand to this one. */ w: number; /** Instead of a grip: the clip's own hand, moved by this much and turned as it is (work on a nut that drifts past). */ shift?: V3 }
-type Q = [number, number, number, number]; type V = [number, number, number];
+export type Q = [number, number, number, number]; type V = [number, number, number];
 
 export const sub = (a: V3, b: V3): V => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], add = (a: V3, b: V3, k = 1): V => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k];
 export const dot = (a: V3, b: V3): number => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], len = (a: V3): number => Math.hypot(a[0], a[1], a[2]);
