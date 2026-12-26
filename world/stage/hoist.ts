@@ -68,7 +68,8 @@ export function underFoot(x: number, z: number, within = 0): number {
 /** Where the two men stand. */
 export function hoistSpot(slot: number, car: Car, a = dropAt(car)): Spot {
   const z0 = B.southZ - ZONES[10].startM; // until the motor comes he waits a step back from the rail: standing upright at it he had his shins in it (8 cm)
-  if (slot) return { x: car.x + 0.7 + 0.08 * (1 - ease((a - 0.04) / 0.04)), z: z0 - 0.75, heading: -Math.PI / 2 };
+  // before the slings come off he sets his feet 14 cm farther out: bent over the tail in `start` he had thigh and shin 6 to 9 cm in rail and guard iron, and the rising chain in his head (estimate)
+  if (slot) return { x: car.x + 0.7 + 0.08 * (1 - ease((a - 0.04) / 0.04)) + 0.14 * ease((a - 0.34) / 0.03), z: z0 - 0.75, heading: -Math.PI / 2 };
   const k = ease((a - DROP.reach) / (DROP.across - DROP.reach)); return { x: car.x - 1.06 + 0.34 * k, /* clear of the motors on the floor, which reach to 1.31 */ z: z0 - 1.97 + 0.07 * k - 0.56 * k * (1 - k), /* a bow, or the nose comes to 36 cm before his chest */ heading: -0.95 + 1.7 * k };
 }
 /** Metres of hand chain that have run through a hand: only while the motor goes down. A stroke is 0.35 m, then the hand goes up the chain again. */

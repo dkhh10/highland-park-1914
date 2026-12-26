@@ -1,5 +1,5 @@
 <!-- HANDOVER core, 26 December. Delete when done.
-Done: F70 (all 100 ways of 1913 clear of kits, 4 cm or more, way.test.ts); F69 empty stand; finish line of D260 asserted by clash.test and contact.test ("the guided walk"). Test results: see the last commit's message.
+Done: F70 (all 100 ways of 1913 clear of kits, 4 cm or more, way.test.ts); F69 empty stand; finish line of D260 asserted by clash.test and contact.test ("the guided walk"). F75 (driver calls wait for car and man, leave.test.ts). stage-men 7b21a646 is merged.
 RED, known cause, not to be loosened: stock 0/3, one row each: `motor chassis.B.L2.stock.motors/0/1` at 234.0 s appears in view. Line 2 has one stock place under its runway; no room for a second (pier, leading man, men of line 3). Needs a delivery in the simulation. hall.clear 2/4: boot in the edge of hoist_plank; men have the fix.
 M6 LEADING MAN: proven, neither place nor clock of core (0 cm, 0 degrees off his place, palms 0 cm off, lines 1 to 3). His left foot is in the air 0.83 s while the middle of his body is 35 to 42 cm beyond the standing foot. Cause is the step inside the clip: world/blender/stage/men/hoistclips.py `up1 = m0 + .55 * d, m1 + .05 * d` lifts the foot after the body has gone over. Moving the step or the place in core made it worse (five tries). Men: step earlier, then a new pack.
 HOIST: depth left: L1 thigh 5 cm, shin 8; L2 shin 10 in the cradle at the end; L3 thigh 10 (1.1 s).
@@ -7,7 +7,9 @@ CLASH 1913, first 20 s: most depth is the motor crew w164 to w166 (legs through 
 F68 (choreoB.ts moveCars, fetching, carriersAt): cause: one crew at a time, the next sets out only when the one before has put its frame down; crews are free from 31 to 137 s of each cycle. Not on the guided walk. Plan: let the next crew follow as soon as the stack is clear; carry with handling, also the last 3.8 m onto the line. Open too: line end to stack, frames out of nothing under the presses, axles of op 3 without hands.
 THREE COLUMNS: not run. bodies.ts must count regular rounds only (every 8 s), extra pictures only for hits; then cA, cB, HEAD one at a time. Walking 300 to 1017 man-s in 240 s not explained; most is op 2 on the side lines.
 LEAD'S ORDERS OPEN: idle exceptions only shrink; the waiting 1913 crew looks at the man it waits for; films M1, M6, M2 last.
-COMING FROM MEN, approved: wheel regrip 2 s, rundown 5.38 s (handling.ts); dropPhase phase `start`, underFoot (hoist.ts).
+PLATFORM MAN in `start`: place was the cause for his legs (14 cm farther out: rail and guard clear on all three lines). Left: line 1 chain 6 cm in the trunk for 1.2 s, line 2 0.1 s; and he straightens for 0.6 s and bends again when `start` ends: clip and hand-over, not looked into.
+RED contact, one row: bracket of kit.35.frame appears at 9.0 s, 13 m away: nobody lays a kit down in the simulation (facts_cars.md).
+DASH KIT of 1913: w167 has 6 cm of shin in the steering column (walk 0 to 10 s, 3 m). 1.36/-1.3 frees him but blocks stands 51, 61, 89; turned by 180 degrees he would have to spin it round.
 TOOLS (build/stage/w10, not in git): snap.sh frozen copy, allways.ts ways, inkit.ts men in kits, walk13.ts clash list for other kit places. sim/ and scorer/ frozen, build/stage/vA and vB stay.
 -->
 # Facts and estimates of the stage core (choreography, sun, start position)
@@ -70,6 +72,7 @@ owed (`restOwed`), and nearly everybody waits longer than that. Waiting is large
 | The tank of a 1913 kit lies 0.22 m behind the middle of the car | estimate, so that the man at it is not in the way of the motor men |
 | The wheel row between lines 2 and 3 of 1914 stands 0.45 m further south than the others and holds 16 | estimate, so that nobody has to stand in the column to take its last wheels; the wheels of all rows together are the stock of the simulation |
 | Men go round the coats and buckets at the north and south faces of the columns, 0.30 m deep | estimate; things placed by hall |
+| The man on the platform sets his feet 14 cm farther out while the motor goes down the last bit (way 0.34 to 0.37 m) | estimate, so that his legs stay clear of rail and guard iron when he bends over the tail |
 | Finished cars of 1914 are parked at the kerb of John R Street in a row, up to three stay; when all places are taken the farthest is gone, and those more than 45 m from a visitor on foot. After the last operation, so outside the simulation | estimate |
 | Waiting gangs stand along the column lines; they rest only while the simulation has them rest | estimate |
 

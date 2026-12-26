@@ -90,7 +90,7 @@ export class Loads {
         const p = truck ? pose(i ? 15.5 : -15.5, 0, 0, 0, 0, i ? 90 : -90) : pose(0, 0, 0, 0, 0, kit ? 5 : j(1, 3)), low = this.parts.get("motor")!.lods[2]; low.computeBoundingBox();
         return [["cradle", p.clone()], ["motor", p.clone().multiply(pose(-26, 0, 2.6 - low.boundingBox!.min.y / IN))]];
       }
-      case "dash": return kit ? this.group(["dash"], pose(0, 0, 0, 0, 0, 181), 0, -43, 0) : truck ? this.group(["dash"], pose(i * 5.6 - 30, j(1, 0.6), 0, 0, 0, j(2, 1.2)), 0, -10, 0) // leaning against the handle
+      case "dash": return kit ? this.group(["dash"], pose(0, 0, 0, 0, 0, 1), 0, -43, 0) : truck ? this.group(["dash"], pose(i * 5.6 - 30, j(1, 0.6), 0, 0, 0, j(2, 1.2)), 0, -10, 0) // leaning against the handle
         : this.group(["dash"], pose(i * 5.2 - 30, j(1, 0.6), 0, 0, 0, j(2, 1.2)));
       case "radiator": return this.group(["radiator"], pose(kit ? 0 : (i - 3.5) * 6.2, j(1, 0.5), 0, 0, kit ? -4 : -3 + j(3, 1), kit ? 0 : j(2, 1.5)));
       case "tank": {
