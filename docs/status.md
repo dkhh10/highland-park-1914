@@ -1,38 +1,29 @@
 # Status
 
-## HANDOVER FOR A RESTART (2026-12-24, 09:40). Read this first; it replaces all older "next steps"
+## HANDOVER FOR A RESTART (2026-12-26, 05:05). Read this first; it replaces all older "next steps"
 
-**Read:** this page, `docs/showpiece/brief.md` sections 5 and 6, `docs/showpiece/flaws.md` (F57 to F70, M1 to M8), D259 to D264 in `docs/decisions.md`, then the handover at the top of `docs/showpiece/facts_core.md` (branch stage-core) and `facts_men.md` (branch stage-men).
+**Read:** this page, `docs/showpiece/brief.md` sections 5 and 6, D259, D260, D265 to D269 in `docs/decisions.md`, `docs/showpiece/flaws.md` (F70 to F86), the last two reports in `docs/showpiece/critics/`.
 
-**Where we are.** Contact work (D259) under Dennis's critic rules (D260). `showpiece` is pushed to 6767f93d at Dennis's word (used up, a new push needs a new word). The contact work is NOT merged; it lies on local branches in `.claude/worktrees/`:
+**Where we are.** The opening of the showpiece is now "the ride": camera on one car, 1913 standing, 1914 moving (D265 to D267). Second ride (`build/clips/ride2_8e85a314.mp4`) beat the guided walk "with conviction". Third ride (`ride3_93e87ac0.mp4`) did NOT beat the second (D269). `origin/showpiece` is at 6767f93d; a push needs Dennis's word.
 
-| Branch | Commit | State |
-|---|---|---|
-| stage-core | WIP b704a4c8 | last tested commit f70846f9 (red: choreo 1 of 8, hall clear 2 of 4); later ones only type checked. Contains men 788ec866, hall 41b4b44a, audio 01b3ccb5 |
-| stage-men | WIP 6fb99c24 | **do not merge**: new code, but `crowd.bin` is old, pictures wrong until packed; last safe commit 788ec866; contains core f70846f9 |
-| stage-cars | 6298904a | clean; waits for a named core commit |
-| stage-hall | 41b4b44a | clean, done |
-| stage-audio | 01b3ccb5 | clean, done; op 2 men on the frame line step without sound |
+| Branch (`.claude/worktrees/`) | State |
+|---|---|
+| stage-ride 116720dc | **trunk**: contains core, men, hall, audio. NOT merged into `showpiece`. Red: clash on old walk and ride (85 rows), contact 1, stock 2, hall clear 2, bodies 2, idle 1 |
+| stage-core, stage-men | same commit; stage-men is being worked on |
+| stage-cars 6298904a, stage-hall 41b4b44a, stage-audio 01b3ccb5 | clean, no agent |
 
-Drafts seen by the lead (`build/clips/draft_90958102_*.mp4`): wheel and left hoist man believable, nothing finished. No flaw is confirmed gone by a critic.
-
-**Unfinished**
-- F70 half done (8debc834): kits moved out of the lane, 21 of 100 stands still without a clear way (lead for 20, none for 89); men at the new kit places not checked. F69 changed (31717113), stock.test not rerun; left: motor appears at line 2 for who keeps staring. F68: cause proven, nothing built (not on the guided walk).
-- choreo.test 1914 (5 pictures in a box): cause was F68's late frame; changed, full test not rerun.
-- contact.test and clash.test could not turn red; both must assert the finish line of D260 on the guided walk.
-- Three columns: whole-hall counts withdrawn (D262); run all three again on regular pictures, once, on the named commit. Quote none before.
-- Men: new wait and 2.0 s squat of the wheel man, foot of the leading hoist man, last phase of the platform man are written, NOT packed or seen. Check bodies B and D, then `build/men/pack36.sh`; two timing tests red until then. Leading man hanging level: core checks place and timing first. Shift per place dropped (gain too small); nine changes of place for core are in `facts_men.md`. Core still has to agree to the wheel times in `handling.ts` and two edits in `hoist.ts`.
-- Never run on the stage branches: `npm run score`; WebGL2, GPU cost and lines 2 and 3 of the new men; sound in WebKit again.
+**Running (05:05)**
+- Fourth ride on stage-ride: solid men in fast time, dash jobs back, wheels of 1913 kept, yard at the end. Film `build/clips/ride4_<commit>.mp4`.
+- Men on stage-men: F83 wheel in two hands, F85 lunges, F84 chain man, F77 driver in the steering.
 
 **Next, in order**
-1. Core: rerun choreo.test and stock.test on a frozen copy, finish F70, assertions, answer men (above), leading hoist man, 1913 men look at the one they wait for; F68 only if quick. Tell cars that `plant.ts`, `car.ts`, `contact.ts` and the kit places changed. Core's measuring scripts are only in `stage-core/build/stage/w10/` (not in git). Men: the points above. Merge men into core, name the commit.
-2. Cars: both full lists once on it. Films M1, M6, M2 for the lead, dense frames.
-3. If clean: M1 to a FRESH `qa-critic`, then M2, then M3 to M8. Extra question: feet at the edge of `hoist_plank`, all three lines (hall's test is looser there).
-4. Merge all into `showpiece` (type check `-p world/stage`, stage tests, `npm run score -- --skip-ui --scope all`, report as is). Film the walk to `build/round2/tour.mp4`; critic round 2 blind against `build/round1/tour.mp4`; one report to Dennis (video, honest verdict); then slices 3 to 5.
+1. Merge men into stage-ride, final film, look at it at FULL SIZE, then a fresh `qa-critic` blind: fourth against second ride (random unlabelled copies without sound, key in `build/round2/`, neutral commit titles). No clear win: change the approach, not the details.
+2. Moments M1 to M8 to fresh critics when clean. Then merge stage-ride into `showpiece`: type check `-p world/stage`, stage tests, `npm run score -- --skip-ui --scope all`, reported as is. Never run yet on the stage branches: score, WebGL2, memory of the prepared scenes, sound in WebKit.
+3. Critic round 2 (`docs/showpiece/critics/round-02.md`), the one report to Dennis (video, honest verdict), then slices 3 to 5.
 
-**Rules that are easy to forget.** Old agents cannot be resumed after a restart: start new ones with brief, facts file and worktree. No holdout files, not even `docs/research/chassis.md` (use `chassis_open.md`). `sim/`, `scorer/`, crews, times frozen. No push without Dennis's word. One GPU job through `tools/gpu_lock.sh`, Blender `-t 4`, vitest `--maxWorkers=2`, stop below 6 GB free disk. Zero budget: the `render` skill may use paid Modal, not without Dennis. Do not delete `stage-men/build/men/raw`, `build/men/cache`, nor `stage-core/build/stage/vA`, `vB` (deletion was refused). Other sessions' renders stay untouched.
+**Easy to forget.** Old agents cannot be resumed after a restart. No holdout files, not even `docs/research/chassis.md` (use `chassis_open.md`); no counts, rates or total times of chassis anywhere. `sim/`, `scorer/`, crews, times frozen. Keep `stage-men/build/men/raw` and `cache`, `stage-core/build/stage/vA`, `vB`. `CLAUDE.md` has a change by Dennis: leave it. One GPU job at a time.
 
-**For Dennis, not blocking:** holdout judgement (D255, D256, D261), disk space, listening on headphones, real viewers.
+**For Dennis, not blocking:** holdout judgement (it opens the missing proof that 1914 was faster, D267), push, listening on headphones, real viewers.
 
 ---
 
