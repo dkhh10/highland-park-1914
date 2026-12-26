@@ -82,7 +82,7 @@ try {
   page.on("console", (m) => { if (m.type() === "error" && /pipeline|ShaderModule|WGSL/i.test(m.text())) failed = true; if (m.type() === "error" || (has("log") && m.type() !== "debug")) console.log(`[page ${m.type()}]`, m.text().slice(0, 1500)); });
   page.on("pageerror", (e) => console.log("[page error]", e.message));
   const u = new URLSearchParams({ capture: "1", year: years[0] });
-  for (const k of ["off", "standin", "tier", "renderer", "post", "set", "lapse", "words"]) if (arg(k, "")) u.set(k, arg(k, ""));
+  for (const k of ["off", "standin", "tier", "renderer", "post", "set", "lapse", "words", "hud"]) if (arg(k, "")) u.set(k, arg(k, ""));
   await page.goto(`${base}?${u}`);
   await page.waitForFunction(() => window.__stage || window.__stageError, undefined, { timeout: 420_000 });
   const err = await page.evaluate(() => window.__stageError);
@@ -101,6 +101,34 @@ try {
     await ff.end();
     console.log(`${name}, ${(n / fps).toFixed(1)} s`);
     await sound(page, name.replace(/\.\w+$/, ".mp4"), begin);
+    years.length = 0;
+  }
+  if (arg("walk", "")) {
+    // the free walk as a visitor uses it (core/follow.ts), a film with its panels: --t second of the plant, --cam where he stands, --walk 'own 2219;wait 2;key KeyN;look 0.4,-0.1,1.5;hold KeyW,2;free 6;snap a;wait 3'
+    // key: pressed once; hold: a walking key for so many seconds; look: turns his head by yaw, pitch (rad) in so many seconds; free: until nothing leads him and time runs as usual, at most so many seconds; snap: a still beside the film
+    const name = extname(out) ? out : resolve(out, "walk.mp4"), ff = has("no-film") ? null : film(name), sub = Math.max(1, Math.round(60 / fps)); mkdirSync(dirname(name), { recursive: true });
+    const v = viewToWorld(parseView(cams[0]));
+    await page.evaluate(async ({ y, t, v, n }) => { const s = window.__stage! as any; await s.load(y); await s.walk(); await s.seek(t); s.visitor.set(v[0], v[1], v[2], v[3], v[4]); s.pipe.cut(); for (let i = 0; i < n; i++) await s.step(1000 / 60); }, { y: years[0], t, v: [...v], n: 30 });
+    await listen(page); let n = 0;
+    const run = async (sec: number, turn = [0, 0], until = false) => {
+      for (let i = 0; i < Math.round(sec * fps); i++, n++) {
+        const free = await page.evaluate(async ({ sub, fps, turn }) => { const s = window.__stage! as any; for (let k = 0; k < sub; k++) { s.visitor.turn(-turn[0] / sub, -turn[1] / sub); await s.step(1000 / fps / sub); } await s.wait(); const l = (window as any).__stageLive(); return l.change < 0 && l.follow.mode === "free" && l.follow.rate === 1; }, { sub, fps, turn });
+        if (ff) await ff.add(await page.screenshot({ type: "jpeg", quality: 95 })); if (until && free && i > 3) break;
+      }
+    };
+    for (const c of arg("walk", "").split(";")) {
+      const [what, rest = ""] = c.trim().split(/ (.*)/), q = rest.split(",").map(Number), l = await page.evaluate(() => (window as any).__stageLive());
+      if (has("log")) console.log(`${(n / fps).toFixed(1)} s  ${c}  |  ${l.year} ${l.t.toFixed?.(1)} ${l.follow.unit} ${l.follow.mode} at ${l.x.toFixed(1)},${l.z.toFixed(1)} | ${Object.values(l.follow.words).join(" / ")}`);
+      if (what === "own") await page.evaluate((u) => (window as any).__stage.walk().then((f: any) => f.adopt(u)), q[0]);
+      else if (what === "find") console.log(rest, await page.evaluate(async (step) => { const s = window.__stage! as any, y = (window as any).__stageLive().year, t0 = performance.now(), u = await s.sims[y].findAway({ step, ahead: 6, limit: 420, own: null, x: s.visitor.x, z: s.visitor.z }), ms = performance.now() - t0; await s.step(1); if (u !== null) (await s.walk()).adopt(u); await s.step(1); return `car ${u}, ${ms.toFixed(0)} ms`; }, rest)); // on to a car before this step
+      else if (what === "wait") await run(q[0]); else if (what === "free") await run(q[0], [0, 0], true);
+      else if (what === "look") { const m = Math.round(q[2] * fps), w = Array.from({ length: m }, (_, i) => Math.sin((Math.PI * (i + 0.5)) / m) ** 2), W = w.reduce((a, b) => a + b, 0); for (const k of w) await run(1 / fps, [(q[0] * k) / W, (q[1] * k) / W]); }
+      else if (what === "key") await page.evaluate((k) => (window as any).__stage.act(k), rest);
+      else if (what === "hold") { const [k, s] = rest.split(","); await page.keyboard.down(k); await run(Number(s)); await page.keyboard.up(k); }
+      else if (what === "snap") { const f = resolve(dirname(name), `${rest}.jpg`); writeFileSync(f, await page.screenshot({ type: "jpeg", quality: 88 })); console.log(f); }
+      else throw new Error(`unknown: ${c}`);
+    }
+    if (ff) { await ff.end(); console.log(`${name}, ${(n / fps).toFixed(1)} s`); await sound(page, name.replace(/\.\w+$/, ".mp4")); }
     years.length = 0;
   }
   if (has("ride")) {

@@ -10,6 +10,7 @@ import { CREWED, CREW_STEPS, crewSpot, isCrewed, pileAt, type CrewPart } from ".
 import { PUSH } from "../handling";
 import { atKit, KIT_STEPS, PUTS, TAKES } from "../kit";
 import { wrap, Agent, faceTo, boxesFor, pushOut, separate, turnTo, type Box, type Goal } from "./agent";
+import type { Need, PartId } from "./need";
 import { PLACES_1913 } from "./places";
 import { CARRY, CREW, GANG_PLACES, HAUL, HAUL_PACE, HAUL_TOP, KIT_USED_AT, ON_CAR, PLACES, WAIT_PLACES } from "./ops";
 import { A, CAR, FT, COLUMN_X, COLUMN_Z, columnBox, EAST, HALL, KIT_AT, NORTH, SHAFTS_FT, TRUCK_OPENINGS_Z, WAIT_SPOTS, local, standAt, standHeading, wx, wz, B } from "./plan";
@@ -53,6 +54,8 @@ function wayBack(p: P2, q: P2, lateral: number): P2[] {
   return [...(Math.abs(p[1] - D.z) > 1.5 ? [[wall, p[1]] as P2, [wall, inside[1]] as P2] : []), inside, ...routeA(inside, q, lateral)];
 }
 
+/** The visitor reads of both axles as one: they are brought at the same time. */
+const PART = (id: string): PartId => (/axle/.test(id) ? "axles" : (id as PartId));
 /** When a man leaves for a heavy part: so many seconds before it is lifted as his way takes at this pace (m/s), the way round things being longer than the straight line, and a little to spare. Estimates. */
 const LEAVE = { pace: 1.2, round: 1.35, spare: 1.2 } as const;
 export class ChoreoA {
@@ -777,6 +780,48 @@ export class ChoreoA {
       }
     }
   }
+  /** What stands in front of a car now, for whoever follows it (need.ts); null when it is not here. Reads only. `fresh`: the men have just been put in their places after a jump of the clock, and what they carried before it is not known: heavy parts then count as on from their planned moment. */
+  about(unit: number, t: number, fresh = false): Need | null {
+    const F = this.view?.floor; if (!F) return null;
+    const gone = this.leaving.find((c) => c.unit === unit), who = (l: string[]): string[] => l.filter((m) => this.agents.has(m)), mid = (l: string[], y = 0.8): [number, number, number] => { const a = l.map((m) => this.agents.get(m)!); return [a.reduce((q, m) => q + m.x, 0) / a.length, y, a.reduce((q, m) => q + m.z, 0) / a.length]; };
+    const base = { unit, year: "1913" as const, y: 0, op: 0, missing: null, bring: [] as string[] };
+    if (gone) return { ...base, x: gone.x, z: gone.z, heading: gone.heading, crew: "none", size: 0, part: "out", at: [gone.x, 0.7, gone.z], place: "hands", fit: who(gone.men), going: gone.s > 0.02 || gone.men.some((m) => this.pushers.get(m)?.hold !== undefined), soon: gone.men.length ? 0 : null };
+    let stand = -1; for (const [k, u] of this.units) if (u.unit === unit) stand = k; if (stand < 0) return null;
+    const car = this.carAt(stand), L = F.locations[stand], r = this.running(stand, t), g = L.gang ? this.gangs.get(L.gang) : undefined, here = { ...base, x: car.x, z: car.z, heading: car.heading };
+    // what is in a group's hands, or still owed after its operation, comes before everything else
+    for (const c of this.comps) {
+      const q = this.lifted.get(`${stand}:${c.id}`); if (!q || q.unit !== unit || t >= q.on || (fresh && t >= this.timing(q.id, q).on)) continue;
+      const owed = q.t === Infinity, G = this.gangs.get(q.gang), l = who(owed ? this.places(q.id, G?.men.length ?? 0, stand).map((j) => G?.men[j] ?? "") : q.men);
+      return { ...here, crew: "works", size: G?.men.length ?? l.length, part: PART(c.id), at: owed || !this.offFloor(q, t) || !l.length ? this.kitAt(stand, c.id) : mid(l), place: owed ? "floor" : "hands", bring: owed ? [] : l, fit: l, going: !owed, soon: 0 };
+    }
+    const at = r ? r.step : L.nextStep ? this.steps.indexOf(L.nextStep) : -1; if (at < 0) return null;
+    const on = r ? this.fitted(stand, r, t) : [], done = (id: string): boolean => (id === "wheels" ? ["wheel_fl", "wheel_fr", "wheel_rl", "wheel_rr"].every((w) => on.includes(w)) : on.includes(id) || (fresh && !!r && this.byGroup(id, r.men) && t >= this.timing(id, r).on)), of = (s: number) => this.comps.filter((c) => this.steps.indexOf(c.step) === s).sort((a, b) => KIT_USED_AT[a.id] - KIT_USED_AT[b.id] || 0);
+    const left = of(at).filter((c) => !r || !done(c.id)), step = left.length || !r ? at : at + 1, now = step === at, list = now ? left : of(step), next = list[0];
+    if (!next) return { ...here, crew: r ? "works" : "none", size: r?.men ?? 0, part: "out", at: [car.x, 0.7, car.z], place: "floor", fit: who([...this.pushers].filter(([, p]) => p.unit === unit).map(([m]) => m)), going: false, soon: r ? (r.endT - t) / 1000 : null };
+    const have = this.kits.get(stand), gang = now ? g : undefined, waits = !!gang && gang.state === "waiting_part", lack = waits ? list.find((c) => !have?.has(c.id)) : undefined, part = lack ?? next;
+    const crew: Need["crew"] = r ? "works" : !gang ? "none" : gang.state === "walking" ? "coming" : "here", men = gang ? gang.men.filter((m) => !this.pushers.has(m)) : [];
+    let fit: string[] = [], soon: number | null = null, going = false, hold: string[] = [];
+    if (gang) {
+      const id = next.id, op = r ?? null, n = gang.men.length;
+      fit = who(id === "wheels" ? gang.men.slice(0, 2) : this.byGroup(id, n) ? this.places(id, men.length, stand).map((j) => men[j]).filter(Boolean) : CREW[id] ? CREW[id].men.map((i) => gang.men[i]).filter(Boolean) : id === "small_parts" ? gang.men.slice(0, 1) : []);
+      if (op && id === "wheels") { soon = 0; hold = fit.filter((m) => /^wheel/.test(this.agents.get(m)?.pose.handling?.part ?? "")); going = true; }
+      else if (op) {
+        const { on: due, k } = this.timing(id, op);
+        if (this.byGroup(id, n)) soon = Math.max(0, (this.crewPlan(id, op).start - t) / 1000);
+        else { const S = KIT_STEPS, take = id === "dash" ? due - 1000 * k * (S.reach + S.grip + S.lift + S.move + S.seat) : CREW[id] ? due - CARRY.lift * k - CARRY.up : due; soon = Math.max(0, (take - t) / 1000); going = t >= take && !!CREW[id]; if (going) hold = fit; }
+      } else if (!lack && (step < WHEELS || next.id === "fluids") && gang.endT && list.every((c) => have?.has(c.id))) soon = Math.max(0, (gang.endT - t) / 1000); // these begin with the operation
+    }
+    if (/axle/.test(next.id)) fit = who(list.flatMap((c) => this.places(c.id, gang?.men.length ?? 0, stand)).map((j) => gang?.men[j] ?? "")); // both axles come at the same time
+    const base2 = { ...here, crew, size: r?.men ?? gang?.men.length ?? 0, part: PART(next.id), missing: (lack?.id as PartId | undefined) ?? null, fit, going, soon };
+    if (hold.length) return { ...base2, at: mid(hold), place: "hands", bring: hold };
+    if (have?.has(part.id)) return { ...base2, at: this.kitAt(stand, part.id), place: "floor" };
+    // on a truck for this stand, or asked for by one that is not under way yet
+    const run = this.runs.find((q) => q.component === part.id && q.round.locations.indexOf(stand) >= q.leg && q.leg < q.stops.length), round = F.rounds.find((q) => q.component === part.id && q.locations.includes(stand) && q.dropT[q.locations.indexOf(stand)] > t);
+    if (run) return { ...base2, at: [run.x, 0.8, run.z], place: run.leg > 0 || run.s > 0.01 ? "truck" : "loading", bring: who(run.men) };
+    const dock = this.piles.find((q) => q.id === `dock.${part.id}`);
+    return { ...base2, at: dock ? [dock.x, 0.8, dock.z] : [car.x, 0.8, wz(A.dockStockY)], place: round ? "called" : "stock", bring: who(round?.men ?? []) };
+  }
+  private kitAt(stand: number, id: string): [number, number, number] { const [x, z] = local(...((c) => [c.x, c.z, c.heading] as const)(this.carAt(stand)), ...pileAt(id, this.carAt(stand))); return [x, 0.4, z]; }
   /** Do several men carry it here? A gang of one brings it alone. */
   private byGroup(id: string, men: number): id is CrewPart { return isCrewed(id) && men >= Math.min(2, HAUL[id].men.length); }
   /** Components of the running step that are on the car already: what a group carries, from the moment they let go of it. */

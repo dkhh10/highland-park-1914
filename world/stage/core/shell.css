@@ -55,6 +55,27 @@ kbd { font: inherit; font-size: 0.82em; display: inline-block; min-width: 1.9em;
 #keys { position: absolute; left: 26px; bottom: calc(max(28px, env(safe-area-inset-bottom)) + 58px); padding: 14px 18px; border-radius: 12px; background: var(--ink); backdrop-filter: blur(10px); font-size: 14px; line-height: 2; opacity: 0; visibility: hidden; transition: opacity 0.3s; }
 #keys.on { opacity: 1; visibility: visible; }
 #keys p { margin: 0; }
+/* the visitor's own car: what is being done to it, what comes next, and what he can do about it */
+#car { position: absolute; left: clamp(20px, 4vw, 60px); bottom: calc(max(28px, env(safe-area-inset-bottom)) + 74px); max-width: min(40ch, 88vw); font-size: clamp(17px, 1.45vw, 24px); line-height: 1.32; opacity: 0; transition: opacity 0.5s; text-shadow: 0 1px 8px rgba(0, 0, 0, 0.8); }
+#car.on { opacity: 1; }
+#car::before { content: ""; position: absolute; z-index: -1; left: calc(-1 * clamp(20px, 4vw, 60px)); right: -40%; top: -70px; bottom: -110px; background: radial-gradient(farthest-side ellipse at 0 70%, rgba(9, 7, 5, 0.86), rgba(9, 7, 5, 0.68) 45%, rgba(9, 7, 5, 0)); }
+#car p { margin: 0 0 4px; text-wrap: balance; }
+#car-now { font-size: 1.22em; }
+#car .acts { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; }
+#car .acts:not(:has(button:not([hidden]))) { display: none; }
+#car button { padding: 8px 15px 9px 9px; border-radius: 999px; background: rgba(18, 14, 10, 0.78); font-size: 0.82em; text-shadow: none; }
+#car button:hover { background: rgba(60, 46, 30, 0.9); }
+#car:not(.on) button { pointer-events: none; }
+#keys.on ~ #car { visibility: hidden; }
+#marks { position: absolute; inset: 0; overflow: hidden; }
+.mark { position: absolute; left: 0; top: 0; opacity: 0; font-size: 15px; text-shadow: 0 1px 6px #000, 0 0 2px #000; }
+.mark i { position: absolute; left: -9px; top: -9px; width: 18px; height: 18px; border: 2px solid var(--paper); border-radius: 50%; box-shadow: 0 0 5px rgba(0, 0, 0, 0.7), inset 0 0 4px rgba(0, 0, 0, 0.5); }
+.mark.part i { left: -6px; top: -6px; width: 12px; height: 12px; border: 0; background: #ffb45a; box-shadow: 0 0 6px rgba(0, 0, 0, 0.8); }
+.mark.pick i { border-style: dashed; }
+.mark span { position: absolute; left: 16px; top: -0.72em; white-space: nowrap; }
+.mark[data-off="right"] span { left: auto; right: 16px; }
+body.coarse #car kbd { display: none; } body.coarse #car button { padding-left: 15px; }
+body.led #car, body.led #marks { visibility: hidden; }
 .call { animation: call 1.8s ease-in-out infinite; }
 @keyframes call { 50% { box-shadow: 0 0 0 5px rgba(239, 230, 211, 0.4); } }
 #trace-note strong { display: block; font-weight: 500; font-size: 1.35em; line-height: 1.25; }
@@ -64,10 +85,13 @@ body.led #years, body.led #time, body.led #trace, body.led #more, body.led #keys
 /* the sign of the ride: time runs faster than life, or some of it is left out; on its own dark plate, or it is lost on a sunlit floor */
 #lapse { position: absolute; right: 26px; bottom: max(28px, env(safe-area-inset-bottom)); display: flex; align-items: center; gap: 0.4em; padding: 0.22em 0.6em 0.26em; border-radius: 0.24em; background: rgba(14, 11, 8, 0.74); color: #fff; font-size: clamp(24px, 2.7vw, 50px); font-weight: 600; line-height: 1.1; font-variant-numeric: tabular-nums; opacity: 0; transition: opacity 0.25s ease; }
 #lapse.on { opacity: 1; }
+body.lapsing #time { visibility: hidden; }
 #lapse.fast::before { content: ""; width: 1.1em; height: 0.72em; background: currentColor; clip-path: polygon(0 0, 50% 50%, 50% 0, 100% 50%, 50% 100%, 50% 50%, 0 100%); }
 @media (prefers-reduced-motion: reduce) { .call { animation: none; outline: 2px solid var(--paper); } }
 @media (max-width: 1080px) { #more #tour { display: none; } }
 @media (max-width: 720px) { #more { left: 14px; bottom: auto; top: 18px; } #keys { bottom: auto; top: 70px; left: 14px; } }
 #dev { position: fixed; left: 8px; top: 8px; margin: 0; padding: 8px 10px; font: 11px/1.45 ui-monospace, Menlo, monospace; background: rgba(0, 0, 0, 0.72); color: #cfe3c8; pointer-events: none; max-width: 60ch; white-space: pre-wrap; }
-body.capture #start, body.capture #dev, body.capture #fade, body.capture #hud > :not(#caption):not(#trace-note):not(#lapse), body.capture:not(.led) #trace-note { position: absolute; right: 26px; top: clamp(20px, 5vh, 56px); width: min(clamp(290px, 23vw, 430px), 44vw); font-size: clamp(16px, 1.2vw, 21px); line-height: 1.4; opacity: 0; transition: opacity 0.9s ease; text-shadow: 0 1px 8px rgba(0, 0, 0, 0.7); }
-@media (max-width: 720px) { #trace { left: 50%; transform: translateX(-50%); bottom: calc(max(26px, env(safe-area-inset-bottom)) + 64px); } #trace-note { position: absolute; right: 26px; top: clamp(20px, 5vh, 56px); width: min(clamp(290px, 23vw, 430px), 44vw); font-size: clamp(16px, 1.2vw, 21px); line-height: 1.4; opacity: 0; transition: opacity 0.9s ease; text-shadow: 0 1px 8px rgba(0, 0, 0, 0.7); }
+body.capture #start, body.capture #dev, body.capture #fade, body.capture:not(.walk) #hud > :not(#caption):not(#trace-note):not(#lapse), body.capture:not(.led):not(.walk) #trace-note { display: none !important; }
+@media (max-width: 720px) { #trace { left: 50%; transform: translateX(-50%); bottom: calc(max(26px, env(safe-area-inset-bottom)) + 64px); } #trace-note { top: 74px; right: 14px; } #time { bottom: auto; top: 18px; right: 14px; } #hints { display: none; } #car { left: 14px; right: 14px; bottom: calc(max(26px, env(safe-area-inset-bottom)) + 124px); } }
+/* a phone held sideways */
+@media (max-height: 480px) and (min-width: 721px) { #time { bottom: auto; top: 14px; right: 14px; } #trace-note { top: 66px; right: 14px; } #caption { top: 14px; max-width: 60vw; } #caption b { font-size: 32px; margin-bottom: 2px; } #caption span { font-size: 15px; max-width: 40ch; } #car { font-size: 14px; bottom: calc(max(20px, env(safe-area-inset-bottom)) + 62px); max-width: 60vw; } #hints { display: none; } }

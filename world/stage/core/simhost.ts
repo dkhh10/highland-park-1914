@@ -4,7 +4,7 @@
 import { warmupMs, type Layout, type ParamTable, type SimEvent, type ViewState } from "../../../sim/src/index";
 import { SimClient, type WorkerLike } from "../../../sim/worker/client";
 import type { StageFrame, Year } from "../contract";
-import { thaw, type SeekAway, type Sought } from "./away";
+import { thaw, type SeekAway, type Sought, type Wanted } from "./away";
 import { Director, STAGE_EVENTS } from "./director";
 import { ofRecord } from "./record";
 
@@ -138,14 +138,17 @@ export class YearSim {
     return f;
   }
   /** The same, all of it in the worker (away.ts): the page goes on meanwhile. Nothing else may be asked of this plant until it is there. */
-  async seekAway(seconds: number, lead = 20, step = 0.1): Promise<StageFrame> {
+  async seekAway(seconds: number, lead = 20, step = 0.1): Promise<StageFrame> { await this.away({ seconds, lead, step }); return this.director.picture(); }
+  /** On to the moment at which a car stands before the same step (away.ts); that car, or null when none came. */
+  async findAway(find: Wanted): Promise<number | null> { return this.away({ seconds: 0, lead: 20, step: 0.1, find }); }
+  private async away(how: Pick<SeekAway, "seconds" | "lead" | "step" | "find">): Promise<number | null> {
     while (this.busy) await new Promise((ok) => setTimeout(ok, 2)); // the live clock's last request is still on its way
-    const id = ++this.asked, ask: SeekAway = { stage: "seek", id, year: this.year, origin: this.origin, seconds, lead, step, trucks: "truckNo" in this.director.choreo ? this.director.choreo.truckNo : 0 };
+    const id = ++this.asked, ask: SeekAway = { stage: "seek", id, year: this.year, origin: this.origin, ...how, trucks: "truckNo" in this.director.choreo ? this.director.choreo.truckNo : 0 };
     const r = await new Promise<Sought>((ok) => { this.waiting.set(id, ok); this.worker.postMessage(ask); });
     if ("error" in r) throw new Error(r.error);
     const was = this.director;
     this.director = thaw(r.state); this.director.finest = was.finest;
     this.events = []; this.newest = null; this.viewT = r.viewT; this.t = r.t;
-    return this.director.picture();
+    return r.unit ?? null;
   }
 }

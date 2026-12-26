@@ -252,6 +252,26 @@ waited for each other for ever (from about 600 s on), and trucks that met at cro
 by the length of way they have left; a truck that has stood 6 to 12 s before another that stands too goes on past it. The paths may then cross
 within a metre: about one pair in the hall at any moment.
 
+## 3c. The free walk with one car (`need.ts`, `follow.ts`, `journey.ts`)
+
+The words are put together from the state of the simulation and of the choreography; nothing is said that neither of them has. No count of cars, no time, no distance is shown (D253).
+
+| Shown | Status |
+|---|---|
+| 1914: what the men of each operation do and how many they are ("Two men lower the motor into the frame"), operations 3 to 45 | S001 pp.142-150, by the operation's own entry in `sim/params/chassis_B.json` (S001 pp.142, 144, 145, 147, 149, 150); shortened. Operation 45, one driver: same |
+| 1914: "The chain carries your car to the next men": the car is between two operations | layout of the simulation: where the stations lie on the line is an estimate (section 3) |
+| 1914: the part named as the next is one of ten: axles, tank, motor, dash, muffler, motor pans, wheels, radiator, water, drive-off; operations that put nothing big on are only told while they run | S001 pp.144-150; the choice is ours |
+| 1914: "Two men wait up the line", "Its man is still at another car" | live state of the simulation |
+| 1913: order axles, frame, wheels, motor, dash, tank, muffler, radiator, small parts, water and gasoline | estimate, as in section 2 (the simulation has steps, the order inside one is ours, `KIT_USED_AT`) |
+| 1913: "axle crew", "frame crew", "wheel crew", "motor crew", "finishing crew" | names ours. That crews went from car to car: S142 p.761, S143 p.443; that they were split like this: estimate |
+| 1913: "None has been sent yet", "is on its way", "is here", "waits for the motor"; how many men work | live state of the simulation (gang and its state) |
+| 1913: "at the stock", "Four men come to put it on a truck", "is being put on a truck", "on a truck, on the way here", "lies ready beside the car" | live state (round of the truck, delivery); that everything was brought to the stands by hand: S001 pp.135-136; trucks, routes and loading: estimate |
+| 1913: who takes the part, and when | choreography, estimate |
+| The mark of a part at the stock stands over the pile, not over one certain piece | the simulation does not tell the pieces of a pile apart |
+| Time runs at 20 times the pace of life when the visitor asks for it, 4 times while he goes with a truck, with its sign; of a longer wait whose end is known the middle is left out, with the sign "later" | staging |
+| The other year at the same step: the simulation of that year runs on, unseen, to the next car at which the step comes in about 5 s; "later" when a stretch of a year already seen is left out. The two cars are different cars | staging; "seven months": as in 3b |
+| Way of the camera to a car (over the heads of the men, 2.75 m, 1.1 to 3.6 s; more than 42 m: cut short under a dissolve), and beside a truck | staging |
+
 ## 4. Light and visitor
 
 | Shown | Status |
