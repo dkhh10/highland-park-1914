@@ -260,7 +260,9 @@ within a metre: about one pair in the hall at any moment.
 | Sun intensity 7 (1 = 6,000 lux) and colour behind the glass, 10 outside | `hall_light.md` section 3, estimate |
 | Penumbras: sun disc 0.53 degrees | physics |
 | Haze: extinction 0.005 per m at the floor to 0.010 under the soffit, albedo 0.5 | upper part of the bracket in `docs/research/air_and_lamps.md` (0.001-0.005 and 0.003-0.012); estimate |
-| Exposure adapts to about 80 % of the brightness change, within three stops | estimate, an eye and not a camera |
+| Exposure adapts to about 80 % of the brightness change, from 1.2 to 80; two fifths by the light at the visitor's place, three fifths by what he looks at, so that a turn of the head changes less | estimate, an eye and not a camera. Until 26 December it stopped at 9: most views west of the window bay stood at that stop |
+| Where the eye opens beyond 3 (its value at the windows), bright places follow only in part, dark ones are lifted a little more; up to 3 the picture is as before | estimate: each part of an eye adapts to what it sees |
+| Light at 1.5 m: about 2,000 lux at the windows, 150 to 250 lux in the west bay | baked (`hall_light.md`), 1 = 6,000 lux is an estimate |
 | Eye height 1.66 m, start at X 806.5 Y 287 ft | choice: beside a standing car in 1913, between lines 1 and 2 in 1914 |
 
 ## 5. Cost of a frame
