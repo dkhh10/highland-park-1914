@@ -133,6 +133,14 @@ Seconds of round 1 refer to `build/round1/tour.mp4`. "v4" is `build/clips/guided
 | F111 | 1913 (ride 9, 37 to 49 s), lower left: cropped, headless bent back (critic) | **Not proven** | none | 0 | no |
 | F112 | 1914 (ride 9, 77 to 94 s; ride 8 78 to 96 s): the unchanged view behind the tank drags; then the ride through the empty hall (critic) | Known: one seat for all of 1914 | none | 0 | no |
 | F113 | Start of 1914 (ride 9, 60 to 62 s): three men walk towards us under "The men stand." (critic) | Known: walk-in added in 61b73099 | none | 0 | no |
+| F114 | Free walk, both years: waiting men, no car, question or next step to follow (critic round 2) | Known: they wait in the simulation; nothing leads the visitor | none; D276 point 1 | 0 | no |
+| F115 | Both years, west of column row A and towards the windows: hall brown-black, men black cut-outs, stores of 1914 almost black, windows burnt out (two critics) | **Not proven** | none; D276 point 2 | 0 | no |
+| F116 | 1914, X774 Y330 looking east, t=60 s from second 3.7: stack of exhaust pipes doubles, fades in through a standing man's legs (critic) | **Not proven** | none; D276 point 3 | 0 | no |
+| F117 | 1914, X803 Y430, t=60 s, seconds 5 to 6: a mounted wheel comes out through a man's apron (critic) | **Not proven** | none; D276 point 3 | 0 | no |
+| F118 | Near men 1914: bare skin as ragged patches through shirts at chest and collar; hair a painted cap with saw-tooth edge (critic) | **Not proven** | none; D276 point 3 | 0 | no |
+| F119 | Ride 73.5 and 91.5 s: men by the windows half sit on nothing (first-time viewer) | **Not proven** | none; D276 point 3 | 0 | no |
+| F120 | Pale glow like frost round feet, pipes and rails; moving men with jagged outline (two critics) | **Not proven** | none; D276 point 2 | 0 | no |
+| F121 | Yard side: sky-coloured slit between ground and upper floor; yard without people, ground to a bare horizon (critic) | **Not proven** | none | 0 | no |
 
 Note on F41: palms pressed on the tread above the hub cannot carry a wheel; it would slip down between them. Above the hub the fingers have to hook under the rim or round the spokes.
 

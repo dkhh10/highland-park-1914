@@ -10288,3 +10288,14 @@ On core f4d904e9 the asserted check lists 71 rows on the old guided walk (35 in 
 **Ninth ride** (stage-ride b422ddd4, `build/clips/ride9_b422ddd4.mp4`, 116.6 s): 1913 as one walk round one car, camera and car still at every "later", light on the men; motor carriers and hoist from stage-men eaec28fb. **Verdict** (`docs/showpiece/critics/interim-2026-12-26-ride9.md`): better as a whole **slightly**, 1913 **clearly**; "men to the car, then car to the men" stronger; the eighth slightly more alive in its opening; 1914 practically the same film. Kept; merge after the builder's test report.
 
 **Decision.** 1913 of the ride is good enough: no further round on it except proven faults in bodies. Two ways are left for the 1914 half, which drags behind the tank (77 to 94 s) in both films. The critic's wish, 1913 beside 1914 with car after car leaving, shows the sealed result and waits for Dennis's holdout judgement. Before anything else is built, the official critic round 2 on the **running walkthrough** says what a visitor misses most: the ride is only its opening.
+
+### D276: critic round 2, a clear win; next the free walk (2026-12-26)
+
+**Result** (`docs/showpiece/critics/round-02.md`): new version very clearly better than round 1. The ride carries; the free walk falls off in light, meaning and people.
+
+**Next, three pieces of work in parallel, one owner each:**
+1. **A car of one's own in the free walk:** the visitor adopts one car, finds it again, follows its next part and the man who brings it from shelf to car; the change of year keeps the same step. Waiting then explains itself; no invented work, no figures.
+2. **Light away from the windows:** men and aisles readable, windows not burnt out, no pale glow round legs and rails, no saw-toothed men. By physical causes (daylight, bounce, eye adaptation), never by the test photos.
+3. **Nothing from nothing, and near men:** stock that grows by itself, wheel through apron, men half sitting on nothing, skin through shirts, hair.
+
+After that the 1914 half of the ride gets another camera, because riding on the car hides that it moves (F112).
