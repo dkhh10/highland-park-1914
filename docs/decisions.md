@@ -10312,3 +10312,10 @@ After that the 1914 half of the ride gets another camera, because riding on the 
 **Evidence** (`docs/showpiece/critics/interim-2026-12-26-ride10.md`, one blind critic on stills): ride 9 is clearly better overall, by its pull and by the story of one car; ride 10 is slightly better in the change understood, picture and handling of parts. The lead had judged ride 10 better: wrong for the whole.
 **Decision.** Ride 10 is not merged. Ride 11 joins both: first the fixed view of ride 10 (men stand, one car glides past them), then the visitor steps onto THAT car (ride 9); the ride at 20x a third shorter; he leaves the car once, for dash or wheels, seen openly from the side; the finished car whole and from the front in the window light; at the gate it drives away from him, and the picture holds.
 **Limit.** This is the last round on the opening: if ride 11 does not clearly beat ride 9, ride 9 stays and the work goes to the free walk (D275, brief section 5: change the approach, not the details).
+
+### D279: ride 11 wins clearly and is the opening; work goes to the free walk (2026-12-26)
+
+**Evidence** (`docs/showpiece/critics/interim-2026-12-26-ride11.md`, one blind critic, 1914 half only, no real-time playback): ride 11 is clearly better overall, in the change understood, pull, story of one car and ending; slightly in picture and handling. The change is seen at 7 to 8 s of the half instead of 25 to 29 s.
+**Decision.** Ride 11 is merged and the new standard. As fixed in D278, there is no further round on the opening. Its rest (F131 to F133) is repaired only where the free walk needs the same thing: the wheel visibly put on, the radiator put on by a man, the yard.
+**Kept in mind.** The critic misses from ride 9 the motor coming in large and close, and the longer 20x stretch past many crews.
+**Looser than before.** The test "the eye stands while the chain moves the car" now holds for the first scene only (it was three), because the visitor rides from then on.
