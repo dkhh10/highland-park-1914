@@ -8,7 +8,7 @@ import type { StageFrame } from "../contract";
 /** Quicker than this for whoever looks (m/s) nothing is followed: a quick walk (estimate). */
 export const QUICK = 2.4;
 /** Farthest from its true place that anything is drawn (m), while it catches up with a small quick step; and how soon it has done so (s). */
-export const LAG = 0.35, CATCH = 0.1;
+export const LAG = 0.35, CATCH = 0.09;
 /** Up to so many times the speed of life everything is shown as it goes. */
 const REAL = 1.5;
 /** The man at the bar stands so far behind the middle of his truck (m). */
