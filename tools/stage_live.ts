@@ -75,7 +75,7 @@ for (let run = 1; run <= RUNS; run++) {
       if (prof) { await cdp.send("Profiler.enable"); await cdp.send("Profiler.setSamplingInterval", { interval: 500 }); await cdp.send("Profiler.start"); }
       await page.evaluate(() => {
         window.__rows = []; window.__over = false; window.__begins = 0; let on = false; const t0 = performance.now();
-        const f = (t: number) => { const s = window.__stageLive(); if (!on && s.ride) window.__begins = performance.now() - t0; on ||= !!s.ride; if (s.ride) window.__rows.push([t, s.frame, s.ride.t, s.year, s.ride.plant, s.governor.level]); if ((on && !s.ride) || performance.now() - t0 > 300_000) window.__over = true; else requestAnimationFrame(f); };
+        const f = (t: number) => { const s = window.__stageLive(); if (!on && s.ride) window.__begins = performance.now() - t0; on ||= !!s.ride; if (s.ride) window.__rows.push([t, s.frame, s.ride.t, s.year, s.ride.plant, s.governor.level, s.governor.note]); if ((on && !s.ride) || performance.now() - t0 > 300_000) window.__over = true; else requestAnimationFrame(f); };
         requestAnimationFrame(f);
       });
       await page.keyboard.press("r");
@@ -89,7 +89,7 @@ for (let run = 1; run <= RUNS; run++) {
       let last = rows[0]; for (const x of rows) if (x[1] !== last[1]) { stood.push({ ms: x[0] - last[0], at: +x[2].toFixed(1), year: x[3], plant: +x[4].toFixed(0) }); last = x; }
       const ms = stood.map((s) => s.ms), over = (l: number) => ms.filter((x) => x > l).length, r = {
         run, ride: n, begins: +((await page.evaluate(() => window.__begins)) / 1000).toFixed(1), seconds: +((rows[rows.length - 1][0] - rows[0][0]) / 1000).toFixed(1), pictures: ms.length, median: at(ms, 0.5), p95: at(ms, 0.95), p99: at(ms, 0.99), longest: at(ms, 1), over50: over(51), over100: over(MAX),
-        worst: [...stood].sort((a, b) => b.ms - a.ms).slice(0, 12).map((s) => `${Math.round(s.ms)} ms at ${s.at} s (${s.year} ${s.plant})`), loads: [before, load()], level: [Math.min(...rows.map((x) => x[5])), Math.max(...rows.map((x) => x[5]))],
+        worst: [...stood].sort((a, b) => b.ms - a.ms).slice(0, 12).map((s) => `${Math.round(s.ms)} ms at ${s.at} s (${s.year} ${s.plant})`), loads: [before, load()], level: [Math.min(...rows.map((x) => x[5])), Math.max(...rows.map((x) => x[5]))], moves: rows.filter((x, i) => i && x[5] !== rows[i - 1][5]).map((x) => [+x[2].toFixed(1), x[5], x[6]]), notes: rows.filter((x, i) => i && x[6] !== rows[i - 1][6]).map((x) => `${x[2].toFixed(1)} ${x[6]}`), levels: Object.fromEntries([...new Set(rows.map((x) => x[5]))].sort((p, q) => p - q).map((l) => [l, +(rows.filter((x) => x[5] === l).length / rows.length).toFixed(2)])),
         ...(has("memory") ? { peak } : {}), ahead: await page.evaluate(() => window.__stageLive().ahead), errors: errors.splice(0), gaps: await page.evaluate(() => window.__stageLive().gaps.filter((g) => /stopped|failed/.test(g))),
       };
       all.push({ ...start, ...r, stood: stood.filter((s) => s.ms > 25).map((s) => [s.at, Math.round(s.ms)]) });

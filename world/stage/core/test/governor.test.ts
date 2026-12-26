@@ -54,6 +54,25 @@ describe("governor", () => {
     expect(seen.length).toBeLessThanOrEqual(4);
     expect(g.level).toBe(START_LEVEL);
   });
+  it("does not take a chip that runs slowly for a scene that costs too much", () => {
+    // passes that always do the same work take half as long again: so does everything, and a coarser picture would not change it
+    const g = new Governor(); let t = 0;
+    for (let i = 0; i < 9000; i++) { const slow = t > 10 && Math.floor(t / 9) % 3 > 0 ? 1.5 : 1; if (i % 4 === 0) g.measured(10.5 * slow * LADDER[g.level].cost, 1.6 * slow); const dt = slow > 1 && i % 3 === 0 ? 1 / 30 : 1 / 60; t += dt; g.frame({ dt, busy: 0.004 }); expect(g.level).toBeLessThanOrEqual(START_LEVEL); }
+  });
+  it("still goes down when the scene itself is too dear at the full clock", () => {
+    const g = new Governor(); let t = 0;
+    for (let i = 0; i < 3000; i++) { const ms = 19 * LADDER[g.level].cost; if (i % 4 === 0) g.measured(ms, 1.6 * (0.97 + 0.06 * ((i * 7) % 10) / 10)); const dt = ms > 16.7 ? 1 / 30 : 1 / 60; t += dt; g.frame({ dt, busy: 0.004 }); }
+    expect(g.level).toBeGreaterThan(START_LEVEL);
+  });
+  it("does not coarsen the picture for a main thread that is the slower of the two, and does not keep it coarse for it", () => {
+    // as read during the ride through 1913: main thread 17 to 20 ms, GPU 12 to 15, a quarter of the frames late
+    const g = new Governor(); let t = 0;
+    const run = (s: number, gpu: number, busy: number, every: number) => { for (const end = t + s, i = { n: 0 }; t < end; i.n++) { if (i.n % 4 === 0) g.measured(gpu * LADDER[g.level].cost); const dt = i.n % every === 0 ? 1 / 30 : 1 / 60; t += dt; g.frame({ dt, busy }); } };
+    run(60, 14, 0.018, 4); expect(g.level).toBe(START_LEVEL);
+    run(60, 11.5, 0.018, 4); expect(g.level).toBe(START_LEVEL); // nor finer while frames are late
+    run(10, 19, 0.008, 2); expect(g.level).toBeGreaterThan(START_LEVEL);
+    run(120, 11.5, 0.018, 4); expect(g.level).toBe(START_LEVEL);
+  });
   it("works from late frames alone where the browser has no GPU timer, and not when the main thread is the cause", () => {
     expect(play(60, () => 19, () => 0, false).g.level).toBeGreaterThan(START_LEVEL);
     const g = new Governor();
