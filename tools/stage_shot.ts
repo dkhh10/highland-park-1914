@@ -38,7 +38,7 @@ type Api = {
   look(x: number, y: number, z: number, yaw: number, pitch: number, fov?: number): void;
   move(x: number, y: number, z: number, yaw: number, pitch: number): void;
   step(dt: number, speed?: number): Promise<void>; wait(): Promise<void>;
-  info(): Record<string, number>; passes(): Promise<Record<string, number>[]>; trace(on: boolean, sec: number): Promise<void>; turn(y: string): Promise<void>; tour(start?: boolean): Promise<boolean>; ride(start?: boolean): Promise<{ t: number; year: string; plant: number; rate: number } | null>; rideTo(y: string, p: number): Promise<void>;
+  info(): Record<string, number>; passes(): Promise<Record<string, number>[]>; trace(on: boolean, sec: number): Promise<void>; turn(y: string): Promise<void>; tour(start?: boolean): Promise<boolean>; ride(start?: boolean): Promise<{ t: number; year: string; plant: number; rate: number } | null>; rideTo(y: string, p: number): Promise<void>; trial(y: string, car: number, s: { from: number; to: number[]; lead?: [number, number] }): Promise<void>;
 };
 declare const window: { __stage?: Api; __stageError?: string };
 
@@ -112,12 +112,12 @@ try {
       await page.evaluate(async ({ y, p, n }) => { const s = window.__stage!; await s.rideTo(y, p); for (let i = 0; i < n; i++) await s.step(1000 / 60); await s.wait(); }, { y, p: Number(p), n: settle });
       writeFileSync(file, await page.screenshot({ type: "jpeg", quality: 88 })); console.log(file);
     } else if (arg("parts", "")) {
-      // --parts 1913@745.3+3,1914@928+9: a silent film each of so many seconds from that second of the plant on, all from one page
+      // --parts 1913@745.3+3,1914@928+9: a silent film each of so many seconds from that second of the plant on, all from one page; 1913:2422@5838+9 with another car than the ride's, in real time; 1914:701@900+9:905:930 the same with scene ends (real to the first, fast to the second and so on); @3794.4~355+9: set up 355 s before
       for (const w of arg("parts", "").split(",")) {
-        const [y, p, n] = w.split(/[@+]/), name = resolve(out, `${y}_${p}.mp4`), ff = film(name), sub = Math.max(1, Math.round(60 / fps));
+        const [who, q, m] = w.split(/[@+]/), [y, car] = who.split(":"), [p, lead] = q.split("~"), [n, ...to] = m.split(":").map(Number), name = resolve(out, `${y}_${car ? `${car}_` : ""}${p}.mp4`), ff = film(name), sub = Math.max(1, Math.round(60 / fps));
         mkdirSync(dirname(name), { recursive: true });
-        await page.evaluate(async ({ y, p }) => { const s = window.__stage!; await s.rideTo(y, p); for (let i = 0; i < 20; i++) await s.step(1); }, { y, p: Number(p) });
-        for (let i = 0; i < Number(n) * fps; i++) {
+        await page.evaluate(async ({ y, p, car, to, lead }) => { const s = window.__stage!; if (car) await s.trial(y, car, { from: p, to: to.length ? to : [p + 999], ...(lead ? { lead: [lead, 0.4] as [number, number] } : {}) }); else await s.rideTo(y, p); for (let i = 0; i < 20; i++) await s.step(1); }, { y, p: Number(p), car: Number(car ?? 0), to, lead: Number(lead ?? 0) });
+        for (let i = 0; i < n * fps; i++) {
           await page.evaluate(async ({ sub, fps }) => { const s = window.__stage!; for (let k = 0; k < sub; k++) await s.step(1000 / fps / sub); await s.wait(); }, { sub, fps });
           await ff.add(await page.screenshot({ type: "jpeg", quality: 95 }));
         }

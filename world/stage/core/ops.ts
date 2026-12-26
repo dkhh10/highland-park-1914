@@ -78,7 +78,7 @@ export const GANG_PLACES: Record<number, PlaceId[][]> = {
   3: [["WFL", "WFR", "R"], ["WRL", "WRR", "F"]],
   4: [
     ["F", "S1", "S2", "S3", "S4"], // each where he has just let go of the motor (crew.ts), so that nobody walks round the car first
-    ["F", "S1", "S4", "S2", "WFR"],
+    ["F", "S1", "WRL", "WRR", "WFR"], // while the dash comes on nobody kneels on its side of the frame: the steering column went through him (F86)
     ["S3", "WFL", "S2", "R", "S4"],
     ["S2", "S1", "F", "S3", "S4"],
     ["WFR", "S4", "S1", "S2", "S3"],

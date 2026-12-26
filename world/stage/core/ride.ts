@@ -14,30 +14,34 @@ export interface Scene { from: number; to: number[]; /** How the choreography ge
 
 /** Times as fast as life between the moments of work: one value for both years. */
 export const LAPSE = 20;
-/** Seconds in which the clock gathers and loses speed; in which one scene dissolves into the next; for which "later" stands. */
-const RAMP = 0.4;
-export const DISSOLVE = 1.1;
+/** Seconds in which the clock gathers and loses speed, fewer where there is no room for them; in which one scene dissolves into the next; for which "later" stands. */
+const RAMP = 0.7;
+export const DISSOLVE = 0.5;
 /** Fast time is shown softly: seconds in which the last picture of what goes fast melts away, reached at so many times the speed of life. */
 export const SOFT = { linger: 0.12, full: 8 };
-const LATER = 1.9;
+const LATER = 1.7;
 /** Cars of the simulation (seed 1) and their hours: found by looking through both years (test: they are still there). 1913: the stand of the window row where in 1914 the motor comes down. */
 export const RIDE: Record<Year, { car: number; scenes: Scene[]; /** Men who must have hold of it before it goes. */ there: number; /** The year is over when it is so far on its way. */ gone(c: CarPose): boolean }> = {
   "1913": {
-    car: 2422, there: 2, gone: (c) => c.x > wx(801.25) + 1.6,
+    car: 2219, there: 2, gone: (c) => c.x > wx(801.25) + 1.6,
     scenes: [
-      { from: 5414.8, to: [5427, 5445] }, // the hall; three men bring the frame
-      { from: 5551.4, to: [5564.6, 5612] }, // two men roll the front wheels up and put them on
-      { from: 5838, to: [5845.4, 5867], lead: [20, 0.1] }, // the motor
-      { from: 6365.2, to: [6366.4], lead: [23, 0.1] }, // two men take it out
+      { from: 2101.2, to: [2115.4] }, // the hall; three men bring the frame
+      { from: 2160, to: [2160.6, 2250] }, // the stand is left alone
+      { from: 2352, to: [2362.2], lead: [20, 0.1] }, // two men roll the front wheels up and put them on
+      { from: 2696.1, to: [2704], lead: [8, 0.1] }, // the motor
+      { from: 2804.1, to: [2805.9, 2810.9, 2813], lead: [20, 0.1] }, // dash and steering wheel: brought, held till there is room, set
+      { from: 3262, to: [3263], lead: [20, 0.1] }, // two men take it out
     ],
   },
   "1914": {
-    car: 701, there: 1, gone: (c) => c.x > HALL.maxX + 0.4,
+    car: 701, there: 1, gone: (c) => c.x > HALL.maxX + 1.4,
     scenes: [
-      { from: 880, to: [880.1, 925.8, 930.2, 1029] }, // the hall starts to move; the motor on its hoist
-      { from: 2436, to: [2436.1, 2452.6, 2462, 2486] }, // the front wheels, rolled up from their row
+      { from: 904, to: [904.1, 919.5, 923, 928, 931.2, 944] }, // the hall starts to move; the motor swings in on its hoist, hangs while the man takes the chain, goes down
+      { from: 990, to: [990.1, 1052] }, // past the next men
+      { from: 1457.3, to: [1463.6] }, // dash and steering wheel
+      { from: 2453, to: [2460.4], lead: [4, 0.1] }, // the front wheels
       // Off the chain, the driver. The choreography knows this car only while it is on the line, so it is set up there and runs on unseen.
-      { from: 3794.4, to: [3797], lead: [355, 0.4] },
+      { from: 3795, to: [3797], lead: [355, 0.4] },
     ],
   },
 };
@@ -49,11 +53,11 @@ const PATIENCE = 240, LAST = 24;
 /** The mount: eye and the point it looks at, chassis-local: ahead, to the left, above the tyre plane (m); and for the driver, a little back. */
 export const MOUNT = { eye: [-1.0, 0, 1.66], at: [1.7, 0, 0.75] } as const, BACK = { eye: [-2.3, 0.3, 1.8], at: [1.5, 0, 0.9] } as const;
 /** 1913 begins here, over the row; after so many seconds the eye goes to the stand, in so many. */
-const OPEN = { eye: [wx(800.3), 2.45, wz(237)] as V3, yaw: -0.08, pitch: -0.12, still: 1.6, go: 5.4 };
+const OPEN = { eye: [wx(800.3), 2.45, wz(237)] as V3, yaw: -0.08, pitch: -0.12, still: 3.1, go: 5.2 };
 /** The end of 1913: seconds of the turn along the row, to where the mount of 1914 will be, and of standing there. */
-const ROUND = { go: 3.2, still: 0.4 };
+const ROUND = { go: 3.2, still: 0.8 };
 /** The mount backs off for the driver: seconds after the car's last scene has begun, and how long. The car stands meanwhile. */
-const OFF = { at: 0.9, go: 1.9 };
+const OFF = { at: 0.6, go: 1.7 };
 
 interface Piece { w: number; p: number; secs: number; r0: number; r1: number; scene: number }
 /** The plant's time as a function of the time of whoever looks: inside a scene it goes on without a jump, and so does its speed. */
@@ -70,9 +74,9 @@ export class Warp {
       this.starts.push(w);
       s.to.forEach((to, i) => {
         if (i % 2 === 0) return add(to - p, 1, 1);
-        const last = i === s.to.length - 1, ramp = covered(RAMP, 1, lapse);
-        add(RAMP, 1, lapse); add(Math.max(0, to - p - (last ? 0 : ramp)) / lapse, lapse, lapse);
-        if (!last) add(RAMP, lapse, 1);
+        const last = i === s.to.length - 1, secs = Math.min(RAMP, (0.9 /* and a moment at full speed */ * (to - p)) / covered(1, 1, lapse) / (last ? 1 : 2)), ramp = covered(secs, 1, lapse);
+        add(secs, 1, lapse); add(Math.max(0, to - p - (last ? 0 : ramp)) / lapse, lapse, lapse);
+        if (!last) add(secs, lapse, 1);
       });
     });
     this.end = w;
@@ -112,7 +116,7 @@ const STAND: Frame = { x: wx(801.25), y: 0, z: wz(270), heading: EAST };
 const SAY: Record<Year, { at: number; big: string; small: string; secs: number }[]> = {
   "1913": [
     { at: 0.4, big: "1913", small: "September. The cars stand. The men go to them.", secs: 5 },
-    { at: 6.2, big: "", small: "We stay with this one.", secs: 3.4 },
+    { at: 7.8, big: "", small: "We stay with this one.", secs: 3.4 },
   ],
   "1914": [{ at: 0.6, big: "1914", small: "April. The men stand. The car goes to them.", secs: 6 }],
 };
@@ -155,7 +159,7 @@ export class Ride {
     const W = this.warp[this.year];
     if (this.open) { // the plant is there: from now on the new scene comes through
       this.open = false; this.since = 0; this.hand.reveal(0);
-    } else if (this.cut + 1 < W.starts.length && this.w + dt * pace >= W.starts[this.cut + 1]) {
+    } else if (this.cut + 1 < W.starts.length && this.w + dt * pace >= W.starts[this.cut + 1] - 1e-6 /* as `at` rounds, and more: else the clock is in the scene before the plant is set up for it */) {
       const s = RIDE[this.year].scenes[++this.cut];
       this.w = W.starts[this.cut]; this.open = true;
       this.hand.skip(s.from, s.lead);
@@ -173,7 +177,7 @@ export class Ride {
     }
     const say = SAY[this.year][this.said];
     if (say && this.shown >= say.at) { this.said++; this.hand.words(say.big, say.small, say.secs); }
-    this.hand.sign(this.rate > 1.001 ? `${this.lapse}x` : this.since < LATER ? "later" : "");
+    this.hand.sign(this.dissolving ? "later" : this.rate > 1.001 ? `${this.lapse}x` : this.since < LATER ? "later" : "");
     if (this.done >= 0) this.done += dt;
     if (this.done < 0 && this.more > PATIENCE + LAST) this.done = 0;
     if (this.done >= 0 && this.year === "1914") this.stop(true);

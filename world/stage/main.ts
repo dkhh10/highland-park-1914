@@ -16,7 +16,7 @@ import { START, WAIT_NOTE, ZONE_NOTE } from "./core/plan";
 import { SPEEDS, YearSim } from "./core/simhost";
 import { Guide, type Hint } from "./core/guide";
 import { OPENING, Tour, untilDrop } from "./core/tour";
-import { FINEST, LAPSE, RIDE, Ride } from "./core/ride";
+import { FINEST, LAPSE, RIDE, Ride, Warp, type Scene } from "./core/ride";
 import { calm } from "./men/timing";
 import { Fast } from "./core/fast";
 import { Ahead } from "./core/ahead";
@@ -306,16 +306,16 @@ function setPaused(p: boolean): void {
 
 // ------------------------------------------------------------------ frame
 
-/** `?fast=old`: fast time as it was before core/fast.ts, to compare. */
-const plainFast = q.get("fast") === "old";
+/** Everybody is solid in fast time and goes where the plant's clock has him (D269). `?fast=melt`: who goes too quick to be followed melts out and in (core/fast.ts), to compare. */
+const melt = q.get("fast") === "melt";
 let lastFrame: StageFrame | null = null;
 const broken = new Set<StageModule>();
 function show(f: StageFrame, dt: number, still = false): void {
   lastFrame = f;
-  calm.behind = ride.running && !plainFast ? ride.behind * 1000 : null; pipe.linger = plainFast ? 0 : ride.linger;
+  calm.behind = ride.running ? ride.behind * 1000 : null; pipe.linger = melt ? ride.linger : 0;
   if (ride.running) visitor.led(ride.pose(f)); // from this very frame: the mount is on the car, not behind it
   if (!still) visitor.update(dt, camera, blockers()); // first, or the modules choose what is in view for where he looked a frame ago
-  const heard = change.view(f), seen = ride.running && !plainFast ? fast.view(heard, RIDE[year].car, ride.rate) : heard;
+  const heard = change.view(f), seen = ride.running && melt ? fast.view(heard, RIDE[year].car, ride.rate) : heard;
   for (const m of modules) {
     if (broken.has(m)) continue;
     try { m.update(m.id === "trace" ? f : m.id === "audio" ? heard : seen); } catch (e) { // one module at fault must not freeze the walk; it stands still and is listed as a gap
@@ -529,6 +529,8 @@ function captureApi(): void {
     async ride(start = false) { if (start) await board(); return ride.running ? { t: ride.t, year: ride.year, plant: ride.plant, rate: ride.rate } : null; },
     /** For looking at mounts: on to a moment of a year without the pictures between. */
     async rideTo(y: Year, p: number) { if (y !== year) applyYear(y); await sims[y].seek(p); ride.jump(y, p); fast.clear(); stagehand.release(); pipe.cut(); },
+    /** For looking for scenes: any car of a year, from a moment of the plant on, as the ride would show it. */
+    async trial(y: Year, car: number, s: Scene) { RIDE[y].car = car; RIDE[y].scenes = s.lead ? [s] : [s, { from: 1e6, to: [1e6 + 1] }]; ride.warp[y] = new Warp(RIDE[y].scenes, ride.lapse); if (sims[y].t > sims[y].origin + s.from * 1000) await sims[y].load(() => undefined); if (s.lead) await sims[y].seek(s.from, ...s.lead); await api.rideTo(y, s.from); (ride as unknown as { shown: number }).shown = 99; },
     async wait() { await (pipe.renderer.backend as unknown as { device?: { queue: { onSubmittedWorkDone(): Promise<void> } } }).device?.queue.onSubmittedWorkDone(); },
     info: () => ({ ...pipe.info, men: lastFrame?.men.length, cars: lastFrame?.cars.length, trucks: lastFrame?.trucks.length }),
     passes: () => pipe.passes(),
