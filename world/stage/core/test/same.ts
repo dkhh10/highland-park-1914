@@ -37,11 +37,11 @@ export async function at(year: Year, seconds: number, dt: number, run = 20): Pro
   return out;
   function note(f: StageFrame, t: number): void { for (const m of f.men) { const k = `${m.action} ${m.op} ${m.posture ?? ""} ${m.handling?.phase ?? ""} ${playOf(m, f.year, f.t, f.speed).clip}`, e = key.get(m.id); /* going with a car is no walk; who still turns has not arrived */ if (!e || e.k !== k || Math.hypot(m.x - e.x, m.z - e.z) > 0.15 * Math.max(t - e.t, 0.2) + 0.01 || Math.cos(m.heading - e.h) < Math.cos(0.02)) key.set(m.id, { k, t, x: m.x, z: m.z, h: m.heading }); } }
 }
-export interface Apart { id: string; op: string; /** Places given by the choreography (m), facing (rad). */ place: number; turn: number; other: boolean; feet: number; hips: number; head: number }
+export interface Apart { id: string; op: string; /** Places given by the choreography (m), facing (rad). */ place: number; turn: number; other: boolean; feet: number; hips: number; head: number; /** He handles a part and is this much earlier or later in it (s): a crew lifts when its last man is there, and he comes a picture or two sooner or later. */ shift: number }
 /** Men who are at their work at least `settled` seconds in both. */
 export function apart(a: Map<string, Man>, b: Map<string, Man>, settled = 0.5): Apart[] {
   const out: Apart[] = [];
   for (const [id, p] of a) { const q = b.get(id); if (!q || p.pose.action !== "work" || p.since < settled || q.since < settled) continue; const d = (i: number, j: number) => { let m = 0; for (let k = i; k < j; k++) m = Math.max(m, p.points[k].distanceTo(q.points[k])); return m; }, w = p.pose.heading - q.pose.heading;
-    out.push({ id, op: `${p.pose.op}`, place: Math.hypot(p.pose.x - q.pose.x, p.pose.z - q.pose.z), turn: Math.abs(w - 2 * Math.PI * Math.round(w / (2 * Math.PI))), other: q.pose.action !== p.pose.action || q.pose.op !== p.pose.op, feet: d(0, 4), hips: d(4, 6), head: d(6, 7) }); }
+    out.push({ id, op: `${p.pose.op}`, place: Math.hypot(p.pose.x - q.pose.x, p.pose.z - q.pose.z), turn: Math.abs(w - 2 * Math.PI * Math.round(w / (2 * Math.PI))), other: q.pose.action !== p.pose.action || q.pose.op !== p.pose.op, feet: d(0, 4), hips: d(4, 6), head: d(6, 7), shift: p.pose.handling && q.pose.handling ? Math.abs(p.since - q.since) : 0 }); }
   return out;
 }
