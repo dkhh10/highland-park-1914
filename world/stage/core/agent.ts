@@ -26,6 +26,8 @@ export interface Goal {
   by?: number;
   /** Fixed way to the goal instead of the router. */
   via?: P2[];
+  /** Carried along at a part with others: the way his place still goes, to where they put it down (x, z). */
+  goes?: P2[];
   /** Speed limit (m/s) and, for places that move, tracking without a route. */
   max?: number; track?: boolean;
   /** His work itself goes on, up to so fast (m/s): once he is at it he goes along with his hands on it. */
@@ -81,6 +83,8 @@ const idles = (g: Goal): boolean => g.action === "wait" && !/^(lift|wheels|out|p
 const BEND = 0.8, STOP = 6;
 /** Goes he to a thing that still stands there, farther off than this (m)? Then he walks to it like anybody else, briskly (m/s), and takes hold when he is there. Estimate. */
 const REACH = 0.45, BRISK = 1.6, /** and from here on he turns to it (m) */ TAKE = 0.6, waits = (g: Goal): boolean => !!g.track && !g.led && (g.pace ?? g.along ?? 0) < 0.05;
+/** So far east (x, m) the middle of a man goes who steps aside or goes round somebody: beyond it are the things at the window wall. */
+const WALL = EAST_THINGS - 0.37;
 const BESIDE = 0.72, SIDESTEP = 0.75;
 /** With Goal.round he takes that way round only for a turn of more than this (rad); the last bit he turns the short way. */
 const ABOUT = 1;
@@ -168,7 +172,7 @@ export class Agent {
   }
   /** Round behind the back of a man who stands at his work, then to his own place from behind. */
   behind(o: Agent): void {
-    const g = this.goal!, in_ = this.x < EAST_THINGS ? EAST_THINGS - 0.37 : Infinity /* not into what stands at the wall */, back = (x: number, z: number, h: number): P2 => [Math.min(in_, x - ROOM * Math.sin(h)), z - ROOM * Math.cos(h)]; this.stood = 0; this.least = Infinity;
+    const g = this.goal!, in_ = this.x < EAST_THINGS ? WALL : Infinity /* not into what stands at the wall */, back = (x: number, z: number, h: number): P2 => [Math.min(in_, x - ROOM * Math.sin(h)), z - ROOM * Math.cos(h)]; this.stood = 0; this.least = Infinity;
     this.path = [back(o.x, o.z, o.heading), back(g.x, g.z, g.heading), [g.x, g.z]]; this.left = length([this.x, this.z], this.path);
   }
   /** He has reached the place he was sent to; being pushed a little aside there does not count as leaving. */
@@ -269,7 +273,7 @@ export class Agent {
     p.op = g.op;
     p.progress = g.progress;
     p.speed = speed;
-    p.way = this.moving && this.path.length && !g.led && !g.fixed && !loaded(g) && (!g.track || waits(g)) ? this.path : undefined;
+    p.way = this.moving && this.path.length && !g.led && !g.fixed && !loaded(g) && (!g.track || waits(g)) ? this.path : g.goes;
     p.target = this.moving ? null : g.target;
     p.posture = this.moving || !this.here ? undefined : g.posture;
     p.place = p.posture ? g.place : undefined;
@@ -424,13 +428,17 @@ export function separate(men: Agent[], boxes: Box[], dt: number, guest: { x: num
         pz += -s * hx * (0.75 - d);
       }
       // and he sees him ahead: begun only at 0.75 m, his steps aside came too late, and he brushed past at 0.74 m
-      const on = -(dx * hx + dz * hz), aside = dx * hz - dz * hx, lack = PASS - Math.abs(aside);
-      if (d >= 0.75 && on > 0 && on < AVOID.see && lack > 0) { const k = ((Math.sign(aside) || -1) * lack * dt) / Math.max(0.2, on / Math.max(0.3, m.v)); px += hz * k; pz -= hx * k; }
+      const on = -(dx * hx + dz * hz), aside = dx * hz - dz * hx;
+      if (d >= 0.75 && on > 0 && on < AVOID.see && Math.abs(aside) < PASS) {
+        // on the side where he is already, unless something stands there: he stopped at it and then squeezed by at 0.39 m
+        const free = (e: number): boolean => { const x = guest.x + e * PASS * hz, z = guest.z - e * PASS * hx; return x < WALL && !solid.some((b) => holds(b, x, z)); }, own = Math.sign(aside) || -1, s = free(own) || !free(-own) ? own : -own;
+        const k = ((s * PASS - aside) * dt) / Math.max(0.2, on / Math.max(0.3, m.v)); px += hz * k; pz -= hx * k;
+      }
     }
     const L = Math.hypot(px, pz);
     if (L > 1e-6) {
       const k = Math.min(m.goal && loaded(m.goal) ? maxPush * 0.4 : maxPush, L) / L; // a loaded man gives way more slowly
-      m.x += px * k;
+      m.x = Math.min(m.x + px * k, Math.max(m.x, WALL)); // not into what stands at the wall
       m.z += pz * k;
     }
   }
@@ -444,7 +452,7 @@ export function separate(men: Agent[], boxes: Box[], dt: number, guest: { x: num
       const s = Math.sign(aside) || 1; px += s * hz * (YIELD.room - Math.abs(aside)); pz -= s * hx * (YIELD.room - Math.abs(aside)); m.yields = YIELD.stay;
     }
     const L = Math.hypot(px, pz); if (L < 0.01) continue;
-    const k = Math.min(L, YIELD.pace * dt) / L, x = m.x + px * k, z = m.z + pz * k; if (Math.hypot(x - g.x, z - g.z) > YIELD.far || solid.some((b) => holds(b, x, z))) continue;
+    const k = Math.min(L, YIELD.pace * dt) / L, x = Math.min(m.x + px * k, Math.max(m.x, WALL)), z = m.z + pz * k; if (Math.hypot(x - g.x, z - g.z) > YIELD.far || solid.some((b) => holds(b, x, z))) continue;
     m.x = x; m.z = z;
   }
   // boxes by strips of the hall, so that a man asks only those beside him
