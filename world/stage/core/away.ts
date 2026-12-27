@@ -49,7 +49,7 @@ export function thaw(f: Frozen): Director {
   return f.director;
 }
 
-export interface SeekAway { stage: "seek"; id: number; year: Year; origin: number; seconds: number; lead: number; step: number; /** Trucks go on being counted from here. */ trucks: number;
+export interface SeekAway { stage: "seek"; id: number; year: Year; origin: number; seconds: number; lead: number; step: number; /** Trucks go on being counted from here. */ trucks: number; /** Where the visitor stands: the men keep clear of him. */ guest?: { x: number; z: number } | null;
   /** Runs on until a car is `lead` seconds before hands are laid on the same step (need.ts), and not longer than `limit`; `seconds` is then not used. `own`: rather this car. (x, z): rather near here. */
   find?: Wanted }
 export interface Wanted { step: StepKey; ahead: number; limit: number; own: number | null; x: number; z: number }
@@ -104,7 +104,7 @@ export class PlantHost {
     const step = (t: number) => this.ask<{ view: ViewState }>({ op: "step", untilMs: Math.round(t), view: true });
     const now = this.ask<{ view: ViewState }>({ op: "view" }).result.view.t, end = m.origin + m.seconds * 1000, from = Math.max(m.origin, now, end - m.lead * 1000);
     if (end < now) throw new Error("the plant is past that moment");
-    const d = new Director(m.year, this.ask<{ layout: Layout }>({ op: "layout" }).result.layout, this.params); if (d.choreo instanceof ChoreoA) d.choreo.truckNo = m.trucks;
+    const d = new Director(m.year, this.ask<{ layout: Layout }>({ op: "layout" }).result.layout, this.params); if (d.choreo instanceof ChoreoA) d.choreo.truckNo = m.trucks; d.guest = m.guest ?? null;
     let v = step(from).result.view; d.setView(v, []);
     d.frame(from, 1, false, 0);
     for (let t = from; t < end - 1;) {

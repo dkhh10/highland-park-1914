@@ -73,7 +73,7 @@ export interface RowPlan {
 export const A = {
   Y0: 120, pitchFt: 12, perRow: 50,
   rows: [
-    { X: 801.25, dir: 1, pocket: 810.8, lane: 813.42, back: 816.1, walk: 808.75, out: 813.8 },
+    { X: 801.25, dir: 1, pocket: 810.8, lane: 813.42, back: 815.75, walk: 808.75, out: 813.8 },
     { X: 782.5, dir: -1, pocket: 773.0, lane: 770.4, back: 764.4, walk: 775.05, out: 772.7 },
   ] as RowPlan[],
   /** Walking lanes (ft): between the two rows, window aisle, west aisle. */

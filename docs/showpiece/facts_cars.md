@@ -253,3 +253,25 @@ unless a source is named.
 | 1913 stock at the docks | constant | none |
 
 `world/stage/cars/test/free.test.ts` watches these stocks with eleven visitors in 1914 and six in 1913 who do not look away. It is red where the last column says so.
+
+## Truck traffic and keep-clear values of 1913 (D281 to D284)
+
+All `estimate`; none is a time, crew or operation of the simulation.
+
+| What | Value | Reason |
+|---|---|---|
+| Pace of a truck out / home | 2.1 / 2.4 m/s | one pace for all in a lane; 1.3 m/s for those with time let the others run into them |
+| Truck to truck, middles side by side | 0.66 m | deck 0.58 m (plant.py) and a hand's breadth |
+| Man behind a truck to another truck | 0.48 m | half a deck and most of a man |
+| Longest wait on one way: urgent parts / others / home | 2 / 4 / 15 s | longer waits added up from round to round |
+| Extra wait of a truck going home for a pushed car | 15 s | they meet head on in a lane |
+| Part down before its moment, if there is time | 5 s | makes good what a truck is held up |
+| Lines before and behind the docks, apart from the middle | 0.41 / 0.40 m | trucks east and west do not meet |
+| Ground kept free before a part is taken | 5 s, 0.55 m round each carrier | time to step aside at walking pace |
+| Room round the visitor | 0.58 m and half a man | |
+| Lane of a finished car in the window aisle | X 814.6 ft | nose clear of the wall, side clear of a parked truck |
+| Patience of the men with a finished car | 40 s at the stand, 12 s in the aisle | a car that stands in the aisle blocks it |
+| Motor level with the car's side | 1.83 m from its middle | its four men fit between the wheels of two neighbours |
+| Fourth motor man waits beside his place | 0.5 m | he stood 0.26 m from the next man |
+| Going down to and up from a low part | 1.4 s | hips under 1.3 m/s when hurried by 0.7 |
+
