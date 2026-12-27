@@ -46,7 +46,7 @@ export class Feet {
       const still = shuffles(m.shuffle, p, dx, dz, p.heading, dt);
       const shown = settled(m.show, p, playOf(still ? { ...p, speed: 0 } : p, f.year, f.t, f.speed), dt * f.speed, false).clip;
       const clip = aside(m.side, shown, dx, dz, p.heading, dt), back = steps(m.side);
-      walk(g, p, clip, dt, f.speed, back);
+      g.quick = p.quick; walk(g, p, clip, dt, f.speed, back);
       if (before !== clip || g.phase === was || CLIPS[clip].speed === 0) continue;
       const own = MARKS[clip]?.hits;
       if (!own) continue;

@@ -30,3 +30,12 @@ it("a scene that is asked for before it is ready is waited for, not begun again"
   const there = next.take("1914", 90, now); expect(there).toBeInstanceOf(Promise);
   const got = (await there)!; expect(got).not.toBe(now); expect(got.t - got.origin).toBeCloseTo(90_000, 3); expect(next.take("1914", 90, got)).toBeNull();
 }, 120_000);
+it("1913 goes on to the next motor lift in jumps, also when none comes for minutes, and stops when it is told to", async () => {
+  for (const from of [300, 4920]) { // a lift 50 s on, and the longest wait found: seven minutes without one (4,903 to 5,328 s)
+    const s = await plant("1913"); await s.seekAway(from, 8, 0.25); let asked = 0;
+    await s.toLift(4, 0.5, 900, () => { asked++; return true; });
+    const l = s.director.lift(); expect(l && Math.abs(l.wait - 4), `${from}: ${l?.wait} s before it`).toBeLessThanOrEqual(0.5); expect(asked, "jumps").toBeLessThan(60);
+    const t = s.t; await s.stepTo(t + 1000); expect(s.director.lift()!.wait).toBeCloseTo(l!.wait - 1, 1);
+  }
+  const s = await plant("1913"); await s.seekAway(4920, 8, 0.25); let n = 0; const t = s.t; await s.toLift(4, 0.5, 900, () => ++n < 3); expect(n).toBe(3); expect(s.t - t).toBeLessThan(130_000);
+}, 120_000);

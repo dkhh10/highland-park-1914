@@ -24,6 +24,8 @@ export interface TourHand {
   skipTo(test: (f: StageFrame) => boolean, limit: number): void;
   /** 1913: the next motor carried to a car beside the window aisle. */
   lift(): Lift | null;
+  /** Runs the plant on in the dark until the next lift is `ahead` seconds away, give or take `near`; no longer than so many seconds of its time. */
+  toLift(ahead: number, near: number, limit: number): void;
   words(big: string, small: string, seconds: number): void;
   over(finished: boolean): void;
 }
@@ -138,11 +140,7 @@ export class Tour {
     this.t = this.at = this.s = this.fired = 0; this.fresh = true; this.car = null; this.gone = this.away = -1; this.hand.dim(1);
     this.lift = this.hand.lift();
     if (!this.lift || this.lift.wait < LEAD - 1.5 || this.lift.wait > LEAD + 1) { // begun at another moment than the opening
-      this.hand.skipTo(() => {
-        const l = this.hand.lift();
-        if (!l || l.wait < LEAD - 0.5 || l.wait > LEAD + 0.5) return false;
-        this.lift = l; return true;
-      }, 900);
+      this.lift = null; this.hand.toLift(LEAD, 0.5, 900);
     }
   }
   stop(finished = false): void { if (!this.running) return; this.t = -1; this.hand.dim(0); this.hand.over(finished); }
@@ -152,7 +150,7 @@ export class Tour {
       year: "1913", secs: LEAD + 15.4,
       beats: [[0, (h) => h.words("1913", "September. Each car is built where it stands. The men bring it the motor.", 8)]],
       pose: (t) => {
-        const l = this.lift; if (!l) return null;
+        const l = (this.lift ??= this.hand.lift()); if (!l) return null;
         const go = ease((t - LEAD - WALK_UP) / 4), [x, z] = local(l.x, l.z, l.heading, BY_LIFT[0] + (NEARER[0] - BY_LIFT[0]) * go, BY_LIFT[1] + (NEARER[1] - BY_LIFT[1]) * go);
         const part: P3 = [...local(l.x, l.z, l.heading, KIT_AT.motor[0], KIT_AT.motor[1]), 0.6] as unknown as P3, seat: P3 = [...local(l.x, l.z, l.heading, 0.9, 0), 0.8] as unknown as P3;
         const e = Math.max(0, Math.min(1, (t - LEAD - 7) / 5)), at: P3 = [part[0] + (seat[0] - part[0]) * e, part[2] + (seat[2] - part[2]) * e, part[1] + (seat[1] - part[1]) * e];

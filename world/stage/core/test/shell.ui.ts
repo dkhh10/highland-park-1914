@@ -115,6 +115,10 @@ try {
   a = await live();
   check("a walking key takes over at once", a.tour < 0 && (await page.locator("#years").isVisible()) && Math.hypot(b.x - a.x, b.z - a.z) < 2.5);
 
+  await page.click("#tour"); await page.keyboard.press("KeyW", { delay: 60 }); // while the plant is still being run on in the dark
+  await page.waitForTimeout(300); a = await live();
+  check("a walking key takes over while the walk gets ready", a.tour < 0 && (await page.locator("#years").isVisible()));
+
   for (const y of ["1913", "1914"]) {
     await page.click(`#years button[data-year="${y}"]`); await page.waitForTimeout(200); await idle();
     await page.waitForTimeout(2500);

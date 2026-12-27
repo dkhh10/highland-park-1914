@@ -186,6 +186,10 @@ export class Ride {
   constructor(private readonly hand: RideHand, readonly lapse = LAPSE) { this.warp = { "1913": new Warp(RIDE["1913"].scenes, lapse), "1914": new Warp(RIDE["1914"].scenes, lapse) }; }
   get running(): boolean { return this.w >= 0; }
   get scene(): number { return this.warp[this.year].at(this.w).scene; }
+  /** 1913 he goes on foot among the men, and they keep clear of him as of any visitor (main.ts: `guest`): where he stands now; null in 1914 and when he rises. */
+  get walker(): { x: number; z: number } | null { return this.year === "1913" && this.running && this.done < 0 ? { x: this.foot[0], z: this.foot[1] } : null; }
+  /** Where he stands at the beginning of the scene of 1913 that starts at that second of the plant: the men are there already when it is set up. */
+  foothold(sec: number): { x: number; z: number } | null { const i = this.year === "1913" ? RIDE["1913"].scenes.findIndex((s) => s.from === sec) : -1; if (i < 0) return null; const p = onFoot(i, 0); return { x: p[0], z: p[2] }; }
   /** The scene after this one, null in the last. */
   get next(): Scene | null { return RIDE[this.year].scenes[this.cut + 1] ?? null; }
   get plant(): number { return this.warp[this.year].at(this.w).p + this.more; }
@@ -197,7 +201,7 @@ export class Ride {
   /** One scene goes over into the next. */
   get dissolving(): boolean { return this.since < DISSOLVE; }
   private fresh(): void { this.w = this.more = this.past = this.shown = this.left = this.cut = this.said = 0; this.tail = 1; this.done = -1; this.there = this.asked = this.open = false; this.since = 99; }
-  start(): void { this.t = 0; this.year = "1913"; this.fresh(); this.last = null; }
+  start(): void { this.t = 0; this.year = "1913"; this.fresh(); { const p = onFoot(0, 0); this.foot = [p[0], p[2]]; } this.last = null; }
   stop(finished = false): void { if (!this.running) return; this.w = -1; this.hand.reveal(1); this.hand.sign(""); this.hand.over(finished); }
   /** Straight to a moment of a year (captures of single pictures). */
   jump(y: Year, p: number): void { this.year = y; this.fresh(); this.w = this.warp[y].when(p); this.cut = this.scene; this.shown = this.w; this.left = this.warp[y].starts[this.cut]; this.said = SAY[y].length; }
@@ -212,7 +216,7 @@ export class Ride {
       this.open = false; this.since = 0; this.hand.reveal(0);
     } else if (this.cut + 1 < W.starts.length && this.w + dt * pace >= W.starts[this.cut + 1] - 1e-6 /* as `at` rounds, and more: else the clock is in the scene before the plant is set up for it */) {
       const s = RIDE[this.year].scenes[++this.cut];
-      this.w = W.starts[this.cut]; this.open = true; this.left = this.shown; this.fresh1 = true;
+      this.w = W.starts[this.cut]; this.open = true; this.left = this.shown; this.fresh1 = true; if (this.year === "1913") { const p = onFoot(this.cut, 0); this.foot = [p[0], p[2]]; }
       this.hand.skip(s.from, s.lead);
       this.hand.sign("later");
       return;

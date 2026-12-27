@@ -12,10 +12,10 @@ export function ridden(each: (s: Seen) => void, fps = 60): { finished: boolean; 
   const plants = { "1913": new Plant("1913"), "1914": new Plant("1914") };
   const change = new Change({ hold: () => undefined, reveal: () => undefined, release: () => undefined, turn: (y) => { year = y; since = 0; plants[y].director.reset(); } });
   const ride = new Ride({
-    turn: (y) => change.start(y, false, true), skip: (sec, lead) => { skip = () => plants[year].seek(sec, ...(lead ?? [8, 0.1])); }, reveal: () => undefined,
+    turn: (y) => change.start(y, false, true), skip: (sec, lead) => { skip = () => { plants[year].director.guest = ride.foothold(sec); plants[year].seek(sec, ...(lead ?? [8, 0.1])); }; }, reveal: () => undefined,
     words: () => undefined, sign: (s) => { sign = s; }, over: (d) => { finished = d; },
   });
-  for (const y of ["1913", "1914"] as const) { plants[y].director.finest = FINEST; plants[y].seek(ride.warp[y].at(0).p, 20, 0.1); }
+  for (const y of ["1913", "1914"] as const) { plants[y].director.finest = FINEST; plants[y].director.guest = y === "1913" ? ride.foothold(ride.warp[y].at(0).p) : null; plants[y].seek(ride.warp[y].at(0).p, 20, 0.1); }
   ride.start();
   let end = 0;
   for (const dt = 1 / fps; ride.running; ) {
@@ -24,6 +24,7 @@ export function ridden(each: (s: Seen) => void, fps = 60): { finished: boolean; 
     const skipped = skip !== null; (skip as (() => void) | null)?.(); skip = null;
     if (!ride.running) break;
     since += dt; end = ride.t;
+    plants[year].director.guest = ride.walker;
     const f = plants[year].to(ride.plant);
     each({ t: ride.t, year, plant: ride.plant, rate: ride.rate, at: ride.pose(f), f, ride, since, sign, changing: change.running, skipped });
   }

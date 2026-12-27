@@ -66,8 +66,9 @@ describe.skipIf(!existsSync(FILE))("as fast as a person", async () => {
     expect.soft(middle(still.filter((m) => /hold/.test(m.clip)), (m) => m.lean).filter((q) => q.v > 25), "hangs over the wheel while he waits").toEqual([]);
   }, 170_000);
   // F83: with one flat hand on the tread the wheel seemed to stand aslant and untouched, seen from the car
-  it("brings the wheels of 1913 in both hands", async () => {
-    const l = (await balance("1913", 620, (p) => /^wheel/.test(p.handling?.part ?? ""), { men, from: 0 })).filter((m) => /^(roll|lift|move|seat)$/.test(m.phase)); expect(new Set(l.map((m) => m.id)).size).toBeGreaterThan(1);
+  // the 620 s in five spans, each with the limits of the whole (together they took longer than one test may); the plant of a span begins 20 s before it, as on the page after a jump of the clock
+  it.each([[0, 124], [124, 248], [248, 372], [372, 496], [496, 620]])("brings the wheels of 1913 in both hands, %i to %i s", async (from, to) => {
+    const l = (await balance("1913", to, (p) => /^wheel/.test(p.handling?.part ?? ""), { men, from, start: Math.max(0, from - 20) })).filter((m) => /^(roll|lift|move|seat)$/.test(m.phase)); expect(new Set(l.map((m) => m.id)).size).toBeGreaterThan(1);
     expect.soft(l.filter((m) => m.grip.some((g) => g === null)).slice(0, 3), "a hand that does not hold").toEqual([]);
     // the limit of 3 cm was set before, the share after measuring: 46 of 50,293 pictures were over it, most at 4 to 5 cm in a turn, and 14 of one man whom the core moves on to a car he reaches too late (1.1 m; before this change too)
     expect.soft(l.filter((m) => m.grip.some((g) => (g ?? 0) > 0.03)).length / l.length, "a palm off its spoke").toBeLessThan(0.002);
