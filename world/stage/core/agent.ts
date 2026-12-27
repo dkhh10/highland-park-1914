@@ -203,6 +203,7 @@ export class Agent {
       let want = Math.min(top, WALK);
       if (g.track) want = Math.min(top, Math.max(0.2, (g.pace ?? g.along ?? 0) + this.left * (g.led && g.pace ? 10 : 3)));
       else if (g.by !== undefined) want = g.by > now ? Math.max(WALK_MIN, Math.min(top, this.left / ((g.by - now) / 1000))) : top;
+      else if (urgent(this)) want = Math.min(top, Math.max(WALK, this.left / 3)); // still far from his part, with no hour given: briskly
       if (this.left < 0.5) want = Math.min(want, Math.max(0.15, (g.pace ?? g.along ?? 0) + this.left * (g.led && g.pace ? 10 : 2.6))); // ease to a stand
       let brake = 2;
       if (loaded(g) && !g.led && this.left > 0.05) { const [tx, tz] = this.path[0], off = Math.atan2(tx - this.x, tz - this.z) - this.heading; if (Math.cos(off) < Math.cos(BESIDE)) { want = Math.min(want, SIDESTEP); brake = 6; } }
@@ -387,7 +388,7 @@ export function separate(men: Agent[], boxes: Box[], dt: number, guest: { x: num
           const side = Math.abs(dx * hz - dz * hx), d = Math.hypot(dx, dz); // never through him: who follows keeps a stride behind, of two who cross one lets the other go first
           if (urgent(m)) { if ((!o.moving || urgent(o) || o.goal?.led) && on > 0 && on < 0.6 && side < 0.4) m.v = Math.min(m.v, same ? Math.max(0.3, o.v - 0.1) : 0.5); }
           else if (same) { if (on > 0.1 && on < 1.2 && side < 0.45) m.cap = Math.min(m.cap, Math.max(0.3, o.v - 0.9 * (1.2 - on))); }
-          else if (on > 0 && on < 0.8 && side < 0.5 && d > 0.5 && (!o.moving || o.goal?.led || urgent(o) || m.id > o.id)) m.cap = Math.min(m.cap, 0.4);
+          else if (on > 0 && on < 0.8 && side < 0.5 && d > 0.5 && (!o.moving || o.goal?.led || urgent(o) || m.id > o.id)) m.cap = Math.min(m.cap, 0.7);
         }
       }
     if (m.stuck(dt) && by && m.left < 3) { m.behind(by); continue; }
