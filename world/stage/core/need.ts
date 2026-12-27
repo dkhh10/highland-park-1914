@@ -79,7 +79,7 @@ export function actOf(m: Pick<ManPose, "handling" | "carrying" | "action" | "spe
     if (!part || h.phase === "reach" || h.phase === "release") return null; const wheel = part === "wheels" && !h.both;
     return { part, op, crew: h.crew, hoist: h.part === "hoist_motor", does: h.phase === "grip" ? "take" : h.phase === "lift" ? (wheel ? "set" : "take") : h.phase === "seat" ? "set" : h.phase === "roll" || h.phase === "regrip" || h.phase === "move" ? "bring" : "fix" };
   }
-  if (part) return { part, op, crew: 1, does: m.speed >= 0.2 ? "bring" : !walked ? "take" : far < AT_CAR ? "set" : "bring" };
+  if (part) return { part, op, crew: 1, does: !walked ? "take" : m.speed >= 0.2 ? "bring" : far < AT_CAR ? "set" : "bring" };
   return m.action === "work" && far < 3 ? { part: null, does: "work", op, crew: 1 } : null;
 }
 /** One man or more than one: no exact number, for whoever stands behind another or bends down at that moment made it a wrong one (D300). */

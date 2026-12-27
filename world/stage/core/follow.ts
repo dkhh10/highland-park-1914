@@ -30,6 +30,8 @@ const WAIT = 20, WORK = 12, HANDS = 1.5, LOOK = 6, BRISK = 5, MOVES = 5, SOON = 
 const FASTER = 0.55, SLOWER = 0.22, UP = 0.6;
 /** The picture is exposed for so long (s of his own time) when time runs FULL times as fast as life or faster, not at all up to FROM times. Up to BRISK and MOVES no man and no truck goes faster than the light would be left (pipeline.ts, FOLLOWED), only the rim of a rolling wheel does: his own car left combs of wheels on the floor on its way out. Estimates. */
 const EXPOSED = 0.3, FROM = 5, FULL = 8;
+/** So far from where he got it (m) a man has gone with a part. Measured over 40 carries of 1913: at most 0.04 m while he picks it up, 0.28 m and more at the car. */
+const GONE = 0.15;
 /** The longest run when the plant has not decided when (s of the plant). */
 const PATIENCE = 600;
 /** How far he may be from a car to make it his own (m), and how long the picture takes to be another one (s). */
@@ -95,15 +97,16 @@ export class Follow {
   private halted = 0;
   /** The sentence that stands, and since when; the one that is true just now, and since when (s of his own time). */
   private line = { text: "", t: 0, unit: -1 }; private true_ = { text: "", t: 0 };
-  /** Men who have gone with the part that they carry. */
-  private walked = new Set<ManPose["id"]>();
+  /** Where each man got the part that he carries. Not whether he walks: he has it in his hands before his last step towards it is done. */
+  private carries = new Map<ManPose["id"], [number, number]>();
   /** What the men in the picture do at his car (F163, F168): their hands decide, not the operation that runs, nor its crew. */
   private listen(n: Need, f: StageFrame, dt: number): void {
     const c = this.h.camera, q = new THREE.Vector3(), acts: Act[] = [];
-    for (const m of f.men) { if (!m.carrying) this.walked.delete(m.id); else if (m.speed >= 0.2) this.walked.add(m.id); }
+    for (const m of f.men) { if (!m.carrying) this.carries.delete(m.id); else if (!this.carries.has(m.id)) this.carries.set(m.id, [m.x, m.z]); }
+    const walked = (m: ManPose) => { const a = this.carries.get(m.id); return !!a && Math.hypot(m.x - a[0], m.z - a[1]) > GONE; };
     for (const m of f.men) {
       const d = Math.hypot(m.x - n.x, m.z - n.z); if (d > 6 || (m.handling ? m.handling.carId !== n.unit : m.carrying ? !n.bring.includes(m.id) : !m.target || Math.hypot(m.target[0] - n.x, m.target[2] - n.z) > 1.9)) continue;
-      const act = actOf(m, opNumber(m.op ?? undefined), d, this.walked.has(m.id)); if (act && [[m.x, m.y + 1.1, m.z] as P3, headOf(m, f.year, f.t, f.speed)].some((p) => { q.fromArray(p).project(c); return q.z < 1 && Math.abs(q.x) < 0.97 && Math.abs(q.y) < 1; } /* his back or his head */)) acts.push(act);
+      const act = actOf(m, opNumber(m.op ?? undefined), d, walked(m)); if (act && [[m.x, m.y + 1.1, m.z] as P3, headOf(m, f.year, f.t, f.speed)].some((p) => { q.fromArray(p).project(c); return q.z < 1 && Math.abs(q.x) < 0.97 && Math.abs(q.y) < 1; } /* his back or his head */)) acts.push(act);
     }
     const hold = n.year === "1913" && n.out === "hands" ? f.men.filter((m) => m.handling?.part === "car" && m.handling.carId === n.unit && m.handling.phase !== "reach").length : 0;
     const inHand = acts.some((a) => a.part && a.does !== "fix"), now = (hold ? (hold > 1 ? "Finished. Two men have hold of it." : "Finished. One man has hold of it, the other one comes.") : n.part === "out" && n.out !== "line" ? null : says(n, acts)) ?? this.told!.now, l = this.line, w = this.true_;
