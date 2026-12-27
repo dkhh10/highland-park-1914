@@ -55,15 +55,19 @@ export const bound = (p: Pose): boolean => p.carrying !== null || !!p.handling &
 export const STEPS_ITSELF = /^wheel_lift_|^hoist_lead$/;
 const BEFORE = /^wheel_(roll|hold)_/;
 /** Where a man who waits goes to lean, and which way he turns (waits.ts); without it his own place and facing. */
-export interface Post { at: { x: number; z: number } | null; h: number | null }
+export interface Post { at: { x: number; z: number } | null; h: number | null; /** His own spot beside the drawn-up place where another man stands close (waits.ts, m); null: the lot decides. */ off?: readonly [number, number] | null }
+/** Beside the row, but never ahead of it: before him lies what he waits for, and with 0.24 m ahead a wheel stood inside his apron (F117). */
+export function scatter(n: number, heading: number): [number, number] {
+  const x = 0.17 * both(n, 1), z = 0.17 * both(n, 2), c = Math.cos(heading), q = Math.sin(heading), a = x * q + z * c, b = -Math.abs(a) - 0.06 - a, X = x + b * q, Z = z + b * c;   // 6 cm: the clips have his hips and feet so far ahead of the place
+  const d = Math.hypot(X, Z), k = d > APART_MAX ? APART_MAX / d : 1; return [X * k, Z * k];
+}
 /** Where the feet belong for facing h: under the work, or beside the drawn-up place. */
 function place(s: Stance, p: Pose, clip: ClipName, n: number, h: number, to: Post | null): [number, number] {
   if (to?.at) return [to.at.x, to.at.z];
   let x: number, z: number;
   if (p.action === "work" && p.target && CLIPS[clip].hand) { const c = Math.cos(h), q = Math.sin(h), [a, , b] = s.hand; x = p.target[0] - (c * a + q * b) - p.x; z = p.target[2] - (c * b - q * a) - p.z; }
-  else { // beside the row, but never ahead of it: before him lies what he waits for, and with 0.24 m ahead a wheel stood inside his apron (F117)
-    x = 0.17 * both(n, 1); z = 0.17 * both(n, 2); const c = Math.cos(p.heading), q = Math.sin(p.heading), a = x * q + z * c, b = -Math.abs(a) - 0.06 - a; x += b * q; z += b * c;   // 6 cm: the clips have his hips and feet so far ahead of the place
-  }
+  else if (to?.off) return [p.x + to.off[0], p.z + to.off[1]];
+  else [x, z] = scatter(n, p.heading);
   const d = Math.hypot(x, z), k = d > APART_MAX ? APART_MAX / d : 1; return [p.x + x * k, p.z + z * k];
 }
 

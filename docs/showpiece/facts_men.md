@@ -192,6 +192,12 @@ and motors, and beyond them no more than one man in five can wear one without tw
 | Feet on the platform's edge | each foot stands on what is under it (0.2 m or 0); a foot in the air rises for what lies 0.4 m ahead of its toes, at most 2 m/s | estimate |
 | Wheel nut in 1913 | the hub is 0.381 m above the floor (1914: 0.657 m); the clips are made for 1914, so he goes down in his knees by the difference, at most 0.25 m, within about 0.6 s (`LOWEST`, `KNEES` in `index.ts`) | estimate; how these men stood or knelt is not known |
 | Where a man waits (F117) | up to 0.17 m each way off the place in the row, never ahead of it: at least 0.06 m back, at most 0.26 m (`place` in `stance.ts`) | estimate |
+| Room between men who stand (F122) | 0.74 m middle to middle where the places allow it, by choosing the spot beside the place (never ahead, at most 0.26 m); nearer than 0.72 m no elbows out (`ROOM`, `BROAD` in `waits.ts`) | estimate |
+| Two men sent to wait on one spot, 1913 | the second takes the nearest free spot 0.66 m from others, at most 1 m off (`apart` in `core/agent.ts`) | estimate |
+| Men who walk | reckon with where the other will be up to 2.2 s ahead, pass at 0.64 m, step aside at 0.7 m/s; who follows keeps 1.2 m; of two who cross one slows to 0.7 m/s (`AVOID`) | estimate |
+| Men who only wait | step aside up to 0.4 m at 0.6 m/s for one who comes past, and go back 0.5 s after (`YIELD`) | estimate |
+| Men on their way to a heavy part or a wheel of 1913 | go first, up to 2.1 m/s to the wheel as to the heavy part (`BRISK_WALK`): nobody and nothing slows them but who is right before them; whoever gets no further squeezes past, they after 0.4 s, others after 1.5 s (`urgent`, `HASTE`, `SQUEEZE`) | estimate |
+| Wiping rag (F123) | 0.17 m of cotton gathered in the left fist, hangs straight down; half as light as clean cotton | estimate |
 | Order of the clothes | what lies under is drawn as if it lay deeper by so many mm (table `DEEP` in `packcrew.ts`: coat 6 to skin of the trunk 62), so skin and shirt no longer come through; of the two fronts of a coat the lower one lies 12 mm deeper near its rim; place, light and shadow stay | estimate |
 | Hair | combed ribbons 3.6 times as wide as the strands, streaks of 0.7, 2.4 and 8 mm, short hairs drawn on the skin at the hairline | estimate |
 | Men who drive the cars off (1914) | no apron | estimate |

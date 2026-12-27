@@ -634,7 +634,7 @@ const front = before(u.id, R.x, R.s);
       a.write(dt > 0 && !this.jump ? Math.hypot(a.x - x0, a.z - z0) / dt : 0);
       if (sit && !a.moving) a.pose.speed = 0;
     }
-    if (!this.jump && dt > 0 && dt < 1) { separate(this.men, [], dt, this.guest); for (const a of this.men) { if (a.goal?.via) pushOut(a, COLUMN_BOXES, 0.05); /* who steps aside on his way across the hall does not step into a column */ a.pose.x = a.x; a.pose.z = a.z; } }
+    if (!this.jump && dt > 0 && dt < 1) { separate(this.men, [], dt, this.guest, this.boxes); for (const a of this.men) { if (a.goal?.via) pushOut(a, COLUMN_BOXES, 0.05); /* who steps aside on his way across the hall does not step into a column */ a.pose.x = a.x; a.pose.z = a.z; } }
     this.build(t);
     this.jump = false;
   }

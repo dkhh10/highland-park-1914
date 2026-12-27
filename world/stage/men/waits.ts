@@ -4,10 +4,11 @@
 import type { ManPose, StageFrame, Year } from "../contract";
 import { CLIPS, type ClipName } from "./clipdata";
 import { LEANS } from "./leans";
+import { APART_MAX, scatter } from "./stance";
 import { STILL, numberOf, spread } from "./timing";
 
 /** What the rest of the module needs to know: the clip and where in it he is; the place and the facing if he goes to something or turns to somebody; what he looks at (m, world), null = ahead. */
-export interface Way { clip: ClipName; phase: number; at: { x: number; z: number } | null; h: number | null; gaze: readonly [number, number, number] | null }
+export interface Way { clip: ClipName; phase: number; at: { x: number; z: number } | null; h: number | null; gaze: readonly [number, number, number] | null; /** His spot beside the drawn-up place when another man stands close (m), null = the lot. */ off: readonly [number, number] | null }
 /** Ways for a short wait; for a long one: arms folded, the post, the sill, on his heels. The wrench in the hand only where the line comes to the man. */
 const SHORT = { "1913": ["wait_shift", "wait_hips", "wait_wipe", "stand_pocket", "wait_shift"], "1914": ["wait_shift", "stand_tool", "wait_hips", "wait_wipe", "stand_pocket"] } as const, LONG = ["wait_fold", "wait_shift", "wait_hips", "wait_fold", "wait_wipe", "wait_hear"] as const;
 /** The clips that stand for "he waits"; the others of timing.ts are work or walking. */
@@ -24,6 +25,11 @@ export const REACH = { lean: 0.8, near: 0.55, talk: 1.75, same: 3.2 } as const;
 const TALKS = 0.55, SQUATS = 0.13;
 /** Farthest he turns his body to the other man (rad); the head does the rest. */
 const TURNS = 1.15, ROUND = 2.3;
+
+/** Middle to middle two men who stand need so much (m): shoulders 0.47 and an elbow. Until 26 December the lot drew each man up to 0.26 m from his place without looking at the others: places 0.62 m apart became 0.4 m, and one forearm lay in the other's thigh (F122). */
+export const ROOM = 0.74;
+/** Ways with the elbows out: not where the next man is nearer than ROOM. */
+const BROAD: ReadonlySet<ClipName> = new Set<ClipName>(["wait_hips", "wait_fold", "wait_talk"]);
 
 const frac = (x: number): number => x - Math.floor(x), wrap = (a: number): number => a - 2 * Math.PI * Math.round(a / (2 * Math.PI));
 const hash = (a: number, b: number, c = 0): number => { let h = Math.imul(a + 1, 0x9e3779b1) ^ Math.imul(b + 7, 0x85ebca6b) ^ Math.imul(c + 3, 0xc2b2ae35); h ^= h >>> 15; h = Math.imul(h, 0x2c1b3c6d); h ^= h >>> 12; h = Math.imul(h, 0x297a2d39); return ((h ^ (h >>> 15)) >>> 0) / 4294967296; };
@@ -44,12 +50,12 @@ export class Waits {
     const idle = f.men.filter(waitsNow), grid = new Map<number, ManPose[]>(), key = (x: number, z: number) => Math.floor(x / 2) * 4096 + Math.floor(z / 2) + 2048;
     for (const p of idle) { const k = key(p.x, p.z), l = grid.get(k); if (l) l.push(p); else grid.set(k, [p]); }
     const about = (p: ManPose, r: number): { q: ManPose; d: number }[] => { const out: { q: ManPose; d: number }[] = [], n = Math.ceil(r / 2); for (let i = -n; i <= n; i++) for (let j = -n; j <= n; j++) for (const q of grid.get(key(p.x + 2 * i, p.z + 2 * j)) ?? []) if (q !== p) { const d = Math.hypot(q.x - p.x, q.z - p.z); if (d <= r) out.push({ q, d }); } return out.sort((a, b) => a.d - b.d || numberOf(a.q.id) - numberOf(b.q.id)); };
-    for (const p of idle) { const m = this.minds.get(p.id); if (!m) this.minds.set(p.id, { since: first ? t - 1e6 * spread(numberOf(p.id), 3) : t, frame: this.count, slot: NaN, clip: "wait_shift", at: null, h: null, way: { clip: "wait_shift", phase: 0, at: null, h: null, gaze: null } }); else { if (m.frame !== this.count - 1 || m.since > t) { m.since = t; m.slot = NaN; } m.frame = this.count; } }
+    for (const p of idle) { const m = this.minds.get(p.id); if (!m) this.minds.set(p.id, { since: first ? t - 1e6 * spread(numberOf(p.id), 3) : t, frame: this.count, slot: NaN, clip: "wait_shift", at: null, h: null, way: { clip: "wait_shift", phase: 0, at: null, h: null, gaze: null, off: null } }); else { if (m.frame !== this.count - 1 || m.since > t) { m.since = t; m.slot = NaN; } m.frame = this.count; } }
     // two men who are each other's nearest
     const near = new Map<ManPose, ManPose>(); for (const p of idle) { const l = about(p, REACH.talk).filter((e) => e.d >= REACH.near); if (l.length) near.set(p, l[0].q); }
-    const taken: { x: number; z: number }[] = [];
+    const taken: { x: number; z: number }[] = [], spot = this.spots(f.men, idle);
     for (const p of [...idle].sort((a, b) => numberOf(a.id) - numberOf(b.id))) {
-      const n = numberOf(p.id), m = this.minds.get(p.id)!, e = (t - m.since) / 1000, w = m.way, bout = TIME.bout[0] + (TIME.bout[1] - TIME.bout[0]) * spread(n, 1), long = e > TIME.settle, turnOf = t / 1000 / bout + spread(n, 2), slot = Math.floor(turnOf) * 4 + (long ? 1 : 0) + (e > TIME.squat ? 2 : 0);
+      const n = numberOf(p.id), m = this.minds.get(p.id)!, own = spot.get(p.id), tight = !!own && own.gap < ROOM - 0.02, e = (t - m.since) / 1000, w = m.way, bout = TIME.bout[0] + (TIME.bout[1] - TIME.bout[0]) * spread(n, 1), long = e > TIME.settle, turnOf = t / 1000 / bout + spread(n, 2), slot = Math.floor(turnOf) * 4 + (long ? 1 : 0) + (e > TIME.squat ? 2 : 0);
       const q = near.get(p), pal = q && near.get(q) === p && long && t - this.minds.get(q.id)!.since > TIME.settle * 1000 ? talk(p, q, t) : null;
       if (m.slot !== slot) {
         // a new bout, or he has now waited long enough to settle down: what stands beside him decides first, then the lot
@@ -58,15 +64,35 @@ export class Waits {
           m.at = lean && { x: lean.x, z: lean.z }; m.h = lean ? lean.h : null;
           if (lean) m.clip = lean.clip;
           else if (year === "1913" && e > TIME.squat && !g.apron && lot > 1 - SQUATS) m.clip = "wait_squat";
-          else { const l: readonly ClipName[] = long ? LONG : SHORT[year], has = new Set(about(p, REACH.same).slice(0, 5).map((o) => this.minds.get(o.q.id)!.clip)), i = Math.floor(hash(n, k, 2) * l.length); m.clip = l[i]; for (let j = 0; j < l.length; j++) { const c = l[(i + j) % l.length]; if (!has.has(c)) { m.clip = c; break; } } }
+          else { const l: readonly ClipName[] = long ? LONG : SHORT[year], has = new Set(about(p, REACH.same).slice(0, 5).map((o) => this.minds.get(o.q.id)!.clip)), i = Math.floor(hash(n, k, 2) * l.length); m.clip = l[i]; for (let j = 0; j < l.length; j++) { const c = l[(i + j) % l.length]; if (!has.has(c) && !(tight && BROAD.has(c))) { m.clip = c; break; } } }
         }
       }
       if (m.at) taken.push(m.at);
       if (pal && !m.at && m.clip !== "wait_squat" && !this.minds.get(q!.id)!.at && this.minds.get(q!.id)!.clip !== "wait_squat") { w.clip = pal.speaks ? "wait_talk" : "wait_hear"; w.at = null; w.h = pal.h; w.gaze = [q!.x, p.y + 1.55, q!.z]; }
       else { w.clip = m.clip; w.at = m.at; w.h = m.h; w.gaze = look(p, n, t, f, q); }
+      w.off = own ? own.off : null; if (tight && !w.at && BROAD.has(w.clip)) w.clip = w.clip === "wait_talk" ? "wait_hear" : "wait_shift";
       w.phase = phaseOf(w.clip, n, t);
     }
     if (this.count % 512 === 0) for (const [id, m] of this.minds) if (m.frame !== this.count) this.minds.delete(id);
+  }
+  /** Who stands close to another man, waiting or at work: his spot is the lot's if that leaves room, else the one near his place, never ahead of it, that leaves the most. In the order of their numbers, so every picture says the same. */
+  private stood = { sum: NaN, n: 0, spots: new Map<string, { off: [number, number]; gap: number }>() };
+  private spots(all: readonly ManPose[], idle: readonly ManPose[]): Map<string, { off: [number, number]; gap: number }> {
+    // only who stands counts: as long as nobody comes, goes or turns, the spots stay as they are
+    let sum = idle.length, n = 0; for (const q of all) if (q.speed <= STILL) { n++; sum = (sum * 1.000003 + q.x * 3.17 + q.z * 7.31 + q.y * 1.9 + q.heading) % 1e6; } for (const q of idle) sum = (sum * 1.000003 + numberOf(q.id)) % 1e6;
+    if (sum === this.stood.sum && n === this.stood.n) return this.stood.spots;
+    const out = new Map<string, { off: [number, number]; gap: number }>(), far = ROOM + 2 * APART_MAX, grid = new Map<number, ManPose[]>(), key = (x: number, z: number): number => Math.floor(x / far) * 4096 + Math.floor(z / far) + 2048;
+    for (const q of all) if (q.speed <= STILL) { const k = key(q.x, q.z), l = grid.get(k); if (l) l.push(q); else grid.set(k, [q]); }
+    const waits = new Set(idle);
+    for (const p of [...idle].sort((a, b) => numberOf(a.id) - numberOf(b.id))) {
+      const near: [number, number][] = []; let first = scatter(numberOf(p.id), p.heading);
+      for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (const q of grid.get(key(p.x + i * far, p.z + j * far)) ?? []) if (q !== p && Math.abs(q.y - p.y) < 0.5 && Math.hypot(q.x - p.x, q.z - p.z) < far) { const o = out.get(q.id); near.push(o ? [q.x + o.off[0], q.z + o.off[1]] : waits.has(q) ? [q.x - 0.06 * Math.sin(q.heading), q.z - 0.06 * Math.cos(q.heading)] : [q.x, q.z]); }
+      if (!near.length) continue;
+      const gap = (o: [number, number]): number => { let d = 9; for (const q of near) d = Math.min(d, Math.hypot(p.x + o[0] - q[0], p.z + o[1] - q[1])); return d; };
+      let best = gap(first); if (best < ROOM) { const c = Math.cos(p.heading), q = Math.sin(p.heading); for (const back of [0.06, 0.15, APART_MAX]) for (const side of [0, 0.09, -0.09, 0.18, -0.18, 0.25, -0.25]) { if (Math.hypot(back, side) > APART_MAX + 1e-9) continue; const o: [number, number] = [side * c - back * q, -side * q - back * c], g = Math.min(ROOM, gap(o)); if (g > best + 0.015) { best = g; first = o; } } }
+      out.set(p.id, { off: first, gap: best });
+    }
+    this.stood = { sum, n, spots: out }; return out;
   }
 }
 
