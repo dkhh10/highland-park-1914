@@ -261,7 +261,10 @@ every man is worked out in every frame (`Crowd.keep` = 1); there are no motion v
   the other frames: in one simulation a cuff had slipped off the hand.
 - `crew.py through <outfit>` measures what comes through, in cm2 of the worst frame per clip. It counts a hand laid on cloth as clean, and it still
   counts some places nobody sees, so read it against another run of the same outfit, not as an absolute size.
-- An outfit keeps 24 movements (`MOVES` in packcrew.ts); near, middle and far levels use 24, 16 and 8 (`LOD_K` in crowd.ts).
+- An outfit keeps 24 movements of the cloth (`MOVES` in packcrew.ts) and eight of the light alone; near, middle and far levels use 32, 20 and 8 of them (`ORDER` there, `LOD_K` in crowd.ts): 24 + 8, 16 + 4, 8 + 0.
+- `crew.py light` works out these eight, always as the last step after `newcomers` and `hide`: occlusion on 6 to 14 frames of every clip, minus what the cloth movements give, best eight components (`lm`, `lb`, `lw` in the raw file). Before, a clip
+  without folds of its own had the light of a man with his arms down: black patches at his side and thigh when he walked fast (F129).
+- The rag lies on the tool bone, which `hang` in `men/index.ts` sets upright at the left grip in every picture.
 - `sit` is a simulated clip for aprons, coats, waistcoats and overalls: without it an apron stood out like a board on the driver's lap.
 
 ## Handling clips, hands and feet at run time (23 Dec)

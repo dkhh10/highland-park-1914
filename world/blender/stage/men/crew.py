@@ -291,6 +291,7 @@ def outfit(name, log=True):
 def first(F_, but=()):
     """`under` keeps the first lists as `wi0` and so on; back to them before anything is worked out anew."""
     for q in ("wi", "ww", "bp", "bn"): F_[q] = F_.pop(q + "0", F_[q])
+    for q in ("lm", "lb", "lw"): F_.pop(q, None)   # the light is worked out last
 
 
 def hanging(man, w):
@@ -443,6 +444,29 @@ def under(name):
     json.dump(man, open(jp, "w")); print("  %s: %d of %d more triangles left out, %d points drawn in" % (name, drop.sum(), len(idx), (~out[np.r_[cloth, skin_]]).sum()), flush=True)
 
 
+LIGHTS = 8
+def light(name):
+    """Runs last. A clip without folds of its own had the light of a man who stands with his arms down: in a fast walk his side and the inside of his thigh stayed black after the arm had left them (F129). So
+    the light on the cloth is worked out on a few frames of every clip, as the viewer rebuilds it, and what is missing is kept as movements that change the light only."""
+    t0 = time.time(); jp, bp = (os.path.join(RAW, "part_%s.%s" % (name, e)) for e in ("json", "bin")); man = json.load(open(jp)); raw = open(bp, "rb").read(); F_ = man["files"]; end = F_["lm"][0] if "lm" in F_ else len(raw)
+    g = lambda n: np.frombuffer(raw, "<" + F_[n][1], int(np.prod(F_[n][2])), F_[n][0]).reshape(F_[n][2]); nd = man["nd"]; idx, part = g("idx").reshape(-1, 3), g("part"); pos, nrm, wi, ww, W, B, Bn, ao, ba = (g(q) for q in ("pos", "nrm", "wi", "ww", "w", "bp", "bn", "ao", "ba")); K_ = 24
+    m = name[-1].upper(); f0 = figure(m); J = f0["J"]; z = np.load(os.path.join(CACHE, "crowd_%s.npz" % m)); hF = np.asarray(f0["skinF"]); hX = f0["X"][:14062]; u = np.zeros(len(pos), bool); u[idx.ravel()] = True; u = np.where(u[:nd])[0]; allF = np.concatenate([idx, hF + len(pos)]); E, at = [], {}
+    for c, d in man["clips"].items():
+        n = d["frames"]; k = int(np.clip(round(n / 10), 6, 14)); R = resampled(z[c + "_R"], n); r = resampled(z[c + "_root"], n); at[c] = (len(E), k)
+        for t in [int(i * n / k) for i in range(k)]:
+            P = fk(J, R[t], r[t]); w = W[d["at"] + t][:K_]; X0 = pos.copy(); X0[:nd] += np.tensordot(w, B[:K_], 1); N0 = nrm.copy(); N0[:nd] += np.tensordot(w, Bn[:K_], 1); Bt = P - np.einsum("bij,bj->bi", R[t], J); M = np.einsum("nk,nkij->nij", ww, R[t][wi]); X = np.einsum("nij,nj->ni", M, X0) + np.einsum("nk,nkj->nj", ww, Bt[wi]); N = np.einsum("nij,nj->ni", M, N0); N /= np.maximum(np.linalg.norm(N, axis=1, keepdims=True), 1e-9)
+            X = X.astype(float); E.append(BVH(np.concatenate([X, skin(hX, f0["HW"], J, R[t], P)]), allF).ao(X[u], N[u].astype(float), 32, .45, .004) - ao[u] - w @ ba[:K_][:, u])
+    E = np.array(E); mean = E.mean(0); U, S_, V_ = np.linalg.svd(E - mean, full_matrices=False); q = U[:, :LIGHTS] * S_[:LIGHTS]; sc = np.abs(q).max(0); q /= sc; left = E - mean - (q * sc) @ V_[:LIGHTS]; LW = np.zeros((len(W), LIGHTS), "<f4")
+    for c, d in man["clips"].items():
+        a, k = at[c]; n = d["frames"]
+        for i in range(n): x = i * k / n; j = int(x); LW[d["at"] + i] = q[a + j] * (1 - x + j) + q[a + (min(j + 1, k - 1) if once(c) else (j + 1) % k)] * (x - j)
+    lm = np.zeros(nd, "<f4"); lm[u] = mean; lb = np.zeros((LIGHTS, nd), "<f4"); lb[:, u] = V_[:LIGHTS] * sc[:, None]
+    with open(bp, "r+b") as fh:
+        fh.truncate(end); fh.seek(end); fh.write(b"\0" * (-end % 4))
+        for n, a in (("lm", lm), ("lb", lb), ("lw", LW)): F_[n] = [fh.tell(), "f4", list(a.shape)]; fh.write(a.tobytes())
+    json.dump(man, open(jp, "w")); print("  %s: light off by %.3f (rms) before, %.3f with %d movements, %.0f s" % (name, np.sqrt((E ** 2).mean()), np.sqrt((left ** 2).mean()), LIGHTS, time.time() - t0), flush=True)
+
+
 def own_first(X, f_, P, N, d):
     """True where a ray inwards leaves the man's own hand, sleeve or leg again before the distance d: what lies there is another limb upon the cloth, not cloth that comes through."""
     b = BVH(X.astype(float), f_); O = np.array(P, float); go = np.zeros(len(P)); out = np.zeros(len(P), bool); on = np.ones(len(P), bool)
@@ -487,8 +511,8 @@ WRENCHES = ("wheel_wrench", "line_wrench", "frame_low", "line_low", "bend_low", 
 
 
 def tools():
-    """Open-end wrench (0.30 m), hammer (0.33 m) and crank brace on the tool bone, whose way is part of every clip, and a cotton rag for
-    each body in the left hand. Shapes are the common ones of the time, sizes estimates."""
+    """Open-end wrench (0.30 m), hammer (0.33 m) and crank brace on the tool bone, whose way is part of every clip, and a cotton rag that
+    hangs from the left hand. Shapes are the common ones of the time, sizes estimates."""
     W1 = np.eye(len(BONES))
     def write(name, V, F, mat, bone, uv, uv2=None):
         n = len(V); N = vnormals(V, F); man = dict(name=name, nv=n, nd=0, k=0, parts=["cloth" if isinstance(mat, str) and mat == "vestback" else "tool"], files={}); w4 = np.zeros((n, 4)); w4[:, 0] = 1; wi = np.zeros((n, 4), int); wi[:, 0] = len(BONES) if bone == "tool" else BI[bone]
@@ -502,7 +526,10 @@ def tools():
     a, b = 2 * k, 2 * k + 6; tri += [(a, a + i, a + i + 1) for i in range(1, 5)] + [(b, b + i + 1, b + i) for i in range(1, 5)] + [(a + 5, 0, k)]; O = np.array(pts); tri = np.array(tri); c = O[tri]; ar = (c[:, 1, 0] - c[:, 0, 0]) * (c[:, 2, 1] - c[:, 0, 1]) - (c[:, 1, 1] - c[:, 0, 1]) * (c[:, 2, 0] - c[:, 0, 0]); tri[ar < 0] = tri[ar < 0][:, ::-1]
     e = np.concatenate([tri[:, [0, 1]], tri[:, [1, 2]], tri[:, [2, 0]]]); key = {(round(O[x][0], 5), round(O[x][1], 5), round(O[y][0], 5), round(O[y][1], 5)) for x, y in e}; e = np.array([x for x in e if (round(O[x[1]][0], 5), round(O[x[1]][1], 5), round(O[x[0]][0], 5), round(O[x[0]][1], 5)) not in key]); n = len(O); th = np.where((O[:, 0] > .05) & (O[:, 0] < .24), .0034, .0052)
     flat = np.concatenate([np.column_stack([O, th]), np.column_stack([O, -th]), np.column_stack([O * [1, 1.0], th * .7]), np.column_stack([O, -th * .7])]); F = np.concatenate([tri, tri[:, ::-1] + n, np.concatenate([np.stack([e[:, 0] + 2 * n, e[:, 0] + 3 * n, e[:, 1] + 2 * n], 1), np.stack([e[:, 1] + 2 * n, e[:, 0] + 3 * n, e[:, 1] + 3 * n], 1)])]).astype(np.int32); flat[:2 * n, 1] *= .93
-    rng = np.random.default_rng(5); g = np.linspace(-1, 1, 13); U_, V_ = np.meshgrid(g, np.linspace(0, 1, 11)); rag = np.stack([U_ * (.022 + .075 * V_ ** .8) + .018 * np.sin(5 * V_ + 2), -.19 * V_ + .035 * np.abs(U_) * V_ + .02, .020 * np.sin(4.4 * U_ + 1.5 * V_) * (.4 + V_) + .012 * np.sin(9 * U_ - 3 * V_) * V_], -1).reshape(-1, 3); Fr = grid(11, 13)
+    # Rag: held in the middle by the left fist, both ends hang from it in folds, 0.17 m (estimate). A turned body whose radius goes in folds, flat against the leg, its hem uneven. Origin in the grip, y up: the viewer
+    # hangs it straight down from the hand in every pose (men/index.ts). Until 26 December it was a flat sheet fixed to the hand as it lies in `stand_wipe`; with the arm down it stood out stiffly before the thigh, darker than the trousers, and looked like an angular hole (F123)
+    rv, ra = np.linspace(0, 1, 15), np.arange(26) * 2 * np.pi / 26; V_, A_ = np.meshgrid(rv, ra, indexing="ij"); e_ = np.clip((V_ - .18) / .82, 0, 1); q_ = .011 + .030 * e_ ** .75; fold = 1 + (.10 + .34 * e_) * np.sin(3 * A_ + 1.3 + 1.1 * V_) + .20 * e_ * np.sin(5 * A_ - 2.1 * V_) + .08 * e_ * np.sin(9 * A_ + 4 * V_); fall = .024 - V_ * (.166 + .022 * np.sin(2 * A_ + .6) * e_ + .012 * np.sin(5 * A_) * e_)
+    rag = np.stack([q_ * fold * np.cos(A_) * .52 + .006 * np.sin(4 * V_), fall, q_ * fold * np.sin(A_) * 1.05 + .010 * np.sin(3.1 * V_ + .5)], -1).reshape(-1, 3); n_ = len(ra); Fr = np.array([t for i in range(len(rv) - 1) for j in range(n_) for t in ((i * n_ + j, i * n_ + (j + 1) % n_, (i + 1) * n_ + j), ((i + 1) * n_ + j, i * n_ + (j + 1) % n_, (i + 1) * n_ + (j + 1) % n_))], np.int32); c_ = rag[Fr]; Fr = Fr if (np.cross(c_[:, 1] - c_[:, 0], c_[:, 2] - c_[:, 0]) * (c_.mean(1) * [1, 0, 1])).sum() > 0 else Fr[:, ::-1]
     write("wrench", flat, F, "steel", "tool", flat[:, :2])
     big = flat * [1.38, 1.55, 1.5]; write("hub_wrench", big, F, "steel", "tool", big[:, :2])   # for the nut on the axle: 0.42 m long, a wide jaw (estimate)
     def lathe(axis, prof, mat, n=10, at=(0, 0, 0), squash=1.):
@@ -526,7 +553,8 @@ def tools():
     many("hammer", [lathe("y", [(-.050, 0), (-.049, .007), (-.043, .012), (-.034, .014), (-.024, .010), (-.014, .015), (.014, .015), (.024, .0115), (.032, .0155), (.050, .0160), (.053, .0140), (.053, 0)], "steel", 12), lathe("x", [(-.022, 0), (-.021, .008), (.016, .0085), (.08, .0085), (.17, .0120), (.25, .0140), (.300, .0135), (.312, .0100), (.314, 0)], "leather", 8, squash=.72)])
     many("brace", [lathe("y", [(-.012, 0), (-.012, .013), (.030, .015), (.034, .011), (.075, .010), (.080, .006)], "steel", 10), rod([(0, .070, 0), (0, .098, 0), (.012, .110, 0), (.083, .112, 0), (.095, .124, 0), (.095, .216, 0), (.083, .228, 0), (.012, .230, 0), (0, .242, 0), (0, .322, 0)], .0062, "steel"), lathe("y", [(.126, .007), (.128, .013), (.150, .0165), (.190, .0165), (.212, .013), (.214, .007)], "leather", 10, at=(.095, 0, 0)), lathe("y", [(.312, .008), (.316, .026), (.326, .034), (.338, .032), (.344, .018), (.345, 0)], "leather", 12)])
     from clips import hand_frame
-    for m in "ABCD": z = np.load(os.path.join(CACHE, "crowd_%s.npz" % m)); H = z["stand_wipe_R"][:, BI["hand.L"]].mean(0); u, _, vt = np.linalg.svd(H); M, gc = hand_frame(figure(m)["J"], "L"); write("rag_" + m, gc + M[:, 2] * .022 + rag @ (u @ vt), Fr, "vestback", "hand.L", rag[:, :2] + rag[:, 2:])
+    write("rag", rag, Fr, "vestback", "tool", np.stack([A_.ravel() * .024, V_.ravel() * .19], 1))
+    for m in "ABCD": M, gc = hand_frame(figure(m)["J"], "L"); print(m, "grip of the left hand, for GRIP in men/index.ts:", (gc + M[:, 2] * .012).round(4).tolist())
     for m in "ABCD":   # how far the grip of the right hand strays from the handle, all clips
         J = figure(m)["J"]; z = np.load(os.path.join(CACHE, "crowd_%s.npz" % m)); M, gc = hand_frame(J, "R"); far = {}
         for c in WRENCHES + ("line_hammer", "line_tap", "frame_tap", "line_brace"): Rt, pt = tool_frames(z, c, J); h = BI["hand.R"]; P = np.stack([fk(J, a, b)[h] for a, b in zip(z[c + "_R"], z[c + "_root"])]); g = P + np.einsum("tij,j->ti", z[c + "_R"][:, h], gc - J[h]); want = np.array([.095, .17, 0] if c == "line_brace" else [.175 if c in WRENCHES else .25, 0, 0]); far[c] = round(float(np.linalg.norm(pt + Rt @ want - g, axis=1).max() * 1000), 1)
@@ -546,7 +574,7 @@ def listing():
     for i, (k, d) in enumerate(ch.HEADS.items()): l = d["look"]; P.append(dict(name="head_" + k, kind="head", body=d.get("body", "A"), layer=0, arm=i, looks=dict(hair=dict(colour=l["hair"]), brow=dict(colour=[round(c * .75 * l["brow"], 5) for c in l["hair"]]), cap=dict(colour=CAPS[i % len(CAPS)]), eye=dict(colour=EYES[i % len(EYES)])), tone=l["tone"], bare=d["hat"] is None, age=d["age"]))
     ash, iron = dict(colour=[.23, .155, .085], rough=.5, layer=-1), dict(colour=[.20, .19, .18], rough=.42); bright = dict(colour=[.36, .345, .33], rough=.38)   # steel worn clean by hands and nuts, no brighter than that is: bare iron reflects .5 to .56, oil and scratches take a third (estimate)
     for n in ("wrench", "hub_wrench", "nut", "bolt", "hammer", "brace"): P.append(dict(name=n, kind="tool", body="A", layer=0, arm=0, looks=dict(steel=bright if n in ("hub_wrench", "nut", "bolt") else iron, leather=ash)))
-    for m in "ABCD": P += [dict(name="rag_" + m, kind="tool", body=m, layer=0, arm=0, looks=dict(vestback=dict(colour=[.20, .165, .12], layer=2, tile=.2, rough=.95)))]
+    P.append(dict(name="rag", kind="tool", body="A", layer=0, arm=0, looks=dict(vestback=dict(colour=[.37, .33, .27], layer=2, tile=.2, rough=.95))))   # cotton that has wiped oil: half as light as clean cotton (estimate). At .20 .165 .12 it was darker than the trousers behind it
     json.dump(dict(bones=len(BONES) + 1, arms=[i for i, b in enumerate(BONES) if b.split(".")[0] in ("uparm", "forea", "foreb", "hand") or b[0] == "f" and b[1].isdigit()] + [len(BONES)], legs=[i for i, b in enumerate(BONES) if b.split(".")[0] in ("pelvis", "spine", "spine1", "thigh", "shin", "foot", "toe", "hip", "root")], bodies=list("ABCD"), parts=P), open(os.path.join(RAW, "crew.json"), "w")); print(len(outs), "outfits", len(ch.HEADS), "heads")
 
 
@@ -580,6 +608,9 @@ if __name__ == "__main__":
     elif a == "hide":
         for n in sys.argv[2:] or INFO:
             if os.path.exists(os.path.join(RAW, "part_%s.json" % n)): calm(n); hide(n); under(n)
+    elif a == "light":
+        for n in sys.argv[2:] or INFO:
+            if os.path.exists(os.path.join(RAW, "part_%s.json" % n)): light(n)
     elif a == "outfit":
         for n in sys.argv[2:]: outfit(n)
     elif a == "maps":

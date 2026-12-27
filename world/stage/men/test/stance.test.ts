@@ -77,6 +77,9 @@ describe("stance", () => {
   it("keeps a man who works low down there when he shifts his feet", () => {
     const s = stance(); s.step = 0.5; expect(stepping(s, "line_low")!.w).toBeLessThan(0.2); expect(stepping(s, "line_wrench")!.w).toBeLessThan(0.4); expect(stepping(s, "stand_look")!.w).toBeGreaterThan(0.6);
   });
+  it("draws a man who walks when the clock jumps at his place, and his pace goes on from there", () => {
+    const s = stance(); for (const x0 of [240, 12]) for (let i = 0; i < 20; i++) { const x = x0 + i * 0.05, was = s.x; stand(s, pose({ action: "walk", x, heading: Math.PI / 2, speed: 1.5 }), "walk", 3, 1 / 30, 1); expect(Math.abs(s.x - x)).toBeLessThan(0.02); if (i) expect(Math.abs(s.x - was - 0.05)).toBeLessThan(0.01); }
+  });
   it("lays the hands of a man who pushes on the bar of the truck, whatever his height", () => {
     for (const size of [0.93, 1, 1.05]) for (const clip of ["push", "push_stand"] as const) {
       const s = stance(); for (let i = 0; i < 90; i++) stand(s, pose({ action: "push_truck", z: 5 + i * 0.03 }), clip, 3, 1 / 30, size);

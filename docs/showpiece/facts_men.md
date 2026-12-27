@@ -192,6 +192,30 @@ and motors, and beyond them no more than one man in five can wear one without tw
 | Feet on the platform's edge | each foot stands on what is under it (0.2 m or 0); a foot in the air rises for what lies 0.4 m ahead of its toes, at most 2 m/s | estimate |
 | Wheel nut in 1913 | the hub is 0.381 m above the floor (1914: 0.657 m); the clips are made for 1914, so he goes down in his knees by the difference, at most 0.25 m, within about 0.6 s (`LOWEST`, `KNEES` in `index.ts`) | estimate; how these men stood or knelt is not known |
 | Where a man waits (F117) | up to 0.17 m each way off the place in the row, never ahead of it: at least 0.06 m back, at most 0.26 m (`place` in `stance.ts`) | estimate |
+| Room between men who stand (F122) | 0.74 m middle to middle where the places allow it, by choosing the spot beside the place (never ahead, at most 0.26 m); nearer than 0.72 m no elbows out (`ROOM`, `BROAD` in `waits.ts`) | estimate |
+| Two men sent to wait on one spot, 1913 | the second takes the nearest free spot 0.66 m from others, at most 1 m off (`apart` in `core/agent.ts`) | estimate |
+| Men who walk | reckon with where the other will be up to 2.2 s ahead, pass at 0.64 m, step aside at 0.7 m/s; who follows keeps 1.2 m; of two who cross one slows to 0.7 m/s (`AVOID`) | estimate |
+| Men who only wait | step aside up to 0.4 m at 0.6 m/s for one who comes past, and go back 0.5 s after (`YIELD`) | estimate |
+| Men on their way to a heavy part or a wheel of 1913 | go first, up to 2.1 m/s to the wheel as to the heavy part (`BRISK_WALK`): nobody and nothing slows them but who is right before them; whoever gets no further squeezes past, they after 0.4 s, others after 1.5 s (`urgent`, `HASTE`, `SQUEEZE`) | estimate |
+| Wiping rag (F123) | 0.17 m of cotton gathered in the left fist, hangs straight down; half as light as clean cotton | estimate |
 | Order of the clothes | what lies under is drawn as if it lay deeper by so many mm (table `DEEP` in `packcrew.ts`: coat 6 to skin of the trunk 62), so skin and shirt no longer come through; of the two fronts of a coat the lower one lies 12 mm deeper near its rim; place, light and shadow stay | estimate |
 | Hair | combed ribbons 3.6 times as wide as the strands, streaks of 0.7, 2.4 and 8 mm, short hairs drawn on the skin at the hairline | estimate |
 | Men who drive the cars off (1914) | no apron | estimate |
+
+## Walking (D285)
+
+The legs of a walking man are computed while the page runs (`men/stride.ts`): prints on the floor, foot pitch, hip height, then hip and knee. Trunk, arms and head stay from the clips.
+
+| Fact used | Value | Source |
+|---|---|---|
+| Bend of the knee over a step cycle, every 5 % (0.67 / 1.22 / 1.59 m/s) | heel strike 2 / 1 / 1 degrees, after it 7 / 15 / 20, at 30 % (mid stance) 4 / 7 / 8, least 3 / 4 / 3, in the swing 56 / 62 / 63 | means computed by us over 24 legs of 12 adults on a treadmill, open data of Fukuchi, Fukuchi and Duarte 2018, PeerJ 6:e4640, data 10.6084/m9.figshare.5722711. Reference numbers only; no recording from it is shipped |
+| Pitch of the foot against the floor over the cycle, same paces | toes up 15 / 21 / 24 degrees at heel strike, flat from 15 to 35 %, heel up 52 / 66 / 72 at most | same |
+| Share of the cycle on the floor | 67 / 63.5 / 61.5 % (the foot is steepest where it leaves the floor) | read off the same curves |
+| Length of a step | root(60 x 0.0064 x pace): 0.58 m at 0.87 m/s, 0.72 at 1.35, 0.83 at 1.8; the ratio of step length to cadence is 0.0063 +- 0.0007 at the pace people choose and 0.0064 +- 0.0008 when they hurry | Murakami and Otaka 2017, J Phys Ther Sci 29, 722 (PMC5430280), table 1. In proportion to the man's height: estimate |
+| Quickest usual cadence 150 a minute, longest step 0.80 m before the cadence passes it | 136 a minute when hurrying at 1.97 m/s in the same table | limit: estimate |
+| Steps to the side half as long, at most 170 a minute | | estimate |
+| Knees softer under a load by 7 to 14 degrees, longest step 0.34 (sideways) to 0.72 m (truck) | walking behind a cart is close to free walking (search summaries only, PMC8512797; not read in full) | estimate |
+| Foot comes down 0.52 of a step ahead of the man's middle (0.44 behind a truck, 0.36 with a wheel), 6.5 to 12 cm beside it, turned out by 7 degrees; toes bend up to 38 degrees; toes clear the floor by 3 cm | | estimate |
+| Least bend of a leg 4 degrees | the figure's rest pose has 6 | estimate |
+| Who turns off sheds his old pace at 6 m/s2, goes 0.3 m/s until he faces his way within 69 degrees, 0.6 until 40, and 0.8 on a bend sharper than 69 | turns: Sensors 2022, 22, 9322 | estimate |
+| Who goes back to a truck that stands walks at 1.6 m/s with free arms and takes the bar from 0.45 m | | estimate |

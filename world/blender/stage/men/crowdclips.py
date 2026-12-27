@@ -421,6 +421,12 @@ def export():
         P = np.stack([fk(J_, a, b) for a, b in zip(z[n + "_R"][::4], z[n + "_root"][::4])]); s_ = (P[:, BI["uparm.L"]] + P[:, BI["uparm.R"]]).mean(0) / 2; low = q[2] - s_[2] < .12   # hands straight under the shoulders: then the back makes the difference
         if low: s_ = P[:, BI["spine2"]].mean(0)
         return ", hand: [%g, %g, %g], pivot: [%g, %g]%s" % (*np.round(q, 3), *np.round(s_[1:], 3), ", back: true" if low else "")
+    # D285: the page sets the feet of a walking man itself (men/stride.ts); left heel down 0.7 of a round after he stands on the left foot, right heel 0.2 after. The phases of that stand are PASS in men/timing.ts
+    for n, p in {"walk": .09, "walk_fast": .533, "carry": .09, "push": .1, "carry_side": .86, "wheel_roll_r": .1, "wheel_roll_l": .6, "wheel_carry": .09, "push_car_side": .07, "push_car_rear": .09, "fetch_carry_l": .09, "fetch_carry_r": .61, "crew_walk": .08, "crew_side": .7}.items():
+        if n in c:
+            for h in c[n]["hits"]:
+                if h["kind"] == "heel": h["phase"] = round((p + (.2 if h["hand"] == "R" else .7)) % 1, 3)
+            c[n]["hits"].sort(key=lambda h: h["phase"])
     json.dump({"version": 1, "clips": {n: {"seconds": d["seconds"], "hits": d["hits"]} for n, d in c.items() if d["hits"]}}, open(os.path.join(root, "assets/stage/men/hits.json"), "w"), indent=1)
     open(os.path.join(root, "world/stage/men/clipdata.ts"), "w").write("// Written by world/blender/stage/men/crowdclips.py: length of every clip (s), ground speed it was made at (m/s), and where the hands work, seen from the man (m; left, up, ahead), and about which line he turns his arms (or bends his back) to work a little higher or lower: up, ahead.\nexport const CLIPS: Record<ClipName, { seconds: number; speed: number; hand?: readonly [number, number, number]; pivot?: readonly [number, number]; back?: true; /** One pass along the phases of world/stage/handling.ts, no loop: where each phase lies in the clip. */ phases?: Readonly<Record<string, readonly [number, number]>> }> = {\n" + "".join("  %s: { seconds: %g, speed: %g%s%s },\n" % (n, d["seconds"], d["speed"], hand(n), ", phases: { %s }" % ", ".join("%s: [%g, %g]" % (k, *v) for k, v in d["phases"].items()) if "phases" in d else "") for n, d in c.items()) + "};\nexport type ClipName = " + " | ".join('"%s"' % n for n in c) + ";\n")
 

@@ -8,7 +8,7 @@ import { FETCH } from "../../fetch";
 import { AXLE_NUT } from "../../cars/steering";
 import { NUT, STEPS } from "../../handling";
 import { CLIPS, type ClipName } from "../clipdata";
-import { aside, BLOWS, BORNE, clipOf, FAST, FETCHED, FINGERS, GUIDES, keepStep, LOW_DOWN, MAX_RATE, numberOf, PASS, phaseOf, playOf, settle, settled, SHOWN, sizeOf, steps, STILL, TAPS, WAITING, walk, type Gait, type Side, type TimedPose, widthOf } from "../timing";
+import { aside, BLOWS, BORNE, clipOf, FAST, FETCHED, FINGERS, GUIDES, keepStep, LOW_DOWN, MAX_RATE, numberOf, PASS, phaseOf, playOf, settle, settled, SHOWN, sizeOf, stepOf, steps, STILL, TAPS, WAITING, walk, type Gait, type Side, type TimedPose, widthOf } from "../timing";
 
 const REPO = resolve(import.meta.dirname, "../../../..");
 const man = (n: number, o: Partial<TimedPose> = {}): TimedPose => ({ id: `w${n}`, y: 0, action: "wait", reach: "waist", op: null, speed: 0, target: null, carrying: null, ...o });
@@ -99,8 +99,8 @@ describe("clip and phase of a man", () => {
     expect(go(0.3)).toBeGreaterThan(0.35); expect(go(0.3)).toBeLessThan(0.75); expect(go(0)).toBe(0);
   });
   it("steps by the ground really gone, the same for everyone who counts along", () => {
-    const g: Gait = { clip: "", phase: 0, x: 0, z: 0 }, p = { ...man(7, { action: "walk", speed: 1.2 }), x: 0, z: 0 }; walk(g, p, "walk", 1 / 60, 1); const from = g.phase; let turns = 0, was = from;
-    const way = 10 * CLIPS.walk.speed * CLIPS.walk.seconds * sizeOf(7) * widthOf(7), n = 900; /* 15 s, below the limit of 2.2 m/s */ for (let i = 1; i <= n; i++) { p.x = way * i / n; walk(g, p, "walk", 1 / 60, 1); if (g.phase < was) turns++; was = g.phase; }
+    const g: Gait = { clip: "", phase: 0, x: 0, z: 0 }, p = { ...man(7, { action: "walk", speed: 1.2 }), x: 0, z: 0, heading: Math.PI / 2 }; walk(g, p, "walk", 1 / 60, 1); const from = g.phase; let turns = 0, was = from;
+    const way = 20 * stepOf(1.2, sizeOf(7) * widthOf(7)) /* ten rounds of two steps, as long as this pace asks for (D285) */, n = 900; /* 15 s, below the limit of 2.2 m/s */ for (let i = 1; i <= n; i++) { p.x = way * i / n; walk(g, p, "walk", 1 / 60, 1); if (g.phase < was) turns++; was = g.phase; }
     expect(turns).toBe(10); expect(Math.min(Math.abs(g.phase - from), 1 - Math.abs(g.phase - from))).toBeLessThan(1e-6);
     const h = g.phase; walk(g, p, "walk", 1 / 60, 1); expect(g.phase).toBe(h);
   });

@@ -141,15 +141,25 @@ export class YearSim {
   async seekAway(seconds: number, lead = 20, step = 0.1): Promise<StageFrame> { await this.away({ seconds, lead, step }); return this.director.picture(); }
   /** On to the moment at which a car stands before the same step (away.ts); that car, or null when none came. */
   async findAway(find: Wanted): Promise<number | null> { return this.away({ seconds: 0, lead: 20, step: 0.1, find }); }
+  /** On to `ahead` seconds before the next motor lift of 1913 (`near`: as good as that, s), at most `limit` seconds of the plant. The plant knows a lift a minute before it comes, so it goes there in jumps, in the worker;
+   *  step by step this took as long as the wait: up to seven minutes of the plant between two of them, half a minute for whoever had clicked. `go`: asked between the jumps. */
+  async toLift(ahead: number, near: number, limit: number, go: () => boolean): Promise<void> {
+    while (this.busy) await new Promise((ok) => setTimeout(ok, 2)); this.take(); // what the live clock asked for last
+    for (const end = this.t + limit * 1000; this.t < end && go(); ) {
+      const l = this.director.lift(); if (l && Math.abs(l.wait - ahead) <= near) return;
+      const there = !!l && l.wait > ahead, on = this.t + 1000 * (there ? l.wait - ahead : l ? l.wait + 0.5 : 10); // one that comes sooner is let go by
+      await this.seekAway((Math.max(on, this.viewT) - this.origin) / 1000, there ? 8 : 0, 0.25);
+    }
+  }
   /** On until this finished car is taken out (away.ts), from the plant exactly as it stands now; false when it was lost on the way. */
   async onAway(unit: number, limit: number): Promise<boolean> { while (this.busy) await new Promise((ok) => setTimeout(ok, 2)); this.take(); /* what the last request brought must not be lost */ this.director.guest = null; /* the visitor himself cannot be handed over */ return (await this.away({ seconds: 0, lead: 0, step: 0.1, on: { state: freeze(this.director), t: this.t, unit, limit } })) !== null; }
   private async away(how: Pick<SeekAway, "seconds" | "lead" | "step" | "find" | "on">): Promise<number | null> {
     while (this.busy) await new Promise((ok) => setTimeout(ok, 2)); // the live clock's last request is still on its way
-    const id = ++this.asked, ask: SeekAway = { stage: "seek", id, year: this.year, origin: this.origin, ...how, trucks: "truckNo" in this.director.choreo ? this.director.choreo.truckNo : 0 };
+    const id = ++this.asked, ask: SeekAway = { stage: "seek", id, year: this.year, origin: this.origin, ...how, trucks: "truckNo" in this.director.choreo ? this.director.choreo.truckNo : 0, guest: ((g) => g && { x: g.x, z: g.z })(this.director.choreo.guest) };
     const r = await new Promise<Sought>((ok) => { this.waiting.set(id, ok); this.worker.postMessage(ask); });
     if ("error" in r) throw new Error(r.error);
     const was = this.director;
-    this.director = thaw(r.state); this.director.finest = was.finest;
+    this.director = thaw(r.state); this.director.finest = was.finest; this.director.guest = was.choreo.guest;
     this.events = []; this.newest = null; this.viewT = r.viewT; this.t = r.t;
     return r.unit ?? null;
   }
