@@ -41,6 +41,8 @@ const PATIENCE = 600;
 const REACH = 13, DISSOLVE = 0.45;
 /** What hands do is said when it has been seen for so long (SEEN), and goes when it has not been seen for so long (GONE); but it stands until it can be read (READ), however fast time runs, and the words that name no hands at least so long (LEAST; D305). All s of his own time. Estimates. */
 const SEEN = 0.3, GONE = 0.45, READ = 1.6, LEAST = 1.55;
+/** That no men are there is not said under a sentence of men who are at it. */
+const MEN = /^(No men have been sent to it yet|Its next men are on their way)\. ?/;
 /** So long his car has not moved before it is said to stand (s of his own time). */
 const RESTS = 0.8;
 const S = 0.5; // how long a mark takes to come and go (s)
@@ -117,7 +119,7 @@ export class Follow {
   /** Why his car waits is said for as long as it can be read, also when the plant has got further meanwhile; and nothing of a truck when it stands before him or men have the part already (D305). */
   private because(n: Need, f: StageFrame, dt: number): void {
     const t = this.told!, of = `${n.unit} ${n.part} ${n.going}`, s = this.second; if (f.trucks.some((k) => k.load && k.component === n.part && Math.hypot(k.x - n.x, k.z - n.z) < 5) || f.men.some((m) => m.carrying === n.part && Math.hypot(m.x - n.x, m.z - n.z) < 5)) this.hush = READ; else this.hush = Math.max(0, this.hush - dt);
-    const now = this.hush && /truck/.test(t.next) ? "" : t.next; s.t += dt; if (now !== s.text && (of !== s.of || !now || !s.text || this.hush || s.t >= LEAST || !/ (truck|men) /.test(s.text))) this.second = { of, text: now, t: 0 };
+    const now = this.hush && /truck/.test(t.next) ? "" : this.line.hands ? t.next.replace(MEN, "") : t.next; s.t += dt; if (now !== s.text && (of !== s.of || !now || !s.text || this.hush || (this.line.hands && MEN.test(s.text)) || s.t >= LEAST || !/ (truck|men) /.test(s.text))) this.second = { of, text: now, t: 0 };
   }
   /** What is always true of his car, put right by the picture: whether it moves, whether hands are on it, and whether the part that is spoken of is in hands already (D303). */
   private get told(): Told | null {
@@ -150,7 +152,7 @@ export class Follow {
       if (r.end < 0 && (reached(r.goal, r.was, n) || (left === null && r.ran > (n?.part === "out" ? 2 : 1) * PATIENCE))) r.end = 0;
       if (r.end >= 0) r.end += dt;
       if (n?.year === "1913" && n.out === "rolls" && r.goal === "outside" && this.h.leave && this.shade >= 1 && !this.later) {
-        this.push += dt; if (toDoor(n) > TO_GO && (this.push > PUSHED || (this.push > LEASTS && foul(this.frame!, n.unit).deep > -CLOSER))) { this.h.hold(); this.shade = 0; this.later = SIGN; this.rate = 1; this.h.sign("later"); this.h.leave(n.unit); return; }
+        this.push += dt; if (toDoor(n) > TO_GO && (this.push > PUSHED || (this.push > LEASTS && foul(this.frame!, n.unit).deep > -CLOSER))) { this.h.hold(); this.shade = 0; this.later = SIGN; this.rate = 1; this.h.sign("later"); r.at = Infinity; /* what is left out is not time he has waited */ this.h.leave(n.unit); return; }
       }
       const moves = !!n && (n.out === "rolls" || n.out === "hands"), held = this.deeds.some((d) => d.part && d.does !== "fix") || !!n && n.going && n.place === "hands", job = held || !!n && !n.missing && n.soon !== null && n.soon < SOON + 1 && !n.busy; this.saw = held ? this.saw + dt : 0;
       const goal = r.end >= 0 || this.shade < 1 ? 1 : moves ? (n.year === "1913" && this.h.leave ? HANDS : MOVES) : held && this.saw < LOOK ? HANDS : job ? BRISK : Math.min(this.deeds.length || this.eyes.busy ? WORK : n?.year === "1914" && (n.part === "water" || n.out === "line") ? EMPTY : WAIT, left === null ? EMPTY : Math.max(HANDS, (left - SOON + 1) / SOFT));

@@ -51,7 +51,7 @@ export class Judge {
       if (/works? on your car/.test(s)) return within(`w${men}`, seen.length >= men, lag) ? "" : "no hands at it are to be seen";
       if (/hangs on a hoist/.test(s)) return handled(/motor/) ? "" : "no motor on a hoist";
       if (/^Men bring the wheels and put them on/.test(s)) { const w = seen.filter((h) => /wheel/.test(h.part)).length, many = within("wheels2", w > 1, 30), any = within("wheels", w > 0, 5); return any && (many || t - this.from < 6) ? "" : "nobody is at the wheels"; } // one sentence for the whole job, from wheel to wheel
-      if (/^No men have been sent|^Its next men are on their way/.test(s)) return this.year === "1914" ? "they are there" : within("idle", !seen.length, 0.65) ? "" : "hands are on it";
+      if (/^No men have been sent|^Its next men are on their way/.test(s)) return this.year === "1914" ? "they are there" : HANDS.test(words.now) ? "the words above it name men at the car" : within("idle", !seen.length, 0.65) ? "" : "hands are on it";
       if (/^Men and part are there before/.test(s)) { const q = partIn(words.next)!; return this.year === "1914" && f.piles.some((k) => q[1].test(k.id) && Math.hypot(k.x - car.x, k.z - car.z) < 14 && f.men.some((m) => m.action !== "walk" && Math.hypot(m.x - k.x, m.z - k.z) < 4)) ? "" : "they are not there"; }
       if (/^(They are|It is) still on a truck/.test(s)) { const q = partIn(words.now)!; return f.trucks.some((k) => k.load && k.component && q[1].test(k.component)) && !lies(q[1]) ? "" : "no truck has it"; }
       if (/^(A man|Men|One man|Two men) /.test(s) && !/Finished|on a truck|hold of/.test(s)) {
