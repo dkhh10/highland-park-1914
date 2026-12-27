@@ -21,7 +21,7 @@ const BEAT = 400, STEP = 0.08, JUMP = 5;
  */
 const FLOOR = 0.015, DASH = { up: 1.32, ahead: 0.32, long: 0.05 }, WIDE = { man: 0.008, car: 0.014 }, FINE = 0.00125, HALO = 7;
 /** Colours after exposure. One for men, one for cars: at the feet, on the car and on the line alike. */
-const MAN: [number, number, number] = [1.0, 0.40, 0.035], CAR: [number, number, number] = [0.16, 0.52, 1.0];
+const MAN: [number, number, number] = [1.0, 0.40, 0.035], CAR: [number, number, number] = [0.16, 0.52, 1.0], ONE: [number, number, number] = [1.6, 1.15, 0.5];
 
 /** Whose line it is: 0 the one it begins with, 1 his gang (or the men at that car), 2 all others. */
 type Part = 0 | 1 | 2;
@@ -85,6 +85,8 @@ export function createModule(): StageModule {
     const sd = overlay.depth.load(ivec2(screenCoordinate.xy.div(overlay.uOut).mul(overlay.uDepthSize))).r, n = 0.08, zs = float(n * far).div(float(far).sub(sd.mul(far - n)));
     return (smoothstep(z.mul(0.012).add(0.22), z.mul(0.012).add(0.05), z.sub(zs)) as any);
   };
+  /** The line of the one, when it is to stand out: nearly white gold. */
+  const own = (C: any) => mix(ink(C.x), vec3(...ONE), select(C.z.lessThan(0.5), overlay.uOne as any, float(0)));
   const ink = (car: any) => mix(vec3(...MAN), vec3(...CAR), car);
 
   function lines(piped: boolean): THREE.NodeMaterial {
@@ -99,11 +101,11 @@ export function createModule(): StageModule {
       const a1 = cut(a, b).toVar(), b1 = cut(b, a).toVar();
       const px = (p: any) => { const c = cameraProjectionMatrix.mul(vec4(p, 1)); return c.xy.div(c.w).mul(overlay.uOut).mul(0.5); };
       const pa = px(a1).toVar(), pb = px(b1).toVar(), d = pb.sub(pa).toVar(), L = length(d).toVar(), dir = select(L.greaterThan(0.01), d.div(L.max(0.01)), vec2(1, 0)).toVar();
-      const most = overlay.uOut.y.mul(FINE).mul(select(C.z.lessThan(0.5), float(1.6), float(1))).toVar(), ra = min(C.y.mul(uFocal).div(a1.z.negate()), most).toVar(), rb = min(C.y.mul(uFocal).div(b1.z.negate()), most).toVar(), R = max(ra, rb).max(0.7).mul(HALO).add(1.5).toVar(), u = s.x.mul(0.5).add(0.5).toVar();
+      const most = overlay.uOut.y.mul(FINE).mul(select(C.z.lessThan(0.5), (overlay.uOne as any).mul(0.9).add(1.6), float(1))).mul(overlay.uBold as any).toVar(), wide = C.y.mul(overlay.uBold as any).toVar(), ra = min(wide.mul(uFocal).div(a1.z.negate()), most).toVar(), rb = min(wide.mul(uFocal).div(b1.z.negate()), most).toVar(), R = max(ra, rb).max(0.7).mul(HALO).add(1.5).toVar(), u = s.x.mul(0.5).add(0.5).toVar();
       const at = mix(pa, pb, u).add(dir.mul(s.x.mul(R))).add(vec2(dir.y.negate(), dir.x).mul(s.y.mul(R)));
       vAt.assign(vec4(mix(R.negate(), L.add(R), u), s.y.mul(R), L, 0));
       vWide.assign(vec4(ra, rb, a1.z.negate(), b1.z.negate()));
-      vInk.assign(vec4(ink(C.x), part(C.z).mul(smoothstep(1, 0.9, age)).mul(select(gone, float(0), float(1)))));
+      vInk.assign(vec4(own(C), part(C.z).mul(smoothstep(1, 0.9, age)).mul(select(gone, float(0), float(1)))));
       return select(gone, vec4(3, 3, 0.5, 1), vec4(at.div(overlay.uOut).mul(2), 0.5, 1));
     })();
     m.fragmentNode = Fn(() => {
@@ -123,7 +125,7 @@ export function createModule(): StageModule {
     const m = base("marks", piped), A = attribute("tA", "vec4"), C = attribute("tC", "vec4"), vIt = varyingProperty("vec4", "dIt"), vC = varyingProperty("vec2", "dC");
     m.vertexNode = Fn(() => {
       const q = cameraViewMatrix.mul(vec4(A.xyz.add(vec3(positionGeometry.x, 0, positionGeometry.y).mul(C.y)), 1)).toVar();
-      vIt.assign(vec4(ink(C.x), part(C.z))); vC.assign(vec2(q.z.negate(), 0));
+      vIt.assign(vec4(own(C), part(C.z))); vC.assign(vec2(q.z.negate(), 0));
       return cameraProjectionMatrix.mul(q);
     })();
     const vP = TSL.varying(positionGeometry.xy as any) as any;
@@ -167,6 +169,10 @@ export function createModule(): StageModule {
       frameNo++;
       root.visible = overlay.shown > 0.001 || overlay.on;
       if (!root.visible) return;
+      if (overlay.kept) { // the ways of the year before, over the hall of the next one, until they have faded
+        live.visible = feet.visible = false; for (const y of ["1913", "1914"] as const) webs[y].mesh.visible = y === overlay.kept && webs[y].count > 0;
+        ctx.renderer.getDrawingBufferSize(size); overlay.uOut.value.copy(size); uFocal.value = (size.y / 2) * ctx.camera.projectionMatrix.elements[5]; return;
+      }
       const w = webs[f.year], t = f.t, F = overlay.focus;
       if (w.run !== overlay.runs || t < w.first) w.clear(t, overlay.runs);
       const one = F && typeof F.one === "number" ? f.cars.find((c) => c.id === F.one) : undefined;
@@ -178,7 +184,7 @@ export function createModule(): StageModule {
         tail(l, m.x, FLOOR, m.z);
         if (k < LIVE) { write(feetData, k, m.x, FLOOR, m.z, 0, 0, 0, 0, l); feetData[k++ * STRIDE + 9] = p === 0 ? 0.62 : 0.42; }
       }
-      for (const c of f.cars) {
+      if (overlay.cars) for (const c of f.cars) {
         const s = Math.sin(c.heading), q = Math.cos(c.heading), x = c.x + s * DASH.ahead, z = c.z + q * DASH.ahead, y = c.y + DASH.up, p: Part = F && c.id === F.one ? 0 : 2;
         tail(follow(w, c.id, x, y, z, t, p, true), x, y, z);
         // the lamp on the car itself. Only where cars move: in 1913 they stand, and have no line

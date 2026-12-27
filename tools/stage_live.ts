@@ -2,6 +2,7 @@
 //
 //   npx vite build -c world/stage/vite.config.ts
 //   tools/gpu_lock.sh live npx tsx tools/stage_live.ts --runs 2 --out build/live/now.json      each run is a new page: the ride, and at once again
+//   ... --story                         the guided story (?story=1) instead of the ride
 //   ... --rides 1 --memory --max 100 --dist dist/stage --renderer webgl2 --profile build/live/a.cpuprofile
 //
 // A picture stands from one drawn frame to the next (its number, main.ts), at the times the browser gives. The exit code is 1 when one stands
@@ -18,10 +19,10 @@ import { chromium } from "playwright-core";
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const arg = (n: string, d: string): string => { const i = process.argv.indexOf(`--${n}`); return i >= 0 && i + 1 < process.argv.length ? process.argv[i + 1] : d; };
 const has = (n: string) => process.argv.includes(`--${n}`);
-const DIST = resolve(REPO, arg("dist", "dist/stage")), RUNS = Number(arg("runs", "1")), RIDES = Number(arg("rides", "2")), MAX = Number(arg("max", "100"));
+const DIST = resolve(REPO, arg("dist", "dist/stage")), RUNS = Number(arg("runs", "1")), RIDES = Number(arg("rides", "2")), MAX = Number(arg("max", "100")), STORY = has("story");
 const [W, H] = arg("size", "1600x900").split("x").map(Number);
 type Row = [at: number, frame: number, ride: number, year: string, plant: number, level: number];
-interface Live { frame: number; year: string; ride: { t: number; plant: number } | null; governor: { level: number }; gaps: string[]; backend: string; ahead?: unknown }
+interface Live { frame: number; year: string; ride: { t: number; plant: number } | null; story: { t: number; plant: number } | null; governor: { level: number }; gaps: string[]; backend: string; ahead?: unknown }
 declare const window: Window & { __stageLive(): Live; __stageError?: string; __rows: Row[]; __over: boolean; __begins: number; __keys: string[]; __first?: number; __ready?: number; __gpu: { tex: number; buf: number } };
 
 const TYPES: Record<string, string> = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".wasm": "application/wasm", ".json": "application/json" };
@@ -32,7 +33,7 @@ const server = createServer((q, r) => {
 });
 await new Promise<void>((ok) => server.listen(0, "127.0.0.1", ok));
 const query = new URLSearchParams(arg("query", "")); if (arg("renderer", "")) query.set("renderer", arg("renderer", ""));
-const url = `http://127.0.0.1:${(server.address() as { port: number }).port}/?${query}`;
+const url = `http://127.0.0.1:${(server.address() as { port: number }).port}/?${query}${STORY ? "&story=1" : ""}`;
 const load = () => loadavg()[0].toFixed(1), at = (v: number[], f: number) => +([...v].sort((a, b) => a - b)[Math.min(v.length - 1, Math.floor(v.length * f))] ?? 0).toFixed(1);
 let bad = false;
 const all: unknown[] = [];
@@ -68,17 +69,17 @@ for (let run = 1; run <= RUNS; run++) {
     const err = await page.evaluate(() => window.__stageError); if (err) throw new Error(err);
     const start = { first: Math.round((await page.evaluate(() => window.__first)) ?? 0), ready: Math.round((await page.evaluate(() => window.__ready)) ?? 0), MB: +(sent / 1e6).toFixed(1) };
     console.log(`run ${run}: first picture ${(start.first / 1000).toFixed(1)} s, ready ${(start.ready / 1000).toFixed(1)} s, ${start.MB} MB, ${await page.evaluate(() => window.__stageLive().backend)}, load ${load()}`);
-    await page.click("#enter"); await page.waitForTimeout(5000);
-    for (let n = 1; n <= RIDES; n++) {
+    if (!STORY) { await page.click("#enter"); await page.waitForTimeout(5000); }
+    for (let n = 1; n <= (STORY ? 1 : RIDES); n++) {
       const before = load(), peak = { processes: 0, textures: 0, buffers: 0 }, prof = arg("profile", "");
       const mem = async () => { if (!has("memory")) return; const m = await memory(); for (const k of ["processes", "textures", "buffers"] as const) peak[k] = Math.max(peak[k], m[k]); };
       if (prof) { await cdp.send("Profiler.enable"); await cdp.send("Profiler.setSamplingInterval", { interval: 500 }); await cdp.send("Profiler.start"); }
-      await page.evaluate(() => {
+      await page.evaluate((what) => {
         window.__rows = []; window.__over = false; window.__begins = 0; let on = false; const t0 = performance.now();
-        const f = (t: number) => { const s = window.__stageLive(); if (!on && s.ride) window.__begins = performance.now() - t0; on ||= !!s.ride; if (s.ride) window.__rows.push([t, s.frame, s.ride.t, s.year, s.ride.plant, s.governor.level, s.governor.note]); if ((on && !s.ride) || performance.now() - t0 > 300_000) window.__over = true; else requestAnimationFrame(f); };
+        const f = (t: number) => { const s = window.__stageLive(), R = what === "story" ? s.story : s.ride; if (!on && R) window.__begins = performance.now() - t0; on ||= !!R; if (R) window.__rows.push([t, s.frame, R.t, s.year, R.plant, s.governor.level, s.governor.note]); if ((on && !R) || performance.now() - t0 > 300_000) window.__over = true; else requestAnimationFrame(f); };
         requestAnimationFrame(f);
-      });
-      await page.keyboard.press("r");
+      }, STORY ? "story" : "ride");
+      if (STORY) await page.click("#enter"); else await page.keyboard.press("r");
       await page.evaluate(() => { window.__keys = []; addEventListener("keydown", (e) => window.__keys.push(e.code), true); });
       while (!(await page.evaluate(() => window.__over))) { await mem(); await page.waitForTimeout(3000); }
       if (prof) writeFileSync(prof.replace(/(\.\w+)$/, `_${run}_${n}$1`), JSON.stringify((await cdp.send("Profiler.stop")).profile));

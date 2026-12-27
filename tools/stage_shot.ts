@@ -148,6 +148,17 @@ try {
     if (ff) { await ff.end(); console.log(`${name}, ${(n / fps).toFixed(1)} s`); await sound(page, name.replace(/\.\w+$/, ".mp4")); }
     years.length = 0;
   }
+  if (has("story")) {
+    // the guided story (world/stage/story), a film with its sound; --scene 1 begins with that scene, --until s, --from-s s, --log
+    const name = extname(out) ? out : resolve(out, "story.mp4"), ff = film(name), sub = Number(arg("sub", String(Math.max(1, Math.round(60 / fps))))), until = Number(arg("until", "400")), begin = Number(arg("from-s", "0")); mkdirSync(dirname(name), { recursive: true });
+    await page.evaluate((n) => (window.__stage as any).story(true, n), Number(arg("scene", "0"))); await listen(page);
+    let n = 0; for (let on = true; on && n / fps < until; n++) {
+      const r = await page.evaluate(async ({ sub, fps }) => { const s = window.__stage! as any; let r = await s.story(); for (let k = 0; k < sub && r; k++) { await s.step(1000 / fps / sub); r = await s.story(); } await s.wait(); return r; }, { sub, fps }); on = !!r;
+      if (r && n % fps === 0 && has("log")) console.log(`${(n / fps).toFixed(0)} s: ${r.scene} ${r.s.toFixed(1)}, plant ${r.plant.toFixed(1)} x${r.rate.toFixed(1)}`);
+      if (r && n / fps >= begin) await ff.add(await page.screenshot({ type: "jpeg", quality: 95 }));
+    }
+    await ff.end(); console.log(`${name}, ${(n / fps).toFixed(1)} s`); await sound(page, name.replace(/\.\w+$/, ".mp4"), begin); years.length = 0;
+  }
   if (has("ride")) {
     // the ride with one car (core/ride.ts). --stills 1914@921,1913@1085 pictures at these seconds of the plant; else the film, --until s, --from-s s; --lapse 10 other times as fast; --words 0 without text, --both writes a second film _notext beside it
     await page.evaluate(() => window.__stage!.ride(true));
