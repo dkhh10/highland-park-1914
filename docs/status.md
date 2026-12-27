@@ -11,13 +11,14 @@
 **Tests on b4c3c8c3.** Stage suite 310 passed, 14 failed, all known: clash 1, contact 1, free 3, cars/ride 2, stock 2, bodies 2, idle 1, hall clear 2. Browser tests walk 22, shell 22, ride 3, torn 5: all pass. Types clean. Scorer, partial (`--skip-ui --scope all`), on 455ec3fc: check 1 82.4, 3 99.7, 7 100 pass; 4, 5, 6 not run. Quiet Mac on 677f90e5: 0 % late, longest picture of the ride 50 ms.
 
 **Running**
-- stage-cars: truck gangs of 1913 (blind better five of five at 37098389), F140 to F143, F149, F160. Films `delivery2_<commit>/`.
+- stage-cars (e97b4244 blind better in 4 of 5 views, but 250 ms pictures, late parts doubled, F149 unsolved: not merged). New method: all truck traffic planned ahead by stretches of aisle. Films `delivery3_<commit>/`.
+- stage-men f6391149 = showpiece + walking: full suite, then browser tests, then into showpiece.
 - stage-hall (from e061ad7d): one unbroken run again, fast time shown as a long exposure (soft trails, own car sharp); sentences that do not match (F163, F168); F167, F170, F171. Film `walk7_<commit>.mp4`. Then blind against walk5, not walk6.
 
-**Waiting for the merge:** stage-men 56988328, walking on planned footprints (D285 to D287; blind better in 3 of 5 pairs, worse slightly in 1: `interim-2026-12-27-walking2.md`).
+**Walking (stage-men):** walking on planned footprints (D285 to D287; blind better in 3 of 5 pairs, worse slightly in 1: `interim-2026-12-27-walking2.md`).
 
 **Next, in order**
-1. stage-cars done: merge stage-men 56988328 into it, full suite, look at full size, blind critic, then both into showpiece. Copy its `assets/stage/men/crowd.bin.gz` (git-ignored) into the main folder.
+1. stage-men f6391149 into showpiece when tests show nothing new. Then stage-cars: full suite, look, blind critic, merge. `crowd.bin.gz` is tracked: the merge brings it.
 2. stage-hall (walk7): look, blind critic, visitor, full suite, merge only if better than walk5.
 3. Men who overlap or walk through parts and trucks (F160, F169); dash through the rack's side board (F166); yard (F133); remaining red tests; WebGL2 (F94).
 4. Moments M1 to M8 to fresh critics at 8 or more pictures per second. Then slices 3 to 5.
