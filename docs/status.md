@@ -12,14 +12,14 @@
 
 **Running**
 - stage-cars (e97b4244 blind better in 4 of 5 views, but 250 ms pictures, late parts doubled, F149 unsolved: not merged). Planning all traffic ahead was proven unfit on paper (D310). Now: only the visitor's own car is kept free, smooth pictures, F172, late parts. Films `delivery3_<commit>/`.
-- stage-men a5fe1260 = showpiece + walking, five of six new faults cleared: full suite running, then browser tests, into showpiece. Branch stage-join (1450997d) = the same plus walk7, merges cleanly.
-- stage-hall 87e7bfcb (walk7, unbroken run, long exposure): lost blind against walk5, but films showed different places (F165, F173): unfair, so was walk6. Being filmed again on the same cars in all three versions (`same_<commit>_*.mp4`); then a new blind verdict. **Rule: blind films always on the same car, line and span.**
+- stage-men a5fe1260 = showpiece + walking: suite 315 passed, 16 failed (14 known; one shin 0.7 cm over its limit, accepted; one time limit, passes in content). Blocked by F175 (tour does not start), being repaired. Then shell and ride browser tests, into showpiece.
+- stage-hall: fair blind repeat done (`interim-2026-12-27-time.md`), no clear win. Now walk8: 20x with sharp men as in b4c3c8c3, unbroken 1914, all repairs, window-side cars first (D301), sentences only for what is seen. **Rule: blind films always on the same car, line and span.**
 
 **Walking (stage-men):** walking on planned footprints (D285 to D287; blind better in 3 of 5 pairs, worse slightly in 1: `interim-2026-12-27-walking2.md`).
 
 **Next, in order**
 1. stage-men into showpiece when tests show nothing new. Then stage-cars: full suite, look, blind critic, merge. `crowd.bin.gz` is tracked: the merge brings it.
-2. stage-hall (walk7): look, blind critic, visitor, full suite, merge only if better than walk5.
+2. stage-hall (walk8): look, blind critic, visitor, full suite, merge only if better than walk5.
 3. Men who overlap or walk through parts and trucks (F160, F169); dash through the rack's side board (F166); yard (F133); remaining red tests; WebGL2 (F94).
 4. Moments M1 to M8 to fresh critics at 8 or more pictures per second. Then slices 3 to 5.
 
