@@ -16,7 +16,7 @@
 
 **Tests on a0769998 (with ride 11).** Stage suite 274 passed, 14 failed: 11 known and 3 of `free.test.ts`; no new ones. Browser tests ride, walk, shell pass; 1913 at the limit (main thread 17 ms, 13 % of pictures late, load 152). Scorer, partial (`--skip-ui`), on c553bafd: check 1 82.4 pass, 3 99.7 pass, 7 100 pass; 4, 5, 6 not run.
 
-**Merged 27 Dec:** free walk, second step (8b47fb31; blind: clearly better, `critics/interim-2026-12-27-walk3.md`; visitor `critics/visitor-2026-12-27.md`). Stage suite 302 passed, 15 failed: 14 known, new only `legs.test.ts` (F152). Not pushed.
+**Merged 27 Dec:** free walk, second step (8b47fb31; blind: clearly better, `critics/interim-2026-12-27-walk3.md`; visitor `critics/visitor-2026-12-27.md`). Stage suite 302 passed, 15 failed: 14 known, new only `legs.test.ts` (F152). Browser tests walk 20, shell 22, ride 3, torn 5: all pass; quiet Mac (load 5 to 9): 0 % late in both years, longest picture of the ride 50 ms. Not pushed.
 
 **Running**
 - stage-cars (from 37098389): merges stage-men 3ace7511 in (near men: blind better in 6 of 10 pairs, worse in 3), then the truck gangs' movement faults (F140 to F143, F149) and 7 new red tests. Gangs won blind five of five. Films `delivery2_<commit>/`.
@@ -26,7 +26,7 @@
 
 **Next, in order**
 1. Look at each result at FULL SIZE, merge one by one (types, stage suite, scorer), then live measurement on a quiet Mac.
-2. Main thread of 1913 (F130), yard (F133), remaining red tests.
+2. Yard (F133), remaining red tests.
 3. Moments M1 to M8 to fresh critics at 8 or more pictures per second (not done yet). Then slices 3 to 5.
 
 **Easy to forget.** Old agents cannot be resumed after a restart. No holdout files, not even `docs/research/chassis.md` (use `chassis_open.md`); no counts, rates or total times of chassis anywhere. `sim/`, `scorer/`, crews, times frozen. Keep `stage-men/build/men/raw` and `cache`, `stage-core/build/stage/vA`, `vB`. `CLAUDE.md` has a change by Dennis: leave it. One GPU job at a time.
