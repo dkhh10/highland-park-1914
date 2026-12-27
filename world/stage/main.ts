@@ -169,6 +169,7 @@ const tour = new Tour({
   trace: (on) => setTrace(on),
   ready: (sec) => getReady(sec),
   skipTo,
+  toLift: (ahead, near, limit) => { inDark(() => sims["1913"].toLift(ahead, near, limit, () => tour.running)); },
   lift: () => sims["1913"].director.lift(),
   words,
   over: () => {
@@ -185,9 +186,14 @@ function getReady(seconds: number): void {
 }
 /** The year shown runs on while the picture is dark; no frame is made until then. */
 let skipping: Promise<unknown> | null = null;
+/** One after the other: who stops the walk while it gets ready and clicks again finds the plant still on its way. */
+function inDark(work: () => Promise<unknown>): void {
+  const p: Promise<unknown> = (skipping ?? Promise.resolve()).then(work).catch(() => undefined).then(() => { if (skipping === p) skipping = null; pipe.cut(); });
+  skipping = p;
+}
 function skipTo(test: (f: StageFrame) => boolean, limit: number): void {
   const go = () => tour.running;
-  skipping = Promise.resolve().then(() => sims[year].runUntil((f) => test((lastFrame = f)), limit, go, capture ? async () => undefined : () => new Promise((r) => setTimeout(r, 0)))).catch(() => undefined).then(() => { skipping = null; pipe.cut(); });
+  inDark(() => sims[year].runUntil((f) => test((lastFrame = f)), limit, go, capture ? async () => undefined : () => new Promise((r) => setTimeout(r, 0))));
 }
 function showRound(): void {
   if (change.running || !sims["1913"].ready || !sims["1914"].ready) return;
@@ -196,6 +202,7 @@ function showRound(): void {
   visitor.fly = false;
   document.body.classList.add("led");
   $("hud").hidden = false;
+  visitor.led([visitor.x, visitor.y, visitor.z, visitor.yaw, visitor.pitch]); // from now on a walking key takes over, also while the plant is run on in the dark
   tour.start();
 }
 // ------------------------------------------------------------------ the free walk with a car of his own (core/follow.ts)
@@ -542,7 +549,9 @@ function act(code: string): void {
   if (ride.running || tour.running || change.turning || skipping) return;
   if (code === "KeyC") follow.car(); else { if (paused) setPaused(false); setSpeed(0); if (overlay.on) setTrace(false); follow.hurry(); }
 }
-for (const [id, code] of [["car-c", "KeyC"], ["car-n", "KeyN"]] as const) $(id).onclick = () => { act(code); $(id).blur(); };
+/** Where the finger or the mouse went down. A tap on a car brings up its panel, and the click that the browser sends after the same tap then fell on the button that had just come up there: time ran without anybody asking for it. Such a click is not one on the button; one by key (detail 0) is. */
+let pressed: EventTarget | null = null; addEventListener("pointerdown", (e) => { pressed = e.target; }, true);
+for (const [id, code] of [["car-c", "KeyC"], ["car-n", "KeyN"]] as const) $(id).onclick = (e) => { if (e.detail === 0 || $(id).contains(pressed as Node | null)) act(code); $(id).blur(); };
 { // a click or a tap on a car makes it his; a drag does not, nor the click with which he gives the mouse back to the walk when he has a car
   let down = { x: 0, y: 0, t: 0 }; const v = $("view"), at = (x: number, y: number) => entered && !ride.running && !tour.running && !change.turning && follow.pick((x / innerWidth) * 2 - 1, 1 - (y / innerHeight) * 2);
   v.addEventListener("pointerdown", (e) => { down = { x: e.clientX, y: e.clientY, t: performance.now() }; });

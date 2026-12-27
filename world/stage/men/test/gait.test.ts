@@ -51,6 +51,6 @@ describe("walking", () => {
         if (Math.max(...(["L", "R"] as const).map((k) => { const g = LEGS[m.body][k], B = LEG_BONES[k], H = at(crowd.data, o + B.thigh * 12, g.hip), K = at(crowd.data, o + B.thigh * 12, g.knee), A = at(crowd.data, o + B.foot * 12, g.ankle); return Math.abs((A[0] - H[0]) * c - (A[2] - H[2]) * s) / (len(sub(K, H)) + len(sub(A, K))); })) > 0.45) wide++;
       }
     }
-    expect(n).toBeGreaterThan(5000); expect(wide / n).toBeLessThan(0.012);
+    expect(n).toBeGreaterThan(5000); expect(wide / n).toBeLessThan(0.007); // 0.8 % where the legs do not know the way before them
   }, 170_000);
 });

@@ -27,7 +27,7 @@ export interface Stride { L: Sole; R: Sole; on: boolean; /** Height of his hips 
 const sole = (): Sole => ({ x: 0, z: 0, yaw: 0, y: 0, air: false, c0: 0, fx: 0, fz: 0, fy: 0, fyaw: 0, pitch: 0, more: 0, flat: false, late: 0 });
 export const strideOf = (): Stride => ({ L: sole(), R: sole(), on: false, hips: 0, turn: 0, h: 0, quick: 1, way: 0, bend: 0 });
 
-export interface Walker { x: number; y: number; z: number; heading: number; /** Way he really goes (m/s). */ vx: number; vz: number; /** Pace the gait counts with, share of the round (0: he stands on the left foot and the right one passes it) and length of a step (m). */ v: number; u: number; step: number; size: number; broad: number; clip: string; dt: number; /** How far his trunk may rise (m) for his arms to reach what they hold; Infinity: free hands. */ top: number; /** The way before him, and where the choreography has him now (he himself is drawn a little beside it). */ way?: ManPose["way"]; px: number; pz: number; /** So far he was down in his knees as he stood (m): from there he sets off. */ down?: number }
+export interface Walker { x: number; y: number; z: number; heading: number; /** Way he really goes (m/s). */ vx: number; vz: number; /** Pace the gait counts with, share of the round (0: he stands on the left foot and the right one passes it) and length of a step (m). */ v: number; u: number; step: number; size: number; broad: number; clip: string; dt: number; /** How far his trunk may rise (m) for his arms to reach what they hold; Infinity: free hands. */ top: number; /** The way before him, and where the choreography has him now (he himself is drawn a little beside it). */ way?: ManPose["way"]; /** He does not turn with his way: he carries something with others. */ keeps?: boolean; px: number; pz: number; /** So far he was down in his knees as he stood (m): from there he sets off. */ down?: number }
 /** Left foot comes down so long (share of a round) after the right one has passed... mid stance lies here in the round of a foot. */
 const MID = 0.3;
 /** Bare sole over the floor (m): the boot. Lift of the foot over the floor in the air (m; toes clear it by 1 to 3 cm in people). */
@@ -37,7 +37,7 @@ const TOES = 38 * RAD, OUT = 7 * RAD, TWIST = 48 * RAD;
 /** Least bend of a leg (degrees). */
 const STRAIGHT = 4;
 /** Time constant of the hips' height (s, estimate). */
-const SOFT = 0.045, /** and quickest he comes up or goes down (m/s) */ RISE = 0.9;
+const SOFT = 0.045, /** and quickest he comes up or goes down (m/s) */ RISE = 0.9, /** so far below the height of the clip he goes at most for his arms to reach (m) */ DOWN = 0.05;
 /** Round a bend his steps are at most so much shorter and quicker than on a straight way, and never more than so many a second (estimates). */
 const HASTE = 2, STEPS = 4;
 /** Where he is `d` metres on along his way, and which way he goes there (x, z, rad); the last bit of a way that ends before gives only its end. */
@@ -72,7 +72,9 @@ export function stride(D: Float32Array, o: number, tail: number, body: string, s
     const t = clamp(s.turn * q, -1, 1), half = clamp(s.bend * q, -1.4, 1.4) / 2, ch = Math.cos(half), sh = Math.sin(half), ex = dx * ch + dz * sh, ez = dz * ch - dx * sh, e2 = ex * ch + ez * sh, f2 = ez * ch - ex * sh, far = Math.min(vl, 2.3), sg = k ? -1 : 1;
     let hl = h + t, X = w.x + ex * far * q + e2 * ahead * w.step, Z = w.z + ez * far * q + f2 * ahead * w.step;
     // he knows where he goes: the print lies on his way behind the bend, not straight on (F158). What he is beside it now he makes up on the way
-    let sway = side; if (w.way?.length && vl > 0.2) {
+    let sway = side; if (w.keeps && w.way?.length) { // to where they put it down and no farther: his last foot came down a step ahead of his place, the thigh in the frame of the car
+      const keep = Math.exp(-2.5 * q), b = along(w, far * q + ahead * w.step); X = b[0] + (w.x - w.px) * keep; Z = b[1] + (w.z - w.pz) * keep;
+    } else if (w.way?.length && vl > 0.2) {
       const keep = Math.exp(-2.5 * q), a = along(w, far * q), hx = a[0] + (w.x - w.px) * keep, hz = a[1] + (w.z - w.pz) * keep, b = along(w, far * q + ahead * w.step);
       if (b[2] === b[2]) { // seen from his hips as they will stand then: ahead, and to the outside or inside no farther than a leg goes without crossing the other
         hl = h + clamp(wrap(b[2] - h), -TURNS * q - 0.2, TURNS * q + 0.2); const fx = b[0] + (w.x - w.px) * keep - hx, fz = b[1] + (w.z - w.pz) * keep - hz, c = Math.cos(hl), n = Math.sin(hl), on_ = Math.max(0, fx * n + fz * c); sway = clamp(side + sg * (fx * c - fz * n), 0.03, ASIDE * w.size); X = hx + on_ * n; Z = hz + on_ * c; }
@@ -124,7 +126,8 @@ export function stride(D: Float32Array, o: number, tail: number, body: string, s
     // where his middle will be when it is down: he goes on meanwhile
     const go = c1 < 0 ? -c1 * T : 0, x = q[0] - (w.vx * go) / kx, z = q[2] - (w.vz * go) / kx; Q[1] = q[1]; Q[0] = x; Q[2] = z; up += m * root(k, curve(KNEE, clamp(c1, 0, 0.5), v) + STRAIGHT + how.bend + low, Q); sum += m; }
   // his hips go there softly, whatever the clip does with them; they never hang higher than the bearing leg reaches
-  const mid = ((H[0][1] + H[1][1]) / 2) * ky, /* who has hold of something stands no taller than his arms reach, as in the clip */ want = Math.min(sum > 0 ? w.y + (up / sum) * ky + mid : s.hips, w.y + Math.max(0, w.top) + mid), was = start ? w.y + mid - (w.down ?? 0) : s.hips; let y = (fresh ? want : was + clamp((want - was) * (1 - Math.exp(-w.dt / SOFT)), -RISE * w.dt, RISE * w.dt)) - mid;
+  const mid = ((H[0][1] + H[1][1]) / 2) * ky, /* who has hold of something stands no taller than his arms reach, as in the clip */ held = w.y + Math.max(-DOWN, w.top) + mid, want = Math.min(sum > 0 ? w.y + (up / sum) * ky + mid : s.hips, held), was = start ? w.y + mid - (w.down ?? 0) : s.hips; let y = (fresh ? want : was + clamp((want - was) * (1 - Math.exp(-w.dt / SOFT)), -RISE * w.dt, RISE * w.dt)) - mid;
+  y = Math.min(y, Math.max(held, was - RISE * w.dt) - mid); // at once, not softly: while his hips came after, his palm hung a centimetre over the wheel and then came down on it as it already rolled
   for (const k of [0, 1]) { const f = F[k]; if (f.air) continue;
     // a leg that is too short lifts its heel, by just so much as it must; the one that bears lets the hips down instead
     const lead = C[k] < 0.3 || F[1 - k].air, most = Math.max(0, 72 * RAD + tilt[k]), top = (more: number): number => { f.more = more; ankle(k, P[k]); return w.y + root(k, STRAIGHT, P[k]) * ky; }, had = Math.min(most, Math.max(0, f.more - 2 * w.dt));

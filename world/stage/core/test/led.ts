@@ -21,6 +21,7 @@ export function led(each: (l: Look) => void, said: (what: string, t: number) => 
       if (n) p.step(n.seconds - least);
     },
     skipTo: (test, limit) => { skip = [test, limit]; },
+    toLift: (ahead, near, limit) => { skip = [() => { const l = plants["1913"].director.lift(); return !!l && Math.abs(l.wait - ahead) <= near; }, limit]; },
     lift: () => plants["1913"].director.lift(),
     words: (a, b) => said(`"${a} ${b}"`, tour.t),
     over: (d) => { finished = d; },

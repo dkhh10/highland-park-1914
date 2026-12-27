@@ -95,8 +95,8 @@ function swings(s: Stance): void {
   s.print[now].swing = Math.max(1e-6, u); s.print[now].aim = i + 2 >= N ? 0 : share(s.dur * (1 - (i + 2) / N), s.dur) / Math.max(1e-6, share(s.left, s.dur)); s.print[not].swing = i === 0 ? 0 : i === N - 1 ? 1 : -1;
 }
 
-/** A walking body has weight: where the choreography bends off at once or shoves him aside, he swings wide by a few centimetres instead (F158): 2 m/s through a right angle in a quarter of a second is 10 m/s2, and no leg can stand under that. FIRM: how stiffly he follows (1/s), PULL: quickest change of his pace (m/s2), WIDE: farthest he swings out (m). Estimates. */
-const FIRM = 9, PULL = 5, WIDE = 0.2;
+/** A walking body has weight: where the choreography bends off at once or shoves him aside, he swings wide by a few centimetres instead (F158): 2 m/s through a right angle in a quarter of a second is 10 m/s2, and no leg can stand under that. FIRM: how stiffly he follows (1/s), PULL: quickest change of his pace (m/s2), WIDE: farthest he swings out (m), CATCH: so much quicker than his way he goes at most to come back to it (m/s). Estimates. */
+const FIRM = 9, PULL = 5, WIDE = 0.2, CATCH = 0.5;
 /** So long before a bend he begins to turn into it (s, estimate). */
 const SOON = 0.18;
 /** Which way (rad) somebody goes `d` metres on along his way; NaN: his way ends before. */
@@ -108,8 +108,11 @@ function glide(s: Stance, p: Pose, dt: number): void {
   // he sees the bend before him and leans into it: half of what he gives goes to the inside, half to the outside
   if (p.way?.length) { const v = Math.min(2.3, Math.hypot(vx, vz)), a = onWay(p.x, p.z, p.way, 0.02), b = onWay(p.x, p.z, p.way, SOON * v); if (a === a && b === b) { wx += v * (Math.sin(b) - Math.sin(a)); wz += v * (Math.cos(b) - Math.cos(a)); } }
   // pace of his own against that of the choreography; it pulls him back to his place
-  let ax = 2 * FIRM * (wx - s.ux) - FIRM * FIRM * s.gx, az = 2 * FIRM * (wz - s.uz) - FIRM * FIRM * s.gz; const a = Math.hypot(ax, az), k = a > PULL ? PULL / a : 1; ax *= k; az *= k; s.ux += ax * dt; s.uz += az * dt; s.gx += (s.ux - vx) * dt; s.gz += (s.uz - vz) * dt;
-  const d = Math.hypot(s.gx, s.gz); if (d > WIDE) { const q = WIDE / d; s.gx *= q; s.gz *= q; const nx = s.gx / WIDE, nz = s.gz / WIDE, out = (s.ux - vx) * nx + (s.uz - vz) * nz; if (out > 0) { s.ux -= out * nx; s.uz -= out * nz; } }
+  let ax = 2 * FIRM * (wx - s.ux) - FIRM * FIRM * s.gx, az = 2 * FIRM * (wz - s.uz) - FIRM * FIRM * s.gz; const a = Math.hypot(ax, az), k = a > PULL ? PULL / a : 1; ax *= k; az *= k; const had = Math.hypot(s.ux, s.uz); s.ux += ax * dt; s.uz += az * dt;
+  // what he has swung out he makes up in his stride: held at WIDE he was whipped round his place, at 3 m/s when his way was already ending
+  const most = Math.max(had - PULL * dt, Math.hypot(vx, vz) + CATCH), calm = (): void => { const u = Math.hypot(s.ux, s.uz); if (u > most) { s.ux *= most / u; s.uz *= most / u; } }; calm();
+  s.gx += (s.ux - vx) * dt; s.gz += (s.uz - vz) * dt;
+  const d = Math.hypot(s.gx, s.gz); if (d > WIDE) { const q = WIDE / d; s.gx *= q; s.gz *= q; const nx = s.gx / WIDE, nz = s.gz / WIDE, out = (s.ux - vx) * nx + (s.uz - vz) * nz; if (out > 0) { s.ux -= out * nx; s.uz -= out * nz; calm(); } }
   s.wx = p.x; s.wz = p.z;
 }
 
