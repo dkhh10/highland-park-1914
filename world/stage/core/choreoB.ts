@@ -15,7 +15,7 @@ import { PLACES_1914 } from "./places";
 import { FITS, type Need } from "./need";
 import { FETCHED, fetchSide, HELD, FITTING_OPS, LINE_OPS, SIDE_SLOTS, opNumber, type Anchor, CARRY } from "./ops";
 import { B, CAR, EAST_THINGS, COLUMN_HALF, COLUMN_THINGS, COLUMN_X, COLUMN_Z, columnBox, HALL, NORTH, ZONES, carYOnRail, local, wx, wz } from "./plan";
-import type { P2 } from "./route";
+import { length, type P2 } from "./route";
 import { wayToKerb, type Way } from "./way";
 import { WheelCrew, type WheelMan } from "./wheels";
 
@@ -42,6 +42,26 @@ const roundColumns = (from: P2, way: P2[]): P2[] => way.flatMap((q, i) => roundC
 function besideCar(p: P2, q: P2): P2[] {
   if (Math.abs(p[1] - q[1]) < 0.25) return [q]; const X = B.lineX.reduce((a, b) => (Math.abs(b - q[0]) < Math.abs(a - q[0]) ? b : a)), lane = X + Math.sign(q[0] - X) * B.standOff, near = (x: number): boolean => (x - X) * Math.sign(q[0] - X) > 0 && Math.abs(x - X) < B.standOff - 0.1;
   return [...(near(p[0]) ? [[lane, p[1]] as P2] : []), ...(near(q[0]) ? [[lane, q[1]] as P2] : []), q];
+}
+
+/** Pace of three men with a frame (m/s, estimate). */
+const CARRY_PACE = 1.1;
+/** The rails of the lines begin so far south (z; cars/plant.ts draws 44 lengths of 8 ft from the end of the chain); nobody walks through them, or through the frame that waits on them: who has to get to the other side of a line goes round here (F159).
+ *  ROUND: his way in front of the rails; LANE: beside a line there, between the axles of the waiting frame (0.75 m) and the stock of axles (0.94 m at line 2) (m, estimates). FRONT: a frame between its three men is turned aside only here, so that the first of them does not walk into the rails. */
+const RAILS = B.southZ - (B.chainEndM - 44 * 2.4384) + 0.12, ROUND = RAILS + 0.85, LANE = 0.85, FRONT = RAILS + 1.35 + 0.6, FAR_IN = 14;
+/** Which line somebody stands beside, and on which side (0: at none, in front of the rails or in the west bay). */
+function atLine([x, z]: P2): { i: number; side: number } | null {
+  if (z > RAILS) return null; let i = 0; B.lineX.forEach((X, k) => { if (Math.abs(x - X) < Math.abs(x - B.lineX[i])) i = k; }); return Math.abs(x - B.lineX[i]) > 2.2 ? null : { i, side: Math.sign(x - B.lineX[i]) || 1 };
+}
+/** The way from p to q round the south ends of the lines where one lies between them; null: none does, or both are farther in than anybody goes round for. */
+function roundLines(p: P2, q: P2): P2[] | null {
+  const a = atLine(p), b = atLine(q), cut = [...B.lineX, B.lineX[2] - 1.95 /* the stock of axles west of line 3 */].some((X) => (X - p[0]) * (X - q[0]) < 0); if (!cut || Math.min(p[1], q[1]) < B.southZ - FAR_IN || p[1] > RAILS && q[1] > RAILS) return null;
+  const out = (e: { i: number; side: number } | null, [x, z]: P2): P2[] => {
+    if (z > RAILS) return []; if (!e) return [[x, z], [x, ROUND]]; const X = B.lineX[e.i], lane = X + e.side * LANE, c = COLUMN_X.find((k) => Math.abs(k - lane) < COLUMN_HALF + 0.45);
+    // where a row of columns stands beside the rail he keeps to its other side as long as he can
+    return c === undefined ? [[lane, z], [lane, ROUND]] : [[lane, z], [lane, B.southZ + 1.75], [c + e.side * (COLUMN_HALF + COLUMN_THINGS + 0.35), B.southZ + 3.2], [c + e.side * (COLUMN_HALF + COLUMN_THINGS + 0.35), ROUND]];
+  };
+  return [...out(a, p), ...out(b, q).reverse(), q];
 }
 
 function polyY(id: string, f: number): number { return polylineAt(CHASSIS_LAYOUT.transports.find((q) => q.id === id)!.path, f).Y; }
@@ -234,7 +254,7 @@ const front = before(u.id, R.x, R.s);
       const jumped = Math.hypot(x - c.tx, z - c.tz) > 0.4;
       if (c.mode !== mode || c.line !== line || jumped) {
         // round the south ends of the lines when a frame is carried to its head
-        if (mode === "head" && c.mode !== "head") c.path = [[x, z]];
+        if (mode === "head") c.path = Math.abs(x - c.x) > 0.5 ? [[c.x, FRONT], [x, FRONT], [x, z]] : [[x, z]];
       }
       c.mode = mode; c.line = line; c.order = ord; c.tx = x; c.ty = y; c.tz = z; c.ride = side;
       if (u.stage !== undefined) c.stage = u.stage ?? null;
@@ -244,14 +264,14 @@ const front = before(u.id, R.x, R.s);
         c.x = x; c.y = y; c.z = z; c.v = 0;
       } else if (D > 0.02 && mode !== "line") {
         const carried = mode === "head", held = carried && (this.fetch !== c.id || !this.carriersAt(c));
-        const want = held ? 0 : Math.min(carried ? 0.8 : 0.45, D * 1.6 + 0.03);
+        if (carried && !c.path.length) c.path = [[x, z]]; const far = carried ? length([c.x, c.z], c.path) : D;
+        const want = held ? 0 : Math.min(carried ? CARRY_PACE : 0.45, far * 1.6 + 0.03);
         c.v += Math.max(-1.5 * dt, Math.min(0.8 * dt, want - c.v));
-        const s = Math.min(D, c.v * dt);
-        // a carried frame leaves the stack southwards, then crosses in front of the lines
-        const south = carried && Math.abs(dz) > 0.02 && Math.abs(dx) > 0.5;
-        if (south) c.z += Math.sign(dz) * Math.min(Math.abs(dz), s);
-        else { c.x += (dx / D) * s; c.z += (dz / D) * s; }
-        const carryY = carried && D > 0.6 ? 0.95 - FRAME_ABOVE_TYRE : y;
+        // a carried frame leaves the stack southwards, crosses in front of the rails and comes in over them from the south
+        let s = Math.min(far, c.v * dt);
+        if (!carried) { c.x += (dx / D) * s; c.z += (dz / D) * s; }
+        else while (s > 0 && c.path.length) { const [px, pz] = c.path[0], L = Math.hypot(px - c.x, pz - c.z); if (L <= s) { c.x = px; c.z = pz; s -= L; if (c.path.length > 1) c.path.shift(); else break; } else { c.x += ((px - c.x) / L) * s; c.z += ((pz - c.z) / L) * s; break; } }
+        const carryY = carried && far > 0.6 ? 0.95 - FRAME_ABOVE_TYRE : y;
         c.y += Math.max(-0.5 * dt, Math.min(0.5 * dt, carryY - c.y));
       } else if (D > 0.02) {
         // onto the rails: pushed the last metres, then with the chain
@@ -484,10 +504,11 @@ const front = before(u.id, R.x, R.s);
       const c = this.fetching(line);
       const team = this.carryTeam(line);
       if (c && team.every((s) => W.get(s.m)?.state !== "working")) {
-      const slots: P2[] = [[1.35, 0.62], [-1.35, 0.62], [0, -0.62]];
+      // two of them on the side of the line where two have their places: they put it down on the rails and stand on their own side of them
+      const two = team.filter((q) => q.side === 1).length > 1 ? 1 : -1, slots = team.map((q, i): P2 => q.side === two ? [team.slice(0, i).some((o) => o.side === two) ? -1.35 : 1.35, two * 0.62] : [0, -two * 0.62]);
       team.forEach((s, i) => {
-        const [a, l] = slots[i % 3], [gx, gz] = local(c.x, c.z, NORTH, a, l), near = this.carriersAt(c);
-        const dir = near ? faceTo(c.x, c.z, c.tx, c.tz) : faceTo(gx, gz, c.x, c.z);
+        const [a, l] = slots[i], [gx, gz] = local(c.x, c.z, NORTH, a, l), near = this.carriersAt(c);
+        const next = c.path[0] ?? [c.tx, c.tz], dir = near ? faceTo(c.x, c.z, next[0], next[1]) : faceTo(gx, gz, c.x, c.z);
         out.set(s.m, { key: `carry:${c.id}:${near}`, x: gx, z: gz, heading: dir, action: "work", going: near ? "carry" : "walk", reach: "waist", op: "chassis.B.op03.work", progress: -1, target: ((q: P2): [number, number, number] => [q[0], c.y + FRAME_ABOVE_TYRE + 0.06, q[1]])(local(c.x, c.z, NORTH, a * 0.95, Math.sign(l) * 0.3)) /* under the side member as drawn, not the air in the middle of the frame */, carrying: near ? "frame" : null, track: near, max: 1.8, via: near ? undefined : this.southRound(s.m, gx, gz) });
       });
       }
@@ -603,8 +624,7 @@ const front = before(u.id, R.x, R.s);
     return line === 3 ? B.lineX[2] - 1.75 : (B.lineX[0] + B.lineX[1]) / 2;
   }
   private southRound(m: string, x: number, z: number): P2[] {
-    const a = this.agents.get(m)!, zs = B.southZ + 6.4;
-    return a.z > B.southZ + 1 ? [[x, a.z]] : [[a.x, zs], [x, zs]].filter((p) => Math.abs(p[1] - z) > 0.3 || p[0] !== x) as P2[];
+    const a = this.agents.get(m)!, p: P2 = [a.x, a.z], w = roundLines(p, [x, z]); return w ? w.slice(0, -1) : [];
   }
 
   frame(t: number, dt: number, _seen = true): void {
@@ -628,7 +648,7 @@ const front = before(u.id, R.x, R.s);
         const d = Math.hypot(g.x - a.x, g.z - a.z), on = a.goal?.key === g.key && !a.moving && Math.abs(a.y - g.y!) < 0.1, k = on || d < 0.04 || d < CLIMB * dt ? 1 : (CLIMB * dt) / d, up = Math.min(1, (d * (1 - k)) / (BESIDE - SEAT[1]));
         a.goal = g; a.path = []; a.left = 0; a.v = 0; a.moving = k < 1; // a step up, not a man who sits already
         a.x += (g.x - a.x) * k; a.z += (g.z - a.z) * k; a.y = g.y! * (1 - up * up * (3 - 2 * up)); a.heading = turnTo(a.heading, g.heading, 4 * dt);
-      } else { a.step(g.via ? { ...g, via: roundColumns([a.x, a.z], [...g.via, [g.x, g.z]]).slice(0, -1) } : g, t, dt, (p, q) => (g.key.startsWith("line:") ? roundColumns(p, besideCar(p, q)) : roundColumn(p, q))); if (a.inside && !this.close.has(a.id) && !this.boxes.some((b) => a.x > b.x0 - 0.12 && a.x < b.x1 + 0.12 && a.z > b.z0 - 0.12 && a.z < b.z1 + 0.12)) a.inside = false; }
+      } else { a.step(g.via ? { ...g, via: roundColumns([a.x, a.z], [...g.via, [g.x, g.z]]).slice(0, -1) } : g, t, dt, (p, q) => (g.key.startsWith("line:") ? roundLines(p, q) ?? roundColumns(p, besideCar(p, q)) : roundColumn(p, q))); if (a.inside && !this.close.has(a.id) && !this.boxes.some((b) => a.x > b.x0 - 0.12 && a.x < b.x1 + 0.12 && a.z > b.z0 - 0.12 && a.z < b.z1 + 0.12)) a.inside = false; }
       if (g.y === undefined) a.y = plankAt(a.x, a.z);
       const sit = g.key.startsWith("sit:");
       a.write(dt > 0 && !this.jump ? Math.hypot(a.x - x0, a.z - z0) / dt : 0);

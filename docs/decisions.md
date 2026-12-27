@@ -10328,3 +10328,17 @@ After that the 1914 half of the ride gets another camera, because riding on the 
 **Conflict.** Straighter knees raise the shoulders, and hands no longer reached wheels and bars: who holds something stands no taller than his arms reach. So knees behind a truck stay at about 30 degrees, half of before, not at 8.
 **Limits.** Times, crews and order are untouched (D108). The due times of 1913 ask for more than 1.8 m/s in a third of all walking pictures near the views; that is a very brisk walk and stays so. Men who step sideways round a part still go with the body across their way.
 **Measure changed.** The test of hip speed read hips over the man's root; it now reads them in the hall, and the balance test counts a foot on the platform of 1914 as standing. Limits are unchanged.
+
+### D286: feet go round a bend with the man (2026-12-27)
+
+**Question.** Whoever changed direction left a leg far behind or beside him (F158).
+**Cause, measured.** Not the body that stands across the way (that share did not change with this repair), but the prints: the choreography turns off through 90 degrees in 0.3 to 0.5 s at 1.35 to 2 m/s, about 10 m/s2, while the next print was planned straight on. The foot came down on the old way and stood there until its share of the round was over, 0.6 to 0.9 leg lengths beside the hips.
+**Decision.** (1) `ManPose.way` gives the points of the way before him, and the print is set on that way, behind the bend (`men/stride.ts`). (2) The drawn body has weight: it leans into a bend it sees and swings out at most 0.2 m beside the way of the choreography (`glide`, `men/stance.ts`). (3) As long as his feet lie beside his way, his steps are up to twice as short and quick, never more than 4.5 a second. (4) A foot that is still too far beside him is lifted as soon as the other one stands, and drawn in at once. All values are estimates.
+**Tried and left out.** Slowing down before bends in `agent.ts`: little gain (share of wide legs 8.0 to 8.2 %), and it touched the times. A low-pass on the facing: no gain.
+**Limits.** Men whose goal itself jumps at 2 m/s (men of the trucks of 1913) still take legs too wide for a moment.
+
+### D287: the men of 1914 go round the rails (2026-12-27)
+
+**Question.** In the window aisle men walked through roller rails and axles (F159).
+**Cause, measured.** The three men of operation 3 fetch a frame from the stack west of line 3. Their way was planned as if the rails ended at the end of the chain, but they are drawn 7.6 m farther south; so the men went straight across them, and the frame was carried through them too.
+**Decision.** Way and carried frame go round the south ends of the rails (`roundLines`, `core/choreoB.ts`). The way is longer, so a frame is carried at 1.1 m/s (estimate, 0.8 before); as many frames as before are at the head of their line when it takes them. Simulated times and crews are untouched.
