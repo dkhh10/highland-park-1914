@@ -10454,3 +10454,19 @@ His mates go ahead to the next stand while he stays at the bar, but the order of
 ### D315: 1913, the longer the visitor's own car stands, the less it waits for trucks (2026-12-27)
 
 Measured after D312: from some starts it never left (stand 40, 45) or stood for minutes. Trucks that waited for it stood in its way, and it put off its going again and again, because what it had waited was forgotten after half a metre and a later start always cost the same. Now the time it stood is kept, and with it overlap counts for less and delay for more. Ten cars measured from one start each arrive; it is not solved. How it goes depends on the second at which the visitor takes the car: car 2043 (stand 85) arrives when taken at 430 s and not within 220 s when taken at 515 s; car 2035 (stand 22) has something in it for 2.7 s when taken at 40 s and 13.3 s when taken at 90 s. Stand 12, taken at 290 s: 54.8 s, 14.8 s without the dearer delay, 36.2 s before D311. Two attempts; stopped.
+
+### D330: 1913, the last round of the truck work is taken out in part (2026-12-27)
+
+Taken out: planning in steps of the plant by a fixed amount of work (D312), the timetable of the visitor's own car (D311, D315) and the counting tool that tested it. The own car was helped at some stands and stopped for good at others, and pictures got slower. Kept: slower bends and the man who keeps up with the bar (D313), and the nearest place for him who pushed (D314): without them trucks rolled 238 of 2862 s with nobody at the bar in the hundred seconds from 60 s on, with them 17 of 2934 s.
+
+### D331: 1913, the search for a way costs less (2026-12-27)
+
+Trucks were the largest cost that this branch adds to a picture of 1913 in time lapse. In the search, what depends on the cell or the pace alone is worked out once; others are asked for by a plain loop; where a man stands when the part is down is remembered; kept ground is laid down in cells once. The choreography is the same: every man and truck in 1140 pictures has the same place before and after.
+
+### D332: 1913, nobody stoops faster than a man gets down (2026-12-27)
+
+Gangs who loaded in a hurry (0.76 of the usual time) had their hands 26 cm above a front axle when they should have had it. For parts that lie low the least is now 0.92 of the usual time; fewer are then loaded by hand, the rest go up unseen as before.
+
+### D333: 1913, the trucks still depend on the picture rate; the test sees it only by chance (2026-12-27)
+
+`same.test.ts` compares two moments. Compared over seven spans of 20 s, between 17 and 25 % of the truck gangs' lifts begin more than 0.4 s earlier or later at 10 or 60 pictures a second than at 30, in every variant without D312; with D312 it was 12 %, and there the test was red. So the test's green for 1913 says little about trucks. Cause: a hold lasts until the men are there, looked for once a picture, and later plans follow from it. A visitor cannot see it, for he sees one run only. Not repaired: it needs the trucks in fixed steps of the plant.
