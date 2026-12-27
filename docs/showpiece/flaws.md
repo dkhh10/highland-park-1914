@@ -171,6 +171,7 @@ Seconds of round 1 refer to `build/round1/tour.mp4`. "v4" is `build/clips/guided
 | F149 | 1913 window aisle: a flat trolley rolls straight through the finished car that two men push out (visitor, `critics/visitor-2026-12-27.md`, s3 57 s) | **Not proven** | none | 0 | no |
 | F150 | End of 1913 in the free walk: about a minute alone in the street, other cars pushed through the visitor, no sentence that sums up the two years (visitor, `critics/visitor-2026-12-27.md`, s3 94 to 150 s) | **Not proven** | none | 0 | no |
 | F151 | Free walk, words and marks: text flips three times between 'It drives out' and 'Its driver gets on'; 'Man and part were here' at the driving out; 'Next: the small parts' while the radiator is still held; 'four men carry' and one stands with folded arms (visitor, `critics/visitor-2026-12-27.md`) | **Not proven** | none | 0 | no |
+| F152 | 1913 wheel carrier: thigh 7 cm inside the wheel at one place (legs.test.ts, new with the free walk's second step) | **Not proven** (probably his way changed when men step aside) | none | 0 | no |
 
 Note on F41: palms pressed on the tread above the hub cannot carry a wheel; it would slip down between them. Above the hub the fingers have to hook under the rim or round the spokes.
 
