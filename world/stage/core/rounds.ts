@@ -83,7 +83,7 @@ function tailOf(p: { round: Round }, l: { track: Track }, s: number): P2[] { con
 const BODY = [0.58, 0, -0.58, -1.65];
 
 /** The unit's stop: where the truck's middle stands for this stand. */
-export function stopZ(comp: string, stand: number): number { const s = standAt(stand); return s.z - LOADS[comp].level * (s.dir === 1 ? 1 : -1); } // the car's left is north in row 0 (heading east), south in row 1
+export function stopZ(comp: string, stand: number, unit = 0): number { const s = standAt(stand), L = LOADS[comp]; return s.z - L.level * (s.dir === 1 ? 1 : -1) + (L.each ? L.pieces[0].deck(unit, 1)[0] : 0); } // the car's left is north in row 0 (heading east), south in row 1
 
 export interface Made { plan: Plan; /** s by which each piece is down before its moment, for the test and the record. */ early: number[]; clash: number; load: number }
 const jobMs = (c: Course, f: number): number => lasts(c) * f;
@@ -128,7 +128,7 @@ function* planning(key: string, r: Round, truck: Truck, from: number, stock: Dec
   const pre = one ? 1900 : 2300; // who comes from the bar has to walk round to the side of the truck
   // from the last stand back to the first: each piece is down at its moment, earlier only when the men or the truck could not be at the next stand in time otherwise, or when another truck stands there then
   for (let j = n - 1; j >= 0; j--) {
-    let best = Infinity, bad = 0; const nominal = stopZ(comp, r.locations[j]), near = about(all, P, nominal + 6, (j < n - 1 ? zs[j + 1] : nominal) - 6, r.dropT[j] - 75_000, (j < n - 1 ? grab[j + 1] : r.dropT[j]) + 9000); let keep: (() => void) | null = null;
+    let best = Infinity, bad = 0; const nominal = stopZ(comp, r.locations[j], slot[n - 1 - j]), near = about(all, P, nominal + 6, (j < n - 1 ? zs[j + 1] : nominal) - 6, r.dropT[j] - 75_000, (j < n - 1 ? grab[j + 1] : r.dropT[j]) + 9000); let keep: (() => void) | null = null;
     // all that could be done, the cheapest first; what already costs more than the best found is not looked at
     for (const wide of [false, true]) { const tries: { q: number; test: (q: number) => void }[] = []; for (const o of wide ? [0, -0.8, 0.8, -1.6, 1.6, -2.4, 2.4] : [0]) {
       const z = nominal + o, known = new Map<number, number>(), c: Carried = { comp, unit: slot[n - 1 - j], from: deckOf({ x: P, z, heading: NORTH }, r.row), to: r.locations[j] }, K = course(c), foot = spot({ load: { ...c, down: true }, phase: "release", u: 1, slot: 0 }), bar = Math.hypot(foot.x - P, foot.z - (z + 1.65));
@@ -255,7 +255,7 @@ const LEAD = 500;
 const EASY = 0.04;
 /** Goes slower on this leg, or waits, so that it comes into nobody (F141). Before that a round that began late, was held up on its way or went home was moved in time and never looked at again. */
 function* tune(p: Plan, k: number, now: number, near: readonly Plan[], all: boolean): Generator<void, void> {
-  const l = p.legs[k], under = now > l.t0, start = under ? now : Math.max(now + (all ? 0 : LEAD), goes(p, k)); let best = search(p, k, l.track, start, near, all, under);
+  const l = p.legs[k], under = now > l.t0 && way(l, now) > 0.02 /* one that has not moved yet sets off later: its men need not stand at the bar for so long */, start = under ? now : Math.max(now + (all ? 0 : LEAD), goes(p, k)); let best = search(p, k, l.track, start, near, all, under);
   // between two stands also the other lane, or a halt at a free place between them, out of the way of the others
   if (!under && k && !l.home) { const z0 = p.stops[k - 1], z1 = p.stops[k], r = p.round.row, tracks: (Track | null)[] = [between(r, z0, z1, "P"), between(r, z0, z1, "L")]; if (l.t1 - start > 12_000 + 1000 * takes(z0 - z1, EVEN)) for (let i = 0, room = z0 - z1 - 10.6; i < HALTS && room > 0; i++) tracks.push(between(r, z0, z1, "L", z0 - 5.3 - (room * i) / Math.max(1, HALTS - 1)));
     for (const track of tracks) { if (!track || (best && best.cost < 1)) continue; yield; const q = search(p, k, track, start, near, all, false); if (q && (!best || q.cost < best.cost - 0.2)) best = q; } }
@@ -310,7 +310,7 @@ export function traffic(F: Fleet, t: number): void {
 function over(stock: Deck, dk: Deck): [number, number][] { const side = dk.nose > 0 ? -1 : 1, z = Math.min(stock.z - 1.1, dk.z + 1.35); return [[dk.x + side * 0.7, z]]; }
 /** The places at every tick, for those who are planned later. */
 export function sample(p: Plan): void {
-  p.first = Math.floor(p.legs[0].t0 / TICK); const last = Math.ceil((p.end < Infinity ? p.end : p.legs[p.legs.length - 1].t1 + 20_000) / TICK), w = new Float32Array(Math.max(0, last - p.first + 1) * W);
+  p.first = Math.floor(Math.min(p.legs[0].t0, p.from) / TICK); /* at its dock too: who came home there drove into one that had been held up */ const last = Math.ceil((p.end < Infinity ? p.end : p.legs[p.legs.length - 1].t1 + 20_000) / TICK), w = new Float32Array(Math.max(0, last - p.first + 1) * W);
   for (let k = p.first, i = 0; k <= last; k++) { const q = truckAt(p, k * TICK); w[i++] = q.x; w[i++] = q.z; w[i++] = Math.sin(q.heading); w[i++] = Math.cos(q.heading); const n = crewOf(p.round.component), a = (q.v > 0.02 && n > 1 && trailAt(p, q, FILE(1))) || NOBODY, b = (q.v > 0.02 && n > 2 && trailAt(p, q, FILE(n - 1))) || NOBODY; w[i++] = a[0]; w[i++] = a[1]; w[i++] = b[0]; w[i++] = b[1]; w[i++] = q.v < 0.02 && idles(p, q.leg, k * TICK) ? 1 : 0; } p.way = w;
 }
 /** Ms at which the truck can go home: the last piece is down and its men are back at the bar. */
