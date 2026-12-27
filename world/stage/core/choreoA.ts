@@ -64,7 +64,7 @@ const LEANS = 0.23;
 export const TRUCK = { half: 0.95, halfW: 0.375 } as const;
 
 /** The way out of the visitor's own car: its timetable, from when on it can go (ms), when it was last looked for, since when it stands on its way. */
-interface Trip { unit: number; stand: number; gait: Gait | null; ready: number; asked: number; stuck: number; /** So often it was found not to be clear. */ bad: number }
+interface Trip { unit: number; stand: number; gait: Gait | null; ready: number; asked: number; stuck: number; /** So often it was found not to be clear. */ bad: number; /** So long it has stood since it could go (s): what it stood does not end when it has gone half a metre. */ stood: number }
 /** So long before it is finished its way is looked for; how often it is asked whether it is still clear, and how far ahead (ms); so long its two men need to take hold after the last work (ms). Estimates. */
 const KNOWN = 60_000, ASK = 3000, FORESEE = 25_000, /** From the end of the last work until its men stand at the car and have taken hold (as drawn). */ TAKE_HOLD = 5000;
 /** The search that goes on for it: it is not handed over (away.ts), but begun again. */
@@ -602,15 +602,15 @@ export class ChoreoA {
   private trips(t: number): void {
     if (this.mine === null) { this.trip = null; return; } const F = this.view!.floor!, c = this.leaving.find((q) => q.unit === this.mine); let q = this.trip; if (q && q.unit !== this.mine) q = this.trip = null; if (c?.outside) { this.trip = null; return; }
     let stand = c?.stand ?? -1; if (!c) for (const [k, u] of this.units) if (u.unit === this.mine) stand = k; if (stand < 0) return;
-    if (!c) { const g = F.gangs.find((e) => e.location === stand && e.state === "working" && e.station === this.steps[this.steps.length - 1]), end = g?.endT; if (end === undefined || end === null || end - t > KNOWN) return; if (!q) q = this.trip = { unit: this.mine, stand, gait: null, ready: end + TAKE_HOLD, asked: -Infinity, stuck: 0, bad: 0 }; }
-    else if (!q) q = this.trip = { unit: this.mine, stand, gait: null, ready: t, asked: -Infinity, stuck: 0, bad: 0 };
+    if (!c) { const g = F.gangs.find((e) => e.location === stand && e.state === "working" && e.station === this.steps[this.steps.length - 1]), end = g?.endT; if (end === undefined || end === null || end - t > KNOWN) return; if (!q) q = this.trip = { unit: this.mine, stand, gait: null, ready: end + TAKE_HOLD, asked: -Infinity, stuck: 0, bad: 0, stood: 0 }; }
+    else if (!q) q = this.trip = { unit: this.mine, stand, gait: null, ready: t, asked: -Infinity, stuck: 0, bad: 0, stood: 0 };
     if (!q) return; const run = passing.get(this); if (run && run.rev === q) { for (let k = 0; k < SHARE; k++) { const d = run.g.next(); if (!d.done) continue; passing.delete(this); const g = d.value?.gait, old = q.gait; if (!g || (c && c.s > 0.02 && c.v > 0.1 && g.t0 < t - 50)) break;
       if (old && c && c.s > 0.02 && g.t0 > t) { const behind = Math.max(0, t - momentOf(old, c.s)), k = Math.floor(t / g.dt) - 1, n = Math.round(g.t0 / g.dt) - k; g.s = [...Array.from({ length: n }, (_, i) => Math.min(g.s[0], gaitAt(old, (k + i) * g.dt - behind))), ...g.s]; g.t0 = k * g.dt; } /* until then it goes on as it was going */ q.gait = g; q.bad = 0; break; } return; }
     if (t - q.asked < ASK) return; q.asked = t; if (q.gait && !(c && t - q.stuck > 1500 && q.stuck)) { const at = this.tripAt(c, t); let bad = 0; for (let k = Math.ceil(t / 500); k * 500 < t + FORESEE && !bad; k++) { const p = at(k * 500), sn = Math.sin(p.heading), cs = Math.cos(p.heading); if (this.fleet.plans.some((o) => { const i = (k - o.first) * 9; return i >= 0 && i < o.way.length && inCar(p.x, p.z, sn, cs, o.way, i) > 0.05; })) bad = k * 500; } if (!bad) q.bad = 0; else q.bad++; if (!bad || (q.bad < 3 && bad - t > 7000)) return; /* the trucks look for a way round it first */ }
     // from where it will be some seconds on: the search takes that long
     const w = c?.track ?? ownWay(stand), held = !!c && c.s > 0.02 && c.v < 0.1, from = Math.max(q.ready, t + (c && c.s > 0.02 && !held ? 3000 : 500)), s = c && c.s > 0.02 && !held ? (q.gait ? Math.max(c.s, gaitAt(q.gait, from - Math.max(0, t - momentOf(q.gait, c.s)))) : c.s + c.v) : c?.s ?? 0;
     const cars = this.leaving.filter((o) => o !== c && o.outside === 0 && o.s > 0.3).map((o) => (at: number) => o.track.at(Math.min(o.track.total, o.s + (o.v < 0.1 ? 0 : 1.25 * Math.max(0, at - t)) / 1000)));
-    passing.set(this, { rev: q, g: passage(w, s, c?.v ?? 0, from, this.fleet.plans, cars, c && c.s < 0.02 ? Math.max(0.1, 1 - Math.max(0, c.waited - LET_OUT) / 50) : 1) });
+    passing.set(this, { rev: q, g: passage(w, s, c?.v ?? 0, from, this.fleet.plans, cars, c ? Math.max(0.1, 1 - Math.max(0, q.stood - LET_OUT) / 50) : 1) });
   }
   /** When the trucks last looked for the cars that are pushed (ms). */
   private looked = 0;
@@ -628,7 +628,7 @@ export class ChoreoA {
   private ownPace(c: Leaving, t: number): number {
     const g = this.trip!.gait!, late = Math.max(0, t - momentOf(g, c.s < 0.02 ? g.s[0] + 0.01 : c.s)), by = t - (late > 1500 ? late : 0), v = (gaitAt(g, by + 250) - gaitAt(g, by - 250)) / 0.5, last = g.s[g.s.length - 1]; if (c.s > last - 1.5) return 1.3;
     const want = Math.max(0, Math.min(1.45, v + (gaitAt(g, by) - c.s))), on = c.track.at(c.s + 0.35 + (c.v * c.v) / 2.5), now = c.track.at(c.s), deep = (p: { x: number; z: number; heading: number }, r: { x: number; z: number; heading: number }): number => { const q = [r.x, r.z, Math.sin(r.heading), Math.cos(r.heading), 1e6, 0, 1e6, 0, 0]; return inCar(p.x, p.z, Math.sin(p.heading), Math.cos(p.heading), q as unknown as Float32Array, 0); };
-    return c.waited < STANDS && this.rolling.some((r) => { if (Math.hypot(r.x - on.x, r.z - on.z) > 5) return false; const d = deep(on, r); return d > GRAZE && d > deep(now, r) + 0.01; }) ? 0 : want < 0.03 ? 0 : want;
+    return c.waited < STANDS && this.rolling.some((r) => { if (Math.hypot(r.x - on.x, r.z - on.z) > 5) return false; const d = deep(on, r); return d > 0.05 && d > deep(now, r) + 0.01; }) ? 0 : want < 0.03 ? 0 : want;
   }
   private moveLeaving(dt: number, t: number): void {
     // one order for all: who has the shorter way to the street goes first (all tracks end alike), so that no two wait for each other
@@ -672,6 +672,7 @@ export class ChoreoA {
       const stop = c.track.stops.find((q) => q > c.s + 0.005); // he brakes where he changes to going back, and on again
       if (stop !== undefined) want = Math.min(want, 0.05 + Math.sqrt(1.2 * (stop - c.s))); if (c.track.at(c.s + 0.02).back) want = Math.min(want, 0.6);
       if (own && c.s > 0.02 && this.trip) this.trip.stuck = c.v > 0.05 || want > 0 ? 0 : this.trip.stuck || t;
+      if (own && c.v < 0.05 && want === 0 && this.trip) this.trip.stood += dt;
       if (want === 0) c.waited += dt;
       else c.waited = Math.max(0, c.waited - dt * 0.2);
       c.v += Math.max(-2 * dt, Math.min(0.7 * dt, want - c.v));
@@ -923,8 +924,8 @@ const BRISK = { reach: 1, grip: 0.4, lift: 0.88, seat: 0.63, release: 0.6 } as c
 const WHEELS = 3;
 /** After this a part whose group never came is on the car without them (ms). */
 const OWED = 25000;
-/** While the visitor's own car is held up it is taken to stand so much longer (ms): the trucks behind it took it to go on at once, and one rolled along inside it. And it does not stop for a truck that only brushes it: up to 6 cm of that are the margin of the outline (m). Estimates. */
-const HELD = 3000, GRAZE = 0.1;
+/** While the visitor's own car is held up it is taken to stand so much longer (ms): the trucks behind it took it to go on at once, and one rolled along inside it. An estimate. */
+const HELD = 3000;
 /** A finished car: a man takes hold of it, and leans his weight against it before it rolls (ms, estimates). */
 const REACH = 600, GRIP = 500;
 /** Until the last man of step 5 is nearly done, those who push the car out wait this far (m) outside their places at it, and step in so long (ms) before he is. Estimates. */

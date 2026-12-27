@@ -10450,3 +10450,7 @@ The searches ran inside the picture, up to 415 ms of it. They now stop after a f
 ### D314: 1913, who pushed takes the nearest place at the part (2026-12-27)
 
 His mates go ahead to the next stand while he stays at the bar, but the order of F142 gave him the farthest grip: he went through two men who stood ready. From the second stand of a round on he takes the nearest place; at the first they still come behind him in file. Pairs of a truck gang nearer than 30 cm before a lift: 3.6 s to under 1.1 s in the minute from 84 s (`next` with `next`).
+
+### D315: 1913, the visitor's own car always gets to the door, also through a truck (2026-12-27)
+
+Measured after D312: from some starts it never left (stand 40, 45) or stood for minutes. Trucks that waited for it stood in its way, and it put off its going again and again, because what it had waited was forgotten after half a metre and a later start always cost the same. Now the time it stood is kept, and with it overlap counts for less and delay for more. All ten cars measured arrive. The price is overlap where the aisle is blocked: stand 12, sought at 290 s, 54.8 s instead of 14.8 s without the dearer delay. Two attempts; stopped.
