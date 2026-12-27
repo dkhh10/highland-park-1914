@@ -26,7 +26,7 @@ export interface Stride { L: Sole; R: Sole; on: boolean; /** Height of his hips 
 const sole = (): Sole => ({ x: 0, z: 0, yaw: 0, y: 0, air: false, c0: 0, fx: 0, fz: 0, fy: 0, fyaw: 0, pitch: 0, more: 0, flat: false });
 export const strideOf = (): Stride => ({ L: sole(), R: sole(), on: false, hips: 0, turn: 0, h: 0 });
 
-export interface Walker { x: number; y: number; z: number; heading: number; /** Way he really goes (m/s). */ vx: number; vz: number; /** Pace the gait counts with, share of the round (0: he stands on the left foot and the right one passes it) and length of a step (m). */ v: number; u: number; step: number; size: number; broad: number; clip: string; dt: number }
+export interface Walker { x: number; y: number; z: number; heading: number; /** Way he really goes (m/s). */ vx: number; vz: number; /** Pace the gait counts with, share of the round (0: he stands on the left foot and the right one passes it) and length of a step (m). */ v: number; u: number; step: number; size: number; broad: number; clip: string; dt: number; /** How far his trunk may rise (m) for his arms to reach what they hold; Infinity: free hands. */ top: number }
 /** Left foot comes down so long (share of a round) after the right one has passed... mid stance lies here in the round of a foot. */
 const MID = 0.3;
 /** Bare sole over the floor (m): the boot. Lift of the foot over the floor in the air (m; toes clear it by 1 to 3 cm in people). */
@@ -103,7 +103,7 @@ export function stride(D: Float32Array, o: number, tail: number, body: string, s
     // where his middle will be when it is down: he goes on meanwhile
     const go = c1 < 0 ? -c1 * T : 0, x = q[0] - (w.vx * go) / kx, z = q[2] - (w.vz * go) / kx; Q[1] = q[1]; Q[0] = x; Q[2] = z; up += m * root(k, curve(KNEE, clamp(c1, 0, 0.5), v) + STRAIGHT + how.bend + low, Q); sum += m; }
   // his hips go there softly, whatever the clip does with them; they never hang higher than the bearing leg reaches
-  const mid = ((H[0][1] + H[1][1]) / 2) * ky, want = sum > 0 ? w.y + (up / sum) * ky + mid : s.hips, was = start ? w.y + mid : s.hips; let y = (fresh ? want : was + (want - was) * (1 - Math.exp(-w.dt / SOFT))) - mid;
+  const mid = ((H[0][1] + H[1][1]) / 2) * ky, /* who has hold of something stands no taller than his arms reach, as in the clip */ want = Math.min(sum > 0 ? w.y + (up / sum) * ky + mid : s.hips, w.y + Math.max(0, w.top) + mid), was = start ? w.y + mid : s.hips; let y = (fresh ? want : was + (want - was) * (1 - Math.exp(-w.dt / SOFT))) - mid;
   for (const k of [0, 1]) { const f = F[k]; if (f.air) continue;
     // a leg that is too short lifts its heel, by just so much as it must; the one that bears lets the hips down instead
     const lead = C[k] < 0.3 || F[1 - k].air, most = Math.max(0, 72 * RAD + tilt[k]), top = (more: number): number => { f.more = more; ankle(k, P[k]); return w.y + root(k, STRAIGHT, P[k]) * ky; }, had = Math.min(most, Math.max(0, f.more - 2 * w.dt));

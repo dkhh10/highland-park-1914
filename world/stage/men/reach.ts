@@ -65,6 +65,15 @@ export function lean(D: Float32Array, rows: number, bones: number, body: string,
   }
   return sum;
 }
+/** How high (m, from where his root is now) his trunk may go so that his arms still reach their grips with a lean of `give` at the shoulders. */
+export function reachUp(D: Float32Array, rows: number, body: string, aims: { L: Aim | null; R: Aim | null }, give = 0.05): number {
+  let top = Infinity;
+  for (const side of ["L", "R"] as const) {
+    const g = aims[side]; if (!g || g.shift || g.w < 0.5) continue; const q = plan(D, rows, body, side, g), v = sub(q.want, q.S), l = (q.a + q.b) * FULL, flat = Math.max(0, Math.hypot(v[0], v[2]) - give);
+    top = Math.min(top, v[1] + Math.sqrt(Math.max(0, l * l - flat * flat)));
+  }
+  return top;
+}
 /** `rows`: index of the man's first number in the palette. The tool lies in the right hand and goes with it. */
 export function reach(D: Float32Array, rows: number, body: string, side: "L" | "R", aim: Aim, tool = -1): Done {
   const B = ARM_BONES[side], A: Arm = ARMS[body][side], r = (b: number): number => rows + b * 12;
