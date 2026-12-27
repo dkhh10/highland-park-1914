@@ -150,11 +150,16 @@ export function tell(n: Need, beside = false, soon = false): Told {
   }
   const far = n.place !== "floor", go: { until: string; goal: Goal } = far && beside && n.place !== "truck" ? { until: `until ${many ? "they are" : "it is"} fetched`, goal: "fetched" } : far && (n.missing || beside || n.crew === "works") ? { until: `until ${many ? "they are" : "it is"} here`, goal: "here" }
     : n.crew === "none" ? { until: "until a crew is sent", goal: "sent" } : n.crew === "coming" ? { until: "until the crew is here", goal: "crew" } : p === "small_parts" || p === "fluids" ? { until: `until ${many ? "they are" : "it is"} on`, goal: "on" } : soon ? on : { until: `until a man takes ${them}`, goal: "hands" };
-  if (n.missing) return { now: `The ${crewOf(n.part)} is here and waits for ${the}.`, next: where, part: `${short}: awaited`, car: "your car waits", ...go };
+  if (n.missing) return { now: `The ${crewOf(n.part)} is here. It begins when all its parts are; ${the} ${is} not here yet.`, next: where, part: `${short}: awaited`, car: "your car waits", ...go };
   if (n.crew === "works") return { now: `${men(n.size)} work${n.size === 1 ? "s" : ""} on your car.`, next: `Next: ${the}. ${where}`, part: short, car: "your car", ...go };
   const w = { none: `Your car waits for a ${crewOf(p)}. None has been sent yet.`, coming: `Your car waits. The ${crewOf(p)} is on its way.`, here: `The ${crewOf(p)} is here.`, works: "" }[n.crew];
   return { now: w, next: `Next: ${the}. ${where}`, part: short, car: n.crew === "here" ? "your car" : "your car waits", ...go };
 }
+/** At the end of a year: what the visitor has seen of the two, and no more: no number, and not which of them was the better way (D267, D270). */
+export const SUM: Readonly<Record<Year | "both", string>> = {
+  "1913": "It stood in one place, and men and parts came to it.", "1914": "The men and the parts kept their places, and the chain brought the car to them.",
+  both: "In 1913 your car stood still, and men and parts came to it. In 1914 the men and the parts kept their places, and the chain brought your car to them.",
+};
 /** 1914, the line by the windows: its muffler goes on between car and wall, and the racks leave no floor from which the man's hands are seen (tried in core/test/worksite.cli.ts). A car that is chosen for him is rather
  *  one of the other lines while that is still to come; he may take this one himself. */
 export const unseen = (n: Need): boolean => n.year === "1914" && Math.abs(n.x - B.lineX[0]) < 0.5 && ["axles", "tank", "motor", "dash", "muffler"].includes(n.part);

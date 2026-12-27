@@ -100,7 +100,7 @@ export class PlantHost {
       if (w.only) { const q = w.own === null ? null : d.about(w.own, true); if (!q || later(m.year, stepOf(q.part), w.step)) return this.asItIs(m, t, q ? w.own : null); } // farther than that already, or gone
       for (const c of d.choreo.cars) {
         if (w.only && c.id !== w.own) continue; const q = d.about(c.id, true); if (!q || stepOf(q.part) !== w.step) continue;
-        if (q.finish) continue; const first = q.year === "1914" && q.part === "axles" && q.soon === 0; // the first men of the line of 1914 have their hands on a car as soon as it is there
+        if (w.only && q.finish) return { ...this.seek({ ...m, seconds: (t - m.origin) / 1000 + 1 }), unit: c.id } as Sought; /* his own car, and its last men are at it: until 27 December it was passed over, and ten seconds later it had left the stand (F135) */ if (q.finish) continue; const first = q.year === "1914" && q.part === "axles" && q.soon === 0; // the first men of the line of 1914 have their hands on a car as soon as it is there
         if (w.only && (q.going || q.soon === 0)) return { ...this.seek({ ...m, seconds: (t - m.origin) / 1000 + 1 }), unit: c.id } as Sought; // his own car, and hands are on the part
         if (!first && (q.going || q.soon === null || q.soon < w.ahead + (n || last ? 0 : 1))) continue;
         const cost = q.soon! + 0.6 * Math.hypot(q.x - w.x, q.z - w.z) - (c.id === w.own ? 130 : 0) + (unseen(q) ? 60 : 0); if (cost < least) { least = cost; unit = c.id; wait = first ? w.ahead : q.soon!; }
@@ -127,7 +127,7 @@ export class PlantHost {
       if (unit === null) { if (w.only && !d.choreo.cars.some((c) => c.id === w.own)) return this.asItIs(m, t, null); continue; }
       const at = this.untilTaken(d, t, unit, w.limit); if (d.about(unit)) return { stage: "sought", id: m.id, t: at.t, viewT: at.viewT, state: freeze(d), unit };
     }
-    return this.asItIs(m, this.now, null);
+    return this.asItIs(m, this.now, w.only ? w.own : null);
   }
   private goOn(m: SeekAway, o: NonNullable<SeekAway["on"]>): Sought { const d = thaw(o.state), at = this.untilTaken(d, o.t, o.unit, o.limit); return { stage: "sought", id: m.id, t: at.t, viewT: at.viewT, state: freeze(d), unit: d.about(o.unit) ? o.unit : null }; }
   private get now(): number { return this.ask<{ view: ViewState }>({ op: "view" }).result.view.t; }

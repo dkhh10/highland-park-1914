@@ -12,7 +12,7 @@ import { YearSim } from "../simhost";
 import { Plant } from "./helpers";
 
 /** The part in a man's hands (grip table) by the name the visitor reads. */
-const HELD: Record<string, PartId> = { front_axle: "axles", rear_axle: "axles", frame: "frame", wheel_f: "wheels", wheel_r: "wheels", motor: "motor", hoist_motor: "motor", dash: "dash", tank: "tank", radiator: "radiator" };
+const HELD: Record<string, PartId> = { front_axle: "axles", rear_axle: "axles", frame: "frame", wheel_f: "wheels", wheel_r: "wheels", motor: "motor", hoist_motor: "motor", dash: "dash", tank: "tank", radiator: "radiator", muffler: "muffler" };
 interface Arrival { unit: number; part: PartId; men: string[]; said: Need; before: number }
 /** Runs a year and notes for every car each part that comes: the hands on it and the operation begun, read off the picture alone, with what was said about the car last before that. */
 function arrivals(year: Year, seconds: number): { all: Arrival[]; wrongPlace: string[]; told: Set<string>; trucks: number; late: number } {

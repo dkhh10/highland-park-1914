@@ -207,23 +207,25 @@ const follow = new Follow({
   skip: (sec) => { const s = sims[year]; skipping = s.seekAway((s.t - s.origin) / 1000 + sec).catch(() => undefined).then(() => { skipping = null; pipe.cut(); }); },
   toEnd: (u) => { const s = sims[year]; skipping = s.onAway(u, 1200).then(() => undefined, () => undefined).then(() => { skipping = null; pipe.cut(); }); },
   sign: (text) => sign(text),
+  other: () => setYear(year === "1913" ? "1914" : "1913"),
 }, brief);
 const marks = new Marks($("marks")), yields = new Yield();
 /** Seconds of the plant before the men lay hands on the part, when he comes to it in the other year; how long the other plant is searched for a car at the same step, and run on for the car he has there. Estimates. */
 const BEFORE_HANDS = 5, SEARCH = 420, AGAIN = 1800;
 let finding: Promise<void> | null = null;
 /** `how`: his own car of that year as he left it, or run on to the step; or another one, because he had none there or it has left the hall. */
-let kept: { y: Year; unit: number | null; from: number; part: PartId; how: "left" | "run on" | "first" | "gone" } | null = null, signFor = 0, waiting = -1;
+type How = "left" | "run on" | "first" | "gone" | "begins";
+let kept: { y: Year; unit: number | null; from: number; part: PartId; how: How } | null = null, signFor = 0, waiting = -1;
 /** Where each plant was left, null: not seen yet. */
 const left: Record<Year, number | null> = { "1913": null, "1914": null };
 /** The other year at the step his own car is at; false when he has none, or it cannot be done now. He comes back to the car he left there, for it stays his (F135): as he left it when it has got the step or is getting it now, else its plant runs on until it gets it. */
 function keepStep(y: Year): boolean {
-  const step = follow.step, s = sims[y]; if (!step || !entered || ride.running || tour.running || skipping || !s.ready) return false;
-  const part = spoken(follow.need!), from = s.t, had = follow.own[y], own = had === null ? null : s.director.about(had), at = { step, ahead: BEFORE_HANDS, x: visitor.x, z: visitor.z };
+  const ends = follow.ended[year], step = ends ? (y === "1914" ? "tank" : "wheels") : follow.step, s = sims[y]; if (!step || !entered || ride.running || tour.running || skipping || !s.ready) return false;
+  const part = follow.need ? spoken(follow.need) : "out", from = s.t, had = follow.own[y], own = had === null ? null : s.director.about(had), at = { step, ahead: BEFORE_HANDS, x: visitor.x, z: visitor.z };
   follow.stop(); change.across(y); left[year] = sims[year].t; waiting = 0;
-  const there = own && own.out !== "parked" ? had : null, now = there !== null && (later(y, stepOf(own!.part), step) || (stepOf(own!.part) === step && (own!.going || !!own!.finish || (own!.soon !== null && own!.soon < 2 * BEFORE_HANDS && step !== "out") || takenSoon(own!, s.director))));
-  const done = (unit: number | null, how: "left" | "run on" | "first" | "gone") => { kept = { y, unit, from: left[y] ?? (from > s.origin + OPENING[y] * 1000 + 3000 ? from : Infinity), part, how }; change.gate = false; finding = null; }, other = (how: "first" | "gone") => s.findAway({ ...at, limit: SEARCH, own: null }).catch(() => null).then((unit) => done(unit, how));
-  finding = now ? Promise.resolve().then(() => done(there, "left")) : there === null ? other(had === null ? "first" : "gone") : s.findAway({ ...at, limit: AGAIN, own: there, only: true }).catch(() => null).then((unit) => (unit === null ? other("gone") : done(unit, "run on")));
+  const there = own ? had : null, now = there !== null && (ends || own!.out !== undefined || !!own!.finish /* finished, or nearly: he sees it leave (F135) */ || later(y, stepOf(own!.part), step) || (stepOf(own!.part) === step && (own!.going || !!own!.finish || (own!.soon !== null && own!.soon < 2 * BEFORE_HANDS && step !== "out") || takenSoon(own!, s.director))));
+  const done = (unit: number | null, how: How) => { kept = { y, unit, from: left[y] ?? (from > s.origin + OPENING[y] * 1000 + 3000 ? from : Infinity), part, how }; change.gate = false; finding = null; }, other = (how: How) => s.findAway({ ...at, limit: SEARCH, own: null }).catch(() => null).then((unit) => done(unit, how));
+  finding = now ? Promise.resolve().then(() => done(there, "left")) : there === null ? other(ends ? "begins" : had === null ? "first" : "gone") : s.findAway({ ...at, limit: AGAIN, own: there, only: true }).catch(() => null).then((unit) => (unit === null ? other("gone") : done(unit, "run on")));
   return true;
 }
 function follow1(y: Year): void {
@@ -231,16 +233,17 @@ function follow1(y: Year): void {
   const s = sims[y], need = k.unit === null ? null : s.director.about(k.unit), then = y === "1914" ? "seven months later" : "seven months earlier"; pipe.pinned = true;
   if (!need) { words(y, `${named(k.part)[0].toUpperCase()}${named(k.part).slice(1)}: no car is at this step just now ${then}. Pick one with C.`, 9); follow.own[y] = null; return; }
   follow.arrive(y, k.unit!, s.director.picture(), need);
-  // no word of a same step where there is none (F128); and what the two years differ in, each as it is in the simulation
-  const to = spoken(need), is = same(k.part, to), mine = k.how === "left" || k.how === "run on", gone = k.how === "gone" ? "Your car of this year has left the hall. This is another one. " : "", part = `${named(k.part)[0].toUpperCase()}${named(k.part).slice(1)}`;
-  const step = is ? `The same step, ${then}: ${named(to)}.` : mine ? `${part}: no such step on your car now, it is farther on.` : `${part}: no such step ${then}. The nearest one: ${named(to)}.`;
+  // no word of a same step where there is none (F128); one sentence on the step and one on whose car it is, for the panel says the rest (F151: up to six lines)
+  const to = spoken(need), is = same(k.part, to), mine = k.how === "left" || k.how === "run on", part = `${named(k.part)[0].toUpperCase()}${named(k.part).slice(1)}`, was = y === "1914" ? "1913" : "1914";
   const how = to === "out" ? (y === "1914" ? "Here its driver takes it out." : "Here men push it out.") : y === "1914" ? "Men and part stay in their place, and the car comes to them." : "Here the car stands, and waits for crew and parts.";
-  words(y, `${gone}${step} ${k.how === "left" ? "It is your car, as you left it." : mine ? "It is your car, some time later." : how}`, 9);
+  const says = follow.ended[y] ? `This is your car of ${y}, finished, as you left it.` : k.how === "begins" ? `Your car of ${was} is finished. This is another one, of ${y}. ${how}` : follow.ended[was] ? `This is your car of ${y}, as you left it.`
+    : is ? `The same step, ${then}: ${named(to)}. ${mine ? "It is your car." : how}` : mine ? `This is your car of ${y}. It is past that step: ${to === "out" ? "it is finished" : `now ${named(to)}`}.` : `${part}: no such step ${then}. The nearest one: ${named(to)}.`;
+  words(y, k.how === "gone" ? `You saw your car of ${y} leave. This is another one. ${says}` : says, 9);
   if (s.t - k.from > 3000) { sign("later"); signFor = 2.2; }
 }
 const panel = { now: "", next: "", car: "", part: "", run: "" };
 function carPanel(dt: number): void {
-  const still = ride.running || tour.running || change.turning, w = follow.words();
+  const still = ride.running || tour.running || change.turning, w = follow.words(); if (signFor > 0 || said.t < said.until && follow.need?.part !== "out") w.next = ""; // while the change of year has its say the panel keeps to the present
   if (signFor > 0 && (signFor -= dt) <= 0) sign("");
   marks.draw(follow, camera, dt, innerWidth, innerHeight, w.label, change.turning, w.own);
   if (frameNo % 15 === 0) marks.words = [...document.querySelectorAll<HTMLElement>("#car.on, #lapse.on, #years, #time, #more, #trace"), ...(said.t < said.until ? [$("caption")] : [])].map((e) => { const r = e.getBoundingClientRect(); return { left: r.left - 8, top: r.top - 8, right: r.right + 8, bottom: r.bottom + 8 }; });

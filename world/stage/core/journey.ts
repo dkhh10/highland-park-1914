@@ -2,7 +2,7 @@
 // keeps his bearings; and on foot behind a part that is on its way. And the search for a place from which a thing is seen. No source: staging.
 
 import type { StageFrame, WalkBlocker } from "../contract";
-import { COLUMN_HALF, COLUMN_X, COLUMN_Z, HALL, START } from "./plan";
+import { B, COLUMN_HALF, COLUMN_X, COLUMN_Z, HALL, START } from "./plan";
 import type { Pose } from "./ride";
 import { sight } from "./sight";
 
@@ -24,23 +24,32 @@ function between(a: P2, b: P2): P2[] {
   }
   return [...out, b];
 }
+/** Round his car and not over it (F148): nearer than NEARBY to it at both ends (m), he goes along a bend about it, no nearer than CLEAR_OF, and a little above the heads of the men. Straight across, he looked down on the car, and left and right had changed places when he was past it. Estimates. */
+const NEARBY = 9, CLEAR_OF = 2.4, ROUND = 2.15, /** and how fast (m/s) */ TURNING = 4.2;
+function about(a: P2, b: P2, c: P3): P2[] | null {
+  const da = Math.hypot(a[0] - c[0], a[1] - c[2]), db = Math.hypot(b[0] - c[0], b[1] - c[2]), dx = b[0] - a[0], dz = b[1] - a[1], L = Math.hypot(dx, dz); if (da > NEARBY || db > NEARBY || da < 0.8 || db < 0.8 || L < 0.5) return null;
+  const t = Math.max(0, Math.min(1, ((c[0] - a[0]) * dx + (c[2] - a[1]) * dz) / (L * L))), off = Math.hypot(a[0] + dx * t - c[0], a[1] + dz * t - c[2]); if (off > Math.min(CLEAR_OF, da, db) - 0.05) return null;
+  const from = Math.atan2(a[0] - c[0], a[1] - c[2]), short = near(Math.atan2(b[0] - c[0], b[1] - c[2]) - from), way = (turn: number): P2[] => Array.from({ length: 15 }, (_, i) => { const u = i / 14, r = Math.max(da + (db - da) * u, CLEAR_OF * Math.min(1, 6 * Math.min(u, 1 - u) + Math.min(1, Math.min(da, db) / CLEAR_OF))), h = from + turn * u; return [c[0] + Math.sin(h) * r, c[2] + Math.cos(h) * r]; });
+  const shut = (l: P2[]): number => l.slice(1, -1).filter(([x, z]) => x < HALL.minX + 0.3 || x > HALL.maxX - 0.3 || z < HALL.northZ + 0.5 || z > HALL.southZ - 0.5 || COLUMN_X.some((X) => Math.abs(X - x) < COLUMN_HALF + 0.35) && COLUMN_Z.some((Z) => Math.abs(Z - z) < COLUMN_HALF + 0.35)).length;
+  const one = way(short), other = way(short - Math.sign(short || 1) * 2 * Math.PI), s = shut(one); if (!s) return one; return Math.abs(short) > 2 && !shut(other) ? other : null;
+}
 export class Journey {
-  private t = 0; private readonly pts: P2[]; private readonly at: number[] = [0]; readonly secs: number;
+  private t = 0; private readonly pts: P2[]; private readonly at: number[] = [0]; readonly secs: number; private readonly bend: boolean;
   /** `to`: eye and the point he then looks at. `low`: the hall is empty, he goes at the height of his eyes. `wait`: he stands so long first (s). */
   constructor(private readonly from: Pose, private readonly to: P3, private readonly aim: P3, low = false, private readonly wait = 0, private readonly over = low ? START.eye + 0.25 : OVER, /** Not faster than so many seconds: a step aside. */ least = LEAST, /** Men stand on the way: also a short one goes over their heads. */ private readonly high = false) {
     this.t = -wait;
-    const c = between([from[0], from[2]], [to[0], to[2]]); this.pts = [];
+    const ring = low ? null : about([from[0], from[2]], [to[0], to[2]], aim), c = ring ?? between([from[0], from[2]], [to[0], to[2]]); this.bend = !!ring; this.pts = [];
     for (let i = 0; i < c.length - 1; i++) { const m = Math.max(1, Math.ceil(Math.hypot(c[i + 1][0] - c[i][0], c[i + 1][1] - c[i][1]) / 0.4)); for (let k = 0; k < m; k++) this.pts.push([c[i][0] + ((c[i + 1][0] - c[i][0]) * k) / m, c[i][1] + ((c[i + 1][1] - c[i][1]) * k) / m]); } this.pts.push(c[c.length - 1]);
     for (let n = 0; n < 12; n++) for (let i = 1; i < this.pts.length - 1; i++) this.pts[i] = [(this.pts[i - 1][0] + 2 * this.pts[i][0] + this.pts[i + 1][0]) / 4, (this.pts[i - 1][1] + 2 * this.pts[i][1] + this.pts[i + 1][1]) / 4]; // round corners
     for (let i = 1; i < this.pts.length; i++) this.at.push(this.at[i - 1] + Math.hypot(this.pts[i][0] - this.pts[i - 1][0], this.pts[i][1] - this.pts[i - 1][1]));
-    this.secs = Math.max(least, Math.min(MOST, 0.9 + this.length / PACE));
+    this.secs = Math.max(least, Math.min(MOST, ring ? 0.9 + this.length / TURNING : 0.9 + this.length / PACE));
   }
   get length(): number { return this.at[this.at.length - 1]; }
   get done(): boolean { return this.t >= this.secs; }
   advance(dt: number): Pose {
     this.t = Math.min(this.secs, this.t + dt); const u = Math.max(0, this.t) / this.secs, e = ease(u), d = this.length * e; let i = 1; while (i < this.at.length - 1 && this.at[i] < d) i++;
     const k = (d - this.at[i - 1]) / Math.max(1e-6, this.at[i] - this.at[i - 1]), [p, q] = [this.pts[i - 1], this.pts[i]], x = p[0] + (q[0] - p[0]) * k, z = p[1] + (q[1] - p[1]) * k;
-    const lift = this.length > 5 || this.high ? Math.min(1, ease(u / 0.35), ease((1 - u) / 0.35)) : 0, flat = this.from[1] + (this.to[1] - this.from[1]) * e, y = flat + (Math.max(this.over, flat) - flat) * lift;
+    const lift = this.length > 5 || this.high || this.bend ? Math.min(1, ease(u / 0.35), ease((1 - u) / 0.35)) : 0, flat = this.from[1] + (this.to[1] - this.from[1]) * e, y = flat + (Math.max(this.bend ? ROUND : this.over, flat) - flat) * lift;
     // his eyes are on the goal first, then he goes: by angles, or the look would sweep across the hall
     const g = ease(u / 0.6), a = towards(x, y, z, this.aim);
     const yaw = this.from[3] + near(a[0] - this.from[3]) * g, pitch = this.from[4] + (a[1] - this.from[4]) * g; return [x, y, z, yaw, pitch];
@@ -50,11 +59,16 @@ export class Journey {
 /** On foot with a thing that is moved: along the way it has gone, so far behind its middle and beside the man who pushes it, on the side where there is room, the further the better. All estimates. */
 const BEHIND = 2.1, BESIDE = [1.55, 1.25, 0.95, 0.7], LOOK = 5, CLOSE = 7, ROOM = 0.3;
 export class Along {
-  private readonly way: P2[] = []; private yaw: number; private pitch: number; private x: number; private z: number; private v = 0; private side = 0;
+  private readonly way: P2[] = []; private yaw: number; private pitch: number; private x: number; private z: number; private y: number; private v = 0; private side = 0; private goals: P2[] | null = null;
   /** `behind`: so far behind its middle (m); a car needs more than a truck. */
-  constructor(from: Pose, private readonly behind = BEHIND) { [this.x, , this.z, this.yaw, this.pitch] = from; }
+  constructor(from: Pose, private readonly behind = BEHIND) { [this.x, this.y, this.z, this.yaw, this.pitch] = from; }
+  /** He goes no farther with it: by these points to the last one, his eyes on the thing. */
+  part(goals: readonly P2[]): void { this.goals ??= [...goals]; }
+  get stays(): boolean { return this.goals?.length === 0; }
   /** `at`: the thing now. Null as soon as it is out of his reach (it jumped). */
   advance(dt: number, at: P3, blockers: readonly WalkBlocker[]): Pose | null {
+    this.y += (START.eye - this.y) * (1 - Math.exp(-dt * 1.6)); // from over the heads down to his own height
+    if (this.goals) { const g = this.goals[0]; if (g) { const ex = g[0] - this.x, ez = g[1] - this.z, D = Math.hypot(ex, ez), s = Math.min(D, 1.5 * dt); if (D < 0.12) this.goals.shift(); else { this.x += (ex / D) * s; this.z += (ez / D) * s; } } return this.eyes(dt, at); }
     const l = this.way[this.way.length - 1]; if (!l || Math.hypot(at[0] - l[0], at[2] - l[1]) > 0.08) this.way.push([at[0], at[2]]);
     if (Math.hypot(at[0] - this.x, at[2] - this.z) > 3 * CLOSE) return null;
     let i = this.way.length - 1, d = 0; for (; i > 0 && d < this.behind; i--) d += Math.hypot(this.way[i][0] - this.way[i - 1][0], this.way[i][1] - this.way[i - 1][1]);
@@ -65,9 +79,20 @@ export class Along {
       const gx = p[0] + ax * this.side, gz = p[1] + az * this.side;
       const ex = gx - this.x, ez = gz - this.z, D = Math.hypot(ex, ez), want = Math.min(2.4, D * 1.6); this.v += (want - this.v) * Math.min(1, dt * 3); if (D > 1e-3) { const s = Math.min(D, this.v * dt); this.x += (ex / D) * s; this.z += (ez / D) * s; }
     } else this.v *= Math.exp(-dt * 3);
-    const [y, p] = towards(this.x, START.eye, this.z, [at[0], 0.75, at[2]]), k = 1 - Math.exp(-dt * LOOK * 0.5); this.yaw += near(y - this.yaw) * k; this.pitch += (p - this.pitch) * k;
-    return [this.x, START.eye, this.z, this.yaw, this.pitch];
+    return this.eyes(dt, at);
   }
+  private eyes(dt: number, at: P3): Pose {
+    const [y, p] = towards(this.x, this.y, this.z, [at[0], 0.75, at[2]]), k = 1 - Math.exp(-dt * LOOK * 0.5); this.yaw += near(y - this.yaw) * k; this.pitch += (p - this.pitch) * k;
+    return [this.x, this.y, this.z, this.yaw, this.pitch];
+  }
+}
+/** 1914, with the car that has all its parts: he goes beside it at the pace of the chain, over the heads of the last men, ahead of it and looking back at it, however fast time runs (F136: at twenty times life it ran out of the picture). Free floor between the lines, clear of the columns. Estimates. */
+const RIDES = { beside: 1.9, ahead: 2.3, high: 2.45, comes: 2.2 } as const;
+export class Beside {
+  private t = 0; private readonly off: [number, number, number]; private readonly to: readonly [number, number, number]; private yaw: number; private pitch: number;
+  constructor(from: Pose, car: { x: number; z: number; heading: number }) { const east = Math.abs(car.x - B.lineX[1]) < 0.5; this.off = [from[0] - car.x, from[1], from[2] - car.z]; this.to = [east ? RIDES.beside : -RIDES.beside, RIDES.high, -RIDES.ahead]; [, , , this.yaw, this.pitch] = from; }
+  /** `dt`: his own time. */
+  advance(dt: number, car: { x: number; z: number }): Pose { this.t += dt; const e = ease(this.t / RIDES.comes), q = this.off.map((v, i) => v + (this.to[i] - v) * e), x = car.x + q[0], z = car.z + q[2], [yaw, pitch] = towards(x, q[1], z, [car.x, 0.85, car.z - 0.2]), k = 1 - Math.exp(-dt * 3); this.yaw += near(yaw - this.yaw) * k; this.pitch += (pitch - this.pitch) * k; return [x, q[1], z, this.yaw, this.pitch]; }
 }
 
 /** Stocks of 1914 that are higher than he sees over: racks of tanks, dashes, wheels and radiators. */

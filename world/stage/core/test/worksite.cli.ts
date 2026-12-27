@@ -16,7 +16,7 @@ import { Plant } from "./helpers";
 import { floor } from "./stock";
 
 /** 1914: half the way a car goes during this work (m). */
-const WAY: Partial<Record<string, number>> = { muffler: 0.6, pans: 0.5, wheels: 0.35, water: 0.35 };
+const WAY: Partial<Record<string, number>> = { pans: 0.5, wheels: 0.35, water: 0.35 };
 const CARS = 2, SHOTS = 4, r2 = (v: number): number => Math.round(v * 100) / 100;
 const NEAR = 4 /* rings; the two outer ones only where nobody sees the hands from the nearer ones */, RING = [2.3, 2.8, 3.3, 3.9, 4.7, 5.6], AROUND = 30, K = 0.55, hall = await things(), stock = { "1913": await floor("1913"), "1914": await floor("1914") };
 /** Of one moment: hands and what each place of the grid shows, keyed by ring and angle about the aim. */
