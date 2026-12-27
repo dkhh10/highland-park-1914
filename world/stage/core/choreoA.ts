@@ -16,7 +16,7 @@ import { CARRY, CREW, GANG_PLACES, HAUL, HAUL_PACE, HAUL_TOP, KIT_USED_AT, ON_CA
 import { A, CAR, FT, COLUMN_X, COLUMN_Z, columnBox, EAST, HALL, KIT_AT, KIT_BOX, NORTH, SHAFTS_FT, TRUCK_OPENINGS_Z, WAIT_SPOTS, local, standAt, standHeading, wx, wz, B } from "./plan";
 import { routeA, type P2 } from "./route";
 import { asDown, clipFor, LOADS, course, places as holds, slots, spot, ahead, lagOf } from "../deliver";
-import { advance, barman, dockAt, fleet, stockAt, trailAt, truckAt, traffic, visitor, wait, type Fleet, type Job, type Plan } from "./rounds";
+import { advance, barman, dockAt, fleet, stockAt, trailAt, rollers, truckAt, traffic, visitor, wait, type Fleet, type Job, type Plan } from "./rounds";
 import { WheelCrewA } from "./wheelsA";
 import { freeWay } from "./free";
 import { freeFor, gives, inWay, wayOut, type Way } from "./way";
@@ -39,6 +39,8 @@ const GRASP = 800;
 const EYES = 0.58, around = (x: number, z: number, r: number): Box => ({ x0: x - r, x1: x + r, z0: z - r, z1: z + r });
 /** Line along the stock at the docks where a gang waits, and so long before its truck sets off the man at the bar and the others leave it (ms). Estimates. */
 const AT_STOCK = wz(A.dockStockY) - 0.78, STEPS_UP = [3500, 1800];
+/** So long the men with a finished car wait for the trucks before them (s, estimate). */
+const PATIENCE = 40, /** and once they are in the aisle: a car that stands there is in everybody's way. */ BRIEF = 12, /** West of this the aisle is too narrow for a car beside a truck: there one waits for the other. */ WEST = wx(792);
 const holds_ = (b: Box, x: number, z: number): boolean => x > b.x0 - 0.2 && x < b.x1 + 0.2 && z > b.z0 - 0.2 && z < b.z1 + 0.2;
 const DOCKED = wz(116.5), CLEAR = 5000, ROOMY = 0.55;
 /** A hand truck with its bar: ahead and behind of its middle, half its width (m; world/blender/stage/cars/plant.py). */
@@ -410,7 +412,7 @@ export class ChoreoA {
 
   /** Where every truck is now. */
   private moveTrucks(t: number, seen: boolean): void {
-    if (seen || this.jump) advance(this.fleet, this.view!.floor!.rounds, this.comps, t, this.jump); /* one round is planned in a picture, not in each of its steps: in quick motion a picture has many */ this.waits(t); if (!this.jump) { visitor(this.fleet, this.guest, t); traffic(this.fleet, t); } const now = new Map<string, Plan>();
+    if (seen || this.jump) advance(this.fleet, this.view!.floor!.rounds, this.comps, t, this.jump); /* one round is planned in a picture, not in each of its steps: in quick motion a picture has many */ this.waits(t); if (!this.jump) { visitor(this.fleet, this.guest, t); this.rolls(t); traffic(this.fleet, t); } const now = new Map<string, Plan>();
     for (const p of this.fleet.plans) if (p.from <= t || p.legs[0].t0 <= t) { const o = now.get(p.truck); if (!o || o.from <= p.from) now.set(p.truck, p); }
     this.rolling = this.fleet.trucks.map((q) => {
       const p = now.get(q.id) ?? null; if (p && t < p.end) return { p, id: q.id, ...truckAt(p, t) };
@@ -531,6 +533,13 @@ export class ChoreoA {
     const men = [...this.pushers].filter(([, p]) => p.unit === unit).map(([m]) => m);
     this.leaving.push({ unit, track: wayOut(stand), s: 0, v: 0, rolled: 0, x: s.x, z: s.z, heading: standHeading(s.row), steer: 0, men, stand, outside: 0, waited: 0 });
   }
+  /** When the trucks last looked for the cars that are pushed (ms). */
+  private looked = 0;
+  private rolls(t: number): void {
+    if (t - this.looked < 700 && t >= this.looked) return; this.looked = t;
+    // a car that stands is taken to stand on for as long as they look ahead: they do not know why
+    rollers(this.fleet, this.leaving.filter((c) => c.s > 0.02 && c.outside === 0).map((c) => ({ at: (ms) => c.track.at(Math.min(c.track.total, c.s + (c.v < 0.1 ? 0 : 1.25 * ms) / 1000)) })), t);
+  }
   private moveLeaving(dt: number): void {
     // one order for all: who has the shorter way to the street goes first (all tracks end alike), so that no two wait for each other
     const way = (c: Leaving) => c.track.total - c.s, busy = (c: Leaving) => c.s >= 0.3 && c.track.stops.some((q) => q > c.s), // still has to shift back: he has the right of way until that is done
@@ -557,11 +566,13 @@ export class ChoreoA {
         if (c.s < 0.3) { // sets off when nobody comes past just then
           const exit = wx(A.rows[standAt(c.stand).row].out), z = standAt(c.stand).z;
           if (this.leaving.some((o) => o !== c && o.s >= 0.3 && o.outside === 0 && Math.abs(o.x - exit) < 1.5 && Math.abs(o.z - z) < 7)) want = 0;
+          // nor into a truck that stands before the stand, or comes there while he turns into the aisle (F149)
+          const turn = c.track.at(4.5), on = [3, 6, 9, 12, 15].map((s) => c.track.at(s)); if (c.waited < PATIENCE && this.rolling.some((r) => Math.hypot(r.x - turn.x, r.z - turn.z) < 3.2 || on.some((q) => Math.abs(r.x - q.x) < 1.14 && Math.abs(r.z - q.z) < 2.4) || (r.v > 0.05 && Math.abs(r.x - turn.x) < 2 && (turn.z - r.z) * Math.cos(r.heading) > 0 && Math.abs(turn.z - r.z) < 9))) want = 0;
           if (c.track.stops.length && this.leaving.some((o) => o !== c && o.s >= 0.3 && o.outside === 0 && !freeFor(c.track, o.track, o.s))) want = 0;
         }
         for (const r of this.rolling) {
           const dx = r.x - c.x, dz = r.z - c.z, fx = Math.sin(c.heading), fz = Math.cos(c.heading), f = dx * fx + dz * fz, l = Math.abs(dx * fz - dz * fx);
-          if (f > 0.2 && f < 3.4 && l < 1.2 && (r.v > 0.05 || c.waited < 12)) want = 0;
+          if (f > 0.2 && f < 3.4 && l < 1.14 && (r.v > 0.05 || c.waited < (c.x < WEST ? PATIENCE : BRIEF))) want = 0;
         }
       }
       const stop = c.track.stops.find((q) => q > c.s + 0.005); // he brakes where he changes to going back, and on again
@@ -570,6 +581,7 @@ export class ChoreoA {
       else c.waited = Math.max(0, c.waited - dt * 0.2);
       c.v += Math.max(-2 * dt, Math.min(0.7 * dt, want - c.v));
       const d = Math.min(c.track.total - c.s, c.v * dt, stop === undefined ? Infinity : stop - c.s + 0.006), p = c.track.at(c.s + d);
+      if (c.s < 0.3 && c.s + d >= 0.3) c.waited = 0; // what he waited at the stand does not count in the aisle: he had no patience left there and pushed the car through the trucks
       c.s += d; c.rolled += p.back ? -d : d;
       c.x = p.x; c.z = p.z; c.heading = p.heading; c.steer = p.steer;
       if (c.outside === 0 && c.x > HALL.door.x + 2.5) {

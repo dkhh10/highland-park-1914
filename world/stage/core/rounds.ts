@@ -16,6 +16,16 @@ export type Round = FloorView["rounds"][number];
 export interface Job { t: number; f: number; down: number; carried: Carried; /** Stop it is for; -1: loading. */ stop: number; /** The men by their places in the table of the part. */ men: string[]; /** Ms it has waited for them. */ late?: number; /** Its first time and pace, before anything held it up. */ own?: [number, number] }
 /** The truck goes along a track between these ms. */
 export interface Leg { t0: number; t1: number; track: Track; home?: true; /** Its first times. */ own?: [number, number]; /** Where it goes slower or waits for another: its way in time (pace.ts). */ gait?: Gait }
+/** A finished car that two men push out through the aisle: what the trucks see of it. */
+export interface Rolling { /** Its middle so many ms from now. */ at: (ms: number) => { x: number; z: number; heading: number } }
+/** So far ahead it is known where such a car will be (ms, estimate). */
+const AHEAD = 60_000; /** So much longer than for another truck one that goes home waits for it (ms, estimate). One with a load does not: then most rounds came late. */
+const PASSES = 15_000;
+/** The cars that roll now, as things on the ground, each as broad as two trucks; into whose way they come looks for another (F149). */
+export function rollers(F: Fleet, cars: readonly Rolling[], t: number): void {
+  F.cars = cars.flatMap((c) => [0.45, -0.45].map((side) => { const first = Math.floor(t / TICK), n = Math.ceil(AHEAD / TICK) + 2, w = new Float32Array(n * W); for (let k = 0; k < n; k++) { const q = c.at(Math.max(0, (first + k) * TICK - t)), S = Math.sin(q.heading), C = Math.cos(q.heading), i = k * W, put = (j: number, l: number, a: number): void => { w[i + j] = q.x + l * C + a * S; w[i + j + 1] = q.z - l * S + a * C; }; put(0, side, 0.6); w[i + 2] = S; w[i + 3] = C; put(4, 0.8, -0.25); put(6, 0, -2.03); } return { key: "", first, way: w, legs: [], jobs: [], stops: [], round: {} } as unknown as Plan; }));
+  if (F.cars.length) for (const p of F.plans) if (p.held_ === undefined && p.way.length && !(p.gave && t - p.gave[0] < 15_000 && p.gave[1] >= 4) && p.legs.some((l, k) => l.t1 > t && l.t0 < t + AHEAD && rubs(p, k, t, F.cars!))) { if (!p.gave || t - p.gave[0] > 15_000) p.gave = [t, 0]; p.gave[1]++; p.held_ = t - 401; }
+}
 export interface Plan {
   key: string; /** Of its pieces so many, the lowest on the deck, are loaded by nobody whom one sees: there was no time for them. */ rest: number; round: Round; truck: string; dock: number; /** Dock it comes home to, once it is on its way. */ to: number;
   legs: Leg[]; /** From when it can go home (ms). */ leave: number; jobs: Job[]; /** Where it stands at each stop (z). */ stops: number[]; /** From when its men are there for this round (ms). */ from: number; /** Home again (ms). */ end: number; /** Ms its men have waited at the stock. */ held: number; /** Units meant to be loaded by hand that were not. */ lost: number[]; /** Up to here it has been seen to that everybody was in his place (ms). */ seen: number;
@@ -246,7 +256,7 @@ function before(o: Plan, p: Plan, t: number): boolean {
 let asked: { p: Plan; now: number; by: Map<Plan, boolean> } | null = null;
 function first(p: Plan, o: Plan, now: number): boolean { if (asked?.p !== p || asked.now !== now) asked = { p, now, by: new Map() }; let r = asked.by.get(o); if (r === undefined) asked.by.set(o, (r = before(o, p, now))); return r; }
 function counts(p: Plan, o: Plan, tick: number, n: number, now: number, all: boolean): boolean {
-  if (!o.legs.length) return true; // the visitor
+  if (!o.legs.length) return true; // the visitor, a car
   const t = tick * TICK; if (o.way[n + 8] && t > now + NOW) return false; /* it will go on when it is asked to */ if (t > now + SOON && presses(o) !== presses(p)) return presses(o); if (all || first(p, o, now) || t < now + NOW) return true; const k = o.legs.findIndex((l) => now < l.t0); return (k < 0 ? !o.legs[o.legs.length - 1].home : k > 0 && now >= o.legs[k - 1].t1) && (k < 0 || t <= o.legs[k].t0);
 }
 /** A search takes some pictures: what it moves begins no sooner than this after its beginning (ms), or it would begin in the past, and nobody would ask whether the men are there. */
@@ -269,9 +279,11 @@ function search(p: Plan, k: number, track: Track, start: number, near: readonly 
   const l = p.legs[k], D = track.total, long = D > 60 ? 2 : 1, dt = TICK * long, k0 = Math.ceil(start / dt), a = under ? way(l, k0 * dt) : 0, n = Math.round((D - a) / (0.25 * long)); if (n < 2) return null; const now = start, P = wx(A.rows[p.round.row].pocket);
   const cell = (D - a) / n, due = Math.max(k0 + 1, Math.floor((l.own?.[1] ?? l.t1) / dt)), soon = start + 1000 * takes(D - a, 2.1);
   // it may come so much later for the sake of others, and the less the later it is already: without that every round waited for the next, and after ten minutes all were minutes behind
-  const behind = soon - (l.home ? p.round.endT : (l.own?.[1] ?? l.t1)), last = Math.max(due, Math.ceil(soon / dt) + 2) + Math.ceil(Math.max(500, Math.min(WAITS[l.home ? "home" : presses(p) ? "urgent" : "other"], WAITS.all - behind)) / dt);
+  const behind = soon - (l.home ? p.round.endT : (l.own?.[1] ?? l.t1)), until = Math.max(due, Math.ceil(soon / dt) + 2) + Math.ceil(Math.max(500, Math.min(WAITS[l.home ? "home" : presses(p) ? "urgent" : "other"], WAITS.all - behind)) / dt);
   // who is anywhere near this way at each moment: asked once, not for every place on it
   let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity; for (let s = a; ; s = Math.min(D, s + 1)) { const [x, z] = track.point(s); x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); if (s >= D) break; }
+  // for a car that comes he waits until it is past
+  const car = near.some((o) => !o.legs.length && [0, o.way.length - W].some((i) => o.way[i] > x0 - 2 && o.way[i] < x1 + 2 && o.way[i + 1] > z0 - 6 && o.way[i + 1] < z1 + 6)), last = until + (car ? Math.ceil((l.home ? PASSES : 0) / dt) : 0);
   const there: [Float32Array, number][][] = [], at_ = (t: number): [Float32Array, number][] => (there[t - k0] ??= near.flatMap((o) => Array.from({ length: long }, (_, u): [Float32Array, number] | null => { const m = t * long - u, j = at(o, m); return j >= 0 && o.way[j] > x0 - 3 && o.way[j] < x1 + 3 && o.way[j + 1] > z0 - 5.5 && o.way[j + 1] < z1 + 5.5 && counts(p, o, m, j, now, all) ? [o.way, j] : null; }).filter((e) => e !== null)));
   const spots = Array.from({ length: n + 1 }, (_, i) => { const s = a + i * cell, [x, z] = track.point(s), h = k === 0 && s < 0.02 ? NORTH : track.heading(s, 0.55); return { x, z, s: Math.sin(h), c: Math.cos(h), tail: i && i < n ? tailOf(p, { track }, s) : ALONE }; });
   const r = paced({ n, at: 0, v: under ? Math.round(((way(l, k0 * dt) - way(l, k0 * dt - 100)) / 0.1) * (dt / 1000) / cell) : 0, from: k0, due, last, late: (presses(p) ? 1.6 : 0.4) * long, most: 5, like: Math.min(5, ((l.home ? HOMEWARD : EVEN) * dt) / 1000 / cell), first: k ? 0.03 * long : 0, early: 0.04 * long, rest: (i) => (k && Math.abs(spots[i].x - P) < 0.05 ? 0.02 : 0.15) * long, hit: (i, t) => {
@@ -304,7 +316,7 @@ export function visitor(F: Fleet, g: { x: number; z: number } | null, t: number)
 export function traffic(F: Fleet, t: number): void {
   const w = looks.get(F); if (w) { if (!F.plans.includes(w.p) || w.g.next().done) { looks.delete(F); if (F.plans.includes(w.p)) heed(F, w.p, t); } return; }
   const l = F.plans.filter((p) => p.held_ !== undefined && (t - p.held_ > 400 || p.legs.some((q) => q.t0 > t && q.t0 < t + 700))).sort((a, b) => a.held_! - b.held_!); const p = l[0]; if (!p) return;
-  delete p.held_; looks.set(F, { p, g: settling(p, F.eye ? [...F.plans, F.eye] : F.plans, t, true) });
+  delete p.held_; looks.set(F, { p, g: settling(p, [...F.plans, ...(F.eye ? [F.eye] : []), ...(F.cars ?? [])], t, true) });
 }
 /** From the stock round the tail of the truck to its gang's side. */
 function over(stock: Deck, dk: Deck): [number, number][] { const side = dk.nose > 0 ? -1 : 1, z = Math.min(stock.z - 1.1, dk.z + 1.35); return [[dk.x + side * 0.7, z]]; }
@@ -333,7 +345,7 @@ export function home(p: Plan, dock: number, others: readonly Plan[]): { clash: n
 // ------------------------------------------------------------------ all of them
 /** The trucks of the hall: always the same ones; eight have a rack for wheels. More than are ever at work at once (46 counted), so nobody waits for one. The number is an estimate. */
 const TRUCKS = 49, RACKS = 8;
-export interface Fleet { /** The visitor, as a thing that stands (visitor). */ eye?: Plan; /** Units taken so far from the stock of each component. */ taken: Record<string, number>; plans: Plan[]; trucks: Truck[]; /** Until when each man is busy with his last round (ms). */ men: Map<string, number>; /** Legs on which no way clear of all others was found, legs, homes without a free dock. */ tight: number; legs: number; full: number }
+export interface Fleet { /** Cars that are pushed out now (rollers). */ cars?: Plan[]; /** The visitor, as a thing that stands (visitor). */ eye?: Plan; /** Units taken so far from the stock of each component. */ taken: Record<string, number>; plans: Plan[]; trucks: Truck[]; /** Until when each man is busy with his last round (ms). */ men: Map<string, number>; /** Legs on which no way clear of all others was found, legs, homes without a free dock. */ tight: number; legs: number; full: number }
 const usable: number[] = Array.from({ length: A.dockCols }, (_, k) => k).filter((k) => !IN_WAY(k));
 export const fleet = (): Fleet => ({ taken: {}, plans: [], trucks: Array.from({ length: TRUCKS }, (_, i) => ({ id: `truck.${i + 1}`, rack: i < RACKS, dock: -1, heading: NORTH })), men: new Map(), tight: 0, legs: 0, full: 0 });
 /** What stands at a dock at a moment: a truck without work, one that is still being loaded, one that comes home there. */

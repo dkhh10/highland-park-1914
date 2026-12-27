@@ -31,7 +31,8 @@ describe("heavy parts of 1913", () => {
         const [g] = k.split("|"), a = parts.get(g)!.lods[1].getAttribute("position"), pts: THREE.Vector3[] = []; let low = 9;
         for (let i = 0; i < a.count; i++) { const p = new THREE.Vector3().fromBufferAttribute(a, i).applyMatrix4(q.m); pts.push(p); low = Math.min(low, p.y); }
         if (low < 0.75) continue; // on its way up from the floor
-        const men = f.men.filter((m) => m.handling?.part === g && `${m.handling.carId}` === k.split("/")[2]); // where their palms are: contact.ts
+        const owner = k.split("/")[2], lead = f.men.find((m) => m.id === owner)?.handling?.load; // put on a car: the key is the car's; brought from the truck: it is that of the first man, and theirs is the same load (cars/carry.ts)
+        const men = f.men.filter((m) => (lead ? m.handling?.load?.comp === g && m.handling.load.to === lead.to && m.handling.load.unit === lead.unit && m.handling.phase !== "reach" : m.handling?.part === g && `${m.handling.carId}` === owner)); // where their palms are: contact.ts
         if (men.length < 2) alone++;
       }
     }, { dtMs: 100, viewMs: 100 });
