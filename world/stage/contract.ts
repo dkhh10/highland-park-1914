@@ -58,7 +58,7 @@ export interface ManPose {
   progress: number;
   /** Ground speed (m of world per second of simulated time), for foot-locked gait. */
   speed: number;
-  /** Points (world x, z) of the way he still has before him, while he walks freely and faces where he goes: his feet are set down on it (men/stride.ts). Absent: nobody knows where he goes next. */
+  /** Points (world x, z) of the way he still has before him, while he walks freely and faces where he goes, or while he carries a part with others and keeps facing as he does: his feet are set down on it (men/stride.ts). Absent: nobody knows where he goes next. */
   way?: readonly (readonly [number, number])[];
   /** So much shorter and quicker are his steps in this picture (men/stride.ts; 1 on a straight way). Written by the men module; the sound of his steps reads it. */
   quick?: number;

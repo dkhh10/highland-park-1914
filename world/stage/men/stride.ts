@@ -27,7 +27,7 @@ export interface Stride { L: Sole; R: Sole; on: boolean; /** Height of his hips 
 const sole = (): Sole => ({ x: 0, z: 0, yaw: 0, y: 0, air: false, c0: 0, fx: 0, fz: 0, fy: 0, fyaw: 0, pitch: 0, more: 0, flat: false, late: 0 });
 export const strideOf = (): Stride => ({ L: sole(), R: sole(), on: false, hips: 0, turn: 0, h: 0, quick: 1, way: 0, bend: 0 });
 
-export interface Walker { x: number; y: number; z: number; heading: number; /** Way he really goes (m/s). */ vx: number; vz: number; /** Pace the gait counts with, share of the round (0: he stands on the left foot and the right one passes it) and length of a step (m). */ v: number; u: number; step: number; size: number; broad: number; clip: string; dt: number; /** How far his trunk may rise (m) for his arms to reach what they hold; Infinity: free hands. */ top: number; /** The way before him, and where the choreography has him now (he himself is drawn a little beside it). */ way?: ManPose["way"]; px: number; pz: number }
+export interface Walker { x: number; y: number; z: number; heading: number; /** Way he really goes (m/s). */ vx: number; vz: number; /** Pace the gait counts with, share of the round (0: he stands on the left foot and the right one passes it) and length of a step (m). */ v: number; u: number; step: number; size: number; broad: number; clip: string; dt: number; /** How far his trunk may rise (m) for his arms to reach what they hold; Infinity: free hands. */ top: number; /** The way before him, and where the choreography has him now (he himself is drawn a little beside it). */ way?: ManPose["way"]; /** He does not turn with his way: he carries something with others. */ keeps?: boolean; px: number; pz: number }
 /** Left foot comes down so long (share of a round) after the right one has passed... mid stance lies here in the round of a foot. */
 const MID = 0.3;
 /** Bare sole over the floor (m): the boot. Lift of the foot over the floor in the air (m; toes clear it by 1 to 3 cm in people). */
@@ -72,7 +72,9 @@ export function stride(D: Float32Array, o: number, tail: number, body: string, s
     const t = clamp(s.turn * q, -1, 1), half = clamp(s.bend * q, -1.4, 1.4) / 2, ch = Math.cos(half), sh = Math.sin(half), ex = dx * ch + dz * sh, ez = dz * ch - dx * sh, e2 = ex * ch + ez * sh, f2 = ez * ch - ex * sh, far = Math.min(vl, 2.3), sg = k ? -1 : 1;
     let hl = h + t, X = w.x + ex * far * q + e2 * ahead * w.step, Z = w.z + ez * far * q + f2 * ahead * w.step;
     // he knows where he goes: the print lies on his way behind the bend, not straight on (F158). What he is beside it now he makes up on the way
-    let sway = side; if (w.way?.length && vl > 0.2) {
+    let sway = side; if (w.keeps && w.way?.length) { // to where they put it down and no farther: his last foot came down a step ahead of his place, the thigh in the frame of the car
+      const keep = Math.exp(-2.5 * q), b = along(w, far * q + ahead * w.step); X = b[0] + (w.x - w.px) * keep; Z = b[1] + (w.z - w.pz) * keep;
+    } else if (w.way?.length && vl > 0.2) {
       const keep = Math.exp(-2.5 * q), a = along(w, far * q), hx = a[0] + (w.x - w.px) * keep, hz = a[1] + (w.z - w.pz) * keep, b = along(w, far * q + ahead * w.step);
       if (b[2] === b[2]) { // seen from his hips as they will stand then: ahead, and to the outside or inside no farther than a leg goes without crossing the other
         hl = h + clamp(wrap(b[2] - h), -TURNS * q - 0.2, TURNS * q + 0.2); const fx = b[0] + (w.x - w.px) * keep - hx, fz = b[1] + (w.z - w.pz) * keep - hz, c = Math.cos(hl), n = Math.sin(hl), on_ = Math.max(0, fx * n + fz * c); sway = clamp(side + sg * (fx * c - fz * n), 0.03, ASIDE * w.size); X = hx + on_ * n; Z = hz + on_ * c; }
