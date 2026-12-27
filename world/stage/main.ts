@@ -24,7 +24,7 @@ import { Follow, Marks } from "./core/follow";
 import { later, takenSoon } from "./core/away";
 import { points, tooNear } from "./core/near";
 import { Yield } from "./core/yield";
-import { named, same, spoken, stepIn, stepOf, type PartId } from "./core/need";
+import { called, same, spoken, stepIn, stepOf, type PartId } from "./core/need";
 import borrowed from "virtual:stage-from";
 import { standInCars, standInHall, standInMen } from "./core/standins";
 
@@ -235,13 +235,13 @@ function keepStep(y: Year): boolean {
 function follow1(y: Year): void {
   const k = kept; kept = null; if (!k || k.y !== y) return;
   const s = sims[y], need = k.unit === null ? null : s.director.about(k.unit), then = y === "1914" ? "seven months later" : "seven months earlier"; pipe.pinned = true;
-  if (!need) { follow.stop(); words(y, `${named(k.part)[0].toUpperCase()}${named(k.part).slice(1)}: no car is at this step just now ${then}. Pick one with C.`, 9); follow.own[y] = null; return; }
+  if (!need) { follow.stop(); words(y, `${called(k.part)[0].toUpperCase()}${called(k.part).slice(1)}: no car is at this step just now ${then}. Pick one with C.`, 9); follow.own[y] = null; return; }
   follow.arrive(y, k.unit!, s.director.picture(), need);
   // no word of a same step where there is none (F128); one sentence on the step and one on whose car it is, for the panel says the rest (F151: up to six lines)
-  const to = spoken(need), is = same(k.part, to), mine = k.how === "left" || k.how === "run on", part = `${named(k.part)[0].toUpperCase()}${named(k.part).slice(1)}`, was = y === "1914" ? "1913" : "1914";
+  const to = spoken(need), is = same(k.part, to), mine = k.how === "left" || k.how === "run on", part = `${called(k.part)[0].toUpperCase()}${called(k.part).slice(1)}`, was = y === "1914" ? "1913" : "1914";
   const how = to === "out" ? (y === "1914" ? "Here its driver takes it out." : "Here men push it out.") : y === "1914" ? "Men and part stay in their place, and the car comes to them." : "Here the car stands, and men and parts come to it.";
   const says = follow.ended[y] ? `This is your car of ${y}, finished, as you left it.` : k.how === "begins" ? `Your car of ${was} is finished. This is another one, of ${y}. ${how}` : follow.ended[was] ? `This is your car of ${y}, as you left it.`
-    : is ? `The same step, ${then}: ${named(to)}. ${mine ? "It is your car." : how}` : mine ? `This is your car of ${y}. ${to === "out" ? "It is finished." : `It is at another step: ${named(to)}.`}` : `${part}: no such step ${then}. The nearest one: ${named(to)}.`;
+    : is ? `The same step, ${then}: ${called(to)}. ${mine ? "It is your car." : how}` : mine ? `This is your car of ${y}. ${to === "out" ? "It is finished." : `It is at another step: ${called(to)}.`}` : `${part}: no such step ${then}. The nearest one: ${called(to)}.`;
   words(y, k.how === "gone" ? `You saw your car of ${y} leave. This is another one. ${says}` : says, 9);
   if (s.t - k.from > 3000) { sign("later"); signFor = 2.2; }
 }
@@ -390,7 +390,6 @@ function show(f: StageFrame, dt: number, still = false): void {
     }
   }
   if (entered) carPanel(dt);
-  pipe.exposure = still || ride.running || tour.running || change.turning || f.paused ? 0 : follow.exposure;
   pipe.render(dt, f.paused);
   frameNo++;
 }
@@ -512,7 +511,7 @@ function rehearse(first: Year, second: Year): void {
     once(y);
     for (const o of culled) o.frustumCulled = true;
   }
-  if (pipe.full) { pipe.hold(); pipe.reveal(0, 1); once(first); pipe.release(); overlay.shown = 0.001; once(first); overlay.shown = 0; pipe.exposure = 0.3; pipe.render(0.016); pipe.render(0.016); pipe.exposure = 0; }
+  if (pipe.full) { pipe.hold(); pipe.reveal(0, 1); once(first); pipe.release(); overlay.shown = 0.001; once(first); overlay.shown = 0; }
   last = 0;
 }
 function enter(round = false): void {

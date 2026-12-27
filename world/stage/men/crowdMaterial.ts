@@ -36,7 +36,7 @@ const KC = 32, KF = 8;
 const STAINS = 6, SPREAD = 3.1;
 
 export class CrowdMaterial extends THREE.MeshStandardNodeMaterial {
-  /** How far this man has gone since the last picture (m). */ gone!: N; private wrapN!: N; private fuzzN!: N; private glossN!: N;
+  private wrapN!: N; private fuzzN!: N; private glossN!: N;
   constructor(b: CrowdBuffers, t: CrowdTextures, shadow: boolean) {
     super(); this.side = THREE.DoubleSide; (this as any).shadowSide = THREE.DoubleSide;
     const rowsOf = (a: THREE.StorageBufferAttribute, type: "uint" | "vec4", x?: THREE.DataTexture): N => {
@@ -88,7 +88,7 @@ export class CrowdMaterial extends THREE.MeshStandardNodeMaterial {
     const id = int(vKey.bitAnd(uint(31))).toVar(), row = vKey.shiftRight(uint(5)).bitAnd(uint(2047)).mul(uint(TABLE.stride)).toVar(), man = vKey.shiftRight(uint(16)).mul(uint(b.stride)).toVar(), is = (n: string) => id.equal(MATS.indexOf(n));
     const T3 = tab.element(row.add(3)).toVar(), look = tab.element(row.add(TABLE.look).add(uint(id))).toVar(), vB = tab.element(row.add(TABLE.look + MATS.length).add(uint(id))).toVar();
     const tint = pal.element(man.add(wP + 2).add(id.equal(3).select(uint(0), id.equal(4).select(uint(1), id.equal(1).select(uint(3), uint(2)))))).toVar(), tinted = id.greaterThan(0).and(id.notEqual(2)).and(id.lessThan(9)).and(id.notEqual(6));
-    this.gone = pal.element(man.add(wP)).w; const own = pal.element(man.add(wP + 1)).w.toVar(), vA = vec4(look.rgb.mul(tinted.select(tint.rgb, vec3(1))), look.w).toVar(), vL = vec4(T3.z, T3.w, tab.element(row.add(TABLE.look + MATS.indexOf("hair"))).x, tinted.select(tint.w, float(1))).toVar(), vAo = vNa.w;
+    const own = pal.element(man.add(wP + 1)).w.toVar(), vA = vec4(look.rgb.mul(tinted.select(tint.rgb, vec3(1))), look.w).toVar(), vL = vec4(T3.z, T3.w, tab.element(row.add(TABLE.look + MATS.indexOf("hair"))).x, tinted.select(tint.w, float(1))).toVar(), vAo = vNa.w;
     const uv = vUv.xy, uv2 = vUv.zw, skin = id.lessThan(2), head = is("head"), eye = is("eye"), hair = is("hair").or(is("brow")), cloth = vB.z.greaterThan(-.5), sewn = uv2.x.greaterThan(-.5);
     const lay = (v: N) => int(v.add(.5));
     const cH = (texture(t.head, uv) as N).depth(lay(vL.y)), nH = (texture(t.headN, uv) as N).depth(lay(vL.y)), cA = (texture(t.arm, uv) as N).depth(lay(vL.y)), nA = (texture(t.armN, uv) as N).depth(lay(vL.y));

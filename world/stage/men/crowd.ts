@@ -68,7 +68,7 @@ export class Crowd {
   private readonly upper: number[];
   /** Full frames in the ring, and for how many frames a block can be drawn: 1 on WebGL2, which sends the whole texture every frame. */
   private readonly ring: number; readonly keep: number; private readonly palTex: THREE.DataTexture | null; private readonly single: { mesh: THREE.Mesh; inst: THREE.InstancedBufferAttribute }[][] = [[], []];
-  private at = 0; private n = 0; private serial = 0; private get root(): number { return this.h.bones * 3 + KC / 4 + KF / 4; }
+  private at = 0; private n = 0; private serial = 0;
   readonly bodies = new Map<string, Body>(); readonly parts: PartHeader[]; readonly weights: Float32Array[] = [];
   triangles = 0; draws = 0;
 
@@ -162,7 +162,7 @@ export class Crowd {
     let w = o + nb * 12; const P = this.parts[outfit], W = this.weights[outfit];
     if (fine && W.length) { L.length = 0; for (const p of plays) { const a = P.clips[p.clip] ?? P.clips.line_fit; if (a) this.frames(W, P.k, a, p.phase, p.w, true); } for (let k = 0; k < KC; k++) { let x = 0; if (k < P.k) for (const q of L) x += q.r[q.o + k] * q.w; D[w + k] = x; } } else D.fill(0, w, w + KC);
     w += KC; for (let k = 0; k < KF; k++) D[w + k] = face && fine ? face[k] : 0;
-    w += KF; D[w] = m.x; D[w + 1] = m.y; D[w + 2] = m.z; D[w + 3] = 0;
+    w += KF; D[w] = m.x; D[w + 1] = m.y; D[w + 2] = m.z; D[w + 3] = 1;
     w += 4; const hd = B.h.head; D[w] = hd[0]; D[w + 1] = hd[1]; D[w + 2] = hd[2]; D[w + 3] = m.own ?? 0;
     for (const t of tints) { w += 4; D[w] = t[0]; D[w + 1] = t[1]; D[w + 2] = t[2]; D[w + 3] = t[3] ?? 1; }
     return slot;
@@ -170,7 +170,6 @@ export class Crowd {
   /** Draws a part in a slot; `before` = the slot of the last frame, or the same slot when he was not drawn then. */
   draw(part: number, lod: number, slot: number, before: number, shadow = false): void {
     if (!this.parts[part].lods[lod][1]) return;
-    if (!shadow && slot !== before) { const D = this.data, r = this.root, a = (slot * this.stride + r) * 4, b = (before * this.stride + r) * 4; D[a + 3] = Math.hypot(D[a] - D[b], D[a + 2] - D[b + 2]); } // how far he has gone since the last picture: core/pipeline.ts exposes who goes fast as a whole
     this.lists[shadow ? 1 : 0][part * 5 + lod].push(slot, before, part, shadow ? 0 : this.parts[part].kind === "head" ? LOD_F[lod] : Math.min(this.parts[part].k, LOD_K[lod]));
   }
   end(): void {
