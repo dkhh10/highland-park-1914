@@ -13,6 +13,7 @@ import { ChoreoA, type ParamLike } from "./choreoA";
 import { ChoreoB } from "./choreoB";
 import { Director } from "./director";
 import { stepOf, unseen, type Need, type StepKey } from "./need";
+import { HALL } from "./plan";
 import { Track } from "./track";
 import { Way } from "./way";
 import { WheelCrew } from "./wheels";
@@ -49,16 +50,18 @@ export function thaw(f: Frozen): Director {
   return f.director;
 }
 
+/** So far inside the door the picture goes on (m). Estimate. */
+const AT_DOOR = 1.5;
 export interface SeekAway { stage: "seek"; id: number; year: Year; origin: number; seconds: number; lead: number; step: number; /** Trucks go on being counted from here. */ trucks: number;
   /** Runs on until a car is `lead` seconds before hands are laid on the same step (need.ts), and not longer than `limit`; `seconds` is then not used. `own`: rather this car. (x, z): rather near here. */
   find?: Wanted;
-  /** Goes on from the plant as it stands on the page, until somebody comes to this finished car to take it out, and not longer than `limit` seconds. Set up anew, a car that has left the chain would be gone. */
+  /** Goes on from the plant as it stands on the page, until somebody comes to this finished car to take it out, or until it is at the door when it is already pushed, and not longer than `limit` seconds. Set up anew, a car that has left the chain would be gone. */
   on?: { state: Frozen; t: number; unit: number; limit: number } }
 export interface Wanted { step: StepKey; ahead: number; limit: number; own: number | null; x: number; z: number; /** Only `own`, however long it takes (up to `limit`): he comes back to the car he left (F135). */ only?: boolean }
 export type Sought = { stage: "sought"; id: number; t: number; viewT: number; state: Frozen; /** The car that was looked for, null when none came. */ unit?: number | null } | { stage: "sought"; id: number; error: string };
 
 /** The steps in the order in which a car of each year gets them. */
-const ORDER: Record<Year, readonly StepKey[]> = { "1913": ["axles", "wheels", "motor", "dash", "tank", "muffler", "radiator", "pans", "water", "out"], "1914": ["axles", "tank", "motor", "dash", "muffler", "pans", "wheels", "radiator", "water", "out"] };
+const ORDER: Record<Year, readonly StepKey[]> = { "1913": ["axles", "wheels", "motor", "dash", "tank", "muffler", "radiator", "small", "water", "out"], "1914": ["axles", "tank", "motor", "dash", "muffler", "wheels", "radiator", "water", "out"] };
 /** Has a car that stands before step `a` got step `b` already? */
 export const later = (y: Year, a: StepKey, b: StepKey): boolean => ORDER[y].indexOf(a) > ORDER[y].indexOf(b);
 /** Whoever takes a finished car out is so near that he is seen coming (m), or has his hands on it. */
@@ -100,7 +103,7 @@ export class PlantHost {
       if (w.only) { const q = w.own === null ? null : d.about(w.own, true); if (!q || later(m.year, stepOf(q.part), w.step)) return this.asItIs(m, t, q ? w.own : null); } // farther than that already, or gone
       for (const c of d.choreo.cars) {
         if (w.only && c.id !== w.own) continue; const q = d.about(c.id, true); if (!q || stepOf(q.part) !== w.step) continue;
-        if (q.finish) continue; const first = q.year === "1914" && q.part === "axles" && q.soon === 0; // the first men of the line of 1914 have their hands on a car as soon as it is there
+        if (w.only && q.finish) return { ...this.seek({ ...m, seconds: (t - m.origin) / 1000 + 1 }), unit: c.id } as Sought; /* his own car, and its last men are at it: until 27 December it was passed over, and ten seconds later it had left the stand (F135) */ if (q.finish) continue; const first = q.year === "1914" && q.part === "axles" && q.soon === 0; // the first men of the line of 1914 have their hands on a car as soon as it is there
         if (w.only && (q.going || q.soon === 0)) return { ...this.seek({ ...m, seconds: (t - m.origin) / 1000 + 1 }), unit: c.id } as Sought; // his own car, and hands are on the part
         if (!first && (q.going || q.soon === null || q.soon < w.ahead + (n || last ? 0 : 1))) continue;
         const cost = q.soon! + 0.6 * Math.hypot(q.x - w.x, q.z - w.z) - (c.id === w.own ? 130 : 0) + (unseen(q) ? 60 : 0); if (cost < least) { least = cost; unit = c.id; wait = first ? w.ahead : q.soon!; }
@@ -127,16 +130,16 @@ export class PlantHost {
       if (unit === null) { if (w.only && !d.choreo.cars.some((c) => c.id === w.own)) return this.asItIs(m, t, null); continue; }
       const at = this.untilTaken(d, t, unit, w.limit); if (d.about(unit)) return { stage: "sought", id: m.id, t: at.t, viewT: at.viewT, state: freeze(d), unit };
     }
-    return this.asItIs(m, this.now, null);
+    return this.asItIs(m, this.now, w.only ? w.own : null);
   }
   private goOn(m: SeekAway, o: NonNullable<SeekAway["on"]>): Sought { const d = thaw(o.state), at = this.untilTaken(d, o.t, o.unit, o.limit); return { stage: "sought", id: m.id, t: at.t, viewT: at.viewT, state: freeze(d), unit: d.about(o.unit) ? o.unit : null }; }
   private get now(): number { return this.ask<{ view: ViewState }>({ op: "view" }).result.view.t; }
   private anew(m: SeekAway, layout: Layout, t: number): Director { const d = new Director(m.year, layout, this.params); if (d.choreo instanceof ChoreoA) d.choreo.truckNo = m.trucks; d.setView(this.ask<{ view: ViewState }>({ op: "step", untilMs: Math.round(t), view: true }).result.view, []); d.frame(t, 1, false, 0); return d; }
-  /** Plays on until those who take the car out are nearly there. Coarse steps while it only rides on the chain. */
+  /** Plays on until those who take the car out are nearly there; a car of 1913 that already rolls, until it is at the door. Coarse steps while it only rides on the chain. */
   private untilTaken(d: Director, from: number, unit: number, limit: number): { t: number; viewT: number } {
     let t = from, viewT = this.now; const end = from + limit * 1000;
     while (t < end) {
-      const n = d.about(unit); if (!n || takenSoon(n, d)) break;
+      const n = d.about(unit); if (!n || (n.out === "rolls" || n.halts ? n.x > HALL.door.x - AT_DOOR && Math.abs(n.z - HALL.door.z) < HALL.door.halfW : takenSoon(n, d))) break;
       t += n.part === "out" && n.out === "line" && (n.soon ?? 0) > 15 ? 500 : n.out === "comes" ? 100 : 200;
       if (t > viewT) { const r = this.ask<{ view: ViewState }>({ op: "step", untilMs: Math.round(t), view: true }); viewT = r.result.view.t; d.setView(r.result.view, r.events); }
       d.frame(t, 1, false, 0);

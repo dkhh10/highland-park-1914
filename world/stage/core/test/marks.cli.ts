@@ -4,11 +4,13 @@ import * as THREE from "three/webgpu";
 import type { Year } from "../../contract";
 import { contact, type Picture } from "../../cars/test/contact";
 import { pointOf } from "../follow";
-import { spoken, type Need } from "../need";
+import { spoken, type Need, type PartId } from "../need";
 import { toLocal } from "../plan";
 import { OPENING } from "../tour";
 import { Plant } from "./helpers";
-import { DRAWN } from "./view";
+
+/** Drawn parts by the name of the part in need.ts. */
+const DRAWN: Partial<Record<PartId, RegExp>> = { front_axle: /^front_axle$/, rear_axle: /^rear_axle$/, axles: /_axle$|^springs$/, frame: /^frame$/, wheels: /^wheel_/, motor: /^motor$/, dash: /^dash$/, tank: /^tank$/, muffler: /^muffler$/, radiator: /^radiator$/, small_parts: /^(crate|pans|irons)$/, fluids: /^can$/ };
 
 for (const year of ["1913", "1914"] as Year[]) {
   let needs: Need[] = []; const by = new Map<string, number[][]>(), all = new Map<string, number>();

@@ -4,7 +4,7 @@ import type { WalkBlocker } from "../contract";
 import { HALL } from "./plan";
 
 /** So far (m) from the middle of a man he keeps; how far ahead he sees it coming (s); his paces aside (m/s); a man who is farther on than this in one picture was moved, he did not walk (m). */
-export const CLEAR = 0.75; const AHEAD = 1.1, PACES = [0.7, 1.5], TURNS = 16, JUMP = 0.7, R = 0.28;
+export const CLEAR = 0.75; const AHEAD = 1.25, PACES = [0.7, 1.5], TURNS = 16, JUMP = 0.7, R = 0.28;
 type P = { id: string; x: number; z: number };
 export class Yield {
   private readonly was = new Map<string, P>(); private vx = 0; private vz = 0; /** Where he stood before he went aside: he goes back there when the way is free. */ private home: { x: number; z: number } | null = null;

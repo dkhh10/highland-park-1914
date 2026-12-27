@@ -105,14 +105,14 @@ try {
   }
   if (arg("walk", "")) {
     // the free walk as a visitor uses it (core/follow.ts), a film with its panels: --t second of the plant, --cam where he stands, --walk 'own 2219;wait 2;key KeyN;look 0.4,-0.1,1.5;hold KeyW,2;free 6;snap a;wait 3'
-    // key: pressed once; hold: a walking key for so many seconds; look: turns his head by yaw, pitch (rad) in so many seconds; free: until nothing leads him and time runs as usual, at most so many seconds; snap: a still beside the film
+    // key: pressed once; hold: a walking key for so many seconds; look: turns his head by yaw, pitch (rad) in so many seconds; free: until he is down from his car and time runs as usual, at most so many seconds; snap: a still beside the film
     const name = extname(out) ? out : resolve(out, "walk.mp4"), ff = has("no-film") ? null : film(name), sub = Math.max(1, Math.round(60 / fps)); mkdirSync(dirname(name), { recursive: true });
     const v = viewToWorld(parseView(cams[0]));
     await page.evaluate(async ({ y, t, v, n }) => { const s = window.__stage! as any; await s.load(y); await s.walk(); await s.seek(t); s.visitor.set(v[0], v[1], v[2], v[3], v[4]); s.pipe.cut(); for (let i = 0; i < n; i++) await s.step(1000 / 60); }, { y: years[0], t, v: [...v], n: 30 });
     await listen(page); let n = 0;
     const run = async (sec: number, turn = [0, 0], until = false) => {
       for (let i = 0; i < Math.round(sec * fps); i++, n++) {
-        const free = await page.evaluate(async ({ sub, fps, turn }) => { const s = window.__stage! as any; for (let k = 0; k < sub; k++) { s.visitor.turn(-turn[0] / sub, -turn[1] / sub); await s.step(1000 / fps / sub); } await s.wait(); const l = (window as any).__stageLive(); return l.change < 0 && l.follow.mode === "free" && l.follow.rate === 1; }, { sub, fps, turn });
+        const free = await page.evaluate(async ({ sub, fps, turn }) => { const s = window.__stage! as any; for (let k = 0; k < sub; k++) { s.visitor.turn(-turn[0] / sub, -turn[1] / sub); await s.step(1000 / fps / sub); } await s.wait(); const l = (window as any).__stageLive(); return l.change < 0 && l.follow.mode !== "down" && l.follow.rate === 1; }, { sub, fps, turn });
         if (ff) await ff.add(await page.screenshot({ type: "jpeg", quality: 95 })); if (until && free && i > 3) break;
       }
     };
@@ -125,10 +125,11 @@ try {
       else if (what === "look") { const m = Math.round(q[2] * fps), w = Array.from({ length: m }, (_, i) => Math.sin((Math.PI * (i + 0.5)) / m) ** 2), W = w.reduce((a, b) => a + b, 0); for (const k of w) await run(1 / fps, [(q[0] * k) / W, (q[1] * k) / W]); }
       else if (what === "key") await page.evaluate((k) => (window as any).__stage.act(k), rest);
       else if (what === "hold") { const [k, s] = rest.split(","); await page.keyboard.down(k); await run(Number(s)); await page.keyboard.up(k); }
-      else if (what === "steps") { // steps 1.2,240: with the one key through all the work on his car, a still so many seconds after hands are first on each part; at most so many seconds in all
+      else if (what === "steps") { // steps 1.2,240: with the one key through all the work on his car, a still so many seconds after hands are first on each part, and one (_on) while they set it on the car (phase seat, half through); at most so many seconds in all
         const had = new Set<string>(); let going = 0, still = 0; for (let i = 0; i < q[1] * 10; i++) {
-          await run(0.1); const l = await page.evaluate(() => { const l = (window as any).__stageLive(), n = l.follow.need; return { year: l.year, part: n && (n.missing ?? n.part), on: !!n && (n.part === "out" ? n.out === "hands" || n.out === "rolls" : n.going), end: !n || n.out === "parked", near: !!n && n.part !== "out" && !n.going && !n.missing && n.soon !== null && n.soon < 4, free: l.follow.rate === 1 && l.follow.mode !== "going", now: l.follow.words.now }; }); if (l.end) break;
-          going = l.on ? going + 0.1 : 0; still = l.free ? still + 0.1 : 0; if (going >= q[0] - 1e-6 && !had.has(l.part)) { had.add(l.part); const f = resolve(dirname(name), `${l.year}_${String(had.size).padStart(2, "0")}_${l.part}.jpg`); writeFileSync(f, await page.screenshot({ type: "jpeg", quality: 90 })); console.log(f, l.now); }
+          await run(0.1); const l = await page.evaluate(() => { const l = (window as any).__stageLive(), n = l.follow.need; return { year: l.year, part: n && (n.missing ?? n.part), on: !!n && (n.part === "out" ? n.out === "hands" || n.out === "rolls" : n.going), end: !n || n.out === "parked", near: !!n && n.part !== "out" && !n.going && !n.missing && n.soon !== null && n.soon < 4, free: l.follow.rate === 1 && l.follow.mode !== "down", seat: l.follow.hands.find((h: any) => h.phase === "seat" && h.u > 0.45)?.part ?? null, now: l.follow.words.now }; }); if (l.end) break;
+          going = l.on ? going + 0.1 : 0; still = l.free ? still + 0.1 : 0; if (going >= q[0] - 1e-6 && !had.has(l.part)) { had.add(l.part); const f = resolve(dirname(name), `${l.year}_${String([...had].filter((k) => !k.endsWith("+")).length).padStart(2, "0")}_${l.part}.jpg`); writeFileSync(f, await page.screenshot({ type: "jpeg", quality: 90 })); console.log(f, l.now); }
+          if (l.seat && !had.has(`${l.seat}+`)) { had.add(`${l.seat}+`); const f = resolve(dirname(name), `${l.year}_${l.seat}_on.jpg`); writeFileSync(f, await page.screenshot({ type: "jpeg", quality: 90 })); console.log(f, l.now); }
           if (l.free && (l.on ? had.has(l.part) && still > 0.3 : !l.near && still > 0.5)) await page.evaluate(() => (window as any).__stageLive().follow.rate === 1 && (window as any).__stage.act("KeyN"));
         }
       }

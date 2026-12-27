@@ -51,7 +51,7 @@ export function arrivals(c: CarPose, has: ReadonlySet<string>): Arrival[] {
     case 4: if (p > 0.35) add("front_guards", {}); break;
     case 8: break; // the tank comes in a man's hands with its fittings (fetch.ts), as does the radiator; the dash: carry.ts
     case 10: break; // the motor hangs on the hoist (Plant.motors)
-    case 19: if (p > 0.08) add("muffler", { y: -0.24 * (1 - ease((p - 0.08) / 0.4)) }); break;
+    case 19: if (p > 0.08 && Math.abs(c.x - B.lineX[0]) < 0.5) add("muffler", { y: -0.24 * (1 - ease((p - 0.08) / 0.4)) }); break;
     case 30: if (p > 0.3) add("pans", {}); break;
   }
   return out;
