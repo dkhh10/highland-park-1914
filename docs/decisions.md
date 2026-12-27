@@ -10413,3 +10413,19 @@ In the opening of 1913 the eye walks among the men, but the choreography did not
 ### D293: the pans of 1914 are not announced (2026-12-27)
 
 **Cause proven (F136).** The pans go on under the motor; from no place on the floor or on the car are they seen. **Decision.** The walk tells the operation while it runs, with "out of sight", and names the radiator or the wheels as the next part instead. 1913 "small parts" has its own step; its nearest in 1914 is the radiator.
+
+### D310: 1913, a timetable for the trucks was planned ahead; on this ground it is not feasible with the finished cars (2026-12-27)
+
+**What was tried.** `core/timetable.ts` plans all rounds ahead, as a railway does: lanes in cells of 0.55 m, a quarter of a second a step, a place belongs to one truck with its gang or one pushed car. Cars are entered first, then each round whole (all stops, the way home, a dock), by the moment its first part is due. It is **not connected to the drawing**. Repeat with `tools/timetable_proof.mts`; ten simulated minutes, seed 1. "Late" is more than 3 s after `dropT`; the limit of deliver.test is 12 %.
+
+| Case | Parts late | Overlap over 10 cm in 600 s |
+|---|---|---|
+| everything respected | 75.6 % | truck/truck 1.3 s, truck/car 27 s |
+| the same, no cars of the west row | 73.9 % | 1.0 s, 17 s |
+| the same, no cars at all | 23.3 % | 5.5 s |
+| no cars, any number of trucks at any dock | 10.5 % | 0.5 s |
+| trucks pass through one another, gangs always punctual, cars respected | 25.9 % | not counted |
+
+**What is short.** Not the men, not the stands: with one truck at a stand and an empty floor a workable order leaves 7.8 % late. It is the width of the aisle while a car is on its way. South of stand 35 the car goes by the wall and the pocket beside the stands stays free; from stand 36 to 49 it takes pocket and lane, and the streams from south and north meet at door D. If only trucks are planned and the cars go as they do now, a car is in a truck in 428 of 600 s.
+
+**Limits.** This is no proof for every possible plan. Rounds are planned one after the other and not changed again; a truck passes its stops once, northward, at 2.2 m/s or stands still; a car leaves as soon as its men hold it. The row with 25.9 % depends least on the order of planning. The truck/car seconds that remain in the first row are a fault of the planner, cause not looked for. Cost: 0.2 to 0.5 s a round, too slow for the picture loop. Speeds, work and margins in `MARKS` are `estimate`.
