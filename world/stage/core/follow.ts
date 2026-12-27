@@ -93,9 +93,10 @@ export class Follow {
   /** So long his car has stood still in the picture (s of his own time), and where and when it was last drawn. */
   private still = 0; private was = { x: 0, z: 0, t: 0 };
   /** The sentence about hands that stands, how long it has stood and how long nothing like it is seen any more; and the one that is true just now, and since when (s of his own time). */
-  private line = { text: "", t: 0, gone: 0 }; private true_ = { text: "", t: 0 };
+  /** Of which car. */ private lineOf = ""; private line = { text: "", t: 0, gone: 0 }; private true_ = { text: "", t: 0 };
   /** The hands in the picture decide (D303): neither the operation that runs, nor its crew, nor the part that is next. */
   private listen(n: Need, f: StageFrame, dt: number): void {
+    const of = `${n.year} ${n.unit}`; if (of !== this.lineOf) { this.lineOf = of; this.line = { text: "", t: 0, gone: 0 }; this.true_ = { text: "", t: 0 }; }
     this.deeds = this.eyes.at(n, f); const all = truths(n, this.deeds), now = all[0] ?? "", l = this.line, w = this.true_, fast = this.rate > CALM, holds = all.includes(l.text);
     if (now !== w.text) this.true_ = { text: now, t: 0 }; else w.t += dt;
     l.t += dt; l.gone = holds ? 0 : l.gone + dt; if (l.text && l.gone > (fast ? GONE + (now ? SEEN : 0) : Math.max(GONE, Math.min(READ, READ + GONE - (l.t - l.gone))))) this.line = { text: "", t: 0, gone: 0 };
@@ -191,7 +192,7 @@ export class Follow {
     if (this.ended[this.year]) return { now: `Your car of ${this.year} is finished.`, next: this.sum, car, run: this.onward, label: "", own: n ? "your car" : "" };
     if (!n) return { now: this.lost ? "Your car has left the hall." : this.own[this.year] === null && o ? "Pick one car and see what it waits for." : "", next: "", car, run: "", label: "", own: "" };
     const t = this.told!;
-    return { now: this.line.text || t.now, next: t.next, car, run: this.run ? "Stop here" : t.until ? `Let time run ${t.until}` : "", label: t.part, own: t.car };
+    return { now: (this.lineOf === `${n.year} ${n.unit}` && this.line.text) || t.now, next: t.next, car, run: this.run ? "Stop here" : t.until ? `Let time run ${t.until}` : "", label: t.part, own: t.car };
   }
 }
 

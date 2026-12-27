@@ -34,7 +34,8 @@ export function handsAt(m: ManPose, f: StageFrame): P3 | null {
   return Math.hypot(x - m.target[0], z - m.target[2]) < TOUCH ? [m.target[0], m.target[1], m.target[2]] : null;
 }
 export class Seen {
-  private readonly got = new Map<string, readonly [number, number]>(); private readonly q = new THREE.Vector3();
+  /** Where each man got what he carries; null: he had it already when he was first looked at. And who was there in the last look, and in which year. */
+  private readonly got = new Map<string, readonly [number, number] | null>(); private known = new Set<string>(); private year = ""; private t = 0; private readonly q = new THREE.Vector3();
   /** Somebody in the picture is at work on his car, wherever his hands are just now: then it does not wait. */ busy = false;
   constructor(private readonly camera: THREE.PerspectiveCamera) {}
   /** Inside the picture and clear of the words. */
@@ -49,7 +50,8 @@ export class Seen {
   }
   /** Everybody in the picture who has his hands on his car, or on a part for it. */
   at(n: Need, f: StageFrame): Deed[] {
-    for (const m of f.men) if (!m.carrying) this.got.delete(m.id); else if (!this.got.has(m.id)) this.got.set(m.id, [m.x, m.z]);
+    if (f.year !== this.year || f.t < this.t || f.t - this.t > 5000) { this.got.clear(); this.known.clear(); } this.year = f.year; this.t = f.t;
+    for (const m of f.men) if (!m.carrying) this.got.delete(m.id); else if (!this.got.has(m.id)) this.got.set(m.id, this.known.has(m.id) ? [m.x, m.z] : null); this.known = new Set(f.men.map((m) => m.id));
     const car = f.cars.find((c) => c.id === n.unit), out: Deed[] = []; this.busy = false; if (!car) return out;
     for (const m of f.men) {
       const far = Math.hypot(m.x - car.x, m.z - car.z); if (far > NEAR) continue; if (m.action === "work" && m.target && Math.hypot(m.target[0] - car.x, m.target[2] - car.z) < 2 && this.in(m.target)) this.busy = true; const d = this.deed(m, n, f, car, far); if (!d) continue;
@@ -67,7 +69,7 @@ export class Seen {
     }
     if (m.carrying) {
       const part = PARTS[m.carrying]; if (!part || !SHOWN.has(m.carrying) || !n.bring.includes(m.id) || isOn(car, n, part)) return null;
-      const g = this.got.get(m.id)!, walked = Math.hypot(m.x - g[0], m.z - g[1]) > GONE, at: P3 = [m.x + Math.sin(m.heading) * HOLDS[0], m.y + HOLDS[1], m.z + Math.cos(m.heading) * HOLDS[0]];
+      const g = this.got.get(m.id), walked = !g || Math.hypot(m.x - g[0], m.z - g[1]) > GONE, at: P3 = [m.x + Math.sin(m.heading) * HOLDS[0], m.y + HOLDS[1], m.z + Math.cos(m.heading) * HOLDS[0]];
       return { ...base, part, at, does: !walked ? "take" : m.speed >= 0.2 || far > 2.6 ? "bring" : "set" };
     }
     const at = handsAt(m, f); if (!at || Math.hypot(at[0] - car.x, at[2] - car.z) > 1.75) return null; return { ...base, part: null, does: "work", at };

@@ -6,12 +6,13 @@ import { PlantHost } from "../away";
 import { aims, covered, lies, looked, nearest } from "../follow";
 import { beside, Mount, type P3 } from "../mount";
 import { FITS, LINE_DOES, price, says, stepOf, sunny, tell, truths, type Need, type PartId, type StepKey } from "../need";
-import type { Deed } from "../seen";
+import { Seen, type Deed } from "../seen";
 import { Supply } from "../../cars/supply";
 import { B, HALL, local, START, START_LOOK, toLocal, ZONES } from "../plan";
 import { opNumber } from "../ops";
 import { YearSim } from "../simhost";
 import { Plant } from "./helpers";
+import { Guest } from "./own";
 
 /** The part in a man's hands (grip table) by the name the visitor reads. */
 const HELD: Record<string, PartId> = { front_axle: "axles", rear_axle: "axles", frame: "frame", wheel_f: "wheels", wheel_r: "wheels", motor: "motor", hoist_motor: "motor", dash: "dash", tank: "tank", radiator: "radiator", muffler: "muffler" };
@@ -104,4 +105,14 @@ it("a sentence follows the hands in the picture, not the plan (F163, F168, D303)
   expect(says(n, [hand("motor", "bring")]), "nobody carries it alone").toBeNull(); expect(says(n, [hand("motor", "bring"), hand("motor", "bring")])).toBe("Men bring the motor."); expect(says(n, [hand("motor", "bring", true)])).toBe("A man brings the motor on a hoist."); expect(says(n, [hand("motor", "set", true), hand("motor", "bring", true)])).toBe("Men bring the motor on a hoist."); expect(says(n, [hand("motor", "set", true), hand("motor", "set", true)])).toBe("Men lower the motor into the frame.");
   const on = { ...n, part: "muffler" } as Need; expect(says(n, [work(18)]), "nobody bolts on what is not on yet").toBe("A man works on your car."); expect(says(on, [work(18)])).toBe("A man bolts on the dash."); expect(says(on, [work(18), work(18)])).toBe("Men bolt on the dash."); expect(says(on, [work(17)]), "grease cups are too small to be told").toBe("A man works on your car."); expect(says({ ...n, year: "1913" }, [work(4)])).toBe("A man works on your car.");
   for (const [op, [one, more, rest]] of Object.entries(LINE_DOES)) { expect(one, op).toMatch(/s$/); expect(more, op).not.toBe(one); expect(rest, op).not.toMatch(/\d|\.$/); }
+});
+describe("after the change of year (found in the film of 690f22dd)", () => {
+  it("no sentence of the other car stands on", () => {
+    const g = new Guest("1913", 600); g.follow.adopt(2124); g.key("C"); for (let i = 0; i < 90; i++) g.step(1 / 30); expect(g.follow.words().now).toMatch(/^(A man|Men) work/);
+    g.follow.need = { ...g.follow.need!, year: "1914", unit: 713, part: "tank", going: false }; expect(g.follow.words().now).toBe("The chain carries your car on.");
+  });
+  it("who has the part in his arms already does not pick it up", () => {
+    const p = new Plant("1913"), g = new Guest("1913", 600), n = (): Need => p.director.about(2124)!; let f = p.seek(1280), looks = 0; for (; p.t < 1293;) { f = p.step(0.25); const m = f.men.find((q) => q.carrying === "tank" && n().bring.includes(q.id)); if (!m) continue; looks++; g.camera.position.set(m.x - 3, 2, m.z); g.camera.lookAt(m.x, 1.1, m.z); g.camera.updateMatrixWorld();
+      const d = new Seen(g.camera).at(n(), f).find((q) => q.man === m.id); expect(d?.does ?? "bring", `second ${p.t}`).not.toBe("take"); } expect(looks).toBeGreaterThan(10);
+  });
 });
