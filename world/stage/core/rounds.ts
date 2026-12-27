@@ -40,7 +40,7 @@ const TICK = 500, FASTEST = 2.5, EMPTY = 2.5, /** One pace for all, out and home
 /** Seconds between the last hand on a part and the first push, and what the walk back to the bar takes besides the way. */
 const TURN = 0.5, STEP = 1.6;
 /** How far men may hurry: share of the usual seconds. */
-const BRISK = 0.75, HURRY = 0.7, /** From coming home to setting off with a loaded truck (ms). */ SETOFF = 2500;
+const BRISK = 0.75, HURRY = 0.7, /** Down to a part near the ground nobody gets in less: their hands were a quarter of a metre above it when they should have had it (deliver.test.ts). */ STOOP = 0.92, /** From coming home to setting off with a loaded truck (ms). */ SETOFF = 2500;
 
 export function dockAt(k: number): P2 {
   const cols = A.dockCols, X = A.dockX[0] + ((k % cols) + 0.5) * ((A.dockX[1] - A.dockX[0]) / cols);
@@ -193,7 +193,7 @@ d = one ? Math.min(d, t0 - clearMs(K, g) + jobMs(K, g), j + 2 < n ? legs[j + 2].
   const [xd, zd] = dockAt(truck.dock), go = plan.legs[0].t0, dk = deckOf({ x: xd, z: zd, heading: NORTH }, r.row), T0 = Math.max(from + 2600, ...others.filter((o) => o.key !== key && o.round.component === comp).flatMap((o) => o.jobs.filter((q) => q.stop < 0).map((q) => q.down + 2500))), /* one gang at a stock at a time */ one2 = one && r.men.length > 1 ? 2 : 1, list: Job[] = [];
   const course_ = (i: number, unit: number): Carried => ({ comp, unit, from: stock, to: dk, to2: slot[i], over: over(stock, dk) }), each = slot.map((_, i) => { const c = course(course_(i, 0)); return lasts(c) + c.ms.release + c.ms.move; }), room = go - 1800 - T0;
   // as many as they can do if they hurry; the lowest lay there before
-  let hand = 0, need = one2 > 1 ? each[n - 1] / 2 : 0; while (hand < n && (need + each[n - 1 - hand] / one2) * BRISK < room) need += each[n - 1 - hand++] / one2;
+  let hand = 0, need = one2 > 1 ? each[n - 1] / 2 : 0; const least = LOADS[comp].low ? STOOP : BRISK; while (hand < n && (need + each[n - 1 - hand] / one2) * least < room) need += each[n - 1 - hand++] / one2;
   const g = Math.min(1, room / Math.max(1, need)); let t = T0; plan.rest = n - hand;
   for (let i = n - hand; i < n; i++) { const c = course_(i, stocked[stocked.length - 1 - (taken++ % stocked.length)]); list.push({ t, f: g, down: t + jobMs(course(c), g), carried: c, stop: -1, men: one ? [r.men[one2 > 1 ? 1 - (i % 2) : 0]] : inOrder(c).map((k) => r.men[k % r.men.length]) }); t += (each[i] * g) / one2; }
   plan.jobs = [...list, ...plan.jobs]; plan.leave = leaves(plan); plan.seen = from;
