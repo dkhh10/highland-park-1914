@@ -43,6 +43,10 @@ const AT_STOCK = wz(A.dockStockY) - 0.78, STEPS_UP = [3500, 1800];
 const /** A truck pulls over for a car from so far (m), and goes so far sideways for each metre ahead. Estimates. */ SIGHT = 14, STEER = 0.22;
 const PATIENCE = 40, /** So near is the visitor beside it (m, estimate). */ BESIDE = 15, /** and once they are in the aisle: a car that stands there is in everybody's way. */ BRIEF = 12, /** West of this the aisle is too narrow for a car beside a truck: there one waits for the other. */ WEST = wx(792);
 const holds_ = (b: Box, x: number, z: number): boolean => x > b.x0 - 0.2 && x < b.x1 + 0.2 && z > b.z0 - 0.2 && z < b.z1 + 0.2;
+/** Does the line from (x, z) along (dx, dz) go through the box, with a shoulder's room? */
+const meets = (b: Box, x: number, z: number, dx: number, dz: number): boolean => {
+  let u0 = 0, u1 = 1; for (const [p, d, lo, hi] of [[x, dx, b.x0 - 0.2, b.x1 + 0.2], [z, dz, b.z0 - 0.2, b.z1 + 0.2]]) { if (Math.abs(d) < 1e-9) { if (p <= lo || p >= hi) return false; continue; } const m = (lo - p) / d, n = (hi - p) / d; u0 = Math.max(u0, Math.min(m, n)); u1 = Math.min(u1, Math.max(m, n)); } return u0 <= u1;
+};
 const DOCKED = wz(116.5), CLEAR = 5000, ROOMY = 0.55;
 /** A hand truck with its bar: ahead and behind of its middle, half its width (m; world/blender/stage/cars/plant.py). */
 const cart = (x: number, z: number, h: number): Box => { const s = Math.sin(h), c = Math.cos(h), ex = Math.abs(s) * 0.97 + Math.abs(c) * 0.29, ez = Math.abs(c) * 0.97 + Math.abs(s) * 0.29, mx = x - 0.02 * s, mz = z - 0.02 * c; return { x0: mx - ex, x1: mx + ex, z0: mz - ez, z1: mz + ez, cart: true }; };
@@ -455,10 +459,14 @@ export class ChoreoA {
   }
   /** The trucks as things in the way of everybody who does not follow one: deck and bar, turned as they are. Not at the docks: there they stand 0.71 m from middle to middle, and nobody could reach a bar. */
   private carts(): Box[] { return this.rolling.filter((q) => q.z < DOCKED).map((q) => cart(q.x, q.z, q.heading)); }
+  private stood: { id: string; b: Box }[] = []; private stoodOf: unknown = null;
   /** Does the straight way go through the ground of another gang, or through a truck that stands? */
   private crossed(p: Plan, a: { x: number; z: number }, b: { x: number; z: number }): boolean {
-    const L = Math.hypot(b.x - a.x, b.z - a.z), n = Math.ceil(L / 0.3), off = (x: number, z: number): boolean => this.taken.some((q) => q.of !== p && Math.hypot(q.x - x, q.z - z) < q.r) || this.rolling.some((q) => q.id !== p.truck && q.v < 0.05 && holds_(cart(q.x, q.z, q.heading), x, z));
-    for (let i = 1; i <= n; i++) if (off(a.x + ((b.x - a.x) * i) / n, a.z + ((b.z - a.z) * i) / n)) return true; return false;
+    const L = Math.hypot(b.x - a.x, b.z - a.z); if (L < 1e-6) return false; const k = Math.min(1, 0.3 / L), x = a.x + (b.x - a.x) * k, z = a.z + (b.z - a.z) * k, dx = b.x - x, dz = b.z - z, l2 = dx * dx + dz * dz; // from a stride on: he may stand in it now
+    for (const q of this.taken) { if (q.of === p) continue; const u = l2 > 0 ? Math.max(0, Math.min(1, ((q.x - x) * dx + (q.z - z) * dz) / l2)) : 0, X = q.x - x - u * dx, Z = q.z - z - u * dz; if (X * X + Z * Z < q.r * q.r) return true; }
+    if (this.stoodOf !== this.rolling) { this.stoodOf = this.rolling; this.stood = this.rolling.filter((q) => q.v < 0.05).map((q) => ({ id: q.id, b: cart(q.x, q.z, q.heading) })); }
+    for (const q of this.stood) if (q.id !== p.truck && meets(q.b, x, z, dx, dz)) return true;
+    return false;
   }
   /** The ground of all parts that are on their way or soon will be, in this picture. */
   private taken: (Keep & { of: Plan })[] = [];
