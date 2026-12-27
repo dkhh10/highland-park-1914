@@ -131,7 +131,7 @@ class Finder {
       for (let a = 0; a < nxt.length; a++) { const s = nxt[a], j = (s / N) | 0, n = s - j * N, c = this.cost[j][n]; this.cost[j][n] = Infinity; cur[a] = c; this.st[cnt] = s; this.up[cnt] = this.idx[j][n]; this.at[cnt] = t + 1; const e = f(n, j, t + 1, c); if (e < f2) f2 = e; stopAt(n, j, t + 1, c, cnt); cnt++; }
       act = nxt; low = f2; if (f2 >= best && !later.size) break; if (best < Infinity && ![...later.values()].some((l) => l.some((q) => q[1] < best)) && f2 >= best) break;
     }
-    if (bi < 0) { this.why = `t ${t - t0} act ${act.length} later ${later.size} stages reached ${[...new Set(Array.from(this.st.subarray(0, cnt), (q) => (q / N) | 0))].join(' ')} of ${S}`; return null; } const path: number[] = [], stops: { goal: number; come: number; down: number; go: number }[] = [];
+    if (bi < 0) { return null; } const path: number[] = [], stops: { goal: number; come: number; down: number; go: number }[] = [];
     for (let i = bi; i >= 0; i = this.up[i]) { const s = this.st[i], j = (s / N) | 0, n = s - j * N, u = this.up[i]; path.push(n); if (u >= 0) { const j2 = (this.st[u] / N) | 0; if (j2 !== j) { const k = goalAt[j2].get(n)!, e = stages[j2].goals[k], come = this.at[u], go = this.at[i]; stops.push({ goal: k, come, down: Math.max(come + e.down, stages[j2].floor), go }); for (let x = come + 1; x < go; x++) path.push(n); } } }
     return { path: path.reverse(), stops: stops.reverse() };
   }
