@@ -1,6 +1,6 @@
 # Status
 
-## HANDOVER FOR A RESTART (2026-12-27, 11:10). Read this first; it replaces all older "next steps"
+## HANDOVER FOR A RESTART (2026-12-27, 18:05). Read this first; it replaces all older "next steps"
 
 **Read:** this page, `docs/showpiece/brief.md` sections 5 and 6, D259, D260, D265 to D293 in `docs/decisions.md` (D280 on stage-cars, D285 to D287 on stage-men), `docs/showpiece/flaws.md` (F70 to F171), the last reports in `docs/showpiece/critics/`.
 
@@ -12,13 +12,13 @@
 
 **Running**
 - stage-cars (e97b4244 blind better in 4 of 5 views, but 250 ms pictures, late parts doubled, F149 unsolved: not merged). Planning all traffic ahead was proven unfit on paper (D310). Now: only the visitor's own car is kept free, smooth pictures, F172, late parts. Films `delivery3_<commit>/`.
-- stage-men a5fe1260 = showpiece + walking: suite 315 passed, 16 failed (14 known; one shin 0.7 cm over its limit, accepted; one time limit, passes in content). Blocked by F175 (tour does not start), being repaired. Then shell and ride browser tests, into showpiece.
+- Walking is merged (stage-men 4df4fafe, 27 Dec 18:00). Suite on a5fe1260: 315 passed, 16 failed (14 known; one shin 0.7 cm over its limit, accepted; one time limit, since split and green). After it only the tour start and the touch repair changed: their tests and all four browser sets pass. 1913 costs about 14 % more to compute.
 - stage-hall: fair blind repeat done (`interim-2026-12-27-time.md`), 1914 unbroken run of 87e7bfcb clearly best, 1913 skips slightly best, overall no clear win. Now walk8: 1914 unbroken at that pace, men sharp (no long exposure), 1913 as b4c3c8c3, all repairs, window-side cars first (D301), sentences only for what is seen. **Rule: blind films always on the same car, line and span.**
 
-**Walking (stage-men):** walking on planned footprints (D285 to D287; blind better in 3 of 5 pairs, worse slightly in 1: `interim-2026-12-27-walking2.md`).
+**Order of the next merges:** stage-hall and stage-cars each take in showpiece first.
 
 **Next, in order**
-1. stage-men into showpiece when tests show nothing new. Then stage-cars: full suite, look, blind critic, merge. `crowd.bin.gz` is tracked: the merge brings it.
+1. stage-cars: full suite, look, blind critic, merge. `crowd.bin.gz` is tracked: the merge brings it.
 2. stage-hall (walk8): look, blind critic, visitor, full suite, merge only if better than walk5.
 3. Men who overlap or walk through parts and trucks (F160, F169); dash through the rack's side board (F166); yard (F133); remaining red tests; WebGL2 (F94).
 4. Moments M1 to M8 to fresh critics at 8 or more pictures per second. Then slices 3 to 5.
