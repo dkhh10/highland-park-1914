@@ -36,7 +36,7 @@ const TOES = 38 * RAD, OUT = 7 * RAD, TWIST = 48 * RAD;
 /** Least bend of a leg (degrees). */
 const STRAIGHT = 4;
 /** Time constant of the hips' height (s, estimate). */
-const SOFT = 0.045;
+const SOFT = 0.045, /** and quickest he comes up or goes down (m/s) */ RISE = 0.9;
 type Ground = { y: number; at(x: number, z: number, within: number): number } | null;
 
 const A: [number, number, number, number][] = [[0, 0, 0, 0], [0, 0, 0, 0]], H: number[][] = [[0, 0, 0], [0, 0, 0]], R9 = new Float64Array(9);
@@ -103,11 +103,11 @@ export function stride(D: Float32Array, o: number, tail: number, body: string, s
     // where his middle will be when it is down: he goes on meanwhile
     const go = c1 < 0 ? -c1 * T : 0, x = q[0] - (w.vx * go) / kx, z = q[2] - (w.vz * go) / kx; Q[1] = q[1]; Q[0] = x; Q[2] = z; up += m * root(k, curve(KNEE, clamp(c1, 0, 0.5), v) + STRAIGHT + how.bend + low, Q); sum += m; }
   // his hips go there softly, whatever the clip does with them; they never hang higher than the bearing leg reaches
-  const mid = ((H[0][1] + H[1][1]) / 2) * ky, /* who has hold of something stands no taller than his arms reach, as in the clip */ want = Math.min(sum > 0 ? w.y + (up / sum) * ky + mid : s.hips, w.y + Math.max(0, w.top) + mid), was = start ? w.y + mid : s.hips; let y = (fresh ? want : was + (want - was) * (1 - Math.exp(-w.dt / SOFT))) - mid;
+  const mid = ((H[0][1] + H[1][1]) / 2) * ky, /* who has hold of something stands no taller than his arms reach, as in the clip */ want = Math.min(sum > 0 ? w.y + (up / sum) * ky + mid : s.hips, w.y + Math.max(0, w.top) + mid), was = start ? w.y + mid : s.hips; let y = (fresh ? want : was + clamp((want - was) * (1 - Math.exp(-w.dt / SOFT)), -RISE * w.dt, RISE * w.dt)) - mid;
   for (const k of [0, 1]) { const f = F[k]; if (f.air) continue;
     // a leg that is too short lifts its heel, by just so much as it must; the one that bears lets the hips down instead
     const lead = C[k] < 0.3 || F[1 - k].air, most = Math.max(0, 72 * RAD + tilt[k]), top = (more: number): number => { f.more = more; ankle(k, P[k]); return w.y + root(k, STRAIGHT, P[k]) * ky; }, had = Math.min(most, Math.max(0, f.more - 2 * w.dt));
-    if (top(had) < y) { let lo = had, hi = most; if (top(hi) < y) lo = hi; else for (let i = 0; i < 6; i++) { const m = (lo + hi) / 2; if (top(m) < y) lo = m; else hi = m; } const t = top(hi); if (lead && y > t) y = Math.max(t, y - 1.2 * w.dt, w.y - 0.16); }
+    if (top(had) < y) { let lo = had, hi = most; if (top(hi) < y) lo = hi; else for (let i = 0; i < 6; i++) { const m = (lo + hi) / 2; if (top(m) < y) lo = m; else hi = m; } const t = top(hi); if (lead && y > t) y = Math.max(t, Math.min(y, start ? y : was - mid) - RISE * w.dt, w.y - 0.16); }
   }
   s.hips = y + mid; const rise = (y - w.y) / ky; D[tail + 1] = y; s.on = true;
   for (const k of [0, 1]) { const g = k ? G.R : G.L, B = k ? LEG_BONES.R : LEG_BONES.L, f = F[k], old = k ? feet.R : feet.L, p = P[k], hx = H[k][0], hy = H[k][1], hz = H[k][2], yaw = A[k][2], fx = Math.sin(yaw), fz = Math.cos(yaw), pitch = tilt[k] - f.more; f.pitch = tilt[k];

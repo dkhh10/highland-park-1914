@@ -69,7 +69,7 @@ export function lean(D: Float32Array, rows: number, bones: number, body: string,
 export function reachUp(D: Float32Array, rows: number, body: string, aims: { L: Aim | null; R: Aim | null }, give = 0.05): number {
   let top = Infinity;
   for (const side of ["L", "R"] as const) {
-    const g = aims[side]; if (!g || g.shift || g.w < 0.5) continue; const q = plan(D, rows, body, side, g), v = sub(q.want, q.S), l = (q.a + q.b) * FULL, flat = Math.max(0, Math.hypot(v[0], v[2]) - give);
+    const g = aims[side]; if (!g || g.shift || g.w <= 0) continue; const q = plan(D, rows, body, side, g), v = sub(q.want, q.S), l = (q.a + q.b) * FULL, flat = Math.max(0, Math.hypot(v[0], v[2]) - give);
     top = Math.min(top, v[1] + Math.sqrt(Math.max(0, l * l - flat * flat)));
   }
   return top;

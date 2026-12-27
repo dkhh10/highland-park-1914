@@ -59,6 +59,8 @@ const AHEAD = 0.4, HALF = 0.02, CLIMB = 2;
 const OFF = 0.04, LAND = 0.08;
 /** Time constant (s) in which a foot that the walk left on its heel or its ball comes flat (estimate). */
 const FLAT = 0.07;
+/** Steepest a foot stands on its ball (rad), the clip's own raised heel counted in: in a crouch both together stood it on its head. */
+const UPRIGHT = 1.2;
 /** Keeps the feet of one man. Who walks: the bearing foot is held (`down`: 1 left, 2 right foot stands). Who stands: both are on their prints, or on the way there. `rows`: his first number in the palette; x, z: where he is drawn. Returns the metres the legs were too short. Called for every near man in every frame: no garbage unless a leg must be bent. */
 export function plant(D: Float32Array, rows: number, body: string, s: Feet, x: number, z: number, down: number, dt: number, fresh: boolean, still: Stand | null = null, ground: Ground | null = null): number {
   if (!down && !still && s.on && s.L.down !== s.R.down) down = s.L.down ? 1 : 2;   // nobody walks on air: the last foot bears until the next one does
@@ -98,7 +100,7 @@ function one(D: Float32Array, rows: number, f: Foot, G: Leg, B: { thigh: number;
   const c = Math.cos(yaw), n = Math.sin(yaw); if (to) { cx = ax; cz = az; sx = to[0] - ax; sz = to[1] - az; } const wx = cx + sx + c * (ax - cx) + n * (az - cz), wz = cz + sz + c * (az - cz) - n * (ax - cx); f.yaw = yaw; f.off[0] = wx - ax; f.off[1] = wz - az; f.raw = raw; f.down = stands;
   let lx = 0, lz = 0, short = 0, ly = 0, tx = 0, ty = 0, tz = 0;
   if (f.tilt || f.hang) { // the foot comes flat, about its heel or its ball, as the walk ends
-    const k = goes ? Math.exp(-dt / FLAT) : 0; f.tilt = Math.abs(f.tilt * k) < 0.01 ? 0 : f.tilt * k; f.hang = f.hang * k < 1e-3 ? 0 : f.hang * k; const P = Math.cos(f.tilt), S = Math.sin(f.tilt), b = f.tilt < 0 ? T[2] - A[2] : H[2] - A[2], l = b - b * P - A[1] * S; tx = l * Math.sin(raw + yaw); tz = l * Math.cos(raw + yaw); ty = f.hang - b * S + A[1] * P - A[1];
+    const k = goes ? Math.exp(-dt / FLAT) : 0; if (f.tilt < 0) f.tilt = Math.min(0, Math.max(f.tilt, Math.max(0, Math.atan2(hy - by, Math.hypot(bx - hx, bz - hz))) - UPRIGHT)); f.tilt = Math.abs(f.tilt * k) < 0.01 ? 0 : f.tilt * k; f.hang = f.hang * k < 1e-3 ? 0 : f.hang * k; const P = Math.cos(f.tilt), S = Math.sin(f.tilt), b = f.tilt < 0 ? T[2] - A[2] : H[2] - A[2], l = b - b * P - A[1] * S; tx = l * Math.sin(raw + yaw); tz = l * Math.cos(raw + yaw); ty = f.hang - b * S + A[1] * P - A[1];
   }
   if (Math.abs(f.off[0]) + Math.abs(f.off[1]) > 6e-4 || Math.abs(yaw) > 2e-3 || Math.abs(up) > 1e-4 || f.tilt || f.hang) {
     const r = (b: number): number => rows + b * 12, S = at(D, r(B.thigh), G.hip), E = at(D, r(B.thigh), G.knee), W = at(D, o, G.ankle), want: V3 = [wx + tx, W[1] + up + ty, wz + tz], la = Math.hypot(...sub(E, S)), lb = Math.hypot(...sub(W, E)), sw = sub(want, S), full = Math.hypot(...sw), d = Math.min((la + lb) * 0.9985, full), dir = unit(sw), W1 = add(S, dir, d);
