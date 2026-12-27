@@ -1,4 +1,4 @@
-// The visitor's own car of 1913 on its way out, in the drawn plant (F149, F169): for how long is a truck, its load or a man in it, from the push-off to the door? Outlines from above: the car its
+// The finished cars of 1913 on their way out, in the drawn plant (F149, F169): for how long is a truck, its load or a man in it, from the push-off to the door? Outlines from above: the car its
 // frame and four wheels (way.ts), a truck its deck with the bar, a load the points of its own surface below 1.4 m, a man an upright 0.15 m round. More than 3 cm counts.
 import * as THREE from "three/webgpu";
 import type { StageFrame } from "../../contract";
@@ -9,7 +9,7 @@ import { carRects } from "../way";
 import { Plant } from "./helpers";
 import { DECK, MAN } from "./through13";
 
-export interface Out { unit: number; stand: number; /** Seconds: from ready to the push-off, from there to the door, stood on the way. */ wait: number; way: number; stood: number; truck: number; load: number; man: number; any: number; deep: number; /** What, from second to second after the push-off. */ what: string[]; at: number }
+export interface Out { unit: number; stand: number; /** Seconds: from ready to the push-off, from there to the door, stood on the way. */ wait: number; way: number; stood: number; truck: number; load: number; man: number; any: number; tm: number; deep: number; /** What, from second to second after the push-off. */ what: string[]; at: number }
 type R = ReturnType<typeof carRects>[number];
 const cloud = new Map<string, THREE.Vector3[]>(), v = new THREE.Vector3();
 const points = (n: string): THREE.Vector3[] => { let l = cloud.get(n); if (!l) { const g = parts.get(n)?.lods.at(-1)?.getAttribute("position"); l = []; if (g) { const k = Math.max(1, Math.floor(g.count / 160)); for (let i = 0; i < g.count; i += k) l.push(new THREE.Vector3().fromBufferAttribute(g as THREE.BufferAttribute, i)); } cloud.set(n, l); } return l; };
@@ -27,20 +27,20 @@ export function inCar(f: StageFrame, c: { x: number; z: number; heading: number;
     if (m.handling?.load && !m.handling.load.down) { const k = carried(m.handling, m), names = onTruck(m.handling.load.comp, m.handling.load.unit, m.handling.load.from.nose); let d = 0; k.items.forEach((M, i) => { for (const p of points(names[k.mine[i]][0])) { v.copy(p).applyMatrix4(M); if (v.y < 1.4) d = Math.max(d, most((r) => inside(r, v.x, v.z, 0))); } }); add("load", m.id, d); } }
   return out;
 }
-type Inner = { agents: Map<string, { goal: { key: string } | null; moving: boolean }>; leaving: { unit: number; stand: number; s: number }[]; mine?: number | null };
-/** Looks at every car of `units` (null: all) that is pushed out between these seconds. `mine`: that one is the visitor's. */
-export function pushed(from: number, seconds: number, o: { units?: number[] | null; mine?: number | null; dt?: number; plant?: Plant; each?: (f: StageFrame, P: Plant) => void } = {}): Out[] {
-  const P = o.plant ?? new Plant("1913"), dt = o.dt ?? 1 / 30, A = (): Inner => P.director.choreo as unknown as Inner, open = new Map<number, Out & { x: number; z: number; since: number; run: Map<string, [number, number, number]> }>(), done: Out[] = []; A().mine = o.mine ?? null; P.seek(Math.max(0.1, from));
+type Inner = { agents: Map<string, { goal: { key: string } | null; moving: boolean }>; leaving: { unit: number; stand: number; s: number }[] };
+/** Looks at every car of `units` (null: all) that is pushed out between these seconds. */
+export function pushed(from: number, seconds: number, o: { units?: number[] | null; dt?: number; plant?: Plant; each?: (f: StageFrame, P: Plant) => void } = {}): Out[] {
+  const P = o.plant ?? new Plant("1913"), dt = o.dt ?? 1 / 30, A = (): Inner => P.director.choreo as unknown as Inner, open = new Map<number, Out & { x: number; z: number; since: number; run: Map<string, [number, number, number]> }>(), done: Out[] = []; P.seek(Math.max(0.1, from));
   for (let t = 0; t < seconds; t += dt) {
     const f = P.step(dt); o.each?.(f, P);
     for (const c of A().leaving) {
       if (o.units && !o.units.includes(c.unit)) continue; const q = f.cars.find((e) => e.id === c.unit); if (!q) continue; let r = open.get(c.unit);
-      if (!r) { if (c.s > 0.02 || done.some((d) => d.unit === c.unit)) continue; open.set(c.unit, (r = { unit: c.unit, stand: c.stand, wait: 0, way: 0, stood: 0, truck: 0, load: 0, man: 0, any: 0, deep: 0, what: [], at: P.t, x: q.x, z: q.z, since: P.t, run: new Map() })); }
+      if (!r) { if (c.s > 0.02 || done.some((d) => d.unit === c.unit)) continue; open.set(c.unit, (r = { unit: c.unit, stand: c.stand, wait: 0, way: 0, stood: 0, truck: 0, load: 0, man: 0, any: 0, tm: 0, deep: 0, what: [], at: P.t, x: q.x, z: q.z, since: P.t, run: new Map() })); }
       if (c.s <= 0.02) { r.wait += dt; continue; } if (!r.way) r.at = P.t; r.way += dt; if (Math.hypot(q.x - r.x, q.z - r.z) < 0.05 * dt) r.stood += dt; r.x = q.x; r.z = q.z;
-      const l = inCar(f, q); for (const k of ["truck", "load", "man"] as const) if (l.some((e) => e.kind === k)) r[k] += dt; if (l.length) r.any += dt; for (const e of l) { r.deep = Math.max(r.deep, e.deep); const G = A().agents.get(e.id), k = `${e.kind} ${e.id}${G ? ` ${G.goal?.key}${G.moving ? "~" : ""}` : ""}`, w = r.run.get(k); if (w && r.way - w[1] < 0.5) { w[1] = r.way; w[2] = Math.max(w[2], e.deep); } else { if (w) r.what.push(`${k} ${w[0].toFixed(1)}-${w[1].toFixed(1)} (${(w[2] * 100).toFixed(0)} cm)`); r.run.set(k, [r.way, r.way, e.deep]); } }
+      const l = inCar(f, q); for (const k of ["truck", "load", "man"] as const) if (l.some((e) => e.kind === k)) r[k] += dt; if (l.length) r.any += dt; if (l.some((e) => e.kind !== "load")) r.tm += dt; for (const e of l) { r.deep = Math.max(r.deep, e.deep); const G = A().agents.get(e.id), k = `${e.kind} ${e.id}${G ? ` ${G.goal?.key}${G.moving ? "~" : ""}` : ""}`, w = r.run.get(k); if (w && r.way - w[1] < 0.5) { w[1] = r.way; w[2] = Math.max(w[2], e.deep); } else { if (w) r.what.push(`${k} ${w[0].toFixed(1)}-${w[1].toFixed(1)} (${(w[2] * 100).toFixed(0)} cm)`); r.run.set(k, [r.way, r.way, e.deep]); } }
       if (q.x > HALL.door.x + 1.5) { for (const [k, w] of r.run) r.what.push(`${k} ${w[0].toFixed(1)}-${w[1].toFixed(1)} (${(w[2] * 100).toFixed(0)} cm)`); done.push(r); open.delete(c.unit); if (o.units && done.length === o.units.length) return done; }
     }
   }
   return done;
 }
-export const line = (r: Out): string => `car ${r.unit} stand ${r.stand} (${standAt(r.stand).row ? "west" : "east"}) at ${r.at.toFixed(0)} s: waits ${r.wait.toFixed(0)}, way ${r.way.toFixed(0)}, stood ${r.stood.toFixed(0)}; in it ${r.any.toFixed(1)} s (truck ${r.truck.toFixed(1)}, load ${r.load.toFixed(1)}, man ${r.man.toFixed(1)}), deepest ${(r.deep * 100).toFixed(0)} cm`;
+export const line = (r: Out): string => `car ${r.unit} stand ${r.stand} (${standAt(r.stand).row ? "west" : "east"}) at ${r.at.toFixed(0)} s: waits ${r.wait.toFixed(0)}, way ${r.way.toFixed(0)}, stood ${r.stood.toFixed(0)}; truck or man in it ${r.tm.toFixed(1)}, all ${r.any.toFixed(1)} s (truck ${r.truck.toFixed(1)}, load ${r.load.toFixed(1)}, man ${r.man.toFixed(1)}), deepest ${(r.deep * 100).toFixed(0)} cm`;

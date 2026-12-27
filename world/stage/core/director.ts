@@ -45,10 +45,6 @@ export class Director {
   settle(): void { if (this.choreo instanceof ChoreoA) this.choreo.settle(); }
   set guest(p: { x: number; z: number; guided?: boolean } | null) { this.choreo.guest = p; }
 
-  /** The visitor's own car (follow.ts). */
-  get mine(): number | null { return this.choreo instanceof ChoreoA ? this.choreo.mine : null; }
-  set mine(unit: number | null) { if (this.choreo instanceof ChoreoA) this.choreo.mine = unit; }
-
   /**
    * Whom the drawn lines begin with, as seen from (x, z) looking along (dx, dz): in 1913 the man in view who sets out next for
    * a part, in 1914 the nearest car on a chain.

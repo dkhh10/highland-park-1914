@@ -7,7 +7,7 @@ import { Show } from "../../cars/show";
 import { parts } from "../../cars/test/parts";
 import { A, B, CAR, HALL, KIT_AT, KIT_BOX } from "../plan";
 import table from "../ways1913.json";
-import { CIRCLE, FIXED, find, FULL, OWN, ownWay, Room, kerbZ, wayOut, wayToKerb, type Way } from "../way";
+import { CIRCLE, FIXED, find, FULL, Room, kerbZ, wayOut, wayToKerb, type Way } from "../way";
 
 /** Sideways way of the rear axle per metre, tightest circle, largest angle of the front wheels. */
 function measure(w: Way) {
@@ -28,7 +28,6 @@ describe("the way of a car on its wheels", () => {
       expect(w.at(w.total).z, `stand ${k}`).toBeCloseTo(B.streetEndZ + CAR.axle, 0);
     }
   }, 120_000);
-  it("the visitor's own car leaves the stand of the opening by the far lane, and touches nothing", () => { expect(find(12, FULL(), -1, false).nth).toBe(OWN); expect(FULL().blocked(ownWay(12), 0.04, 12)).toBeNull(); expect(ownWay(12).at(40).x - wayOut(12).at(40).x).toBeGreaterThan(0.2); });
   it("is the one the search finds: the table is not out of date (WRITE_WAYS=1 writes it anew)", () => {
     const l = Array.from({ length: 2 * A.perRow }, (_, k) => find(k, FULL()).nth);
     if (process.env.WRITE_WAYS) writeFileSync(resolve(import.meta.dirname, "../ways1913.json"), `${JSON.stringify(l)}\n`); else expect(table).toEqual(l);

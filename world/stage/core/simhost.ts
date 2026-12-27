@@ -156,11 +156,11 @@ export class YearSim {
   async onAway(unit: number, limit: number): Promise<boolean> { while (this.busy) await new Promise((ok) => setTimeout(ok, 2)); this.take(); /* what the last request brought must not be lost */ this.director.guest = null; /* the visitor himself cannot be handed over */ return (await this.away({ seconds: 0, lead: 0, step: 0.1, on: { state: freeze(this.director), t: this.t, unit, limit } })) !== null; }
   private async away(how: Pick<SeekAway, "seconds" | "lead" | "step" | "find" | "on">): Promise<number | null> {
     while (this.busy) await new Promise((ok) => setTimeout(ok, 2)); // the live clock's last request is still on its way
-    const id = ++this.asked, ask: SeekAway = { stage: "seek", id, year: this.year, origin: this.origin, ...how, trucks: "truckNo" in this.director.choreo ? this.director.choreo.truckNo : 0, guest: ((g: { x: number; z: number; guided?: boolean } | null) => g && { x: g.x, z: g.z, guided: g.guided })(this.director.choreo.guest), mine: this.director.mine };
+    const id = ++this.asked, ask: SeekAway = { stage: "seek", id, year: this.year, origin: this.origin, ...how, trucks: "truckNo" in this.director.choreo ? this.director.choreo.truckNo : 0, guest: ((g: { x: number; z: number; guided?: boolean } | null) => g && { x: g.x, z: g.z, guided: g.guided })(this.director.choreo.guest) };
     const r = await new Promise<Sought>((ok) => { this.waiting.set(id, ok); this.worker.postMessage(ask); });
     if ("error" in r) throw new Error(r.error);
     const was = this.director;
-    this.director = thaw(r.state); this.director.finest = was.finest; this.director.guest = was.choreo.guest; this.director.mine = was.mine;
+    this.director = thaw(r.state); this.director.finest = was.finest; this.director.guest = was.choreo.guest;
     this.events = []; this.newest = null; this.viewT = r.viewT; this.t = r.t;
     return r.unit ?? null;
   }
