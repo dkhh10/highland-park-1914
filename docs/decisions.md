@@ -10447,3 +10447,19 @@ After the last part of 1914, up to 50 times life while nobody works on the car (
 **Cause.** The aisle at the windows is too narrow for the simulated rounds: trucks and men go through the finished car. Three rounds on the traffic did not cure it.
 **Decision.** Only when he lets time run: the two men take hold and push the car out at about twice life, for up to 4 s of his time, or less when something comes near; the aisle is left out under the sign "later"; the picture comes back within 6 m before the door. `core/clean.ts` measures on the drawn frame what is inside the car or its men; the worker plays the way out once, picks the moment after which least is inside, puts the simulation back and plays to it. At the pace of life nothing changes, and the traffic itself is as before.
 **Test.** `exit.test.ts`, eight cars at different stands: something inside for 86.3 s of what was shown before, 2.7 s now; no clean moment at the door for five of them (0.2 to 0.7 s each). The picture stands for 0.9 to 2.1 s while the worker plays the way (measured headless on the busy Mac); its steps are 1 s in the aisle and 0.2 s at the door.
+
+### D361: a scene is data, one player shows them all (2026-12-27)
+
+`world/stage/story/scene.ts` says what a scene holds: year and second of the plant, its pace, the way of the eye (or the visitor walks), empty and full hall, paths of light, one sentence, the jolt. `scenes.ts` is the order, `story.ts` the player; it opens with `?story=1`. The old ride and tour are untouched. The plant is only looked at at another pace: nothing under `sim/` changes.
+
+### D362: one man in both years is told, not known (2026-12-27)
+
+w38 (1913) and w66 (1914) both put on wheels, within 4 m of the same spot. Both get the looks of one man (`LOOKS_OF`, `men/cast.ts`: light shirt, light braces, cap); each keeps his own size, his hands are reckoned from it. The page says so behind "?".
+
+### D363: between the years the hall is empty (2026-12-27)
+
+After the tangle men, cars and parts fade; the lines stay on the bare floor; rails and chain come through them; the lines fade; then men and cars. So the lines of 1913 never lie over men of 1914, and the floor itself is seen to change. The sentence says "after months of trying", so that nobody takes the dissolve for one night.
+
+### D364: true speed of the chain is too slow to be seen at once (2026-12-27)
+
+3 cm/s is hardly a movement in the picture. After the jolt the plant runs up to 8 times life until the car is at the man, at the pace of life while his hands work, up to 27 times to the next car, and at the pace of life to the end (all choices). A small clock without a number turns while time is faster. While the plant rests, the men's hands go on breathing and moving (`calm.behind` below nought).

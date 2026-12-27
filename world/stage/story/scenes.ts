@@ -21,13 +21,13 @@ const tangle: Scene = {
 };
 /** 1914: the same floor. The line is at rest; the eye comes down to him; the chain takes hold. From then on the eye does not move. */
 const floor: Scene = {
-  id: "floor", year: "1914", seconds: 33.5,
-  plant: { from: 188, pace: [[0, 0], [8, 0], [8.04, 6], [8.14, 6], [8.2, 0.4], [8.5, 1], [9.8, 1], [10.8, 5], [13.5, 5], [14.8, 1], [21.5, 1], [23.1, 27], [25.7, 27], [27.2, 1]] },
+  id: "floor", year: "1914", seconds: 35.5,
+  plant: { from: 176, pace: [[0, 0], [8, 0], [8.04, 6], [8.14, 6], [8.2, 0.4], [8.5, 1], [9.2, 1], [10, 8], [11.6, 8], [13, 3.5], [14.4, 3], [15.4, 1], [22, 1], [23.6, 27], [26.4, 27], [27.9, 1]] },
   camera: [
     [0, 244.5, 3.4, -120.6, 243.2, 0.3, -129.5, 60],
     [3.4, 244.5, 3.4, -120.6, 243.2, 0.3, -129.5, 60],
     [7.4, 245.7, 1.6, -129.6, 247.2, 0.9, -132.2, 56],
-    [33.5, 245.7, 1.6, -129.6, 247.2, 0.9, -132.2, 56],
+    [35.5, 245.7, 1.6, -129.6, 247.2, 0.9, -132.2, 56],
   ],
   dissolve: 1.4, linesFade: { at: 0.9, over: 1.5 }, fill: { at: 2.1, over: 1.4 }, jolt: 8,
   words: { at: 3, big: "1914", small: "After months of trying, the car comes to the man.", secs: 6 },
