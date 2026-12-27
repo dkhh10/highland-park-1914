@@ -16,7 +16,7 @@ export interface Stance {
   /** His clip takes its steps itself (STEPS_ITSELF): the feet are the clip's. `carried`: he comes into it from the walk or the wait that belongs to it, without taking a stand first. */ own: boolean; carried: boolean;
   x0: number; z0: number; rx: number; rz: number; rh: number; clip: string; px: number; pz: number; vx: number; vz: number; hand: [number, number, number]; lift: number; walked: boolean; /** Pace of his body, how far it swings out beside the way of the choreography, and where that had him last (`glide`; m/s, m, m). */ ux: number; uz: number; gx: number; gz: number; wx: number; wz: number; /** He stands: his feet belong to `print`. */ stands: boolean; print: { L: Print; R: Print };
   /** Does his place move along x and z (-1, 1: which way), told by the choreography's speed, not by the pictures before. */ go: { x: number; z: number };
-  /** The choreography's facing in the last picture; share of the turn to his work he has begun while he still walks; was he bound to a part. */ ph: number; arrive: number; tied: boolean; set: boolean; lastX?: number; lastZ?: number; /** The walk left this foot in the air (1 left, 2 right): it goes to its print first. */ air?: number;
+  /** The choreography's facing in the last picture; share of the turn to his work he has begun while he still walks; was he bound to a part. */ ph: number; arrive: number; tied: boolean; set: boolean; lastX?: number; lastZ?: number; /** The last picture was the first one, or the first after a jump. */ cut?: boolean; /** The walk left this foot in the air (1 left, 2 right): it goes to its print first. */ air?: number;
 }
 const print = (): Print => ({ x: 0, z: 0, up: 0, swing: 1, aim: 0 });
 export const stance = (): Stance => ({ x: 0, z: 0, h: 0, lx: 0, lz: 0, step: -1, dur: 1, left: 0, foot: 0, halves: 1, ex: 0, ez: 0, eh: 0, el: 0, own: false, carried: false, x0: 0, z0: 0, rx: 0, rz: 0, rh: 0, clip: "", px: 0, pz: 0, vx: 0, vz: 0, hand: [0, 1, 0.5], lift: 0, walked: false, ux: 0, uz: 0, gx: 0, gz: 0, wx: 0, wz: 0, stands: false, print: { L: print(), R: print() }, go: { x: 0, z: 0 }, ph: 0, arrive: 0, tied: false, set: false });
@@ -136,7 +136,7 @@ export function stand(s: Stance, p: Pose, clip: ClipName, n: number, dt: number,
   const want = to && to.h !== null && !tied && !walks ? to.h : p.heading + (Math.abs(off) < ABOUT ? off * (1 - s.arrive) : 0) + (tied || walks ? 0 : works ? FACING.work * both(n, 4) : FACING.wait * both(n, 5));
   const [X, Z] = tied || walks ? [p.x, p.z] : place(s, p, clip, n, want, to), rests = !walks && clip !== "sit"; s.lx = s.lz = 0;
   if (fresh) { // the first time, and after a jump of the clock
-    s.h = want; s.x = X; s.z = Z; s.lift = up; s.tied = tied; s.step = -1; s.left = s.ex = s.ez = s.eh = s.el = 0; s.set = true; s.walked = walks; s.stands = rests; s.x0 = s.z0 = 0; s.rx = X - p.x; s.rz = Z - p.z; s.rh = want; s.clip = clip; prints(s, n, X, Z); swings(s); return s;
+    s.h = want; s.x = X; s.z = Z; s.lift = up; s.tied = tied; s.step = -1; s.left = s.ex = s.ez = s.eh = s.el = 0; s.set = true; s.walked = false; s.cut = true; s.lastX = p.x; s.lastZ = p.z; /* `glide` begins anew, at the pace he has: his place before the jump tells none */ s.stands = rests; s.x0 = s.z0 = 0; s.rx = X - p.x; s.rz = Z - p.z; s.rh = want; s.clip = clip; prints(s, n, X, Z); swings(s); return s;
   }
   // no quicker than a man can turn, whatever the choreography says
   const face = (): void => { const e = wrap(want - s.h), most = (tied && walks ? FOLLOW : TURN) * dt; s.h += Math.abs(e) < most ? e : Math.sign(e) * most; };
@@ -158,14 +158,14 @@ export function stand(s: Stance, p: Pose, clip: ClipName, n: number, dt: number,
     s.x = p.x + s.x0; s.z = p.z + s.z0; face(); s.ex = s.x0; s.ez = s.z0; s.eh = wrap(s.h - want); s.walked = walks; s.tied = true;
   } else if (walks) {
     if (s.tied) s.walked = false; s.tied = false;
-    if (!s.walked) { s.ux = s.vx; s.uz = s.vz; s.gx = s.gz = 0; s.wx = s.lastX ?? p.x; s.wz = s.lastZ ?? p.z; }
-    const k = Math.exp(-gone / 0.45), dx = s.walked ? s.x0 : s.x - p.x, dz = s.walked ? s.z0 : s.z - p.z; s.x0 = dx * k; s.z0 = dz * k; glide(s, p, dt); s.x = p.x + s.x0 + s.gx; s.z = p.z + s.z0 + s.gz;
+    if (!s.walked) { s.gx = s.gz = 0; s.wx = s.lastX ?? p.x; s.wz = s.lastZ ?? p.z; const on = s.cut && dt > 0; s.ux = on ? (p.x - s.wx) / dt : s.vx; s.uz = on ? (p.z - s.wz) / dt : s.vz; }
+    const k = Math.exp(-gone / 0.45), held = s.walked || s.cut, dx = held ? s.x0 : s.x - p.x, dz = held ? s.z0 : s.z - p.z; s.x0 = dx * k; s.z0 = dz * k; glide(s, p, dt); s.x = p.x + s.x0 + s.gx; s.z = p.z + s.z0 + s.gz;
     face(); s.walked = true;
   } else {
     s.tied = s.walked = false; s.x = X + s.ex; s.z = Z + s.ez; s.h = want + s.eh;
     if (s.left > 0 && (s.halves > 2 || Math.hypot(s.ex, s.ez) / share(s.left, s.dur) > 0.3)) s.step = 1 - s.left / s.dur;
   }
-  s.stands = rests; s.lastX = p.x; s.lastZ = p.z; if (rests) { prints(s, n, X, Z); swings(s); } return s;
+  if (dt > 0) s.cut = false; s.stands = rests; s.lastX = p.x; s.lastZ = p.z; if (rests) { prints(s, n, X, Z); swings(s); } return s;
 }
 /** Most of the walking clip that shows in a step: a man who waits steps freely; one who works keeps his hands and his back at the work, and bent low he only shuffles, else the upright walk would pull him up. */
 export const STEP = { wait: 0.62, work: 0.36, low: 0.16 } as const;
