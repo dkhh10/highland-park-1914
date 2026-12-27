@@ -143,7 +143,7 @@ export class YearSim {
   async findAway(find: Wanted): Promise<number | null> { return this.away({ seconds: 0, lead: 20, step: 0.1, find }); }
   private async away(how: Pick<SeekAway, "seconds" | "lead" | "step" | "find">): Promise<number | null> {
     while (this.busy) await new Promise((ok) => setTimeout(ok, 2)); // the live clock's last request is still on its way
-    const id = ++this.asked, ask: SeekAway = { stage: "seek", id, year: this.year, origin: this.origin, ...how, trucks: "truckNo" in this.director.choreo ? this.director.choreo.truckNo : 0, guest: ((g) => g && { x: g.x, z: g.z })(this.director.choreo.guest) };
+    const id = ++this.asked, ask: SeekAway = { stage: "seek", id, year: this.year, origin: this.origin, ...how, trucks: "truckNo" in this.director.choreo ? this.director.choreo.truckNo : 0, guest: ((g: { x: number; z: number; guided?: boolean } | null) => g && { x: g.x, z: g.z, guided: g.guided })(this.director.choreo.guest) };
     const r = await new Promise<Sought>((ok) => { this.waiting.set(id, ok); this.worker.postMessage(ask); });
     if ("error" in r) throw new Error(r.error);
     const was = this.director;

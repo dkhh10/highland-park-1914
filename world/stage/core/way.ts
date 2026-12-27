@@ -114,6 +114,8 @@ export class Room {
 const LANE_E = wx(A.rows[0].out), Q = Math.PI / 2;
 /** Where the aisle is long enough he goes nearer to the wall and comes back to that lane before the door: beside the trucks that stand in the aisle there is room for the car and for the man who steers (F149). Middle of the car (m), estimate: 21 cm to the wall, for the nose swings out on the way over. */
 const FAR = wx(814.6);
+/** The stand of the car that the opening follows (ride.ts, STAND): its car keeps to the near lane, where the trucks on their way home are clear of it and the picture was composed. */
+const OPENING_STAND = 12;
 /** Straight on for `run` metres (more than 0), on the way over to the far lane and back if there is room for it; `left`: +1 when the wall is at his left. */
 function along(run: number, off: number, left: 1 | -1): Leg[] {
   const d = FAR - off, n = 10, soft = (e: number): ReturnType<typeof shift> => { const one = shift(e / n); return { legs: Array.from({ length: n }, () => one.legs).flat(), along: one.along * n }; }, /* over by little and little: at once his nose would swing 0.4 m past the lane, into the wall */ out = soft(left * d), back = soft(-left * d); return d > 0.15 && run > out.along + back.along + 3 ? [...out.legs, { go: run - out.along - back.along }, ...back.legs] : [{ go: run }];
@@ -172,7 +174,7 @@ export function find(stand: number, room: Room | null, nth = -1): { way: Way; nt
   for (const back of [false, true]) for (const e of [0, 0.3, -0.3, 0.6, -0.6, 0.9, -0.9]) for (const lane of [0, 0.3, 0.6, 0.9, 1.2]) for (const a of [0.9, 0.6, 1.2, 0.3, 1.5]) {
     const d = LANE_E - lane - (rx + a + T), side = shift(north ? -d : d), z1 = s.z + y * (T + side.along), go = (D.z + e - y * T - z1) * y;
     if (d < -0.01 || (back ? go >= 0 : go < 0)) continue;
-    if (take([{ go: a }, { turn: north ? Q : -Q }, ...side.legs, ...(go > 0 ? along(go, LANE_E - lane, north ? -1 : 1) : [{ go }]), { turn: north ? -Q : Q }, ...street(e, lane)])) return done();
+    if (take([{ go: a }, { turn: north ? Q : -Q }, ...side.legs, ...(go > 0 && stand !== OPENING_STAND ? along(go, LANE_E - lane, north ? -1 : 1) : [{ go }]), { turn: north ? -Q : Q }, ...street(e, lane)])) return done();
   }
   return done();
 }

@@ -13,6 +13,8 @@ import { B, EAST, HALL, local, wx, wz } from "./plan";
 export type Pose = [x: number, y: number, z: number, yaw: number, pitch: number];
 type V3 = readonly [number, number, number];
 /** A scene without a cut: from this moment of the plant (s after the opening state) on, in real time to the first of `to`, fast to the second, real to the third and so on. */
+/** Where the visitor stands on the floor; `guided`: the opening leads him, and the car before him leaves its stand on time. */
+export interface Guest { x: number; z: number; guided?: boolean }
 export interface Scene { from: number; to: number[]; /** How the choreography gets to its beginning: set up so long before (s), then on in such steps (s). When the men take hold depends on it by a second or two. */ lead?: [secs: number, step: number]; /** The car, if not the one of the year. */ car?: number }
 /** Times as fast as life between the moments of work: one value for both years. */
 export const LAPSE = 20;
@@ -188,9 +190,9 @@ export class Ride {
   get scene(): number { return this.warp[this.year].at(this.w).scene; }
   /** The scene after this one, null in the last. */
   /** 1913 he goes on foot among the men, and they keep clear of him as of any visitor (main.ts: `guest`): where he stands now; null in 1914 and when he rises. */
-  get walker(): { x: number; z: number } | null { return this.year === "1913" && this.running && this.done < 0 ? { x: this.foot[0], z: this.foot[1] } : null; }
+  get walker(): Guest | null { return this.year === "1913" && this.running && this.done < 0 ? { x: this.foot[0], z: this.foot[1], guided: true } : null; }
   /** Where he stands at the beginning of the scene of 1913 that starts at that second of the plant: the men are there already when it is set up. */
-  foothold(sec: number): { x: number; z: number } | null { const i = this.year === "1913" ? RIDE["1913"].scenes.findIndex((s) => s.from === sec) : -1; if (i < 0) return null; const p = onFoot(i, 0); return { x: p[0], z: p[2] }; }
+  foothold(sec: number): Guest | null { const i = this.year === "1913" ? RIDE["1913"].scenes.findIndex((s) => s.from === sec) : -1; if (i < 0) return null; const p = onFoot(i, 0); return { x: p[0], z: p[2], guided: true }; }
   get next(): Scene | null { return RIDE[this.year].scenes[this.cut + 1] ?? null; }
   get plant(): number { return this.warp[this.year].at(this.w).p + this.more; }
   get rate(): number { return this.w < this.warp[this.year].end ? this.warp[this.year].at(this.w).rate : this.tail; }

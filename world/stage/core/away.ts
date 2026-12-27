@@ -49,7 +49,7 @@ export function thaw(f: Frozen): Director {
   return f.director;
 }
 
-export interface SeekAway { stage: "seek"; id: number; year: Year; origin: number; seconds: number; lead: number; step: number; /** Trucks go on being counted from here. */ trucks: number; /** Where the visitor stands: the men keep clear of him. */ guest?: { x: number; z: number } | null;
+export interface SeekAway { stage: "seek"; id: number; year: Year; origin: number; seconds: number; lead: number; step: number; /** Trucks go on being counted from here. */ trucks: number; /** Where the visitor stands: the men keep clear of him. */ guest?: { x: number; z: number; guided?: boolean } | null;
   /** Runs on until a car is `lead` seconds before hands are laid on the same step (need.ts), and not longer than `limit`; `seconds` is then not used. `own`: rather this car. (x, z): rather near here. */
   find?: Wanted }
 export interface Wanted { step: StepKey; ahead: number; limit: number; own: number | null; x: number; z: number }

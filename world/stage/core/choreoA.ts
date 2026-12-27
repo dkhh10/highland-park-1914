@@ -36,11 +36,12 @@ const ARM = 0.3;
 const GRASP = 800;
 /** So long before a part is taken from a truck its ground is kept free (ms), and so far beside the middle of a carrier (m). Estimates. */
 /** Half the room that is kept free round the visitor's eyes, less a man's half width (m, estimate). */
-const EYES = 0.58, around = (x: number, z: number, r: number): Box => ({ x0: x - r, x1: x + r, z0: z - r, z1: z + r });
+const EYES = 0.66, around = (x: number, z: number, r: number): Box => ({ x0: x - r, x1: x + r, z0: z - r, z1: z + r });
 /** Line along the stock at the docks where a gang waits, and so long before its truck sets off the man at the bar and the others leave it (ms). Estimates. */
 const AT_STOCK = wz(A.dockStockY) - 0.78, STEPS_UP = [3500, 1800];
 /** So long the men with a finished car wait for the trucks before them (s, estimate). */
-const PATIENCE = 15, /** So near is the visitor beside it (m, estimate). */ BESIDE = 15, /** and once they are in the aisle: a car that stands there is in everybody's way. */ BRIEF = 4, /** West of this the aisle is too narrow for a car beside a truck: there one waits for the other. */ WEST = wx(792);
+const /** A truck pulls over for a car from so far (m), and goes so far sideways for each metre ahead. Estimates. */ SIGHT = 14, STEER = 0.22;
+const PATIENCE = 40, /** So near is the visitor beside it (m, estimate). */ BESIDE = 15, /** and once they are in the aisle: a car that stands there is in everybody's way. */ BRIEF = 12, /** West of this the aisle is too narrow for a car beside a truck: there one waits for the other. */ WEST = wx(792);
 const holds_ = (b: Box, x: number, z: number): boolean => x > b.x0 - 0.2 && x < b.x1 + 0.2 && z > b.z0 - 0.2 && z < b.z1 + 0.2;
 const DOCKED = wz(116.5), CLEAR = 5000, ROOMY = 0.55;
 /** A hand truck with its bar: ahead and behind of its middle, half its width (m; world/blender/stage/cars/plant.py). */
@@ -69,7 +70,7 @@ const PART = (id: string): PartId => (/axle/.test(id) ? "axles" : (id as PartId)
 const LEAVE = { pace: 1.2, round: 1.35, spare: 1.2 } as const;
 export class ChoreoA {
   /** Where the visitor stands; walking men go round him. */
-  guest: { x: number; z: number } | null = null;
+  guest: { x: number; z: number; guided?: boolean } | null = null;
   readonly agents = new Map<string, Agent>();
   readonly men: Agent[] = [];
   cars: CarPose[] = [];
@@ -418,6 +419,20 @@ export class ChoreoA {
       const p = now.get(q.id) ?? null; if (p && t < p.end) return { p, id: q.id, ...truckAt(p, t) };
       const [x, z] = dockAt(p ? p.to : q.dock); return { p: null, id: q.id, x, z, heading: NORTH, v: 0, s: 0, leg: -1 };
     });
+    this.pullOver(t);
+  }
+  /** How far each truck on its way has pulled over (m, to the row), and the moment it was last seen to. */
+  private readonly pulled = new Map<string, number>(); private pulledAt = 0;
+  /** A finished car that is pushed out through the window aisle needs the whole of it but the lane in which trucks stop: whoever is under way pulls over into that lane until it is past, by steering, never sideways on the spot (F149). */
+  private pullOver(t: number): void {
+    const dt = t - this.pulledAt; this.pulledAt = t; if (dt < 0 || dt > 2000) this.pulled.clear(); const row = A.rows[0], lane = wx(row.pocket);
+    for (const q of this.rolling) {
+      const was = this.pulled.get(q.id) ?? 0, room = q.x - lane; if (!q.p || this.guest?.guided || q.z > DOCKED - 4 || room < -0.4 || room > 2.2 || this.jump) { if (was) this.pulled.delete(q.id); continue; }
+      const s = Math.cos(q.heading), comes = this.leaving.some((c) => { if (c.outside || c.s <= 0.02 || c.x < WEST) return false; const dz = c.z - q.z; return Math.abs(dz) < 3.4 || (dz * s > 0 && Math.abs(dz) < SIGHT); });
+      const full = Math.max(0, room), want = comes ? full : 0, by = Math.min(Math.abs(want - was), (STEER * Math.abs(q.v) * Math.min(dt, 500)) / 1000), now = Math.min(full, was + Math.sign(want - was) * by);
+      if (now > 1e-4) this.pulled.set(q.id, now); else this.pulled.delete(q.id); if (now <= 1e-4) continue;
+      q.x -= now; if (dt > 0 && Math.abs(q.v) > 0.1) q.heading += Math.sign(was - now) * s * Math.atan(Math.min(STEER, (Math.abs(now - was) * 1000) / dt / Math.abs(q.v)));
+    }
   }
   /** The timetable waits for its men: no part leaves its place and no truck its stop before they are there (rounds.ts, wait). */
   private waits(t: number): void {
@@ -535,10 +550,13 @@ export class ChoreoA {
   }
   /** When the trucks last looked for the cars that are pushed (ms). */
   private looked = 0;
+  /** The car of the opening goes first: the trucks wait for it from the moment it is to leave its stand. For any car beside a visitor that was worse: they stood in its way. */
+  private near(c: Leaving): boolean { return !!this.guest?.guided && Math.hypot(c.x - this.guest.x, c.z - this.guest.z) < BESIDE; }
   private rolls(t: number): void {
     if (t - this.looked < 700 && t >= this.looked) return; this.looked = t;
+    // in the window aisle they pull over for it (pullOver): there only the west aisle's cars count
     // a car that stands is taken to stand on for as long as they look ahead: they do not know why
-    rollers(this.fleet, this.leaving.filter((c) => c.s > 0.02 && c.outside === 0).map((c) => ({ near: !!this.guest && Math.hypot(c.x - this.guest.x, c.z - this.guest.z) < BESIDE, at: (ms) => c.track.at(Math.min(c.track.total, c.s + (c.v < 0.1 ? 0 : 1.25 * ms) / 1000)) })), t);
+    rollers(this.fleet, this.leaving.filter((c) => c.outside === 0 && (this.near(c) || (c.s > 0.02 && c.x < WEST))).map((c) => ({ near: this.near(c), at: (ms) => c.track.at(Math.min(c.track.total, c.s + (c.v < 0.1 && !this.near(c) ? 0 : 1.25 * ms) / 1000)) })), t);
   }
   private moveLeaving(dt: number): void {
     // one order for all: who has the shorter way to the street goes first (all tracks end alike), so that no two wait for each other
@@ -567,12 +585,14 @@ export class ChoreoA {
           const exit = wx(A.rows[standAt(c.stand).row].out), z = standAt(c.stand).z;
           if (this.leaving.some((o) => o !== c && o.s >= 0.3 && o.outside === 0 && Math.abs(o.x - exit) < 1.5 && Math.abs(o.z - z) < 7)) want = 0;
           // nor into a truck that stands before the stand, or comes there while he turns into the aisle (F149)
-          const turn = c.track.at(4.5), on = [3, 6, 9, 12, 15].map((s) => c.track.at(s)); if (c.waited < PATIENCE && this.rolling.some((r) => Math.hypot(r.x - turn.x, r.z - turn.z) < 3.2 || on.some((q) => Math.abs(r.x - q.x) < 1.14 && Math.abs(r.z - q.z) < 2.4) || (r.v > 0.05 && Math.abs(r.x - turn.x) < 2 && (turn.z - r.z) * Math.cos(r.heading) > 0 && Math.abs(turn.z - r.z) < 9))) want = 0;
+          const turn = c.track.at(4.5), on = [3, 6, 9, 12, 15].map((s) => c.track.at(s)); if (!this.near(c) /* the opening has its time */ && c.waited < PATIENCE && this.rolling.some((r) => Math.hypot(r.x - turn.x, r.z - turn.z) < 3.2 || on.some((q) => Math.abs(r.x - q.x) < 1.14 && Math.abs(r.z - q.z) < 2.4) || (r.v > 0.05 && Math.abs(r.x - turn.x) < 2 && (turn.z - r.z) * Math.cos(r.heading) > 0 && Math.abs(turn.z - r.z) < 9))) want = 0;
           if (c.track.stops.length && this.leaving.some((o) => o !== c && o.s >= 0.3 && o.outside === 0 && !freeFor(c.track, o.track, o.s))) want = 0;
         }
         for (const r of this.rolling) {
           const dx = r.x - c.x, dz = r.z - c.z, fx = Math.sin(c.heading), fz = Math.cos(c.heading), f = dx * fx + dz * fz, l = Math.abs(dx * fz - dz * fx);
-          if (f > 0.2 && f < 3.4 && l < 1.14 && (r.v > 0.05 || c.waited < (c.x < WEST ? PATIENCE : BRIEF))) want = 0;
+          // beside his way, not beside his nose: in the turn it points into the lane of those who go home, and he stopped there with it in their way
+          const on = c.track.at(Math.min(c.track.total, c.s + Math.max(0, Math.min(3.4, f)))), off = Math.abs((r.x - on.x) * Math.cos(on.heading) - (r.z - on.z) * Math.sin(on.heading));
+          if (f > 0.2 && f < 3.4 && l < 1.14 && off < 1.05 && (r.v > 0.05 || c.waited < (c.x < WEST ? PATIENCE : BRIEF))) want = 0;
         }
       }
       const stop = c.track.stops.find((q) => q > c.s + 0.005); // he brakes where he changes to going back, and on again
