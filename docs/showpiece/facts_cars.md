@@ -174,14 +174,14 @@ The place of the part depends on the car and the phase only, so all men of a gro
 At 20 of the 50 stands of the east row the rear axle would lie in a column (12 ft pitch of the cars, 20 ft of the columns, D248); there it lies
 0.35 m farther from the car or 0.65 m nearer (E). Step 1 (both axles) lasts only 3 to 8 s in the simulation, too short for two axles by
 hand: the hands are quicker there, and the part can be on the car a little after the operation has ended. Times are not changed (D108).
-**From the truck to the stand, 1913** (`world/stage/deliver.ts`, `core/rounds.ts`; D277, D278). That truck gangs left the parts stand by stand is
+**From the truck to the stand, 1913** (`world/stage/deliver.ts`, `core/rounds.ts`; D277, D280). That truck gangs left the parts stand by stand is
 sourced (S142 p.761, S143 p.443, `facts_delivery_1913.md`); the men, the stands and the moment each part is down come from the simulation. Estimates:
 all the rest. One man carries a tank, dash, radiator, muffler or two cans, and the two of the round take turns with the truck; two an axle, a frame,
 the wheels (two each, one after the other) and the small parts (box, and pans with the irons on them); four a motor on its cradle. Pace 1.15 m/s; reach,
 grip, lift, set down and let go 0.6, 0.25, 1.1 to 2.6, 1.3 and 0.5 s, down to 0.7 of that in a hurry. Truck 1.0 to 2.5 m/s. 49 trucks, 8 with a rack.
 Not shown honestly: the simulation does not count the way back to the truck. Measured over ten minutes (423 deliveries): 153 down more than
 1 s early (at most 53 s), 59 more than 0.3 s late, 25 of these by more than 3 s, at most 31 s; the other 211 in between. About a quarter to a third of the pieces are loaded by hand; the
-rest is on the truck from the moment its round begins, also when somebody looks at that dock (D278).
+rest is on the truck from the moment its round begins, also when somebody looks at that dock (D280).
 **Hands (E).** No clip exists for lifting from a deck 0.45 m high. The nearest are played: taking up from the kit (`kit_lift`), from the floor
 (`crew_floor`), a wheel from the rack as a radiator from its table (`fetch_lift_r`); arms go to the grips of `deliver.ts`. Drawn palms, 90 s of 1913:
 about 4 % more than 5 cm from their grip, at most 0.17 to 0.25 m (before the grips were set: 35 %, 0.7 m); `deliver.test.ts` holds under 5 % and 0.25 m.

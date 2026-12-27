@@ -8,6 +8,8 @@
 // moving. Reported per version: main thread per frame (choreography, each module, submission) and
 // GPU per frame (sum of its passes). Every frame waits for the GPU before the next one starts: with frames in the
 // queue the work of other programs lands inside our passes, and the version that submits faster looks slower; then the median of the block-by-block differences B - A.
+// "yardstick": passes that do the same work in every picture (bloom, curve and lens). An Apple GPU slows its clock until a picture just fits, so they take
+// between one and two times their shortest. "one clock" is each frame's time with the yardstick at its shortest of this view: compare versions by that.
 
 import { loadavg } from "node:os";
 import { dirname, resolve } from "node:path";
@@ -59,16 +61,17 @@ try {
         const go = async (n: number, k0: number) => { for (let k = 0; k < n; k++) { const a = (k0 + k) / 30; if (P.length > 1) s.move(P[0], P[1], P[2] - a * 0.5, P[3] + Math.sin(a * 2) * 0.12, P[4]); await s.step(1000 / 60); await s.wait(); } };
         await go(6, 0); await s.wait(); await s.passes();
         w.__ms = {};
-        const g: number[] = [];
-        for (let i = 0; i < n; i += 12) { await go(Math.min(12, n - i), 6 + i); g.push(...(await s.passes()).slice(1).map((r: any) => Object.entries(r).reduce((s, [k, v]) => (k === "frame" ? s : s + (v as number)), 0))); }
+        const g: number[] = [], yard: number[] = [];
+        for (let i = 0; i < n; i += 12) { await go(Math.min(12, n - i), 6 + i); for (const r of (await s.passes()).slice(1) as any[]) { g.push(Object.entries(r).reduce((s, [k, v]) => (k === "frame" ? s : s + (v as number)), 0)); yard.push((r.bloom ?? 0) + (r["curve and lens"] ?? 0)); } }
         const ms = Object.fromEntries(Object.entries(w.__ms).map(([k, v]) => [k, (v as number) / n]));
-        return { ms: { ...ms, "main thread": Object.values(ms).reduce((a: number, b: any) => a + b, 0) } as Record<string, number>, gpu: g, info: s.info() };
+        return { ms: { ...ms, "main thread": Object.values(ms).reduce((a: number, b: any) => a + b, 0) } as Record<string, number>, gpu: g, yard, info: s.info() };
       }, { P: [...P], n });
       for (const p of pages) await p.evaluate(async ({ P, y }) => { const s = (window as any).__stage; if (P.length > 1) s.look(...P); else await s.rideTo(y, P[0]); for (let i = 0; i < 8; i++) await s.step(1000 / 60); }, { P: [...P], y });
       const R: Awaited<ReturnType<typeof run>>[][] = [[], []];
       for (let b = 0; b < blocks; b++) for (const k of b % 2 ? [1, 0] : [0, 1]) R[k].push(await run(pages[k], n));
-      const get = (r: (typeof R)[0][0], k: string) => (k === "GPU" ? med(r.gpu) : (r.ms[k] ?? 0));
-      const keys = ["main thread", ...new Set(R.flat().flatMap((r) => Object.keys(r.ms)).filter((k) => k !== "main thread")), "GPU"];
+      const short = med(R.flat().flatMap((r) => r.yard), 0.05);
+      const get = (r: (typeof R)[0][0], k: string) => (k === "GPU" ? med(r.gpu) : k === "yardstick" ? med(r.yard) : k === "one clock" ? med(r.gpu.map((v: number, i: number) => (v * short) / r.yard[i])) : (r.ms[k] ?? 0));
+      const keys = ["main thread", ...new Set(R.flat().flatMap((r) => Object.keys(r.ms)).filter((k) => k !== "main thread")), "GPU", "yardstick", "one clock"];
       console.log(`${y} ${c} ${W}x${H}, load ${loadavg()[0].toFixed(0)}, A ${JSON.stringify(R[0][0].info)}, B ${JSON.stringify(R[1][0].info)}`);
       for (const k of keys) {
         const a = R[0].map((r) => get(r, k)), b = R[1].map((r) => get(r, k)), d = b.map((v, i) => v - a[i]);

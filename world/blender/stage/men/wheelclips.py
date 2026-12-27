@@ -114,7 +114,7 @@ def wheel_lift(B, nut):
     # hands: where the table has them; before, the far one hangs; afterwards they go to where the nut is started
     hang = {k: free_hand(B, R, r, k) for k in "LR"}; side = (("L", "left"), ("R", "right")); H, W_ = {}, {}
     # afterwards the left palm goes to the tyre, where it steadies the wheel, the right one towards the pocket with the nut (wheel_pocket)
-    fm = lambda k, f, o: (lambda x, y: np.stack([x, y, np.cross(x, y)], 1))(across(J, k, f, o), unit3(o)); q0 = Rn[0]; tyre, away = on_tyre(52); Pn = fk(J, Rn, rn); after = {"L": (tyre - away * .0135, away, np.array([-.2, .1, 1.])), "R": (Pn[0] + q0 @ np.array([-.20, .06, .0]), q0 @ np.array([.75, 0, .65]), q0 @ np.array([.1, -1., .35]))}
+    fm = lambda k, f, o: (lambda x, y: np.stack([x, y, np.cross(x, y)], 1))(across(J, k, f, o), unit3(o)); q0 = Rn[0]; tyre, away = on_tyre(52); Pn = fk(J, Rn, rn); after = {"L": (tyre - away * .0135, away, np.array([-.2, .1, 1.])), "R": (Pn[0] + q0 @ POCKET_AT, np.array([1., 0, -.10]), np.array([.1, -.35, 1.]))}
     grips_ = {(k, i): (inv[i] @ (np.array(F[ix[i]][name]["p"]) - mp[i]), fm(k, inv[i] @ np.array(F[ix[i]][name]["fingers"]), inv[i] @ np.array(F[ix[i]][name]["out"]))) for k, name in side for i in range(T) if F[ix[i]][name]}
     ia, ib = PAD + int(.82 * r1 * FPS), PAD + int(round(r1 * FPS)); over_ = ramp(t, .82 * r1 - .02, r1)
     for k, name in side:
@@ -155,6 +155,30 @@ def film(path, B, R, r, mp, my, hub, times, yaw=.6, cell=(1.35, 2.0), cols=8, pi
         if hub is not None: w, f = torus(hub[i]); P.append((w @ M.T + o, f, (.10, .10, .11)))
         q = np.array([[-.62, -.005, -.55], [.62, -.005, -.55], [.62, -.005, .55], [-.62, -.005, .55]]); P.append((q @ M.T + o, np.array([[0, 2, 1], [0, 3, 2]]), (.25, .25, .25)))
     h = cell[1] * rows; preview(path, P, (0, 1.85 - h / 2, 40), (0, 1.85 - h / 2, 0), fov=float(np.degrees(2 * np.arctan(h / 2 / 40))), W=W, H=int(W * h / (cell[0] * cols)), ss=2, nao=3)
+
+
+POCKET_AT, POCKET_IN = np.array([-.195, .045, .085]), 15   # opening of the side pocket seen from the pelvis (m: to his right, up, forward), frames from there to the hub or back (estimates)
+def wheel_pocket(B, nut, wr):
+    """Between nut and wrench: the hand goes from the hub to the side pocket on his right hip (wheel_fetch) and comes back with the wrench (wheel_draw). Played backwards it takes the nut out and
+    puts the wrench away. The hand runs above the thigh, the elbow behind it, and the wrench stands up out of the fist until it tips over to the hub. Until 26 December the pocket was behind the hip
+    and the joints were turned straight from one pose to the other: squatting, the arm hung stiffly behind him and hand and wrench went through the thigh (F108). Pocket and way are estimates."""
+    J = B.J; (Rn, rn, _), (Rw, rw, dw) = nut, wr; n = POCKET_IN; u = np.linspace(0, 1, n); u = u * u * (3 - 2 * u); arm = [i for i, b in enumerate(BONES) if b.endswith(".R") and not b.startswith(("thigh", "shin", "foot", "toe"))]
+    P = fk(J, Rn[0], rn[0]); q = Rn[0][0]; at = P[0] + q @ POCKET_AT; frame = lambda a, o: (lambda o_, a_: np.stack([a_, o_, np.cross(a_, o_)], 1))(unit3(o), unit3(np.asarray(a, float) - unit3(o) * (np.asarray(a, float) @ unit3(o))))
+    up, inw = unit3([.06, 1., .30]), np.array([1., 0, -.10]); own = lambda R, r: (lambda p, h: (p + R[h] @ (hand_frame(J, "R")[1] - J[h]) + R[h] @ hand_frame(J, "R")[0][:, 2] * .0105, R[h] @ hand_frame(J, "R")[0]))(fk(J, R, r)[BI["hand.R"]], BI["hand.R"])
+    def way(R1, r1, pose):
+        """From the pocket to the first picture of a clip: the body eased over, the palm on a bow over the thigh, the arm solved for it, its end made equal to that of the clip."""
+        body_, r_ = np.repeat(R1[None], n, 0), np.repeat(r1[None], n, 0); r_ = rn[0] + (r1 - rn[0]) * u[:, None]
+        for i in range(len(BONES)):
+            if i not in arm: body_[:, i] = np.einsum("tij,jk->tik", rexp(rlog((R1[i] @ Rn[0][i].T)[None]) * u[:, None]), Rn[0][i])
+        g1, H1 = own(R1, r1); A0, A1 = frame(-up, inw), frame(H1[:, 0], H1[:, 2]); sg = np.sign(A1[:, 0] @ H1[:, 0]); D = rlog((A1 @ A0.T)[None])[0]; bow = np.sin(np.pi * u)
+        def hands(t): M = rexp((D * u[t])[None])[0] @ A0; return [("R", at * (1 - u[t]) + g1 * u[t] + np.array([-.02, .075, 0]) * bow[t], M[:, 0] * sg, M[:, 1], np.array([-.55, .05, -1.]) * (1 - u[t]) + np.array([-1., -.7, -.45]) * u[t], pose)]
+        B.fixed = True; Q, r_ = B.reach(body_, r_, hands, it=0); B.fixed = False
+        for i in arm: Q[:, i] = np.einsum("tij,tjk->tik", rexp(rlog((R1[i] @ Q[-1, i].T)[None]) * (u ** 2)[:, None]), Q[:, i])
+        return Q, r_
+    Rf, rf = way(Rn[0], rn[0], "part"); Rf, rf = Rf[::-1].copy(), rf[::-1].copy(); Rd, rd = way(Rw[0], rw[0], "wrench"); T = n; h = BI["hand.R"]
+    x = dw["shaft"]; a = np.cross(x, np.roll(x, -4, 0)); a *= np.sign(a @ a[np.argmax(np.linalg.norm(a, axis=1))])[:, None]; a = a.sum(0); a *= np.sign(a[1] + 1e-6); k = unit3(a - x[0] * (x[0] @ a)); M = np.stack([x[0], np.cross(k, x[0]), k], 1)
+    H = np.array([fk(J, Rd[t], rd[t])[h] for t in range(T)]); mine = Rw[0][h].T; F = np.einsum("tij,jk->tik", Rd[:, h], mine @ M); A = H + np.einsum("tij,j->ti", Rd[:, h], mine @ (dw["nut"] - fk(J, Rw[0], rw[0])[h])); part = np.broadcast_to([0, HUB_Y, .50], (T, 3))
+    return (Rf, rf, dict(nut=NUT, part=part)), (Rd, rd, dict(nut=dw["nut"], frame=F, at=A, part=part, hits=[dict(phase=.96, hand="R", kind="set", gain=-6.)]))
 
 
 def all_(B, m):

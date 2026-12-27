@@ -66,7 +66,8 @@ owed (`restOwed`), and nearly everybody waits longer than that. Waiting is large
 | One stock of wheels in the simulation is shown as four: rows between lines 1 and 2, between 2 and 3 and west of line 3, and the wheels of the man east of line 1. Together they are the simulated number | two chutes between the lines: S001 plan; the split and the places: estimate |
 | The man east of line 1 has no room for a row (wall): he rolls his first wheel up by hand along the last 1.35 m north of the hub, after his hand has lain on it for 0.6 s (`ALONG`, `HOLD` in `wheels.ts`). Where it comes from before that is not shown | estimate; known gap |
 | The ride, 1913: the visitor goes on foot, eyes 1.64 m above the floor, steps of 0.68 m that raise them by 0.012 m, at most 1.25 m/s, slower where time runs fast (`core/ride.ts`); one way along the window side of one car, with the light behind him: where time is left out he and the car stand still; where he stands at each job is chosen for the view | estimate; walking of today's adults, no source for a visitor of 1913 |
-| The ride, change of year: the men of 1914 who wait within 7 m ahead of the visitor and 1.6 m beside his way walk the last 1.9 m down the line to their places, in 1.55 s, each up to 0.1 s later than another; all others are simply there (`core/change.ts`) | estimate; staging, no source says how a shift took its places |
+| The ride, change of year: the empty hall of 1914 with its line goes over into the hall at work, in 1.1 s from the visitor on; the men are seen at their places from the first moment (`core/change.ts`). Only in the free walk with a car of one's own do the men who wait within 7 m ahead and 1.6 m beside him walk the last 1.9 m to their places, in 1.55 s | estimate; staging, no source says how a shift took its places |
+| The ride, 1914: he stands above line 1 (eye 2.2 m) while the car goes out under him to its motor; then goes with it, 1.05 m behind its middle, 2.42 m above the floor; at the front wheels he comes off on the left, goes round the man there (2.4 to 2.5 m) and stays 3 m ahead of the car; from the same place he sees it finished, lets it by and goes after it on the floor (1.64 m) to 2.8 m outside the wall (`STANDS` in `core/ride.ts`). Over the heads because on the floor beside the line men's backs hid the wheels (search over places, and a draft film) | estimate; places of the camera, not of a visitor of 1914 |
 | Finished cars roll without a skid (`way.ts`): the rear axle follows the way, circle 2.8 m at the rear axle, 42 degrees at the front wheels, turned over 0.9 m of way; where the aisle is too short the men shift the car back, some more than once; 4 cm of room or more to walls, columns, shafts, cars and every kit, at all 100 stands. A kit lower than 0.25 m may pass between the wheels | wheelbase 100 in and tread 56 in: S001 p.20. Turning circle: estimate, no figure found (S131 gives neither circle nor lock). Reason for 2.8 m: with 3.0 m 22 of the 100 stands have no way out, with 3.27 m 41 have none. Shifting back: estimate |
 | Lanes along the window wall (1913): finished cars X 813.8, returning trucks X 815.1, men beside a truck on the side away from the piers | estimate; free of the piers (face X 818.0), checked in motion |
 | How fast a man turns: walking 183, standing 149, with a load 126 degrees a second; from 126 degrees on he stops and turns first | estimate within measured values of today's healthy adults, Sensors 2022, 22, 9322, table 2 (row in facts_men.md) |
@@ -309,6 +310,66 @@ Targets: main thread 6 ms, met in all four views; GPU 11 ms, not met (best quart
 - **GPU numbers count only when every frame waits for the GPU.** With frames in the queue the work of other programs lands inside
   our passes. The table of 22 December that stood here before (13.8 ms) was measured with a queue.
 
+### Men in motion, the GPU's clock (26 December)
+
+Before is 9163518b. M2, 2560 x 1440 unless said otherwise; torn outlines at 1600 x 900.
+
+**Why men broke up.** One part off at a time, consecutive pictures of the 1913 aisle: the teeth stay without occlusion, reflections, haze and at full render size, and go without
+history. A place kept its past unless a nearer thing *that moved* had left it; a leg or a cart that comes out from behind a man who *stands* took his dark
+edge along once in every picture. Now the past is dropped where the two have moved differently (more than 0.3 pixels), whichever of them it was. The steps of one to two pixels that
+remained are the coarse pixels themselves (0.55): men's outlines are drawn once more at the size of the finished picture, four samples a pixel, and what is man and
+what is not are gathered apart and put together along that line. Not a cause: the place of a man a frame ago. In 300 pictures of each year no man was given another man's; those
+beyond 14 m who stand are posed every second or third picture, and their last pose is the one that was shown.
+
+`core/test/torn.ui.ts` counts pixels at the outlines that nothing in the settled picture of the same poses explains:
+
+| % of the outlines | man walks past at 3 m | across 1913 | end 1913 | aisle 1913 | start 1914 |
+|---|---|---|---|---|---|
+| before | 0.81 | 0.83 | 0.45 | 0.15 | 0.32 |
+| now | 0.38 | 0.50 | 0.35 | 0.05 | 0.17 |
+| limit | 0.6 | 0.65 | 0.4 | 0.1 | 0.25 |
+
+**The clock.** Passes that do the same work in every picture (bloom, curve and lens: the yardstick) take between 1.4 and 2.0 ms within one minute: the chip lowers its clock until a
+picture just fits. The GPU milliseconds of one view therefore range from 10.5 to 15 and say little. Divided by the yardstick ("one clock", `tools/stage_ab.ts`) the
+quarters lie 0.3 ms apart instead of 3. Medians, before and now by turns, load 160 to 170:
+
+| ms | GPU as read | | at one clock | |
+|---|---|---|---|---|
+| | before | now | before | now |
+| 1913 start | 13.53 | 15.46 | 11.44 | 11.94 |
+| 1913 along | 13.45 | 14.91 | 10.83 | 11.68 |
+| 1913 near | 15.49 | 16.66 | 10.35 | 11.25 |
+| 1913 across | 14.87 | 15.83 | 11.43 | 11.33 |
+| 1913 end | 16.10 | 15.77 | 12.00 | 11.97 |
+| 1913 between | 16.78 | 18.00 | 12.17 | 11.96 |
+| 1914 start | 14.06 | 13.60 | 13.27 | 12.88 |
+| 1914 along | 14.41 | 14.97 | 10.69 | 10.97 |
+| 1914 near | 12.34 | 13.44 | 11.04 | 11.22 |
+| 1914 across | 13.97 | 14.29 | 10.04 | 10.47 |
+| 1914 end | 13.38 | 14.82 | 10.68 | 11.08 |
+| 1914 between | 13.86 | 14.17 | 10.21 | 10.72 |
+
+The governor took a slow clock for a dear scene and went down to pictures that saved nothing. It now reads its time by the yardstick. What the steps save at one clock (1914 start, 1914 between,
+1913 start, 1913 between; frame 13.3, 10.9, 13.1, 13.3): 0.52 and 0.95 of the size 0.67, 0.54, 0.23, 0.16; 0.46 and 0.8: 1.64, 1.95, 1.27, 0.88; 0.42 and 0.7: 2.27, 2.41, 2.90, 0.82. Men's two finest meshes at
+half their distances: 1.18, 0.22, 0.07, 1.28, and no difference that can be seen side by side at 3 m. So men get coarser meshes sooner (`core/detail.ts`): 0.65 of the distance at the start, 0.4 below it. Two steps down are left, 0.52 (6 %) and 0.46 (13.5 %): with steps of 3 % the governor could not tell a gain from noise and wandered. The meshes of the cars save as much again, but the straps of the tank and the round of the tyres go: not used.
+Outlines cost 0.5 ms and 0.4 more in the scene pass, which overlaps with them. Vertices send the place once instead of four times (`light()` in `pipeline.ts`): -0.9 ms at the 1914 start, not measurable elsewhere.
+
+In 1913 the late pictures come from the main thread: it reads 17 to 20 ms while the GPU needs 11 to 13. The governor went down for that as well. Now it goes down only when the GPU is the slower of the two,
+and a slow main thread does not keep it from coming back to its start.
+
+Live, the ride with one car, Chrome window. Median 16.7 and p95 33.3 to 33.5 ms in every run of the table.
+
+| | load | levels, share of the ride (render size) | longest picture, over 100 ms |
+|---|---|---|---|
+| before | 86 to 169 | 3 to 6 (0.48 to 0.42): 100 % | 150 ms, 5 |
+| before | 62 to 50 | 4 and 5 (0.46, 0.44): 85 % | 100.2 ms, 1 |
+| before | 64 to 74 | 2 (0.50) 41 %, 4 (0.46) 46 % | 83 ms, 0 |
+| before | 37 to 98 | 5 (0.44): 78 % | 83 ms, 0 |
+| now | 86 | 0 (0.55) 55 %, 1 (0.52) 45 % | 83 ms, 0 |
+| now | 73 to 96 | 0 (0.55) 52 %, 1 (0.52) 48 % | 83 ms, 0 |
+
+Nine more runs with earlier forms of the governor: four of them had one to three pictures over 100 ms (up to 184), at loads of 27 to 165. None fell on a change of level where that was recorded; the cause is not found.
+
 ### Edges, light on the men, tone curve (round 4)
 
 Torn edges: share of the picture that differs by more than 24 of 255 from the same moment settled, 1600x900, 60 steps a second. Old view of the aisle with one
@@ -357,7 +418,7 @@ Switching a pass off, by turns with the full picture (1914 start, before cars ro
 steps 0.17, glow 0.17 ms. What bought least was a drift of the colours towards the corners: dropped (two reads of the full picture; its saving is
 not measured on its own). Occlusion and reflections stay at every level, because the floor changes its tone without them.
 
-`core/governor.ts` moves between nine levels: render scale 0.67 / 0.61 / **0.55 (start)** / 0.52 / 0.50 / 0.48 / 0.46 / 0.44 / **0.42 (lowest)**; below the start the
+(Levels and savings of 23 December; replaced on 26 December, see above.) `core/governor.ts` moved between nine levels: render scale 0.67 / 0.61 / **0.55 (start)** / 0.52 / 0.50 / 0.48 / 0.46 / 0.44 / **0.42 (lowest)**; below the start the
 settled picture goes from 1 to 0.70 of the window's size and the haze to half its steps. Against the start the levels save (1914 start, by turns):
 0.83, 1.29, 1.79, 2.28, 2.63, 3.16 ms; the two finer ones cost 1.19 and 2.21 ms more. In 1913 the same run was too disturbed to give numbers.
 - Down: more than 15 % of 90 frames late **and** the lower quarter of our own GPU times above 12.5 ms. A step that does not shorten our passes is given back.

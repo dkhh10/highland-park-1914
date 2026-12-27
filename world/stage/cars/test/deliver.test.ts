@@ -49,7 +49,7 @@ describe("1913: from the truck to the floor", () => {
     expect(new Set(all.map((w) => w.comp)).size).toBe(Object.keys(LOADS).length); expect(AT_CAR.length).toBe(4);
     expect(l.filter(([, w]) => w.bare.length).map(([k, w]) => `${w.comp} ${k}: ${w.bare[0]}`)).toEqual([]);
     for (const w of all) { expect(w.step, `${w.comp} at stand ${w.stand}`).toBeLessThan(HAND); expect(w.start, w.comp).toBeLessThan(0.03); expect(w.end, w.comp).toBeLessThan(0.03); expect(w.truck, w.comp).toBeLessThan(0.02); expect(w.off, w.comp).toBeLessThan(0.12); }
-    // Down at the moment of the simulation, or earlier where the gang could not be at the next stand in time otherwise; later only when its men came home late from the round before (D278). Measured, not hidden.
+    // Down at the moment of the simulation, or earlier where the gang could not be at the next stand in time otherwise; later only when its men came home late from the round before (D280). Measured, not hidden.
     expect(n((x) => x > 3) / all.length).toBeLessThan(LATE);
   });
 });
