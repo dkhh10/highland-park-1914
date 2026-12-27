@@ -310,6 +310,7 @@ function beside(dt: number): void {
   if (!ride.running) sims[year].director.finest = follow.rate > 1 ? FINEST : 0;
   visitor.rooted = change.rooted;
   for (const y of ["1913", "1914"] as const) if (sims[y].ready) sims[y].director.guest = ride.running ? (y === "1913" ? ride.walker : null) : (entered || tour.running) && !follow.leading /* he stands on his car, not on the floor */ && !visitor.fly && visitor.y < 2.2 ? visitor : null;
+  if (sims["1913"].ready) sims["1913"].director.mine = ride.running || tour.running ? null : follow.own["1913"];
   wordsTick(dt);
   traceTick(dt);
 }

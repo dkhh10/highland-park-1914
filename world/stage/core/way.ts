@@ -150,8 +150,11 @@ const BY_SHAFT: Record<number, (typeof WEST)[number]> = {
 };
 /** Out of a stand of 1913, to the lane, through door D and down the street: the first of these ways that touches nothing, with every other stand taken and all kits beside it. */
 export function wayOut(stand: number): Way { let w = ways.get(stand); if (!w) ways.set(stand, (w = find(stand, null, FOUND[stand]).way)); return w; }
+/** The visitor's own car from the stand of the opening goes in the far lane like all others: in the near one no truck can stand at its stop while it goes by. */
+export const ownWay = (stand: number): Way => (stand === OPENING_STAND ? (own ??= find(stand, null, OWN, false).way) : wayOut(stand));
+let own: Way | undefined; /** Found and checked by way.test.ts. */ export const OWN = 7;
 /** The search itself; with `nth` only that one of the ways is made, and not asked whether it touches anything. */
-export function find(stand: number, room: Room | null, nth = -1): { way: Way; nth: number } {
+export function find(stand: number, room: Room | null, nth = -1, near = stand === OPENING_STAND): { way: Way; nth: number } {
   const s = standAt(stand), h = standHeading(s.row), T = QUARTER(), rx = s.x - Math.sin(h) * CAR.axle, from: Rear = { x: rx, z: s.z, h };
   const street = (e: number, lane: number): Leg[] => [{ go: lane + 0.05 }, { turn: -Q }, { go: Math.abs(B.streetEndZ - (D.z + e + T)) }];
   let best: Way | null = null, bestGap = -1, n = -1, bestN = -1;
@@ -174,7 +177,7 @@ export function find(stand: number, room: Room | null, nth = -1): { way: Way; nt
   for (const back of [false, true]) for (const e of [0, 0.3, -0.3, 0.6, -0.6, 0.9, -0.9]) for (const lane of [0, 0.3, 0.6, 0.9, 1.2]) for (const a of [0.9, 0.6, 1.2, 0.3, 1.5]) {
     const d = LANE_E - lane - (rx + a + T), side = shift(north ? -d : d), z1 = s.z + y * (T + side.along), go = (D.z + e - y * T - z1) * y;
     if (d < -0.01 || (back ? go >= 0 : go < 0)) continue;
-    if (take([{ go: a }, { turn: north ? Q : -Q }, ...side.legs, ...(go > 0 && stand !== OPENING_STAND ? along(go, LANE_E - lane, north ? -1 : 1) : [{ go }]), { turn: north ? -Q : Q }, ...street(e, lane)])) return done();
+    if (take([{ go: a }, { turn: north ? Q : -Q }, ...side.legs, ...(go > 0 && !near ? along(go, LANE_E - lane, north ? -1 : 1) : [{ go }]), { turn: north ? -Q : Q }, ...street(e, lane)])) return done();
   }
   return done();
 }

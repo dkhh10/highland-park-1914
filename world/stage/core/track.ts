@@ -42,6 +42,13 @@ export class Track {
     this.total = this.s[this.s.length - 1] ?? 0;
   }
 
+  /** The same way, but between `from` and `to` (m along it) by these points; up to `from` nothing changes, so that whoever is under way on it can go over to it. */
+  detour(from: number, to: number, by: P2[], radius: number): Track {
+    const t = new Track([], 0), add = (p: P2): void => { const q = t.pts[t.pts.length - 1], d = q ? Math.hypot(p[0] - q[0], p[1] - q[1]) : 0; if (q && d < 1e-4) return; t.s.push(q ? t.s[t.s.length - 1] + d : 0); t.pts.push(p); };
+    this.pts.forEach((p, i) => { if (this.s[i] < from) add(p); }); new Track([this.point(from), ...by, ...(to < this.total ? [this.point(to)] : [])], radius).pts.forEach(add); this.pts.forEach((p, i) => { if (this.s[i] > to) add(p); });
+    (t as { total: number }).total = t.s[t.s.length - 1] ?? 0; return t;
+  }
+
   point(s: number): P2 {
     const S = this.s, P = this.pts;
     if (s <= 0 || P.length < 2) return P[0];

@@ -10416,7 +10416,7 @@ In the opening of 1913 the eye walks among the men, but the choreography did not
 
 ### D310: 1913, a timetable for the trucks was planned ahead; on this ground it is not feasible with the finished cars (2026-12-27)
 
-**What was tried.** `core/timetable.ts` plans all rounds ahead, as a railway does: lanes in cells of 0.55 m, a quarter of a second a step, a place belongs to one truck with its gang or one pushed car. Cars are entered first, then each round whole (all stops, the way home, a dock), by the moment its first part is due. It is **not connected to the drawing**. Repeat with `tools/timetable_proof.mts`; ten simulated minutes, seed 1. "Late" is more than 3 s after `dropT`; the limit of deliver.test is 12 %.
+**What was tried.** `core/timetable.ts` plans all rounds ahead, as a railway does: lanes in cells of 0.55 m, a quarter of a second a step, a place belongs to one truck with its gang or one pushed car. Cars are entered first, then each round whole (all stops, the way home, a dock), by the moment its first part is due. It was **never connected to the drawing** and is taken out again; it lies in commit 7ee59f95 (`core/timetable.ts`, `tools/timetable_proof.mts`). ten simulated minutes, seed 1. "Late" is more than 3 s after `dropT`; the limit of deliver.test is 12 %.
 
 | Case | Parts late | Overlap over 10 cm in 600 s |
 |---|---|---|
@@ -10429,3 +10429,20 @@ In the opening of 1913 the eye walks among the men, but the choreography did not
 **What is short.** Not the men, not the stands: with one truck at a stand and an empty floor a workable order leaves 7.8 % late. It is the width of the aisle while a car is on its way. South of stand 35 the car goes by the wall and the pocket beside the stands stays free; from stand 36 to 49 it takes pocket and lane, and the streams from south and north meet at door D. If only trucks are planned and the cars go as they do now, a car is in a truck in 428 of 600 s.
 
 **Limits.** This is no proof for every possible plan. Rounds are planned one after the other and not changed again; a truck passes its stops once, northward, at 2.2 m/s or stands still; a car leaves as soon as its men hold it. The row with 25.9 % depends least on the order of planning. The truck/car seconds that remain in the first row are a fault of the planner, cause not looked for. Three rounds of the first row found no way at all and are missing from its share. Cost: 0.2 to 0.5 s a round, too slow for the picture loop. Speeds, work and margins in `MARKS` are `estimate`.
+
+### D311: 1913, the visitor's own car gets a way in time, and the trucks go round it (2026-12-27)
+
+**Context.** F149, F169. D310 found no plan that keeps all trucks clear of all cars. The visitor stands on one car, and its end is known a minute ahead.
+**Decision.** `core/passage.ts` looks for its way in place and time past the trucks as planned; the trucks see it as a thing with a timetable, wait, or steer over into the lane beside the stands (`aside` in `rounds.ts`). It goes first at the door once it rolls, not before. After 20 s of waiting other cars let it out. From the stand of the opening it takes the far lane.
+**Causes found on the way.** The timetable began before the men had hold of the car and took it for rolling at full pace at once; after a halt it was planned from where the car should have been; at a stand beside the door it kept another car waiting that it waited for itself.
+**Measured** (`core/test/mine.cli.ts`), seconds with a truck, load or man in it, before and after: stand 12 28.2/4.2, 16 48.0/6.8, 22 26.2/2.1, 23 38.7/6.6, 33 4.3/0.2, 40 8.7/6.6, 45 10.2/2.8; stand 4 48.3/47.0; west row, stand 85 33.0/18.6, stand 77 32.8/34.9. Not solved: the stands beside the stock, and the west row, where it also takes one to two minutes longer. All values in the code are `estimate`.
+
+### D312: 1913, the trucks are planned in steps of the plant, by a fixed amount of work (2026-12-27)
+
+The searches ran inside the picture, up to 415 ms of it. They now stop after a fixed number of places looked at (`work`, `MUCH`) at every 50 ms of plant time, so that the plant does not depend on the rate of the pictures or on the machine. A truck on its way keeps its old way for one second while a new one is looked for.
+
+### D313: 1913, trucks slow down in bends (2026-12-27)
+
+**Cause of F172.** They took bends of 90 to 180 degrees at 2.1 to 2.5 m/s in under a second. The bar is 1.65 m behind the middle and swung out faster than a man runs; the second man then stood in his way. In 100 s, 325.7 of 2719 truck seconds went by with nobody at the bar.
+**Decision.** A bend counts for as much more way as the bar goes farther there than the truck (`bend` in `rounds.ts`, factor 1.1, `estimate`). The man is given the pace of the bar and goes with it, and brings his truck home before his next round if there is time. After: 12.9 of 2725 s.
+**Price and remedy.** Parts more than 3 s late rose from 24.1 to 28.1 % in 600 s; with 8 s in hand on the first way (`IN_HAND`, `estimate`) 24.6 %. The limit of deliver.test (12 %) was missed before and is missed now.

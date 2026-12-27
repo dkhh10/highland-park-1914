@@ -52,7 +52,7 @@ export function thaw(f: Frozen): Director {
 
 /** So far inside the door the picture goes on (m). Estimate. */
 const AT_DOOR = 1.5;
-export interface SeekAway { stage: "seek"; id: number; year: Year; origin: number; seconds: number; lead: number; step: number; /** Trucks go on being counted from here. */ trucks: number; /** Where the visitor stands: the men keep clear of him. */ guest?: { x: number; z: number; guided?: boolean } | null;
+export interface SeekAway { stage: "seek"; id: number; year: Year; origin: number; seconds: number; lead: number; step: number; /** Trucks go on being counted from here. */ trucks: number; /** Where the visitor stands: the men keep clear of him. */ guest?: { x: number; z: number; guided?: boolean } | null; /** His own car: the trucks look for ways round it (passage.ts). */ mine?: number | null;
   /** Runs on until a car is `lead` seconds before hands are laid on the same step (need.ts), and not longer than `limit`; `seconds` is then not used. `own`: rather this car. (x, z): rather near here. */
   find?: Wanted;
   /** Goes on from the plant as it stands on the page, until somebody comes to this finished car to take it out, or until it is at the door when it is already pushed, and not longer than `limit` seconds. Set up anew, a car that has left the chain would be gone. */
@@ -134,7 +134,7 @@ export class PlantHost {
   }
   private goOn(m: SeekAway, o: NonNullable<SeekAway["on"]>): Sought { const d = thaw(o.state), at = this.untilTaken(d, o.t, o.unit, o.limit); return { stage: "sought", id: m.id, t: at.t, viewT: at.viewT, state: freeze(d), unit: d.about(o.unit) ? o.unit : null }; }
   private get now(): number { return this.ask<{ view: ViewState }>({ op: "view" }).result.view.t; }
-  private anew(m: SeekAway, layout: Layout, t: number): Director { const d = new Director(m.year, layout, this.params); d.guest = m.guest ?? null; if (d.choreo instanceof ChoreoA) d.choreo.truckNo = m.trucks; d.setView(this.ask<{ view: ViewState }>({ op: "step", untilMs: Math.round(t), view: true }).result.view, []); d.frame(t, 1, false, 0); return d; }
+  private anew(m: SeekAway, layout: Layout, t: number): Director { const d = new Director(m.year, layout, this.params); d.guest = m.guest ?? null; d.mine = m.mine ?? null; if (d.choreo instanceof ChoreoA) d.choreo.truckNo = m.trucks; d.setView(this.ask<{ view: ViewState }>({ op: "step", untilMs: Math.round(t), view: true }).result.view, []); d.frame(t, 1, false, 0); return d; }
   /** Plays on until those who take the car out are nearly there; a car of 1913 that already rolls, until it is at the door. Coarse steps while it only rides on the chain. */
   private untilTaken(d: Director, from: number, unit: number, limit: number): { t: number; viewT: number } {
     let t = from, viewT = this.now; const end = from + limit * 1000;
@@ -150,7 +150,7 @@ export class PlantHost {
     const step = (t: number) => this.ask<{ view: ViewState }>({ op: "step", untilMs: Math.round(t), view: true });
     const now = this.ask<{ view: ViewState }>({ op: "view" }).result.view.t, end = m.origin + m.seconds * 1000, from = Math.max(m.origin, now, end - m.lead * 1000);
     if (end < now) throw new Error("the plant is past that moment");
-    const d = new Director(m.year, this.ask<{ layout: Layout }>({ op: "layout" }).result.layout, this.params); if (d.choreo instanceof ChoreoA) d.choreo.truckNo = m.trucks; d.guest = m.guest ?? null;
+    const d = new Director(m.year, this.ask<{ layout: Layout }>({ op: "layout" }).result.layout, this.params); if (d.choreo instanceof ChoreoA) d.choreo.truckNo = m.trucks; d.guest = m.guest ?? null; d.mine = m.mine ?? null;
     let v = step(from).result.view; d.setView(v, []);
     d.frame(from, 1, false, 0);
     for (let t = from; t < end - 1;) {
