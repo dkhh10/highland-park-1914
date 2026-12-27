@@ -7,11 +7,12 @@ import type { CarPose, Handling } from "./contract";
 import { carMatrix, GIVE } from "./cars/car";
 import { B, KIT_AT, local, ZONES } from "./core/plan";
 import type { Held, Palm, Spot } from "./handling";
+import { KIT_STEPS } from "./kit";
 
 type Car = Pick<CarPose, "x" | "y" | "z" | "heading">;
 type V3 = [number, number, number];
-/** Seconds of the phases; `move` is the turn and the wait until he stands. Estimates. */
-export const MUFFLER_STEPS = { reach: 0.8, grip: 0.4, lift: 1.6, move: 2.6, seat: 2.6, release: 0.7 } as const;
+/** Seconds of the phases, those of the dash (kit.ts), for the men play the same clips: 0.2 s quicker each, he went down and up faster than men who lift (men/test/quick.test.ts). `move` is the turn and the wait until he stands. Estimates. */
+export const MUFFLER_STEPS = KIT_STEPS;
 export const isMuffler = (part: string | undefined): boolean => part === "muffler";
 /** Its two round lengths in the frame of the car: the drum for his left hand, the pipe for his right one: middle (x, y, z) and radius. Measured on the part as drawn (cars/test/muffle.test.ts). */
 const DRUM = { c: [-0.183, 0.545, -0.98], r: 0.064 } as const, PIPE = { c: [-0.183, 0.557, -0.42], r: 0.023 } as const;
