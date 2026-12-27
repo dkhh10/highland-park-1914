@@ -8,12 +8,12 @@
 
 **Tried and rejected.** walk6 (e061ad7d, stage-hall, not merged): waits left out under a dissolve. Blind critic: walk5 clearly better, walk6 is a slide show (`interim-2026-12-27-walk6.md`; visitor `visitor-2026-12-27d.md`). Its other repairs (platforms, heads, standing still, sentences) are to stay. Full suite never completed on it.
 
-**Tests on b4c3c8c3.** Stage suite 310 passed, 14 failed, all known: clash 1, contact 1, free 3, cars/ride 2, stock 2, bodies 2, idle 1, hall clear 2. Browser tests walk 22, shell 22, ride 3, torn 5: all pass. Types clean. Scorer, partial (`--skip-ui --scope all`), on 455ec3fc: check 1 82.4, 3 99.7, 7 100 pass; 4, 5, 6 not run. Quiet Mac on 677f90e5: 0 % late, longest picture of the ride 50 ms.
+**Tests on b4c3c8c3.** Stage suite 310 passed, 14 failed, all known: clash 1, contact 1, free 3, cars/ride 2, stock 2, bodies 2, idle 1, hall clear 2. Browser tests walk 22, shell 22, ride 3, torn 5: all pass. Types clean (the check is `npx tsc --noEmit -p world/stage`; `-p .` does not cover it). Scorer, partial (`--skip-ui --scope all`), on 455ec3fc: check 1 82.4, 3 99.7, 7 100 pass; 4, 5, 6 not run. Quiet Mac on 677f90e5: 0 % late, longest picture of the ride 50 ms.
 
 **Running**
 - stage-cars (e97b4244 blind better in 4 of 5 views, but 250 ms pictures, late parts doubled, F149 unsolved: not merged). Planning all traffic ahead was proven unfit on paper (D310). Now: only the visitor's own car is kept free, smooth pictures, F172, late parts. Films `delivery3_<commit>/`.
-- stage-men f6391149 = showpiece + walking: suite 304 passed, 20 failed, six of them new (logs in the scratchpad `suite_f6/`); being cleared, then full suite, browser tests, into showpiece.
-- stage-hall (from e061ad7d): one unbroken run again, fast time shown as a long exposure (soft trails, own car sharp); sentences that do not match (F163, F168); F167, F170, F171. Film `walk7_<commit>.mp4`. Then blind against walk5, not walk6.
+- stage-men a5fe1260 = showpiece + walking, five of six new faults cleared: full suite running, then browser tests, into showpiece. Branch stage-join (1450997d) = the same plus walk7, merges cleanly.
+- stage-hall 87e7bfcb (walk7, unbroken run, long exposure): lost blind against walk5, but films showed different places (F165, F173): unfair, so was walk6. Being filmed again on the same cars in all three versions (`same_<commit>_*.mp4`); then a new blind verdict. **Rule: blind films always on the same car, line and span.**
 
 **Walking (stage-men):** walking on planned footprints (D285 to D287; blind better in 3 of 5 pairs, worse slightly in 1: `interim-2026-12-27-walking2.md`).
 
