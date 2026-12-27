@@ -12,7 +12,7 @@ import { Agent } from "./agent";
 import { ChoreoA, type ParamLike } from "./choreoA";
 import { ChoreoB } from "./choreoB";
 import { Director } from "./director";
-import { stepOf, type Need, type StepKey } from "./need";
+import { stepOf, unseen, type Need, type StepKey } from "./need";
 import { Track } from "./track";
 import { Way } from "./way";
 import { WheelCrew } from "./wheels";
@@ -103,7 +103,7 @@ export class PlantHost {
         if (q.finish) continue; const first = q.year === "1914" && q.part === "axles" && q.soon === 0; // the first men of the line of 1914 have their hands on a car as soon as it is there
         if (w.only && (q.going || q.soon === 0)) return { ...this.seek({ ...m, seconds: (t - m.origin) / 1000 + 1 }), unit: c.id } as Sought; // his own car, and hands are on the part
         if (!first && (q.going || q.soon === null || q.soon < w.ahead + (n || last ? 0 : 1))) continue;
-        const cost = q.soon! + 0.6 * Math.hypot(q.x - w.x, q.z - w.z) - (c.id === w.own ? 130 : 0); if (cost < least) { least = cost; unit = c.id; wait = first ? w.ahead : q.soon!; }
+        const cost = q.soon! + 0.6 * Math.hypot(q.x - w.x, q.z - w.z) - (c.id === w.own ? 130 : 0) + (unseen(q) ? 60 : 0); if (cost < least) { least = cost; unit = c.id; wait = first ? w.ahead : q.soon!; }
       }
       if (unit === null) continue;
       last = this.seek({ ...m, seconds: (t - m.origin) / 1000 + wait - w.ahead, lead: 20 }); if ("error" in last) return last;

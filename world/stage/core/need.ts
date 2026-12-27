@@ -3,6 +3,7 @@
 // The words are after S001 pp.135-136 and 142-150; every one of them has its row in docs/showpiece/facts_core.md section 3c.
 
 import type { Year } from "../contract";
+import { B } from "./plan";
 
 /** A part as the visitor knows it. `out`: the finished car itself is taken away. */
 export type PartId = "front_axle" | "rear_axle" | "axles" | "frame" | "wheels" | "motor" | "dash" | "tank" | "muffler" | "radiator" | "pans" | "small_parts" | "fluids" | "water" | "out";
@@ -154,3 +155,6 @@ export function tell(n: Need, beside = false, soon = false): Told {
   const w = { none: `Your car waits for a ${crewOf(p)}. None has been sent yet.`, coming: `Your car waits. The ${crewOf(p)} is on its way.`, here: `The ${crewOf(p)} is here.`, works: "" }[n.crew];
   return { now: w, next: `Next: ${the}. ${where}`, part: short, car: n.crew === "here" ? "your car" : "your car waits", ...go };
 }
+/** 1914, the line by the windows: its muffler goes on between car and wall, and the racks leave no floor from which the man's hands are seen (tried in core/test/worksite.cli.ts). A car that is chosen for him is rather
+ *  one of the other lines while that is still to come; he may take this one himself. */
+export const unseen = (n: Need): boolean => n.year === "1914" && Math.abs(n.x - B.lineX[0]) < 0.5 && ["axles", "tank", "motor", "dash", "muffler"].includes(n.part);

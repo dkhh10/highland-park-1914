@@ -13,11 +13,12 @@ import { WORK, type Work } from "../worksite.data";
 import { Scene, seeing, things } from "./view";
 import { OPENING } from "../tour";
 import { Plant } from "./helpers";
+import { floor } from "./stock";
 
 /** 1914: half the way a car goes during this work (m). */
 const WAY: Partial<Record<string, number>> = { muffler: 0.6, pans: 0.5, wheels: 0.35, water: 0.35 };
 const CARS = 2, SHOTS = 4, r2 = (v: number): number => Math.round(v * 100) / 100;
-const RING = [2.3, 2.8, 3.3, 3.9], AROUND = 30, K = 0.55, hall = await things();
+const NEAR = 4 /* rings; the two outer ones only where nobody sees the hands from the nearer ones */, RING = [2.3, 2.8, 3.3, 3.9, 4.7, 5.6], AROUND = 30, K = 0.55, hall = await things(), stock = { "1913": await floor("1913"), "1914": await floor("1914") };
 /** Of one moment: hands and what each place of the grid shows, keyed by ring and angle about the aim. */
 interface Snap { m: number; hands: number[][]; at: Map<number, number[]> }
 const only = process.argv.indexOf("--year") > 0 ? process.argv[process.argv.indexOf("--year") + 1] : "", out: Record<string, Work> = Object.fromEntries(Object.entries(WORK).filter(([k]) => only && !k.startsWith(only)));
@@ -39,12 +40,13 @@ for (const year of (["1914", "1913"] as Year[]).filter((y) => !only || y === onl
     // looked at from all sides about a point between the work and the middle of the car's way; of 1913 only what belongs to this stand counts, the rest is found out on the page
     const l = snaps.get(a.key) ?? []; snaps.set(a.key, l); let aim = aims.get(a.key); if (!aim) { const mean = (i: number): number => hands.reduce((s, h) => s + h[i], 0) / hands.length, half = year === "1914" ? WAY[n.part] ?? 0.15 : 0; aims.set(a.key, (aim = [half + (Math.max(-1.6, Math.min(1.6, mean(0))) - half) * K, Math.max(-1.2, Math.min(1.2, mean(1))) * K].map(r2))); }
     const [ax, az] = local(pose.x, pose.z, pose.heading, aim[0], aim[1]), eyeAt = new THREE.Vector3(ax, 1, az), scene = new Scene(S, hall, eyeAt, 6.5), s: Snap = { m: r2(m), hands, at: new Map() }; if (year === "1913") scene.solids.splice(0, Infinity, ...scene.solids.filter((q) => Math.hypot(q.c.x - n.x, q.c.z - n.z) < 2.4 && !/column|post/.test(q.name)));
+    stock[year].see(S.f, az); const way = stock[year].list;
     for (let r = 0; r < RING.length; r++) for (let i = 0; i < AROUND; i++) { const h = (i / AROUND) * 2 * Math.PI, [x, z] = local(pose.x, pose.z, pose.heading, aim[0] + Math.cos(h) * RING[r], aim[1] + Math.sin(h) * RING[r]);
-      if (x < HALL.minX + 0.6 || x > HALL.maxX - 0.6 || z < HALL.northZ + 1 || z > HALL.southZ - 1 || (year === "1914" && B.lineX.some((X) => Math.abs(X - x) < 1.15)) || S.f.men.some((q) => (year === "1914" || who.has(q.id)) && q.action !== "walk" && Math.hypot(q.x - x, q.z - z) < 0.75)) { s.at.set(r * AROUND + i, []); continue; }
+      if (x < HALL.minX + 0.6 || x > HALL.maxX - 0.6 || z < HALL.northZ + 1 || z > HALL.southZ - 1 || (year === "1914" && (B.lineX.some((X) => Math.abs(X - x) < 1.15) || way.some((b) => x > b.minX - 0.34 && x < b.maxX + 0.34 && z > b.minZ - 0.34 && z < b.maxZ + 0.34))) || S.f.men.some((q) => (year === "1914" || who.has(q.id)) && q.action !== "walk" && Math.hypot(q.x - x, q.z - z) < 0.75)) { s.at.set(r * AROUND + i, []); continue; }
       const eye: P3 = [x, START.eye, z], [yaw, pitch] = towards(x, eye[1], z, [ax, 0.8, az]), q = seeing(scene, n, new THREE.Vector3(...eye), yaw, pitch, 16 / 9, 58, [8, 8, 3]); s.at.set(r * AROUND + i, [q.hands, q.part, q.man, q.car, q.clutter]); }
     l.push(s); console.error(year, a.key, l.length);
   } });
-  for (const [k, l] of snaps) { const aim = aims.get(k)!, places: number[][] = []; for (let r = 0; r < RING.length; r++) for (let i = 0; i < AROUND; i++) { const g = r * AROUND + i, q = l.map((s) => s.at.get(g)!); if (q.some((v) => !v.length)) continue; const h = (i / AROUND) * 2 * Math.PI, mean = [0, 1, 2, 3, 4].map((j) => { const v = q.map((w) => w[j]).filter((w) => w >= 0); return v.length ? r2(v.reduce((x, y) => x + y, 0) / v.length) : -1; }); places.push([r2(aim[0] + Math.cos(h) * RING[r]), r2(aim[1] + Math.sin(h) * RING[r]), ...mean]); }
+  for (const [k, l] of snaps) { const aim = aims.get(k)!, places: number[][] = []; for (let r = 0; r < RING.length; r++) for (let i = 0; i < AROUND; i++) { const g = r * AROUND + i, q = l.map((s) => s.at.get(g)!); if (r === NEAR && i === 0 && places.some((p) => p[2] >= 0.4)) { r = RING.length; break; } if (q.some((v) => !v.length)) continue; const h = (i / AROUND) * 2 * Math.PI, mean = [0, 1, 2, 3, 4].map((j) => { const v = q.map((w) => w[j]).filter((w) => w >= 0); return v.length ? r2(v.reduce((x, y) => x + y, 0) / v.length) : -1; }); places.push([r2(aim[0] + Math.cos(h) * RING[r]), r2(aim[1] + Math.sin(h) * RING[r]), ...mean]); }
     out[k] = { aim, way: Math.max(...l.map((s) => s.m)), hands: l.slice(0, SHOTS).map((s) => [0, 1, 2].map((i) => r2(s.hands.reduce((a, h) => a + h[i], 0) / s.hands.length))), places }; }
 }
 writeFileSync(resolve(import.meta.dirname, "../worksite.data.ts"), `// Written by core/test/worksite.cli.ts from the drawn picture; not to be changed by hand. All of it follows from the choreography and the models, no source of its own.

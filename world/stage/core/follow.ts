@@ -6,7 +6,7 @@ import * as THREE from "three/webgpu";
 import type { CarPose, StageFrame, WalkBlocker, Year } from "../contract";
 import type { Visitor } from "./controls";
 import { Along, Journey, LEAST, placeFor, towards, type P2, type P3 } from "./journey";
-import { label, reached, spoken, stepOf, tell, type Goal, type Need, type PartId, type StepKey, type Told } from "./need";
+import { label, reached, spoken, stepOf, tell, unseen, type Goal, type Need, type PartId, type StepKey, type Told } from "./need";
 import { KIT_BOX, local, START } from "./plan";
 import type { Pose } from "./ride";
 import { plain, POSTS, sight, type Sight } from "./sight";
@@ -225,7 +225,7 @@ export class Follow {
   /** A car at its beginning, the one that gets its next part soonest and lies nearest. */
   private anew(): void {
     const f = this.frame, v = this.h.visitor; if (!f) return; let best = -1, least = Infinity;
-    for (const c of f.cars) { const n = c.id === this.own[this.year] ? null : this.h.about(c.id), i = n ? ["axles", "wheels", "tank", "motor"].indexOf(stepOf(n.part)) : -1; if (!n || i < 0) continue; const cost = i * 200 + Math.min(300, n.soon ?? 300) * 0.4 + Math.hypot(n.x - v.x, n.z - v.z); if (cost < least) { least = cost; best = c.id; } }
+    for (const c of f.cars) { const n = c.id === this.own[this.year] ? null : this.h.about(c.id), i = n ? ["axles", "wheels", "tank", "motor"].indexOf(stepOf(n.part)) : -1; if (!n || i < 0) continue; const cost = i * 200 + Math.min(300, n.soon ?? 300) * 0.4 + Math.hypot(n.x - v.x, n.z - v.z) + (unseen(n) ? 60 : 0); if (cost < least) { least = cost; best = c.id; } }
     if (best >= 0) { this.adopt(best); this.toCar(); }
   }
   /** A click or a tap at a place of the picture (-1..1); true when a car is there. */
