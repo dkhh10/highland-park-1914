@@ -76,7 +76,7 @@ const idles = (g: Goal): boolean => g.action === "wait" && !/^(lift|wheels|out|p
 /** On a bend sharper than ROUND he goes no faster than this (m/s). What is left of his pace when his way turns off he loses at this rate (m/s2): he was sent back at 2 m/s the moment he had let go of a part. Estimates (F144). */
 const BEND = 0.8, STOP = 6;
 /** Goes he to a thing that still stands there, farther off than this (m)? Then he walks to it like anybody else, briskly (m/s), and takes hold when he is there. Estimate. */
-const REACH = 0.45, BRISK = 1.6, waits = (g: Goal): boolean => !!g.track && !g.led && (g.pace ?? g.along ?? 0) < 0.05;
+const REACH = 0.45, BRISK = 1.6, /** and from here on he turns to it (m) */ TAKE = 0.6, waits = (g: Goal): boolean => !!g.track && !g.led && (g.pace ?? g.along ?? 0) < 0.05;
 const BESIDE = 0.72, SIDESTEP = 0.75;
 /** With Goal.round he takes that way round only for a turn of more than this (rad); the last bit he turns the short way. */
 const ABOUT = 1;
@@ -233,7 +233,7 @@ export class Agent {
     const speed = dt > 0 ? moved / dt : 0;
     this.moving = !this.steps && (this.path.length > 0 && (speed > 0.22 || this.left > 0.3)) || (!this.steps && (g.pace ?? 0) > 0.22 && speed > 0.22);
     const want = this.steps && this.backing && this.path.length === this.backing ? this.heading : this.moving && moved > 1e-5 && (this.left > LAST || !this.path.length) ? (this.path.length ? this.ahead(Math.max(0.12, Math.min(AHEAD, SOON * this.v))) : Math.atan2(this.x - x0, this.z - z0)) : g.heading;
-    this.turn(g.track && this.left < (waits(g) ? REACH : 0.8) ? g.heading : want, loaded(g) ? TURN_LOADED : this.moving ? (this.off ? TURN : QUICK) : TURN_STAND, dt);
+    this.turn(g.track && this.left < (waits(g) ? TAKE : 0.8) ? g.heading : want, loaded(g) ? TURN_LOADED : this.moving ? (this.off ? TURN : QUICK) : TURN_STAND, dt);
     this.y = g.y !== undefined && !this.moving ? g.y : 0;
   }
 
