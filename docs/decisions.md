@@ -10348,7 +10348,9 @@ After that the 1914 half of the ride gets another camera, because riding on the 
 **Cause proven (F161).** `mount.ts bent()` was switched off within 3 m of the east wall, but line 1 runs 1.5 m from it: there he never bent and stood on the boards. Replayed over the full length of the line in 2 s steps: line 1 had boards under the eye at 81 of 412 places and the car hidden at 111; lines 2 and 3 none.
 **Decision.** The bend holds up to the wall. `sight.test.ts` follows a car on every line from its first men to the street, at life speed, at fast time and for a car taken in the middle, and fails when the eye is over boards or more than 2 of 6 points of the car are hidden.
 
-### D295: long waits are left out in pieces under a dissolve (2026-12-27)
+### D295: long waits are left out in pieces under a dissolve (2026-12-27; WITHDRAWN by D299)
+
+**Withdrawn.** A blind critic found the ride with pieces left out worse than the one that ran through. The coarse steps behind the held picture also drove finished cars into one another (F167).
 
 **Question (F165).** At 20 times life men snapped from pose to pose and the sentences outlasted them. Two ways were filmed on the same car of 1914 for 45 s: (a) one steady run at 6 times life; (b) pieces left out under a dissolve, with short looks between them. In (a) the men still hurry and the car had not reached the radiator after 45 s; in (b) it was finished and at the end of the line.
 **Decision: (b).** While a picture is shown time runs at 4 times life at most, 2 times while a part goes on. A long wait is cut into pieces of about two minutes of the plant, at most four when its length is known; the last picture is held, with the sign "later", while the plant runs on unseen, and dissolves into a look of about 2.4 s (1914 at twice life, so that the chain is seen to move). A sentence belongs to the picture that is shown and changes with it. Nothing in the plant is skipped: every step is computed.
@@ -10359,7 +10361,7 @@ After that the 1914 half of the ride gets another camera, because riding on the 
 **Causes proven.** F162: a walking visitor collided with walls, never with men, and stepping aside was off while he walked. F164: he set off 1.25 s before anybody who would pass within 0.75 m, and went back afterwards; standing at three places of 1913 he was moved 2.5 to 8.5 m in two minutes though nobody would have touched him.
 **Decision.** The heads of all clips are measured (`tools/men_heads.ts`, `core/heads.ts`). A walker goes round bodies and heads (0.52 m). A standing visitor steps aside late and little, and stays where he then is. A man whose head is still nearer than 0.25 m to the eye is not drawn. Along the lines no head comes nearer than 0.58 m to a visitor on his car.
 
-### D297: a sentence counts the men in the picture (2026-12-27)
+### D297: a sentence counts the men in the picture (2026-12-27; the count is replaced by D300)
 
 **Cause proven (F163).** The number was the size of the crew or of the operation, not of the men at work. **Decision.** The number is that of the men who have their hands on his car, when it has been so for 0.6 s; whoever of them is not in the picture is said to be so ("Three men lay the frame on the axles, two of them out of your view."; "Out of your view, two men ..."); and when nobody of the crew works on it, that is said.
 
@@ -10367,3 +10369,16 @@ After that the 1914 half of the ride gets another camera, because riding on the 
 
 **F166.** Inside the hall both pictures show the same car from the same place, and a dissolve reads. From the street, or to it, nothing coincides: there the picture darkens and comes up as the other one.
 **Dash through the side board: cause proven, not repaired.** The man stands 0.71 m from the middle of the slide and holds the dash 0.62 m before him, so his carrying pose itself lies in the side board (measured: edges of the dash cut the slide from half of the lift until he walks off). It needs another standing place, which the choreography reads, or a shorter side board in the model.
+
+### D299: time runs on in one ride, under a long exposure (2026-12-27)
+
+**Decision.** With N time runs through until the next part goes on; nothing is held, dissolved or left out. The rate rises and falls smoothly: up to 20 times life while nobody works on his car, 12 while men work, life pace while hands bring or set a named part. (All estimates, chosen from pictures.)
+**The picture.** What goes faster than 8 m/s against the hall leaves its light behind for 0.3 s; everything else is the picture of the moment. Men are judged as a whole, by the way their body has gone since the last picture (`men/crowd.ts`), not limb by limb. Where nothing fast has been, no older picture is taken at all.
+**Tried and rejected on film.** (a) Every picture laid over those before it, slow surfaces followed: combs above bent heads, things behind a man pasted on his cap. (b) Speed judged per pixel: men fell into shards. (c) Speed judged per square of the picture: men cut into blocks.
+**Limits.** Shadows of fast men step from picture to picture. WebGL2 has no trails: same ride, same rates, sharp pictures. The pipeline is only type-checked by `tsc -p world/stage`; the root `tsconfig` does not cover it.
+**F167, cause proven.** The two cars standing in one another at the end of the line were real positions, not a dissolve: with the 12 s steps of D295 finished cars of one line came as near as 0.15 m (13 of 100 looks); with steps of 3 s or less never nearer than 3.8 m. The coarse steps are gone with D295.
+
+### D300: a sentence says what the hands in the picture do (2026-12-27; F163, F168, F171)
+
+**Causes proven** (words and hands written out side by side over both years): the sentence of an operation stood 2 to 2.5 s after the hands were off; "sets on" went by the distance to the car, so it was said while the part was still being carried; 1913 had one sentence "brings ... and sets it on" for the whole job; "puts on the radiator" belonged to an operation that begins when it is on; the numbers were debounced and lagged.
+**Decision.** Every sentence is made from the phases of the hands that are in the picture. No numbers. When nobody is at work the page only says where the car is. The small parts of 1913 are not announced, for they cannot be shown one by one (F171).
