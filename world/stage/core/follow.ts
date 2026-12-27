@@ -91,7 +91,7 @@ export class Follow {
   /** The other year is being got ready: he stays with this car until it is there. */
   wait(): void { this.halt(); }
   /** To the car, under a dissolve: no way through the hall. */
-  private board(): void { if (this.on || !this.need) return; this.h.hold(); this.shade = 0; this.sit(this.need, 0); }
+  private board(): void { if (this.on || !this.need) return; this.lineOf = ""; /* from here he sees something else */ this.h.hold(); this.shade = 0; this.sit(this.need, 0); }
   private sit(n: Need, dt: number): void { const v = this.h.visitor; this.on = true; this.down = null; v.fly = false; v.steady = v.lingers = true; v.led(this.mount.pose(n, dt, this.rate, this.frame!)); }
   private halt(): void { if (this.run) { this.run = null; this.h.sign(""); } this.later = 0; this.rate = 1; }
 
@@ -101,16 +101,16 @@ export class Follow {
   /** So long his car has stood still in the picture (s of his own time), and where and when it was last drawn. */
   private still = 0; private was = { x: 0, z: 0, t: 0 };
   /** The sentence that stands: of which car, whether it tells of hands, how long it has stood and how long nothing like it is seen any more; and what hands do just now, and since when (s of his own time). */
-  private lineOf = ""; private line = { text: "", hands: false, t: 0, gone: 0 }; private true_ = { text: "", t: 0 };
+  private lineOf = ""; private age = 0; private line = { text: "", hands: false, t: 0, gone: 0 }; private true_ = { text: "", t: 0 };
   /** The hands in the picture decide (D303): neither the operation that runs, nor its crew, nor the part that is next. One sentence stands at a time, and each long enough to be read (D305). */
   private listen(n: Need, f: StageFrame, dt: number): void {
-    const of = `${n.year} ${n.unit}`; if (of !== this.lineOf) { this.lineOf = of; this.line = { text: "", hands: false, t: 0, gone: 0 }; this.true_ = { text: "", t: 0 }; }
+    const of = `${n.year} ${n.unit}`; this.age += dt; if (of !== this.lineOf) { this.lineOf = of; this.age = 0; this.line = { text: "", hands: false, t: 0, gone: 0 }; this.true_ = { text: "", t: 0 }; }
     this.deeds = this.eyes.at(n, f); const all = truths(n, this.deeds), now = all[0] ?? "", w = this.true_, else_ = this.told!.now; if (now !== w.text) this.true_ = { text: now, t: 0 }; else w.t += dt;
     const l = this.line, holds = l.hands && (all.includes(l.text) || (l.text === WHEELS && n.part === "wheels" && n.going /* he goes for the next one */)), ripe = now !== "" && this.true_.t >= SEEN - 1e-6, put = (text: string, hands: boolean): void => { this.line = { text, hands, t: 0, gone: 0 }; };
     l.t += dt; l.gone = holds ? 0 : l.gone + dt;
     if (!l.text) put(ripe ? now : else_, ripe); else if (n.out === "rolls" || n.out === "parked") { if (l.text !== else_) put(else_, false); }
     else if (l.hands) { if (l.t >= READ && now !== l.text && ripe && !(holds && l.text === WHEELS)) put(now, true); else if (l.t >= READ && l.gone > GONE && !now) put(else_, false); }
-    else if (now && l.t >= LEAST && (ripe || else_ !== l.text)) put(now, true); else if (else_ !== l.text && (l.t >= LEAST || n.out) && !now) put(else_, false);
+    else if (now && (this.age < SEEN /* he has only just come: no word has been read yet */ || l.t >= LEAST && (ripe || else_ !== l.text))) put(now, true); else if (else_ !== l.text && (l.t >= LEAST || n.out) && !now) put(else_, false);
   }
   /** The second line: of what it is, how long it has stood, and how long nothing more is said of a truck because one with that part is there before his eyes (s). */
   private second = { of: "", text: "", t: 0 }; private hush = 0;
