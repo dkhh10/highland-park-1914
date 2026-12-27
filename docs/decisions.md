@@ -10339,20 +10339,30 @@ After that the 1914 half of the ride gets another camera, because riding on the 
 
 **Cause of F141 (proven).** The timetable of a truck was made clear of the others once; when a round then began late or was held up, its times were moved and nobody looked again. Trucks went at different paces in one lane, the way home could wait only at its start, and the men behind a truck were not counted.
 **Decision.** Every way is a search over place, moment and speed (`world/stage/core/pace.ts`, `settling`, `tune`, `search` in `rounds.ts`), repeated after each hold-up, one search in a picture. In a lane who is ahead goes first; trucks with motors, frames, small parts and wheels go before others, for their operation begins seconds after the part comes. Crews, times and order of the simulation are untouched (D108).
-**Price.** Trucks wait for one another, so more parts come after the simulated moment than before (measured in `facts_cars.md`). Unlimited waiting was tried and dropped: after ten minutes all rounds were minutes late.
+**Price.** Trucks wait for one another, so about twice as many parts come late as before (measured in `facts_cars.md`). The limit of the test (12 % more than 3 s late) is therefore not met; it was not loosened. Unlimited waiting was tried and dropped: after ten minutes all rounds were minutes late.
 
 ### D282: parked trucks, loads in hands and the visitor are ground that men respect (2026-12-27)
 
 **Causes of F140 and F142 (proven).** Trucks, loads and the men's own kits were not obstacles; men left the file of their truck 7 m before its stop and cut through the gang that was lifting there; the motor was taken off so close to the car that its right man stood in the front wheel; gangs waited in file across the only passage behind the docks.
 **Decision.** One rule for all: the ground that a part and its carriers will need is known 5 s ahead and waiting men step off it; trucks, loads and the visitor are boxes in the way of whoever walks freely; men go ahead of their truck only over free ground; gangs that wait at the docks stand along the stock.
 
-### D283: finished cars of 1913 go out beside the parked trucks (2026-12-27)
+### D283: finished cars of 1913 and the trucks in the window aisle: tried four ways, not solved (2026-12-27)
 
-**Cause of F149 (proven).** The way out at X 812.8 ft lay in the stopping place of the trucks (X 810.8), the trucks knew nothing of the cars, and what a car had waited at its stand was counted against its patience in the aisle, so it was pushed on through whatever stood there.
-**Decision.** In the window aisle the car goes over to X 814.6 where the aisle is long enough: beside a parked truck there is room. It sets off only into free ground; trucks on their way home wait for it.
-**Open.** Two in one lane in opposite directions cannot pass, and the west aisle (7.1 ft between columns and cars) is too narrow for a car beside a truck. Making loaded trucks wait too halved the rest again but brought almost a third of all parts late; rejected.
+**Cause of F149 (proven).** The way out at X 812.8 ft lies in the stopping place of the trucks (X 810.8), and the trucks knew nothing of the cars. What a car had waited at its stand was counted against its patience in the aisle, so it was pushed on through whatever stood there. In the turn it looked for trucks along its nose, stopped with the nose in the lane of those who go home, and they went through it.
+**Kept.** The car looks along its way; it goes over to X 814.6 where the aisle is long enough; trucks under way pull over into the stopping lane by steering (`pullOver`). The car of the opening goes first: trucks wait for it as long as it takes, and it leaves on time, because the opening may last 120 s at most and has little to spare.
+**Measured.** A visitor who goes along with one car after the other sees a truck in it for about as long as before (`facts_cars.md`). Only the deep cases, counted over the whole hall, became fewer.
+**Rejected.** Loaded trucks wait for every car: almost a third of all parts came late. Trucks wait for any car beside the visitor: they stood in its way, twice as long as before.
+**Open.** The aisle holds a car and one lane, not a car and two. In the west aisle (7.1 ft) not even that. A real cure has to keep trucks out of a stretch of aisle while a car is in it, which moves the times of the rounds.
 
-### D284: a deep bend takes a second (2026-12-27)
+### D284: the men of the trucks bend as long as the part moves (2026-12-27)
 
-Truck men went down to low parts and up again in 0.35 to 0.42 s, hips at 2.5 to 3.5 m/s (limit of the test 1.3). Reaching down to and rising from low parts now lasts 1.4 s, 1.0 s in a hurry (estimate).
+**Cause (proven).** In the clips the hips go all their way in the middle third of a phase, at 2.3 to 3.5 m/s (limit of the test 1.3), while the part rises or sinks all the time: the palms came 10 to 17 cm off it.
+**Decision.** For the men of the trucks the bend is spread over the phase (`bent`, men/timing.ts), going down to a low part and up again lasts 1.1 s, and what is missing to the grip they go down in their knees (`stoop`, men/reach.ts).
 
+### D288: the opening's visitor is a visitor (2026-12-27)
+
+In the opening of 1913 the eye walks among the men, but the choreography did not know it was there; the walking lanes only happened to miss it. Now men and trucks keep clear of it as of anybody who walks about (`Ride.walker`, `Ride.foothold`), also in the second plant that sets up the next scene.
+
+### D289: a man is never thrown out of a thing (2026-12-27)
+
+**Cause (proven).** Pushed out of a box that lay 0.27 m from the next, a man went to and fro between the two, up to 11 m/s in one picture. Now he leaves by a side that is free, and his pace, a step aside and the push together are 3.1 m/s at most (estimate). A gang read the state of its truck even when the truck was already on its next round with other men: it now reads its own round; before, the page could stop with an error there.
