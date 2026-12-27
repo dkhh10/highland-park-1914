@@ -283,6 +283,11 @@ The words are put together from the state of the simulation and of the choreogra
 | 1914: "The body goes on later, outside in the street" | S001 p.139 (bodies slid down an incline, men lifted them onto the chassis), pp.151, 156 (chute on John R street, body set on there; `chassis_open.md`). For 1913 S001 has nothing (item 13 there): nothing is said |
 | Water and gasoline of 1913, starting the motor of 1914 | told while the men are at it, no mark and no key of their own, for little of it is drawn |
 | Places from which he sees the work (`worksite.data.ts`), the room he makes for passing men (`yield.ts`), stem and outline of the marks | staging, all values estimates; the places are reckoned from the drawn picture |
+| End of a year: "It stood in one place, and men and parts came to it." (1913); "The men and the parts kept their places, and the chain brought the car to them." (1914) | 1913: S001 pp.135-136 (parts brought to the stands by hand); that crews went from car to car: S142 p.761, S143 p.443. 1914: S001 pp.139, 142-150. No number, no word that one year was faster (D267, D270) |
+| 1913: "It begins when all its parts are; the muffler is not here yet" | live state: the simulated crew begins only when every part of its operation lies at the stand |
+| "Its driver waits until the way is clear" (1914) | live state of the choreography: the car stands before the door |
+| 1914: the man takes the muffler from the pile beside the line; on line 1 it is not announced | the operation is S001 pp.144-147; pile, way and grip: estimate (D290) |
+| After an ended year: "Your car of 1913 is finished. This is another one, of 1914." | live state; that the new car is near its beginning is staging |
 | Way of the camera to a car (over the heads of the men, 2.75 m, 1.1 to 3.6 s; more than 42 m: cut short under a dissolve), and beside a truck | staging |
 
 ## 4. Light and visitor

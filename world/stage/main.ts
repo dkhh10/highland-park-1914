@@ -635,7 +635,7 @@ function captureApi(): void {
   year, entered, paused, speed: SPEEDS[speedI] * ahead, t: sims[year].ready ? sims[year].t - sims[year].origin : 0, now: performance.now(), frame: frameNo, fly: visitor.fly, tour: tour.t, ride: ride.running ? { t: ride.t, plant: ride.plant, rate: ride.rate } : null, hint: hinted, trace: { on: overlay.on, shown: overlay.shown, drawn: overlay.drawn },
   x: visitor.x, y: visitor.y, z: visitor.z, yaw: visitor.yaw, cpu: cpu.length ? cpu.reduce((a, b) => a + b, 0) / cpu.length : 0,
   men: lastFrame?.men.slice(0, 40).map((m) => [m.x, m.z]) ?? [], backend: pipe.backend, gaps, info: pipe.info, governor: { level: governor.level - START_LEVEL, note: governor.note, scale: pipe.scale, settled: pipe.settled }, change: change.time, ahead: next.log,
-  follow: { own: follow.own, unit: follow.own[year], need: follow.need, mode: follow.mode, rate: follow.rate, step: follow.step, offer: follow.offer, words: follow.words() },
+  follow: { own: follow.own, unit: follow.own[year], need: follow.need, mode: follow.mode, rate: follow.rate, step: follow.step, offer: follow.offer, words: follow.words(), hands: lastFrame?.men.filter((m) => m.handling?.carId === follow.own[year]).map((m) => ({ part: m.handling!.part, phase: m.handling!.phase, u: m.handling!.u })) ?? [] },
 });
 
 void boot().catch((e) => {

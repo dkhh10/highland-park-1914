@@ -10319,3 +10319,14 @@ After that the 1914 half of the ride gets another camera, because riding on the 
 **Decision.** Ride 11 is merged and the new standard. As fixed in D278, there is no further round on the opening. Its rest (F131 to F133) is repaired only where the free walk needs the same thing: the wheel visibly put on, the radiator put on by a man, the yard.
 **Kept in mind.** The critic misses from ride 9 the motor coming in large and close, and the longer 20x stretch past many crews.
 **Looser than before.** The test "the eye stands while the chain moves the car" now holds for the first scene only (it was three), because the visitor rides from then on.
+
+### D290: 1914, the muffler goes through a man's hands (2026-12-27)
+
+**Cause proven (F136).** In the drawing of 1914 no man ever took a muffler: `cars/car.ts` raised it by itself under the car. No standing place could show hands that were not there.
+**Decision.** The man of the simulated operation takes it from the pile beside the line, carries it upright and puts it under the frame (`world/stage/muffle.ts`), in the time the operation has; nothing in the simulation changes. 1913 uses the same table (F146: there it had none and glided to the car).
+**Limit.** Line 1 has no pile that a man can reach, so there the muffler still rises by itself; the walk does not announce it on line 1. How he takes and holds it is an estimate.
+
+### D291: the free walk goes beside the car, round it, and ends (2026-12-27)
+
+**Decision.** (a) While his car of 1914 is finished on the moving chain, the visitor rides beside it at its pace instead of standing at one place (F136). (b) From one side of a car to the other the camera goes round it, not over it (F148: before, up to 86 degrees down and 0.05 m from the middle of the car; now 29 degrees and 2.60 m, `follow.test.ts`). (c) Each year ends: the visitor stays at the door and looks after his car, one or two sentences sum up what he saw, and one key leads on to the other year (F150). (d) His own car is never exchanged for another at its last work or when finished; cause of F135: the search passed over cars whose last work was running.
+**Kept open for Dennis.** The closing sentences name no number and do not say that 1914 was faster (D267, D270).

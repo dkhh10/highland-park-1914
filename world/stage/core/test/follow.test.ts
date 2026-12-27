@@ -4,7 +4,7 @@ import type { Year } from "../../contract";
 import type { WorkerLike } from "../../../../sim/worker/client";
 import { PlantHost } from "../away";
 import { looked } from "../follow";
-import { Along, Journey, placeFor, type P3 } from "../journey";
+import { Along, Journey, placeFor, towards, type P3 } from "../journey";
 import { FITS, LINE_SAYS, stepOf, tell, type Need, type PartId, type StepKey } from "../need";
 import { COLUMN_HALF, COLUMN_X, COLUMN_Z, HALL } from "../plan";
 import { opNumber } from "../ops";
@@ -73,6 +73,12 @@ describe("where the camera goes", () => {
   it("not through columns, and over the men on a longer way", () => {
     let near = Infinity; for (const a of f.cars.slice(0, 12)) for (const b of f.cars.slice(20, 32)) { const j = new Journey([a.x, 1.66, a.z + 2.2, 0, 0], [b.x + 2, 1.66, b.z], [b.x, 0.6, b.z]); while (!j.done) { const q = j.advance(1 / 60); for (const X of COLUMN_X) for (const Z of COLUMN_Z) near = Math.min(near, Math.max(Math.abs(q[0] - X), Math.abs(q[2] - Z)) - COLUMN_HALF); expect(q[1]).toBeLessThan(2.8); } }
     console.log(`nearest to the face of a column: ${near.toFixed(2)} m`); expect(near).toBeGreaterThan(0.12);
+  });
+  it("round the car and not over it: never straight down, never nearer than an arm to its middle (F148)", () => {
+    let deep = 0, near = Infinity, turn = 0; const c: P3 = [240, 0.6, -80];
+    for (let i = 0; i < 12; i++) for (let k = 1; k < 12; k++) { const a = (i / 12) * 2 * Math.PI, b = a + (k / 12) * 2 * Math.PI, R = 3, eye = (h: number): P3 => [c[0] + Math.sin(h) * R, 1.66, c[2] + Math.cos(h) * R], p = eye(a), [y0, p0] = towards(p[0], p[1], p[2], c), j = new Journey([p[0], p[1], p[2], y0, p0], eye(b), c); let q = j.advance(0);
+      while (!j.done) { const n = j.advance(1 / 60); deep = Math.max(deep, -n[4]); near = Math.min(near, Math.hypot(n[0] - c[0], n[2] - c[2])); turn = Math.max(turn, Math.abs(Math.atan2(Math.sin(n[3] - q[3]), Math.cos(n[3] - q[3]))) * 60); q = n; } }
+    console.log(`round a car: looks down at most ${((deep * 180) / Math.PI).toFixed(0)} degrees, nearest ${near.toFixed(2)} m, turns at most ${((turn * 180) / Math.PI).toFixed(0)} degrees a second`); expect(deep).toBeLessThan((45 * Math.PI) / 180); expect(near).toBeGreaterThan(1.5);
   });
   it("begins and ends where it should, without a jump", () => {
     const j = new Journey([245, 1.66, -80, 0.3, -0.1], [240, 1.66, -60, 0, 0] as unknown as P3, [238, 0.7, -60]); let q = j.advance(0), top = 0; expect(q[0]).toBeCloseTo(245, 3); expect(q[3]).toBeCloseTo(0.3, 3);
