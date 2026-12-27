@@ -5,7 +5,7 @@ import type { WorkerLike } from "../../../../sim/worker/client";
 import { PlantHost } from "../away";
 import { aims, covered, lies, looked, nearest } from "../follow";
 import { beside, Mount, type P3 } from "../mount";
-import { FITS, LINE_DOES, price, says, stepOf, sunny, tell, truths, type Need, type PartId, type StepKey } from "../need";
+import { FITS, LINE_DOES, price, says, stepOf, sunny, tell, truths, WHEELS, type Need, type PartId, type StepKey } from "../need";
 import { Seen, type Deed } from "../seen";
 import { Supply } from "../../cars/supply";
 import { B, HALL, local, START, START_LOOK, toLocal, ZONES } from "../plan";
@@ -46,7 +46,8 @@ for (const year of ["1913", "1914"] as const) describe(year, () => {
     console.log(`${year}: men named before ${named.length} parts, ${wrong.length} wrong`);
     expect(wrong).toEqual([]); expect(new Set(named.map((a) => a.unit)).size).toBeGreaterThanOrEqual(20);
   });
-  it("no numbers in what is said, and nothing of men elsewhere, of stocks and of trucks (D303)", () => { for (const s of r.told) { expect(s).not.toMatch(/\d|undefined/); expect(s).not.toMatch(/crew|sent|stock|truck|ready|another car|yet|up the line/); } });
+  it("no numbers in what is said, and of men elsewhere, stocks and trucks only why a car of 1913 waits (D303, D305)", () => { const WHY = /^(No men have been sent to it yet|Its next men are on their way|No truck has been sent for (it|them) yet|A truck will bring (it|them)|(It is|They are) still on a truck)\.$/;
+    for (const all of r.told) for (const s of Object.values(JSON.parse(all) as Record<string, string | null>).flatMap((v) => (typeof v === "string" ? v.split(/(?<=\.) (?=[A-Z])/) : []))) { expect(s).not.toMatch(/\d|undefined/); if (year === "1913" && WHY.test(s)) { expect((JSON.parse(all) as { now: string }).now).toMatch(/waits/); continue; } expect(s).not.toMatch(/crew|sent|stock|truck|ready|another car|yet|up the line/); } });
   if (year === "1913") it("what is said to be on a truck lies beside the car when it is said to lie there", () => { console.log(`1913: ${r.trucks} deliveries followed; at ${r.late} of them the truck is still more than 6 m away when the simulation puts the part down (core/choreoA.ts, older than this walk)`); expect(r.trucks).toBeGreaterThan(20); expect(r.wrongPlace).toEqual([]); });
 });
 
@@ -99,12 +100,13 @@ describe.each(["1913", "1914"] as const)("%s: the car that is offered lies on th
   });
 });
 it("a sentence follows the hands in the picture, not the plan (F163, F168, D303)", () => {
-  const n = { year: "1914", part: "dash", op: 18, going: true } as Need, hand = (part: PartId, does: Deed["does"], hoist = false): Deed => ({ man: "", part, does, op: 18, hoist, at: [0, 0, 0], clear: true }), work = (op: number): Deed => ({ ...hand("dash", "work"), part: null, op });
-  expect(says(n, [])).toBeNull(); expect(says(n, [hand("dash", "take")])).toBe("A man takes the dash with the steering wheel from the rack."); expect(says(n, [hand("dash", "bring")])).toBe("A man brings the dash with the steering wheel."); expect(says(n, [hand("dash", "set")])).toBe("A man puts on the dash with the steering wheel."); expect(says(n, [{ ...hand("dash", "set"), clear: false }]), "behind another man or under the words").toBeNull();
-  expect(says(n, [hand("wheels", "set"), hand("wheels", "bring")])).toBe("A man puts on a wheel."); expect(says(n, [hand("wheels", "set"), hand("wheels", "set")])).toBe("Men put on wheels."); expect(truths(n, [hand("wheels", "set"), hand("wheels", "set")]), "that one man does it is true as well").toContain("A man puts on a wheel.");
-  expect(says(n, [hand("motor", "bring")]), "nobody carries it alone").toBeNull(); expect(says(n, [hand("motor", "bring"), hand("motor", "bring")])).toBe("Men bring the motor."); expect(says(n, [hand("motor", "bring", true)])).toBe("A man brings the motor on a hoist."); expect(says(n, [hand("motor", "set", true), hand("motor", "bring", true)])).toBe("Men bring the motor on a hoist."); expect(says(n, [hand("motor", "set", true), hand("motor", "set", true)])).toBe("Men lower the motor into the frame.");
+  const n = { year: "1914", part: "dash", op: 18, going: true } as Need, hand = (part: PartId, does: Deed["does"], hoist = false): Deed => ({ man: "", part, does, op: 18, hoist, at: [0, 0, 0], seen: true, clear: true }), work = (op: number): Deed => ({ ...hand("dash", "work"), part: null, op });
+  expect(says(n, [])).toBeNull(); expect(says(n, [hand("dash", "take")])).toBe("A man takes the dash with the steering wheel from the rack."); expect(says(n, [hand("dash", "bring")])).toBe("A man brings the dash with the steering wheel."); expect(says(n, [hand("dash", "set")])).toBe("A man puts on the dash with the steering wheel."); expect(says(n, [{ ...hand("dash", "set"), seen: false, clear: false }]), "out of the picture or his head under the words").toBeNull();
+  expect(says(n, [hand("wheels", "set"), hand("wheels", "bring")])).toBe(WHEELS); expect(says(n, [hand("wheels", "fix")]), "one sentence for the whole job (D305)").toBe(WHEELS); expect(truths(n, [hand("dash", "set"), hand("dash", "set")]), "one man is not told of where two do it").not.toContain("A man puts on the dash with the steering wheel.");
+  expect(says(n, [hand("motor", "bring")]), "nobody carries it alone").toBe("A man works on your car."); expect(says(n, [hand("motor", "bring"), hand("motor", "bring")])).toBe("Men bring the motor."); expect(says(n, [hand("motor", "bring", true)])).toBe("A man brings the motor on a hoist."); expect(says(n, [hand("motor", "set", true), hand("motor", "bring", true)])).toBe("Men bring the motor on a hoist."); expect(says(n, [hand("motor", "set", true), hand("motor", "set", true)])).toBe("Men lower the motor into the frame.");
   const on = { ...n, part: "muffler" } as Need; expect(says(n, [work(18)]), "nobody bolts on what is not on yet").toBe("A man works on your car."); expect(says(on, [work(18)])).toBe("A man bolts on the dash."); expect(says(on, [work(18), work(18)])).toBe("Men bolt on the dash."); expect(says(on, [work(17)]), "grease cups are too small to be told").toBe("A man works on your car."); expect(says({ ...n, year: "1913" }, [work(4)])).toBe("A man works on your car.");
-  for (const [op, [one, more, rest]] of Object.entries(LINE_DOES)) { expect(one, op).toMatch(/s$/); expect(more, op).not.toBe(one); expect(rest, op).not.toMatch(/\d|\.$/); }
+  expect(says(on, [work(12)])).toBe("A man puts in the spark plugs."); expect(says(on, [{ ...work(12), clear: false }]), "too small behind something").toBe("A man works on your car.");
+  for (const [op, [one, more, rest]] of Object.entries(LINE_DOES)) { expect(one, op).toMatch(/^\w+s( in| on)?$/); expect(more, op).not.toBe(one); expect(rest, op).not.toMatch(/\d|\.$/); }
 });
 describe("after the change of year (found in the film of 690f22dd)", () => {
   it("no sentence of the other car stands on", () => {

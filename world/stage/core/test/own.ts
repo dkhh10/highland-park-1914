@@ -13,9 +13,10 @@ export class Guest {
   readonly plant: Plant; readonly follow: Follow; frame: StageFrame; t = 0;
   readonly v = { x: START.x as number, y: START.eye as number, z: START.z as number, yaw: 0, pitch: 0, fly: false, idle: 60, led(p: readonly number[] | null) { if (p) [this.x, this.y, this.z, this.yaw, this.pitch] = p; } };
   readonly camera = new THREE.PerspectiveCamera(58, 16 / 9, 0.08, 420);
-  constructor(readonly year: Year, at: number, blockers: readonly WalkBlocker[] = []) {
+  sign = ""; /** The way out that was left out: from which second of the plant, and what outside() says of it. */ cut: ({ from: number; /** so many seconds of the plant */ on: number } & ReturnType<Plant["leave"]>) | null = null;
+  constructor(readonly year: Year, at: number, blockers: readonly WalkBlocker[] = [], cuts = true) {
     this.plant = new Plant(year); this.frame = this.plant.seek(at);
-    this.follow = new Follow({ visitor: this.v as unknown as Visitor, camera: this.camera, about: (u) => this.plant.director.about(u), blockers: () => blockers, hold() {}, reveal() {}, sign() {} });
+    this.follow = new Follow({ visitor: this.v as unknown as Visitor, camera: this.camera, about: (u) => this.plant.director.about(u), blockers: () => blockers, hold() {}, reveal() {}, sign: (s) => { this.sign = s; }, ...(cuts && { leave: (u: number) => { const from = this.plant.t, r = this.plant.leave(u); this.cut = { from, on: this.plant.t - from, ...r }; this.frame = this.plant.director.picture(); } }) });
     this.step(1 / 30);
   }
   key(k: "C" | "N"): void { if (k === "C") this.follow.car(); else this.follow.hurry(); }

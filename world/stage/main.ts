@@ -219,6 +219,7 @@ const follow = new Follow({
   reveal: (a) => (a < 1 ? stagehand.reveal(a, 0) : change.running || stagehand.release()),
   sign: (text) => sign(text),
   other: () => setYear(year === "1913" ? "1914" : "1913"),
+  leave: (u) => { const s = sims[year]; inDark(() => s.leave(u, 900)); },
 });
 const marks = new Marks($("marks")), yields = new Yield();
 /** Seconds of the plant before the men lay hands on the part, when he comes to it in the other year; how long the other plant is searched for a car at the same step, and run on for the car he has there. Estimates. */

@@ -10432,3 +10432,18 @@ In 1913 long empty waits were allowed to be passed over. It is not done: at 20 t
 
 **Cause proven.** The simulation has the motor of car 2124 on the floor from plant second 1098; `cars/plant.ts` draws it only when hands reach for it, second 1129, because nobody in the simulation unloads the truck. In between the mark pointed at bare floor, then the motor stood there at once.
 **Decision.** Only what comes on its truck (1913) or lies on its table (1914) has a mark. The popping itself belongs to the unloading of the trucks and is not touched here.
+
+### D305: the words name the work again, say why the car waits, and stand until read (2026-12-27; changes D303)
+
+**Cause.** D303 cured untrue sentences by saying less: neutral words stood while hands were seen on the car (a man counted only when the very place under his hands was free to be seen), one man was named where several worked, and each step of a wheel had its own sentence.
+**Decision.** A man is told of when his hands are in the picture and his head is clear of the words, even if tank or motor hide the place. Named again in 1914: spark plugs, plate, pipes, clips, connections, starting; the smallest only when the place itself is clear. The wheel job is one sentence. A sentence stands at least 1.55 s at any rate (estimate); hands replace neutral words after 0.3 s.
+1913 says why the car waits, from the simulation's state at that moment: no men sent, its men on their way, no truck sent, a truck will bring it, the part is still on a truck. Nothing of a truck when one with that part stands at the car. "Lies ready" stays out.
+1914 says before dash and radiator that men and part are there before the car comes.
+After the last part of 1914, up to 50 times life while nobody works on the car (12 while somebody does). Still one ride.
+**Test.** `spoken.test.ts` now also fails on neutral words over visible hands for more than 1.2 s, on "a man" where several do it, and on a sentence shorter than 1.5 s; a sentence that has just come may stand until read.
+
+### D306: 1913, the way out leaves out the aisle (2026-12-27)
+
+**Cause.** The aisle at the windows is too narrow for the simulated rounds: trucks and men go through the finished car. Three rounds on the traffic did not cure it.
+**Decision.** Only when he lets time run: the two men take hold and push the car out at about twice life, for up to 4 s of his time, or less when something comes near; the aisle is left out under the sign "later"; the picture comes back within 6 m before the door. `core/clean.ts` measures on the drawn frame what is inside the car or its men; the worker plays the way out once, picks the moment after which least is inside, puts the simulation back and plays to it. At the pace of life nothing changes, and the traffic itself is as before.
+**Test.** `exit.test.ts`, eight cars at different stands: something inside for 86.3 s of what was shown before, 2.4 s now; no clean moment at the door for four of them (0.2 to 0.9 s each).

@@ -13,7 +13,7 @@ import { toLocal } from "./plan";
 
 type P3 = readonly [number, number, number];
 /** One man at his car. `take`: he takes it up; `bring`: he goes with it; `set`: he puts it on; `fix`: it is on and he fastens it; `work`: he works at a place of the car, in 1914 by operation `op`; `out`: he gets on the finished car, or has hold of it. */
-export interface Deed { man: string; part: PartId | null; does: "take" | "bring" | "set" | "fix" | "work" | "out"; op: number; hoist: boolean; at: P3; /** Clear to be seen, and so told; else only somewhere in the picture, which is enough for the pace of time. */ clear: boolean }
+export interface Deed { man: string; part: PartId | null; does: "take" | "bring" | "set" | "fix" | "work" | "out"; op: number; hoist: boolean; at: P3; /** The man is to be seen at it, and so it is told: his head stands clear of the words, his hands are in the picture, be it behind the words or behind the tank he leans over. Else he is only somewhere in it, which is enough for the pace of time. */ seen: boolean; /** The place under his hands is clear to be seen as well. */ clear: boolean }
 const PARTS: Record<string, PartId> = { front_axle: "front_axle", rear_axle: "rear_axle", frame: "frame", wheel_f: "wheels", wheel_r: "wheels", motor: "motor", hoist_motor: "motor", dash: "dash", tank: "tank", radiator: "radiator", muffler: "muffler" };
 /** Hands farther than this from the point they work at are not on it (m); a part farther than this from the car is not told of; a part that is carried without a table of grips is so far ahead of him and so high (m). Estimates. */
 const TOUCH = 0.35, NEAR = 5, HOLDS = [0.45, 1.05] as const;
@@ -22,7 +22,7 @@ const TOP = 0.3;
 /** So far he has gone with it: he brings it. Measured over 40 carries of 1913: at most 0.04 m while he picks it up, 0.28 m and more at the car. */
 const GONE = 0.15;
 /** Share of the picture, from the middle, in which hands and head must lie; and the corner of the words about his car (from the left and from below, of the whole picture). */
-const EDGE = 0.95, WORDS = [0.36, 0.38] as const;
+const EDGE = 0.95, WORDS = [0.36, 0.38] as const, /** where they really end */ BARELY = [0.33, 0.35] as const;
 /** What stands on the car between him and the hands (car's frame, m): ahead, half its width, height of its top over the tyres' floor. Boxes of the parts as drawn (car.glb), the dash without its column. */
 const BEFORE = { tank: [-0.22, 0.37, 0.95], dash: [0.58, 0.4, 1.2] } as const;
 
@@ -38,9 +38,10 @@ export class Seen {
   private readonly got = new Map<string, readonly [number, number] | null>(); private known = new Set<string>(); private year = ""; private t = 0; private readonly q = new THREE.Vector3();
   /** Somebody in the picture is at work on his car, wherever his hands are just now: then it does not wait. */ busy = false;
   constructor(private readonly camera: THREE.PerspectiveCamera) {}
+  private covered(p: P3, w: readonly [number, number]): boolean { const q = this.q.fromArray(p).project(this.camera); return (q.x + 1) / 2 < w[0] && (q.y + 1) / 2 < w[1]; }
   /** Inside the picture and clear of the words. */
   shows(p: P3): boolean { const q = this.q.fromArray(p).project(this.camera); return q.z < 1 && Math.abs(q.x) < EDGE && Math.abs(q.y) < EDGE && !((q.x + 1) / 2 < WORDS[0] && (q.y + 1) / 2 < WORDS[1]); }
-  private in(p: P3): boolean { const q = this.q.fromArray(p).project(this.camera); return q.z < 1 && Math.abs(q.x) < 1 && Math.abs(q.y) < 1; }
+  private in(p: P3, rim = 1): boolean { const q = this.q.fromArray(p).project(this.camera); return q.z < 1 && Math.abs(q.x) < rim && Math.abs(q.y) < rim; }
   /** Does something stand before that point: another man; or, where he works at a place of the car, its tank or its dash? A whole part in his hands stands out over them. */
   private hidden(p: P3, by: string, f: StageFrame, car: CarPose, part: boolean): boolean {
     const e = this.camera.position, dx = p[0] - e.x, dz = p[2] - e.z, L = Math.hypot(dx, dz) || 1;
@@ -55,11 +56,11 @@ export class Seen {
     const car = f.cars.find((c) => c.id === n.unit), out: Deed[] = []; this.busy = false; if (!car) return out;
     for (const m of f.men) {
       const far = Math.hypot(m.x - car.x, m.z - car.z); if (far > NEAR) continue; if (m.action === "work" && m.target && Math.hypot(m.target[0] - car.x, m.target[2] - car.z) < 2 && this.in(m.target)) this.busy = true; const d = this.deed(m, n, f, car, far); if (!d) continue;
-      const head = headOf(m, f.year, f.t, f.speed); if (this.in(d.at) || (d.part && this.in(head))) out.push({ ...d, clear: (this.shows(d.at) || d.part !== null && this.shows([d.at[0], d.at[1] + TOP, d.at[2]])) && this.shows(head) && !this.hidden(d.at, m.id, f, car, d.part !== null) });
+      const head = headOf(m, f.year, f.t, f.speed); if (this.in(d.at) || (d.part && this.in(head))) out.push({ ...d, seen: this.in(d.at, 0.997 /* not on its very rim */) && this.in(head) && !this.covered(head, BARELY), clear: (this.shows(d.at) || d.part !== null && this.shows([d.at[0], d.at[1] + TOP, d.at[2]])) && this.shows(head) && !this.hidden(d.at, m.id, f, car, d.part !== null) });
     }
     return out;
   }
-  private deed(m: ManPose, n: Need, f: StageFrame, car: CarPose, far: number): Omit<Deed, "clear"> | null {
+  private deed(m: ManPose, n: Need, f: StageFrame, car: CarPose, far: number): Omit<Deed, "clear" | "seen"> | null {
     const h = m.handling, op = opNumber(m.op), base = { man: m.id, op, hoist: h?.part === "hoist_motor" };
     if (h) {
       if (h.part === "driver" || h.part === "car") { if (h.carId !== n.unit || h.phase === "reach" || h.phase === "release") return null; const p = holding(h, m, car); return { ...base, part: null, does: "out", at: [p.x, p.y, p.z] }; }

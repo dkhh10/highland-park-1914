@@ -63,31 +63,35 @@ const NAME: Record<PartId, [the: string, many: boolean, label: string]> = {
   small_parts: ["the small parts", true, "small parts"], fluids: ["water and gasoline", true, "water, gasoline"], water: ["water for the radiator", false, "water"], out: ["the car", false, "your car"],
 };
 export const label = (p: PartId): string => NAME[p][2];
-/** What the men of 1914 visibly do at an operation (S001 pp.142-150), one man and several. Only work at a part that can be made out from his car, and only what hands are then seen at (seen.ts). The rest (truss rods, irons, grease,
- * cups, plugs, pins, clips, pedals, pipes, pans, wires, starting) is done all the same and not told: five critics looked for it and saw nobody at it; when hands are seen there, they work on his car, and no more is said (D303). */
-export const LINE_DOES: Readonly<Record<number, readonly [one: string, more: string, rest: string]>> = {
-  3: ["fixes", "fix", "the axles"], 4: ["fixes", "fix", "the front axle"], 6: ["fixes", "fix", "the front spring"], 8: ["fixes", "fix", "the gasoline tank"], 10: ["fixes", "fix", "the motor"], 13: ["fixes", "fix", "the motor"], 14: ["bolts", "bolt", "the drive shaft housing on"],
-  16: ["bolts", "bolt", "the motor to the frame"], 18: ["bolts", "bolt", "on the dash"], 19: ["fixes", "fix", "the muffler"], 28: ["fixes", "fix", "the muffler"], 33: ["fixes", "fix", "the wheels"], 38: ["fixes", "fix", "the radiator"], 39: ["fixes", "fix", "the radiator"], 40: ["fixes", "fix", "the radiator"],
+/** What the men of 1914 visibly do at an operation (S001 pp.142-150), one man and several; only what hands are then seen at (seen.ts). `small`: a thing so small that it is named only when the place under his hands is clear to be seen as well, not when he
+ * stoops behind the tank or the words. What has no row is done all the same: then they work on his car, and no more is said (D303, D305). */
+export const LINE_DOES: Readonly<Record<number, readonly [one: string, more: string, rest: string, small?: true]>> = {
+  3: ["fixes", "fix", "the axles"], 4: ["fixes", "fix", "the front axle"], 6: ["fixes", "fix", "the front spring"], 8: ["fixes", "fix", "the gasoline tank"], 10: ["fixes", "fix", "the motor"], 11: ["tightens", "tighten", "the rear spring", true], 12: ["puts in", "put in", "the spark plugs", true], 13: ["fixes", "fix", "the front of the motor"],
+  14: ["bolts", "bolt", "the drive shaft housing on"], 16: ["bolts", "bolt", "the motor to the frame"], 18: ["bolts", "bolt", "on the dash"], 19: ["fixes", "fix", "the muffler"], 20: ["nails on", "nail on", "the name plate", true], 22: ["fixes", "fix", "the steering column", true], 23: ["fits", "fit", "the commutator", true], 24: ["fits", "fit", "the gas pipe for the lamps", true],
+  26: ["fits", "fit", "the hood clips", true], 28: ["tightens", "tighten", "the muffler"], 29: ["connects", "connect", "the carburetor", true], 31: ["fastens", "fasten", "the pans under the motor", true], 33: ["fixes", "fix", "the wheels"], 36: ["connects", "connect", "the steering rod", true], 37: ["connects", "connect", "the magneto wire", true],
+  38: ["fixes", "fix", "the radiator"], 39: ["connects", "connect", "the radiator to the motor"], 40: ["fixes", "fix", "the radiator"], 43: ["inspects", "inspect", "your car"], 44: ["starts", "start", "the motor"],
 };
 /** The part at which that work is: it is told only once the part is on. */
 const AT: Readonly<Record<number, PartId>> = { 3: "axles", 8: "tank", 10: "motor", 18: "dash", 19: "muffler", 33: "wheels", 38: "radiator" };
 /** What is taken from the rack beside the line and set on by one man. */
 const RACK: ReadonlySet<PartId> = new Set(["tank", "dash", "radiator"]);
-/** What the hands in the picture do at his car, everything that is true of them, what matters most first (D303); [] when none are seen there. One man or more than one, no number: that "a man" does it is as true when several do. A part that
- *  several carry together is told only when two of them are seen; the motor on its hoist one man leads. */
+/** The whole wheel job in one sentence: wheel after wheel is fetched, set on and fastened, and a sentence for each of these changed thirteen times in fifteen seconds (D305). */
+export const WHEELS = "Men bring the wheels and put them on.";
+/** What the hands in the picture do at his car, everything that is true of them, what matters most first (D303, D305); [] when none are seen there. One man or several, as many as are seen at that very thing; the number itself is not said. A part that several carry together is told only when two
+ *  of them are seen; the motor on its hoist one man leads. */
 export function truths(n: Need, all: readonly Deed[]): string[] {
-  if (n.out === "rolls" || n.out === "parked") return []; const deeds = all.filter((d) => d.clear), said: string[] = [], by = (many: boolean, one: string, more: string, rest: string, rests = rest): void => { if (many) said.push(`Men ${more} ${rests}.`); said.push(`A man ${one} ${rest}.`); };
+  if (n.out === "rolls" || n.out === "parked") return []; const deeds = all.filter((d) => d.seen), said: string[] = [], by = (many: boolean, one: string, more: string, rest: string): void => { said.push(many ? `Men ${more} ${rest}.` : `A man ${one} ${rest}.`); };
   const hoist = deeds.filter((d) => d.hoist), H = hoist.length > 1; if (hoist.length) { if (hoist.every((d) => d.does === "take")) said.push("The motor hangs on a hoist."); else if (hoist.every((d) => d.does === "set")) by(H, "lowers", "lower", "the motor into the frame"); else by(H, "brings", "bring", "the motor on a hoist"); }
-  for (const does of ["set", "bring", "take", "fix"] as const) for (const part of new Set(deeds.filter((d) => d.part && !d.hoist && d.does === does).map((d) => d.part!))) {
-    const l = deeds.filter((d) => d.part === part && d.does === does).length, M = l > 1, wheel = part === "wheels" && does !== "fix", the = wheel ? "a wheel" : NAME[part][0], them = wheel ? "wheels" : the; if (HEAVY.has(part) && !M) continue; const from = said.length;
-    if (does === "take") { if (RACK.has(part) && n.year === "1914") by(M, "takes", "take", `${the} from the rack`); else by(M, "picks up", "pick up", the, them); }
-    else if (does === "bring") by(M, "brings", "bring", the, them); else if (does === "fix") by(M, "fastens", "fasten", the);
-    else if (part === "motor") by(M, "sets", "set", "the motor into the frame"); else if (part === "frame") by(M, "lays", "lay", "the frame on the axles"); else if (part === "front_axle" || part === "rear_axle") by(M, "sets down", "set down", the); else by(M, "puts on", "put on", the, them);
-    if (HEAVY.has(part)) said.length = from + 1;
+  if (deeds.some((d) => d.part === "wheels")) said.push(WHEELS);
+  for (const does of ["set", "bring", "take", "fix"] as const) for (const part of new Set(deeds.filter((d) => d.part && d.part !== "wheels" && !d.hoist && d.does === does).map((d) => d.part!))) {
+    const M = deeds.filter((d) => d.part === part && d.does === does).length > 1, the = NAME[part][0]; if (HEAVY.has(part) && !M) continue;
+    if (does === "take") { if (RACK.has(part) && n.year === "1914") by(M, "takes", "take", `${the} from the rack`); else by(M, "picks up", "pick up", the); }
+    else if (does === "bring") by(M, "brings", "bring", the); else if (does === "fix") by(M, "fastens", "fasten", the);
+    else if (part === "motor") by(M, "sets", "set", "the motor into the frame"); else if (part === "frame") by(M, "lays", "lay", "the frame on the axles"); else if (part === "front_axle" || part === "rear_axle") by(M, "sets down", "set down", the); else by(M, "puts on", "put on", the);
   }
   const out = deeds.filter((d) => d.does === "out").length; if (out && n.year === "1914") said.push("Its driver gets on."); else if (out) by(out > 1, "has", "have", "hold of your car");
-  const at = deeds.filter((d) => d.does === "work"); if (n.year === "1914") for (const op of new Set(at.map((d) => d.op))) if (LINE_DOES[op] && AT[op] !== n.part) by(at.filter((d) => d.op === op).length > 1, ...LINE_DOES[op]);
-  if (at.length) by(at.length > 1, "works", "work", "on your car"); return said;
+  const at = deeds.filter((d) => d.does === "work"); if (n.year === "1914") for (const op of new Set(at.map((d) => d.op))) { const l = LINE_DOES[op], here = at.filter((d) => d.op === op); if (l && AT[op] !== n.part && (!l[3] || here.some((d) => d.clear))) by(here.length > 1, l[0], l[1], l[2]); }
+  if (at.length || (!said.length && deeds.length)) by((at.length || deeds.length) > 1, "works", "work", "on your car"); /* also when only one of those who carry the frame is seen */ return said;
 }
 export const says = (n: Need, all: readonly Deed[]): string | null => truths(n, all)[0] ?? null;
 /** Nobody carries these alone (crew.ts, hoist.ts). */
@@ -106,6 +110,15 @@ export interface Told { now: string; next: string; /** Name at the part's mark; 
 export const NEARLY = 3;
 /** So long (s) until this man is at the car, at a walk; at its side he counts as there. For the clock only. Estimate. */
 export const comesIn = (m: { x: number; z: number }, c: { x: number; z: number }): number => Math.max(0, Math.hypot(m.x - c.x, m.z - c.z) - 2) / 1.2;
+/** 1914: said of these two, that he hears it twice on his way and not at every part (D305): the men of the operation keep their place, and what they set on hangs on the rack beside them (S001 pp.147 and 150). */
+const BEFORE: ReadonlySet<PartId> = new Set(["dash", "radiator"]), /** and only when his car is so near that he can look for them (s of the plant). Estimate. */ SOONER = 130;
+/** 1913: why his car waits, by what the plant has decided at that moment and as far as it does not contradict the picture (D305): nobody has been sent to it, its next men are on their way, or they are there and the part has not come. Not where a part lies: on this floor it is drawn only when hands reach
+ *  for it (D304). */
+function why(n: Need, p: PartId, many: boolean): string {
+  const they = many ? "They" : "It", are = many ? "are" : "is";
+  if (n.missing) return veiled(p) ? "" : n.place === "truck" ? `${they} ${are} still on a truck.` : n.place === "loading" || n.place === "called" ? `A truck will bring ${many ? "them" : "it"}.` : n.place === "stock" ? `No truck has been sent for ${many ? "them" : "it"} yet.` : "";
+  return n.crew === "none" ? "No men have been sent to it yet." : n.crew === "coming" ? "Its next men are on their way." : "";
+}
 /** Is that reached? `was`: what stood in front of the car when he let the clock run. */
 export function reached(g: Goal, was: Need, n: Need | null): boolean {
   if (!n || n.unit !== was.unit) return true;
@@ -116,7 +129,7 @@ export function reached(g: Goal, was: Need, n: Need | null): boolean {
     case "outside": return n.out === "parked";
   }
 }
-/** The lines about the visitor's own car that are true whatever the picture shows; what hands do is told by says() in their place, and only while it is seen (D303). Nothing is said of men who are not in the picture, of where a part is, or of how many there are. `hands`: some are on it in the picture, so it does not wait. */
+/** The lines about the visitor's own car that are true whatever the picture shows; what hands do is told by says() in their place, and only while it is seen (D303). How many men there are is not said. `hands`: some are on it in the picture, so it does not wait. */
 export function tell(n: Need, hands = false): Told {
   const p = spoken(n), [the, many, short] = NAME[p], on = { until: veiled(p) ? "until this work is done" : `until ${the} ${many ? "are" : "is"} on`, goal: "on" as Goal };
   if (n.part === "out") {
@@ -127,11 +140,11 @@ export function tell(n: Need, hands = false): Told {
     if (o === "line") return { ...base, now: "All its parts are on. The chain carries it on.", ...go };
     return { ...base, now: B4 ? "Finished. It waits for its driver." : "Finished. It waits to be pushed out.", ...(o === "hands" || nearly && o === "comes" ? outside : go) };
   }
-  if (n.year === "1914") return p === "water" ? { now: "All its parts are on. The chain carries it on.", next: "", part: "", car: "your car", until: "until its driver gets on", goal: "away" } : { now: "The chain carries your car on.", next: n.going ? "" : `Next: ${the}.`, part: short, car: "your car", ...on };
+  if (n.year === "1914") return p === "water" ? { now: "All its parts are on. The chain carries it on.", next: "", part: "", car: "your car", until: "until its driver gets on", goal: "away" } : { now: "The chain carries your car on.", next: n.going ? "" : BEFORE.has(p) && n.soon !== null && n.soon < SOONER ? `Next: ${the}. Men and part are there before your car comes.` : `Next: ${the}.`, part: short, car: "your car", ...on };
   // 1913: it stands, whoever is at it. It waits as long as its next men are not there, or a part is missing that they need
-  const waits = !hands && !n.finish && (n.crew === "none" || n.crew === "coming"); if (n.finish || (p === "fluids" && !n.missing)) return { now: waits ? "All its parts are on. It waits." : "All its parts are on.", next: "", part: "", car: waits ? "your car waits" : "your car", until: n.finish ? "until they are done with it" : "until this work is done", goal: "on" };
-  if (n.missing) return { now: veiled(p) ? "Your car waits for parts." : `Your car waits for ${the}.`, next: "", part: short, car: "your car waits", ...on };
-  return { now: waits ? "Your car waits." : "Your car stands in its place.", next: n.going || veiled(p) ? "" : `Next: ${the}.`, part: veiled(p) ? "" : short, car: waits ? "your car waits" : "your car", ...on };
+  const waits = !hands && !n.finish && (n.crew === "none" || n.crew === "coming"); if (n.finish || (p === "fluids" && !n.missing)) return { now: waits ? "All its parts are on. It waits." : "All its parts are on.", next: waits ? why(n, p, many) : "", part: "", car: waits ? "your car waits" : "your car", until: n.finish ? "until they are done with it" : "until this work is done", goal: "on" };
+  if (n.missing) return { now: veiled(p) ? "Your car waits for parts." : `Your car waits for ${the}.`, next: why(n, p, many), part: short, car: "your car waits", ...on };
+  return { now: waits ? "Your car waits." : "Your car stands in its place.", next: [waits ? why(n, p, many) : "", n.going || veiled(p) ? "" : `Next: ${the}.`].filter(Boolean).join(" "), part: veiled(p) ? "" : short, car: waits ? "your car waits" : "your car", ...on };
 }
 /** At the end of a year: what the visitor has seen of the two, and no more: no number, and not which of them was the better way (D267, D270). */
 export const SUM: Readonly<Record<Year | "both", string>> = {
