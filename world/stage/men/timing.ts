@@ -224,7 +224,7 @@ export function shuffles(s: Shuffle, p: Pick<TimedPose, "action" | "carrying" | 
   const l = Math.hypot(s.x, s.z); return (s.on = l > 0.2 && (s.x * Math.sin(heading) + s.z * Math.cos(heading)) / l < Math.cos(s.on ? 0.5 : 0.7));
 }
 /** Where a man is in his walking clip. Whoever wants to know (picture, footsteps) keeps one of these per man and calls `walk` on every frame for every man; equal frames give equal steps. `back` = -1 runs the clip backwards (sidestep to the right). */
-export interface Gait { clip: ClipName | ""; phase: number; x: number; z: number; /** Facing in the last frame. */ h?: number; /** Share of a round of the legs, always going on: 0 = he stands on the left foot and the right one passes it (stride.ts); and the length of a step now (m). */ u?: number; step?: number }
+export interface Gait { clip: ClipName | ""; phase: number; x: number; z: number; /** Facing in the last frame. */ h?: number; /** Share of a round of the legs, always going on: 0 = he stands on the left foot and the right one passes it (stride.ts); and the length of a step now (m). */ u?: number; step?: number; /** Quicker, shorter steps round a bend (stride.ts; 1: none). */ quick?: number }
 /** Phase of every walking clip at which the man stands on his left foot and the right one passes it; half a round later the other way about (read off the bones; feet.test.ts checks it). Who sets off begins there, for his feet stood side by side; who changes from one walk to another keeps his step. */
 export const PASS: Partial<Record<ClipName, number>> = { walk: 0.09, walk_fast: 0.533, carry: 0.09, push: 0.1, carry_side: 0.86, wheel_roll_r: 0.1, wheel_roll_l: 0.6, wheel_carry: 0.09, push_car_side: 0.07, push_car_rear: 0.09, fetch_carry_l: 0.09, fetch_carry_r: 0.61, crew_walk: 0.08, crew_side: 0.7 };
 /** Who turns nearly on the spot also has to move his feet: metres of way that a turn by one radian counts for (estimate: a quarter turn takes one step). */
@@ -249,6 +249,8 @@ export function stepOf(v: number, size: number, clip = "walk", across = 0): numb
 }
 /** Where in the round the left foot leaves the floor (the right one half a round later). */
 const LIFTS = 0.375;
+/** Most steps a second in a turn (estimate; people run with 3). */
+const MOST_STEPS = 4.5;
 /** Moves a gait on by the way really gone. `dt` = seconds of wall clock of the frame (StageFrame.dt), 0 when paused. Returns the clip of this frame. */
 export function walk(g: Gait, p: TimedPose & { x: number; z: number; heading?: number }, clip: ClipName, dt: number, speed: number, back = 1): Gait {
   const n = numberOf(p.id), dx = p.x - g.x, dz = p.z - g.z, way = Math.hypot(dx, dz), h = p.heading ?? g.h ?? 0, to = PASS[clip], size = sizeOf(n) * widthOf(n);
@@ -259,8 +261,9 @@ export function walk(g: Gait, p: TimedPose & { x: number; z: number; heading?: n
   }
   const by = h - (g.h ?? h), turned = p.speed > STILL ? PIVOT * Math.abs(by - 2 * Math.PI * Math.round(by / (2 * Math.PI))) : 0; g.h = h;
   if (to !== undefined) {
-    const across = way > 1e-5 ? Math.abs(dx * Math.cos(h) - dz * Math.sin(h)) / way : 0; g.step = stepOf(p.speed, size, clip, across > 0.7 ? 1 : 0);
-    g.u = frac((g.u ?? 0) + Math.min(way + turned, 2.4 * Math.max(dt * Math.min(speed, MAX_RATE), 1e-3)) / (2 * g.step)); g.phase = frac(to + back * g.u);
+    const across = way > 1e-5 ? Math.abs(dx * Math.cos(h) - dz * Math.sin(h)) / way : 0; const long = stepOf(p.speed, size, clip, across > 0.7 ? 1 : 0), took = Math.max(dt * Math.min(speed, MAX_RATE), 1e-3); g.step = long / (g.quick ?? 1);
+    // turning and hurrying round a bend together never make more steps than feet can do
+    g.u = frac((g.u ?? 0) + Math.min(Math.min(way + turned, 2.4 * took) / g.step, Math.max(MOST_STEPS * took, way / long)) / 2); g.phase = frac(to + back * g.u);
   }
   g.x = p.x; g.z = p.z; return g;
 }

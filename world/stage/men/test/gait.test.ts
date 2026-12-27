@@ -40,4 +40,17 @@ describe("walking", () => {
       expect(z(p + 0.05, "R") - z(p - 0.05, "R"), `${clip}, right foot forward`).toBeGreaterThan(0.05); expect(z(p + 0.05, "L") - z(p - 0.05, "L"), `${clip}, left foot back`).toBeLessThan(0);
     }
   });
+  // F158: prints were planned straight on while he turned off, so the foot stayed behind on the old way: 4.5 % of the pictures here at 371a1b09, 0.4 % now
+  it("keeps the feet under him round bends", () => {
+    const { crowd } = men, plant = new Plant("1913"), dt = 1 / 60; let n = 0, wide = 0; men.men.setYear!("1913"); plant.seek(111.5);
+    for (let i = 0; i < 8 * 60; i++) {
+      const f = plant.step(dt); men.men.update({ ...f, dt, speed: 1, paused: false } as StageFrame); if (!i) continue;
+      for (const p of f.men) {
+        const m = men.men.dev.slotOf(p.id); if (!m || !/walk|carry|push/.test(m.clip) || p.speed < 0.25 || Math.hypot(p.x - 238.5, p.z + 107) > 14) continue; n++;
+        const o = m.slot * crowd.stride * 4, c = Math.cos(m.st.h), s = Math.sin(m.st.h);
+        if (Math.max(...(["L", "R"] as const).map((k) => { const g = LEGS[m.body][k], B = LEG_BONES[k], H = at(crowd.data, o + B.thigh * 12, g.hip), K = at(crowd.data, o + B.thigh * 12, g.knee), A = at(crowd.data, o + B.foot * 12, g.ankle); return Math.abs((A[0] - H[0]) * c - (A[2] - H[2]) * s) / (len(sub(K, H)) + len(sub(A, K))); })) > 0.45) wide++;
+      }
+    }
+    expect(n).toBeGreaterThan(5000); expect(wide / n).toBeLessThan(0.012);
+  }, 170_000);
 });

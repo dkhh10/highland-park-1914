@@ -14,12 +14,12 @@ export interface Print { x: number; z: number; up: number; /** -1: it stands whe
 export interface Stance {
   x: number; z: number; h: number; lx: number; lz: number; step: number; dur: number; left: number; foot: number; halves: number; ex: number; ez: number; eh: number; el: number;
   /** His clip takes its steps itself (STEPS_ITSELF): the feet are the clip's. `carried`: he comes into it from the walk or the wait that belongs to it, without taking a stand first. */ own: boolean; carried: boolean;
-  x0: number; z0: number; rx: number; rz: number; rh: number; clip: string; px: number; pz: number; vx: number; vz: number; hand: [number, number, number]; lift: number; walked: boolean; /** He stands: his feet belong to `print`. */ stands: boolean; print: { L: Print; R: Print };
+  x0: number; z0: number; rx: number; rz: number; rh: number; clip: string; px: number; pz: number; vx: number; vz: number; hand: [number, number, number]; lift: number; walked: boolean; /** Pace of his body, how far it swings out beside the way of the choreography, and where that had him last (`glide`; m/s, m, m). */ ux: number; uz: number; gx: number; gz: number; wx: number; wz: number; /** He stands: his feet belong to `print`. */ stands: boolean; print: { L: Print; R: Print };
   /** Does his place move along x and z (-1, 1: which way), told by the choreography's speed, not by the pictures before. */ go: { x: number; z: number };
   /** The choreography's facing in the last picture; share of the turn to his work he has begun while he still walks; was he bound to a part. */ ph: number; arrive: number; tied: boolean; set: boolean; lastX?: number; lastZ?: number; /** The walk left this foot in the air (1 left, 2 right): it goes to its print first. */ air?: number;
 }
 const print = (): Print => ({ x: 0, z: 0, up: 0, swing: 1, aim: 0 });
-export const stance = (): Stance => ({ x: 0, z: 0, h: 0, lx: 0, lz: 0, step: -1, dur: 1, left: 0, foot: 0, halves: 1, ex: 0, ez: 0, eh: 0, el: 0, own: false, carried: false, x0: 0, z0: 0, rx: 0, rz: 0, rh: 0, clip: "", px: 0, pz: 0, vx: 0, vz: 0, hand: [0, 1, 0.5], lift: 0, walked: false, stands: false, print: { L: print(), R: print() }, go: { x: 0, z: 0 }, ph: 0, arrive: 0, tied: false, set: false });
+export const stance = (): Stance => ({ x: 0, z: 0, h: 0, lx: 0, lz: 0, step: -1, dur: 1, left: 0, foot: 0, halves: 1, ex: 0, ez: 0, eh: 0, el: 0, own: false, carried: false, x0: 0, z0: 0, rx: 0, rz: 0, rh: 0, clip: "", px: 0, pz: 0, vx: 0, vz: 0, hand: [0, 1, 0.5], lift: 0, walked: false, ux: 0, uz: 0, gx: 0, gz: 0, wx: 0, wz: 0, stands: false, print: { L: print(), R: print() }, go: { x: 0, z: 0 }, ph: 0, arrive: 0, tied: false, set: false });
 
 /** Seconds in which a man who comes to his place, turns to other work or lets a part go takes his stand (estimate; the work clips fade in no slower, change.ts). */
 export const ARRIVE = 0.45;
@@ -45,7 +45,7 @@ const wrap = (a: number): number => a - 2 * Math.PI * Math.round(a / (2 * Math.P
 const both = (n: number, k: number): number => 2 * spread(n, k) - 1;
 const ease = (u: number): number => u * u * (3 - 2 * u);
 
-type Pose = Pick<ManPose, "x" | "y" | "z" | "heading" | "action" | "target" | "carrying" | "op" | "handling"> & { speed?: number };
+type Pose = Pick<ManPose, "x" | "y" | "z" | "heading" | "action" | "target" | "carrying" | "op" | "handling" | "way"> & { speed?: number };
 /** What he carries or pushes, and the car he drives, are drawn at the place of the choreography, so there he must be exactly there. */
 export const bound = (p: Pose): boolean => p.carrying !== null || !!p.handling && !FREE.has(p.handling.phase) || p.action === "push_truck" || p.action === "rest" && (p.target !== null || p.op === "stage.drive");
 
@@ -95,6 +95,24 @@ function swings(s: Stance): void {
   s.print[now].swing = Math.max(1e-6, u); s.print[now].aim = i + 2 >= N ? 0 : share(s.dur * (1 - (i + 2) / N), s.dur) / Math.max(1e-6, share(s.left, s.dur)); s.print[not].swing = i === 0 ? 0 : i === N - 1 ? 1 : -1;
 }
 
+/** A walking body has weight: where the choreography bends off at once or shoves him aside, he swings wide by a few centimetres instead (F158): 2 m/s through a right angle in a quarter of a second is 10 m/s2, and no leg can stand under that. FIRM: how stiffly he follows (1/s), PULL: quickest change of his pace (m/s2), WIDE: farthest he swings out (m). Estimates. */
+const FIRM = 9, PULL = 5, WIDE = 0.2;
+/** So long before a bend he begins to turn into it (s, estimate). */
+const SOON = 0.18;
+/** Which way (rad) somebody goes `d` metres on along his way; NaN: his way ends before. */
+export function onWay(x: number, z: number, way: NonNullable<ManPose["way"]>, d: number): number {
+  for (const [px, pz] of way) { const L = Math.hypot(px - x, pz - z); if (L < 1e-3) continue; if (L >= d) return Math.atan2(px - x, pz - z); d -= L; x = px; z = pz; } return NaN;
+}
+function glide(s: Stance, p: Pose, dt: number): void {
+  if (dt <= 0) return; const vx = (p.x - s.wx) / dt, vz = (p.z - s.wz) / dt; let wx = vx, wz = vz;
+  // he sees the bend before him and leans into it: half of what he gives goes to the inside, half to the outside
+  if (p.way?.length) { const v = Math.min(2.3, Math.hypot(vx, vz)), a = onWay(p.x, p.z, p.way, 0.02), b = onWay(p.x, p.z, p.way, SOON * v); if (a === a && b === b) { wx += v * (Math.sin(b) - Math.sin(a)); wz += v * (Math.cos(b) - Math.cos(a)); } }
+  // pace of his own against that of the choreography; it pulls him back to his place
+  let ax = 2 * FIRM * (wx - s.ux) - FIRM * FIRM * s.gx, az = 2 * FIRM * (wz - s.uz) - FIRM * FIRM * s.gz; const a = Math.hypot(ax, az), k = a > PULL ? PULL / a : 1; ax *= k; az *= k; s.ux += ax * dt; s.uz += az * dt; s.gx += (s.ux - vx) * dt; s.gz += (s.uz - vz) * dt;
+  const d = Math.hypot(s.gx, s.gz); if (d > WIDE) { const q = WIDE / d; s.gx *= q; s.gz *= q; const nx = s.gx / WIDE, nz = s.gz / WIDE, out = (s.ux - vx) * nx + (s.uz - vz) * nz; if (out > 0) { s.ux -= out * nx; s.uz -= out * nz; } }
+  s.wx = p.x; s.wz = p.z;
+}
+
 /** Moves the stance on by dt seconds of wall clock (0 when paused). `size` = his height against the figure, `wide` = his breadth against his height. */
 export function stand(s: Stance, p: Pose, clip: ClipName, n: number, dt: number, size: number, wide = 1, to: Post | null = null): Stance {
   const gone = Math.hypot(p.x - s.px, p.z - s.pz), walks = CLIPS[clip].speed > 0, tied = bound(p), works = p.action === "work" && !tied && !walks, hand = CLIPS[clip].hand, fresh = !s.set || gone > 1.2;
@@ -140,7 +158,8 @@ export function stand(s: Stance, p: Pose, clip: ClipName, n: number, dt: number,
     s.x = p.x + s.x0; s.z = p.z + s.z0; face(); s.ex = s.x0; s.ez = s.z0; s.eh = wrap(s.h - want); s.walked = walks; s.tied = true;
   } else if (walks) {
     if (s.tied) s.walked = false; s.tied = false;
-    const k = Math.exp(-gone / 0.45), dx = s.walked ? s.x0 : s.x - p.x, dz = s.walked ? s.z0 : s.z - p.z; s.x0 = dx * k; s.z0 = dz * k; s.x = p.x + s.x0; s.z = p.z + s.z0;
+    if (!s.walked) { s.ux = s.vx; s.uz = s.vz; s.gx = s.gz = 0; s.wx = s.lastX ?? p.x; s.wz = s.lastZ ?? p.z; }
+    const k = Math.exp(-gone / 0.45), dx = s.walked ? s.x0 : s.x - p.x, dz = s.walked ? s.z0 : s.z - p.z; s.x0 = dx * k; s.z0 = dz * k; glide(s, p, dt); s.x = p.x + s.x0 + s.gx; s.z = p.z + s.z0 + s.gz;
     face(); s.walked = true;
   } else {
     s.tied = s.walked = false; s.x = X + s.ex; s.z = Z + s.ez; s.h = want + s.eh;

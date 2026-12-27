@@ -2,6 +2,7 @@
 // until it is lifted, the next print lies where his body will be, and hip and knee follow from that. Before, one recorded walk served every pace, curve and
 // load: its knees were bent by 29 degrees at mid stance (60 when pushing) where people have 5 to 10, and whoever went slowly, sideways or round a bend was held by
 // his planted foot while the recorded leg pulled ahead, until he lunged. Pure sums on his own rows, no three.js.
+import type { ManPose } from "../contract";
 import type { Feet } from "./feet";
 import { manner } from "./timing";
 import { LEG_BONES, LEGS, type Leg, type V3 } from "./palm";
@@ -21,12 +22,12 @@ function curve(t: readonly (readonly number[])[], c: number, v: number): number 
 const duty = (v: number): number => { const k = v < PACES[1] ? 0 : 1; return DUTY[k] + (DUTY[k + 1] - DUTY[k]) * clamp((v - PACES[k]) / (PACES[k + 1] - PACES[k]), 0, 1); };
 
 /** One foot: the print it stands on (place of the ankle over the floor, way it points, height of what is under it), where it comes from while it is in the air and where it goes. */
-interface Sole { x: number; z: number; yaw: number; y: number; air: boolean; /** Share of the round at which it was lifted. */ c0: number; fx: number; fz: number; fy: number; fyaw: number; /** Pitch as drawn (rad); extra heel lift because the leg is too short. */ pitch: number; more: number; /** It was lifted flat, not off the toes: he sets off. */ flat: boolean }
-export interface Stride { L: Sole; R: Sole; on: boolean; /** Height of his hips in the hall as drawn (m), and quickness of his turn (rad/s). */ hips: number; turn: number; h: number }
-const sole = (): Sole => ({ x: 0, z: 0, yaw: 0, y: 0, air: false, c0: 0, fx: 0, fz: 0, fy: 0, fyaw: 0, pitch: 0, more: 0, flat: false });
-export const strideOf = (): Stride => ({ L: sole(), R: sole(), on: false, hips: 0, turn: 0, h: 0 });
+interface Sole { x: number; z: number; yaw: number; y: number; air: boolean; /** Share of the round at which it was lifted. */ c0: number; fx: number; fz: number; fy: number; fyaw: number; /** Pitch as drawn (rad); extra heel lift because the leg is too short. */ pitch: number; more: number; /** It was lifted flat, not off the toes: he sets off. */ flat: boolean; /** So far beside him was it when he lifted it (0..1) that he draws it in at once. */ late: number }
+export interface Stride { L: Sole; R: Sole; on: boolean; /** Height of his hips in the hall as drawn (m), and quickness of his turn (rad/s). */ hips: number; turn: number; h: number; /** So much quicker and shorter are his steps just now, because he turns and his feet lie beside his way (1: as on a straight way). */ quick: number; /** Direction of his way in the last picture (rad) and how quickly it bends (rad/s). */ way: number; bend: number }
+const sole = (): Sole => ({ x: 0, z: 0, yaw: 0, y: 0, air: false, c0: 0, fx: 0, fz: 0, fy: 0, fyaw: 0, pitch: 0, more: 0, flat: false, late: 0 });
+export const strideOf = (): Stride => ({ L: sole(), R: sole(), on: false, hips: 0, turn: 0, h: 0, quick: 1, way: 0, bend: 0 });
 
-export interface Walker { x: number; y: number; z: number; heading: number; /** Way he really goes (m/s). */ vx: number; vz: number; /** Pace the gait counts with, share of the round (0: he stands on the left foot and the right one passes it) and length of a step (m). */ v: number; u: number; step: number; size: number; broad: number; clip: string; dt: number; /** How far his trunk may rise (m) for his arms to reach what they hold; Infinity: free hands. */ top: number }
+export interface Walker { x: number; y: number; z: number; heading: number; /** Way he really goes (m/s). */ vx: number; vz: number; /** Pace the gait counts with, share of the round (0: he stands on the left foot and the right one passes it) and length of a step (m). */ v: number; u: number; step: number; size: number; broad: number; clip: string; dt: number; /** How far his trunk may rise (m) for his arms to reach what they hold; Infinity: free hands. */ top: number; /** The way before him, and where the choreography has him now (he himself is drawn a little beside it). */ way?: ManPose["way"]; px: number; pz: number }
 /** Left foot comes down so long (share of a round) after the right one has passed... mid stance lies here in the round of a foot. */
 const MID = 0.3;
 /** Bare sole over the floor (m): the boot. Lift of the foot over the floor in the air (m; toes clear it by 1 to 3 cm in people). */
@@ -37,6 +38,16 @@ const TOES = 38 * RAD, OUT = 7 * RAD, TWIST = 48 * RAD;
 const STRAIGHT = 4;
 /** Time constant of the hips' height (s, estimate). */
 const SOFT = 0.045, /** and quickest he comes up or goes down (m/s) */ RISE = 0.9;
+/** Round a bend his steps are at most so much shorter and quicker than on a straight way, and never more than so many a second (estimates). */
+const HASTE = 2, STEPS = 4;
+/** Where he is `d` metres on along his way, and which way he goes there (x, z, rad); the last bit of a way that ends before gives only its end. */
+const P3: [number, number, number] = [0, 0, 0];
+function along(w: Walker, d: number): typeof P3 {
+  let x = w.px, z = w.pz, a = NaN, r = d; for (const [px, pz] of w.way!) { const L = Math.hypot(px - x, pz - z); if (L < 1e-3) continue; a = Math.atan2(px - x, pz - z); if (L >= r) { x += ((px - x) * r) / L; z += ((pz - z) * r) / L; break; } r -= L; x = px; z = pz; }
+  P3[0] = x; P3[1] = z; P3[2] = a; return P3;
+}
+/** Quickest turn of a walking body (rad/s; core/agent.ts TURN). */
+const TURNS = 3.2, /** farthest he sets a foot down beside his middle in a bend (m, estimate) */ ASIDE = 0.24;
 type Ground = { y: number; at(x: number, z: number, within: number): number } | null;
 
 const A: [number, number, number, number][] = [[0, 0, 0, 0], [0, 0, 0, 0]], H: number[][] = [[0, 0, 0], [0, 0, 0]], R9 = new Float64Array(9);
@@ -52,13 +63,21 @@ const O = { f: 0, y: 0, toe: 0, lift: 0 }, tilt = [0, 0], toes = [0, 0], away = 
 export function stride(D: Float32Array, o: number, tail: number, body: string, s: Stride, feet: Feet, w: Walker, fresh: boolean, ground: Ground): number {
   const G = LEGS[body], kx = w.broad, ky = w.size, how = manner(w.clip), v = w.v, vl = Math.hypot(w.vx, w.vz), on = duty(v), T = v > 0.05 ? (2 * w.step) / v : 2, start = fresh || !s.on, h = w.heading;
   const spin = w.dt > 0 && !start ? clamp(wrap(h - s.h) / w.dt, -4, 4) : 0; s.turn = start ? 0 : s.turn + (spin - s.turn) * Math.min(1, w.dt / 0.1); s.h = h;
+  const way = vl > 0.2 ? Math.atan2(w.vx, w.vz) : h, bow = w.dt > 0 && !start ? clamp(wrap(way - s.way) / w.dt, -6, 6) : 0; s.bend = start || vl <= 0.2 ? 0 : s.bend + (bow - s.bend) * Math.min(1, w.dt / 0.05); s.way = way;
   const dx = vl > 0.05 ? w.vx / vl : Math.sin(h), dz = vl > 0.05 ? w.vz / vl : Math.cos(h), side = how.wide + 0.04 * clamp(1 - v / 0.9, 0, 1);
   const own = (k: number): number => { const c = w.u + MID + (k ? 0.5 : 0); return c - Math.floor(c); };
   /** Where foot k belongs `q` seconds from now if it comes down then. */
   const under = (f: Sole): number => { if (!ground) return w.y; const a = Math.sin(f.yaw) * w.broad, b = Math.cos(f.yaw) * w.broad; return Math.max(ground.at(f.x, f.z, 0.02), ground.at(f.x + 0.16 * a, f.z + 0.16 * b, 0.02), ground.at(f.x - 0.05 * a, f.z - 0.05 * b, 0.02)); };
   const land = (k: number, q: number, f: Sole, other: Sole): [number, number, number] => {
-    const t = clamp(s.turn * q, -1, 1), hl = h + t, half = t / 2, ch = Math.cos(half), sh = Math.sin(half), ex = dx * ch + dz * sh, ez = dz * ch - dx * sh, e2 = ex * ch + ez * sh, f2 = ez * ch - ex * sh, far = Math.min(vl, 2.3), sg = k ? -1 : 1;
-    const c = Math.cos(hl), n = Math.sin(hl); let px = w.x + ex * far * q + e2 * ahead * w.step + sg * side * w.broad * c, pz = w.z + ez * far * q + f2 * ahead * w.step - sg * side * w.broad * n;
+    const t = clamp(s.turn * q, -1, 1), half = clamp(s.bend * q, -1.4, 1.4) / 2, ch = Math.cos(half), sh = Math.sin(half), ex = dx * ch + dz * sh, ez = dz * ch - dx * sh, e2 = ex * ch + ez * sh, f2 = ez * ch - ex * sh, far = Math.min(vl, 2.3), sg = k ? -1 : 1;
+    let hl = h + t, X = w.x + ex * far * q + e2 * ahead * w.step, Z = w.z + ez * far * q + f2 * ahead * w.step;
+    // he knows where he goes: the print lies on his way behind the bend, not straight on (F158). What he is beside it now he makes up on the way
+    let sway = side; if (w.way?.length && vl > 0.2) {
+      const keep = Math.exp(-2.5 * q), a = along(w, far * q), hx = a[0] + (w.x - w.px) * keep, hz = a[1] + (w.z - w.pz) * keep, b = along(w, far * q + ahead * w.step);
+      if (b[2] === b[2]) { // seen from his hips as they will stand then: ahead, and to the outside or inside no farther than a leg goes without crossing the other
+        hl = h + clamp(wrap(b[2] - h), -TURNS * q - 0.2, TURNS * q + 0.2); const fx = b[0] + (w.x - w.px) * keep - hx, fz = b[1] + (w.z - w.pz) * keep - hz, c = Math.cos(hl), n = Math.sin(hl), on_ = Math.max(0, fx * n + fz * c); sway = clamp(side + sg * (fx * c - fz * n), 0.03, ASIDE * w.size); X = hx + on_ * n; Z = hz + on_ * c; }
+    }
+    const c = Math.cos(hl), n = Math.sin(hl); let px = X + sg * sway * w.broad * c, pz = Z - sg * sway * w.broad * n;
     // never across the other foot
     if (!other.air) { const gap = sg * ((px - other.x) * c - (pz - other.z) * n), least = 0.09 * w.broad; if (gap < least) { px += sg * (least - gap) * c; pz -= sg * (least - gap) * n; } }
     return [px, pz, hl + sg * OUT];
@@ -68,18 +87,20 @@ export function stride(D: Float32Array, o: number, tail: number, body: string, s
       if (!fresh && feet.on) { f.x = old.at[0]; f.z = old.at[1]; f.yaw = old.at[2]; f.y = ground ? old.high : w.y; } // from where he stood
       else { const c = C[k], sg = k ? -1 : 1, a = (how.ahead - (c < on ? 2 * c : 2 * on * (1 - c) / (1 - on))) * w.step; f.x = w.x + dx * a + sg * side * w.broad * Math.cos(h); f.z = w.z + dz * a - sg * side * w.broad * Math.sin(h); f.yaw = h + sg * OUT; f.y = under(f); }
     } }
-  for (const k of [0, 1]) { const f = F[k], q = F[1 - k], c = C[k], flies = c >= on;
-    if (flies && !f.air && !q.air) { f.air = true; f.c0 = c; f.fx = f.x; f.fz = f.z; f.fy = f.y; f.fyaw = f.yaw; f.flat = f.pitch - f.more > -12 * RAD; }
+  for (const k of [0, 1]) { const f = F[k], q = F[1 - k], c = C[k], beside = Math.abs((f.x - w.x) * Math.cos(h) - (f.z - w.z) * Math.sin(h)) / w.size,
+      /* a foot that has got too far beside him he lifts as soon as the other one stands */ flies = c >= on || f.air && c >= f.c0 || beside > 0.28 && c > 0.5 && !q.air;
+    if (flies && !f.air && !q.air) { f.air = true; f.c0 = c; f.fx = f.x; f.fz = f.z; f.fy = f.y; f.fyaw = f.yaw; f.flat = f.pitch - f.more > -12 * RAD; f.late = clamp((beside - 0.2) / 0.12, 0, 1); }
     else if (!flies && f.air && c < 0.5) { const p = land(k, 0, f, q); if (Math.hypot(p[0] - f.x, p[1] - f.z) > 0.5) { f.x = p[0]; f.z = p[1]; } f.air = false; f.more = 0; f.y = under(f); }
     let lift = 0, base = f.y, X = f.x, Z = f.z, yaw = f.yaw, pitch = curve(PITCH, c, v) * RAD;
     if (f.air) {
       const g = clamp((c - f.c0) / Math.max(0.05, 1 - f.c0), 0, 1), rest = Math.max(0, 1 - c) * T, p = land(k, rest, f, q), m = g === 0 || w.dt === 0 ? 1 : Math.min(1, w.dt / 0.07) * (1 - g * g);
       if (g < 1e-6 || f.x === f.fx && f.z === f.fz) { f.x = p[0]; f.z = p[1]; f.yaw = p[2]; } else { f.x += (p[0] - f.x) * m; f.z += (p[1] - f.z) * m; f.yaw += wrap(p[2] - f.yaw) * m; }
-      const e = ease(f.y > f.fy + 0.05 ? clamp((g - 0.22) / 0.78, 0, 1) : g); X = f.fx + (f.x - f.fx) * e; Z = f.fz + (f.z - f.fz) * e; yaw = f.fyaw + wrap(f.yaw - f.fyaw) * e; f.y = under(f); base = f.fy + (f.y - f.fy) * (f.y > f.fy ? ease(clamp(g / 0.28, 0, 1)) : ease(clamp((g - 0.45) / 0.5, 0, 1)));
+      const e = ease(f.y > f.fy + 0.05 ? clamp((g - 0.22) / 0.78, 0, 1) : g) * (1 - f.late) + g * (2 - g) * f.late; X = f.fx + (f.x - f.fx) * e; Z = f.fz + (f.z - f.fz) * e; yaw = f.fyaw + wrap(f.yaw - f.fyaw) * e; f.y = under(f); base = f.fy + (f.y - f.fy) * (f.y > f.fy ? ease(clamp(g / 0.28, 0, 1)) : ease(clamp((g - 0.45) / 0.5, 0, 1)));
       lift = CLEAR * Math.sin(Math.PI * g); if (f.flat) pitch *= ease(clamp((c - f.c0) / 0.12, 0, 1)); f.more *= Math.exp(-w.dt / 0.06);
       // short steps need no high heel
       if (pitch > 0) pitch *= clamp((dx * Math.sin(yaw) + dz * Math.cos(yaw)) * 1.3, 0, 1) * clamp(v / 0.6, 0, 1);
       pitch *= clamp(Math.hypot(f.x - f.fx, f.z - f.fz) / (0.9 * w.size), 0.25, 1);
+      if (pitch < 0) pitch *= 1 - 0.8 * f.late; // nor does a foot that he draws in from the side roll off its toes: that would push it out still farther
     } else {
       const t = wrap(yaw - h); if (Math.abs(t) > TWIST) { const by = Math.sign(t) * TWIST - t, bl = (G.L.ball[2] - G.L.ankle[2]) * w.broad; f.x += (Math.sin(yaw) - Math.sin(yaw + by)) * bl; f.z += (Math.cos(yaw) - Math.cos(yaw + by)) * bl; f.yaw = yaw += by; X = f.x; Z = f.z; }
       // the heel comes up as far as the body has really left this foot behind, not by the clock alone
@@ -109,6 +130,10 @@ export function stride(D: Float32Array, o: number, tail: number, body: string, s
     const lead = C[k] < 0.3 || F[1 - k].air, most = Math.max(0, 72 * RAD + tilt[k]), top = (more: number): number => { f.more = more; ankle(k, P[k]); return w.y + root(k, STRAIGHT, P[k]) * ky; }, had = Math.min(most, Math.max(0, f.more - 2 * w.dt));
     if (top(had) < y) { let lo = had, hi = most; if (top(hi) < y) lo = hi; else for (let i = 0; i < 6; i++) { const m = (lo + hi) / 2; if (top(m) < y) lo = m; else hi = m; } const t = top(hi); if (lead && y > t) y = Math.max(t, Math.min(y, start ? y : was - mid) - RISE * w.dt, w.y - 0.16); }
   }
+  // round a bend his feet lie beside his way or too far behind: by so much shorter and quicker are his next steps
+  let lack = 0; const wx = vl > 0.2 ? w.vx / vl : Math.sin(h), wz = vl > 0.2 ? w.vz / vl : Math.cos(h);
+  for (const k of [0, 1]) if (!F[k].air) { const c = C[k], x = F[k].x - w.x, z = F[k].z - w.z, sg = k ? -1 : 1, on_ = x * wx + z * wz, by = x * wz - z * wx - sg * side * w.broad; lack = Math.max(lack, Math.hypot(by, Math.min(0, on_ - (ahead - 2 * c) * w.step))); }
+  s.quick += (1 + (clamp((STEPS * w.step * s.quick) / Math.max(v, 0.3), 1, HASTE) - 1) * clamp((lack / w.size - 0.07) / 0.2, 0, 1) - s.quick) * Math.min(1, w.dt / 0.05);
   s.hips = y + mid; const rise = (y - w.y) / ky; D[tail + 1] = y; s.on = true;
   for (const k of [0, 1]) { const g = k ? G.R : G.L, B = k ? LEG_BONES.R : LEG_BONES.L, f = F[k], old = k ? feet.R : feet.L, p = P[k], hx = H[k][0], hy = H[k][1], hz = H[k][2], yaw = A[k][2], fx = Math.sin(yaw), fz = Math.cos(yaw), pitch = tilt[k] - f.more; f.pitch = tilt[k];
     let ax = p[0] - hx, ay = p[1] - rise - hy, az = p[2] - hz; const full = Math.hypot(ax, ay, az), d = clamp(full, 0.35, long(1)); ax /= full; ay /= full; az /= full; const wx = hx + ax * d, wy = hy + ay * d, wz = hz + az * d;
