@@ -4,7 +4,7 @@
 import type { Year } from "../contract";
 import type { YearSim } from "./simhost";
 
-export interface Wanted { from: number; lead?: [secs: number, step: number] }
+export interface Wanted { /** Where the visitor will stand. */ at?: { x: number; z: number } | null; from: number; lead?: [secs: number, step: number] }
 /** Choreography of more than so many seconds before a scene is long: it does not fit into the scene before. */
 const LONG = 60;
 interface Job { year: Year; from: number; ready: boolean; done: Promise<void> }
@@ -34,7 +34,7 @@ export class Ahead {
     this.jobs.set(key, job); this.note(`${key} ${next.from} begun`);
     job.done = (async () => {
       if (s.t > s.origin + (next.from - secs) * 1000) await s.load(() => undefined); // a second ride: it has been farther than that already
-      s.director.guest = null; s.director.finest = finest;
+      s.director.guest = next.at ?? null; s.director.finest = finest;
       await s.seekAway(next.from, secs, step);
       job.ready = true; this.note(`${key} ${next.from} ready`);
     })().catch((e) => { this.note(`${key} ${next.from} failed: ${(e as Error).message}`); this.jobs.delete(key); this.spare.delete(key); });

@@ -281,7 +281,7 @@ async function board(): Promise<void> {
   await Promise.all((["1913", "1914"] as const).map(async (y) => { // each in its own worker
     const s = sims[y], at = ride.warp[y].at(0).p;
     if (!s.ready || s.t > s.origin + at * 1000) await s.load(() => undefined);
-    s.director.guest = null; s.director.finest = FINEST;
+    s.director.guest = y === "1913" ? ride.foothold(at) : null; s.director.finest = FINEST;
     return capture ? s.seek(at) : s.seekAway(at);
   }));
   if (year !== "1913") applyYear("1913");
@@ -303,13 +303,13 @@ visitor.onWalk = () => { tour.stop(); ride.stop(); if (!change.turning) follow.f
 function beside(dt: number): void {
   if (tour.running) visitor.led(tour.advance(dt, lastFrame));
   change.advance(dt);
-  if (ride.running && !capture) next.prepare(year, ride.next, FINEST);
+  if (ride.running && !capture) next.prepare(year, ride.next && { ...ride.next, at: ride.foothold(ride.next.from) }, FINEST);
   ride.advance(dt, change.pace, year); // after it: from the frame of the turn on it is the other year's clock
   follow.advance(dt, ride.running || tour.running || change.turning, paused);
   if (waiting >= 0) { if (!change.gate) { waiting = -1; if (signFor <= 0) sign(""); } else if ((waiting += dt) > 0.35 && waiting - dt <= 0.35) sign(year === "1913" ? "to 1914" : "to 1913"); }
   if (!ride.running) sims[year].director.finest = follow.rate > 1 ? FINEST : 0;
   visitor.rooted = change.rooted;
-  for (const y of ["1913", "1914"] as const) if (sims[y].ready) sims[y].director.guest = (entered || tour.running) && !ride.running && !follow.leading /* he stands on his car, not on the floor */ && !visitor.fly && visitor.y < 2.2 ? visitor : null;
+  for (const y of ["1913", "1914"] as const) if (sims[y].ready) sims[y].director.guest = ride.running ? (y === "1913" ? ride.walker : null) : (entered || tour.running) && !follow.leading /* he stands on his car, not on the floor */ && !visitor.fly && visitor.y < 2.2 ? visitor : null;
   wordsTick(dt);
   traceTick(dt);
 }

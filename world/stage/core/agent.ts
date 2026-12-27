@@ -69,6 +69,8 @@ const FIX = 0.6;
 /** A walking man keeps out of the way of others: how far ahead he sees them (m, s), room from middle to middle where they pass, and how fast he steps aside (m/s). He reckons with where both will be: until 26 December he
  * only gave way to who stood in his way just then, and two who met at 2.7 m/s had half a second for it: they went through each other (F122). Estimates. */
 const AVOID = { see: 3, soon: 2.2, room: 0.64, close: 0.6, pace: 0.7 } as const;
+/** Room from the eye of a visitor to the middle of a man who walks past (m, estimate). */
+const PASS = 0.85;
 /** Who waits makes room for one who comes past: seen so far ahead (s at his pace, m at the least), room between the two, pace, how far from his own place, and how long he stays there after (m, m/s, s). Estimates. */
 const YIELD = { see: 1.1, room: 0.62, pace: 0.6, far: 0.4, stay: 0.5 } as const;
 /** He goes to a heavy part that his gang lifts together, or to a wheel of 1913, which is lifted at its moment whether he is there or not: the others let him through, and he slows only for who is right before him. */
@@ -417,10 +419,13 @@ export function separate(men: Agent[], boxes: Box[], dt: number, guest: { x: num
       // the visitor counts as a man who keeps his place, with a little more room round him
       const dx = m.x - guest.x, dz = m.z - guest.z, d = Math.hypot(dx, dz);
       if (d < 0.75) {
-        const hx = Math.sin(m.heading), hz = Math.cos(m.heading), s = Math.sign(dx * hz - dz * hx) || 1;
+        const s = Math.sign(dx * hz - dz * hx) || 1;
         px += s * hz * (0.75 - d);
         pz += -s * hx * (0.75 - d);
       }
+      // and he sees him ahead: begun only at 0.75 m, his steps aside came too late, and he brushed past at 0.74 m
+      const on = -(dx * hx + dz * hz), aside = dx * hz - dz * hx, lack = PASS - Math.abs(aside);
+      if (d >= 0.75 && on > 0 && on < AVOID.see && lack > 0) { const k = ((Math.sign(aside) || -1) * lack * dt) / Math.max(0.2, on / Math.max(0.3, m.v)); px += hz * k; pz -= hx * k; }
     }
     const L = Math.hypot(px, pz);
     if (L > 1e-6) {
