@@ -28,8 +28,8 @@ const OUTSIDE = 4.2, FAREWELL: P2 = [HALL.door.x + 2.9, HALL.door.z - 3.9], PACE
 const WAIT = 20, WORK = 12, HANDS = 1.5, LOOK = 6, BRISK = 5, MOVES = 5, SOON = 2.5, SOFT = 0.4;
 /** How soon time runs so many times faster, and slower (s of his own time for a factor of e); it ends within END (s). Estimates. */
 const FASTER = 0.55, SLOWER = 0.22, UP = 0.6;
-/** The picture is exposed for so long (s of his own time) when time runs FULL times as fast as life or faster, not at all below FROM times. Estimates. */
-const EXPOSED = 0.3, FROM = 1.8, FULL = 8;
+/** The picture is exposed for so long (s of his own time) when time runs FULL times as fast as life or faster, not at all up to FROM times. Up to BRISK and MOVES no man and no truck goes faster than the light would be left (pipeline.ts, FOLLOWED), only the rim of a rolling wheel does: his own car left combs of wheels on the floor on its way out. Estimates. */
+const EXPOSED = 0.3, FROM = 5, FULL = 8;
 /** The longest run when the plant has not decided when (s of the plant). */
 const PATIENCE = 600;
 /** How far he may be from a car to make it his own (m), and how long the picture takes to be another one (s). */
