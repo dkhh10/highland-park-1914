@@ -69,8 +69,10 @@ const FIX = 0.6;
 const AVOID = { see: 3, soon: 2.2, room: 0.64, close: 0.6, pace: 0.7 } as const;
 /** Who waits makes room for one who comes past: seen so far ahead (s at his pace, m at the least), room between the two, pace, how far from his own place, and how long he stays there after (m, m/s, s). Estimates. */
 const YIELD = { see: 1.1, room: 0.62, pace: 0.6, far: 0.4, stay: 0.5 } as const;
-/** He goes to a heavy part that his gang lifts together: they wait for the last one, so the others let him through, and he slows only for who is right before him. */
-const urgent = (m: Agent): boolean => !!m.goal?.key.startsWith("lift:");
+/** He goes to a heavy part that his gang lifts together, or to a wheel of 1913, which is lifted at its moment whether he is there or not: the others let him through, and he slows only for who is right before him. */
+const urgent = (m: Agent): boolean => !!m.goal && /^(lift|wheels):/.test(m.goal.key);
+/** He only waits, at no part: with `out:` or `push:` he stands where he will take hold in a moment, and from half a metre beside it he slid there. */
+const idles = (g: Goal): boolean => g.action === "wait" && !/^(lift|wheels|out|push|off|load|grab|put):/.test(g.key);
 const BESIDE = 0.72, SIDESTEP = 0.75;
 /** With Goal.round he takes that way round only for a turn of more than this (rad); the last bit he turns the short way. */
 const ABOUT = 1;
@@ -331,7 +333,7 @@ const PLACES = { room: 0.66, far: 1 } as const;
  *  it until his goal changes. `kept` is the memory of the choreography. */
 export function apart(men: readonly Agent[], goals: Map<string, Goal>, boxes: readonly Box[], kept: Map<string, { key: string; x: number; z: number; dx: number; dz: number }>): void {
   const C = 1.7, grid = new Map<number, { x: number; z: number; id: string }[]>(), key = (x: number, z: number): number => Math.floor(x / C) * 4096 + Math.floor(z / C), put = (id: string, x: number, z: number): void => { const k = key(x, z), l = grid.get(k); if (l) l.push({ x, z, id }); else grid.set(k, [{ x, z, id }]); };
-  const only = (g: Goal): boolean => g.action === "wait" && !g.key.startsWith("lift:") && !g.fixed && !g.led && !g.track && !g.handling && !g.carrying && !g.target && g.y === undefined, late: Agent[] = [];
+  const only = (g: Goal): boolean => idles(g) && !g.fixed && !g.led && !g.track && !g.handling && !g.carrying && !g.target && g.y === undefined, late: Agent[] = [];
   for (const m of men) { const g = goals.get(m.id); if (!g) continue; if (only(g)) late.push(m); else put(m.id, g.x, g.z); }
   const free = (x: number, z: number, room: number): boolean => { for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (const q of grid.get(key(x + i * C, z + j * C)) ?? []) if (Math.hypot(q.x - x, q.z - z) < room) return false; return true; };
   // who already has a spot of his own keeps it before others choose
@@ -409,7 +411,7 @@ export function separate(men: Agent[], boxes: Box[], dt: number, guest: { x: num
   }
   // who only waits steps aside for the one who comes: between a car and a row of waiting men there is no room to go round them all
   for (const m of men) {
-    const g = m.goal; if (!g || m.moving || g.fixed || g.led || g.track || g.handling || g.carrying || g.target || g.action !== "wait" || urgent(m) || m.left > 0.5) continue;
+    const g = m.goal; if (!g || m.moving || g.fixed || g.led || g.track || g.handling || g.carrying || g.target || !idles(g) || m.left > 0.5) continue;
     let px = 0, pz = 0;
     for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (const o of grid.get(key(m.x + i * cell, m.z + j * cell)) ?? []) {
       if (o === m || !o.moving || o.v < 0.3 || Math.abs(o.y - m.y) > 0.5) continue;

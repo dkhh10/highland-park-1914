@@ -224,7 +224,7 @@ export class ChoreoA {
     if (step === WHEELS && i < 2) { // each has two wheels of the car
       const base = { key: `wheels:${stand}`, reach: "low" as const, op: op?.id ?? null, progress: op ? prog : -1, carrying: null };
       if (op && g.state === "working") { const q = this.wheels.goal(stand, this.units.get(stand)?.unit ?? -1, this.carAt(stand), i as 0 | 1, op, t); return { ...base, ...q, fixed: true, action: q.handling ? "work" : "wait", going: "walk", max: 1.6 }; }
-      return { ...base, ...this.wheels.waits(this.carAt(stand), stand, i as 0 | 1), action: g.state === "resting" ? "rest" : "wait", target: null, by: g.state === "walking" && g.endT ? g.endT : undefined };
+      return { ...base, ...this.wheels.waits(this.carAt(stand), stand, i as 0 | 1), action: g.state === "resting" ? "rest" : "wait", target: null, max: BRISK_WALK, by: g.state === "walking" && g.endT ? g.endT : undefined };
     }
     if (g.state === "waiting_part" || (g.state === "resting" && !op)) {
       const [a, l] = WAIT_PLACES[i % WAIT_PLACES.length], [x, z] = local(s.x, s.z, h, a, l);

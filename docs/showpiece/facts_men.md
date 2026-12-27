@@ -196,7 +196,7 @@ and motors, and beyond them no more than one man in five can wear one without tw
 | Two men sent to wait on one spot, 1913 | the second takes the nearest free spot 0.66 m from others, at most 1 m off (`apart` in `core/agent.ts`) | estimate |
 | Men who walk | reckon with where the other will be up to 2.2 s ahead, pass at 0.64 m, step aside at 0.7 m/s; who follows keeps 1.2 m; of two who cross one slows to 0.4 m/s (`AVOID`) | estimate |
 | Men who only wait | step aside up to 0.4 m at 0.6 m/s for one who comes past, and go back 0.5 s after (`YIELD`) | estimate |
-| Men on their way to a heavy part of 1913 | go first: nobody and nothing slows them but who is right before them; whoever gets no further for 1.5 s squeezes past (`urgent`, `SQUEEZE`) | estimate |
+| Men on their way to a heavy part or a wheel of 1913 | go first, to the wheel at 2.1 m/s as to the heavy part (`BRISK_WALK`): nobody and nothing slows them but who is right before them; whoever gets no further squeezes past, they after 0.4 s, others after 1.5 s (`urgent`, `HASTE`, `SQUEEZE`) | estimate |
 | Wiping rag (F123) | 0.17 m of cotton gathered in the left fist, hangs straight down; half as light as clean cotton | estimate |
 | Order of the clothes | what lies under is drawn as if it lay deeper by so many mm (table `DEEP` in `packcrew.ts`: coat 6 to skin of the trunk 62), so skin and shirt no longer come through; of the two fronts of a coat the lower one lies 12 mm deeper near its rim; place, light and shadow stay | estimate |
 | Hair | combed ribbons 3.6 times as wide as the strands, streaks of 0.7, 2.4 and 8 mm, short hairs drawn on the skin at the hairline | estimate |
