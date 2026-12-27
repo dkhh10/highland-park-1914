@@ -210,7 +210,6 @@ const follow = new Follow({
   visitor, camera, about: (u) => sims[year].director.about(u), blockers: () => blockers(),
   hold: () => { stagehand.hold(); pipe.pinned = true; },
   reveal: (a) => (a < 1 ? stagehand.reveal(a, 0) : change.running || stagehand.release()),
-  toEnd: (u) => { const s = sims[year]; skipping = s.onAway(u, 1200).then(() => undefined, () => undefined).then(() => { skipping = null; pipe.cut(); }); },
   sign: (text) => sign(text),
   other: () => setYear(year === "1913" ? "1914" : "1913"),
 });
@@ -391,6 +390,7 @@ function show(f: StageFrame, dt: number, still = false): void {
     }
   }
   if (entered) carPanel(dt);
+  pipe.exposure = still || ride.running || tour.running || change.turning || f.paused ? 0 : follow.exposure;
   pipe.render(dt, f.paused);
   frameNo++;
 }
@@ -513,7 +513,7 @@ function rehearse(first: Year, second: Year): void {
     once(y);
     for (const o of culled) o.frustumCulled = true;
   }
-  if (pipe.full) { pipe.hold(); pipe.reveal(0, 1); once(first); pipe.release(); overlay.shown = 0.001; once(first); overlay.shown = 0; }
+  if (pipe.full) { pipe.hold(); pipe.reveal(0, 1); once(first); pipe.release(); overlay.shown = 0.001; once(first); overlay.shown = 0; pipe.exposure = 0.3; pipe.render(0.016); pipe.render(0.016); pipe.exposure = 0; }
   last = 0;
 }
 function enter(round = false): void {
