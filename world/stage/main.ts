@@ -237,7 +237,7 @@ function follow1(y: Year): void {
   const to = spoken(need), is = same(k.part, to), mine = k.how === "left" || k.how === "run on", part = `${named(k.part)[0].toUpperCase()}${named(k.part).slice(1)}`, was = y === "1914" ? "1913" : "1914";
   const how = to === "out" ? (y === "1914" ? "Here its driver takes it out." : "Here men push it out.") : y === "1914" ? "Men and part stay in their place, and the car comes to them." : "Here the car stands, and men and parts come to it.";
   const says = follow.ended[y] ? `This is your car of ${y}, finished, as you left it.` : k.how === "begins" ? `Your car of ${was} is finished. This is another one, of ${y}. ${how}` : follow.ended[was] ? `This is your car of ${y}, as you left it.`
-    : is ? `The same step, ${then}: ${named(to)}. ${mine ? "It is your car." : how}` : mine ? `This is your car of ${y}. ${to === "out" ? "It is finished." : "It has got that part already."}` : `${part}: no such step ${then}. The nearest one: ${named(to)}.`;
+    : is ? `The same step, ${then}: ${named(to)}. ${mine ? "It is your car." : how}` : mine ? `This is your car of ${y}. ${to === "out" ? "It is finished." : `It is at another step: ${named(to)}.`}` : `${part}: no such step ${then}. The nearest one: ${named(to)}.`;
   words(y, k.how === "gone" ? `You saw your car of ${y} leave. This is another one. ${says}` : says, 9);
   if (s.t - k.from > 3000) { sign("later"); signFor = 2.2; }
 }

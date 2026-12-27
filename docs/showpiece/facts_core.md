@@ -289,7 +289,7 @@ The words are put together from the state of the simulation and of the choreogra
 | 1914: the man takes the muffler from the pile beside the line; on line 1 it is not announced | the operation is S001 pp.144-147; pile, way and grip: estimate (D290) |
 | After an ended year: "Your car of 1913 is finished. This is another one, of 1914." | live state; that the new car is near its beginning is staging |
 | "Two men fix the pans under the motor, out of sight." and the other work under the motor (1914, operations 30 and 31) | operations: S001 pp.144-150; "out of sight" is what the picture shows: the work is hidden below the motor |
-| "It has got that part already.", "It is finished." after a change of year | live state of the car he left there |
+| "It is at another step: the dash with the steering wheel.", "It is finished." after a change of year | live state of the car he left there |
 | 1913: of the way through the hall the first part is shown, then "later" and the car at the door | staging; the way itself is an estimate (section 2) |
 | "Go along with a car, or back to it" (key C) | staging |
 

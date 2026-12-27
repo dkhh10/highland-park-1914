@@ -30,7 +30,7 @@ const LETS = 1.8;
 /** Times as fast as life while he lets it run (as on the ride); when it slows down again: so many seconds of the plant before the men's hands are on the part, and how gently (s). Estimates. */
 const FAST = 20, /** and while men have their hands on his car */ BRISK = 4, /** or while a part is put on, which he is to see */ HANDS = 2, /** for so long (s of his own time); a long job then runs on faster */ LOOK = 5, SOON = 2.5, SOFT = 0.34, UP = 0.5;
 /** Waiting longer than this (s of the plant) is left out, up to so long before, but only when he has seen it run for a while; and the longest run when the plant has not decided when. */
-const LONG = 150, SEEN = 160, BEFORE = 45, PATIENCE = 420, /** 1913: so long he goes along with the men who push his car through the hall (s of the plant); the rest of the way to the door is left out */ PUSHED = 24;
+const LONG = 150, SEEN = 160, BEFORE = 45, PATIENCE = 420, /** 1913: so long he goes along with the men who push his car through the hall (s of the plant); the rest of the way to the door is left out */ PUSHED = 14;
 /** How far he may be from a car to make it his own (m), and how long the picture takes to be another one (s). */
 const REACH = 13, DISSOLVE = 0.45;
 /** 1914: between two small works of a few seconds the words of the first stay for so long (s), or they flicker. Estimate. */
