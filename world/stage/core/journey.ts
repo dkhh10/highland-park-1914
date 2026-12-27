@@ -25,16 +25,18 @@ function between(a: P2, b: P2): P2[] {
   return [...out, b];
 }
 /** Round his car and not over it (F148): nearer than NEARBY to it at both ends (m), he goes along a bend about it, no nearer than CLEAR_OF, and a little above the heads of the men. Straight across, he looked down on the car, and left and right had changed places when he was past it. Estimates. */
-const NEARBY = 9, CLEAR_OF = 2.4, ROUND = 2.15, /** and how fast (m/s) */ TURNING = 4.2;
+const NEARBY = 9, CLEAR_OF = 2.4, ROUND = 2.15, /** and how fast (m/s) */ TURNING = 4.2, /** and where the bend begins for one who comes from farther off (m) */ COMES = 6;
+const blocked = ([x, z]: P2): boolean => x < HALL.minX + 0.3 || x > HALL.maxX - 0.3 || z < HALL.northZ + 0.5 || z > HALL.southZ - 0.5 || COLUMN_X.some((X) => Math.abs(X - x) < COLUMN_HALF + 0.35) && COLUMN_Z.some((Z) => Math.abs(Z - z) < COLUMN_HALF + 0.35);
 function about(a: P2, b: P2, c: P3): P2[] | null {
-  const da = Math.hypot(a[0] - c[0], a[1] - c[2]), db = Math.hypot(b[0] - c[0], b[1] - c[2]), dx = b[0] - a[0], dz = b[1] - a[1], L = Math.hypot(dx, dz); if (da > NEARBY || db > NEARBY || da < 0.8 || db < 0.8 || L < 0.5) return null;
+  const da = Math.hypot(a[0] - c[0], a[1] - c[2]), db = Math.hypot(b[0] - c[0], b[1] - c[2]), dx = b[0] - a[0], dz = b[1] - a[1], L = Math.hypot(dx, dz); if (da > NEARBY && db <= NEARBY) { /* from farther off: the straight way as far as the bend, then into it; before, it went right over the place he looks at (F148) */ for (const R of [COMES, 5, 7, 4.2, 8]) { const g: P2 = [c[0] + ((a[0] - c[0]) * R) / da, c[2] + ((a[1] - c[2]) * R) / da]; if (blocked(g)) continue; const l = about(g, b, c); if (l) return [...between(a, g), ...l.slice(1)]; } return null; }
+  if (da > NEARBY || db > NEARBY || da < 0.8 || db < 0.8 || L < 0.5) return null;
   const t = Math.max(0, Math.min(1, ((c[0] - a[0]) * dx + (c[2] - a[1]) * dz) / (L * L))), off = Math.hypot(a[0] + dx * t - c[0], a[1] + dz * t - c[2]); if (off > Math.min(CLEAR_OF, da, db) - 0.05) return null;
-  const from = Math.atan2(a[0] - c[0], a[1] - c[2]), short = near(Math.atan2(b[0] - c[0], b[1] - c[2]) - from), way = (turn: number): P2[] => Array.from({ length: 15 }, (_, i) => { const u = i / 14, r = Math.max(da + (db - da) * u, CLEAR_OF * Math.min(1, 6 * Math.min(u, 1 - u) + Math.min(1, Math.min(da, db) / CLEAR_OF))), h = from + turn * u; return [c[0] + Math.sin(h) * r, c[2] + Math.cos(h) * r]; });
-  const shut = (l: P2[]): number => l.slice(1, -1).filter(([x, z]) => x < HALL.minX + 0.3 || x > HALL.maxX - 0.3 || z < HALL.northZ + 0.5 || z > HALL.southZ - 0.5 || COLUMN_X.some((X) => Math.abs(X - x) < COLUMN_HALF + 0.35) && COLUMN_Z.some((Z) => Math.abs(Z - z) < COLUMN_HALF + 0.35)).length;
-  const one = way(short), other = way(short - Math.sign(short || 1) * 2 * Math.PI), s = shut(one); if (!s) return one; return Math.abs(short) > 2 && !shut(other) ? other : null;
+  const from = Math.atan2(a[0] - c[0], a[1] - c[2]), short = near(Math.atan2(b[0] - c[0], b[1] - c[2]) - from), way = (turn: number, clear = CLEAR_OF): P2[] => Array.from({ length: 43 }, (_, i) => { const u = i / 42, r = Math.max(da + (db - da) * u, clear * Math.min(1, 6 * Math.min(u, 1 - u) + Math.min(1, Math.min(da, db) / clear))), h = from + turn * u; return [c[0] + Math.sin(h) * r, c[2] + Math.cos(h) * r]; });
+  const shut = (l: P2[]): boolean => l.slice(1, -1).some(blocked);
+  const long = short - Math.sign(short || 1) * 2 * Math.PI; for (const r of [CLEAR_OF, 1.9, 1.5]) for (const h of Math.abs(short) > 2 ? [short, long] : [short]) { const l = way(h, r); if (!shut(l)) return l; } return null;
 }
 export class Journey {
-  private t = 0; private readonly pts: P2[]; private readonly at: number[] = [0]; readonly secs: number; private readonly bend: boolean;
+  private t = 0; private readonly pts: P2[]; private readonly at: number[] = [0]; readonly secs: number; private readonly bend: boolean; private turn: number | null = null; private readonly past: boolean;
   /** `to`: eye and the point he then looks at. `low`: the hall is empty, he goes at the height of his eyes. `wait`: he stands so long first (s). */
   constructor(private readonly from: Pose, private readonly to: P3, private readonly aim: P3, low = false, private readonly wait = 0, private readonly over = low ? START.eye + 0.25 : OVER, /** Not faster than so many seconds: a step aside. */ least = LEAST, /** Men stand on the way: also a short one goes over their heads. */ private readonly high = false) {
     this.t = -wait;
@@ -42,7 +44,8 @@ export class Journey {
     for (let i = 0; i < c.length - 1; i++) { const m = Math.max(1, Math.ceil(Math.hypot(c[i + 1][0] - c[i][0], c[i + 1][1] - c[i][1]) / 0.4)); for (let k = 0; k < m; k++) this.pts.push([c[i][0] + ((c[i + 1][0] - c[i][0]) * k) / m, c[i][1] + ((c[i + 1][1] - c[i][1]) * k) / m]); } this.pts.push(c[c.length - 1]);
     for (let n = 0; n < 12; n++) for (let i = 1; i < this.pts.length - 1; i++) this.pts[i] = [(this.pts[i - 1][0] + 2 * this.pts[i][0] + this.pts[i + 1][0]) / 4, (this.pts[i - 1][1] + 2 * this.pts[i][1] + this.pts[i + 1][1]) / 4]; // round corners
     for (let i = 1; i < this.pts.length; i++) this.at.push(this.at[i - 1] + Math.hypot(this.pts[i][0] - this.pts[i - 1][0], this.pts[i][1] - this.pts[i - 1][1]));
-    this.secs = Math.max(least, Math.min(MOST, ring ? 0.9 + this.length / TURNING : 0.9 + this.length / PACE));
+    this.past = !ring && this.pts.slice(0, -1).some(([x, z]) => Math.hypot(x - aim[0], z - aim[2]) < 1.8); // no room for a bend: his head turns evenly to the last look, for held on the aim it would whip round as he passes
+    this.secs = Math.max(least, Math.min(MOST, ring ? 0.9 + Math.min(this.length, 2 * NEARBY) / TURNING + Math.max(0, this.length - 2 * NEARBY) / PACE : 0.9 + this.length / PACE));
   }
   get length(): number { return this.at[this.at.length - 1]; }
   get done(): boolean { return this.t >= this.secs; }
@@ -51,8 +54,9 @@ export class Journey {
     const k = (d - this.at[i - 1]) / Math.max(1e-6, this.at[i] - this.at[i - 1]), [p, q] = [this.pts[i - 1], this.pts[i]], x = p[0] + (q[0] - p[0]) * k, z = p[1] + (q[1] - p[1]) * k;
     const lift = this.length > 5 || this.high || this.bend ? Math.min(1, ease(u / 0.35), ease((1 - u) / 0.35)) : 0, flat = this.from[1] + (this.to[1] - this.from[1]) * e, y = flat + (Math.max(this.bend ? ROUND : this.over, flat) - flat) * lift;
     // his eyes are on the goal first, then he goes: by angles, or the look would sweep across the hall
-    const g = ease(u / 0.6), a = towards(x, y, z, this.aim);
-    const yaw = this.from[3] + near(a[0] - this.from[3]) * g, pitch = this.from[4] + (a[1] - this.from[4]) * g; return [x, y, z, yaw, pitch];
+    const g = this.past ? e : ease(u / 0.6), a = this.past ? towards(this.to[0], this.to[1], this.to[2], this.aim) : towards(x, y, z, this.aim);
+    // how far he has to turn, followed on from picture to picture: taken anew each time it jumped by a whole turn where it passes the half (left and right changed places, F148)
+    const want = near(a[0] - this.from[3]); this.turn = this.turn === null ? want : this.turn + near(want - this.turn); const yaw = this.from[3] + this.turn * g, floor = Math.min(this.from[4], towards(this.to[0], this.to[1], this.to[2], this.aim)[1]) - 0.17 /* where there is no room for a bend he goes over it, but does not look down on it */, pitch = Math.max(Math.min(floor, -0.35), this.from[4] + (a[1] - this.from[4]) * g); return [x, y, z, yaw, pitch];
   }
 }
 

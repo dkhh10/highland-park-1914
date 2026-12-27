@@ -80,6 +80,13 @@ describe("where the camera goes", () => {
       while (!j.done) { const n = j.advance(1 / 60); deep = Math.max(deep, -n[4]); near = Math.min(near, Math.hypot(n[0] - c[0], n[2] - c[2])); turn = Math.max(turn, Math.abs(Math.atan2(Math.sin(n[3] - q[3]), Math.cos(n[3] - q[3]))) * 60); q = n; } }
     console.log(`round a car: looks down at most ${((deep * 180) / Math.PI).toFixed(0)} degrees, nearest ${near.toFixed(2)} m, turns at most ${((turn * 180) / Math.PI).toFixed(0)} degrees a second`); expect(deep).toBeLessThan((45 * Math.PI) / 180); expect(near).toBeGreaterThan(1.5);
   });
+  it("nor on a longer way to the next men, along the line (F148)", () => {
+    let deep = 0, turn = 0, worst = "", n = 0;
+    for (const far of [10, 14, 20, 30]) for (const side of [-3.5, -1.5, 1.5, 3.5]) for (let i = 0; i < 12; i++) for (const c of [[243.94, 0.8, -100], [243.94, 0.8, -104], [247.8, 0.8, -110], [240.54, 0.8, -96]] as P3[]) {
+      const b = (i / 12) * 2 * Math.PI, from: [number, number] = [Math.min(251, c[0] + side), c[2] + far], to: P3 = [c[0] + Math.sin(b) * 2.9, 1.66, c[2] + Math.cos(b) * 2.9]; if (to[0] > 251.5) continue; const [y0, p0] = towards(from[0], 1.66, from[1], [c[0], 0.8, from[1] + 2]), j = new Journey([from[0], 1.66, from[1], y0, p0], to, c); let q = j.advance(0); n++;
+      while (!j.done) { const m = j.advance(1 / 60); if (-m[4] > deep) { deep = -m[4]; worst = `${far} m, ${side}, ${i}, line ${c[0]}`; } turn = Math.max(turn, Math.abs(Math.atan2(Math.sin(m[3] - q[3]), Math.cos(m[3] - q[3]))) * 60); q = m; } }
+    console.log(`${n} longer ways: looks down at most ${((deep * 180) / Math.PI).toFixed(0)} degrees (${worst}), turns at most ${((turn * 180) / Math.PI).toFixed(0)} degrees a second`); expect(deep).toBeLessThan((45 * Math.PI) / 180); expect(turn).toBeLessThan((400 * Math.PI) / 180);
+  });
   it("begins and ends where it should, without a jump", () => {
     const j = new Journey([245, 1.66, -80, 0.3, -0.1], [240, 1.66, -60, 0, 0] as unknown as P3, [238, 0.7, -60]); let q = j.advance(0), top = 0; expect(q[0]).toBeCloseTo(245, 3); expect(q[3]).toBeCloseTo(0.3, 3);
     while (!j.done) { const n = j.advance(1 / 60); top = Math.max(top, Math.hypot(n[0] - q[0], n[2] - q[2]) * 60); q = n; } expect(q[0]).toBeCloseTo(240, 3); expect(q[2]).toBeCloseTo(-60, 3); expect(top).toBeLessThan(26);
