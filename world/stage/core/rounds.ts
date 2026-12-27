@@ -153,7 +153,7 @@ function standing(near: readonly Plan[], x: number, z: number, t0: number, t1: n
 function* planning(key: string, r: Round, truck: Truck, from: number, stock: Deck, /** Places in the stock, and how many units have been taken from it. */ stocked: number[], taken: number, others: readonly Plan[], hurry = false): Generator<void, Made> {
   const comp = r.component, n = r.locations.length, row = A.rows[r.row], P = wx(row.pocket), one = single(comp), H = places(LOADS[comp]).length, slot = slots(comp, n), all = others.filter((o) => o.key !== key && o.way.length && (!URGENT.has(comp) || presses(o)));
   // one-man parts: the two of the round take turns. Who has pushed the truck to a stand lifts there, the other comes from the stand before to the bar and pushes on (estimate; with one of them carrying everything the gang fell behind at every stand)
-  const men = (j: number): string[] => (one ? [r.men[j % r.men.length]] : inOrder(cs[j]).map((i) => r.men[i % r.men.length]));
+  const men = (j: number): string[] => (one ? [r.men[j % r.men.length]] : atStand(cs[j], j).map((i) => r.men[i % r.men.length]));
   const zs = new Array<number>(n), grab = new Array<number>(n), down = new Array<number>(n), off = new Array<number>(n), f = new Array<number>(n).fill(1), cs = new Array<Carried>(n), C = new Array<Course>(n), legs = new Array<Leg>(n); let clashes = 0;
   const pre = one ? 1900 : 2300; // who comes from the bar has to walk round to the side of the truck
   // from the last stand back to the first: each piece is down at its moment, earlier only when the men or the truck could not be at the next stand in time otherwise, or when another truck stands there then
@@ -249,11 +249,13 @@ function goes(p: Plan, k: number): number {
   return single(p.round.component) ? Math.max(j.t + clearMs(c, j.f), o ? o.down + course(o.carried).ms.release * o.f + toBar(footOf(o), P, p.stops[k - 1]) : 0) : j.down + c.ms.release * j.f + 1000 * (TURN + Math.hypot(foot.x - P, foot.z - (p.stops[k - 1] + 1.65)) / STEP);
 }
 /** Where the man with the bar stands when the part is down. */
-const footOf = (j: Job): { x: number; z: number } => { const c = j.carried, n = places(LOADS[c.comp]).length; return spot({ load: { ...c, down: true }, phase: "release", u: 1, slot: n > 1 ? inOrder(c).indexOf(0) : 0 }); };
+const footOf = (j: Job): { x: number; z: number } => { const c = j.carried, n = places(LOADS[c.comp]).length; return spot({ load: { ...c, down: true }, phase: "release", u: 1, slot: n > 1 ? atStand(c, j.stop).indexOf(0) : 0 }); };
 /** They come up beside the truck from its bar, one behind the other: the first goes to the farthest place, the last to the nearest, so that nobody has to go past another who bends down there already (F142). For every place at the part the number of the man, counted from the bar. */
 function inOrder(c: Carried): number[] {
   const at_ = places(LOADS[c.comp]).map((_, slot) => { const q = spot({ load: c, phase: "reach", u: 0, slot }); return { slot, z: q.z, x: Math.abs(q.x - c.from.x) }; }).sort((a, b) => (Math.abs(a.z - b.z) < 0.25 ? a.x - b.x : a.z - b.z)), out = new Array<number>(at_.length); at_.forEach((q, i) => (out[q.slot] = i)); return out;
 }
+/** At a stand the others go ahead while he who pushes stays at the bar until the truck stands: he comes last and takes the nearest place. He went past two who stood ready there already (critic, 27 December). */
+const atStand = (c: Carried, stop: number): number[] => { const l = inOrder(c); return stop < 1 /* to the first they come behind him */ ? l : l.map((i) => (i + 1) % l.length); };
 /** It stands at a stop, is done there and only waits until it is time for the next one. */
 const idles = (p: Plan, k: number, t: number): boolean => k >= 0 && k < p.stops.length - 1 && t >= p.legs[k].t1 && t > goes(p, k + 1) && t < p.legs[k + 1].t0;
 /** Until when it has to stand where this leg ends (ms). */

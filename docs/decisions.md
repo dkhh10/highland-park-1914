@@ -10446,3 +10446,7 @@ The searches ran inside the picture, up to 415 ms of it. They now stop after a f
 **Cause of F172.** They took bends of 90 to 180 degrees at 2.1 to 2.5 m/s in under a second. The bar is 1.65 m behind the middle and swung out faster than a man runs; the second man then stood in his way. In 100 s, 325.7 of 2719 truck seconds went by with nobody at the bar.
 **Decision.** A bend counts for as much more way as the bar goes farther there than the truck (`bend` in `rounds.ts`, factor 1.1, `estimate`). The man is given the pace of the bar and goes with it, and brings his truck home before his next round if there is time. After: 12.9 of 2725 s.
 **Price and remedy.** Parts more than 3 s late rose from 24.1 to 28.1 % in 600 s; with 8 s in hand on the first way (`IN_HAND`, `estimate`) 24.6 %. The limit of deliver.test (12 %) was missed before and is missed now.
+
+### D314: 1913, who pushed takes the nearest place at the part (2026-12-27)
+
+His mates go ahead to the next stand while he stays at the bar, but the order of F142 gave him the farthest grip: he went through two men who stood ready. From the second stand of a round on he takes the nearest place; at the first they still come behind him in file. Pairs of a truck gang nearer than 30 cm before a lift: 3.6 s to under 1.1 s in the minute from 84 s (`next` with `next`).
