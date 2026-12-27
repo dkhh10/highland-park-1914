@@ -343,7 +343,7 @@ function tellStory(): void {
 }
 /** Everything that goes on beside the plant's clock; before the frame is made. */
 function beside(dt: number): void {
-  if (story.running) { change.advance(dt); story.advance(dt); wordsTick(dt); dial.tick(dt); for (const y of ["1913", "1914"] as const) if (sims[y].ready) sims[y].director.guest = null; if (story.running) return; }
+  if (story.running) { change.advance(dt); story.advance(dt); wordsTick(dt); dial.tick(dt); for (const y of ["1913", "1914"] as const) if (sims[y].ready) { sims[y].director.guest = null; sims[y].director.finest = story.running ? story.finest : 0; } if (story.running) return; }
   if (tour.running) visitor.led(tour.advance(dt, lastFrame));
   change.advance(dt);
   if (ride.running && !capture) next.prepare(year, ride.next && { ...ride.next, at: ride.foothold(ride.next.from) }, FINEST);

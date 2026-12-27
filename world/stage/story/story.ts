@@ -2,6 +2,7 @@
 // (main.ts) asks it where the plant's clock stands, where the eye is and what of the picture is shown.
 import type { StageFrame, Year } from "../contract";
 import { overlay } from "../core/overlay";
+import { FINEST } from "../core/ride";
 import { Clock, along, towards, type Pose, type Scene } from "./scene";
 
 export interface StoryHand {
@@ -29,6 +30,8 @@ export class Story {
   get next(): Scene | null { return this.scenes[this.i + 1] ?? null; }
   get plant(): number { return this.clocks[this.i].at(this.s).plant; }
   get rate(): number { return this.clocks[this.i].at(this.s).rate; }
+  /** Longest step of the choreography (s of the plant): the faster time runs, the longer, so that a picture takes one or two of them and never ten. */
+  get finest(): number { return Math.max(FINEST, this.rate * 0.02); }
   /** Seconds by which hands, which always keep the pace of life, are behind the plant's clock; below nought while the plant is at rest. */
   get behind(): number { return this.plant - this.scene.plant.from - this.s; }
   /** For the sound: seconds until the chains take hold, nought from then on (contract.ts). */
