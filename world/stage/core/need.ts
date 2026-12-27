@@ -70,16 +70,16 @@ const crewOf = (p: PartId): string => `${CREW[p] ?? "motor"} crew`;
 /** What one man visibly does at his car just now, read off the picture and not off the plan (F163, F168, D300): a part in his hands and how far he is with it, or an operation at which he works. */
 export interface Act { part: PartId | null; does: "take" | "bring" | "set" | "fix" | "work"; op: number; /** How many carry it together. */ crew: number; hoist?: boolean }
 const PARTS: Record<string, PartId> = { front_axle: "front_axle", rear_axle: "rear_axle", frame: "frame", wheel_f: "wheels", wheel_r: "wheels", motor: "motor", hoist_motor: "motor", dash: "dash", tank: "tank", radiator: "radiator", muffler: "muffler" };
-/** Whoever stands with the part so near to the middle of the car (m) sets it on; farther off he still picks it up. Estimate. */
-const AT_CAR = 1.6;
-/** Null: he does nothing yet that could be told. A hand that only reaches for the part, or lets go of it, sets nothing on. `far`: from him to the middle of the car (m). */
-export function actOf(m: Pick<ManPose, "handling" | "carrying" | "action" | "speed">, op: number, far: number): Act | null {
+/** Whoever stands so near to the middle of the car (m) with a part that he has walked with sets it on; it goes on as far out as the nose. Estimate. Until the last film of D300 the distance alone decided, and the radiator, which lies nearer than the nose, was "put on" from the floor and "picked up" at the car. */
+const AT_CAR = 3;
+/** Null: he does nothing yet that could be told. A hand that only reaches for the part, or lets go of it, sets nothing on. `far`: from him to the middle of the car (m). `walked`: he has gone with the part in his hands. */
+export function actOf(m: Pick<ManPose, "handling" | "carrying" | "action" | "speed">, op: number, far: number, walked = false): Act | null {
   const h = m.handling, part = h ? PARTS[h.part] : m.carrying ? PARTS[m.carrying] : undefined;
   if (h) {
     if (!part || h.phase === "reach" || h.phase === "release") return null; const wheel = part === "wheels" && !h.both;
     return { part, op, crew: h.crew, hoist: h.part === "hoist_motor", does: h.phase === "grip" ? "take" : h.phase === "lift" ? (wheel ? "set" : "take") : h.phase === "seat" ? "set" : h.phase === "roll" || h.phase === "regrip" || h.phase === "move" ? "bring" : "fix" };
   }
-  if (part) return { part, op, crew: 1, does: m.speed >= 0.2 ? "bring" : far < AT_CAR ? "set" : "take" };
+  if (part) return { part, op, crew: 1, does: m.speed >= 0.2 ? "bring" : !walked ? "take" : far < AT_CAR ? "set" : "bring" };
   return m.action === "work" && far < 3 ? { part: null, does: "work", op, crew: 1 } : null;
 }
 /** One man or more than one: no exact number, for whoever stands behind another or bends down at that moment made it a wrong one (D300). */

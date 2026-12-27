@@ -3,7 +3,7 @@
 // sees what. No numbers are shown: no counts, times or distances (D253, brief section 5).
 
 import * as THREE from "three/webgpu";
-import type { CarPose, StageFrame, WalkBlocker, Year } from "../contract";
+import type { CarPose, ManPose, StageFrame, WalkBlocker, Year } from "../contract";
 import type { Visitor } from "./controls";
 import { actOf, reached, says, SUM, spoken, stepOf, tell, unseen, type Act, type Goal, type Need, type PartId, type StepKey, type Told } from "./need";
 import { beside, Down, Mount, type P2, type P3 } from "./mount";
@@ -95,12 +95,15 @@ export class Follow {
   private halted = 0;
   /** The sentence that stands, and since when; the one that is true just now, and since when (s of his own time). */
   private line = { text: "", t: 0, unit: -1 }; private true_ = { text: "", t: 0 };
+  /** Men who have gone with the part that they carry. */
+  private walked = new Set<ManPose["id"]>();
   /** What the men in the picture do at his car (F163, F168): their hands decide, not the operation that runs, nor its crew. */
   private listen(n: Need, f: StageFrame, dt: number): void {
     const c = this.h.camera, q = new THREE.Vector3(), acts: Act[] = [];
+    for (const m of f.men) { if (!m.carrying) this.walked.delete(m.id); else if (m.speed >= 0.2) this.walked.add(m.id); }
     for (const m of f.men) {
       const d = Math.hypot(m.x - n.x, m.z - n.z); if (d > 6 || (m.handling ? m.handling.carId !== n.unit : m.carrying ? !n.bring.includes(m.id) : !m.target || Math.hypot(m.target[0] - n.x, m.target[2] - n.z) > 1.9)) continue;
-      const act = actOf(m, opNumber(m.op ?? undefined), d); if (act && [[m.x, m.y + 1.1, m.z] as P3, headOf(m, f.year, f.t, f.speed)].some((p) => { q.fromArray(p).project(c); return q.z < 1 && Math.abs(q.x) < 0.97 && Math.abs(q.y) < 1; } /* his back or his head */)) acts.push(act);
+      const act = actOf(m, opNumber(m.op ?? undefined), d, this.walked.has(m.id)); if (act && [[m.x, m.y + 1.1, m.z] as P3, headOf(m, f.year, f.t, f.speed)].some((p) => { q.fromArray(p).project(c); return q.z < 1 && Math.abs(q.x) < 0.97 && Math.abs(q.y) < 1; } /* his back or his head */)) acts.push(act);
     }
     const hold = n.year === "1913" && n.out === "hands" ? f.men.filter((m) => m.handling?.part === "car" && m.handling.carId === n.unit && m.handling.phase !== "reach").length : 0;
     const inHand = acts.some((a) => a.part && a.does !== "fix"), now = (hold ? (hold > 1 ? "Finished. Two men have hold of it." : "Finished. One man has hold of it, the other one comes.") : n.part === "out" && n.out !== "line" ? null : says(n, acts)) ?? this.told!.now, l = this.line, w = this.true_;
