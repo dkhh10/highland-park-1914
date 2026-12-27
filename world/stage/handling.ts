@@ -15,6 +15,7 @@ import { isBoarding, onBoard } from "./board";
 import { crewed, isCrewed } from "./crew";
 import { fetched, isFetched } from "./fetch";
 import { fromKit, inKit } from "./kit";
+import { isMuffler, muffled } from "./muffle";
 import { hoisted, isHoisted } from "./hoist";
 import type { CarPose, Handling, HandlingPhase } from "./contract";
 
@@ -185,6 +186,7 @@ const palm = (h: Held, g: Grip, w: number): Palm => ({ p: world(h, g.p), out: tu
  */
 export function holding(q: Pick<Handling, "phase" | "u" | "at"> & Partial<Pick<Handling, "part" | "slot" | "fore" | "both" | "ms">>, man: Spot, car: Pick<CarPose, "x" | "y" | "z" | "heading"> | null): Held {
   if (inKit(q) && car) return fromKit(q, man, car);
+  if (isMuffler(q.part)) return muffled(q, man, car);
   if (isFetched(q.part)) return fetched(q, man, car);
   if (isBoarding(q.part)) return onBoard(q, man, car);
   if (isHoisted(q.part)) return hoisted(q, man, car);

@@ -95,7 +95,7 @@ export const KIT_AT: Record<string, [number, number, number]> = {
 export const KIT_BOX: Record<string, [number, number, number, number, number]> = {
   front_axle: [-0.36, 0.42, -0.73, 0.8, 0.17], rear_axle: [-0.8, 0.78, -0.69, 0.81, 0.29], frame: [-1.35, 1.35, -0.81, 0.8, 0.37], wheels: [-0.45, 0.45, -0.32, 0.32, 0.79],
   motor: [-0.57, 0.81, -0.33, 0.31, 0.79], dash: [-0.67, 0.66, -0.4, 0.4, 0.48], radiator: [-0.08, 0.05, -0.29, 0.28, 0.59], tank: [-0.39, 0.39, -0.2, 0.2, 0.37],
-  muffler: [-0.97, 0.97, -0.13, 0.1, 0.31], small_parts: [-1.63, 0.34, -0.7, 0.74, 0.51], fluids: [-0.14, 0.46, -0.59, 0.29, 0.48],
+  muffler: [-0.97, 0.97, -0.1, 0.13, 0.31], small_parts: [-1.63, 0.34, -0.7, 0.74, 0.51], fluids: [-0.14, 0.46, -0.59, 0.29, 0.48],
 };
 
 /** Stand centre (m, world) of location i. Rows run south to north from Y0 (estimate). */
