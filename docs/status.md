@@ -15,6 +15,11 @@
 - Walking is merged (stage-men 4df4fafe, 27 Dec 18:00). Suite on a5fe1260: 315 passed, 16 failed (14 known; one shin 0.7 cm over its limit, accepted; one time limit, since split and green). After it only the tour start and the touch repair changed: their tests and all four browser sets pass. 1913 costs about 14 % more to compute.
 - stage-hall 6b0dcba4 (walk8 + walking): blind clearly better in 1914, slightly overall, slightly worse in 1913 (words, `interim-2026-12-27-walk8.md`). Last pass on the words and the empty end; longest picture 150 ms at load 7 to be compared with b4c3c8c3. Suite running in the stage-men folder (detached). Then visitor, merge. **Rule: blind films always on the same car, line and span.**
 
+**New course (Dennis, 27 Dec, 23:10, after his own walk of 3111dc4e):** looks quite good, but improvements too small; wants a story to show friends, close to the real change; saw parts pop up and a chassis glide; missed a map, the parts lines and the production speeds. In order: overall review, plan, build. Pushed: 629cc98b (each further push needs his word).
+- Running: overall critic (visitor8), historian (`docs/research/story_of_the_change.md`), cause of gliding and popping (branch stage-pops), 1913 sentence and map (branch stage-map), trucks clean-up (stage-cars), visitor on 3111dc4e (visitor7).
+- stage-hall 3111dc4e: free walk 9, blind a draw with the published one (`interim-2026-12-27-walk9.md`); full suite not run on it.
+- Magneto line, planner's advice: own room behind a door, hands test of one man per kind of work first; the chassis worker values must not be applied to it.
+
 **Order of the next merges:** stage-hall and stage-cars each take in showpiece first.
 
 **Next, in order**
