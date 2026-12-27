@@ -13,7 +13,7 @@
 **Running**
 - stage-cars (e97b4244 blind better in 4 of 5 views, but 250 ms pictures, late parts doubled, F149 unsolved: not merged). Planning all traffic ahead was proven unfit on paper (D310). Now: only the visitor's own car is kept free, smooth pictures, F172, late parts. Films `delivery3_<commit>/`.
 - Walking is merged (stage-men 4df4fafe, 27 Dec 18:00). Suite on a5fe1260: 315 passed, 16 failed (14 known; one shin 0.7 cm over its limit, accepted; one time limit, since split and green). After it only the tour start and the touch repair changed: their tests and all four browser sets pass. 1913 costs about 14 % more to compute.
-- stage-hall: fair blind repeat done (`interim-2026-12-27-time.md`), 1914 unbroken run of 87e7bfcb clearly best, 1913 skips slightly best, overall no clear win. Now walk8: 1914 unbroken at that pace, men sharp (no long exposure), 1913 as b4c3c8c3, all repairs, window-side cars first (D301), sentences only for what is seen. **Rule: blind films always on the same car, line and span.**
+- stage-hall 6b0dcba4 (walk8 + walking): blind clearly better in 1914, slightly overall, slightly worse in 1913 (words, `interim-2026-12-27-walk8.md`). Last pass on the words and the empty end; longest picture 150 ms at load 7 to be compared with b4c3c8c3. Suite running in the stage-men folder (detached). Then visitor, merge. **Rule: blind films always on the same car, line and span.**
 
 **Order of the next merges:** stage-hall and stage-cars each take in showpiece first.
 
