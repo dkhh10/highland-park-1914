@@ -32,7 +32,7 @@ export interface Need {
   busy?: boolean;
   /** The finished car. 1914: still on the chain; at its end, without a driver; he comes; he gets on; it drives; it stands outside. 1913: it waits; its two men come; they take hold; it rolls. */
   out?: "line" | "waits" | "comes" | "hands" | "rolls" | "parked";
-  /** 1913, on its way out: another car or a truck has the way, and it stands. */
+  /** On its way out: another car or a truck has the way, and it stands. */
   halts?: true;
   /** 1913: everything is on it, and the men of the last operation go on to its end. */
   finish?: true;
@@ -125,7 +125,7 @@ export function tell(n: Need, beside = false, soon = false): Told {
     if (n.year === "1914") return { ...end, ...{
       line: { now: "Finished. The chain carries it on to its driver, at the end of the line.", car: "your car", until: "until its driver gets on", goal: "away" as Goal }, waits: { now: "Finished. It waits at the end of the line for its driver.", until: "until its driver gets on", goal: "away" as Goal },
       comes: { now: "Finished. Its driver comes.", ...(nearly ? { until: "until it stands outside", goal: "outside" as Goal } : { until: "until he gets on", goal: "away" as Goal }) }, hands: { now: "Finished. Its driver gets on.", until: "until it stands outside", goal: "outside" as Goal },
-      rolls: { now: "It drives out under its own power.", until: "until it stands outside", goal: "outside" as Goal }, parked: { now: "Your car stands outside, finished.", until: "", goal: null } }[o] };
+      rolls: { ...(n.halts ? { now: "Its driver waits until the way is clear.", car: "your car waits" } : { now: "It drives out under its own power." }), until: "until it stands outside", goal: "outside" as Goal }, parked: { now: "Your car is outside, finished.", until: "", goal: null } }[o] };
     return { ...end, ...{
       line: { now: "Finished.", until: "", goal: null }, parked: { now: "Your car is outside, finished. The men push it on down the street.", until: "", goal: null }, waits: { now: "Finished. It waits for two men to push it out.", until: "until they push it", goal: "away" as Goal },
       comes: { now: "Finished. Two men come to push it out.", ...(nearly ? { until: "until it is outside", goal: "outside" as Goal } : { until: "until they push it", goal: "away" as Goal }) }, hands: { now: "Finished. Two men take hold of it.", until: "until it is outside", goal: "outside" as Goal }, rolls: { ...(n.halts ? { now: "Finished. Two men wait with it until the way is clear.", car: "your car waits" } : { now: "Finished. Two men push it out." }), until: "until it is outside", goal: "outside" as Goal } }[o] };

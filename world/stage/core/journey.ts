@@ -87,12 +87,12 @@ export class Along {
   }
 }
 /** 1914, with the car that has all its parts: he goes beside it at the pace of the chain, over the heads of the last men, ahead of it and looking back at it, however fast time runs (F136: at twenty times life it ran out of the picture). Free floor between the lines, clear of the columns. Estimates. */
-const RIDES = { beside: 1.9, ahead: 2.3, high: 2.45, comes: 2.2 } as const;
+const RIDES = { beside: 1.9, ahead: 2.3, high: 2.45, comes: 3 } as const;
 export class Beside {
   private t = 0; private readonly off: [number, number, number]; private readonly to: readonly [number, number, number]; private yaw: number; private pitch: number;
   constructor(from: Pose, car: { x: number; z: number; heading: number }) { const east = Math.abs(car.x - B.lineX[1]) < 0.5; this.off = [from[0] - car.x, from[1], from[2] - car.z]; this.to = [east ? RIDES.beside : -RIDES.beside, RIDES.high, -RIDES.ahead]; [, , , this.yaw, this.pitch] = from; }
   /** `dt`: his own time. */
-  advance(dt: number, car: { x: number; z: number }): Pose { this.t += dt; const e = ease(this.t / RIDES.comes), q = this.off.map((v, i) => v + (this.to[i] - v) * e), x = car.x + q[0], z = car.z + q[2], [yaw, pitch] = towards(x, q[1], z, [car.x, 0.85, car.z - 0.2]), k = 1 - Math.exp(-dt * 3); this.yaw += near(yaw - this.yaw) * k; this.pitch += (pitch - this.pitch) * k; return [x, q[1], z, this.yaw, this.pitch]; }
+  advance(dt: number, car: { x: number; z: number }): Pose { this.t += dt; const e = ease(this.t / RIDES.comes), r0 = Math.hypot(this.off[0], this.off[2]), r1 = Math.hypot(this.to[0], this.to[2]), h0 = Math.atan2(this.off[0], this.off[2]), h = h0 + near(Math.atan2(this.to[0], this.to[2]) - h0) * e /* round the car, not over it */, r = r0 + (r1 - r0) * e, q = [Math.sin(h) * r, this.off[1] + (this.to[1] - this.off[1]) * e, Math.cos(h) * r], x = car.x + q[0], z = car.z + q[2], [yaw, pitch] = towards(x, q[1], z, [car.x, 0.85, car.z - 0.2]), k = 1 - Math.exp(-dt * 3); this.yaw += near(yaw - this.yaw) * k; this.pitch += (pitch - this.pitch) * k; return [x, q[1], z, this.yaw, this.pitch]; }
 }
 
 /** Stocks of 1914 that are higher than he sees over: racks of tanks, dashes, wheels and radiators. */

@@ -138,11 +138,13 @@ export class Follow {
   private attend(n: Need, dt: number): void {
     const v = this.h.visitor; this.view = this.at(n, v.yaw); this.stands += dt; if (this.rate <= BRISK + 0.5) this.poor = Math.max(0, Math.min(1.6, this.poor + (plain(this.view) ? -dt : dt))); if (this.beside || !this.kept || this.withPart || (this.rate > 2 * BRISK && n.part !== "out" && !carried(n) /* that one leaves his place while time runs */)) { this.bad = 0; return; }
     const his = v.idle < this.stands + 1; if (v.idle < HANDSOFF || his && this.view.off > 0.9) { this.bad = 0; return; } // he looks about: let him
+    if (n.part === "out" && n.x > HALL.door.x + 1) { this.bad = 0; if (!his) this.look(n, dt); return; } // out of the door: his eyes go with it, he does not
     if (carried(n) && (this.rate > 1.5 || !plain(this.view))) { this.beside = new Beside(this.pose(), n); this.put = null; return; }
     if (n.part === "out" && n.out === "rolls") { this.along = new Along(this.pose(), TRAIL); this.put = null; return; }
-    if (!his) { const a = this.aim(n), [yaw, pitch] = towards(v.x, v.y, v.z, a), d = Math.atan2(Math.sin(yaw - v.yaw), Math.cos(yaw - v.yaw)), k = 1 - Math.exp(-dt * 1.3); if (Math.abs(d) > 0.05) v.yaw += d * k; if (Math.abs(pitch - v.pitch) > 0.05) v.pitch += (pitch - v.pitch) * k; }
+    if (!his) this.look(n, dt);
     this.bad = plain(this.view) ? Math.max(0, this.bad - 2 * dt) : this.bad + dt; if (this.bad > HIDDEN && this.stands > REST) this.aside(ASIDE);
   }
+  private look(n: Need, dt: number): void { const v = this.h.visitor, a = this.aim(n), [yaw, pitch] = towards(v.x, v.y, v.z, a), d = Math.atan2(Math.sin(yaw - v.yaw), Math.cos(yaw - v.yaw)), k = 1 - Math.exp(-dt * 1.3); if (Math.abs(d) > 0.05) v.yaw += d * k; if (Math.abs(pitch - v.pitch) > 0.05) v.pitch += (pitch - v.pitch) * k; }
   /** To the part that comes next, and with it when it goes. 1914: ahead to the men who will put it on, for there the car comes to the part. */
   toPart(): void {
     const n = this.need, f = this.frame; if (!n || !f || n.part === "out" || n.finish) return; this.free(); this.put = null; this.withPart = spoken(n);
