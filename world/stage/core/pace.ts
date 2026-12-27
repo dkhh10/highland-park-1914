@@ -11,21 +11,22 @@ export interface Road {
   /** Cells a tick at most there. */ slow?: (cell: number) => number;
 }
 const INTO = 40, TOUCH = 0.2, CHANGE = 0.03, EVEN = 0.012;
-/** Cell at every tick from `from` until he is there; null: no way in that time. */
+/** Cell at every tick from `from` until he is there; null: no way in that time. What depends on the cell or the pace alone is worked out before: this loop was the longest single piece of a picture of 1913. */
 export function paced(r: Road): { cells: number[]; into: number; cost: number } | null {
-  const V = r.most + 1, S = r.n + 1, T = r.last - r.from, from = new Uint8Array(T * S * V).fill(255); let cost = new Float32Array(S * V).fill(Infinity), next = new Float32Array(S * V), lo = r.at, hi = r.at;
-  const known = new Float32Array(S), stamp = new Int32Array(S).fill(-1); cost[r.at * V + Math.min(r.most, r.v)] = 0;
+  const V = r.most + 1, n = r.n, S = n + 1, T = r.last - r.from, from = new Uint8Array(T * S * V).fill(255); let cost = new Float32Array(S * V).fill(Infinity), next = new Float32Array(S * V).fill(Infinity), lo = r.at, hi = r.at;
+  const known = new Float64Array(S), fast = Array.from({ length: S }, (_, i) => (r.slow ? r.slow(i) : r.most)), even_ = Array.from({ length: V }, (_, w) => EVEN * (w - r.like) * (w - r.like)), rest = Array.from({ length: S }, (_, i) => even_[0] + r.rest(i)), turn = Array.from({ length: V * V }, (_, i) => CHANGE * Math.abs((i % V) - Math.floor(i / V)));
+  if (!r.v) rest[r.at] = r.first; cost[r.at * V + Math.min(r.most, r.v)] = 0;
   for (let t = 0; t < T; t++) {
-    next.fill(Infinity); const k = r.from + t + 1, late = k > r.due ? r.late : 0; let l2 = S, h2 = -1;
-    for (let i = lo; i <= hi; i++) for (let v = 0; v < V; v++) {
+    const k = r.from + t + 1, late = k > r.due ? r.late : 0, there = k <= r.due ? r.early : 0, row = t * S; let l2 = S, h2 = -1; known.fill(-1, lo, Math.min(S, hi + V));
+    for (let i = lo; i <= hi; i++) { const top = i === n ? 0 : fast[i]; for (let v = 0; v < V; v++) {
       const c = cost[i * V + v]; if (c === Infinity) continue;
-      for (let w = r.slow && v - 2 > r.slow(i) ? r.slow(i) : Math.max(0, v - 2), e = i === r.n ? 0 : Math.min(r.slow ? r.slow(i) : r.most, v + 1); w <= e; w++) {
-        const j = i + w; if (j > r.n || (j === r.n && w > 1)) continue; // he comes to a stand there
-        if (stamp[j] !== t) { stamp[j] = t; known[j] = r.hit(j, k); } const h = known[j], d = c + (h > 0 ? INTO * (h + TOUCH) : 0) + (j === r.n ? (k <= r.due ? r.early : 0) : late + (j === r.at && !w && !r.v ? r.first : EVEN * (w - r.like) * (w - r.like) + (w ? 0 : r.rest(j)))) + CHANGE * Math.abs(w - v), at = j * V + w;
-        if (d < next[at]) { next[at] = d; from[(t * S + j) * V + w] = v; if (j < l2) l2 = j; if (j > h2) h2 = j; }
+      for (let w = v - 2 > fast[i] ? fast[i] : Math.max(0, v - 2), e = Math.min(top, v + 1); w <= e; w++) {
+        const j = i + w; if (j > n || (j === n && w > 1)) continue; // he comes to a stand there
+        let h = known[j]; if (h < 0) { h = Math.fround(r.hit(j, k)); known[j] = h; } const d = c + (h > 0 ? INTO * (h + TOUCH) : 0) + (j === n ? there : late + (w ? even_[w] : rest[j])) + turn[v * V + w], at = j * V + w;
+        if (d < next[at]) { next[at] = d; from[(row + j) * V + w] = v; if (j < l2) l2 = j; if (j > h2) h2 = j; }
       }
-    }
-    [cost, next] = [next, cost]; lo = l2; hi = h2; if (h2 < 0) return null;
+    } }
+    cost.fill(Infinity, lo * V, (hi + 1) * V); [cost, next] = [next, cost]; lo = l2; hi = h2; if (h2 < 0) return null;
   }
   let v = -1; for (let w = 0; w < V; w++) if (cost[r.n * V + w] < Infinity && (v < 0 || cost[r.n * V + w] < cost[r.n * V + v])) v = w; if (v < 0) return null;
   const least = cost[r.n * V + v], cells = [r.n]; let i = r.n, into = 0; for (let t = T - 1; t >= 0; t--) { into += r.hit(i, r.from + t + 1); const u = from[(t * S + i) * V + v]; i -= v; v = u; cells.push(i); } cells.reverse();

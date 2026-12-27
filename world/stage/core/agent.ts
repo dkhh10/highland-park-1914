@@ -363,8 +363,8 @@ export function apart(men: readonly Agent[], goals: Map<string, Goal>, boxes: re
   const only = (g: Goal): boolean => (idles(g) || also(g)) && !g.fixed && !g.led && !g.track && !g.handling && !g.carrying && !g.target && g.y === undefined, late: Agent[] = [];
   for (const m of men) { const g = goals.get(m.id); if (!g) continue; if (only(g)) late.push(m); else put(m.id, g.x, g.z); }
   const free = (x: number, z: number, room: number): boolean => { for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (const q of grid.get(key(x + i * C, z + j * C)) ?? []) if (Math.hypot(q.x - x, q.z - z) < room) return false; return true; };
-  const ground = new Map<number, Keep[]>(); for (const q of keep) { const k = key(q.x, q.z), l = ground.get(k); if (l) l.push(q); else ground.set(k, [q]); }
-  const clear = (x: number, z: number): boolean => { if (ground.size) for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (const q of ground.get(key(x + i * C, z + j * C)) ?? []) if (Math.hypot(q.x - x, q.z - z) < q.r) return false; return true; };
+  const ground = new Map<number, Keep[]>(); for (const q of keep) for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) { const k = key(q.x, q.z) + i * 4096 + j, l = ground.get(k); if (l) l.push(q); else ground.set(k, [q]); } // laid down in the cells around it as well: it is asked for far oftener than laid
+  const clear = (x: number, z: number): boolean => { const l = ground.get(key(x, z)); if (l) for (const q of l) { const a = q.x - x, b = q.z - z; if (a * a + b * b < q.r * q.r) return false; } return true; };
   const carts = boxes.filter((b) => b.cart), off = (x: number, z: number): boolean => clear(x, z) && !carts.some((b) => holds(b, x, z));
   // who already has a spot of his own keeps it before others choose
   late.sort((a, b) => (kept.has(b.id) ? 1 : 0) - (kept.has(a.id) ? 1 : 0) || (a.id < b.id ? -1 : 1));

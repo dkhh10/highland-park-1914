@@ -240,7 +240,9 @@ function goes(p: Plan, k: number): number {
   return single(p.round.component) ? Math.max(j.t + clearMs(c, j.f), o ? o.down + course(o.carried).ms.release * o.f + toBar(footOf(o), P, p.stops[k - 1]) : 0) : j.down + c.ms.release * j.f + 1000 * (TURN + Math.hypot(foot.x - P, foot.z - (p.stops[k - 1] + 1.65)) / STEP);
 }
 /** Where the man with the bar stands when the part is down. */
-const footOf = (j: Job): { x: number; z: number } => { const c = j.carried, n = places(LOADS[c.comp]).length; return spot({ load: { ...c, down: true }, phase: "release", u: 1, slot: n > 1 ? atStand(c, j.stop).indexOf(0) : 0 }); };
+const foots = new WeakMap<Carried, { x: number; z: number }>(); // asked for at every moment of every truck
+function footOf(j: Job): { x: number; z: number } { let q = foots.get(j.carried); if (!q) foots.set(j.carried, (q = foot(j))); return q; }
+const foot = (j: Job): { x: number; z: number } => { const c = j.carried, n = places(LOADS[c.comp]).length; return spot({ load: { ...c, down: true }, phase: "release", u: 1, slot: n > 1 ? atStand(c, j.stop).indexOf(0) : 0 }); };
 /** They come up beside the truck from its bar, one behind the other: the first goes to the farthest place, the last to the nearest, so that nobody has to go past another who bends down there already (F142). For every place at the part the number of the man, counted from the bar. */
 function inOrder(c: Carried): number[] {
   const at_ = places(LOADS[c.comp]).map((_, slot) => { const q = spot({ load: c, phase: "reach", u: 0, slot }); return { slot, z: q.z, x: Math.abs(q.x - c.from.x) }; }).sort((a, b) => (Math.abs(a.z - b.z) < 0.25 ? a.x - b.x : a.z - b.z)), out = new Array<number>(at_.length); at_.forEach((q, i) => (out[q.slot] = i)); return out;
@@ -253,7 +255,10 @@ const idles = (p: Plan, k: number, t: number): boolean => k >= 0 && k < p.stops.
 const stays = (p: Plan, k: number): number => (p.legs[k].home ? p.legs[k].t1 : goes(p, k + 1));
 /** Does it, from `now` on, on this leg or at its end, come into others? */
 function rubs(p: Plan, k: number, now: number, near: readonly Plan[], all = false): boolean {
-  const l = p.legs[k]; for (let i = Math.ceil(Math.max(now, k ? Math.min(goes(p, k), l.t0) : l.t0) / TICK), e = stays(p, k); i * TICK <= e; i++) { const q = truckAt(p, i * TICK), s = Math.sin(q.heading), c = Math.cos(q.heading); let tail: P2[] | undefined; for (const o of near) { const n = at(o, i); if (n >= 0 && far2(o.way, n, q.x, q.z) < 30 && counts(p, o, i, n, now, all) && clash(q.x, q.z, s, c, o.way, n, (tail ??= q.v > 0.02 ? tailOf(p, l, q.s) : ALONE)) > EASY) return true; } } return false;
+  const l = p.legs[k]; for (let i = Math.ceil(Math.max(now, k ? Math.min(goes(p, k), l.t0) : l.t0) / TICK), e = stays(p, k); i * TICK <= e; i++) {
+    let m = -1; while (m + 1 < p.legs.length && i * TICK >= p.legs[m + 1].t0) m++; const [x, z] = m < 0 ? dockAt(p.dock) : p.legs[m].track.point(way(p.legs[m], i * TICK)); // its place first: most of the time nobody is near, and how it stands there is not asked
+    let q: ReturnType<typeof truckAt> | undefined, tail: P2[] | undefined; for (const o of near) { const n = at(o, i); if (n < 0 || far2(o.way, n, x, z) >= 30 || !counts(p, o, i, n, now, all)) continue; q ??= truckAt(p, i * TICK); if (clash(x, z, Math.sin(q.heading), Math.cos(q.heading), o.way, n, (tail ??= q.v > 0.02 ? tailOf(p, l, q.s) : ALONE)) > EASY) return true; }
+  } return false;
 }
 const far2 = (q: Float32Array, i: number, x: number, z: number): number => { const a = q[i] - x, b = q[i + 1] - z; return a * a + b * b; };
 /**
@@ -299,7 +304,10 @@ function search(p: Plan, k: number, track: Track, start: number, near: readonly 
   let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity; for (let s = a; ; s = Math.min(D, s + 1)) { const [x, z] = track.point(s); x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); if (s >= D) break; }
   // for a car that comes he waits until it is past
   const cars = near.filter((o) => !o.legs.length && [0, o.way.length - W].some((i) => o.way[i] > x0 - 2 && o.way[i] < x1 + 2 && o.way[i + 1] > z0 - 6 && o.way[i + 1] < z1 + 6)), last = until + (cars.length && (l.home || cars.some((o) => o.near)) ? Math.ceil(PASSES / dt) : 0);
-  const there: [Float32Array, number][][] = [], at_ = (t: number): [Float32Array, number][] => (there[t - k0] ??= near.flatMap((o) => Array.from({ length: long }, (_, u): [Float32Array, number] | null => { const m = t * long - u, j = at(o, m); return j >= 0 && o.way[j] > x0 - 3 && o.way[j] < x1 + 3 && o.way[j + 1] > z0 - 5.5 && o.way[j + 1] < z1 + 5.5 && counts(p, o, m, j, now, all) ? [o.way, j] : null; }).filter((e) => e !== null)));
+  const there: [Float32Array, number][][] = [], at_ = (t: number): [Float32Array, number][] => {
+    let l = there[t - k0]; if (l) return l; there[t - k0] = l = []; // written out: with lists made for each other and moment it took as long as all the rest of the search
+    for (const o of near) for (let u = 0; u < long; u++) { const m = t * long - u, j = at(o, m), q = o.way; if (j >= 0 && q[j] > x0 - 3 && q[j] < x1 + 3 && q[j + 1] > z0 - 5.5 && q[j + 1] < z1 + 5.5 && counts(p, o, m, j, now, all)) l.push([q, j]); } return l;
+  };
   const spots = Array.from({ length: n + 1 }, (_, i) => { const s = a + i * cell, [x, z] = track.point(s), h = k === 0 && s < 0.02 ? NORTH : track.heading(s, 0.55); return { x, z, s: Math.sin(h), c: Math.cos(h), tail: i && i < n ? tailOf(p, { track }, s) : ALONE }; });
   const r = paced({ n, at: 0, v: under ? Math.round(((way(l, k0 * dt) - way(l, k0 * dt - 100)) / 0.1) * (dt / 1000) / cell) : 0, from: k0, due, last, late: (presses(p) ? 1.6 : 0.4) * long, most: 5, like: Math.min(5, ((l.home ? HOMEWARD : EVEN) * dt) / 1000 / cell), first: k ? 0.03 * long : 0, early: 0.04 * long, rest: (i) => (k && Math.abs(spots[i].x - P) < 0.05 ? 0.02 : 0.15) * long, slow: fast, hit: (i, t) => {
     if (k === 0 && i === 0) return 0; const q = spots[i]; let w = 0; for (const [o, j] of at_(t)) if (far2(o, j, q.x, q.z) < 30) w = Math.max(w, clash(q.x, q.z, q.s, q.c, o, j, q.tail)); return w > EASY / 2 ? w : 0;
