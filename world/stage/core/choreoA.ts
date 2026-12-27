@@ -596,7 +596,7 @@ export class ChoreoA {
   }
   /** Where the visitor's own car will be at a moment, by its timetable and by how far it is behind it. */
   private tripAt(c: Leaving | undefined, t: number): (at: number) => { x: number; z: number; heading: number } {
-    const q = this.trip!, w = c?.track ?? ownWay(q.stand), g = q.gait!, behind = Math.max(0, c && c.s > 0.02 ? t - momentOf(g, c.s) : Math.max(t, q.ready) - momentOf(g, g.s[0] + 0.01)); return (at) => w.at(gaitAt(g, at - behind));
+    const q = this.trip!, w = c?.track ?? ownWay(q.stand), g = q.gait!, behind = Math.max(0, c && c.s > 0.02 ? t - momentOf(g, c.s) : Math.max(t, q.ready) - momentOf(g, g.s[0] + 0.01)) + (c && c.s > 0.02 && c.v < 0.1 && c.waited > 0 && q.stuck ? HELD : 0); return (at) => w.at(gaitAt(g, at - behind));
   }
   /** The way of the visitor's own car is looked for while its last men are at it, and again when something has come into it. */
   private trips(t: number): void {
@@ -628,7 +628,7 @@ export class ChoreoA {
   private ownPace(c: Leaving, t: number): number {
     const g = this.trip!.gait!, late = Math.max(0, t - momentOf(g, c.s < 0.02 ? g.s[0] + 0.01 : c.s)), by = t - (late > 1500 ? late : 0), v = (gaitAt(g, by + 250) - gaitAt(g, by - 250)) / 0.5, last = g.s[g.s.length - 1]; if (c.s > last - 1.5) return 1.3;
     const want = Math.max(0, Math.min(1.45, v + (gaitAt(g, by) - c.s))), on = c.track.at(c.s + 0.35 + (c.v * c.v) / 2.5), now = c.track.at(c.s), deep = (p: { x: number; z: number; heading: number }, r: { x: number; z: number; heading: number }): number => { const q = [r.x, r.z, Math.sin(r.heading), Math.cos(r.heading), 1e6, 0, 1e6, 0, 0]; return inCar(p.x, p.z, Math.sin(p.heading), Math.cos(p.heading), q as unknown as Float32Array, 0); };
-    return c.waited < STANDS && this.rolling.some((r) => { if (Math.hypot(r.x - on.x, r.z - on.z) > 5) return false; const d = deep(on, r); return d > 0.05 && d > deep(now, r) + 0.01; }) ? 0 : want < 0.03 ? 0 : want;
+    return c.waited < STANDS && this.rolling.some((r) => { if (Math.hypot(r.x - on.x, r.z - on.z) > 5) return false; const d = deep(on, r); return d > GRAZE && d > deep(now, r) + 0.01; }) ? 0 : want < 0.03 ? 0 : want;
   }
   private moveLeaving(dt: number, t: number): void {
     // one order for all: who has the shorter way to the street goes first (all tracks end alike), so that no two wait for each other
@@ -923,6 +923,8 @@ const BRISK = { reach: 1, grip: 0.4, lift: 0.88, seat: 0.63, release: 0.6 } as c
 const WHEELS = 3;
 /** After this a part whose group never came is on the car without them (ms). */
 const OWED = 25000;
+/** While the visitor's own car is held up it is taken to stand so much longer (ms): the trucks behind it took it to go on at once, and one rolled along inside it. And it does not stop for a truck that only brushes it: up to 6 cm of that are the margin of the outline (m). Estimates. */
+const HELD = 3000, GRAZE = 0.1;
 /** A finished car: a man takes hold of it, and leans his weight against it before it rolls (ms, estimates). */
 const REACH = 600, GRIP = 500;
 /** Until the last man of step 5 is nearly done, those who push the car out wait this far (m) outside their places at it, and step in so long (ms) before he is. Estimates. */
