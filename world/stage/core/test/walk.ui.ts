@@ -33,7 +33,7 @@ try {
   await page.click("#enter"); await page.waitForTimeout(800);
   let a = await until(page, "a car is offered", (l) => l.follow.offer !== null, 8000);
   check("a car is offered to who has none, with its key", /Stay with this car/.test(await page.locator("#car-c").innerText()) && a.follow.unit === null); await snap(page, "offer");
-  await page.keyboard.press("c"); a = await until(page, "own car", (l) => l.follow.unit !== null, 3000); const first = a.follow.unit;
+  await page.keyboard.press("c"); a = await until(page, "own car", (l) => l.follow.unit !== null && with_(l) /* he is put there with the next picture */, 3000); const first = a.follow.unit;
   check("one key makes it his, and he goes along with it", first !== null && with_(a) && (await page.locator("#car-now").innerText()).length > 10, `car ${first}: ${a.follow.words.now} ${a.follow.words.next}`); await snap(page, "own");
   await page.keyboard.down("ShiftLeft"); await page.keyboard.down("KeyS"); await page.waitForTimeout(6000); await page.keyboard.up("KeyS"); await page.keyboard.up("ShiftLeft"); a = await live(page); const far = away(a);
   const mark = page.locator(".mark.own"), box = await mark.locator("i").boundingBox();
@@ -76,7 +76,7 @@ try {
   const ctx = await browser.newContext({ viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 }), phone = await ctx.newPage(); await open(phone, "?tier=low");
   await phone.tap("#enter"); await phone.waitForTimeout(900); await phone.touchscreen.tap(844 * 0.24, 390 * 0.72); await phone.waitForTimeout(400); a = await live(phone);
   check("touch: a tap on a car makes it his", a.follow.unit !== null, `car ${a.follow.unit}`); await snap(phone, "phone");
-  const id = "#car-n"; if (await phone.locator(id).isVisible()) { await phone.tap(id); await phone.waitForTimeout(500); b = await live(phone); check("touch: the buttons work", b.follow.rate > 1, `${id}: ${b.follow.mode}`); }
+  const id = "#car-n"; if (await phone.locator(id).isVisible()) { const w = (await live(phone)).follow.words.run; await phone.tap(id); let top = 1; for (const t = Date.now(); Date.now() - t < 1500 && top <= 1.2; ) { top = Math.max(top, (await live(phone)).follow.rate); await phone.waitForTimeout(30); } b = await live(phone); check("touch: the buttons work", top > 1.2, `${id} "${w}": ${top.toFixed(1)}x, then "${b.follow.words.run}", ${b.follow.words.now}`); }
   const boxes = await phone.evaluate(() => ["car", "years", "trace", "time", "more"].map((k) => { const r = document.getElementById(k)!.getBoundingClientRect(); return [k, r.left, r.top, r.right, r.bottom] as const; })), hit = boxes.slice(1).filter((q) => q[3] > boxes[0][1] && q[1] < boxes[0][3] && q[4] > boxes[0][2] && q[2] < boxes[0][4]).map((q) => q[0]); check("touch: the panel covers no other control", hit.length === 0, hit.join(", "));
   check("no errors on the page", errors.length === 0, errors.slice(0, 3).join(" | "));
 } catch (e) { bad++; console.error("walk test failed:", e); } finally { await browser.close(); await server.close(); }
