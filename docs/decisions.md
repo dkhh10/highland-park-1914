@@ -10447,3 +10447,17 @@ After the last part of 1914, up to 50 times life while nobody works on the car (
 **Cause.** The aisle at the windows is too narrow for the simulated rounds: trucks and men go through the finished car. Three rounds on the traffic did not cure it.
 **Decision.** Only when he lets time run: the two men take hold and push the car out at about twice life, for up to 4 s of his time, or less when something comes near; the aisle is left out under the sign "later"; the picture comes back within 6 m before the door. `core/clean.ts` measures on the drawn frame what is inside the car or its men; the worker plays the way out once, picks the moment after which least is inside, puts the simulation back and plays to it. At the pace of life nothing changes, and the traffic itself is as before.
 **Test.** `exit.test.ts`, eight cars at different stands: something inside for 86.3 s of what was shown before, 2.7 s now; no clean moment at the door for five of them (0.2 to 0.7 s each). The picture stands for 0.9 to 2.1 s while the worker plays the way (measured headless on the busy Mac); its steps are 1 s in the aisle and 0.2 s at the door.
+
+### D340: 1913, the men wait and cannot begin (2026-12-27; changes D305)
+
+**Cause.** D303 took out "It begins when all its parts are" with everything else that came from the plan, and left "Your car stands in its place", which tells nothing, and "Your car waits for the motor", which leaves out the idle men who stand there. Two blind critics preferred the older words.
+**Checked in the simulation.** `gangTry` (`sim/src/model/sim.ts`) keeps a gang in `wait_part` until every part of its step lies at the stand; only then does the operation begin. So the sentence is true for every step.
+**Decision.** Gang in that state and at least two of its men standing at the car as drawn: "The men wait for the wheels. They cannot begin without them.", with the second line of D305 (where the truck is). "Stands in its place" is dropped; "Next: ..." stands alone. While hands already have the part but no sentence tells how yet: "The motor goes on now." Before the small parts: "Its big parts are all on."
+**Test.** `spoken.test.ts` got rules for the new sentences (idle men in the frame, part neither there nor in hands nor on) and a test that goes from waiting crew to waiting crew; no older rule was changed.
+
+### D341: a map in the page (2026-12-27)
+
+**Cause.** The owner walked through the hall and could not find his way; he looked for departments that this page does not have.
+**Decision.** The key L or the button "Map" lays a plan over the picture; M is the sound already. The hall to scale with the rows of 1913 or the lines of 1914 and the cars that are on them, the door, the visitor with the way he looks, his own car. Around it in grey the departments of `plant.json` by the names of the plan, not built yet; the flywheel magneto line stands under its own name in Transmission Assembly, its probable place. A click in the hall takes him to the nearest free floor that is joined to the door, looking at a car near by; his car stays his. Time runs on meanwhile.
+**Choices.** On a phone only the departments next to the hall are shown, so that the hall is wide enough for a finger. The departments are those of February 1914 in both years, and the page says so. Frames that wait beside the lines of 1914 are left out.
+**More places.** `PLACES` in `core/map.ts`: one row each, with the department it lies in. A place he can walk to outside this hall needs its own floor in `landing` as well.

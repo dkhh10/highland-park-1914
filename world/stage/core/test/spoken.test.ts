@@ -32,7 +32,7 @@ const inPicture = (p: readonly number[], c: THREE.Camera): boolean => { const q 
 const LATE = 1.2, LEAST = 1.5, STAND = 2.2, HANDS = /^(A man|Men|One man|Two men|Four men|The motor hangs|Its driver|Finished|Your car (of|is outside))/;
 interface Fault { at: string; words: string; why: string }
 export class Judge {
-  readonly faults: Fault[] = []; readonly kinds = new Set<string>(); jobs = 0; shown = 0; private last = ""; private bad = new Set<string>(); private readonly was = new Map<string, number>(); private readonly bare = new Map<string, boolean>(); private z = 0; private x = 0; private moved = 0; private from = 0; private met = false; private mute = 0; private few = 0; private next = ""; private since = 0; short: string[] = [];
+  readonly faults: Fault[] = []; readonly kinds = new Set<string>(); jobs = 0; shown = 0; /** Seconds of his own time that each text stood. */ readonly stood = new Map<string, number>(); private last = ""; private bad = new Set<string>(); private readonly was = new Map<string, number>(); private readonly bare = new Map<string, boolean>(); private z = 0; private x = 0; private moved = 0; private from = 0; private met = false; private mute = 0; private few = 0; private next = ""; private since = 0; short: string[] = [];
   constructor(private readonly year: Year, private readonly unit: number, private readonly camera: THREE.PerspectiveCamera) {}
   hands(m: ManPose, f: StageFrame): { part: string; phase: string; op: number } | null {
     const car = f.cars.find((c) => c.id === this.unit)!, h = m.handling; if (Math.hypot(m.x - car.x, m.z - car.z) > 6 || !inPicture(headOf(m, f.year, f.t, f.speed), this.camera)) return null;
@@ -63,6 +63,10 @@ export class Judge {
       if (/None has been sent|crew is on its way/.test(s) || /^Your car waits\.$/.test(s)) return this.year === "1914" ? "it is on the chain" : within("idle", !seen.length, 0.65) ? "" : "hands are on it";
       if (/stands in its place/.test(s)) return this.moved > 0.05 || t < 1 ? "" : "it moves";
       if (/crew (is|has|have) (here|at your|come)/.test(s)) return within("crew", f.men.filter((m) => Math.hypot(m.x - car.x, m.z - car.z) < 2.8 && m.action !== "walk" && inPicture(headOf(m, f.year, f.t, f.speed), this.camera)).length > 1, lag) ? (/not here yet/.test(s) && p && lies(p[1]) ? "it is there" : "") : "nobody is at it";
+      // men who wait and cannot begin (D340): they stand idle at his car in the frame, and the part neither lies there nor is in hands nor on
+      if (/^(The men wait|A man waits) for |^(They|He) cannot begin without (it|them)\.$/.test(s)) { const q = partIn(words.now), men = /^(The men|They)/.test(s) ? 2 : 1, idle = f.men.filter((m) => Math.hypot(m.x - car.x, m.z - car.z) < 3.2 && m.speed < 0.22 && !m.carrying && !m.handling && (m.action === "wait" || m.action === "rest")).length; return this.year === "1914" ? "nobody waits there" : !/wait/.test(words.now) ? "it is not said for what" : !within(`stand${men}`, idle >= men, lag) ? "nobody stands there idle" : !q ? "" : lies(q[1]) ? "it is there" : handled(q[1]) ? "it is in hands" : on.has(q[2]) ? "it is on" : ""; }
+      if (/^The .+ goe?s? on now\.$/.test(s)) return !p || this.year === "1914" ? "names nothing" : !within("goes", f.men.some((m) => (m.handling ? m.handling.carId === this.unit && p[1].test(m.handling.part) : p[1].test(m.carrying ?? "")) && Math.hypot(m.x - car.x, m.z - car.z) < 6), lag) ? "nobody has it" : p[2] !== "wheels" && on.has(p[2]) && !handled(p[1]) ? "it is on" : "";
+      if (/^Its big parts are all on\.$/.test(s)) return ["motor", "dash", "tank", "muffler", "radiator"].every((g) => on.has(g as never)) ? "" : "parts are missing";
       if (/waits for (the|parts)/.test(s) && !/crew|driver/.test(s)) return !p ? "" : lies(p[1]) ? "it is there" : handled(p[1]) ? "it is in hands" : on.has(p[2]) ? "it is on" : "";
       if (/not here yet|still at the stock|will put (it|them) on a truck|being put on a truck|A truck will bring|No truck has been sent|on the way here|Nobody has fetched/.test(s)) { const q = partIn(words.next) ?? partIn(words.now) ?? partIn(words.run); return !q ? "" : lies(q[1]) ? "it is there" : f.trucks.some((k) => k.load && k.component && q[1].test(k.component) && Math.hypot(k.x - car.x, k.z - car.z) < 4) ? "its truck stands there" : ""; }
       if (/lies? ready/.test(s)) { const q = partIn(words.next)!; return lies(q[1], true) ? "" : "the floor is bare there"; }
@@ -81,7 +85,8 @@ export class Judge {
     // hands on the car or its part, and the words know nothing of them; one man is told of, and several do that very thing
     const one = /^(A man|One man) (\w+)/.exec(words.now), p1 = partIn(words.now), v1 = one && VERBS.find(([v]) => new RegExp(`^(${v.source})$`).test(one[2])), same = !one ? 0 : /works on your car/.test(words.now) ? seen.length : p1 && v1 ? seen.filter((h) => p1[1].test(h.part) && v1[1].test(h.phase)).length : AT.some(([n]) => n.test(words.now)) ? seen.filter((h) => AT.find(([n]) => n.test(words.now))?.[1].includes(h.op)).length : 0;
     this.mute = seen.length && !HANDS.test(words.now) ? report(words.now, this.mute, `hands are on it: ${seen.map((h) => h.part ? `${h.part} ${h.phase}` : `operation ${h.op}`).join(", ")}`, t - this.from > LEAST + 0.2) : 0; this.few = same > 1 ? report(words.now, this.few, `${same} men do it`, t - this.from > LEAST + 0.2) : 0;
-    const now = [words.now, words.next].filter(Boolean).flatMap((s) => (/Finished\. /.test(s) ? [s] : /^All its parts are on\./.test(s) ? [s] : s.split(/(?<=\.) (?=[A-Z])/))); if (words.now !== this.last) { this.last = words.now; this.shown++; if (/^(A man|Men) (?!works? on)/.test(words.now)) this.jobs++; this.kinds.add(words.now); }
+    const now = [words.now, words.next].filter(Boolean).flatMap((s) => (/Finished\. /.test(s) ? [s] : /^All its parts are on\./.test(s) ? [s] : s.split(/(?<=\.) (?=[A-Z])/))); if (words.now !== this.last) { this.last = words.now; if (words.now) this.shown++; if (/^(A man|Men) (?!works? on)/.test(words.now)) this.jobs++; this.kinds.add(words.now); }
+    for (const s of new Set([words.now, words.next])) if (s) this.stood.set(s, (this.stood.get(s) ?? 0) + dt);
     const wrong = new Set<string>(); for (const s of now) { const y = why(s); if (y) { const k = `${s}|${y}`; wrong.add(k); if (!this.bad.has(k)) this.faults.push({ at: `${t.toFixed(1)} s, plant ${plant.toFixed(0)}, ${rate.toFixed(1)}x`, words: s, why: y }); } } this.bad = wrong;
   }
 }
@@ -100,3 +105,12 @@ for (const year of ["1913", "1914"] as const) describe(year, () => {
     expect(j.over).toBe(true); expect(j.jobs).toBeGreaterThanOrEqual(8); expect(j.faults).toEqual([]); expect(j.short).toEqual([]);
   }, 240_000);
 });
+it("1913: whenever the crew stands there and a part is missing, he reads that the men wait for it and cannot begin without it (D340)", () => {
+  const g = new Guest("1913", 300, HALL.blockers["1913"].map(([minX, maxX, minZ, maxZ]) => ({ minX, maxX, minZ, maxZ }))), stood = new Map<string, number>(), silent: string[] = []; let cars = 0, waits = 0;
+  // from stand to stand, wherever a crew waits just now, for as long as it waits
+  for (let k = 0; k < 40 && cars < 8; k++) {
+    for (let i = 0; i < 20; i++) g.step(0.5); const c = g.frame.cars.find((q) => { const n = g.plant.director.about(q.id); return !!n?.missing && (n.there ?? 0) > 1; }); if (!c) continue; g.follow.adopt(c.id); (g.follow as unknown as { board(): void }).board(); cars++; let since = 0;
+    for (let i = 0; i < 20 * 20; i++) { const l = g.step(1 / 20), n = l.need; if (!n?.missing) break; const has = l.frame.men.some((m) => m.handling?.carId === c.id || (m.carrying && Math.hypot(m.x - c.x, m.z - c.z) < 5)); /* hands on a part for it are told of before all else */ since = (n.there ?? 0) > 1 && !has ? since + 1 / 20 : 0; if (since < 2) continue; waits += 1 / 20; stood.set(l.words.now, (stood.get(l.words.now) ?? 0) + 1 / 20); if (!/^The men wait for .+\. They cannot begin without (it|them)\.$/.test(l.words.now)) silent.push(`${l.t.toFixed(1)} s, car ${c.id}: ${l.words.now}`); }
+  }
+  console.log(`1913: ${cars} waiting crews, ${waits.toFixed(0)} s of waiting looked at: ${[...stood].map(([s, t]) => `"${s}" ${t.toFixed(0)} s`).join(", ")}`); expect(cars).toBeGreaterThanOrEqual(4); expect(silent).toEqual([]);
+}, 240_000);
