@@ -24,6 +24,8 @@ export interface Need {
   part: PartId;
   /** 1913: the gang is here and cannot begin; this has not come yet. */
   missing: PartId | null;
+  /** And so many of its men stand at the car already, as drawn. */
+  there?: number;
   /** Where that part (the missing one, if any) is now, and how. */
   at: [number, number, number]; place: "stock" | "called" | "loading" | "truck" | "floor" | "table" | "line" | "hands";
   /** Men who move it now, and men who will put it on or do so now; empty: not decided. */
@@ -141,10 +143,11 @@ export function tell(n: Need, hands = false): Told {
     return { ...base, now: B4 ? "Finished. It waits for its driver." : "Finished. It waits to be pushed out.", ...(o === "hands" || nearly && o === "comes" ? outside : go) };
   }
   if (n.year === "1914") return p === "water" ? { now: "All its parts are on. The chain carries it on.", next: "", part: "", car: "your car", until: "until its driver gets on", goal: "away" } : { now: "The chain carries your car on.", next: n.going ? "" : BEFORE.has(p) && n.soon !== null && n.soon < SOONER ? `Next: ${the}. Men and part are there before your car comes.` : `Next: ${the}.`, part: short, car: "your car", ...on };
-  // 1913: it stands, whoever is at it. It waits as long as its next men are not there, or a part is missing that they need
+  // 1913: it stands, whoever is at it; that alone is not worth a sentence (D340). It waits as long as its next men are not there, or a part is missing that they need
   const waits = !hands && !n.finish && (n.crew === "none" || n.crew === "coming"); if (n.finish || (p === "fluids" && !n.missing)) return { now: waits ? "All its parts are on. It waits." : "All its parts are on.", next: waits ? why(n, p, many) : "", part: "", car: waits ? "your car waits" : "your car", until: n.finish ? "until they are done with it" : "until this work is done", goal: "on" };
-  if (n.missing) return { now: veiled(p) ? "Your car waits for parts." : `Your car waits for ${the}.`, next: why(n, p, many), part: short, car: "your car waits", ...on };
-  return { now: waits ? "Your car waits." : "Your car stands in its place.", next: [waits ? why(n, p, many) : "", n.going || veiled(p) ? "" : `Next: ${the}.`].filter(Boolean).join(" "), part: veiled(p) ? "" : short, car: waits ? "your car waits" : "your car", ...on };
+  // its men stand there and the simulation does not let them begin before all parts of their step lie beside the car (sim/src/model/sim.ts, gangTry): that is said, for it is what he sees (D340)
+  if (n.missing) { const what = veiled(p) ? "parts" : the, them = veiled(p) || many ? "them" : "it", men = n.there ?? 0; return { now: men > 1 ? `The men wait for ${what}. They cannot begin without ${them}.` : men === 1 && n.size === 1 ? `A man waits for ${what}. He cannot begin without ${them}.` : `Your car waits for ${what}.`, next: why(n, p, many), part: short, car: "your car waits", ...on }; }
+  return { now: waits ? "Your car waits." : p === "small_parts" ? "Its big parts are all on." : "", next: [waits ? why(n, p, many) : "", veiled(p) ? "" : n.going ? `T${the.slice(1)} ${many ? "go" : "goes"} on now.` : `Next: ${the}.`].filter(Boolean).join(" "), part: veiled(p) ? "" : short, car: waits ? "your car waits" : "your car", ...on };
 }
 /** At the end of a year: what the visitor has seen of the two, and no more: no number, and not which of them was the better way (D267, D270). */
 export const SUM: Readonly<Record<Year | "both", string>> = {

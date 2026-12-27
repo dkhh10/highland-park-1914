@@ -43,6 +43,8 @@ const REACH = 13, DISSOLVE = 0.45;
 const SEEN = 0.3, GONE = 0.45, READ = 1.6, LEAST = 1.55;
 /** That no men are there is not said under a sentence of men who are at it. */
 const MEN = /^(No men have been sent to it yet|Its next men are on their way)\. ?/;
+/** That it goes on now is not said under a sentence that tells how. */
+const GOES = /^The [a-z ]+ goe?s? on now\.$/;
 /** So long his car has not moved before it is said to stand (s of his own time). */
 const RESTS = 0.8;
 const S = 0.5; // how long a mark takes to come and go (s)
@@ -119,7 +121,7 @@ export class Follow {
   /** Why his car waits is said for as long as it can be read, also when the plant has got further meanwhile; and nothing of a truck when it stands before him or men have the part already (D305). */
   private because(n: Need, f: StageFrame, dt: number): void {
     const t = this.told!, of = `${n.unit} ${n.part} ${n.going}`, s = this.second; if (f.trucks.some((k) => k.load && k.component === n.part && Math.hypot(k.x - n.x, k.z - n.z) < 5) || f.men.some((m) => m.carrying === n.part && Math.hypot(m.x - n.x, m.z - n.z) < 5)) this.hush = READ; else this.hush = Math.max(0, this.hush - dt);
-    const now = this.hush && /truck/.test(t.next) ? "" : this.line.hands ? t.next.replace(MEN, "") : t.next; s.t += dt; if (now !== s.text && (of !== s.of || !now || !s.text || this.hush || (this.line.hands && MEN.test(s.text)) || s.t >= LEAST || !/ (truck|men) /.test(s.text))) this.second = { of, text: now, t: 0 };
+    const now = this.hush && /truck/.test(t.next) ? "" : this.line.hands ? t.next.replace(MEN, "").replace(GOES, "") : t.next; s.t += dt; if (now !== s.text && (of !== s.of || !now || !s.text || this.hush || (this.line.hands && MEN.test(s.text)) || s.t >= LEAST || !/ (truck|men) /.test(s.text))) this.second = { of, text: now, t: 0 };
   }
   /** What is always true of his car, put right by the picture: whether it moves, whether hands are on it, and whether the part that is spoken of is in hands already (D303). */
   private get told(): Told | null {
