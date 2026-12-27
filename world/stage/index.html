@@ -41,6 +41,7 @@
       <div id="keys">
         <p><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> walk &ensp; <kbd>Shift</kbd> faster &ensp; <kbd>F</kbd> fly, <kbd>E</kbd><kbd>Q</kbd> up and down</p>
         <p><kbd>C</kbd> go along with a car, or back to it; a click on another car changes to that one &ensp; <kbd>N</kbd> let time run to what comes next</p>
+        <p><kbd>L</kbd> map: where you are, and a click takes you there</p>
         <p><kbd>Space</kbd> the other year &ensp; <kbd>T</kbd> paths of light &ensp; <kbd>G</kbd> be shown round</p>
         <p><kbd>P</kbd> pause &ensp; <kbd>&minus;</kbd><kbd>+</kbd> slower, faster &ensp; <kbd>M</kbd> sound &ensp; <kbd>Esc</kbd> frees the mouse</p>
       </div>
@@ -49,7 +50,18 @@
         <p id="car-next"></p>
         <div class="acts"><button id="car-c" hidden></button><button id="car-n" hidden></button></div>
       </section>
-      <div id="more"><button id="tour">Show me round</button><button id="help" aria-label="All keys">?</button></div>
+      <div id="more"><button id="tour">Show me round</button><button id="map-open" aria-controls="map">Map <kbd>L</kbd></button><button id="help" aria-label="All keys">?</button></div>
+      <section id="map" aria-label="Map" aria-hidden="true">
+        <div class="sheet"></div>
+        <div class="beside">
+          <h2>Map</h2>
+          <p class="how">Choose a place in the hall to go there.</p>
+          <p class="year"></p>
+          <p class="grey"><i></i>Grey: known from the plan of February 1914, not built yet.</p>
+          <p class="said" role="status"></p>
+          <button id="map-close">Close <kbd>L</kbd></button>
+        </div>
+      </section>
     </div>
     <pre id="dev" hidden></pre>
     <script type="module" src="./main.ts"></script>

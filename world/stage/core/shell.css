@@ -101,3 +101,29 @@ body.capture #start, body.capture #dev, body.capture #fade, body.capture:not(.wa
 @media (max-width: 720px) { #trace { left: 50%; transform: translateX(-50%); bottom: calc(max(26px, env(safe-area-inset-bottom)) + 64px); } #trace-note { top: 74px; right: 14px; } #time { bottom: auto; top: 18px; right: 14px; } #hints { display: none; } #car { left: 14px; right: 14px; bottom: calc(max(26px, env(safe-area-inset-bottom)) + 124px); } }
 /* a phone held sideways */
 @media (max-height: 480px) and (min-width: 721px) { #time { bottom: auto; top: 14px; right: 14px; } #trace-note { top: 66px; right: 14px; } #caption { top: 14px; max-width: 60vw; } #caption b { font-size: 32px; margin-bottom: 2px; } #caption span { font-size: 15px; max-width: 40ch; } #car { font-size: 14px; bottom: calc(max(20px, env(safe-area-inset-bottom)) + 62px); max-width: 60vw; } #hints { display: none; } }
+/* the map (core/map.ts) */
+#more #map-open kbd { margin-left: 5px; }
+#map { position: absolute; inset: 0; display: flex; gap: 34px; padding: 20px 30px; background: rgba(14, 11, 8, 0.97); opacity: 0; visibility: hidden; transition: opacity 0.2s; }
+#map.on { opacity: 1; visibility: visible; pointer-events: auto; }
+#map:not(.on) button { pointer-events: none; }
+#map .sheet { flex: 0 1 780px; min-width: 0; height: 100%; overflow: hidden; }
+#map svg { display: block; }
+#map .beside { flex: 1 1 260px; min-width: 210px; max-width: 34ch; align-self: center; font-size: 17px; line-height: 1.4; }
+#map h2 { font-family: "Didot", "Bodoni 72", "Playfair Display", Georgia, serif; font-weight: 400; font-size: 44px; line-height: 1; margin: 0 0 14px; }
+#map p { margin: 0 0 12px; font-kerning: none; }
+#map .how { font-size: 1.12em; }
+#map .grey { opacity: 0.8; } #map .grey i { display: inline-block; width: 18px; height: 11px; margin-right: 8px; border: 1px solid #857d6f; background: #35312a; }
+#map .said { min-height: 2.8em; color: #ffcf96; }
+#map-close { padding: 10px 18px; border-radius: 999px; background: var(--paper); color: #17110b; } #map-close kbd { background: none; border-color: rgba(23, 17, 11, 0.5); }
+#map .dept rect { fill: #26231e; stroke: #59534a; } #map .dept text { fill: #aaa294; font-size: 11.5px; text-anchor: middle; }
+#map .dept[data-id="bldg.shop.transmission_assembly"] rect { stroke: #aaa294; stroke-dasharray: 4 3; } #map .dept[data-id="bldg.shop.transmission_assembly"] text { fill: var(--paper); }
+#map .hall { cursor: pointer; } #map .hall rect { fill: #5b4a33; stroke: var(--paper); stroke-width: 1.5; } #map .hall text { fill: var(--paper); font-size: 16px; text-anchor: end; }
+#map .row { stroke: rgba(239, 230, 211, 0.2); stroke-width: 10; } #map .line line { stroke: #14100c; stroke-width: 2.5; } #map .line path { fill: #14100c; }
+#map .row, #map .line, #map .cars, #map .own, #map .you, #map .tags { pointer-events: none; }
+#map .cars { stroke: #d9cbb0; stroke-width: 3; fill: none; }
+#map .door { stroke: #fff; stroke-width: 7; } #map .street { fill: #aaa294; font-size: 13px; } #map .north { fill: #aaa294; font-size: 13px; text-anchor: end; }
+#map .tags text { fill: var(--paper); font-size: 14px; } #map .tags path { stroke: rgba(239, 230, 211, 0.55); fill: none; }
+#map .tyou text { fill: #ffb45a; font-weight: 600; } #map .tyou path { stroke: #ffb45a; }
+#map .own { fill: none; stroke: #fff; stroke-width: 2.5; } #map .you path { fill: rgba(255, 180, 90, 0.8); } #map .you circle { fill: #ffb45a; stroke: #17110b; stroke-width: 1.5; }
+body.coarse #map-open kbd, body.coarse #map-close kbd { display: none; }
+@media (max-width: 720px) { #caption { top: 70px; } #caption::before { top: -70px; } #map { flex-direction: column; gap: 8px; padding: 14px 10px max(12px, env(safe-area-inset-bottom)); } #map .sheet { flex: 1 1 auto; width: 100%; height: auto; min-height: 0; } #map .beside { flex: 0 0 auto; align-self: stretch; max-width: none; font-size: 14px; position: relative; padding: 0 6px; } #map h2 { display: none; } #map p { margin: 0 0 5px; } #map .how { padding-right: 90px; } #map .said { min-height: 1.4em; } #map-close { position: absolute; right: 4px; top: -4px; padding: 8px 16px; } }

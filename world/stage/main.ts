@@ -24,6 +24,7 @@ import { Follow, Marks } from "./core/follow";
 import { later, takenSoon } from "./core/away";
 import { points, tooNear } from "./core/near";
 import { Yield } from "./core/yield";
+import { landing, PlantMap } from "./core/map";
 import { called, same, spoken, stepIn, stepOf, type PartId } from "./core/need";
 import borrowed from "virtual:stage-from";
 import { standInCars, standInHall, standInMen } from "./core/standins";
@@ -204,7 +205,7 @@ function skipTo(test: (f: StageFrame) => boolean, limit: number): void {
 function showRound(): void {
   if (change.running || !sims["1913"].ready || !sims["1914"].ready) return;
   if (year !== "1913") applyYear("1913");
-  setPaused(false); setTrace(false); setSpeed(0);
+  map.toggle(false); setPaused(false); setTrace(false); setSpeed(0);
   visitor.fly = false;
   document.body.classList.add("led");
   $("hud").hidden = false;
@@ -265,6 +266,15 @@ function carPanel(dt: number): void {
     if (letter) { const b = document.createElement("kbd"); b.textContent = letter; e.replaceChildren(b, ` ${w[k]}`); } else e.textContent = w[k];
   }
 }
+// ------------------------------------------------------------------ the map (core/map.ts)
+
+/** Something else has the camera, or the other year is on its way. */
+const taken = (): boolean => ride.running || tour.running || change.running || skipping !== null;
+const map = new PlantMap($("map"), () => ({ year, x: visitor.x, z: visitor.z, yaw: visitor.yaw, car: follow.need && follow.need.out !== "parked" ? follow.need : null, cars: lastFrame?.cars ?? [] }), (x, z) => {
+  const to = lastFrame && !taken() ? landing(x, z, lastFrame, blockers(), visitor.yaw) : null; if (!to) return false;
+  follow.stop(); visitor.fly = false; visitor.set(to.x, START.eye, to.z, to.yaw, to.pitch); pipe.cut(); return true; // his car stays his
+}, (open) => { $("map-open").setAttribute("aria-expanded", String(open)); document.body.classList.toggle("mapped", open); if (coarse) return; if (open) document.exitPointerLock(); else void ($("view").requestPointerLock() as unknown as Promise<void> | undefined)?.catch?.(() => undefined); });
+function showMap(on = !map.open): void { if (!on || !taken()) map.toggle(on); }
 // ------------------------------------------------------------------ the ride with one car (core/ride.ts)
 
 /** The sign for time that runs faster than life, or is left out. */
@@ -306,7 +316,7 @@ async function board(): Promise<void> {
 }
 async function boardLive(): Promise<void> {
   if (change.running || skipping || ride.running) return;
-  tour.stop(); follow.stop(); follow.own["1913"] = follow.own["1914"] = null;
+  map.toggle(false); tour.stop(); follow.stop(); follow.own["1913"] = follow.own["1914"] = null;
   if (q.get("spare") !== "0") next.load();
   skipping = board().catch(() => undefined).then(() => { skipping = null; });
 }
@@ -398,6 +408,7 @@ function show(f: StageFrame, dt: number, still = false): void {
     }
   }
   if (entered) carPanel(dt);
+  map.tick(dt);
   pipe.render(dt, f.paused);
   frameNo++;
 }
@@ -536,6 +547,8 @@ visitor.onKey = (code, e) => {
   if (tour.running && /^(Space|KeyT|KeyF)$/.test(code)) tour.stop();
   if (ride.running && /^(Space|KeyT|KeyF|KeyG)$/.test(code)) ride.stop();
   if (code === "KeyH" || e.key === "?") $("keys").classList.toggle("on");
+  else if (code === "KeyL") showMap();
+  else if (code === "Escape") showMap(false);
   else if (code === "KeyG") showRound();
   else if (code === "KeyR") void boardLive();
   else if (code === "Space") { e.preventDefault(); setYear((wantYear ?? year) === "1913" ? "1914" : "1913"); }
@@ -564,6 +577,8 @@ for (const [id, code] of [["car-c", "KeyC"], ["car-n", "KeyN"]] as const) $(id).
 }
 $("start").onclick = (e) => enter((e.target as HTMLElement).id === "round");
 $("help").onclick = () => { $("keys").classList.toggle("on"); $("help").blur(); };
+$("map-open").onclick = () => { showMap(); $("map-open").blur(); };
+$("map-close").onclick = () => showMap(false);
 $("tour").onclick = () => { showRound(); $("tour").blur(); };
 $("pause").onclick = () => { setPaused(!paused); $("pause").blur(); };
 $("trace").onclick = () => { setTrace(!overlay.on); $("trace").blur(); };
@@ -646,7 +661,7 @@ function captureApi(): void {
 
 /** Read-only state for the shell test (world/stage/core/test/shell.ui.ts). */
 (window as unknown as Record<string, unknown>).__stageLive = () => ({
-  year, entered, paused, speed: SPEEDS[speedI] * ahead, t: sims[year].ready ? sims[year].t - sims[year].origin : 0, now: performance.now(), frame: frameNo, fly: visitor.fly, tour: tour.t, ride: ride.running ? { t: ride.t, plant: ride.plant, rate: ride.rate } : null, hint: hinted, trace: { on: overlay.on, shown: overlay.shown, drawn: overlay.drawn },
+  year, entered, paused, speed: SPEEDS[speedI] * ahead, t: sims[year].ready ? sims[year].t - sims[year].origin : 0, now: performance.now(), frame: frameNo, fly: visitor.fly, tour: tour.t, ride: ride.running ? { t: ride.t, plant: ride.plant, rate: ride.rate } : null, hint: hinted, map: map.open ? { sheet: map.sheet } : null, trace: { on: overlay.on, shown: overlay.shown, drawn: overlay.drawn },
   x: visitor.x, y: visitor.y, z: visitor.z, yaw: visitor.yaw, cpu: cpu.length ? cpu.reduce((a, b) => a + b, 0) / cpu.length : 0,
   men: lastFrame?.men.slice(0, 40).map((m) => [m.x, m.z]) ?? [], backend: pipe.backend, gaps, info: pipe.info, governor: { level: governor.level - START_LEVEL, note: governor.note, scale: pipe.scale, settled: pipe.settled }, change: change.time, ahead: next.log,
   follow: { own: follow.own, unit: follow.own[year], need: follow.need, mode: follow.mode, rate: follow.rate, step: follow.step, offer: follow.offer, words: follow.words(), hands: lastFrame?.men.filter((m) => m.handling?.carId === follow.own[year]).map((m) => ({ part: m.handling!.part, phase: m.handling!.phase, u: m.handling!.u })) ?? [] },
