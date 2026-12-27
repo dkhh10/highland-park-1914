@@ -169,6 +169,7 @@ const tour = new Tour({
   trace: (on) => setTrace(on),
   ready: (sec) => getReady(sec),
   skipTo,
+  toLift: (ahead, near, limit) => { inDark(() => sims["1913"].toLift(ahead, near, limit, () => tour.running)); },
   lift: () => sims["1913"].director.lift(),
   words,
   over: () => {
@@ -185,9 +186,14 @@ function getReady(seconds: number): void {
 }
 /** The year shown runs on while the picture is dark; no frame is made until then. */
 let skipping: Promise<unknown> | null = null;
+/** One after the other: who stops the walk while it gets ready and clicks again finds the plant still on its way. */
+function inDark(work: () => Promise<unknown>): void {
+  const p: Promise<unknown> = (skipping ?? Promise.resolve()).then(work).catch(() => undefined).then(() => { if (skipping === p) skipping = null; pipe.cut(); });
+  skipping = p;
+}
 function skipTo(test: (f: StageFrame) => boolean, limit: number): void {
   const go = () => tour.running;
-  skipping = Promise.resolve().then(() => sims[year].runUntil((f) => test((lastFrame = f)), limit, go, capture ? async () => undefined : () => new Promise((r) => setTimeout(r, 0)))).catch(() => undefined).then(() => { skipping = null; pipe.cut(); });
+  inDark(() => sims[year].runUntil((f) => test((lastFrame = f)), limit, go, capture ? async () => undefined : () => new Promise((r) => setTimeout(r, 0))));
 }
 function showRound(): void {
   if (change.running || !sims["1913"].ready || !sims["1914"].ready) return;
@@ -196,6 +202,7 @@ function showRound(): void {
   visitor.fly = false;
   document.body.classList.add("led");
   $("hud").hidden = false;
+  visitor.led([visitor.x, visitor.y, visitor.z, visitor.yaw, visitor.pitch]); // from now on a walking key takes over, also while the plant is run on in the dark
   tour.start();
 }
 // ------------------------------------------------------------------ the free walk with a car of his own (core/follow.ts)
