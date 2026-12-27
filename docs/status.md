@@ -1,36 +1,27 @@
 # Status
 
-## HANDOVER FOR A RESTART (2026-12-27, 18:05). Read this first; it replaces all older "next steps"
+## HANDOVER FOR A RESTART (2026-12-28, 00:45). Read this first; it replaces all older "next steps"
 
-**Read:** this page, `docs/showpiece/brief.md` sections 5 and 6, D259, D260, D265 to D293 in `docs/decisions.md` (D280 on stage-cars, D285 to D287 on stage-men), `docs/showpiece/flaws.md` (F70 to F171), the last reports in `docs/showpiece/critics/`.
+**Course (Dennis, 27 Dec):** small improvements are not enough; build a story one wants to show to friends, close to the real change. Decision D360. Plan "The Walk": `~/.claude/plans/dffc27af-d727-4d61-9f90-cc943bd38662-drafts/plan-for-review.md` (Dennis may comment there; changes go in that file). Also read `docs/showpiece/brief.md` 5 and 6, D259, D260, `docs/research/story_of_the_change.md`, `docs/showpiece/critics/overall-2026-12-27.md`.
 
-**Where we are.** Opening: ride 11 (D279, closed). Free walk: since b4c3c8c3 the visitor stands on the rear of his own car in both years (D292), after three attempts with standing places failed. Film `build/clips/walk5_8853c07c.mp4`. Blind critic: clearly better than the merged walk, change of years readable with the text covered (`interim-2026-12-27-walk5.md`); first-time visitor `visitor-2026-12-27c.md`. `origin/showpiece` is at 0ec55a80 (pushed 27 Dec); each further push needs Dennis's word. Disk 103 GB free.
+**Measure now:** fresh viewers see the story once and say unasked what changed and why it mattered; four of five. No more small version comparisons.
 
-**Tried and rejected.** walk6 (e061ad7d, stage-hall, not merged): waits left out under a dissolve. Blind critic: walk5 clearly better, walk6 is a slide show (`interim-2026-12-27-walk6.md`; visitor `visitor-2026-12-27d.md`). Its other repairs (platforms, heads, standing still, sentences) are to stay. Full suite never completed on it.
+**Where we are.** `origin/showpiece` 629cc98b; each further push needs Dennis's word.
 
-**Tests on b4c3c8c3.** Stage suite 310 passed, 14 failed, all known: clash 1, contact 1, free 3, cars/ride 2, stock 2, bodies 2, idle 1, hall clear 2. Browser tests walk 22, shell 22, ride 3, torn 5: all pass. Types clean (the check is `npx tsc --noEmit -p world/stage`; `-p .` does not cover it). Scorer, partial (`--skip-ui --scope all`), on 455ec3fc: check 1 82.4, 3 99.7, 7 100 pass; 4, 5, 6 not run. Quiet Mac on 677f90e5: 0 % late, longest picture of the ride 50 ms.
+| Branch | State | Next |
+|---|---|---|
+| stage-story 4715b4ac | tangle and moving floor (scenes 3 and 5) run, `?story=1`; first film `build/clips/story_AB_987aca8e.mp4` (rough), better one rendering | look, then scenes 1 and 2, first story test; then 6, 7, 4 |
+| stage-map 2ec48902 (on stage-hall 3111dc4e) | free walk 9, 1913 sentence, map (key L); own tests green; full suite running (stage-men folder, detached) | suite, then merge |
+| stage-cars d4e098b0 | trucks; final comparison and films `delivery4_*` running | look, blind critic, merge or leave out |
+| stage-pops b26fe827 | diagnosis of what glides or pops up | repair the main causes, with F176 to F179 |
 
-**Running**
-- stage-cars 4ad2ab8e: three rounds, still trucks in finished cars, 217 to 350 ms pictures at high load (never compared fairly with showpiece), new red tests. Now: take out what did not help, merge showpiece in, compare speed and faults with showpiece side by side (`delivery4_*`), then blind critic and decision: merge or leave.
-- Walking is merged (stage-men 4df4fafe, 27 Dec 18:00). Suite on a5fe1260: 315 passed, 16 failed (14 known; one shin 0.7 cm over its limit, accepted; one time limit, since split and green). After it only the tour start and the touch repair changed: their tests and all four browser sets pass. 1913 costs about 14 % more to compute.
-- stage-hall 6b0dcba4 (walk8 + walking): blind clearly better in 1914, slightly overall, slightly worse in 1913 (words, `interim-2026-12-27-walk8.md`). Last pass on the words and the empty end; longest picture 150 ms at load 7 to be compared with b4c3c8c3. Suite running in the stage-men folder (detached). Then visitor, merge. **Rule: blind films always on the same car, line and span.**
+**Known red tests on showpiece:** 14 (clash 1, contact 1, free 3, cars/ride 2, stock 2, bodies 2, idle 1, hall clear 2) and one shin 0.7 cm over its limit, accepted. Type check: `npx tsc --noEmit -p world/stage`.
 
-**New course (Dennis, 27 Dec, 23:10, after his own walk of 3111dc4e):** looks quite good, but improvements too small; wants a story to show friends, close to the real change; saw parts pop up and a chassis glide; missed a map, the parts lines and the production speeds. In order: overall review, plan, build. Pushed: 629cc98b (each further push needs his word).
-- Running: overall critic (visitor8), historian (`docs/research/story_of_the_change.md`), cause of gliding and popping (branch stage-pops), 1913 sentence and map (branch stage-map), trucks clean-up (stage-cars), visitor on 3111dc4e (visitor7).
-- stage-hall 3111dc4e: free walk 9, blind a draw with the published one (`interim-2026-12-27-walk9.md`); full suite not run on it.
-- Magneto line, planner's advice: own room behind a door, hands test of one man per kind of work first; the chassis worker values must not be applied to it.
+**After that:** engineer's view (one key: operation, time, source; chassis output stays hidden); magneto line as its own room (hands test first; never the chassis worker values); scorer check on the new page, then an official round (none since 19 Dec); M1 to M8 by fresh critics; WebGL2 (F94), hair (F118), yard (F133). Then slices 3 to 5.
 
-**Order of the next merges:** stage-hall and stage-cars each take in showpiece first.
+**Easy to forget.** Old agents cannot be resumed after a restart. No holdout files, not even `docs/research/chassis.md` (use `chassis_open.md`); no counts, rates or total times of chassis anywhere. `sim/`, `scorer/`, crews, times frozen. Keep `stage-men/build/men/raw` and `cache`, `stage-core/build/stage/vA`, `vB`. `CLAUDE.md` has a change by Dennis: leave it. One GPU job at a time. Disk: 37 GB free on 28 Dec, stop below 6.
 
-**Next, in order**
-1. stage-cars: full suite, look, blind critic, merge. `crowd.bin.gz` is tracked: the merge brings it.
-2. stage-hall (walk8): look, blind critic, visitor, full suite, merge only if better than walk5.
-3. Men who overlap or walk through parts and trucks (F160, F169); dash through the rack's side board (F166); yard (F133); remaining red tests; WebGL2 (F94).
-4. Moments M1 to M8 to fresh critics at 8 or more pictures per second. Then slices 3 to 5.
-
-**Easy to forget.** Old agents cannot be resumed after a restart. No holdout files, not even `docs/research/chassis.md` (use `chassis_open.md`); no counts, rates or total times of chassis anywhere. `sim/`, `scorer/`, crews, times frozen. Keep `stage-men/build/men/raw` and `cache`, `stage-core/build/stage/vA`, `vB`. `CLAUDE.md` has a change by Dennis: leave it. One GPU job at a time.
-
-**For Dennis, not blocking:** whether the simulation may later know how much an aisle holds (now frozen; it is the only full cure for trucks in cars, F149); holdout judgement (it opens the missing proof that 1914 was faster, D267, D270; every visitor asks for it), push, listening on headphones, real viewers, whether `.claude/worktrees/agent-a499eb68e8e9188de` (5 GB) may go.
+**For Dennis, not blocking:** holdout judgement (opens the proof that 1914 was faster, and the speeds), whether the simulation may later know how much an aisle holds (F149), listening on headphones, real viewers, push, whether `.claude/worktrees/agent-a499eb68e8e9188de` (5 GB) may go.
 
 ---
 
