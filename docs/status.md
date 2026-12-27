@@ -1,37 +1,28 @@
 # Status
 
-## HANDOVER FOR A RESTART (2026-12-27, 03:04). Read this first; it replaces all older "next steps"
+## HANDOVER FOR A RESTART (2026-12-27, 08:25). Read this first; it replaces all older "next steps"
 
-**Read:** this page, `docs/showpiece/brief.md` sections 5 and 6, D259, D260, D265 to D280 (D280 on stage-cars) in `docs/decisions.md`, `docs/showpiece/flaws.md` (F70 to F152), the last report in `docs/showpiece/critics/`.
+**Read:** this page, `docs/showpiece/brief.md` sections 5 and 6, D259, D260, D265 to D293 in `docs/decisions.md` (D280 on stage-cars, D285 to D287 on stage-men), `docs/showpiece/flaws.md` (F70 to F166), the last reports in `docs/showpiece/critics/`.
 
-**Where we are.** Ride 11 is the opening (merged a0769998, D279, not pushed; film `build/clips/ride11_9ec77435.mp4`; blind: clearly better than ride 9). Critic round 2 (`docs/showpiece/critics/round-02.md`): very clearly better than round 1; the free walk does not keep the ride's promise (D276). The one report to Dennis went out with the film. `origin/showpiece` is at 43db6fa2; each further push needs Dennis's word. Disk 13 GB free, watch it.
+**Where we are.** Opening: ride 11 (D279, closed). Free walk: since b4c3c8c3 the visitor stands on the rear of his own car in both years (D292), after three attempts with standing places failed. Film `build/clips/walk5_8853c07c.mp4`. Blind critic: clearly better than the merged walk, change of years readable with the text covered (`interim-2026-12-27-walk5.md`); first-time visitor `visitor-2026-12-27c.md`. `origin/showpiece` is at 43db6fa2; each further push needs Dennis's word. Disk 16 GB free.
 
-| Branch (`.claude/worktrees/`) | State |
-|---|---|
-| `showpiece` a0769998 + docs | holds everything. Known red: clash on old walk (1) and ride (2 tests, 61 rows), contact 1, stock 2, hall clear 2, bodies 2, idle 1 |
-| stage-ride, stage-men, stage-core | started from `showpiece` |
-| stage-cars 6298904a, stage-hall 41b4b44a, stage-audio 01b3ccb5 | clean, no agent |
-
-**Merged since round 2:** light 09d3a59f, stock of 1914 e0d95ae2, free walk with a car of one's own 628e61a2, near men 616a8bd8 (blind: better in 7 of 11 pairs, worse slightly in 2). Pushed by Dennis's word: 43db6fa2. After that: outlines of moving men bbe2344a (blind: better in 9 of 12 pairs, 3 no difference), not pushed.
-
-**Tests on a0769998 (with ride 11).** Stage suite 274 passed, 14 failed: 11 known and 3 of `free.test.ts`; no new ones. Browser tests ride, walk, shell pass; 1913 at the limit (main thread 17 ms, 13 % of pictures late, load 152). Scorer, partial (`--skip-ui`), on c553bafd: check 1 82.4 pass, 3 99.7 pass, 7 100 pass; 4, 5, 6 not run.
-
-**Merged 27 Dec:** free walk, second step (8b47fb31; blind: clearly better, `critics/interim-2026-12-27-walk3.md`; visitor `critics/visitor-2026-12-27.md`). Stage suite 302 passed, 15 failed: 14 known, new only `legs.test.ts` (F152). Browser tests walk 20, shell 22, ride 3, torn 5: all pass; quiet Mac (load 5 to 9): 0 % late in both years, longest picture of the ride 50 ms. Not pushed.
+**Tests on b4c3c8c3.** Stage suite 310 passed, 14 failed, all known: clash 1, contact 1, free 3, cars/ride 2, stock 2, bodies 2, idle 1, hall clear 2. Browser tests walk 22, shell 22, ride 3, torn 5: all pass. Types clean. Scorer, partial (`--skip-ui --scope all`), on 455ec3fc: check 1 82.4, 3 99.7, 7 100 pass; 4, 5, 6 not run. Quiet Mac on 677f90e5: 0 % late, longest picture of the ride 50 ms.
 
 **Running**
-- stage-cars (from 37098389): merges stage-men 3ace7511 in (near men: blind better in 6 of 10 pairs, worse in 3), then the truck gangs' movement faults (F140 to F143, F149) and 7 new red tests. Gangs won blind five of five. Films `delivery2_<commit>/`.
-- stage-men (from 3ace7511): walking (F144), the worst flaw of the men. Films `walkers_<commit>/`.
-- stage-hall (from the merge): walk, third step: work of 1914 in sight by another method (F136), own car (F135), an end to the year (F150), F146 to F152. Film `walk4_<commit>.mp4`.
-- Merge order: stage-cars, stage-men, stage-hall; each only after a blind critic.
+- stage-cars: truck gangs of 1913 (blind better five of five at 37098389), F140 to F143, F149, F160. Films `delivery2_<commit>/`.
+- stage-hall (from b4c3c8c3): F161 (view on a platform, worst), F162 to F166, passing time without 20x. Film `walk6_<commit>.mp4`.
+
+**Waiting for the merge:** stage-men 56988328, walking on planned footprints (D285 to D287; blind better in 3 of 5 pairs, worse slightly in 1: `interim-2026-12-27-walking2.md`).
 
 **Next, in order**
-1. Look at each result at FULL SIZE, merge one by one (types, stage suite, scorer), then live measurement on a quiet Mac.
-2. Yard (F133), remaining red tests.
-3. Moments M1 to M8 to fresh critics at 8 or more pictures per second (not done yet). Then slices 3 to 5.
+1. stage-cars done: merge stage-men 56988328 into it, full suite, look at full size, blind critic, then both into showpiece. Copy its `assets/stage/men/crowd.bin.gz` (git-ignored) into the main folder.
+2. stage-hall: look, blind critic, visitor, merge.
+3. Men who overlap or walk through parts and trucks (F160); yard (F133); remaining red tests; WebGL2 (F94).
+4. Moments M1 to M8 to fresh critics at 8 or more pictures per second. Then slices 3 to 5.
 
 **Easy to forget.** Old agents cannot be resumed after a restart. No holdout files, not even `docs/research/chassis.md` (use `chassis_open.md`); no counts, rates or total times of chassis anywhere. `sim/`, `scorer/`, crews, times frozen. Keep `stage-men/build/men/raw` and `cache`, `stage-core/build/stage/vA`, `vB`. `CLAUDE.md` has a change by Dennis: leave it. One GPU job at a time.
 
-**For Dennis, not blocking:** holdout judgement (it opens the missing proof that 1914 was faster, D267, D270), push, listening on headphones, real viewers.
+**For Dennis, not blocking:** holdout judgement (it opens the missing proof that 1914 was faster, D267, D270; every visitor asks for it), push, listening on headphones, real viewers, whether `.claude/worktrees/agent-a499eb68e8e9188de` (5 GB) may go.
 
 ---
 
