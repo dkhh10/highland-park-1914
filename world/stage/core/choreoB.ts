@@ -13,6 +13,7 @@ import type { Spot } from "../handling";
 import { CLEAR_OF_HOIST, DROP, dropAt, dropPhase, hoistSpot, PLANK, plankAt } from "../hoist";
 import { PLACES_1914 } from "./places";
 import { comesIn, FITS, type Need } from "./need";
+import { atPile, atStand, isMuffler, MUFFLER_STEPS, PILE_X, PUTS, SLOT } from "../muffle";
 import { FETCHED, fetchSide, HELD, FITTING_OPS, LINE_OPS, SIDE_SLOTS, opNumber, type Anchor, CARRY } from "./ops";
 import { B, CAR, EAST_THINGS, COLUMN_HALF, COLUMN_THINGS, COLUMN_X, COLUMN_Z, columnBox, HALL, NORTH, ZONES, carYOnRail, local, wx, wz } from "./plan";
 import type { P2 } from "./route";
@@ -89,6 +90,10 @@ function boardStep(clock: number): { phase: keyof typeof BOARD_STEPS; u: number;
   throw new Error("no phase");
 }
 
+/** What this man brings to the car in his hands, and from which table: tank, dash and radiator (fetch.ts), and the muffler from the pile at his back (muffle.ts; on line 1 he has none there). */
+const brings = (s: { st: string; side: 1 | -1; line: number }): FetchPart | "muffler" | null => { const op = opNumber(s.st), p = FETCHED[op]; return op === 19 && PILE_X(s.line) !== null ? "muffler" : isFetched(p) && s.side === fetchSide(s.line) ? p : null; };
+const tableAt = (part: string, line: number): string => (part === "muffler" ? `${line}.muffler` : `${line === 3}.${part}`);
+
 export class ChoreoB {
   readonly agents = new Map<string, Agent>();
   readonly men: Agent[] = [];
@@ -115,6 +120,8 @@ export class ChoreoB {
   private hands = new Map<string, { have: boolean; at: number; /** Since when he puts it on, where he stands for it, and the car. */ seat?: { t: number; spot: Spot; car: number }; /** Where he puts it on: his neighbours make room there. */ put?: Spot }>();
   /** Table and part -> the man who takes one down there. */
   private atTable = new Map<string, string>();
+  /** Which layer of its pile the muffler man of each line takes from next (muffle.ts). */
+  private readonly layer = [2, 2, 2, 2];
   /** Where the visitor stands, when he walks. */
   guest: { x: number; z: number } | null = null;
   private readonly given = new Map<number, Set<string>>();
@@ -400,8 +407,8 @@ const front = before(u.id, R.x, R.s);
     for (const line of [1, 2, 3] as const) for (const side of [1, -1] as const) {
       const row = this.rows[line * 2 + (side === 1 ? 0 : 1)].map((s) => { const q = this.seatS(s, t, W.get(s.m)); const w = W.get(s.m);
         const h = H.get(s.m) ?? null;
-        const lift = opNumber(s.st) === 10 ? this.hoistCar(s, W.get(s.m)) : null, dash = FETCHED[opNumber(s.st)] === "dash" && !!this.hands.get(s.m) && (this.atTable.get(`${line === 3}.dash`) === s.m || !!this.agents.get(s.m)?.goal?.handling),
-          put = lift ? hoistSpot(s.side > 0 ? 0 : 1, lift) : this.hands.get(s.m)?.put ?? (dash ? atTable("dash", line, s.side) : undefined); // from the table on his neighbours leave him room, not only at the car (F90)
+        const lift = opNumber(s.st) === 10 ? this.hoistCar(s, W.get(s.m)) : null, long = brings(s), dash = (long === "dash" || isMuffler(long)) && !!this.hands.get(s.m) && (this.atTable.get(tableAt(long, line)) === s.m || !!this.agents.get(s.m)?.goal?.handling),
+          put = lift ? hoistSpot(s.side > 0 ? 0 : 1, lift) : this.hands.get(s.m)?.put ?? (dash ? (long === "dash" ? atTable("dash", line, s.side) : atPile(line)) : undefined); // from the table on his neighbours leave him room, not only at the car (F90)
         const firm = !h && !put && !!q.on && w?.state === "working" && s.anchor.stand !== undefined; // out of his place he would work through the wheel: his neighbour makes room
         return { s, w, lift, firm, at: h ? B.southZ - h.z : put ? B.southZ - put.z : q.s, on: q.on, next: q.next, car: q.car, h, dash, pin: !!(h || put) };
       });
@@ -476,7 +483,7 @@ const front = before(u.id, R.x, R.s);
         if (r.lift) this.atHoist(r.s, out.get(r.s.m)!, r.lift, t, line);
         // the other man of operation 18 stands back, upright, from when it comes to the car until it is down on the frame: bent over it he had the steering wheel in his head (F90)
         else if (FETCHED[opNumber(r.s.st)] === "dash" && side !== fetchSide(line) && r.on && op && this.dashComes(r.on.id)) Object.assign(out.get(r.s.m)!, { x: x - side * BACK, action: "wait", target: null, posture: undefined });
-        if (side === fetchSide(line)) { if (isFetched(FETCHED[opNumber(r.s.st)])) this.fetchInHand(r.s, out.get(r.s.m)!, r.on, w, t, line); }
+        if (brings(r.s)) this.fetchInHand(r.s, out.get(r.s.m)!, r.on, w, t, line);
       });
     }
     // operation 3 fetches the next frame from the stack when its chassis is done
@@ -548,9 +555,9 @@ const front = before(u.id, R.x, R.s);
    * The operation keeps its time. Until then he waits with empty hands: nobody holds a radiator while a car comes nearer at the pace of the chain.
    */
   private fetchInHand(s: Seat, g: Goal, on: Car | null, w: WorkerView | undefined, t: number, line: 1 | 2 | 3): void {
-    const part = FETCHED[opNumber(s.st)] as FetchPart, at = s.side > 0 ? "l" : "r", S = FETCH_STEPS, op = w?.op;
+    const part = brings(s)!, pipe = part === "muffler", at = pipe ? "kit" : s.side > 0 ? "l" : "r", S = pipe ? MUFFLER_STEPS : FETCH_STEPS, op = w?.op;
     const has = (id: number) => this.given.get(id)?.has(part) ?? false, give = (id: number) => (this.given.get(id) ?? this.given.set(id, new Set()).get(id)!).add(part);
-    const hold = (phase: Handling["phase"], u: number, sec: number, carId: number): void => { g.handling = { part, at, slot: 0, crew: 1, phase, u, ms: sec * 1000, carId }; g.carrying = null; g.reach = "waist"; g.going = "carry"; if (part === "dash") g.round = s.side; };
+    const hold = (phase: Handling["phase"], u: number, sec: number, carId: number): void => { g.handling = { part, at, slot: pipe ? SLOT(this.layer[line]) : 0, crew: 1, phase, u, ms: sec * 1000, carId }; g.carrying = null; g.reach = "waist"; g.going = "carry"; if (part === "dash") g.round = s.side; };
     let q = this.hands.get(s.m);
     if (!q) { this.hands.set(s.m, (q = { have: false, at: -1 })); if (on && op && t - op.startT > FETCH_LATE) give(on.id); } // seen for the first time in the middle of it: the part is on
     const a = this.agents.get(s.m)!, stands = (p: Spot) => !a.moving && Math.hypot(a.x - p.x, a.z - p.z) < 0.05;
@@ -561,13 +568,13 @@ const front = before(u.id, R.x, R.s);
         if (e < S.seat) hold("seat", e / S.seat, S.seat, id); else { give(id); q.have = false; hold("release", (e - S.seat) / S.release, S.release, id); }
         return;
       }
-      give(id); q.have = false; q.at = -1; q.seat = q.put = undefined;
+      give(id); q.have = false; q.at = -1; q.seat = q.put = undefined; if (pipe) this.layer[line] = (this.layer[line] + 2) % 3;
     }
     if (q.have) {
       hold("move", 0, 1, on && !has(on.id) ? on.id : -1);
       if (!on || has(on.id)) return;
       // where the car will be when the part goes home
-      const v = this.lineAt(`chassis.B.line${line}`, t).v, spot = atCar(part, { x: on.x, z: on.z - v * (S.seat / 2), heading: NORTH }, s.side);
+      const v = this.lineAt(`chassis.B.line${line}`, t).v, to = { x: on.x, z: on.z - v * (S.seat / 2), heading: NORTH }, spot = part === "muffler" ? atStand({ ...to, y: 0 }, PUTS) : atCar(part, to, s.side);
       Object.assign(g, { ...spot, key: `put:${on.id}`, action: "wait", target: null, via: this.pastWheel(spot, on, a) }); q.put = spot;
       // he turns to the car with the part at his body first: whoever starts before that puts it on sideways, one arm short
       if (stands(spot) && Math.cos(a.heading - spot.heading) > Math.cos(FACING)) { q.seat = { t, spot: { x: a.x, z: a.z, heading: spot.heading }, car: on.id }; hold("seat", 0, S.seat, on.id); Object.assign(g, { fixed: true, action: "work", target: [on.x, 0.85, a.z], ...q.seat.spot }); }
@@ -577,11 +584,11 @@ const front = before(u.id, R.x, R.s);
     if (!on || !op || has(on.id)) return; // he waits for his car, or works on what he has put on
     // one at a time, or two men would lift the same piece; the other waits until he has gone
     Object.assign(g, { action: "wait", target: null });
-    const table = `${line === 3}.${part}`, there = this.atTable.get(table), man = there && this.hands.get(there);
+    const table = tableAt(part, line), there = this.atTable.get(table), man = there && this.hands.get(there);
     if (there && there !== s.m && man && !man.have) return;
     this.atTable.set(table, s.m);
-    const spot = atTable(part, line, s.side);
-    Object.assign(g, { ...spot, key: `fetch:${s.m}`, action: "work", reach: "waist", target: [spot.x - s.side * FETCH[part].table, FETCH[part].high, spot.z], carrying: null, going: "walk" });
+    const spot = part === "muffler" ? atPile(line) : atTable(part, line, s.side);
+    Object.assign(g, { ...spot, key: `fetch:${s.m}`, action: "work", reach: "waist", target: part === "muffler" ? [spot.x + 0.5, 0.45, spot.z] : [spot.x - s.side * FETCH[part].table, FETCH[part].high, spot.z], carrying: null, going: "walk" });
     if (q.at < 0 && !stands(spot)) return;
     if (q.at < 0) q.at = t;
     const e = (t - q.at) / 1000;
