@@ -12,7 +12,7 @@ import { Agent } from "./agent";
 import { ChoreoA, type ParamLike } from "./choreoA";
 import { ChoreoB } from "./choreoB";
 import { Director } from "./director";
-import { stepOf, unseen, type Need, type StepKey } from "./need";
+import { SHADE, stepOf, sunny, unseen, type Need, type StepKey } from "./need";
 import { HALL } from "./plan";
 import { Track } from "./track";
 import { Way } from "./way";
@@ -60,6 +60,8 @@ export interface SeekAway { stage: "seek"; id: number; year: Year; origin: numbe
 export interface Wanted { step: StepKey; ahead: number; limit: number; own: number | null; x: number; z: number; /** Only `own`, however long it takes (up to `limit`): he comes back to the car he left (F135). */ only?: boolean }
 export type Sought = { stage: "sought"; id: number; t: number; viewT: number; state: Frozen; /** The car that was looked for, null when none came. */ unit?: number | null } | { stage: "sought"; id: number; error: string };
 
+/** So many states of the plant, ten seconds apart, are looked through for a car in the light before another one is taken. Estimate. */
+const PASSES = 12;
 /** The steps in the order in which a car of each year gets them. */
 const ORDER: Record<Year, readonly StepKey[]> = { "1913": ["axles", "wheels", "motor", "dash", "tank", "muffler", "radiator", "small", "water", "out"], "1914": ["axles", "tank", "motor", "dash", "muffler", "wheels", "radiator", "water", "out"] };
 /** Has a car that stands before step `a` got step `b` already? */
@@ -99,16 +101,16 @@ export class PlantHost {
     const layout = this.ask<{ layout: Layout }>({ op: "layout" }).result.layout; let t = this.ask<{ view: ViewState }>({ op: "view" }).result.view.t, unit: number | null = null, last: Sought | null = null; const end = t + w.limit * 1000;
     for (let n = 0; t < end; t += 10_000, n++) {
       const d = new Director(m.year, layout, this.params); d.setView(this.ask<{ view: ViewState }>({ op: "step", untilMs: Math.round(t), view: true }).result.view, []); d.frame(t, 1, false, 0);
-      let least = Infinity; unit = null; let wait = 0;
+      let least = Infinity; unit = null; let wait = 0, lit = false;
       if (w.only) { const q = w.own === null ? null : d.about(w.own, true); if (!q || later(m.year, stepOf(q.part), w.step)) return this.asItIs(m, t, q ? w.own : null); } // farther than that already, or gone
       for (const c of d.choreo.cars) {
         if (w.only && c.id !== w.own) continue; const q = d.about(c.id, true); if (!q || stepOf(q.part) !== w.step) continue;
         if (w.only && q.finish) return { ...this.seek({ ...m, seconds: (t - m.origin) / 1000 + 1 }), unit: c.id } as Sought; /* his own car, and its last men are at it: until 27 December it was passed over, and ten seconds later it had left the stand (F135) */ if (q.finish) continue; const first = q.year === "1914" && q.part === "axles" && q.soon === 0; // the first men of the line of 1914 have their hands on a car as soon as it is there
         if (w.only && (q.going || q.soon === 0)) return { ...this.seek({ ...m, seconds: (t - m.origin) / 1000 + 1 }), unit: c.id } as Sought; // his own car, and hands are on the part
         if (!first && (q.going || q.soon === null || q.soon < w.ahead + (n || last ? 0 : 1))) continue;
-        const cost = q.soon! + 0.6 * Math.hypot(q.x - w.x, q.z - w.z) - (c.id === w.own ? 130 : 0) + (unseen(q) ? 60 : 0); if (cost < least) { least = cost; unit = c.id; wait = first ? w.ahead : q.soon!; }
+        const cost = q.soon! + 0.6 * Math.hypot(q.x - w.x, q.z - w.z) - (c.id === w.own ? 130 : 0) + (unseen(q) ? 60 : 0) + (sunny(m.year, q.x) ? 0 : SHADE); if (cost < least) { least = cost; unit = c.id; lit = sunny(m.year, q.x); wait = first ? w.ahead : q.soon!; }
       }
-      if (unit === null) continue;
+      if (unit === null || (!lit && !w.only && n < PASSES)) continue;
       last = this.seek({ ...m, seconds: (t - m.origin) / 1000 + wait - w.ahead, lead: 20 }); if ("error" in last) return last;
       const q = last.state.director.about(unit); if (q && stepOf(q.part) === w.step && (q.going || q.soon === 0 || (q.soon !== null && Math.abs(q.soon - w.ahead) < 4))) return { ...last, unit };
       t = last.t;

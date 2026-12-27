@@ -5,11 +5,11 @@
 import * as THREE from "three/webgpu";
 import type { CarPose, ManPose, StageFrame, WalkBlocker, Year } from "../contract";
 import type { Visitor } from "./controls";
-import { actOf, reached, says, SUM, spoken, stepOf, tell, unseen, type Act, type Goal, type Need, type PartId, type StepKey, type Told } from "./need";
+import { actOf, price, reached, says, SUM, spoken, stepOf, sunny, tell, type Act, type Goal, type Need, type PartId, type StepKey, type Told } from "./need";
 import { beside, Down, Mount, type P2, type P3 } from "./mount";
 import { headOf } from "./near";
 import { opNumber } from "./ops";
-import { HALL, KIT_BOX, local } from "./plan";
+import { HALL, KIT_BOX, local, START, START_LOOK } from "./plan";
 import { FINEST, type Pose } from "./ride";
 
 export interface FollowHand {
@@ -51,10 +51,12 @@ export function looked(cars: readonly CarPose[], eye: P3, dir: P3, reach = REACH
   return best;
 }
 
-/** Whoever has none yet need not aim: the nearest car well in front of him. */
-export function nearest(cars: readonly CarPose[], eye: P3, dir: P3, reach = 9): CarPose | null {
+/** Has he moved or turned his head since he came in? The first look is ours, not his: in 1914 it lies by chance on a car of the line at the wall (D301). */
+export const aims = (v: { x: number; z: number; yaw: number; pitch: number }): boolean => Math.hypot(v.x - START.x, v.z - START.z) > 0.5 || Math.hypot(v.yaw - START_LOOK.yaw, v.pitch - START_LOOK.pitch) > 0.01;
+/** Whoever has none yet need not aim: the nearest car well in front of him, one in the light before all others (D301). */
+export function nearest(year: Year, cars: readonly CarPose[], eye: P3, dir: P3, reach = 9): CarPose | null {
   const l = Math.hypot(dir[0], dir[2]) || 1, at = cars.map((c) => ({ c, d: Math.hypot(c.x - eye[0], c.z - eye[2]) })).filter((q) => q.d < reach && ((q.c.x - eye[0]) * dir[0] + (q.c.z - eye[2]) * dir[2]) / l > 0.7 * q.d);
-  return at.sort((a, b) => a.d - b.d)[0]?.c ?? null;
+  return at.sort((a, b) => +sunny(year, b.c.x) - +sunny(year, a.c.x) || a.d - b.d)[0]?.c ?? null;
 }
 
 export class Follow {
@@ -162,7 +164,7 @@ export class Follow {
     this.year = f.year; this.frame = f;
     const u = this.own[f.year]; const q = u === null ? null : this.h.about(u); this.missingFor = u !== null && !q ? this.missingFor + dt : 0; if (q || u === null || this.missingFor > 1) this.need = q; // for a moment nobody has it: it changes from the chain's hands to the driver's
     { const n = this.need; if (n && n.year === "1914" && !n.going && !(n.soon === 0) && n.part !== "out") this.awaited = n.busy ? null : n.part; }
-    const v = this.h.visitor, c = this.h.camera, d = c.getWorldDirection(new THREE.Vector3()); this.seen = still ? null : looked(f.cars, [v.x, v.y, v.z], [d.x, d.y, d.z]) ?? (u === null || this.lost ? nearest(f.cars, [v.x, v.y, v.z], [d.x, d.y, d.z]) : null);
+    const v = this.h.visitor, c = this.h.camera, d = c.getWorldDirection(new THREE.Vector3()); this.seen = still ? null : (aims(v) ? looked(f.cars, [v.x, v.y, v.z], [d.x, d.y, d.z]) : null) ?? (u === null || this.lost ? nearest(f.year, f.cars, [v.x, v.y, v.z], [d.x, d.y, d.z]) : null);
     const n = this.need; if (n) { this.halted = n.halts ? this.halted + dt : 0; } if (!n) { if (this.on) this.stop(); return; } if (still) { if (this.on) this.sit(n, dt); return; }
     if (n.out === "parked") this.ended[n.year] = true;
     if (this.on) {
@@ -182,10 +184,10 @@ export class Follow {
     return s && s.stage !== "driven_off" && Math.hypot(s.x - v.x, s.z - v.z) < REACH ? { do: "adopt", unit: s.id } : { do: "new" }; // none in sight: the key finds one
   }
   car(): void { const o = this.offer; if (!o) return; if (o.do === "go") this.board(); else if (o.do === "adopt") { this.adopt(o.unit); this.board(); } else this.anew(); }
-  /** A car at its beginning, the one that gets its next part soonest and lies nearest. */
+  /** A car at its beginning and in the light, the one that gets its next part soonest and lies nearest. */
   private anew(): void {
     const f = this.frame, v = this.h.visitor; if (!f) return; let best = -1, least = Infinity;
-    for (const c of f.cars) { const n = c.id === this.own[this.year] ? null : this.h.about(c.id), i = n ? ["axles", "wheels", "tank", "motor"].indexOf(stepOf(n.part)) : -1; if (!n || i < 0) continue; const cost = i * 200 + Math.min(300, n.soon ?? 300) * 0.4 + Math.hypot(n.x - v.x, n.z - v.z) + (unseen(n) ? 60 : 0); if (cost < least) { least = cost; best = c.id; } }
+    for (const c of f.cars) { const n = c.id === this.own[this.year] ? null : this.h.about(c.id), cost = n && price(n, v.x, v.z); if (cost !== null && cost < least) { least = cost; best = c.id; } }
     if (best >= 0) { this.adopt(best); this.board(); }
   }
   /** A click or a tap at a place of the picture (-1..1); true when a car is there. While he is with his own car a click is no choice: the next one of the line lies right before his eyes. */

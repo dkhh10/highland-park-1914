@@ -13,7 +13,7 @@ import { setDetail } from "./core/detail";
 import { Visitor } from "./core/controls";
 import { Pipeline, makeSun, sunDirection, skin } from "./core/pipeline";
 import { clockAt, overlay } from "./core/overlay";
-import { HALL, START, WAIT_NOTE, ZONE_NOTE } from "./core/plan";
+import { HALL, START, START_LOOK as LOOK, WAIT_NOTE, ZONE_NOTE } from "./core/plan";
 import { SPEEDS, YearSim } from "./core/simhost";
 import { Guide, type Hint } from "./core/guide";
 import { OPENING, Tour, untilDrop } from "./core/tour";
@@ -475,7 +475,6 @@ function resize(): void {
 
 // ------------------------------------------------------------------ start
 
-const LOOK = { yaw: -0.24, pitch: -0.1 }; // up the row or the line, windows on the right
 async function boot(): Promise<void> {
   await pipe.init();
   $("view").append(pipe.renderer.domElement);

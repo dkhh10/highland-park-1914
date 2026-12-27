@@ -3,11 +3,11 @@ import { describe, expect, it } from "vitest";
 import type { Year } from "../../contract";
 import type { WorkerLike } from "../../../../sim/worker/client";
 import { PlantHost } from "../away";
-import { covered, lies, looked } from "../follow";
+import { aims, covered, lies, looked, nearest } from "../follow";
 import { beside, Mount, type P3 } from "../mount";
-import { actOf, FITS, LINE_DOES, says, stepOf, tell, type Need, type PartId, type StepKey } from "../need";
+import { actOf, FITS, LINE_DOES, price, says, stepOf, sunny, tell, type Need, type PartId, type StepKey } from "../need";
 import { Supply } from "../../cars/supply";
-import { B, HALL, local, toLocal, ZONES } from "../plan";
+import { B, HALL, local, START, START_LOOK, toLocal, ZONES } from "../plan";
 import { opNumber } from "../ops";
 import { YearSim } from "../simhost";
 import { Plant } from "./helpers";
@@ -63,7 +63,7 @@ describe("the same step in the other year", () => {
     for (const step of steps(year)) {
       const from = sim.t, t0 = performance.now(), unit = await sim.findAway({ step, ahead: 5, limit: 420, own: null, x: 245, z: -84 }), ms = performance.now() - t0, n = unit === null ? null : sim.director.about(unit);
       console.log(`${year} ${step}: car ${unit}, ${((sim.t - from) / 1000).toFixed(0)} s of the plant on, ${ms.toFixed(0)} ms, ${n?.part} ${n?.going ? "going on" : `in ${n?.soon?.toFixed(1)} s`}`);
-      expect(n, step).not.toBeNull(); expect(stepOf(n!.part), step).toBe(step); expect(n!.going || (n!.soon !== null && n!.soon < 9.1), step).toBe(true);
+      expect(n, step).not.toBeNull(); expect(stepOf(n!.part), step).toBe(step); expect(sunny(year, n!.x), `${step}: on the window side (D301)`).toBe(true); expect(n!.going || (n!.soon !== null && n!.soon < 9.1), step).toBe(true);
       let going = n!.going; for (let i = 0; i < 48 && !going; i++) { await sim.stepTo(sim.t + 250); const q = sim.director.about(unit!); going = !!q && (q.going || stepOf(q.part) !== step); /* small parts go in without being named in anybody's hands: then the next one is named */ } expect(going, `${step} is done`).toBe(true);
     }
   }, 240_000);
@@ -86,6 +86,18 @@ describe("where he stands on his car (D292)", () => {
     const [x, z] = local(0, 0, 0, 2, 0), man = { ...f.men[0], x, y: 0, z, posture: undefined }; expect(covered([0, 1.7, 0], [0, 0.4, 4], [man])).toBe(true); expect(covered([0, 1.7, 0], [2, 0.4, 4], [man])).toBe(false); expect(covered([0, 3, 0], [0, 2.8, 4], [man])).toBe(false);
   });
   it("he picks the car he looks at", () => { for (const c of f.cars.slice(3, 9)) { const eye: P3 = [c.x + 2.5, 1.66, c.z], l = Math.hypot(2.5, 1.1), s = looked(f.cars, eye, [-2.5 / l, -1.1 / l, 0]); expect(s?.id).toBe(c.id); } });
+});
+describe.each(["1913", "1914"] as const)("%s: the car that is offered lies on the window side (D301)", (year) => {
+  const p = new Plant(year), f = p.seek(300);
+  it("whoever asks for any gets one there, wherever he stands", () => { for (const x of [237, 242, 246]) for (const z of [-70, -87.5, -110, -150]) { const best = f.cars.map((c) => ({ c, cost: ((n) => n && price(n, x, z))(p.director.about(c.id)) })).filter((q) => q.cost !== null).sort((a, b) => a.cost! - b.cost!)[0]; expect(sunny(year, best.c.x), `${x}, ${z}`).toBe(true); } });
+  it("at the start, before he has moved or turned, the first look is no choice", () => {
+    const v = { x: START.x, z: START.z, ...START_LOOK }, d: P3 = [-Math.sin(v.yaw), 0, -Math.cos(v.yaw)]; expect(aims(v)).toBe(false); expect(aims({ ...v, yaw: v.yaw + 0.05 })).toBe(true); expect(aims({ ...v, z: v.z - 1 })).toBe(true); expect(sunny(year, nearest(year, f.cars, [v.x, START.eye, v.z], d)!.x)).toBe(true);
+  });
+  it("whoever looks at nothing gets one there when it is near; whoever looks at another one gets that", () => {
+    const dark = f.cars.find((c) => !sunny(year, c.x) && f.cars.some((q) => sunny(year, q.x) && Math.abs(q.z - c.z) < 3))!, light = f.cars.filter((q) => sunny(year, q.x)).sort((a, b) => Math.abs(a.z - dark.z) - Math.abs(b.z - dark.z))[0];
+    const mid: P3 = [(dark.x + light.x) / 2, 1.66, dark.z + 5]; expect(sunny(year, nearest(year, f.cars, mid, [0, 0, -1])!.x)).toBe(true);
+    const eye: P3 = [dark.x, 1.66, dark.z + 2.5], l = Math.hypot(2.5, 1.1); expect(sunny(year, looked(f.cars, eye, [0, -1.1 / l, -2.5 / l])!.x)).toBe(false);
+  });
 });
 it("a sentence follows the hands in the picture, not the plan (F163, F168)", () => {
   const n = { year: "1914", part: "dash", op: 18, going: true } as Need, hand = (part: string, phase: string, crew = 1) => actOf({ action: "work", speed: 0, carrying: null, handling: { part, at: "", slot: 0, crew, phase: phase as never, u: 0.5, ms: 1, carId: 1 } }, 18, 1), told = (...l: ReturnType<typeof hand>[]) => says(n, l.filter((a) => a !== null));

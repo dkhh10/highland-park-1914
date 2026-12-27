@@ -3,7 +3,7 @@
 // The words are after S001 pp.135-136 and 142-150; every one of them has its row in docs/showpiece/facts_core.md section 3c.
 
 import type { ManPose, Year } from "../contract";
-import { B } from "./plan";
+import { A, B, wx } from "./plan";
 
 /** A part as the visitor knows it. `out`: the finished car itself is taken away. */
 export type PartId = "front_axle" | "rear_axle" | "axles" | "frame" | "wheels" | "motor" | "dash" | "tank" | "muffler" | "radiator" | "small_parts" | "fluids" | "water" | "out";
@@ -182,4 +182,15 @@ export const SUM: Readonly<Record<Year | "both", string>> = {
   both: "In 1913 your car stood still, and men and parts came to it. In 1914 the men and the parts kept their places, and the chain brought your car to them.",
 };
 /** 1914, the line by the windows: its muffler is not seen in a man's hands (muffle.ts PILE_X). A car that is chosen for him is rather one of the other lines while that is still to come; he may take this one himself. */
-export const unseen = (n: Need): boolean => n.year === "1914" && Math.abs(n.x - B.lineX[0]) < 0.5 && ["axles", "tank", "motor", "dash", "muffler"].includes(n.part);
+export const unseen = (n: Pick<Need, "year" | "x" | "part">): boolean => n.year === "1914" && Math.abs(n.x - B.lineX[0]) < 0.5 && ["axles", "tank", "motor", "dash", "muffler"].includes(n.part);
+/** Where the sun lies on the work and the windows are in the picture (D301): 1914 the middle line beside the window aisle, 1913 the stands whose cars face the window wall. */
+export const sunny = (year: Year, x: number): boolean => Math.abs(x - (year === "1914" ? B.lineX[1] : wx(A.rows[0].X))) < 0.5;
+/** A car on the other side is chosen for him only when none in the light gets its part within so many seconds more. Estimate. */
+export const SHADE = 240;
+/** The steps at which a car is still at its beginning, the first of them the best. */
+const BEGINS: readonly StepKey[] = ["axles", "wheels", "tank", "motor"];
+/** What it costs to choose this car for him who has asked for any: its step, how long until its next part, how far it is, and the light. Null: too far on. */
+export function price(n: Need, x: number, z: number): number | null {
+  const i = BEGINS.indexOf(stepOf(n.part)); if (i < 0) return null;
+  return i * 200 + Math.min(300, n.soon ?? 300) * 0.4 + Math.hypot(n.x - x, n.z - z) + (unseen(n) ? 60 : 0) + (sunny(n.year, n.x) ? 0 : 1000);
+}
