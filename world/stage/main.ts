@@ -13,7 +13,7 @@ import { setDetail } from "./core/detail";
 import { Visitor } from "./core/controls";
 import { Pipeline, makeSun, sunDirection, skin } from "./core/pipeline";
 import { clockAt, overlay } from "./core/overlay";
-import { START, WAIT_NOTE, ZONE_NOTE } from "./core/plan";
+import { HALL, START, WAIT_NOTE, ZONE_NOTE } from "./core/plan";
 import { SPEEDS, YearSim } from "./core/simhost";
 import { Guide, type Hint } from "./core/guide";
 import { OPENING, Tour, untilDrop } from "./core/tour";
@@ -22,6 +22,7 @@ import { calm } from "./men/timing";
 import { Ahead } from "./core/ahead";
 import { Follow, Marks } from "./core/follow";
 import { later, takenSoon } from "./core/away";
+import { points, tooNear } from "./core/near";
 import { Yield } from "./core/yield";
 import { named, same, spoken, stepIn, stepOf, type PartId } from "./core/need";
 import borrowed from "virtual:stage-from";
@@ -135,11 +136,16 @@ function holdPicture(): void {
   f.getContext("2d")!.drawImage(src, 0, 0);
   f.style.opacity = "1";
 }
+let dips = false;
 const stagehand: Stagehand = {
   hold: () => (pipe.full ? pipe.hold() : holdPicture()),
-  reveal: (a, far) => { if (pipe.full) pipe.reveal(a, far); else $("fade").style.opacity = String(1 - a * a * (3 - 2 * a)); },
-  release: () => { pipe.release(); $("fade").style.opacity = "0"; },
-  turn: (y) => { applyYear(y); follow1(y); },
+  reveal: (a, far) => {
+    // from the street into the hall, or back: two places that have nothing in common, seen through each other, are a muddle (F166). There the picture goes dark and comes up again as the other one
+    if (dips) { const lit = String(Math.min(1, Math.abs(a - 0.45) / 0.4)), old = a < 0.45; if (pipe.full) pipe.reveal(old ? 0 : 1, 0); else $("fade").style.opacity = old ? lit : "0"; pipe.renderer.domElement.style.opacity = old && !pipe.full ? "0" : lit; }
+    else if (pipe.full) pipe.reveal(a, far); else $("fade").style.opacity = String(1 - a * a * (3 - 2 * a));
+  },
+  release: () => { pipe.release(); $("fade").style.opacity = "0"; if (dips) { dips = false; pipe.renderer.domElement.style.opacity = ""; } },
+  turn: (y) => { const own = kept !== null, was = visitor.x; applyYear(y); follow1(y); dips = own && (was > HALL.maxX || visitor.x > HALL.maxX); },
 };
 const change = new Change(stagehand);
 const brief = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -204,7 +210,6 @@ const follow = new Follow({
   visitor, camera, about: (u) => sims[year].director.about(u), blockers: () => blockers(),
   hold: () => { stagehand.hold(); pipe.pinned = true; },
   reveal: (a) => (a < 1 ? stagehand.reveal(a, 0) : change.running || stagehand.release()),
-  skip: (sec) => { const s = sims[year]; skipping = s.seekAway((s.t - s.origin) / 1000 + sec).catch(() => undefined).then(() => { skipping = null; pipe.cut(); }); },
   toEnd: (u) => { const s = sims[year]; skipping = s.onAway(u, 1200).then(() => undefined, () => undefined).then(() => { skipping = null; pipe.cut(); }); },
   sign: (text) => sign(text),
   other: () => setYear(year === "1913" ? "1914" : "1913"),
@@ -307,7 +312,7 @@ function beside(dt: number): void {
   ride.advance(dt, change.pace, year); // after it: from the frame of the turn on it is the other year's clock
   follow.advance(dt, ride.running || tour.running || change.turning, paused);
   if (waiting >= 0) { if (!change.gate) { waiting = -1; if (signFor <= 0) sign(""); } else if ((waiting += dt) > 0.35 && waiting - dt <= 0.35) sign(year === "1913" ? "to 1914" : "to 1913"); }
-  if (!ride.running) sims[year].director.finest = follow.rate > 1 ? FINEST : 0;
+  if (!ride.running) sims[year].director.finest = follow.finest;
   visitor.rooted = change.rooted;
   for (const y of ["1913", "1914"] as const) if (sims[y].ready) sims[y].director.guest = (entered || tour.running) && !ride.running && !follow.leading /* he stands on his car, not on the floor */ && !visitor.fly && visitor.y < 2.2 ? visitor : null;
   wordsTick(dt);
@@ -372,10 +377,11 @@ function show(f: StageFrame, dt: number, still = false): void {
   lastFrame = f;
   calm.behind = ride.running ? ride.behind * 1000 : follow.behind > 0 && SPEEDS[speedI] * ahead <= 1 ? follow.behind * 1000 : null;
   follow.update(f, dt, ride.running || tour.running || change.turning);
-  { const free = entered && !still && !ride.running && !tour.running && !change.turning && !follow.leading && !visitor.fly && !visitor.walks /* then he goes where he wants, and the men step round him */ && visitor.y < 2.2, d = yields.step(visitor, free ? f.men : [], dt, () => blockers()); if (d) { visitor.x += d[0]; visitor.z += d[1]; } }
+  { const free = entered && !still && !ride.running && !tour.running && !change.turning && !follow.leading && !visitor.fly && !visitor.walks /* then he goes where he wants, and the men step round him */ && visitor.y < 2.2, d = yields.step(visitor, free ? points(f, visitor) : [], dt, () => blockers()); if (d) { visitor.x += d[0]; visitor.z += d[1]; } }
   if (ride.running) visitor.led(ride.pose(f)); // from this very frame: the mount is on the car, not behind it
-  if (!still) visitor.update(dt, camera, blockers()); // first, or the modules choose what is in view for where he looked a frame ago
-  const slack = ride.slack, now = change.view(f, visitor.z, visitor.x), seen = slack === undefined ? now : { ...now, slack };
+  if (!still) visitor.update(dt, camera, blockers(), entered && !visitor.fly && !follow.leading && visitor.y < 2.2 ? points(f, visitor) : []); // first, or the modules choose what is in view for where he looked a frame ago
+  const eye = camera.position, bare = entered && !visitor.fly && !ride.running && f.men.some((m) => tooNear(m, f, eye)) ? { ...f, men: f.men.filter((m) => !tooNear(m, f, eye)) } : f; // nobody is seen from inside (F162)
+  const slack = ride.slack, now = change.view(bare, visitor.z, visitor.x), seen = slack === undefined ? now : { ...now, slack };
   for (const m of modules) {
     if (broken.has(m)) continue;
     try { m.update(m.id === "trace" ? f : seen); } catch (e) { // one module at fault must not freeze the walk; it stands still and is listed as a gap

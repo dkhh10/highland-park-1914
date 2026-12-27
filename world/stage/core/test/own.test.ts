@@ -37,7 +37,7 @@ for (const year of ["1913", "1914"] as const) describe(`${year}: text against ha
 });
 
 for (const year of ["1913", "1914"] as const) describe(`${year}: one car from its first part to its end with the one key`, () => {
-  const g = new Guest(year, year === "1913" ? 300 : 2000, blockers(year)); (g.follow as unknown as { anew(): void }).anew(); const own = g.follow.own[year]!, none: string[] = [], other: string[] = [], hidden: string[] = [], steps: string[] = []; let since = 0, over = false, seen = 0, quiet = 0, longest = 0, words = "", face = 0, faces = 0, leaps = 0, was: [number, number] = [0, 0];
+  const g = new Guest(year, year === "1913" ? 300 : 2000, blockers(year)); (g.follow as unknown as { anew(): void }).anew(); const own = g.follow.own[year]!, none: string[] = [], other: string[] = [], hidden: string[] = [], steps: string[] = []; let since = 0, over = false, seen = 0, quiet = 0, longest = 0, words = "", face = 0, faces = 0, leaps = 0, fast = 0, looks = 0, dark = 0, darkest = 0, wrong = 0, was: [number, number] = [0, 0];
   for (let i = 0; i < 6000 && !over; i++) {
     const l = g.step(1 / 15), n = l.need; over = !n || g.follow.ended[year]; if (over) break;
     if (!l.words.run) none.push(`${l.t.toFixed(1)} ${l.words.now}`);
@@ -47,12 +47,16 @@ for (const year of ["1913", "1914"] as const) describe(`${year}: one car from it
     // he goes only with his car: his place on it changes only by the short shift to another place on it
     { const at = toLocal(n!.x, n!.z, n!.heading, g.v.x, g.v.z); if (i && Math.hypot(at[0] - was[0], at[1] - was[1]) > 0.25) leaps++; was = at; }
     if (l.words.now + l.words.next !== words || l.rate > 1) { quiet = 0; words = l.words.now + l.words.next; } else longest = Math.max(longest, (quiet += 1 / 15));
+    // F165: while a picture is shown time goes at four times life at most; faster only while the last picture is held (shade 0)
+    { const F = g.follow as unknown as { shade: number; dark: unknown; hands: { seen: number; all: number } }; if (l.rate > 4.01 && (!F.dark || F.shade > 0)) fast++; if (F.dark) { if (!dark) looks++; darkest = Math.max(darkest, dark += 1 / 15); } else dark = 0;
+      const h = F.hands, k = /^(One|Two|Three|Four) (man|men|checkers?)/.exec(l.words.now); if (!F.dark && F.shade > 0.5 && k && h.seen && n!.part !== "out" && !/hoist|One man (takes|brings|sets on) the/.test(l.words.now) && ["", "One", "Two", "Three", "Four"].indexOf(k[1]) !== h.all) wrong++; }
     if (i % 23 === 0) g.key("C"); // whatever the key says: never another car
     since = g.follow.running ? 0 : since + 1 / 15; if (since > 2) g.key("N");
   }
   it("his car stays his, whatever he presses", () => { expect(other).toEqual([]); expect(g.follow.own[year]).toBe(own); });
   it("there is a way on at every moment, and it leads to the end", () => { console.log(`${year}: car ${own} to its end in ${g.t.toFixed(0)} s, ${seen} looks, somebody's head before his eyes for at most ${faces.toFixed(1)} s, ${leaps} leaps against his car, longest quiet ${longest.toFixed(1)} s`); expect(none).toEqual([]); expect(over).toBe(true); });
   it("he is with his car in every picture, it is near and in the middle, and he moves only with it (D292)", () => { expect(hidden).toEqual([]); expect(faces).toBeLessThan(1); expect(leaps).toBeLessThan(3); /* time left out: the car is elsewhere, under a dissolve */ });
+  it("nobody is seen to rush: long waits are left out while the picture is held, and not for long (F165)", () => { console.log(`${year}: ${looks} times left out, the picture held for at most ${darkest.toFixed(1)} s; ${wrong} looks at another number of men than told`); expect(fast).toBe(0); expect(looks).toBeGreaterThan(3); expect(darkest).toBeLessThan(5); });
   it("the step the other year keeps is the part that is named", () => expect(steps).toEqual([]));
   it("his car does not go out of the picture in front of his eyes", () => { const far = () => { const n = g.follow.need, c = (g.follow as unknown as { h: { visitor: { x: number; z: number } } }).h.visitor; return n ? Math.hypot(n.x - c.x, n.z - c.z) : -1; }; let d = far(), last = d; for (let i = 0; i < 15 * 70 && last >= 0; i++) { d = last; g.step(1 / 15); last = far(); } console.log(`${year}: his car ${last < 0 ? `left the picture ${d.toFixed(0)} m from him` : `still stands ${last.toFixed(1)} m from him`}`); if (last < 0) expect(d).toBeGreaterThan(30); });
   it("when his car is gone the key brings a new one at its beginning", () => { for (let i = 0; i < 40; i++) g.step(1 / 15); expect(g.follow.offer?.do).toBe("new"); g.key("C"); expect(g.follow.own[year]).not.toBe(own); expect(["axles", "wheels", "tank", "motor"]).toContain(g.follow.step); });

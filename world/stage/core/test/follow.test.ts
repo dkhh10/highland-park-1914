@@ -5,7 +5,7 @@ import type { WorkerLike } from "../../../../sim/worker/client";
 import { PlantHost } from "../away";
 import { covered, lies, looked } from "../follow";
 import { beside, Mount, type P3 } from "../mount";
-import { FITS, LINE_SAYS, stepOf, tell, type Need, type PartId, type StepKey } from "../need";
+import { counted, FITS, LINE_SAYS, stepOf, tell, type Need, type PartId, type StepKey } from "../need";
 import { Supply } from "../../cars/supply";
 import { B, HALL, local, toLocal, ZONES } from "../plan";
 import { opNumber } from "../ops";
@@ -86,4 +86,10 @@ describe("where he stands on his car (D292)", () => {
     const [x, z] = local(0, 0, 0, 2, 0), man = { ...f.men[0], x, y: 0, z, posture: undefined }; expect(covered([0, 1.7, 0], [0, 0.4, 4], [man])).toBe(true); expect(covered([0, 1.7, 0], [2, 0.4, 4], [man])).toBe(false); expect(covered([0, 3, 0], [0, 2.8, 4], [man])).toBe(false);
   });
   it("he picks the car he looks at", () => { for (const c of f.cars.slice(3, 9)) { const eye: P3 = [c.x + 2.5, 1.66, c.z], l = Math.hypot(2.5, 1.1), s = looked(f.cars, eye, [-2.5 / l, -1.1 / l, 0]); expect(s?.id).toBe(c.id); } });
+});
+it("a sentence counts the men in the picture (F163)", () => {
+  expect(counted("Four men carry the motor to your car.", { seen: 3, all: 3 })).toBe("Three men carry the motor to your car."); expect(counted("Two men fix the gasoline tank.", { seen: 1, all: 1 })).toBe("One man fixes the gasoline tank.");
+  expect(counted("One man greases the rear axle.", { seen: 0, all: 1 })).toBe("Out of your view, one man greases the rear axle."); expect(counted("Three checkers look it over.", { seen: 1, all: 1 })).toBe("One checker looks it over."); expect(counted("Two men finish your car.", { seen: 1, all: 1 })).toBe("One man finishes your car.");
+  expect(counted("Three men lay the frame on the axles.", { seen: 1, all: 3 })).toBe("Three men lay the frame on the axles, two of them out of your view."); expect(counted("One man sets on the radiator.", { seen: 2, all: 2 })).toBe("One man sets on the radiator.");
+  for (const s of Object.values(LINE_SAYS)) for (const n of [1, 2, 3]) { const t = counted(s, { seen: n, all: n }); if (/^(One|Two|Three|Four) /.test(s)) expect(t, s).toMatch(n === 1 ? /^One (man|checker) \w+s / : /^(Two|Three) (men|checkers) \w+ /); }
 });
