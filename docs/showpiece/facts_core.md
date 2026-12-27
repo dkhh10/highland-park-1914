@@ -253,7 +253,7 @@ waited for each other for ever (from about 600 s on), and trucks that met at cro
 by the length of way they have left; a truck that has stood 6 to 12 s before another that stands too goes on past it. The paths may then cross
 within a metre: about one pair in the hall at any moment.
 
-## 3c. The free walk with one car (`need.ts`, `follow.ts`, `journey.ts`)
+## 3c. The free walk with one car (`need.ts`, `follow.ts`, `mount.ts`)
 
 The words are put together from the state of the simulation and of the choreography; nothing is said that neither of them has. No count of cars, no time, no distance is shown (D253).
 
@@ -261,7 +261,7 @@ The words are put together from the state of the simulation and of the choreogra
 |---|---|
 | 1914: what the men of each operation do and how many they are ("Two men lower the motor into the frame"), operations 3 to 45 | S001 pp.142-150, by the operation's own entry in `sim/params/chassis_B.json` (S001 pp.142, 144, 145, 147, 149, 150); shortened. Operation 45, one driver: same |
 | 1914: "The chain carries your car to the next men": the car is between two operations | layout of the simulation: where the stations lie on the line is an estimate (section 3) |
-| 1914: the part named as the next is one of ten: axles, tank, motor, dash, muffler, motor pans, wheels, radiator, water, drive-off; operations that put nothing big on are only told while they run | S001 pp.144-150; the choice is ours |
+| 1914: the part named as the next is one of nine: axles, tank, motor, dash, muffler, wheels, radiator, water, drive-off; the pans under the motor are not named as next, for they cannot be seen where they go on (F136); operations that put nothing big on are only told while they run | S001 pp.144-150; the choice is ours |
 | 1914: "Two men wait up the line", "Its man is still at another car" | live state of the simulation |
 | 1913: order axles, frame, wheels, motor, dash, tank, muffler, radiator, small parts, water and gasoline | estimate, as in section 2 (the simulation has steps, the order inside one is ours, `KIT_USED_AT`) |
 | 1913: "axle crew", "frame crew", "wheel crew", "motor crew", "finishing crew" | names ours. That crews went from car to car: S142 p.761, S143 p.443; that they were split like this: estimate |
@@ -274,21 +274,24 @@ The words are put together from the state of the simulation and of the choreogra
 | "They also fill it up; the picture does not show that." | water and gasoline (both years) are in the simulated operations; no can or hose is drawn in anybody's hands |
 | 1914: "Men and part were here before your car came"; "tank: ready" | said when the men of the operation were free before the car reached them (live state); that the stock never runs out: estimate, as in section 3 |
 | 1913: "your car waits", "muffler: awaited" | live state: no crew at the car, or the crew lacks a part, or the way out is not clear. How long is not said (chassis results are sealed) |
-| "The same step" after the change of year | only for the same part; otherwise the page says that the other year has no such step and names the nearest (frame: axles; small parts: pans under the motor) |
+| "The same step" after the change of year | only for the same part; otherwise the page says that the other year has no such step and names the nearest (frame: axles; small parts: radiator) |
 | Finished car of 1914: the chain carries it on, its driver gets on at the end of the line | S001 p.150 has the operation; the simulation ends it while the car is still on the chain, the choreography has the driver get on where the chain ends: estimate |
 | The mark of a part at the stock stands over the pile, not over one certain piece | the simulation does not tell the pieces of a pile apart |
-| Time runs at 20 times the pace of life when the visitor asks for it, 4 times while he goes with a truck and twice while a part is put on, with its sign; of a longer wait whose end is known the middle is left out, with the sign "later" | staging |
+| Time runs at 20 times the pace of life when the visitor asks for it, 4 times while men work on or push his car and twice while a part is put on, with its sign; of a longer wait whose end is known the middle is left out, with the sign "later" | staging |
 | The other year at the same step: it is the car he left there, at the moment he left it or later, "later" when time was left out; only when he has none there, or it has left the hall, another one at that step, and the page says so. The car of 1913 and that of 1914 are different cars | staging; "seven months": as in 3b |
 | 1914: "One man takes the gasoline tank from the rack", "sets it on", then "Two men fix it"; "The motor is in. Two men free it from the hoist." | the operations are S001 pp.144-147; which hand does what inside one is the choreography's: estimate |
 | 1914: "The body goes on later, outside in the street" | S001 p.139 (bodies slid down an incline, men lifted them onto the chassis), pp.151, 156 (chute on John R street, body set on there; `chassis_open.md`). For 1913 S001 has nothing (item 13 there): nothing is said |
 | Water and gasoline of 1913, starting the motor of 1914 | told while the men are at it, no mark and no key of their own, for little of it is drawn |
-| Places from which he sees the work (`worksite.data.ts`), the room he makes for passing men (`yield.ts`), stem and outline of the marks | staging, all values estimates; the places are reckoned from the drawn picture |
+| He stands on his car over the rear end of the frame, 2.25 m high, the same in both years; a step back, a lean forward, bent under the platforms (`mount.ts`); stem and outline of the marks; the room he makes for passing men on foot (`yield.ts`) | staging, all values estimates, chosen from pictures (D292). Nobody rode on a car in the plant; the page does not say so |
 | End of a year: "It stood in one place, and men and parts came to it." (1913); "The men and the parts kept their places, and the chain brought the car to them." (1914) | 1913: S001 pp.135-136 (parts brought to the stands by hand); that crews went from car to car: S142 p.761, S143 p.443. 1914: S001 pp.139, 142-150. No number, no word that one year was faster (D267, D270) |
 | 1913: "It begins when all its parts are; the muffler is not here yet" | live state: the simulated crew begins only when every part of its operation lies at the stand |
 | "Its driver waits until the way is clear" (1914) | live state of the choreography: the car stands before the door |
 | 1914: the man takes the muffler from the pile beside the line; on line 1 it is not announced | the operation is S001 pp.144-147; pile, way and grip: estimate (D290) |
 | After an ended year: "Your car of 1913 is finished. This is another one, of 1914." | live state; that the new car is near its beginning is staging |
-| Way of the camera to a car (over the heads of the men, 2.75 m, 1.1 to 3.6 s; more than 42 m: cut short under a dissolve), and beside a truck | staging |
+| "Two men fix the pans under the motor, out of sight." and the other work under the motor (1914, operations 30 and 31) | operations: S001 pp.144-150; "out of sight" is what the picture shows: the work is hidden below the motor |
+| "It has got that part already.", "It is finished." after a change of year | live state of the car he left there |
+| 1913: of the way through the hall the first part is shown, then "later" and the car at the door | staging; the way itself is an estimate (section 2) |
+| "Go along with a car, or back to it" (key C) | staging |
 
 ## 4. Light and visitor
 

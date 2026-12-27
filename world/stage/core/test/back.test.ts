@@ -29,7 +29,7 @@ describe.each(["1913", "1914"] as const)("%s", (year) => {
   it("his own car at its last work, and as a finished one: never another one (F135)", async () => {
     const s = await open(year), out: string[] = []; let n = 0; const seen = new Set<number>();
     for (let i = 0; i < 260 && n < 8; i++) {
-      await s.stepTo(s.t + 5000); const own = s.director.choreo.cars.map((c) => c.id).find((c) => { const q = s.director.about(c); return c > 0 && !!q && !seen.has(c) && (stepOf(q.part) === "water" && !q.finish || (year === "1914" ? stepOf(q.part) === "radiator" : stepOf(q.part) === "pans")); }); if (own === undefined) continue; seen.add(own); n++;
+      await s.stepTo(s.t + 5000); const own = s.director.choreo.cars.map((c) => c.id).find((c) => { const q = s.director.about(c); return c > 0 && !!q && !seen.has(c) && (stepOf(q.part) === "water" && !q.finish || (year === "1914" ? stepOf(q.part) === "radiator" : stepOf(q.part) === "small")); }); if (own === undefined) continue; seen.add(own); n++;
       const q = s.director.about(own)!, u = await s.findAway({ step: "water", ahead: 5, limit: 1800, own, x: q.x, z: q.z, only: true }), w = u === null ? null : s.director.about(u); out.push(`${year} car ${own} at ${q.part}: car ${u} at ${w?.part} ${w?.out ?? ""} ${w?.finish ? "finishing" : ""}`); expect(u, out.join("\n")).toBe(own); expect(w).not.toBeNull();
     } console.log(out.join("\n")); expect(n).toBeGreaterThan(4);
   }, 300_000);

@@ -3,10 +3,11 @@ import { describe, expect, it } from "vitest";
 import type { Year } from "../../contract";
 import type { WorkerLike } from "../../../../sim/worker/client";
 import { PlantHost } from "../away";
-import { looked } from "../follow";
-import { Along, Journey, placeFor, towards, type P3 } from "../journey";
+import { covered, lies, looked } from "../follow";
+import { beside, Mount, type P3 } from "../mount";
 import { FITS, LINE_SAYS, stepOf, tell, type Need, type PartId, type StepKey } from "../need";
-import { COLUMN_HALF, COLUMN_X, COLUMN_Z, HALL } from "../plan";
+import { Supply } from "../../cars/supply";
+import { B, HALL, local, toLocal, ZONES } from "../plan";
 import { opNumber } from "../ops";
 import { YearSim } from "../simhost";
 import { Plant } from "./helpers";
@@ -56,10 +57,10 @@ function worker(): WorkerLike {
   return { postMessage(m) { const c = structuredClone(m); setTimeout(() => host.handle(c as never), 0); }, addEventListener(_, l) { to.push(l); } };
 }
 describe("the same step in the other year", () => {
-  const steps: StepKey[] = ["motor", "wheels", "tank", "dash", "muffler", "radiator", "pans", "axles", "water"];
+  const steps = (y: Year): StepKey[] => ["motor", "wheels", "tank", "dash", "muffler", "radiator", ...(y === "1913" ? ["small" as const] : []), "axles", "water"];
   it.each(["1913", "1914"] as const)("%s: a car at which it is done now or in a few seconds, and it is then done", async (year) => {
     const sim = new YearSim(year, 1, worker()); await sim.load(() => undefined);
-    for (const step of steps) {
+    for (const step of steps(year)) {
       const from = sim.t, t0 = performance.now(), unit = await sim.findAway({ step, ahead: 5, limit: 420, own: null, x: 245, z: -84 }), ms = performance.now() - t0, n = unit === null ? null : sim.director.about(unit);
       console.log(`${year} ${step}: car ${unit}, ${((sim.t - from) / 1000).toFixed(0)} s of the plant on, ${ms.toFixed(0)} ms, ${n?.part} ${n?.going ? "going on" : `in ${n?.soon?.toFixed(1)} s`}`);
       expect(n, step).not.toBeNull(); expect(stepOf(n!.part), step).toBe(step); expect(n!.going || (n!.soon !== null && n!.soon < 9.1), step).toBe(true);
@@ -68,30 +69,21 @@ describe("the same step in the other year", () => {
   }, 240_000);
 });
 
-describe("where the camera goes", () => {
-  const p = new Plant("1913"), f = p.seek(300);
-  it("not through columns, and over the men on a longer way", () => {
-    let near = Infinity; for (const a of f.cars.slice(0, 12)) for (const b of f.cars.slice(20, 32)) { const j = new Journey([a.x, 1.66, a.z + 2.2, 0, 0], [b.x + 2, 1.66, b.z], [b.x, 0.6, b.z]); while (!j.done) { const q = j.advance(1 / 60); for (const X of COLUMN_X) for (const Z of COLUMN_Z) near = Math.min(near, Math.max(Math.abs(q[0] - X), Math.abs(q[2] - Z)) - COLUMN_HALF); expect(q[1]).toBeLessThan(2.8); } }
-    console.log(`nearest to the face of a column: ${near.toFixed(2)} m`); expect(near).toBeGreaterThan(0.12);
+describe("where he stands on his car (D292)", () => {
+  const p = new Plant("1913"), f = p.seek(300), need = (year: Year, part: PartId, going: boolean, z = -100): Need => ({ unit: 1, year, x: year === "1914" ? B.lineX[1] : 244, y: 0, z, heading: Math.PI, crew: "works", size: 1, op: 0, part, missing: null, at: [244, 0.8, z], place: "floor", bring: [], fit: [], going, soon: 0 });
+  it("at the same place of it with the same look in both years, for every part", () => {
+    for (const part of ["axles", "tank", "motor", "dash", "muffler", "wheels", "radiator", "out"] as PartId[]) { const [a, b] = (["1913", "1914"] as const).map((y) => { const n = { ...need(y, part, true, -90), out: part === "out" ? "rolls" as const : undefined }, q = new Mount().pose(n, 0, 1, { ...f, year: y }); return [...toLocal(n.x, n.z, n.heading, q[0], q[2]), q[1], q[3], q[4]]; }); a.forEach((v, i) => expect(v, part).toBeCloseTo(b[i], 6)); }
   });
-  it("round the car and not over it: never straight down, never nearer than an arm to its middle (F148)", () => {
-    let deep = 0, near = Infinity, turn = 0; const c: P3 = [240, 0.6, -80];
-    for (let i = 0; i < 12; i++) for (let k = 1; k < 12; k++) { const a = (i / 12) * 2 * Math.PI, b = a + (k / 12) * 2 * Math.PI, R = 3, eye = (h: number): P3 => [c[0] + Math.sin(h) * R, 1.66, c[2] + Math.cos(h) * R], p = eye(a), [y0, p0] = towards(p[0], p[1], p[2], c), j = new Journey([p[0], p[1], p[2], y0, p0], eye(b), c); let q = j.advance(0);
-      while (!j.done) { const n = j.advance(1 / 60); deep = Math.max(deep, -n[4]); near = Math.min(near, Math.hypot(n[0] - c[0], n[2] - c[2])); turn = Math.max(turn, Math.abs(Math.atan2(Math.sin(n[3] - q[3]), Math.cos(n[3] - q[3]))) * 60); q = n; } }
-    console.log(`round a car: looks down at most ${((deep * 180) / Math.PI).toFixed(0)} degrees, nearest ${near.toFixed(2)} m, turns at most ${((turn * 180) / Math.PI).toFixed(0)} degrees a second`); expect(deep).toBeLessThan((45 * Math.PI) / 180); expect(near).toBeGreaterThan(1.5);
+  it("never in the timber of a platform or in the hood over the starter, nor does he bend for them in a jump, however fast time runs", () => {
+    const over = Supply.fixed().filter(([id]) => /^bridge(_w|_e)?$/.test(id)).map(([, m]) => m.elements[14]), hood = B.southZ - ZONES[44].mid + 0.35; expect(new Set(over.map((z) => z.toFixed(1))).size).toBe(3); let low = 9, steep = 0;
+    for (const part of ["tank", "motor", "dash", "muffler", "wheels", "radiator", "water"] as PartId[]) { let was: number | null = null; for (let z = -66; z > -165; z -= 0.02) { const q = new Mount().pose(need("1914", part, true, z), 0, 1, { ...f, year: "1914" });
+      for (const m of over) if (Math.abs(q[2] - m) < 0.39 * 2.54 + 0.05) { expect(q[1], `${part} under the platform`).toBeLessThan(73.5 * 0.0254 - 0.12); low = Math.min(low, q[1]); } if (Math.abs(q[2] - hood) < 0.75) expect(q[1], "under the hood").toBeLessThan(80 * 0.0254 - 0.12); if (was !== null) steep = Math.max(steep, Math.abs(q[1] - was) / 0.02); was = q[1]; } }
+    expect(low).toBeGreaterThan(1.6); expect(steep).toBeLessThan(2.5);
   });
-  it("nor on a longer way to the next men, along the line (F148)", () => {
-    let deep = 0, turn = 0, worst = "", n = 0;
-    for (const far of [10, 14, 20, 30]) for (const side of [-3.5, -1.5, 1.5, 3.5]) for (let i = 0; i < 12; i++) for (const c of [[243.94, 0.8, -100], [243.94, 0.8, -104], [247.8, 0.8, -110], [240.54, 0.8, -96]] as P3[]) {
-      const b = (i / 12) * 2 * Math.PI, from: [number, number] = [Math.min(251, c[0] + side), c[2] + far], to: P3 = [c[0] + Math.sin(b) * 2.9, 1.66, c[2] + Math.cos(b) * 2.9]; if (to[0] > 251.5) continue; const [y0, p0] = towards(from[0], 1.66, from[1], [c[0], 0.8, from[1] + 2]), j = new Journey([from[0], 1.66, from[1], y0, p0], to, c); let q = j.advance(0); n++;
-      while (!j.done) { const m = j.advance(1 / 60); if (-m[4] > deep) { deep = -m[4]; worst = `${far} m, ${side}, ${i}, line ${c[0]}`; } turn = Math.max(turn, Math.abs(Math.atan2(Math.sin(m[3] - q[3]), Math.cos(m[3] - q[3]))) * 60); q = m; } }
-    console.log(`${n} longer ways: looks down at most ${((deep * 180) / Math.PI).toFixed(0)} degrees (${worst}), turns at most ${((turn * 180) / Math.PI).toFixed(0)} degrees a second`); expect(deep).toBeLessThan((45 * Math.PI) / 180); expect(turn).toBeLessThan((400 * Math.PI) / 180);
+  it("sets him down on free floor beside it", () => { for (const c of f.cars) { const n = { ...need("1913", "motor", true), x: c.x, z: c.z, heading: c.heading }, q = new Mount().pose(n, 0, 1, f), wall = [{ minX: c.x - 0.9, maxX: c.x + 0.9, minZ: c.z - 0.9, maxZ: c.z + 0.9 }], [x, z] = beside(n, q, f.men, wall); expect(x).toBeGreaterThan(HALL.minX); expect(x).toBeLessThan(HALL.maxX); expect(Math.hypot(x - q[0], z - q[2])).toBeLessThan(3); expect(Math.min(...f.men.map((m) => Math.hypot(m.x - x, m.z - z)))).toBeGreaterThan(0.45); } });
+  it("a mark points only at what lies there and is not hidden by a man (F156)", () => {
+    const n = need("1914", "wheels", false); expect(lies({ ...n, place: "line" })).toBe(false); expect(lies({ ...n, place: "table" })).toBe(true); expect(lies({ ...n, going: true })).toBe(false); expect(lies({ ...n, part: "small_parts" })).toBe(false);
+    const [x, z] = local(0, 0, 0, 2, 0), man = { ...f.men[0], x, y: 0, z, posture: undefined }; expect(covered([0, 1.7, 0], [0, 0.4, 4], [man])).toBe(true); expect(covered([0, 1.7, 0], [2, 0.4, 4], [man])).toBe(false); expect(covered([0, 3, 0], [0, 2.8, 4], [man])).toBe(false);
   });
-  it("begins and ends where it should, without a jump", () => {
-    const j = new Journey([245, 1.66, -80, 0.3, -0.1], [240, 1.66, -60, 0, 0] as unknown as P3, [238, 0.7, -60]); let q = j.advance(0), top = 0; expect(q[0]).toBeCloseTo(245, 3); expect(q[3]).toBeCloseTo(0.3, 3);
-    while (!j.done) { const n = j.advance(1 / 60); top = Math.max(top, Math.hypot(n[0] - q[0], n[2] - q[2]) * 60); q = n; } expect(q[0]).toBeCloseTo(240, 3); expect(q[2]).toBeCloseTo(-60, 3); expect(top).toBeLessThan(26);
-  });
-  it("with a truck he keeps beside it and does not outrun it", () => { const a = new Along([247, 1.66, -40, 0, 0]); let far = 0; for (let t = 0; t < 30; t += 1 / 60) { const z = -41 - 1.4 * t, q = a.advance(1 / 60, [246, 0.8, z], [])!; if (t > 6) far = Math.max(far, Math.hypot(q[0] - 246, q[2] - z)); } expect(far).toBeLessThan(4.2); });
-  it("a place for looking at a car is free floor in the hall", () => { for (const c of f.cars) { const [x, , z] = placeFor([c.x, 0.6, c.z], f, []); expect(x).toBeGreaterThan(HALL.minX); expect(x).toBeLessThan(HALL.maxX); expect(Math.min(...f.men.map((m) => Math.hypot(m.x - x, m.z - z)))).toBeGreaterThan(0.45); } });
   it("he picks the car he looks at", () => { for (const c of f.cars.slice(3, 9)) { const eye: P3 = [c.x + 2.5, 1.66, c.z], l = Math.hypot(2.5, 1.1), s = looked(f.cars, eye, [-2.5 / l, -1.1 / l, 0]); expect(s?.id).toBe(c.id); } });
 });
