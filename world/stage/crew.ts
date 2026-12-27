@@ -44,7 +44,8 @@ export const CREWED: Record<CrewPart, Crewed> = {
 export const isCrewed = (part: string | undefined): part is CrewPart => part !== undefined && part in CREWED;
 /** Seconds of the phases, shrunk together when the operation is short; `move` is the way, u = the share of it that is done. Estimates; `reach` is what going down into the crouch takes without falling (F73). */
 export const CREW_STEPS = { reach: 1, grip: 0.4, lift: 1.6, seat: 1.6, release: 0.5 } as const;
-/** The ready man's hands come to it at the start of `seat`; he has no other phases. */
+/** The ready man's hands come to it from so long before it goes down (share of `seat`, estimate) and are on it as it does; he has no other phases. Until 27 December they came as it already sank, and a palm hung 3 cm off it. */
+const MEETS = 0.2;
 const ease = (u: number): number => { const v = u < 0 ? 0 : u > 1 ? 1 : u; return v * v * (3 - 2 * v); };
 const wrap = (a: number): number => a - 2 * Math.PI * Math.round(a / (2 * Math.PI));
 type Car = Pick<CarPose, "x" | "y" | "z" | "heading">;
@@ -106,7 +107,7 @@ export function crewed(q: Pick<Handling, "phase" | "u"> & { part?: string; slot?
   // a finger's breadth first, there the load is taken, then up from the knees; it comes straight with the car on the way
   else if (q.phase === "lift") { const y = u < 0.25 ? 0.015 * ease(u / 0.2) : 0.015 + (C.up - ky + car.y - 0.015) * ease((u - 0.25) / 0.75); m = moved(C, car, kx, ky - car.y + y, kz, C.turn); }
   else if (q.phase === "move") m = moved(C, car, kx * dl, C.up, kz * da, C.turn * (1 - ease(u * 1.4)));
-  else if (q.phase === "seat") { m = moved(C, car, 0, C.up * (1 - ease((u - 0.12) / 0.82)), 0, 0); if (me.ready) w = ease(u / 0.28); }
+  else if (q.phase === "seat") { m = moved(C, car, 0, C.up * (1 - ease((u - 0.12) / 0.82)), 0, 0); if (me.ready) w = ease((q.u + MEETS) / (MEETS + 0.14)); }
   else { m = moved(C, car, 0, 0, 0, 0); on = "car"; w = q.phase === "release" ? 1 - ease(u) : 0; }
   const palm = (g: Grip): Palm => { const f = (v: V3): V3 => new THREE.Vector3(...v).transformDirection(m).toArray() as V3; return { p: new THREE.Vector3(...g.p).applyMatrix4(m).toArray() as V3, out: f(g.out), fingers: f(g.fingers), thick: g.thick, w }; };
   const e = m.elements; return { x: e[12], y: e[13], z: e[14], yaw: wrap(Math.atan2(e[8], e[10])), on, left: palm(me.left), right: palm(me.right), m };
