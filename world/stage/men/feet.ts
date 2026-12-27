@@ -4,13 +4,13 @@
 import { CLIPS, type ClipName } from "./clipdata";
 import { LEG_BONES, LEGS, type Leg, type V3 } from "./palm";
 import type { Stance } from "./stance";
-import { add, arc, at, dot, move, sub, turn, unit } from "./reach";
+import { add, arc, at, dot, move, qmul, sub, turn, unit } from "./reach";
 
 /** What is kept of one foot between two frames; positions in the world (m), `fx`.. = where heel and ball were drawn, `off` and `yaw` = how far the drawn foot is from the clip's. */
-interface Foot { yaw: number; off: [number, number]; heel: [number, number]; ball: [number, number]; raw: number; /** Lift off the floor because the leg is too short (m). */ up: number; down: boolean; /** Ankle in the world and way the foot points, as drawn in the last frame; and when it left the floor to go to its print. */ at: [number, number, number]; from: [number, number, number]; flies: boolean; /** Height of what is under this foot (m, world), as drawn. */ high: number; /** In a clip that steps itself: how far the foot still stands from the clip's place (x, z, turn), given back while it is in the air. */ rest: [number, number, number, boolean] | null }
-export interface Feet { L: Foot; R: Foot; on: boolean; /** By how much the bearing leg fell short of the floor in the last frame (m), and how far his hips are let down because of it. */ short: number; drop: number }
-const foot = (): Foot => ({ yaw: 0, off: [0, 0], heel: [0, 0], ball: [0, 0], raw: 0, up: 0, down: false, at: [0, 0, 0], from: [0, 0, 0], flies: false, high: 0, rest: null });
-export const feet = (): Feet => ({ L: foot(), R: foot(), on: false, short: 0, drop: 0 });
+interface Foot { yaw: number; off: [number, number]; heel: [number, number]; ball: [number, number]; raw: number; /** Lift off the floor because the leg is too short (m). */ up: number; down: boolean; /** Ankle in the world and way the foot points, as drawn in the last frame; and when it left the floor to go to its print. */ at: [number, number, number]; from: [number, number, number]; flies: boolean; /** Height of what is under this foot (m, world), as drawn. */ high: number; /** In a clip that steps itself: how far the foot still stands from the clip's place (x, z, turn), given back while it is in the air. */ rest: [number, number, number, boolean] | null; /** From the walk (stride.ts): pitch of the foot (rad, toes up +) and how high it hangs (m); both run out as he comes to stand. */ tilt: number; hang: number }
+export interface Feet { L: Foot; R: Foot; on: boolean; /** By how much the bearing leg fell short of the floor in the last frame (m), and how far his hips are let down because of it. */ short: number; drop: number; /** Which foot the walk left in the air: 1 left, 2 right. */ air: number }
+const foot = (): Foot => ({ yaw: 0, off: [0, 0], heel: [0, 0], ball: [0, 0], raw: 0, up: 0, down: false, at: [0, 0, 0], from: [0, 0, 0], flies: false, high: 0, rest: null, tilt: 0, hang: 0 });
+export const feet = (): Feet => ({ L: foot(), R: foot(), on: false, short: 0, drop: 0, air: 0 });
 
 /** The bare sole of a standing foot is up to this high (m): 26 mm of boot and what the clips have in them. */
 const LOW = 0.045;
@@ -23,7 +23,7 @@ const SWING = 0.045;
 /** In a sharp turn the bearing foot stays behind farther than the leg reaches; it then came off the floor by up to 6 cm and was dragged along. So his hips go down (index.ts) and both feet up against them by as much (plant), as knees do it; at most so far, sinking with the one, back in the other (s; estimates). */
 const DOWN = 0.12, SINK = 0.04, RISE = 0.4;
 export function sink(s: Feet, walks: boolean, dt: number): number {
-  s.drop = walks && s.on && s.short > 1e-3 ? Math.min(DOWN, s.drop + s.short * Math.min(1, dt / SINK)) : Math.max(0, s.drop - (DOWN / RISE) * dt); if (s.drop < 5e-4) s.drop = 0; return s.drop;
+  s.drop = walks && s.on && s.short > 1e-3 ? Math.min(DOWN, s.drop + s.short * Math.min(1, dt / SINK)) : s.drop > 0 ? Math.max(0, s.drop - (DOWN / RISE) * dt) : Math.min(0, s.drop + (DOWN / RISE) * dt); if (Math.abs(s.drop) < 5e-4) s.drop = 0; return s.drop;
 }
 interface Rows { rows: Float32Array; h: { clips: Record<string, { at: number; frames: number }> } }
 const seen = new WeakMap<Rows, Map<string, Uint8Array>>();
@@ -57,6 +57,8 @@ export interface Ground { y: number; at(x: number, z: number, within: number): n
 const AHEAD = 0.4, HALF = 0.02, CLIMB = 2;
 /** Ankle this far above its place in the rest pose (m): the boot, 26 mm, and a little: the foot is in the air. Time constant (s) in which it then finds the clip's place (estimates). */
 const OFF = 0.04, LAND = 0.08;
+/** Time constant (s) in which a foot that the walk left on its heel or its ball comes flat (estimate). */
+const FLAT = 0.07;
 /** Keeps the feet of one man. Who walks: the bearing foot is held (`down`: 1 left, 2 right foot stands). Who stands: both are on their prints, or on the way there. `rows`: his first number in the palette; x, z: where he is drawn. Returns the metres the legs were too short. Called for every near man in every frame: no garbage unless a leg must be bent. */
 export function plant(D: Float32Array, rows: number, body: string, s: Feet, x: number, z: number, down: number, dt: number, fresh: boolean, still: Stand | null = null, ground: Ground | null = null): number {
   if (!down && !still && s.on && s.L.down !== s.R.down) down = s.L.down ? 1 : 2;   // nobody walks on air: the last foot bears until the next one does
@@ -66,7 +68,7 @@ export function plant(D: Float32Array, rows: number, body: string, s: Feet, x: n
 }
 /** Ankle seen from the man, way of the foot and lift for this frame; null = it still stands where it is. */
 function goal(q: Stand, body: string, k: Leg3, f: Foot, x: number, z: number, goes: boolean, dt: number): [number, number, number, number] | null {
-  const { s } = q, p = s.print[k]; if (goes && p.swing <= 0) { f.flies = false; return null; }
+  const { s } = q, p = s.print[k]; if (goes && p.swing <= 0) { f.flies = false; return f.tilt || f.hang ? [f.at[0] - x, f.at[1] - z, f.at[2], 0] : null; }
   const h = s.h - s.eh * (1 - p.aim), g = footOf(q.rows, body, q.bones, q.clip, q.phase, k, h, q.broad), X = s.x - s.ex * (1 - p.aim) + g[0] + p.x, Z = s.z - s.ez * (1 - p.aim) + g[1] + p.z;
   if (s.carried) { // he goes on in one movement: the foot that bears stands where the walk left it until the clip lifts it, the one in the air comes down where the clip has it
     if (!f.rest) f.rest = goes ? [f.at[0] - X, f.at[1] - Z, wrap(f.at[2] - g[2]), !f.down] : [0, 0, 0, false]; if (g[3] > OFF || f.rest[3]) { const k = Math.exp(-dt / LAND), r = f.rest; r[0] *= k; r[1] *= k; r[2] *= k; }
@@ -94,13 +96,16 @@ function one(D: Float32Array, rows: number, f: Foot, G: Leg, B: { thigh: number;
   // off a platform and on to it: his body goes down with his middle, but the foot behind still stands on it
   if (ground) { const hX = hx + x + sx, hZ = hz + z + sz, bX = bx + x + sx, bZ = bz + z + sz, k = stands ? 0 : AHEAD / (Math.hypot(bx - hx, bz - hz) || 1), w = Math.max(ground.at(hX, hZ, HALF), ground.at(bX, bZ, HALF), k ? ground.at(bX + (bx - hx) * k, bZ + (bz - hz) * k, HALF) : 0), d = CLIMB * dt; f.high = goes ? f.high + Math.max(-d, Math.min(d, w - f.high)) : w; up += f.high - ground.y; } else f.high = 0;
   const c = Math.cos(yaw), n = Math.sin(yaw); if (to) { cx = ax; cz = az; sx = to[0] - ax; sz = to[1] - az; } const wx = cx + sx + c * (ax - cx) + n * (az - cz), wz = cz + sz + c * (az - cz) - n * (ax - cx); f.yaw = yaw; f.off[0] = wx - ax; f.off[1] = wz - az; f.raw = raw; f.down = stands;
-  let lx = 0, lz = 0, short = 0, ly = 0;
-  if (Math.abs(f.off[0]) + Math.abs(f.off[1]) > 6e-4 || Math.abs(yaw) > 2e-3 || Math.abs(up) > 1e-4) {
-    const r = (b: number): number => rows + b * 12, S = at(D, r(B.thigh), G.hip), E = at(D, r(B.thigh), G.knee), W = at(D, o, G.ankle), want: V3 = [wx, W[1] + up, wz], la = Math.hypot(...sub(E, S)), lb = Math.hypot(...sub(W, E)), sw = sub(want, S), full = Math.hypot(...sw), d = Math.min((la + lb) * 0.9985, full), dir = unit(sw), W1 = add(S, dir, d);
-    short = full - d; lx = W1[0] - wx; lz = W1[2] - wz; ly = W1[1] - want[1];
+  let lx = 0, lz = 0, short = 0, ly = 0, tx = 0, ty = 0, tz = 0;
+  if (f.tilt || f.hang) { // the foot comes flat, about its heel or its ball, as the walk ends
+    const k = goes ? Math.exp(-dt / FLAT) : 0; f.tilt = Math.abs(f.tilt * k) < 0.01 ? 0 : f.tilt * k; f.hang = f.hang * k < 1e-3 ? 0 : f.hang * k; const P = Math.cos(f.tilt), S = Math.sin(f.tilt), b = f.tilt < 0 ? T[2] - A[2] : H[2] - A[2], l = b - b * P - A[1] * S; tx = l * Math.sin(raw + yaw); tz = l * Math.cos(raw + yaw); ty = f.hang - b * S + A[1] * P - A[1];
+  }
+  if (Math.abs(f.off[0]) + Math.abs(f.off[1]) > 6e-4 || Math.abs(yaw) > 2e-3 || Math.abs(up) > 1e-4 || f.tilt || f.hang) {
+    const r = (b: number): number => rows + b * 12, S = at(D, r(B.thigh), G.hip), E = at(D, r(B.thigh), G.knee), W = at(D, o, G.ankle), want: V3 = [wx + tx, W[1] + up + ty, wz + tz], la = Math.hypot(...sub(E, S)), lb = Math.hypot(...sub(W, E)), sw = sub(want, S), full = Math.hypot(...sw), d = Math.min((la + lb) * 0.9985, full), dir = unit(sw), W1 = add(S, dir, d);
+    short = full - d; lx = W1[0] - want[0]; lz = W1[2] - want[2]; ly = W1[1] - want[1];
     const k = (d * d + la * la - lb * lb) / (2 * d), y = Math.sqrt(Math.max(0, la * la - k * k)), e = turn(arc(unit(sub(W, S)), dir), sub(E, S)); let pole = add(e, dir, -dot(e, dir)); if (Math.hypot(...pole) < 0.01) pole = [bx - hx, 0, bz - hz];
     const E1 = add(add(S, dir, k), unit(pole), y); move(D, r(B.thigh), arc(unit(sub(E, S)), unit(sub(E1, S))), S, S); move(D, r(B.shin), arc(unit(sub(W, E)), unit(sub(W1, E1))), E, E1);
-    const t: [number, number, number, number] = [0, Math.sin(yaw / 2), 0, Math.cos(yaw / 2)]; move(D, o, t, W, W1); move(D, q, t, W, W1);
+    let t: [number, number, number, number] = [0, Math.sin(yaw / 2), 0, Math.cos(yaw / 2)]; if (f.tilt) { const h = -f.tilt / 2, n = Math.sin(h); t = qmul([n * Math.cos(raw + yaw), 0, -n * Math.sin(raw + yaw), Math.cos(h)], t); } move(D, o, t, W, W1); move(D, q, t, W, W1);
   }
   f.up = ly; f.at[0] = wx + lx + x; f.at[1] = wz + lz + z; f.at[2] = raw + yaw;
   f.heel[0] = cx + sx + c * (hx - cx) + n * (hz - cz) + lx + x; f.heel[1] = cz + sz + c * (hz - cz) - n * (hx - cx) + lz + z;

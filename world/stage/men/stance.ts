@@ -16,7 +16,7 @@ export interface Stance {
   /** His clip takes its steps itself (STEPS_ITSELF): the feet are the clip's. `carried`: he comes into it from the walk or the wait that belongs to it, without taking a stand first. */ own: boolean; carried: boolean;
   x0: number; z0: number; rx: number; rz: number; rh: number; clip: string; px: number; pz: number; vx: number; vz: number; hand: [number, number, number]; lift: number; walked: boolean; /** He stands: his feet belong to `print`. */ stands: boolean; print: { L: Print; R: Print };
   /** Does his place move along x and z (-1, 1: which way), told by the choreography's speed, not by the pictures before. */ go: { x: number; z: number };
-  /** The choreography's facing in the last picture; share of the turn to his work he has begun while he still walks; was he bound to a part. */ ph: number; arrive: number; tied: boolean; set: boolean; lastX?: number; lastZ?: number;
+  /** The choreography's facing in the last picture; share of the turn to his work he has begun while he still walks; was he bound to a part. */ ph: number; arrive: number; tied: boolean; set: boolean; lastX?: number; lastZ?: number; /** The walk left this foot in the air (1 left, 2 right): it goes to its print first. */ air?: number;
 }
 const print = (): Print => ({ x: 0, z: 0, up: 0, swing: 1, aim: 0 });
 export const stance = (): Stance => ({ x: 0, z: 0, h: 0, lx: 0, lz: 0, step: -1, dur: 1, left: 0, foot: 0, halves: 1, ex: 0, ez: 0, eh: 0, el: 0, own: false, carried: false, x0: 0, z0: 0, rx: 0, rz: 0, rh: 0, clip: "", px: 0, pz: 0, vx: 0, vz: 0, hand: [0, 1, 0.5], lift: 0, walked: false, stands: false, print: { L: print(), R: print() }, go: { x: 0, z: 0 }, ph: 0, arrive: 0, tied: false, set: false });
@@ -126,7 +126,7 @@ export function stand(s: Stance, p: Pose, clip: ClipName, n: number, dt: number,
   const rx = X - p.x, rz = Z - p.z, was = s.left, anew = rests && !s.carried && !goes && dt > 0 && (!s.stands || s.clip !== clip || s.tied !== tied || Math.hypot(rx - s.rx, rz - s.rz) > 0.1 * dt + 0.002 || Math.abs(wrap(want - s.rh)) > 0.25 * dt + 0.002 || s.left === 0 && other);
   if (anew) {
     if (tied) { s.eh = wrap(s.h - want); s.ex = s.ez = 0; } else { s.ex = s.x + (p.x - (s.lastX ?? p.x)) - X; s.ez = s.z + (p.z - (s.lastZ ?? p.z)) - Z; s.eh = wrap(s.h - want); }
-    s.el = s.lift - up; const t = Math.abs(s.eh); s.halves = 2 + 2 * Math.floor(t / 1.2); s.dur = Math.max(ARRIVE, (1.25 * t) / TURN); if (!was) s.foot = s.eh > 0 ? 1 : 0; s.left = s.dur; s.clip = clip;
+    s.el = s.lift - up; const t = Math.abs(s.eh); s.halves = 2 + 2 * Math.floor(t / 1.2); s.dur = Math.max(ARRIVE, (1.25 * t) / TURN); if (!was) s.foot = s.air ? s.air - 1 : s.eh > 0 ? 1 : 0; s.left = s.dur; s.clip = clip;
   }
   s.rx = rx; s.rz = rz; s.rh = want;
   if (s.carried) { s.left = 0; s.clip = clip; }
