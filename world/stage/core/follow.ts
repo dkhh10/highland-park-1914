@@ -7,6 +7,7 @@ import type { CarPose, StageFrame, WalkBlocker, Year } from "../contract";
 import type { Visitor } from "./controls";
 import { reached, SUM, spoken, stepOf, tell, unseen, type Goal, type Hands, type Need, type PartId, type StepKey, type Told } from "./need";
 import { beside, Down, Mount, type P2, type P3 } from "./mount";
+import { headOf } from "./near";
 import { HALL, KIT_BOX, local } from "./plan";
 import { FINEST, type Pose } from "./ride";
 
@@ -29,7 +30,7 @@ const LETS = 1.8;
 const HANDS = 2, LOOK = 5, BRISK = 4, SOON = 2.5, SOFT = 0.34, UP = 0.5;
 /** The long stretches between the jobs (F165, D295). Until 27 December they ran at 20 times life: men snapped from pose to pose. Now they are left out in pieces under a dissolve, and in between he sees the plant at the speed of life: the next
  *  men at their places, and his car at them. So long (s) he looks each time; a stretch of so many seconds of the plant has one such look, and no stretch more than so many. Nearer than this (s of the plant) to what he waits for nothing is left out any more. Estimates. */
-const GLIMPSE = 2.4, /** 1914: twice as fast as life in them, or the chain is not seen to move */ GLIDE = 2, EACH = 130, MOST = 4, NIGH = 7, /** worth leaving out (s) */ LEAST = 15, /** 1913 mostly does not know how long it will be: then pieces of this length, one after the other (s) */ STRIDES = [35, 50, 70, 90, 120], /** rather a little later, when somebody works on his car (s) */ LATER = 25;
+const GLIMPSE = 2.4, /** 1914: twice as fast as life in them, or the chain is not seen to move */ GLIDE = 2, EACH = 130, MOST = 3, NIGH = 7, /** worth leaving out (s) */ LEAST = 15, /** 1913 mostly does not know how long it will be: then pieces of this length, one after the other (s) */ STRIDES = [35, 50, 70, 90, 120], /** rather a little later, when somebody works on his car (s) */ LATER = 25;
 /** The longest run when the plant has not decided when (s of the plant). */
 const PATIENCE = 600, /** 1913: so long he goes along with the men who push his car through the hall (s of the plant); the rest of the way to the door is left out */ PUSHED = 14;
 /** The clock while nothing of it is seen: so many seconds of the plant in a picture, one step of the choreography each; then finer, so that men and parts have settled when they are seen again: the last so many seconds of the plant, in such steps. */
@@ -108,7 +109,7 @@ export class Follow {
     for (const m of f.men) {
       if (Math.abs(m.x - n.x) > 6 || Math.abs(m.z - n.z) > 6) continue; const h = m.handling;
       if (h ? h.carId !== n.unit || h.phase === "reach" || (n.year === "1913" && n.going && !n.finish && n.fit.length > 0 && !n.fit.includes(m.id) && !n.bring.includes(m.id)) : m.action !== "work" || !m.target || Math.hypot(m.target[0] - n.x, m.target[2] - n.z) > 2.2 || (n.year === "1914" && !!op && !op.test(m.op ?? "")) || (n.year === "1913" && n.going && !n.finish && !n.fit.includes(m.id))) continue;
-      now.all++; q.set(m.x, m.y + 1.1, m.z).project(c); if (q.z < 1 && Math.abs(q.x) < 1 && Math.abs(q.y) < 1.1) now.seen++;
+      now.all++; if ([[m.x, m.y + 1.1, m.z] as P3, headOf(m, f.year, f.t, f.speed)].some((p) => { q.fromArray(p).project(c); return q.z < 1 && Math.abs(q.x) < 0.97 && Math.abs(q.y) < 1; })) now.seen++; /* his back or his head */
     }
     const about = `${n.unit} ${n.part} ${n.op} ${n.going}`, o = this.other; if (o.seen !== now.seen || o.all !== now.all) this.other = { ...now, t: 0 }; else o.t += dt;
     if (about !== this.about || this.other.t > STAYS) { this.hands = { seen: now.seen, all: now.all }; this.about = about; }

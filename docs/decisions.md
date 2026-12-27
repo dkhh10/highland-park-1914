@@ -10351,7 +10351,7 @@ After that the 1914 half of the ride gets another camera, because riding on the 
 ### D295: long waits are left out in pieces under a dissolve (2026-12-27)
 
 **Question (F165).** At 20 times life men snapped from pose to pose and the sentences outlasted them. Two ways were filmed on the same car of 1914 for 45 s: (a) one steady run at 6 times life; (b) pieces left out under a dissolve, with short looks between them. In (a) the men still hurry and the car had not reached the radiator after 45 s; in (b) it was finished and at the end of the line.
-**Decision: (b).** While a picture is shown time runs at 4 times life at most, 2 times while a part goes on. A long wait is cut into pieces of about two minutes of the plant; the last picture is held, with the sign "later", while the plant runs on unseen, and dissolves into a look of about 2.4 s (1914 at twice life, so that the chain is seen to move). A sentence belongs to the picture that is shown and changes with it. Nothing in the plant is skipped: every step is computed.
+**Decision: (b).** While a picture is shown time runs at 4 times life at most, 2 times while a part goes on. A long wait is cut into pieces of about two minutes of the plant, at most four when its length is known; the last picture is held, with the sign "later", while the plant runs on unseen, and dissolves into a look of about 2.4 s (1914 at twice life, so that the chain is seen to move). A sentence belongs to the picture that is shown and changes with it. Nothing in the plant is skipped: every step is computed.
 **Limits.** A way that takes long shows as a held picture. The feeling of one unbroken ride on the chain is weaker than in (a).
 
 ### D296: nobody is seen from inside; whoever stands is left to stand (2026-12-27)
