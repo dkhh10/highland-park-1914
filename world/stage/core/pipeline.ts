@@ -46,6 +46,8 @@ const ambD = property("vec3", "stageAmbientDiffuse"), ambS = property("vec3", "s
 interface Tier { scale: number; ao: number; ssr: boolean; shafts: number; shadow: boolean }
 /** Added to the roughness of men in the record of the scene: this pixel is a man. */
 const MAN = 2;
+/** As the visitor sees it (m/s, against the hall): what goes slower is followed and stays sharp in a long exposure, a hand at work, a car on the chain; what goes faster leaves a trail. Estimates. */
+const FOLLOWED = [8, 14] as const, TILE = 32;
 /** The light that the eye opens for (exposed; the meter's target below). */
 const MIDDLE = 0.135;
 /** Exposure of the eye at the windows. Where it opens further, bright places keep nearly this one: each part of the eye adapts to what it sees. */
@@ -131,6 +133,11 @@ export class Pipeline {
   private heldRT: THREE.RenderTarget | null = null; private mixRT: THREE.RenderTarget | null = null;
   private held = false; private flat = false; private lastShown: THREE.Texture | null = null;
   private tKeep: any; private tHeld: any; private tNew: any;
+  /** Long exposure (D299): the pictures before, gathered; made when time first runs fast. */
+  private trailRT: [THREE.RenderTarget, THREE.RenderTarget] | null = null; private trails = false; private swiftRT: [THREE.RenderTarget, THREE.RenderTarget] | null = null; private tSwift: any; private tWays: any; private tTrail: any; private tShot: any;
+  /** So long (s of his own time) the picture is exposed; 0: every picture stands for itself. */
+  exposure = 0;
+  private readonly x = { keep: uniform(0), old: uniform(new THREE.Vector2()), tiles: uniform(new THREE.Vector2(1, 1)) };
   private readonly h = { amount: uniform(0), far: uniform(0), z0: uniform(0), turn: uniform(new THREE.Matrix4()) };
   private readonly heldView = new THREE.Matrix4();
   private readonly eyeRT = [rt("eye a", THREE.FloatType, THREE.RGBAFormat, false), rt("eye b", THREE.FloatType, THREE.RGBAFormat, false)];
@@ -142,7 +149,7 @@ export class Pipeline {
     reset: uniform(1), steps: uniform(18, "int"), litOld: uniform(new THREE.Vector2()), outOld: uniform(new THREE.Vector2()), ssrOld: uniform(new THREE.Vector2()), air: uniform(0), walks: uniform(0), dt: uniform(1 / 60), sun: uniform(new THREE.Color()), aoOn: uniform(1), ssrOn: uniform(1), shaftOn: uniform(1), bloomOn: uniform(1), lensOn: uniform(1),
   };
   private readonly texel = uniform(new THREE.Vector2());
-  private m!: Record<"ao" | "ssr" | "shafts" | "lit" | "down" | "down0" | "down0t" | "up" | "eye" | "final" | "finalt" | "taa" | "near" | "fit" | "fit2" | "keep" | "mixed", THREE.NodeMaterial>;
+  private m!: Record<"ao" | "ssr" | "shafts" | "lit" | "down" | "down0" | "down0t" | "up" | "eye" | "final" | "finalt" | "taa" | "near" | "fit" | "fit2" | "keep" | "mixed" | "trail" | "swiftest" | "reach", THREE.NodeMaterial>;
   private tHist: any; private tFromOld: any; private tMean: any; private tSpread: any; private tFrom: any; private tSsr: any; private tSsrOld: any; private tLit: any; private tOld: any; private tEye: any; private tDown: any; private tUpSmall: any; private tUpBig: any; private tFinal: any; private tEyeNow: any; private tMeter: any; private tFit: any; private tFit2: any; private tNear: any; private tTrace: any;
 
   constructor(readonly scene: THREE.Scene, readonly camera: THREE.PerspectiveCamera, readonly sun: StageSun, readonly o: PipelineOptions, forceWebGL: boolean) {
@@ -360,7 +367,7 @@ export class Pipeline {
       const Vm = max(V, V.mul(V).mul(0.3).add(0.08).mul(V).add(V.mul(0.62)));
       // the mirror part of the ambient light is kept as one number; its colour is that of what is left without the diffuse
       // part. Taken out as grey it left the blue of the sky behind in every pool
-      const rest = c.sub(amb.rgb).max(0).toVar(), spec = rest.mul(amb.a.div(dot(rest, vec3(1 / 3)).max(1e-5)).min(1)).toVar(), so = clamp(V.add(0.35).pow(mix(1, 2.5, select(man, G.w.sub(MAN), G.w).oneMinus())), 0, 1);
+      const rest = c.sub(amb.rgb).max(0).toVar(), spec = rest.mul(amb.a.div(dot(rest, vec3(1 / 3)).max(1e-5)).min(1)).toVar(), so = clamp(V.add(0.35).pow(mix(1, 2.5, select(man, G.w.mod(MAN), G.w).oneMinus())), 0, 1);
       c.subAssign(amb.rgb.mul(Vm.oneMinus()));
       c.subAssign(spec.mul(so.oneMinus()));
       If(u.ssrOn.greaterThan(0.001), () => {
@@ -496,6 +503,58 @@ export class Pipeline {
       return vec4(dec(rgb(res).max(0)).min(vec3(2000)), num.add(whole));
     })();
 
+    // ---------------------------------------------------------- the long exposure
+    // While time runs faster than life, what goes faster than FOLLOWED against the hall is not shown at one place, but leaves its light along its way, as on a plate exposed for EXPOSED seconds. All else (hall,
+    // platforms, cars, men at their places, their hands) is the picture of this moment and stays sharp, also while the chain carries the visitor past it. The fourth number is how much of the light here
+    // comes from something fast; where there is none, nothing of older pictures is taken: a first form that laid every picture over the ones before drew combs above bent heads and put the pile behind a man on his cap.
+    this.tTrail = texture(this.hist[0].texture); this.tShot = texture(this.hist[0].texture);
+    // how much what goes so far in the picture, at this distance, is taken for fast; and the longest way of fast things in every square of TILE pixels
+    const swift = (w: any, z: any) => smoothstep(FOLLOWED[0], FOLLOWED[1], w.mul(2).div(vec2(u.flat.element(0).x, u.flat.element(1).y)).length().mul(z.min(60)).div(u.dt.max(1e-3)));
+    // a man is fast as a whole, by the way his body has gone (men/crowd.ts): with his trunk below the limit and his arms above it he fell into shards
+    const swiftAt = (at: any, w: any, z: any) => { const g = tG.load(at).w.toVar(); return select(g.greaterThan(MAN * 2 - 0.05), float(1), select(g.greaterThan(MAN - 0.05), float(0), swift(w, z))); };
+    const tSwift = (this.tSwift = texture(this.hist[0].texture));
+    const swiftest = Fn(() => {
+      const o = floor(screenCoordinate.xy).mul(TILE), at = float(0).toVar(), way = vec2(0).toVar(), most = float(0).toVar();
+      Loop(64, ({ i }: any) => { const q = ivec2(o.add(vec2(float(i).mod(8), floor(float(i).div(8))).mul(TILE / 8)).add(TILE / 16).min(u.size.sub(1))), w = tFrom.load(q).zw.toVar(), l = w.mul(u.size).length().mul(step(0.3, swiftAt(q, w, tLit.load(q).a.abs()))).toVar(); If(l.greaterThan(most), () => { way.assign(w); most.assign(l); at.assign(tLit.load(q).a.abs()); }); });
+      return vec4(way, at, 1);
+    })();
+    // and for every square the longest of the ways that lead over it, with the distance of who goes there
+    const tWays = (this.tWays = texture(this.hist[0].texture));
+    const reach = Fn(() => {
+      const me = floor(screenCoordinate.xy).toVar(), best = vec4(0, 0, 0, 1).toVar(), most = float(0).toVar(), R = 8, N = 2 * R + 1;
+      Loop(N * N, ({ i }: any) => {
+        const d = vec2(float(i).mod(N), floor(float(i).div(N))).sub(R).toVar(), t = me.add(d).toVar(), w = tWays.load(ivec2(t.clamp(vec2(0), this.x.tiles.sub(1)))).toVar(), long = w.xy.mul(u.size).div(TILE).toVar(), l = long.length().toVar();
+        const beside = d.sub(long.mul(clamp(dot(d, long).div(max(dot(long, long), 1e-4)), 0, 1))).length();
+        If(l.greaterThan(most).and(beside.lessThan(1.5)).and(t.x.greaterThanEqual(0)).and(t.y.greaterThanEqual(0)).and(t.x.lessThan(this.x.tiles.x)).and(t.y.lessThan(this.x.tiles.y)), () => { best.assign(w); most.assign(l); });
+      });
+      return best;
+    })();
+    const trail = Fn(() => {
+      const p = uv(), seen = this.tShot.sample(p).level(0).rgb.toVar(), here = ivec2(floor(p.mul(u.size).sub(u.jitter)).clamp(vec2(0), u.size.sub(1))), z = tLit.load(here).a.abs().toVar();
+      // the way of this very surface since the picture before, in the picture (xy) and against the hall (zw). Not that of the nearest one round about, which the upscaling asks for: ground beside an arm went along with it, and the arm left a comb of outlines
+      const far = tDepth.load(here).r.toVar(), world = vec4(toWorld(viewAt(vec2(here).add(0.5).div(u.size), far)), 1).toVar(), c1 = u.proj.mul(u.view.mul(world)).toVar(), c0 = u.proj.mul(u.viewOld.mul(world)).toVar(), hall = select(far.lessThan(1), c1.xy.div(c1.w).sub(c0.xy.div(c0.w)).mul(vec2(0.5, -0.5)), tFrom.load(here).xy).toVar(), vel = tVel.load(here).xy.mul(vec2(0.5, -0.5)).toVar();
+      const go = vec4(select(far.lessThan(1), vel, hall), select(far.lessThan(1), vel.sub(hall), vec2(0))).toVar();
+      const fast = swiftAt(here, go.zw, z).toVar();
+      // Between two pictures it has gone a good way (a walking man nearly a metre). So its light lies all along that way, not at the two ends: this place looks ahead, up to where what crossed it is now
+      const j = interleavedGradientNoise(screenCoordinate.xy.add(uNoise.mul(5.588))).toVar(), across = tSwift.load(ivec2(floor(vec2(here).div(TILE).add(vec2(j, j.mul(7.31).fract()).sub(0.5).mul(0.8))).clamp(vec2(0), this.x.tiles.sub(1)))).toVar(), way = across.xy, most = way.mul(u.size).length().toVar();
+      const now = seen.toVar(), cross = float(0).toVar();
+      If(most.greaterThan(0.6), () => {
+        const n = 14, sum = vec3(0).toVar();
+        for (let i = 0; i < n; i++) { const q = p.add(way.mul(j.add(i).div(n))), l = ivec2(floor(q.mul(u.size).sub(u.jitter)).clamp(vec2(0), u.size.sub(1))), zq = tLit.load(l).a.abs(), g = swiftAt(l, tFrom.load(l).zw, zq).mul(step(zq, z.add(0.1))).toVar(); sum.addAssign(this.tShot.sample(q).level(0).rgb.min(vec3(50)).mul(g)); cross.addAssign(g); }
+        sum.divAssign(n); cross.divAssign(n); now.assign(seen.mul(cross.oneMinus()).add(sum));
+      });
+      const lays = max(fast, smoothstep(0, 0.1, cross)).toVar(), hp = p.sub(go.xy).add(select(fast.greaterThan(0.5), go.zw, vec2(0))).toVar() /* what stands or rides on the chain has its own past, what is fast lays its light over the hall's */, ok = hp.x.greaterThan(0).and(hp.x.lessThan(1)).and(hp.y.greaterThan(0)).and(hp.y.lessThan(1));
+      const s0 = hp.mul(this.x.old), t1 = floor(s0.sub(0.5)).add(0.5).toVar(), f = s0.sub(t1).toVar();
+      const w0 = f.mul(f.mul(f.mul(-0.5).add(1)).sub(0.5)), w1 = f.mul(f).mul(f.mul(1.5).sub(2.5)).add(1), w2 = f.mul(f.mul(f.mul(-1.5).add(2)).add(0.5)), w3 = f.mul(f).mul(f.mul(0.5).sub(0.5));
+      const w12 = w1.add(w2).toVar(), pA = t1.sub(1).div(this.x.old), pB = t1.add(w2.div(w12)).div(this.x.old), pC = t1.add(2).div(this.x.old), H = (q: any, r: any) => this.tTrail.sample(vec2(q, r)).level(0);
+      const five = [[pB.x, pB.y, w12.x.mul(w12.y)], [pA.x, pB.y, w0.x.mul(w12.y)], [pC.x, pB.y, w3.x.mul(w12.y)], [pB.x, pA.y, w12.x.mul(w0.y)], [pB.x, pC.y, w12.x.mul(w3.y)]].map(([q, r, w]) => ({ c: H(q, r).toVar(), w })), mid = five[0].c;
+      // sharp, but never beyond what stands round about: with nothing to hold it every pass drew one more dark line round heads
+      const lo = five.reduce((q, r) => min(q, r.c.rgb), vec3(1e4) as any), hi = five.reduce((q, r) => max(q, r.c.rgb), vec3(0) as any), h = clamp(five.reduce((q, r) => q.add(r.c.rgb.mul(r.w)), vec3(0) as any).div(five.reduce((q, r) => q.add(r.w), float(0) as any)), lo, hi);
+      // a man who stands is there at once and whole: where old light still lay he came out in pieces
+      const c = select(ok.and(tG.load(here).w.lessThan(MAN - 0.05).or(fast.greaterThan(0.5))), mid.a, float(0)).toVar(), k = select(ok, this.x.keep.mul(max(lays, smoothstep(0.02, 0.12, c))), float(0));
+      return vec4(mix(now, h, k), max(lays, c.mul(this.x.keep)));
+    })();
+
     // ---------------------------------------------------------- the change of year
     this.tKeep = texture(this.hist[0].texture); this.tHeld = texture(this.hist[0].texture); this.tNew = texture(this.hist[0].texture);
     const keep = Fn(() => this.tKeep.sample(uv()).level(0))();
@@ -585,7 +644,7 @@ export class Pipeline {
       return vec4(s.add(g.mul(mix(float(1 / 255), float(0.016).mul(s.oneMinus().mul(0.6).add(0.4)), u.lensOn))), 1);
     })();
 
-    this.m = { keep: quad(keep, "year change"), mixed: quad(mixed, "year change"), ao: quad(ao, "contact occlusion"), ssr: quad(ssr, "floor reflection"), shafts: quad(shafts, "haze and shafts"), lit: quad(lit, "combine"), taa: quad(taa, "temporal upscaling"), near: quad(near9, "temporal upscaling"), fit: quad(fit, "local exposure"), fit2: quad(fit2, "local exposure"), down0: quad(down(true), "bloom"), down: quad(down(false), "bloom"), up: quad(up, "bloom"), eye: quad(eye, "exposure"), final: quad(final(false), "curve and lens"), finalt: quad(final(true), "curve and lens"), down0t: quad(down(true, true), "bloom") };
+    this.m = { swiftest: quad(swiftest, "long exposure"), reach: quad(reach, "long exposure"), trail: quad(trail, "long exposure"), keep: quad(keep, "year change"), mixed: quad(mixed, "year change"), ao: quad(ao, "contact occlusion"), ssr: quad(ssr, "floor reflection"), shafts: quad(shafts, "haze and shafts"), lit: quad(lit, "combine"), taa: quad(taa, "temporal upscaling"), near: quad(near9, "temporal upscaling"), fit: quad(fit, "local exposure"), fit2: quad(fit2, "local exposure"), down0: quad(down(true), "bloom"), down: quad(down(false), "bloom"), up: quad(up, "bloom"), eye: quad(eye, "exposure"), final: quad(final(false), "curve and lens"), finalt: quad(final(true), "curve and lens"), down0t: quad(down(true, true), "bloom") };
     this.maskAt = (view: any) => Fn(() => { // nothing where something of the hall or a car stands before him
       const z = view.z, at = ivec2(floor(screenCoordinate.xy.div(u.out).mul(u.size).sub(u.jitter)).clamp(vec2(0), u.size.sub(1)));
       return vec4(step(viewZ(tDepth.load(at).r), z.add(0.03).sub(z.mul(0.01))), 0, 0, 1);
@@ -624,7 +683,7 @@ export class Pipeline {
     this.men = (this.scene.getObjectByName("men") as THREE.Mesh | undefined) ?? null;
     if (!this.men?.isMesh) { this.men = null; return; }
     const own = this.men.material as THREE.NodeMaterial, m = new THREE.NodeMaterial();
-    (own as any).mrtNode = mrt({ gbuf: vec4(normalView, roughness.add(MAN)) });
+    (own as any).mrtNode = mrt({ gbuf: vec4(normalView, roughness.add(MAN).add(select((own as any).gone.greaterThan(this.u.dt.mul(FOLLOWED[0])), float(MAN), float(0)))) });
     if (Pipeline.lean) this.light(own, true); else own.needsUpdate = true;
     m.name = "outlines of men"; m.side = own.side; m.positionNode = own.positionNode; m.fragmentNode = this.maskAt(positionView);
     this.mask = new THREE.Mesh(this.men.geometry, m);
@@ -770,6 +829,13 @@ export class Pipeline {
     if (this.mask && this.lines.value) { this.maskRT.setSize(this.P, this.Q); this.outlines(); }
     this.pass(this.m.taa, H);
     let shown = H;
+    if (this.exposure > 0) {
+      this.trailRT ??= [rt("exposure a"), rt("exposure b")]; const [now, before] = a ? this.trailRT : [this.trailRT[1], this.trailRT[0]];
+      now.setSize(this.P, this.Q); this.x.keep.value = this.trails && u.reset.value < 0.5 ? Math.exp(-Math.min(dt, 0.1) / this.exposure) : 0; this.x.old.value.set(before.width, before.height);
+      this.swiftRT ??= [rt("exposure ways"), rt("exposure reach")]; const [ways, over] = this.swiftRT; for (const t of this.swiftRT) t.setSize(Math.ceil(this.W / TILE), Math.ceil(this.H / TILE)); this.x.tiles.value.set(ways.width, ways.height);
+      this.pass(this.m.swiftest, ways); this.tWays.value = ways.texture; this.pass(this.m.reach, over); this.tSwift.value = over.texture;
+      this.tShot.value = H.texture; this.tTrail.value = before.texture; this.pass(this.m.trail, (shown = now)); this.trails = true;
+    } else this.trails = false;
     if (this.held) {
       if (this.pinned) this.h.turn.value.identity(); else this.h.turn.value.multiplyMatrices(this.heldView, c.matrixWorld);
       this.tHeld.value = this.heldRT!.texture; this.tNew.value = shown.texture;
