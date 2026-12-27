@@ -37,7 +37,7 @@ const TOES = 38 * RAD, OUT = 7 * RAD, TWIST = 48 * RAD;
 /** Least bend of a leg (degrees). */
 const STRAIGHT = 4;
 /** Time constant of the hips' height (s, estimate). */
-const SOFT = 0.045, /** and quickest he comes up or goes down (m/s) */ RISE = 0.9;
+const SOFT = 0.045, /** and quickest he comes up or goes down (m/s) */ RISE = 0.9, /** so far below the height of the clip he goes at most for his arms to reach (m) */ DOWN = 0.05;
 /** Round a bend his steps are at most so much shorter and quicker than on a straight way, and never more than so many a second (estimates). */
 const HASTE = 2, STEPS = 4;
 /** Where he is `d` metres on along his way, and which way he goes there (x, z, rad); the last bit of a way that ends before gives only its end. */
@@ -124,7 +124,8 @@ export function stride(D: Float32Array, o: number, tail: number, body: string, s
     // where his middle will be when it is down: he goes on meanwhile
     const go = c1 < 0 ? -c1 * T : 0, x = q[0] - (w.vx * go) / kx, z = q[2] - (w.vz * go) / kx; Q[1] = q[1]; Q[0] = x; Q[2] = z; up += m * root(k, curve(KNEE, clamp(c1, 0, 0.5), v) + STRAIGHT + how.bend + low, Q); sum += m; }
   // his hips go there softly, whatever the clip does with them; they never hang higher than the bearing leg reaches
-  const mid = ((H[0][1] + H[1][1]) / 2) * ky, /* who has hold of something stands no taller than his arms reach, as in the clip */ want = Math.min(sum > 0 ? w.y + (up / sum) * ky + mid : s.hips, w.y + Math.max(0, w.top) + mid), was = start ? w.y + mid : s.hips; let y = (fresh ? want : was + clamp((want - was) * (1 - Math.exp(-w.dt / SOFT)), -RISE * w.dt, RISE * w.dt)) - mid;
+  const mid = ((H[0][1] + H[1][1]) / 2) * ky, /* who has hold of something stands no taller than his arms reach, as in the clip */ held = w.y + Math.max(-DOWN, w.top) + mid, want = Math.min(sum > 0 ? w.y + (up / sum) * ky + mid : s.hips, held), was = start ? w.y + mid : s.hips; let y = (fresh ? want : was + clamp((want - was) * (1 - Math.exp(-w.dt / SOFT)), -RISE * w.dt, RISE * w.dt)) - mid;
+  y = Math.min(y, Math.max(held, was - RISE * w.dt) - mid); // at once, not softly: while his hips came after, his palm hung a centimetre over the wheel and then came down on it as it already rolled
   for (const k of [0, 1]) { const f = F[k]; if (f.air) continue;
     // a leg that is too short lifts its heel, by just so much as it must; the one that bears lets the hips down instead
     const lead = C[k] < 0.3 || F[1 - k].air, most = Math.max(0, 72 * RAD + tilt[k]), top = (more: number): number => { f.more = more; ankle(k, P[k]); return w.y + root(k, STRAIGHT, P[k]) * ky; }, had = Math.min(most, Math.max(0, f.more - 2 * w.dt));
