@@ -1,8 +1,8 @@
 # Status
 
-## HANDOVER FOR A RESTART (2026-12-27, 02:24). Read this first; it replaces all older "next steps"
+## HANDOVER FOR A RESTART (2026-12-27, 03:04). Read this first; it replaces all older "next steps"
 
-**Read:** this page, `docs/showpiece/brief.md` sections 5 and 6, D259, D260, D265 to D280 (D280 on stage-cars) in `docs/decisions.md`, `docs/showpiece/flaws.md` (F70 to F143), the last report in `docs/showpiece/critics/`.
+**Read:** this page, `docs/showpiece/brief.md` sections 5 and 6, D259, D260, D265 to D280 (D280 on stage-cars) in `docs/decisions.md`, `docs/showpiece/flaws.md` (F70 to F152), the last report in `docs/showpiece/critics/`.
 
 **Where we are.** Ride 11 is the opening (merged a0769998, D279, not pushed; film `build/clips/ride11_9ec77435.mp4`; blind: clearly better than ride 9). Critic round 2 (`docs/showpiece/critics/round-02.md`): very clearly better than round 1; the free walk does not keep the ride's promise (D276). The one report to Dennis went out with the film. `origin/showpiece` is at 43db6fa2; each further push needs Dennis's word. Disk 13 GB free, watch it.
 
@@ -16,11 +16,13 @@
 
 **Tests on a0769998 (with ride 11).** Stage suite 274 passed, 14 failed: 11 known and 3 of `free.test.ts`; no new ones. Browser tests ride, walk, shell pass; 1913 at the limit (main thread 17 ms, 13 % of pictures late, load 152). Scorer, partial (`--skip-ui`), on c553bafd: check 1 82.4 pass, 3 99.7 pass, 7 100 pass; 4, 5, 6 not run.
 
+**Merged 27 Dec:** free walk, second step (8b47fb31; blind: clearly better, `critics/interim-2026-12-27-walk3.md`; visitor `critics/visitor-2026-12-27.md`). Stage suite 302 passed, 15 failed: 14 known, new only `legs.test.ts` (F152). Not pushed.
+
 **Running**
-- stage-cars (from 37098389): one builder merges stage-men 3ace7511 in, then fixes the truck gangs' movement faults (F140 to F143). The gangs won blind in five of five views (`critics/interim-2026-12-27-delivery.md`) but bring about five new red tests: not merged. Films `delivery2_<commit>/`.
-- stage-hall 8b47fb31: free walk, second step, finished. Blind critic on `walk3_8b47fb31.mp4` against the merged walk (key `build/round2/key_walk3.txt`) and a first-time visitor on the page (port 5198, served from stage-hall: do not edit it meanwhile).
-- stage-men 3ace7511: finished; blind critic on ten pairs (key `build/round2/key_men2.txt`). Comes in through stage-cars.
-- After that stage-hall is merged on top: conflicts in `agent.ts` and `choreoA.ts` (two ways of stepping aside).
+- stage-cars (from 37098389): merges stage-men 3ace7511 in (near men: blind better in 6 of 10 pairs, worse in 3), then the truck gangs' movement faults (F140 to F143, F149) and 7 new red tests. Gangs won blind five of five. Films `delivery2_<commit>/`.
+- stage-men (from 3ace7511): walking (F144), the worst flaw of the men. Films `walkers_<commit>/`.
+- stage-hall (from the merge): walk, third step: work of 1914 in sight by another method (F136), own car (F135), an end to the year (F150), F146 to F152. Film `walk4_<commit>.mp4`.
+- Merge order: stage-cars, stage-men, stage-hall; each only after a blind critic.
 
 **Next, in order**
 1. Look at each result at FULL SIZE, merge one by one (types, stage suite, scorer), then live measurement on a quiet Mac.
