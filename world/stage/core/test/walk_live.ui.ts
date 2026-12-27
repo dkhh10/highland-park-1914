@@ -1,0 +1,18 @@
+// The free walk in a real Chrome window: how long does each picture stand, and after which key? With other work on the machine the numbers mean little; the load is printed.
+//   npx vite build -c world/stage/vite.config.ts && tools/gpu_lock.sh live npx tsx world/stage/core/test/walk_live.ui.ts [--size 1600x900]
+import { loadavg } from "node:os";
+import { resolve } from "node:path";
+import { chromium } from "playwright-core";
+import { preview } from "vite";
+const arg = (n: string, d: string) => { const i = process.argv.indexOf(`--${n}`); return i > 0 ? process.argv[i + 1] : d; }, [W, H] = arg("size", "1600x900").split("x").map(Number);
+declare const window: Window & { __stageLive(): { frame: number; year: string; change: number; follow: { own: Record<string, number | null>; step: string | null; rate: number; mode: string; need: unknown } }; __rows: [number, number, string][]; __mark: string };
+const server = await preview({ configFile: resolve(import.meta.dirname, "../../vite.config.ts"), logLevel: "error", preview: { port: 0 } }), browser = await chromium.launch({ channel: "chrome", headless: false, args: ["--enable-unsafe-webgpu", `--window-size=${W},${H + 90}`] });
+const page = await browser.newPage({ viewport: { width: W, height: H } }); const errors: string[] = []; page.on("pageerror", (e) => errors.push(e.message)); await page.addInitScript("globalThis.__name = (f) => f");
+await page.goto(server.resolvedUrls!.local[0]); await page.waitForFunction(() => !(document.getElementById("enter") as HTMLButtonElement).disabled, undefined, { timeout: 300_000 }); await page.click("#enter"); await page.waitForTimeout(3000);
+await page.evaluate(() => { window.__rows = []; window.__mark = "walk"; let f = -1; const go = (t: number) => { const l = window.__stageLive(); if (l.frame !== f) { f = l.frame; window.__rows.push([t, f, window.__mark]); } requestAnimationFrame(go); }; requestAnimationFrame(go); });
+const mark = (m: string) => page.evaluate((m) => { window.__mark = m; }, m), idle = async (ms: number) => { const t = Date.now(); for (;;) { const l = await page.evaluate(() => window.__stageLive()); if ((l.change < 0 && l.follow.rate === 1 && l.follow.mode !== "down") || Date.now() - t > ms) return l; await page.waitForTimeout(100); } };
+const press = async (k: string, name: string, after: number) => { await mark(name); await page.keyboard.press(k); await page.waitForTimeout(400); await idle(30_000); await page.waitForTimeout(after); const l = await page.evaluate(() => window.__stageLive()); console.log(`${name}: ${l.year} cars ${JSON.stringify(l.follow.own)} at ${l.follow.step}`); };
+console.log(`load ${loadavg()[0].toFixed(0)}`); await page.waitForTimeout(3000); await press("c", "C own car", 2000); await press("n", "N", 3000); await press("n", "N again", 3000); await press("Space", "to 1914", 6000); await press("n", "N in 1914", 5000); await press("Space", "back to 1913", 5000); await press("n", "N in 1913", 3000); await press("Space", "to 1914 again", 4000);
+const rows = await page.evaluate(() => window.__rows), by = new Map<string, number[]>(); for (let i = 1; i < rows.length; i++) by.set(rows[i][2], [...(by.get(rows[i][2]) ?? []), rows[i][0] - rows[i - 1][0]]);
+for (const [k, l] of by) { const s = [...l].sort((a, b) => a - b); console.log(`${k.padEnd(16)} ${String(l.length).padStart(5)} pictures, median ${s[s.length >> 1].toFixed(0)} ms, 99 % ${s[Math.floor(s.length * 0.99)].toFixed(0)}, longest ${s[s.length - 1].toFixed(0)}, over 50 ms ${l.filter((v) => v > 50).length}, over 100 ms ${l.filter((v) => v > 100).length}`); }
+console.log(`load ${loadavg()[0].toFixed(0)}, errors ${errors.length} ${errors.join("; ")}`); await browser.close(); await server.close(); process.exit(0);

@@ -11,6 +11,7 @@ import { inKit as crewKit, kitOf, type CrewPart } from "./crew";
 import { fetched } from "./fetch";
 import type { Grip, Held, Palm, Spot } from "./handling";
 import { EDGE, lying, TOP } from "./kit";
+import { KIT_TURN } from "./muffle";
 
 type V3 = [number, number, number]; type M4 = THREE.Matrix4;
 const IN = 0.0254, RAD = Math.PI / 180, ONE = new THREE.Vector3(1, 1, 1);
@@ -53,7 +54,7 @@ export function onTruck(comp: string, i: number, nose: 1 | -1 = 1): Item[] {
     case "dash": return all(["dash"], lay("dash", j(1, 0.015), 0, i * 0.142 - 0.78, 180 + j(2, 1.2), -10));
     case "radiator": return all(["radiator"], lay("radiator", j(1, 0.012), 0, (i - 3.5) * 0.157, 180 + j(2, 1.5), -3));
     case "tank": { const row = i < 5 ? 0 : i < 9 ? 1 : 2, n = row ? i - (row === 1 ? 5 : 9) : i; return all(["tank"], lay("tank", j(1, 0.025), row * 0.239, (n - (4 - row) / 2) * 0.28, 0)); }
-    case "muffler": return all(["muffler"], lay("muffler", -0.24 + (i % 4) * 0.17, (i >> 2) * 0.168, j(1, 0.03), 180));
+    case "muffler": return all(["muffler"], lay("muffler", -0.24 + (i % 4) * 0.17, (i >> 2) * 0.168, j(1, 0.03), 0));
     case "small_parts": return [["crate", T(i % 2 ? 0.19 : -0.19, (i >> 1) * 0.235, 0.42).multiply(RY(Math.PI))], ["pans", lay("pans", 0, i * 0.062, -0.45, 90)], ["irons", lay("irons", 0, 0.945 + i * 0.026, -0.12, 0)]];
     case "fluids": return [0, 1].map((k) => ["can", T([0.26, -0.015, -0.29][Math.floor(i / 3)], 0, ((i % 3) * 2 + k) * 0.292 - 0.73).multiply(RY((k ? 0.5 : -0.4) + 0.3 * hash(i))) ] as Item);
   }
@@ -65,14 +66,14 @@ const car = (stand: number): { x: number; y: number; z: number; heading: number 
 /** Where the kit of a stand has its middle, and how it is turned; nobody sets things down along a string. */
 export function kitBase(comp: string, stand: number): M4 {
   const c = car(stand), k = KIT_AT[comp], s = Math.sin(c.heading), o = Math.cos(c.heading), x = c.x + k[0] * s + k[1] * o, z = c.z + k[0] * o - k[1] * s;
-  return RY(c.heading + (comp === "wheels" ? 0 : (hash(x * 3 + z) - 0.5) * 0.1)).setPosition(x, 0, z);
+  return RY(c.heading + (comp === "wheels" || comp === "muffler" /* one man takes it up exactly so: muffle.ts */ ? 0 : (hash(x * 3 + z) - 0.5) * 0.1)).setPosition(x, 0, z);
 }
 /** What of the kits only this file knows, from kitBase. The heavy parts are in crew.ts, the dash in kit.ts, the wheels in core/wheelsA.ts. */
 export function onFloor(comp: string): Item[] | null {
   switch (comp) {
     case "tank": return [["tank", lay("tank", 0, 0, 0, 80)]];
     case "radiator": return [["radiator", T(0, 0.0195, 0).multiply(lay("radiator", 0, 0, 0, 0, -4))]];
-    case "muffler": return [["muffler", lay("muffler", 0, 0, 0, 4)]];
+    case "muffler": return [["muffler", lay("muffler", 0, 0, 0, KIT_TURN)]];
     case "small_parts": return [["crate", T(0, 0, 0.1).multiply(RY(78 * RAD))], ["pans", lay("pans", 0.04, 0, -0.68, 70)], ["irons", lay("irons", 0.04, 0.5112, -0.68, 70)]];
     case "fluids": return [0, 1].map((k) => ["can", T(k ? -0.2 : 0.2, 0, 0.14).multiply(RY(k ? 0.9 : -0.5))]);
   }
@@ -121,7 +122,7 @@ export const LOADS: Record<string, Load> = {
   dash: { part: "dash", takes: "l", lays: "kit", level: -1.75, pieces: [{ items: [0], hold: null, men: [{ at: [0, 0, 0], left: { i: 0, grip: TOP }, right: { i: 0, grip: EDGE } }], deck: beside(0.66, (i) => i * 0.142 - 0.96), via: [], stand: [1.25, -1.84, HALF] }] },
   tank: { part: "tank", takes: "l", lays: "kit", level: 1.75, pieces: [{ items: [0], hold: null, men: [{ at: [0, 0, 0] }], deck: beside(0.7, (i) => { const row = i < 5 ? 0 : i < 9 ? 1 : 2; return ((row ? i - (row === 1 ? 5 : 9) : i) - (4 - row) / 2) * 0.28; }), via: [[1.7, 1.95, Math.PI], [0.5, 1.95, Math.PI]], stand: [-0.22, 1.98, -HALF] }] },
   radiator: { part: "radiator", takes: "r", lays: "kit", low: true, level: -1.8, pieces: [{ items: [0], hold: null, men: [{ at: [0, 0, 0] }], deck: beside(0.68, (i) => (i - 3.5) * 0.157), via: [[1.7, -1.95, Math.PI], [0.6, -1.95, Math.PI]], stand: [0, -1.95, HALF] }] },
-  muffler: { part: "muffler", takes: "", lays: "kit", level: -1.75, pieces: [{ items: [0], hold: M(-0.34, 0.76, 0.06, Math.PI, [-0.183, 0.555, -0.72]), men: [{ at: [0, 0, 0], takes: 0, right: { i: 0, grip: g([-0.16, 0.555, -0.72], [-1, 0, 0], [0, -1, 0], 0.046) } }], deck: (i) => [0.27, 0.47, 0], via: [[2.0, -1.95, Math.PI], [0.8, -1.95, Math.PI]], stand: [-1.33, -1.86, Math.PI] }] },
+  muffler: { part: "muffler", takes: "", lays: "kit", level: -1.75, pieces: [{ items: [0], hold: M(-0.34, 0.76, 0.06, 0, [-0.183, 0.555, -0.72]), men: [{ at: [0, 0, 0], takes: 0, right: { i: 0, grip: g([-0.206, 0.555, -0.72], [1, 0, 0], [0, -1, 0], 0.046) } }], deck: (i) => [-0.33, 0.47, 0], via: [[2.0, -1.95, Math.PI], [0.8, -1.95, Math.PI]], stand: [-0.77, -1.86, Math.PI] }] },
   fluids: { part: "can", takes: "", lays: "kit", level: -1.2, pieces: [{ items: [0, 1], hold: null, men: [{ at: [0, 0, 0], left: { i: 1, grip: g([0.036, 0.405, 0], [-1, 0, 0], [0, 0, 1], 0.066) }, right: { i: 0, grip: g([-0.036, 0.405, 0], [1, 0, 0], [0, 0, 1], 0.066) } }], deck: (i) => [(i % 3) * 0.584 - 0.584, i < 3 ? 0.68 : 0.5, -HALF], via: [], stand: [2.05, -1.15, Math.PI] }] },
   small_parts: { part: "small", takes: "", lays: "kit", low: true, arms: true, level: 1.6, pieces: [
     { items: [0], hold: M(0, 0.98, 0.34, -HALF, [0, 0.137, 0]), men: [{ at: [0, 0, 0], left: { i: 0, grip: g([0, 0.137, -0.3125], UP, [1, 0, 0], 0.03) }, right: { i: 0, grip: g([0, 0.137, 0.3125], UP, [1, 0, 0], 0.03) } }], deck: (i) => [0.42, i % 2 ? 0.67 : 0.5, -HALF], via: [[1.7, 1.95, Math.PI], [-0.6, 1.85, Math.PI]], stand: [-1.4, 1.15, Math.PI] },

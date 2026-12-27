@@ -7,6 +7,7 @@ import { run } from "../../core/test/helpers";
 import { carried } from "../../deliver";
 import { holding } from "../../handling";
 import { Crowd } from "../crowd";
+import { underFoot } from "../../hoist";
 import { createModule } from "../index";
 import { looksFor } from "../looks";
 import { ARMS, ARM_BONES, LEG_BONES, LEGS, NECK, NECK_BONES, type V3 } from "../palm";
@@ -32,7 +33,7 @@ export async function quickest(year: Year, seconds: number, who: (p: ManPose) =>
   run(year, seconds, (f, i) => {
     if (Number.isNaN(t0)) t0 = f.t; if (i * dt < (o.from ?? 0)) return; const some = f.men.filter(who); men.update({ ...f, men: some, dt } as StageFrame); const D = crowd.data;
     for (const p of some) {
-      const m = men.dev.slotOf(p.id) as { slot: number; body: string; clip: string; plays: { clip: string; w: number }[] } | null; if (!m) continue; const r = m.slot * crowd.stride * 4, G = LEGS[m.body], hip = (at(D, r, G.L.hip)[1] + at(D, r, G.R.hip)[1]) / 2, T = new Map<number, M>(), of = (b: number) => T.get(b) ?? (T.set(b, turnOf(D, r + b * 12)), T.get(b)!), q: Record<string, M> = {};
+      const m = men.dev.slotOf(p.id) as { slot: number; body: string; clip: string; plays: { clip: string; w: number }[] } | null; if (!m) continue; const r = m.slot * crowd.stride * 4, G = LEGS[m.body], /* in the hall, not over his root: a walking man's root moves (stride.ts) */ hip = (at(D, r, G.L.hip)[1] + at(D, r, G.R.hip)[1]) / 2 + D[r + crowd.h.bones * 12 + 41], T = new Map<number, M>(), of = (b: number) => T.get(b) ?? (T.set(b, turnOf(D, r + b * 12)), T.get(b)!), q: Record<string, M> = {};
       for (const [k, [a, b]] of Object.entries(JOINTS)) q[k] = b < 0 ? of(a) : rel(of(a), of(b)); const w = was.get(p.id);
       if (w && w.i === i - 1) { const clips = m.plays.map((x) => `${x.clip} ${x.w.toFixed(2)}`).join(" + "), t = i * dt, push = (what: string, rate: number, most: number) => { if (rate > most) out.push({ what, rate, id: p.id, t, clips }); }; push("height", Math.abs(hip - w.hip) / dt, 1); for (const k in q) push(k, angle(q[k], w.q[k]) / dt, 400); }
       was.set(p.id, { i, hip, q, clip: m.clip });
@@ -86,7 +87,8 @@ export async function balance(year: Year, seconds: number, who: (p: ManPose) => 
     for (const p of some) {
       const m = men.dev.slotOf(p.id) as { slot: number; body: string; clip: string } | null; if (!m) continue; const r = m.slot * crowd.stride * 4, w = r + crowd.h.bones * 12 + 40, P = (bone: number, v: V3): M => [...at(D, r + bone * 12, v)], S = (["L", "R"] as const).map((s) => { const g = LEGS[m.body][s], b = LEG_BONES[s], a = ARM_BONES[s], A = ARMS[m.body][s]; return { hip: P(b.thigh, g.hip), knee: P(b.shin, g.knee), ankle: P(b.foot, g.ankle), heel: P(b.foot, g.heel), ball: P(b.toe, g.ball), shoulder: P(a.upper, A.shoulder), elbow: P(a.fore, A.elbow), palm: P(a.hand, A.palm) }; });
       const hip = mix(S[0].hip, S[1].hip, 0.5), sh = mix(S[0].shoulder, S[1].shoulder, 0.5), parts: [M, number][] = [[mix(hip, sh, 0.5), 0.5], [P(NECK_BONES[2], NECK[m.body][2]), 0.08], ...S.flatMap((s): [M, number][] => [[s.elbow, 0.05], [mix(s.hip, s.knee, 0.433), 0.1], [mix(s.knee, s.ankle, 0.5), 0.06]])], com = [0, 2].map((k) => parts.reduce((a, [q, n]) => a + q[k] * n, 0)), ground: M[] = [];
-      for (const s of S) if (s.ball[1] < 0.06) { const tip = mix(s.heel, s.ball, 1.36); ground.push([s.ball[0], s.ball[2]], [tip[0], tip[2]]); if (s.heel[1] < 0.06) ground.push([s.heel[0], s.heel[2]]); }
+      /* on the floor or, one foot up, on the platform of 1914 */ const over = (q: M): number => q[1] + D[w + 1] - (year === "1914" ? underFoot(q[0] + D[w], q[2] + D[w + 2], 0.02) : 0), low = (q: M): boolean => q[1] < 0.06 || Math.abs(over(q)) < 0.06;
+      for (const s of S) if (low(s.ball)) { const tip = mix(s.heel, s.ball, 1.36); ground.push([s.ball[0], s.ball[2]], [tip[0], tip[2]]); if (low(s.heel)) ground.push([s.heel[0], s.heel[2]]); }
       const h = p.handling, c = h && f.cars.find((q) => q.id === h.carId), held = h?.load ? carried(h, p) : h && c ? holding(h, p, c) : null /* the men of the trucks have no car yet: what they hold is their load (deliver.ts) */, grip = ([held?.left, held?.right] as const).map((g, k) => (!g || g.w < 1 || g.shift ? null : Math.hypot(S[k].palm[0] + D[w] - g.p[0], S[k].palm[1] + D[w + 1] - g.p[1], S[k].palm[2] + D[w + 2] - g.p[2]))) as [number | null, number | null];
       if (ground.length > 1) out.push({ id: p.id, t: i * dt, clip: m.clip, phase: h?.phase ?? p.action, out: beyond(com, ground), apart: Math.hypot(S[0].ankle[0] - S[1].ankle[0], S[0].ankle[2] - S[1].ankle[2]), lean: Math.atan2(Math.hypot(sh[0] - hip[0], sh[2] - hip[2]), sh[1] - hip[1]) * deg, grip });
     }

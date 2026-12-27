@@ -101,8 +101,11 @@ export const CREW: Record<string, { men: number[]; at: [number, number][] }> = {
   front_axle: { men: [0], at: [[1.64, 0]] }, rear_axle: { men: [1, 2], at: [[-1.27, 1.14], [-1.27, -1.14]] },
   frame: { men: [0, 1, 2], at: [[2.1, 0], [-1.98, 0.3], [-1.98, -0.3]] },
   motor: { men: [1, 2, 3], at: [[0.42, 0.66], [2.1, 0], [0.42, -0.66]] },
-  dash: { men: [0], at: [[0.42, -0.66]] }, tank: { men: [2], at: [[-0.42, 0.66]] }, muffler: { men: [4], at: [[-0.42, -0.66]] }, radiator: { men: [3], at: [[2.1, 0]] },
+  dash: { men: [0], at: [[0.42, -0.66]] }, tank: { men: [2], at: [[-0.42, 0.66]] }, muffler: { men: [4], at: [[-0.58, -0.82]] /* clear of the brackets, of the rear wheel and of the man at the right of the motor (bodies.test.ts); estimate */ }, radiator: { men: [3], at: [[2.1, 0]] },
 };
+/** Who brings it in a gang of so many: the fifth man brings the muffler; in a gang of four, as nearly all are, there is none, and until 26 December it lay on the floor untouched and came on the car by itself (F125). There the second man
+ *  brings it: he has just been at the left of the frame and works next at the very place where it goes on (GANG_PLACES). Estimate. */
+export const bringers = (id: string, gang: number): number[] => { const l = CREW[id]?.men.filter((m) => m < gang) ?? []; return l.length || id !== "muffler" || gang < 2 ? l : [1]; };
 /**
  * Heavy parts of 1913 that several men carry as one group: [a, l, facing (a, l)] of each man when the part is over its place
  * on the car (chassis-local, m). On the way from the kit every man keeps his place at the part. Men in the order in which a gang
@@ -122,7 +125,7 @@ export const HAUL_PACE = 0.45;
 /** And no faster than this on the average when the operation is short: beyond it side steps slide (m/s, estimate). */
 export const HAUL_TOP = 0.7;
 /** Where the hands of the man who brought it are on a part once it is on the car (chassis-local [a, l, h], on its surface as drawn). */
-export const ON_CAR: Readonly<Record<string, [number, number, number]>> = { radiator: [1.28, 0.1, 1], tank: [-0.25, 0.36, 0.85], muffler: [-0.35, -0.21, 0.57], dash: [0.54, -0.4, 0.95] };
+export const ON_CAR: Readonly<Record<string, [number, number, number]>> = { radiator: [1.28, 0.1, 1], tank: [-0.25, 0.36, 0.85], muffler: [-0.6, -0.21, 0.56] /* the point of operation 28, on the drawn part; before, his hands would have been 15 cm beside it (named.test.ts), but no man of a gang of four ever brought it */, dash: [0.54, -0.4, 0.95] };
 /** The carrier's timetable (ms before the part goes on): sets out for the kit, leaves with it, having spent `up` raising it; and how long his hands stay on it afterwards. Estimates. */
 export const CARRY = { go: 14000, lift: 7000, up: 900, hold: 2000 } as const;
 /** 1914: parts that a man takes from the stock beside the line when his operation begins, and puts on straight away (that he does it, and then: estimate). */

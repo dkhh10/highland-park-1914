@@ -12,10 +12,11 @@ import { atCar, atTable, FETCH, FETCH_STEPS, isFetched, type FetchPart } from ".
 import type { Spot } from "../handling";
 import { CLEAR_OF_HOIST, DROP, dropAt, dropPhase, hoistSpot, PLANK, plankAt } from "../hoist";
 import { PLACES_1914 } from "./places";
-import { FITS, type Need } from "./need";
+import { comesIn, FITS, type Need } from "./need";
+import { atPile, atStand, isMuffler, MUFFLER_STEPS, PILE_X, PUTS, SLOT } from "../muffle";
 import { FETCHED, fetchSide, HELD, FITTING_OPS, LINE_OPS, SIDE_SLOTS, opNumber, type Anchor, CARRY } from "./ops";
 import { B, CAR, EAST_THINGS, COLUMN_HALF, COLUMN_THINGS, COLUMN_X, COLUMN_Z, columnBox, HALL, NORTH, ZONES, carYOnRail, local, wx, wz } from "./plan";
-import type { P2 } from "./route";
+import { length, type P2 } from "./route";
 import { wayToKerb, type Way } from "./way";
 import { WheelCrew, type WheelMan } from "./wheels";
 
@@ -42,6 +43,26 @@ const roundColumns = (from: P2, way: P2[]): P2[] => way.flatMap((q, i) => roundC
 function besideCar(p: P2, q: P2): P2[] {
   if (Math.abs(p[1] - q[1]) < 0.25) return [q]; const X = B.lineX.reduce((a, b) => (Math.abs(b - q[0]) < Math.abs(a - q[0]) ? b : a)), lane = X + Math.sign(q[0] - X) * B.standOff, near = (x: number): boolean => (x - X) * Math.sign(q[0] - X) > 0 && Math.abs(x - X) < B.standOff - 0.1;
   return [...(near(p[0]) ? [[lane, p[1]] as P2] : []), ...(near(q[0]) ? [[lane, q[1]] as P2] : []), q];
+}
+
+/** Pace of three men with a frame (m/s, estimate). */
+const CARRY_PACE = 1.1;
+/** The rails of the lines begin so far south (z; cars/plant.ts draws 44 lengths of 8 ft from the end of the chain); nobody walks through them, or through the frame that waits on them: who has to get to the other side of a line goes round here (F159).
+ *  ROUND: his way in front of the rails; LANE: beside a line there, between the axles of the waiting frame (0.75 m) and the stock of axles (0.94 m at line 2) (m, estimates). FRONT: a frame between its three men is turned aside only here, so that the first of them does not walk into the rails. */
+const RAILS = B.southZ - (B.chainEndM - 44 * 2.4384) + 0.12, ROUND = RAILS + 0.85, LANE = 0.85, FRONT = RAILS + 1.35 + 0.6, FAR_IN = 14, /** middle of a man between rail and column, sideways (m from the line, estimate) */ SLIP = 0.58;
+/** Which line somebody stands beside, and on which side (0: at none, in front of the rails or in the west bay). */
+function atLine([x, z]: P2): { i: number; side: number } | null {
+  if (z > RAILS) return null; let i = 0; B.lineX.forEach((X, k) => { if (Math.abs(x - X) < Math.abs(x - B.lineX[i])) i = k; }); return Math.abs(x - B.lineX[i]) > 2.2 ? null : { i, side: Math.sign(x - B.lineX[i]) || 1 };
+}
+/** The way from p to q round the south ends of the lines where one lies between them; null: none does, or both are farther in than anybody goes round for. */
+function roundLines(p: P2, q: P2): P2[] | null {
+  const a = atLine(p), b = atLine(q), cut = [...B.lineX, B.lineX[2] - 1.95 /* the stock of axles west of line 3 */].some((X) => (X - p[0]) * (X - q[0]) < 0); if (!cut || Math.min(p[1], q[1]) < B.southZ - FAR_IN || p[1] > RAILS && q[1] > RAILS) return null;
+  const out = (e: { i: number; side: number } | null, [x, z]: P2): P2[] => {
+    if (z > RAILS) return []; if (!e) return [[x, z], [x, ROUND]]; const X = B.lineX[e.i], lane = X + e.side * LANE, c = COLUMN_X.find((k) => Math.abs(k - lane) < COLUMN_HALF + 0.45);
+    // where a row of columns stands beside the rail he slips by the first of them close to the rail and then goes over to its other side
+    const slip = X + e.side * SLIP; return c === undefined ? [[lane, z], [lane, ROUND]] : [[slip, z], [slip, Math.max(z, B.southZ + 1.75)], [c + e.side * (COLUMN_HALF + COLUMN_THINGS + 0.35), B.southZ + 3.2], [c + e.side * (COLUMN_HALF + COLUMN_THINGS + 0.35), ROUND]];
+  };
+  return [...out(a, p), ...out(b, q).reverse(), q];
 }
 
 function polyY(id: string, f: number): number { return polylineAt(CHASSIS_LAYOUT.transports.find((q) => q.id === id)!.path, f).Y; }
@@ -89,6 +110,10 @@ function boardStep(clock: number): { phase: keyof typeof BOARD_STEPS; u: number;
   throw new Error("no phase");
 }
 
+/** What this man brings to the car in his hands, and from which table: tank, dash and radiator (fetch.ts), and the muffler from the pile at his back (muffle.ts; on line 1 he has none there). */
+const brings = (s: { st: string; side: 1 | -1; line: number }): FetchPart | "muffler" | null => { const op = opNumber(s.st), p = FETCHED[op]; return op === 19 && PILE_X(s.line) !== null ? "muffler" : isFetched(p) && s.side === fetchSide(s.line) ? p : null; };
+const tableAt = (part: string, line: number): string => (part === "muffler" ? `${line}.muffler` : `${line === 3}.${part}`);
+
 export class ChoreoB {
   readonly agents = new Map<string, Agent>();
   readonly men: Agent[] = [];
@@ -115,6 +140,8 @@ export class ChoreoB {
   private hands = new Map<string, { have: boolean; at: number; /** Since when he puts it on, where he stands for it, and the car. */ seat?: { t: number; spot: Spot; car: number }; /** Where he puts it on: his neighbours make room there. */ put?: Spot }>();
   /** Table and part -> the man who takes one down there. */
   private atTable = new Map<string, string>();
+  /** Which layer of its pile the muffler man of each line takes from next (muffle.ts). */
+  private readonly layer = [2, 2, 2, 2];
   /** Where the visitor stands, when he walks. */
   guest: { x: number; z: number } | null = null;
   private readonly given = new Map<number, Set<string>>();
@@ -234,7 +261,7 @@ const front = before(u.id, R.x, R.s);
       const jumped = Math.hypot(x - c.tx, z - c.tz) > 0.4;
       if (c.mode !== mode || c.line !== line || jumped) {
         // round the south ends of the lines when a frame is carried to its head
-        if (mode === "head" && c.mode !== "head") c.path = [[x, z]];
+        if (mode === "head") c.path = Math.abs(x - c.x) > 0.5 ? [[c.x, FRONT], [x, FRONT], [x, z]] : [[x, z]];
       }
       c.mode = mode; c.line = line; c.order = ord; c.tx = x; c.ty = y; c.tz = z; c.ride = side;
       if (u.stage !== undefined) c.stage = u.stage ?? null;
@@ -244,14 +271,14 @@ const front = before(u.id, R.x, R.s);
         c.x = x; c.y = y; c.z = z; c.v = 0;
       } else if (D > 0.02 && mode !== "line") {
         const carried = mode === "head", held = carried && (this.fetch !== c.id || !this.carriersAt(c));
-        const want = held ? 0 : Math.min(carried ? 0.8 : 0.45, D * 1.6 + 0.03);
+        if (carried && !c.path.length) c.path = [[x, z]]; const far = carried ? length([c.x, c.z], c.path) : D;
+        const want = held ? 0 : Math.min(carried ? CARRY_PACE : 0.45, far * 1.6 + 0.03);
         c.v += Math.max(-1.5 * dt, Math.min(0.8 * dt, want - c.v));
-        const s = Math.min(D, c.v * dt);
-        // a carried frame leaves the stack southwards, then crosses in front of the lines
-        const south = carried && Math.abs(dz) > 0.02 && Math.abs(dx) > 0.5;
-        if (south) c.z += Math.sign(dz) * Math.min(Math.abs(dz), s);
-        else { c.x += (dx / D) * s; c.z += (dz / D) * s; }
-        const carryY = carried && D > 0.6 ? 0.95 - FRAME_ABOVE_TYRE : y;
+        // a carried frame leaves the stack southwards, crosses in front of the rails and comes in over them from the south
+        let s = Math.min(far, c.v * dt);
+        if (!carried) { c.x += (dx / D) * s; c.z += (dz / D) * s; }
+        else while (s > 0 && c.path.length) { const [px, pz] = c.path[0], L = Math.hypot(px - c.x, pz - c.z); if (L <= s) { c.x = px; c.z = pz; s -= L; if (c.path.length > 1) c.path.shift(); else break; } else { c.x += ((px - c.x) / L) * s; c.z += ((pz - c.z) / L) * s; break; } }
+        const carryY = carried && far > 0.6 ? 0.95 - FRAME_ABOVE_TYRE : y;
         c.y += Math.max(-0.5 * dt, Math.min(0.5 * dt, carryY - c.y));
       } else if (D > 0.02) {
         // onto the rails: pushed the last metres, then with the chain
@@ -304,7 +331,7 @@ const front = before(u.id, R.x, R.s);
   /** What happens to them later is outside the simulation: they are gone when no visitor is near, or the farthest when all places are taken. */
   private clearKerb(): void {
     const l = this.out.filter((o) => o.phase === "parked" && ![...this.drive.values()].some((d) => d.out === o)).sort((a, b) => b.place - a.place), g = this.guest;
-    if (l.length > 3) this.out.splice(this.out.indexOf(l[0]), 1);
+    if (l.length > 3) { const from = (o: Out): number => (g ? Math.hypot(o.x - g.x, o.z - g.z) : o.place); this.out.splice(this.out.indexOf(l.reduce((a, o) => (from(o) > from(a) ? o : a))), 1); } // the one farthest from the visitor, not the one beside which he stands
     if (g) this.out = this.out.filter((o) => !l.includes(o) || Math.hypot(o.x - g.x, o.z - g.z) < 45);
   }
   private moveOut(t: number, dt: number): void {
@@ -400,8 +427,8 @@ const front = before(u.id, R.x, R.s);
     for (const line of [1, 2, 3] as const) for (const side of [1, -1] as const) {
       const row = this.rows[line * 2 + (side === 1 ? 0 : 1)].map((s) => { const q = this.seatS(s, t, W.get(s.m)); const w = W.get(s.m);
         const h = H.get(s.m) ?? null;
-        const lift = opNumber(s.st) === 10 ? this.hoistCar(s, W.get(s.m)) : null, dash = FETCHED[opNumber(s.st)] === "dash" && !!this.hands.get(s.m) && (this.atTable.get(`${line === 3}.dash`) === s.m || !!this.agents.get(s.m)?.goal?.handling),
-          put = lift ? hoistSpot(s.side > 0 ? 0 : 1, lift) : this.hands.get(s.m)?.put ?? (dash ? atTable("dash", line, s.side) : undefined); // from the table on his neighbours leave him room, not only at the car (F90)
+        const lift = opNumber(s.st) === 10 ? this.hoistCar(s, W.get(s.m)) : null, long = brings(s), dash = (long === "dash" || isMuffler(long ?? undefined)) && !!this.hands.get(s.m) && (this.atTable.get(tableAt(long!, line)) === s.m || !!this.agents.get(s.m)?.goal?.handling),
+          put = lift ? hoistSpot(s.side > 0 ? 0 : 1, lift) : this.hands.get(s.m)?.put ?? (dash ? (long === "dash" ? atTable("dash", line, s.side) : atPile(line)) : undefined); // from the table on his neighbours leave him room, not only at the car (F90)
         const firm = !h && !put && !!q.on && w?.state === "working" && s.anchor.stand !== undefined; // out of his place he would work through the wheel: his neighbour makes room
         return { s, w, lift, firm, at: h ? B.southZ - h.z : put ? B.southZ - put.z : q.s, on: q.on, next: q.next, car: q.car, h, dash, pin: !!(h || put) };
       });
@@ -476,7 +503,7 @@ const front = before(u.id, R.x, R.s);
         if (r.lift) this.atHoist(r.s, out.get(r.s.m)!, r.lift, t, line);
         // the other man of operation 18 stands back, upright, from when it comes to the car until it is down on the frame: bent over it he had the steering wheel in his head (F90)
         else if (FETCHED[opNumber(r.s.st)] === "dash" && side !== fetchSide(line) && r.on && op && this.dashComes(r.on.id)) Object.assign(out.get(r.s.m)!, { x: x - side * BACK, action: "wait", target: null, posture: undefined });
-        if (side === fetchSide(line)) { if (isFetched(FETCHED[opNumber(r.s.st)])) this.fetchInHand(r.s, out.get(r.s.m)!, r.on, w, t, line); }
+        if (brings(r.s)) this.fetchInHand(r.s, out.get(r.s.m)!, r.on, w, t, line);
       });
     }
     // operation 3 fetches the next frame from the stack when its chassis is done
@@ -484,10 +511,11 @@ const front = before(u.id, R.x, R.s);
       const c = this.fetching(line);
       const team = this.carryTeam(line);
       if (c && team.every((s) => W.get(s.m)?.state !== "working")) {
-      const slots: P2[] = [[1.35, 0.62], [-1.35, 0.62], [0, -0.62]];
+      // two of them on the side of the line where two have their places: they put it down on the rails and stand on their own side of them
+      const two = team.filter((q) => q.side === 1).length > 1 ? 1 : -1, slots = team.map((q, i): P2 => q.side === two ? [team.slice(0, i).some((o) => o.side === two) ? -1.35 : 1.35, two * 0.62] : [0, -two * 0.62]);
       team.forEach((s, i) => {
-        const [a, l] = slots[i % 3], [gx, gz] = local(c.x, c.z, NORTH, a, l), near = this.carriersAt(c);
-        const dir = near ? faceTo(c.x, c.z, c.tx, c.tz) : faceTo(gx, gz, c.x, c.z);
+        const [a, l] = slots[i], [gx, gz] = local(c.x, c.z, NORTH, a, l), near = this.carriersAt(c);
+        const next = c.path[0] ?? [c.tx, c.tz], dir = near ? faceTo(c.x, c.z, next[0], next[1]) : faceTo(gx, gz, c.x, c.z);
         out.set(s.m, { key: `carry:${c.id}:${near}`, x: gx, z: gz, heading: dir, action: "work", going: near ? "carry" : "walk", reach: "waist", op: "chassis.B.op03.work", progress: -1, target: ((q: P2): [number, number, number] => [q[0], c.y + FRAME_ABOVE_TYRE + 0.06, q[1]])(local(c.x, c.z, NORTH, a * 0.95, Math.sign(l) * 0.3)) /* under the side member as drawn, not the air in the middle of the frame */, carrying: near ? "frame" : null, track: near, max: 1.8, via: near ? undefined : this.southRound(s.m, gx, gz) });
       });
       }
@@ -548,9 +576,9 @@ const front = before(u.id, R.x, R.s);
    * The operation keeps its time. Until then he waits with empty hands: nobody holds a radiator while a car comes nearer at the pace of the chain.
    */
   private fetchInHand(s: Seat, g: Goal, on: Car | null, w: WorkerView | undefined, t: number, line: 1 | 2 | 3): void {
-    const part = FETCHED[opNumber(s.st)] as FetchPart, at = s.side > 0 ? "l" : "r", S = FETCH_STEPS, op = w?.op;
+    const part = brings(s)!, pipe = part === "muffler", at = pipe ? "kit" : s.side > 0 ? "l" : "r", S = pipe ? MUFFLER_STEPS : FETCH_STEPS, op = w?.op;
     const has = (id: number) => this.given.get(id)?.has(part) ?? false, give = (id: number) => (this.given.get(id) ?? this.given.set(id, new Set()).get(id)!).add(part);
-    const hold = (phase: Handling["phase"], u: number, sec: number, carId: number): void => { g.handling = { part, at, slot: 0, crew: 1, phase, u, ms: sec * 1000, carId }; g.carrying = null; g.reach = "waist"; g.going = "carry"; if (part === "dash") g.round = s.side; };
+    const hold = (phase: Handling["phase"], u: number, sec: number, carId: number): void => { g.handling = { part, at, slot: pipe ? SLOT(this.layer[line]) : 0, crew: 1, phase, u, ms: sec * 1000, carId }; g.carrying = null; g.reach = "waist"; g.going = "carry"; if (part === "dash") g.round = s.side; };
     let q = this.hands.get(s.m);
     if (!q) { this.hands.set(s.m, (q = { have: false, at: -1 })); if (on && op && t - op.startT > FETCH_LATE) give(on.id); } // seen for the first time in the middle of it: the part is on
     const a = this.agents.get(s.m)!, stands = (p: Spot) => !a.moving && Math.hypot(a.x - p.x, a.z - p.z) < 0.05;
@@ -561,13 +589,13 @@ const front = before(u.id, R.x, R.s);
         if (e < S.seat) hold("seat", e / S.seat, S.seat, id); else { give(id); q.have = false; hold("release", (e - S.seat) / S.release, S.release, id); }
         return;
       }
-      give(id); q.have = false; q.at = -1; q.seat = q.put = undefined;
+      give(id); q.have = false; q.at = -1; q.seat = q.put = undefined; if (pipe) this.layer[line] = (this.layer[line] + 2) % 3;
     }
     if (q.have) {
       hold("move", 0, 1, on && !has(on.id) ? on.id : -1);
       if (!on || has(on.id)) return;
       // where the car will be when the part goes home
-      const v = this.lineAt(`chassis.B.line${line}`, t).v, spot = atCar(part, { x: on.x, z: on.z - v * (S.seat / 2), heading: NORTH }, s.side);
+      const v = this.lineAt(`chassis.B.line${line}`, t).v, to = { x: on.x, z: on.z - v * (S.seat / 2), heading: NORTH }, spot = part === "muffler" ? atStand({ ...to, y: 0 }, PUTS) : atCar(part, to, s.side);
       Object.assign(g, { ...spot, key: `put:${on.id}`, action: "wait", target: null, via: this.pastWheel(spot, on, a) }); q.put = spot;
       // he turns to the car with the part at his body first: whoever starts before that puts it on sideways, one arm short
       if (stands(spot) && Math.cos(a.heading - spot.heading) > Math.cos(FACING)) { q.seat = { t, spot: { x: a.x, z: a.z, heading: spot.heading }, car: on.id }; hold("seat", 0, S.seat, on.id); Object.assign(g, { fixed: true, action: "work", target: [on.x, 0.85, a.z], ...q.seat.spot }); }
@@ -577,11 +605,11 @@ const front = before(u.id, R.x, R.s);
     if (!on || !op || has(on.id)) return; // he waits for his car, or works on what he has put on
     // one at a time, or two men would lift the same piece; the other waits until he has gone
     Object.assign(g, { action: "wait", target: null });
-    const table = `${line === 3}.${part}`, there = this.atTable.get(table), man = there && this.hands.get(there);
+    const table = tableAt(part, line), there = this.atTable.get(table), man = there && this.hands.get(there);
     if (there && there !== s.m && man && !man.have) return;
     this.atTable.set(table, s.m);
-    const spot = atTable(part, line, s.side);
-    Object.assign(g, { ...spot, key: `fetch:${s.m}`, action: "work", reach: "waist", target: [spot.x - s.side * FETCH[part].table, FETCH[part].high, spot.z], carrying: null, going: "walk" });
+    const spot = part === "muffler" ? atPile(line) : atTable(part, line, s.side);
+    Object.assign(g, { ...spot, key: `fetch:${s.m}`, action: "work", reach: "waist", target: part === "muffler" ? [spot.x + 0.5, 0.45, spot.z] : [spot.x - s.side * FETCH[part].table, FETCH[part].high, spot.z], carrying: null, going: "walk" });
     if (q.at < 0 && !stands(spot)) return;
     if (q.at < 0) q.at = t;
     const e = (t - q.at) / 1000;
@@ -603,8 +631,7 @@ const front = before(u.id, R.x, R.s);
     return line === 3 ? B.lineX[2] - 1.75 : (B.lineX[0] + B.lineX[1]) / 2;
   }
   private southRound(m: string, x: number, z: number): P2[] {
-    const a = this.agents.get(m)!, zs = B.southZ + 6.4;
-    return a.z > B.southZ + 1 ? [[x, a.z]] : [[a.x, zs], [x, zs]].filter((p) => Math.abs(p[1] - z) > 0.3 || p[0] !== x) as P2[];
+    const a = this.agents.get(m)!, p: P2 = [a.x, a.z], w = roundLines(p, [x, z]); return w ? w.slice(0, -1) : [];
   }
 
   frame(t: number, dt: number, _seen = true): void {
@@ -628,7 +655,7 @@ const front = before(u.id, R.x, R.s);
         const d = Math.hypot(g.x - a.x, g.z - a.z), on = a.goal?.key === g.key && !a.moving && Math.abs(a.y - g.y!) < 0.1, k = on || d < 0.04 || d < CLIMB * dt ? 1 : (CLIMB * dt) / d, up = Math.min(1, (d * (1 - k)) / (BESIDE - SEAT[1]));
         a.goal = g; a.path = []; a.left = 0; a.v = 0; a.moving = k < 1; // a step up, not a man who sits already
         a.x += (g.x - a.x) * k; a.z += (g.z - a.z) * k; a.y = g.y! * (1 - up * up * (3 - 2 * up)); a.heading = turnTo(a.heading, g.heading, 4 * dt);
-      } else { a.step(g.via ? { ...g, via: roundColumns([a.x, a.z], [...g.via, [g.x, g.z]]).slice(0, -1) } : g, t, dt, (p, q) => (g.key.startsWith("line:") ? roundColumns(p, besideCar(p, q)) : roundColumn(p, q))); if (a.inside && !this.close.has(a.id) && !this.boxes.some((b) => a.x > b.x0 - 0.12 && a.x < b.x1 + 0.12 && a.z > b.z0 - 0.12 && a.z < b.z1 + 0.12)) a.inside = false; }
+      } else { a.step(g.via ? { ...g, via: roundColumns([a.x, a.z], [...g.via, [g.x, g.z]]).slice(0, -1) } : g, t, dt, (p, q) => (g.key.startsWith("line:") ? roundLines(p, q) ?? roundColumns(p, besideCar(p, q)) : roundColumn(p, q))); if (a.inside && !this.close.has(a.id) && !this.boxes.some((b) => a.x > b.x0 - 0.12 && a.x < b.x1 + 0.12 && a.z > b.z0 - 0.12 && a.z < b.z1 + 0.12)) a.inside = false; }
       if (g.y === undefined) a.y = plankAt(a.x, a.z);
       const sit = g.key.startsWith("sit:");
       a.write(dt > 0 && !this.jump ? Math.hypot(a.x - x0, a.z - z0) / dt : 0);
@@ -652,21 +679,24 @@ const front = before(u.id, R.x, R.s);
   }
 
   /** What stands in front of a car now, for whoever follows it (need.ts); null when it is not on a line or on its way out. Reads only. */
+  /** Seconds until a finished car, so far along its line (m), has left the chain and stands on the starting drive. */
+  private toEnd(at: number, line: number, t: number): number | null { const v = this.lineAt(`chassis.B.line${line}`, t).v; return v > 0 ? Math.max(0, B.chainEndM - at) / v + Math.max(0, B.starterM - Math.max(at, B.chainEndM)) / 0.55 : null; }
   about(unit: number, t: number, _fresh = false): Need | null {
     const v = this.view; if (!v) return null;
     const o = this.out.find((q) => q.id === unit), base = { unit, year: "1914" as const, missing: null, crew: "here" as const };
-    if (o) { const m = o.driver ? [o.driver] : [], d = o.driver ? this.drive.get(o.driver) : undefined; return { ...base, x: o.x, y: o.y, z: o.z, heading: o.heading, op: 0, size: 1, part: "out", at: [o.x, 0.8, o.z], place: "line", bring: m, fit: m, going: o.phase === "drive" || o.phase === "parked" || d?.phase === "board", soon: null }; }
+    if (o) { const m = o.driver ? [o.driver] : [], gone = o.phase === "drive" && o.x > HALL.door.x + 1 && o.z > HALL.door.z + 12 /* down the street: as far as the car of 1913 when it counts as outside */, d = o.driver ? this.drive.get(o.driver) : undefined; return { ...base, x: o.x, y: o.y, z: o.z, heading: o.heading, op: 0, size: 1, part: "out", at: [o.x, 0.8, o.z], place: "line", bring: m, fit: m, going: o.phase === "drive" && o.s > 0.05, out: gone ? "parked" : o.phase === "drive" ? (o.s > 0.05 ? "rolls" /* also while it stands a moment before the door: the words turned three times there (F151) */ : "hands") : o.phase === "parked" ? "parked" : d?.phase === "board" ? "hands" : o.driver ? "comes" : o.phase === "ready" ? "waits" : "line", ...(o.phase === "drive" && o.s > 0.05 && o.v <= 0.02 ? { halts: true as const } : {}), soon: o.phase === "chain" ? this.toEnd(o.m + o.s, o.line, t) : d?.phase === "go" ? comesIn(this.agents.get(o.driver!)!, o) : null }; }
     const c = this.body.get(unit), l = c?.line as 1 | 2 | 3; if (!c || c.mode !== "line" || !l) return null;
     const d = B.southZ - c.z, line = `chassis.B.line${l}`, on = v.stations.filter((s) => s.unit === unit && s.op).sort((a, b) => a.op!.startT - b.op!.startT), number = (s: { op: { id: string } | null }) => opNumber(s.op?.id);
-    const has = this.given.get(unit), wheels = [...this.wheels.fitted(unit, t)].length, STAGES = FITS.map((f) => f.stage), past = STAGES.indexOf(c.stage === "front_guards" ? "axles" : c.stage ?? "");
-    const next = FITS.find((f, i) => i > past && !has?.has(f.part) && !(f.part === "wheels" && wheels >= 4) && !(f.part === "motor" && dropAt(c) >= DROP.down)); if (!next) return null;
-    const st = this.layout.stations.find((s) => s.transport === line && opNumber(s.ops[0]) === next.op), seats = [...this.seats.values()].filter((s) => s.line === l && opNumber(s.st) === next.op).sort((a, b) => a.k - b.k), men = seats.map((s) => s.m), works = on.some((s) => number(s) === next.op);
-    const mine = men.filter((m) => { const h = this.agents.get(m)?.pose.handling; return !!h && h.carId === unit; }), zone = st?.zone?.startM ?? ZONES[next.op]?.startM ?? d, { v: pace } = this.lineAt(line, t);
+    const has = this.given.get(unit), wheels = [...this.wheels.fitted(unit, t)].length, STAGES = FITS.map((f) => f.stage), past = STAGES.indexOf(c.stage === "front_guards" ? "axles" : c.stage === "pans" ? "muffler" : c.stage ?? "");
+    const next = FITS.find((f, i) => i > past && !has?.has(f.part) && !(f.part === "muffler" && PILE_X(l) === null) /* on the line by the windows the picture does not show how it gets there: it is not announced (F136) */ && !(f.part === "wheels" && wheels >= 4) && !(f.part === "motor" && dropAt(c) >= DROP.down));
+    if (!next || next.part === "out") return { ...base, x: c.x, y: c.y, z: c.z, heading: c.heading, op: 0, size: 1, part: "out", at: [c.x, 0.9, c.z], place: "line", bring: [], fit: [], going: false, out: "line", soon: this.toEnd(d, l, t) }; // operation 45 is counted, and over, while the car is still on the chain; its driver gets on at the end of the line. Until 26 December the car was then without words for minutes, or said to drive out (F125)
+    const st = this.layout.stations.find((s) => s.transport === line && opNumber(s.ops[0]) === next.op), seats = [...this.seats.values()].filter((s) => s.line === l && opNumber(s.st) === next.op).sort((a, b) => a.k - b.k), men = seats.map((s) => s.m), begun = on.some((s) => number(s) === next.op), busy = (op: number): boolean => _fresh || v.stations.some((s) => s.unit === unit && s.op && number(s) === op) && [...this.seats.values()].some((s) => { if (s.line !== l || opNumber(s.st) !== op) return false; const p = this.agents.get(s.m)!.pose; return (p.action === "work" || !!p.handling && p.handling.phase !== "reach") && Math.hypot(p.x - c.x, p.z - c.z) < 3.2; });
+    const mine = men.filter((m) => { const h = this.agents.get(m)?.pose.handling; return !!h && h.carId === unit && h.phase !== "reach" && h.phase !== "release"; }), works = mine.length > 0 || (begun && (busy(next.op) || (next.part === "wheels" && wheels > 0))) /* said only while hands are seen at it (F125) */, zone = st?.zone?.startM ?? ZONES[next.op]?.startM ?? d, { v: pace } = this.lineAt(line, t);
     const zoneX = B.lineX[l - 1], hand = mine.map((m) => this.agents.get(m)!), pile = this.piles.find((q) => (next.part === "motor" ? /motors/ : next.part === "tank" ? /tanks/ : next.part === "dash" ? /dashes/ : next.part === "radiator" ? /radiators/ : next.part === "muffler" ? /mufflers/ : /^$/).test(q.id) && (!/\.L\d\./.test(q.id) || q.id.includes(`.L${l}.`)));
     const side = fetchSide(l), table = next.part === "tank" || next.part === "dash" || next.part === "radiator" ? atTable(next.part, l, side) : null, first = this.agents.get(men[0] ?? "");
     const at: Need["at"] = hand.length ? [hand.reduce((a, m) => a + m.x, 0) / hand.length, 1, hand.reduce((a, m) => a + m.z, 0) / hand.length] : works ? [c.x, 0.9, c.z] : table ? [table.x - side * 0.6, 1, table.z] : pile ? [pile.x, 0.7, pile.z] : first ? [(first.x + zoneX) / 2, 0.9, first.z] : [zoneX, 0.9, B.southZ - zone];
     const fit = isFetched(FETCHED[next.op]) ? seats.filter((s) => s.side === side).slice(0, 1).map((s) => s.m) : men;
-    return { ...base, x: c.x, y: c.y, z: c.z, heading: c.heading, op: number(on.find((s) => number(s) === next.op) ?? on[0] ?? { op: null }), size: men.length, part: next.part, busy: !works && men.some((m) => v.workers.find((w) => w.id === m)?.state === "working"), at, place: hand.length || works ? "hands" : table ? "table" : "line", bring: mine, fit, going: works || hand.length > 0, soon: works || hand.length ? 0 : pace > 0 ? Math.max(0, (zone - d) / pace) : null };
+    return { ...base, x: c.x, y: c.y, z: c.z, heading: c.heading, op: works ? next.op : number(on.find((s) => number(s) !== next.op && busy(number(s))) ?? { op: null }), size: men.length, part: next.part, busy: !begun && men.some((m) => v.workers.find((w) => w.id === m)?.state === "working"), at, place: hand.length || works ? "hands" : table ? "table" : "line", bring: mine, fit, going: works || hand.length > 0, soon: begun || hand.length ? 0 : pace > 0 ? Math.max(0, (zone - d) / pace) : null };
   }
 
   /** The operation shown on each car: one that fits a part before the others, else the one that started first. Its share never runs back. */

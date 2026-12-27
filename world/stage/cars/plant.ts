@@ -13,6 +13,7 @@ import { ROW_FULL, ROW_PITCH, WHEEL, rowPlace } from "../handling";
 import { AXLE_Z, IN, ease, carMatrix, groupsOf, runOut } from "./car";
 import { Supply } from "./supply";
 import { deckMatrix, deckOf, kitBase, onFloor, onTruck, SKID, slots } from "../deliver";
+import { KIT_TURN, pieceOf } from "../muffle";
 import type { Sees } from "../eyes";
 
 export type Put = (part: string, key: string | number, m: THREE.Matrix4, seed: number, dirt?: number, old?: THREE.Matrix4) => void;
@@ -104,7 +105,7 @@ export class Loads {
         const row = i < 5 ? 0 : i < 9 ? 1 : 2, n = row ? i - (row === 1 ? 5 : 9) : i;
         return this.group(["tank"], pose((n - (4 - row) / 2) * 11, j(1, 1), row * 9.4));
       }
-      case "muffler": return kit ? this.group(["muffler"], pose(0, 0, 0, 0, 0, 4)) : this.group(["muffler"], pose(j(1, 2), ((i % 4) - 1.5) * 7.4, (where === "floor" ? 3.5 : 0) + (i >> 2) * 6.6, 0, 0, i % 2 ? 180 : 0));
+      case "muffler": return kit ? this.group(["muffler"], pose(0, 0, 0, 0, 0, KIT_TURN)) : this.group(["muffler"], pose(where === "floor" && i % 4 === 3 ? 0 /* the row he takes from lies as muffle.ts says */ : j(1, 2), ((i % 4) - 1.5) * 7.4, (where === "floor" ? 3.5 : 0) + (i >> 2) * 6.6, 0, 0, i % 2 ? 180 : 0));
       case "small_parts": {
         const out: Item[] = [["crate", kit ? pose(4, 0, 0, 0, 0, 78) : pose((i % 4 - 1.5) * 15, 0, (i >> 2) * 9.4, 0, 0, 90)]];
         if (kit) out.push(...this.group(["pans"], pose(-24, 0, 0, 0, 0, 70)), ["irons", pose(-46, 2, 0, 0, 0, 78)]);
@@ -154,7 +155,7 @@ export class Plant {
     this.supply = new Supply(loads, put, (items) => this.hidden(items, true));
     this.fixed = { "1913": [], "1914": this.lines() };
   }
-  forget(): void { this.supply.forget(); this.odo.clear(); this.roll.clear(); this.kitAt.clear(); this.taken.clear(); this.shown.clear(); this.left.clear(); this.running = false; for (const h of this.hoists) { h.id = -1; h.r = -1; h.floor = []; h.next = -1; h.at = 0; } }
+  forget(): void { this.supply.forget(); this.odo.clear(); this.roll.clear(); this.kitAt.clear(); this.taken.clear(); this.missing.clear(); this.shown.clear(); this.left.clear(); this.running = false; for (const h of this.hoists) { h.id = -1; h.r = -1; h.floor = []; h.next = -1; h.at = 0; } }
   /** Units drawn of a stock at which nobody of the simulation is seen to lay down or to take away (axles, mufflers): it changes, unit by unit from the top, only where the visitor does not see it. */
   private readonly shown = new Map<string, number>();
   private shelf(key: string, want: number, fast: boolean, at: (i: number) => (readonly [string, THREE.Matrix4])[]): number {
@@ -162,6 +163,11 @@ export class Plant {
     while (n < want && this.hidden(at(n), true)) n++; while (n > want && this.hidden(at(n - 1), true)) n--;
     this.shown.set(key, n); return n;
   }
+  /** Mufflers of 1914 that are gone from the row of the pile next to the man, by pile (its x, to the metre) and layer (muffle.ts). Nobody of the simulation is seen to bring new ones: they lie there again when the visitor does not see the place. */
+  private readonly missing = new Set<string>();
+  /** The man at x lifts the one of this layer. Were others above it still missing from the last round, they stay so. */
+  takeMuffler(x: number, layer: number): void { if (layer === 2) for (const k of [...this.missing]) if (k.startsWith(`${this.pileOf(x)}/`)) this.missing.delete(k); this.missing.add(`${this.pileOf(x)}/${layer}`); }
+  private pileOf(x: number): number { return Math.round(Math.min(...B.lineX.map((l) => Math.abs(l - 1.75 - x) < 1.2 ? l : 999)) * 10); }
   /** 1913: cans, crates, irons and pans have no hands that take them up either: they lie on until the visitor does not see the place, or until the next ones come there. */
   private readonly left = new Map<string, { items: [string, THREE.Matrix4][]; seed: number }>();
   private items(list: Item[], base: THREE.Matrix4, key: string, seed: number): void {
@@ -325,7 +331,10 @@ export class Plant {
       case "tank": case "dash": case "radiator": this.supply.stock(comp, p, f, block); break;
       case "muffler": {
         const base = along(0); for (const e of [-20, 20]) this.put("bearer", `${key}/b${e}`, N.multiplyMatrices(base, pose(e, 0, 0)).multiply(new THREE.Matrix4().makeScale(0.55, 1, 1)), hash(e));
-        for (let i = 0, m = stack(base); i < m; i++) unit(i, base); box(0.4, -0.8, 0.8); break;
+        const own = this.pileOf(p.x), at3 = (i: number) => this.loads.unit(comp, i, "floor").map(([part, m]) => [part, new THREE.Matrix4().multiplyMatrices(base, m)] as [string, THREE.Matrix4]);
+        for (let i = 0, m = Math.min(15, stack(base)); i < m; i++) if (i % 4 !== 3) unit(i, base);
+        for (const l of [0, 1, 2]) { const i = pieceOf(l), k = `${own}/${l}`; if (this.missing.has(k) && (f.dt * f.speed > 2 || (!this.missing.has(`${own}/${l - 1}`) && this.hidden(at3(i), true)))) this.missing.delete(k); if (!this.missing.has(k)) unit(i, base); }
+        box(0.4, -0.8, 0.8); break;
       }
       case "wheels": case "wheel": this.row(p, block); break;
       case "motor": this.motors(p, f, block); break;

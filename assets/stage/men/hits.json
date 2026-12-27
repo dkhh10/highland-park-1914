@@ -5,13 +5,13 @@
    "seconds": 1.133,
    "hits": [
     {
-     "phase": 0.265,
+     "phase": 0.29,
      "hand": "R",
      "kind": "heel",
      "gain": -1.0
     },
     {
-     "phase": 0.706,
+     "phase": 0.79,
      "hand": "L",
      "kind": "heel",
      "gain": 0.0
@@ -22,13 +22,13 @@
    "seconds": 1.133,
    "hits": [
     {
-     "phase": 0.265,
+     "phase": 0.29,
      "hand": "R",
      "kind": "heel",
      "gain": -1.0
     },
     {
-     "phase": 0.706,
+     "phase": 0.79,
      "hand": "L",
      "kind": "heel",
      "gain": 0.0
@@ -39,13 +39,13 @@
    "seconds": 1.367,
    "hits": [
     {
-     "phase": 0.244,
+     "phase": 0.3,
      "hand": "R",
      "kind": "heel",
      "gain": -1.0
     },
     {
-     "phase": 0.707,
+     "phase": 0.8,
      "hand": "L",
      "kind": "heel",
      "gain": 0.0
@@ -481,14 +481,14 @@
    "seconds": 0.933,
    "hits": [
     {
-     "phase": 0.4,
-     "hand": "L",
+     "phase": 0.06,
+     "hand": "R",
      "kind": "heel",
      "gain": -3.0
     },
     {
-     "phase": 0.9,
-     "hand": "R",
+     "phase": 0.56,
+     "hand": "L",
      "kind": "heel",
      "gain": -3.0
     }
@@ -498,13 +498,13 @@
    "seconds": 1.333,
    "hits": [
     {
-     "phase": 0.25,
+     "phase": 0.3,
      "hand": "R",
      "kind": "heel",
      "gain": -1.0
     },
     {
-     "phase": 0.7,
+     "phase": 0.8,
      "hand": "L",
      "kind": "heel",
      "gain": 0.0
@@ -538,13 +538,13 @@
    "seconds": 1.333,
    "hits": [
     {
-     "phase": 0.25,
+     "phase": 0.3,
      "hand": "L",
      "kind": "heel",
      "gain": 0.0
     },
     {
-     "phase": 0.7,
+     "phase": 0.8,
      "hand": "R",
      "kind": "heel",
      "gain": -1.0
@@ -630,13 +630,13 @@
    "seconds": 1.367,
    "hits": [
     {
-     "phase": 0.244,
+     "phase": 0.27,
      "hand": "R",
      "kind": "heel",
      "gain": -1.0
     },
     {
-     "phase": 0.707,
+     "phase": 0.77,
      "hand": "L",
      "kind": "heel",
      "gain": 0.0
@@ -647,13 +647,13 @@
    "seconds": 1.467,
    "hits": [
     {
-     "phase": 0.25,
+     "phase": 0.29,
      "hand": "R",
      "kind": "heel",
      "gain": -1.0
     },
     {
-     "phase": 0.705,
+     "phase": 0.79,
      "hand": "L",
      "kind": "heel",
      "gain": 0.0
@@ -686,13 +686,13 @@
    "seconds": 1.267,
    "hits": [
     {
-     "phase": 0.263,
+     "phase": 0.29,
      "hand": "R",
      "kind": "heel",
      "gain": -1.0
     },
     {
-     "phase": 0.711,
+     "phase": 0.79,
      "hand": "L",
      "kind": "heel",
      "gain": 0.0
@@ -725,13 +725,13 @@
    "seconds": 1.267,
    "hits": [
     {
-     "phase": 0.263,
+     "phase": 0.31,
      "hand": "L",
      "kind": "heel",
      "gain": 0.0
     },
     {
-     "phase": 0.711,
+     "phase": 0.81,
      "hand": "R",
      "kind": "heel",
      "gain": -1.0
@@ -742,13 +742,13 @@
    "seconds": 1.233,
    "hits": [
     {
-     "phase": 0.216,
+     "phase": 0.28,
      "hand": "R",
      "kind": "heel",
      "gain": -1.0
     },
     {
-     "phase": 0.703,
+     "phase": 0.78,
      "hand": "L",
      "kind": "heel",
      "gain": 0.0
@@ -961,13 +961,13 @@
    "seconds": 1.0,
    "hits": [
     {
-     "phase": 0.333,
+     "phase": 0.233,
      "hand": "L",
      "kind": "heel",
      "gain": 0.0
     },
     {
-     "phase": 0.867,
+     "phase": 0.733,
      "hand": "R",
      "kind": "heel",
      "gain": -1.0
@@ -989,13 +989,13 @@
    "seconds": 1.133,
    "hits": [
     {
-     "phase": 0.265,
+     "phase": 0.29,
      "hand": "R",
      "kind": "heel",
      "gain": -1.0
     },
     {
-     "phase": 0.706,
+     "phase": 0.79,
      "hand": "L",
      "kind": "heel",
      "gain": 0.0
@@ -1028,13 +1028,13 @@
    "seconds": 0.8,
    "hits": [
     {
-     "phase": 0.333,
+     "phase": 0.4,
      "hand": "L",
      "kind": "heel",
      "gain": 0.0
     },
     {
-     "phase": 0.833,
+     "phase": 0.9,
      "hand": "R",
      "kind": "heel",
      "gain": -1.0

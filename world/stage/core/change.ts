@@ -50,6 +50,13 @@ const front = (q: number): number => (q <= 0 ? -Infinity : q >= 1 ? Infinity : 2
 /** The men come so much later than the cars (share of the wave). */
 const AFTER = 0.35;
 const SHORT: Step[] = [{ at: 0, do: "turn", over: 1.1, far: 2.2 }];
+/**
+ * The free walk (F139): the other year comes with its men and cars at once, in one wave down the hall that takes a quarter of a second at any one place, so that nobody is
+ * seen half there for longer. Before, the hall stood empty for 3 to 5 s. The first time the few words over the picture get their time before the page takes up its panel again.
+ */
+const WHOLE: Step[] = [{ at: 0.35, do: "turn", over: 1.7, far: 6 }], TAIL = 2.4;
+/** With a car of his own: the old year goes on in front of him until the other plant is there; then one dissolve to his car in the other year, at work. No way through the hall: it led through beams and columns. */
+const ACROSS: Step[] = [{ at: 0.02, do: "turn", over: 0.9, far: 0 }];
 /** The clock never stands quite still: a speed of nought has no meaning for the modules. */
 const CREEP = 0.02;
 const ease = (x: number) => { const q = Math.max(0, Math.min(1, x)); return q * q * (3 - 2 * q); };
@@ -75,15 +82,18 @@ export class Change {
   /** While true the hall stands empty and the turn waits. */
   gate = false;
   constructor(private readonly hand: Stagehand) {}
+  private get whole(): boolean { return this.steps === WHOLE || this.steps === ACROSS; }
   private get walked(): boolean { return this.steps === RIDDEN || this.keeps.has(this.steps); }
 
   get running(): boolean { return this.t >= 0; }
   /** Seconds since the key, -1 when nothing changes. */
   get time(): number { return this.t; }
   /** The visitor stands while the hall changes: the held picture follows his head, not his feet. */
-  get rooted(): boolean { return this.running && !this.keeps.has(this.steps) && this.steps[0].do !== undefined && this.next > 0 && this.t < this.last.at + this.last.over * 0.7; }
+  get rooted(): boolean { return this.running && this.steps !== ACROSS && !this.keeps.has(this.steps) && this.steps[0].do !== undefined && this.next > 0 && this.t < this.last.at + this.last.over * 0.7; }
   private get last(): Step { return this.steps[this.steps.length - 1]; }
-  private get end(): number { return this.steps === FULL ? this.last.at + 0.5 + WAKE : this.last.at + this.last.over; }
+  /** The hall is still changing: keys must wait. */
+  get turning(): boolean { return this.running && !(this.whole && this.next > 0 && this.t >= this.last.at + this.last.over); }
+  private get end(): number { return this.steps === WHOLE ? this.last.at + this.last.over + TAIL : this.steps === FULL ? this.last.at + 0.5 + WAKE : this.last.at + this.last.over; }
 
   start(to: Year, brief = false, ridden = false): void {
     if (this.running) { if (!this.gate) this.finish(); return; } // the key again: enough of it; not while the other plant is being got ready
@@ -93,6 +103,11 @@ export class Change {
   }
   /** The change that keeps the step of his car. */
   keep(to: Year): void { this.steps = kept(5); this.keeps.clear(); this.keeps.add(this.steps); this.known.add(to); this.to = to; this.t = 0; this.next = 0; this.gate = true; }
+  /** The key of the free walk without a car of his own. */
+  plain(to: Year, brief = false): void { if (this.running) return this.start(to); if (brief || this.known.has(to)) return this.start(to, true); this.begin(to, WHOLE); }
+  /** The key of the free walk with a car of his own; the turn waits for the gate. */
+  across(to: Year): void { this.begin(to, ACROSS); this.gate = true; }
+  private begin(to: Year, steps: Step[]): void { this.keeps.clear(); this.steps = steps; this.known.add(to); this.to = to; this.t = 0; this.next = 0; }
   /** Told in the turn: so long until the men and cars may come (s). */
   way(secs: number): void { this.steps[2].at = this.t + Math.max(1.05, secs); }
   /** From the turn until the men come the clock of the new plant stands: his way must not cost him the step. */
@@ -108,12 +123,12 @@ export class Change {
   /** Moves on; call before the frame is made. */
   advance(dt: number): void {
     if (!this.running) return;
-    this.t += dt; if (this.gate && this.keeps.has(this.steps) && this.next === 1) this.t = Math.min(this.t, this.steps[1].at - 0.02);
+    this.t += dt; if (this.gate && this.keeps.has(this.steps) && this.next === 1) this.t = Math.min(this.t, this.steps[1].at - 0.02); if (this.gate && this.steps === ACROSS) this.t = 0;
     while (this.next < this.steps.length && this.t >= this.steps[this.next].at) {
       const s = this.steps[this.next++];
       if (s.do !== "leave" && s.do !== "come") this.hand.hold();
       if (s.do === "men") this.men = false;
-      if (s.do === "turn") { this.hand.turn(this.to); this.men = this.cars = this.steps === SHORT; if (this.keeps.has(this.steps) && this.steps[2].at === Infinity) this.way(0); }
+      if (s.do === "turn") { this.hand.turn(this.to); this.men = this.cars = this.steps === SHORT || this.whole; if (this.keeps.has(this.steps) && this.steps[2].at === Infinity) this.way(0); }
       if (s.do === "cars") this.cars = true;
       if (s.do === "all" || s.do === "come") this.men = this.cars = true;
     }
