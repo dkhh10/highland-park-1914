@@ -13,6 +13,8 @@ import type { Lift } from "./tour";
 /** Events that make a sound or a small effect; everything else in the stream is bookkeeping. */
 export const STAGE_EVENTS = ["op.start", "op.end", "kit.delivered", "truck.round", "unit.completed", "part.arrive", "transport.state", "gang.move"];
 
+/** Most steps in one picture while time runs fast. Without a limit a slow picture asked for more steps in the next one, and that was slower still: up to 133 ms (D334). Four are what 60 pictures a second ask for at twenty times life. */
+const MOST = 4, /** and the longest step (s) */ COARSE = 0.5;
 /** ms */
 const AFTER_JUMP = 33;
 export class Director {
@@ -83,7 +85,7 @@ export class Director {
     const dt = this.last < 0 ? 0 : Math.max(0, (t - this.last) / 1000);
     // after a jump of the clock men are put in their places; one small step more shows which of these places go along with a car
     if (this.last < 0 || dt > 20) { c.frame(t - AFTER_JUMP, dt); c.frame(t, AFTER_JUMP / 1000); } else {
-      const n = this.finest > 0 ? Math.max(1, Math.ceil(dt / this.finest - 1e-6)) : 1;
+      const n = this.finest > 0 ? Math.max(1, Math.min(MOST, Math.ceil(dt / this.finest - 1e-6)), Math.ceil(dt / COARSE)) : 1;
       for (let i = 1; i <= n; i++) c.frame(t - (dt * 1000 * (n - i)) / n, dt / n, i === n);
     }
     this.last = t;

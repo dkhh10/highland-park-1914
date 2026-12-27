@@ -10470,3 +10470,7 @@ Gangs who loaded in a hurry (0.76 of the usual time) had their hands 26 cm above
 ### D333: 1913, the trucks still depend on the picture rate; the test sees it only by chance (2026-12-27)
 
 `same.test.ts` compares two moments. Compared over seven spans of 20 s, between 17 and 25 % of the truck gangs' lifts begin more than 0.4 s earlier or later at 10 or 60 pictures a second than at 30, in every variant without D312; with D312 it was 12 %, and there the test was red. So the test's green for 1913 says little about trucks. Cause: a hold lasts until the men are there, looked for once a picture, and later plans follow from it. A visitor cannot see it, for he sees one run only. Not repaired: it needs the trucks in fixed steps of the plant.
+
+### D334: At most four steps of the choreography in one picture while time runs fast (2026-12-27)
+
+At twenty times life the choreography goes in steps of 0.1 s, so a slow picture asked for more steps in the next one, which was slower still: pictures of up to 133 ms in the time lapses of 1913, though the plant's own work is 17 ms at 60 pictures a second. Now at most four steps, or steps of 0.5 s if that is more; a slow picture takes longer steps instead of more of them.
