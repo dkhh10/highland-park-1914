@@ -40,7 +40,7 @@ const EYES = 0.58, around = (x: number, z: number, r: number): Box => ({ x0: x -
 /** Line along the stock at the docks where a gang waits, and so long before its truck sets off the man at the bar and the others leave it (ms). Estimates. */
 const AT_STOCK = wz(A.dockStockY) - 0.78, STEPS_UP = [3500, 1800];
 /** So long the men with a finished car wait for the trucks before them (s, estimate). */
-const PATIENCE = 40, /** and once they are in the aisle: a car that stands there is in everybody's way. */ BRIEF = 12, /** West of this the aisle is too narrow for a car beside a truck: there one waits for the other. */ WEST = wx(792);
+const PATIENCE = 15, /** So near is the visitor beside it (m, estimate). */ BESIDE = 15, /** and once they are in the aisle: a car that stands there is in everybody's way. */ BRIEF = 4, /** West of this the aisle is too narrow for a car beside a truck: there one waits for the other. */ WEST = wx(792);
 const holds_ = (b: Box, x: number, z: number): boolean => x > b.x0 - 0.2 && x < b.x1 + 0.2 && z > b.z0 - 0.2 && z < b.z1 + 0.2;
 const DOCKED = wz(116.5), CLEAR = 5000, ROOMY = 0.55;
 /** A hand truck with its bar: ahead and behind of its middle, half its width (m; world/blender/stage/cars/plant.py). */
@@ -538,7 +538,7 @@ export class ChoreoA {
   private rolls(t: number): void {
     if (t - this.looked < 700 && t >= this.looked) return; this.looked = t;
     // a car that stands is taken to stand on for as long as they look ahead: they do not know why
-    rollers(this.fleet, this.leaving.filter((c) => c.s > 0.02 && c.outside === 0).map((c) => ({ at: (ms) => c.track.at(Math.min(c.track.total, c.s + (c.v < 0.1 ? 0 : 1.25 * ms) / 1000)) })), t);
+    rollers(this.fleet, this.leaving.filter((c) => c.s > 0.02 && c.outside === 0).map((c) => ({ near: !!this.guest && Math.hypot(c.x - this.guest.x, c.z - this.guest.z) < BESIDE, at: (ms) => c.track.at(Math.min(c.track.total, c.s + (c.v < 0.1 ? 0 : 1.25 * ms) / 1000)) })), t);
   }
   private moveLeaving(dt: number): void {
     // one order for all: who has the shorter way to the street goes first (all tracks end alike), so that no two wait for each other

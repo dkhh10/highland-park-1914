@@ -65,6 +65,12 @@ export function lean(D: Float32Array, rows: number, bones: number, body: string,
   }
   return sum;
 }
+/** By how much (m) his hips have to go down so that his arms reach these grips, when he leans by `give` at the shoulders as well. */
+export function stoop(D: Float32Array, rows: number, body: string, aims: { L: Aim | null; R: Aim | null }, give = 0.08): number {
+  let down = 0;
+  for (const side of ["L", "R"] as const) { const g = aims[side]; if (!g || g.shift || g.w < 1) continue; const q = plan(D, rows, body, side, g), v = sub(q.want, q.S), l = (q.a + q.b) * FULL, flat = Math.max(0, Math.hypot(v[0], v[2]) - give); down = Math.max(down, -v[1] - Math.sqrt(Math.max(0, l * l - flat * flat))); }
+  return down;
+}
 /** `rows`: index of the man's first number in the palette. The tool lies in the right hand and goes with it. */
 export function reach(D: Float32Array, rows: number, body: string, side: "L" | "R", aim: Aim, tool = -1): Done {
   const B = ARM_BONES[side], A: Arm = ARMS[body][side], r = (b: number): number => rows + b * 12;
