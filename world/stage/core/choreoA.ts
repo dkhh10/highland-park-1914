@@ -44,7 +44,7 @@ const EYES = 0.66, SHOVED = 3.1 /* m/s, estimate: a man who hurries */, around =
 const AT_STOCK = wz(A.dockStockY) - 0.78, STEPS_UP = [3500, 1800];
 /** So long the men with a finished car wait for the trucks before them (s, estimate). */
 const /** A truck pulls over for a car from so far (m), and goes so far sideways for each metre ahead. Estimates. */ SIGHT = 14, STEER = 0.22;
-const PATIENCE = 40, /** So near is the visitor beside it (m, estimate). */ BESIDE = 15, /** and once they are in the aisle: a car that stands there is in everybody's way. */ BRIEF = 12, /** West of this the aisle is too narrow for a car beside a truck: there one waits for the other. */ WEST = wx(792);
+const PATIENCE = 39, /** So near is the visitor beside it (m, estimate). */ BESIDE = 15, /** and once they are in the aisle: a car that stands there is in everybody's way. */ BRIEF = 12, /** West of this the aisle is too narrow for a car beside a truck: there one waits for the other. */ WEST = wx(792);
 const holds_ = (b: Box, x: number, z: number): boolean => x > b.x0 - 0.2 && x < b.x1 + 0.2 && z > b.z0 - 0.2 && z < b.z1 + 0.2;
 /** Does the line from (x, z) along (dx, dz) go through the box, with a shoulder's room? */
 const meets = (b: Box, x: number, z: number, dx: number, dz: number): boolean => {
@@ -426,7 +426,10 @@ export class ChoreoA {
   settle(): void { finish(this.fleet, this.now); }
 
   /** Where every truck is now. */
+  /** Only the cars and their work are asked for: no truck is planned (away.ts, find). */
+  scout = false;
   private moveTrucks(t: number, seen: boolean): void {
+    if (this.scout) { this.rolling = []; return; }
     if (seen || this.jump) advance(this.fleet, this.view!.floor!.rounds, this.comps, t, this.jump); /* one round is planned in a picture, not in each of its steps: in quick motion a picture has many */ this.waits(t); if (!this.jump) { visitor(this.fleet, this.guest, t); this.rolls(t); if (seen) traffic(this.fleet, t); } const now = new Map<string, Plan>();
     for (const p of this.fleet.plans) if (p.from <= t || p.legs[0].t0 <= t) { const o = now.get(p.truck); if (!o || o.from <= p.from) now.set(p.truck, p); }
     this.rolling = this.fleet.trucks.map((q) => {

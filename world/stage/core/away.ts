@@ -98,7 +98,7 @@ export class PlantHost {
   private find(m: SeekAway, w: Wanted): Sought {
     const layout = this.ask<{ layout: Layout }>({ op: "layout" }).result.layout; let t = this.ask<{ view: ViewState }>({ op: "view" }).result.view.t, unit: number | null = null, last: Sought | null = null; const end = t + w.limit * 1000;
     for (let n = 0; t < end; t += 10_000, n++) {
-      const d = new Director(m.year, layout, this.params); d.setView(this.ask<{ view: ViewState }>({ op: "step", untilMs: Math.round(t), view: true }).result.view, []); d.frame(t, 1, false, 0);
+      const d = this.look(m, layout, t);
       let least = Infinity; unit = null; let wait = 0;
       if (w.only) { const q = w.own === null ? null : d.about(w.own, true); if (!q || later(m.year, stepOf(q.part), w.step)) return this.asItIs(m, t, q ? w.own : null); } // farther than that already, or gone
       for (const c of d.choreo.cars) {
@@ -121,19 +121,21 @@ export class PlantHost {
   private findOut(m: SeekAway, w: Wanted): Sought {
     const layout = this.ask<{ layout: Layout }>({ op: "layout" }).result.layout, end = this.now + w.limit * 1000;
     for (let t = this.now; t < end; t = this.now + 10_000) {
-      const d = this.anew(m, layout, t); let least = Infinity, unit: number | null = null;
-      for (const c of d.choreo.cars) {
-        if (w.only && c.id !== w.own) continue; const q = d.about(c.id, true); if (!q) { if (w.only) return this.asItIs(m, t, null); continue; }
+      const l = this.look(m, layout, t); let least = Infinity, unit: number | null = null;
+      for (const c of l.choreo.cars) {
+        if (w.only && c.id !== w.own) continue; const q = l.about(c.id, true); if (!q) { if (w.only) return this.asItIs(m, t, null); continue; }
         const last = m.year === "1914" ? q.part === "out" && q.out === "line" : (q.part === "out" && q.out !== "parked") || (stepOf(q.part) === "water" && q.crew === "works"); if (!last) continue;
         const cost = (q.soon ?? 60) + 0.6 * Math.hypot(q.x - w.x, q.z - w.z) - (c.id === w.own ? 1e4 : 0); if (cost < least) { least = cost; unit = c.id; }
       }
-      if (unit === null) { if (w.only && !d.choreo.cars.some((c) => c.id === w.own)) return this.asItIs(m, t, null); continue; }
-      const at = this.untilTaken(d, t, unit, w.limit); if (d.about(unit)) return { stage: "sought", id: m.id, t: at.t, viewT: at.viewT, state: freeze(d), unit };
+      if (unit === null) { if (w.only && !l.choreo.cars.some((c) => c.id === w.own)) return this.asItIs(m, t, null); continue; }
+      const d = this.anew(m, layout, t), at = this.untilTaken(d, t, unit, w.limit); if (d.about(unit)) return { stage: "sought", id: m.id, t: at.t, viewT: at.viewT, state: freeze(d), unit };
     }
     return this.asItIs(m, this.now, w.only ? w.own : null);
   }
   private goOn(m: SeekAway, o: NonNullable<SeekAway["on"]>): Sought { const d = thaw(o.state), at = this.untilTaken(d, o.t, o.unit, o.limit); return { stage: "sought", id: m.id, t: at.t, viewT: at.viewT, state: freeze(d), unit: d.about(o.unit) ? o.unit : null }; }
   private get now(): number { return this.ask<{ view: ViewState }>({ op: "view" }).result.view.t; }
+  /** The cars and their work at that moment, without trucks: planning them took 0.6 s of every look, and a search takes many. */
+  private look(m: SeekAway, layout: Layout, t: number): Director { const d = new Director(m.year, layout, this.params); if (d.choreo instanceof ChoreoA) d.choreo.scout = true; d.setView(this.ask<{ view: ViewState }>({ op: "step", untilMs: Math.round(t), view: true }).result.view, []); d.frame(t, 1, false, 0); return d; }
   private anew(m: SeekAway, layout: Layout, t: number): Director { const d = new Director(m.year, layout, this.params); d.guest = m.guest ?? null; if (d.choreo instanceof ChoreoA) d.choreo.truckNo = m.trucks; d.setView(this.ask<{ view: ViewState }>({ op: "step", untilMs: Math.round(t), view: true }).result.view, []); d.frame(t, 1, false, 0); return d; }
   /** Plays on until those who take the car out are nearly there; a car of 1913 that already rolls, until it is at the door. Coarse steps while it only rides on the chain. */
   private untilTaken(d: Director, from: number, unit: number, limit: number): { t: number; viewT: number } {
