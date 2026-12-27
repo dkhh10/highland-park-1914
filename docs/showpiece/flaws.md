@@ -214,3 +214,7 @@ A moment is **done** only when a fresh critic has checked it in motion or in den
 | M6 | 1914 motor on the hoist | no | - | in work |
 | M7 | dash at pick-up | no | - | phases run by core's data; waits for the men's bake |
 | M8 | driver getting on (and off at the kerb) | no | - | code in steps on stage-core, not seen; waits for the men's bake |
+| F176 | 1914, left of the visitor's car, 78 to 108 s: a man stands in a workbench, trunk out of the table top, for half a minute (`critics/visitor-2026-12-27e.md`) | Not yet looked into | | 0 | no |
+| F177 | 1913, push-out: the finished car rolls over its trestles, nobody lifts it off; a beam cuts through the pusher's thighs (`critics/visitor-2026-12-27e.md`) | Not yet looked into | | 0 | no |
+| F178 | "Show me round" started in the middle of a walk: says "The men bring it the motor" while motor and radiator are on, and "Two men push it out" while men still work (`critics/visitor-2026-12-27e.md`) | Not yet looked into; suspected: the start at the next motor lift (F175) | | 0 | no |
+| F179 | 1914 at 12x to 20x: sentences change every second or two, not readable; 1914 goes on in another place after a look at 1913 (`critics/visitor-2026-12-27e.md`) | Not yet looked into | | 0 | no |
