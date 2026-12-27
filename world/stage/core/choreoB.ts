@@ -48,7 +48,7 @@ function besideCar(p: P2, q: P2): P2[] {
 const CARRY_PACE = 1.1;
 /** The rails of the lines begin so far south (z; cars/plant.ts draws 44 lengths of 8 ft from the end of the chain); nobody walks through them, or through the frame that waits on them: who has to get to the other side of a line goes round here (F159).
  *  ROUND: his way in front of the rails; LANE: beside a line there, between the axles of the waiting frame (0.75 m) and the stock of axles (0.94 m at line 2) (m, estimates). FRONT: a frame between its three men is turned aside only here, so that the first of them does not walk into the rails. */
-const RAILS = B.southZ - (B.chainEndM - 44 * 2.4384) + 0.12, ROUND = RAILS + 0.85, LANE = 0.85, FRONT = RAILS + 1.35 + 0.6, FAR_IN = 14;
+const RAILS = B.southZ - (B.chainEndM - 44 * 2.4384) + 0.12, ROUND = RAILS + 0.85, LANE = 0.85, FRONT = RAILS + 1.35 + 0.6, FAR_IN = 14, /** middle of a man between rail and column, sideways (m from the line, estimate) */ SLIP = 0.58;
 /** Which line somebody stands beside, and on which side (0: at none, in front of the rails or in the west bay). */
 function atLine([x, z]: P2): { i: number; side: number } | null {
   if (z > RAILS) return null; let i = 0; B.lineX.forEach((X, k) => { if (Math.abs(x - X) < Math.abs(x - B.lineX[i])) i = k; }); return Math.abs(x - B.lineX[i]) > 2.2 ? null : { i, side: Math.sign(x - B.lineX[i]) || 1 };
@@ -58,8 +58,8 @@ function roundLines(p: P2, q: P2): P2[] | null {
   const a = atLine(p), b = atLine(q), cut = [...B.lineX, B.lineX[2] - 1.95 /* the stock of axles west of line 3 */].some((X) => (X - p[0]) * (X - q[0]) < 0); if (!cut || Math.min(p[1], q[1]) < B.southZ - FAR_IN || p[1] > RAILS && q[1] > RAILS) return null;
   const out = (e: { i: number; side: number } | null, [x, z]: P2): P2[] => {
     if (z > RAILS) return []; if (!e) return [[x, z], [x, ROUND]]; const X = B.lineX[e.i], lane = X + e.side * LANE, c = COLUMN_X.find((k) => Math.abs(k - lane) < COLUMN_HALF + 0.45);
-    // where a row of columns stands beside the rail he keeps to its other side as long as he can
-    return c === undefined ? [[lane, z], [lane, ROUND]] : [[lane, z], [lane, B.southZ + 1.75], [c + e.side * (COLUMN_HALF + COLUMN_THINGS + 0.35), B.southZ + 3.2], [c + e.side * (COLUMN_HALF + COLUMN_THINGS + 0.35), ROUND]];
+    // where a row of columns stands beside the rail he slips by the first of them close to the rail and then goes over to its other side
+    const slip = X + e.side * SLIP; return c === undefined ? [[lane, z], [lane, ROUND]] : [[slip, z], [slip, Math.max(z, B.southZ + 1.75)], [c + e.side * (COLUMN_HALF + COLUMN_THINGS + 0.35), B.southZ + 3.2], [c + e.side * (COLUMN_HALF + COLUMN_THINGS + 0.35), ROUND]];
   };
   return [...out(a, p), ...out(b, q).reverse(), q];
 }
