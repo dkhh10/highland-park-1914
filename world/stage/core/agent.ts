@@ -263,6 +263,7 @@ export class Agent {
     p.op = g.op;
     p.progress = g.progress;
     p.speed = speed;
+    p.way = this.moving && this.path.length && !g.led && !g.fixed && !loaded(g) && (!g.track || waits(g)) ? this.path : undefined;
     p.target = this.moving ? null : g.target;
     p.posture = this.moving || !this.here ? undefined : g.posture;
     p.place = p.posture ? g.place : undefined;
