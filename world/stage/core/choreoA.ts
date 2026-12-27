@@ -9,15 +9,16 @@ import type { Handling, HandlingPhase } from "../contract";
 import { CREWED, CREW_STEPS, crewSpot, isCrewed, pileAt, type CrewPart } from "../crew";
 import { PUSH } from "../handling";
 import { atKit, KIT_STEPS, PUTS, TAKES } from "../kit";
-import { apart, wrap, Agent, faceTo, boxesFor, pushOut, separate, type Box, type Goal } from "./agent";
+import { apart, WALK_MAX, wrap, Agent, faceTo, boxesFor, pushOut, separate, type Box, type Goal, type Keep } from "./agent";
 import type { Need, PartId } from "./need";
 import { PLACES_1913 } from "./places";
 import { CARRY, CREW, GANG_PLACES, HAUL, HAUL_PACE, HAUL_TOP, KIT_USED_AT, ON_CAR, PLACES, WAIT_PLACES } from "./ops";
 import { A, CAR, FT, COLUMN_X, COLUMN_Z, columnBox, EAST, HALL, KIT_AT, NORTH, SHAFTS_FT, TRUCK_OPENINGS_Z, WAIT_SPOTS, local, standAt, standHeading, wx, wz, B } from "./plan";
 import { routeA, type P2 } from "./route";
 import { asDown, clipFor, LOADS, course, places as holds, slots, spot, ahead, lagOf } from "../deliver";
-import { advance, barman, dockAt, fleet, stockAt, trailAt, truckAt, wait, type Fleet, type Job, type Plan } from "./rounds";
+import { advance, barman, dockAt, fleet, stockAt, trailAt, truckAt, traffic, visitor, wait, type Fleet, type Job, type Plan } from "./rounds";
 import { WheelCrewA } from "./wheelsA";
+import { freeWay } from "./free";
 import { freeFor, gives, inWay, wayOut, type Way } from "./way";
 export { dockAt } from "./rounds";
 
@@ -33,6 +34,13 @@ const BRISK_WALK = 2.1;
 const ARM = 0.3;
 /** Ms before it rolls that he takes the bar of his truck (estimate). */
 const GRASP = 800;
+/** So long before a part is taken from a truck its ground is kept free (ms), and so far beside the middle of a carrier (m). Estimates. */
+/** Half the room that is kept free round the visitor's eyes, less a man's half width (m, estimate). */
+const EYES = 0.58, around = (x: number, z: number, r: number): Box => ({ x0: x - r, x1: x + r, z0: z - r, z1: z + r });
+const holds_ = (b: Box, x: number, z: number): boolean => x > b.x0 - 0.2 && x < b.x1 + 0.2 && z > b.z0 - 0.2 && z < b.z1 + 0.2;
+const DOCKED = wz(116.5), CLEAR = 5000, ROOMY = 0.55;
+/** A hand truck with its bar: ahead and behind of its middle, half its width (m; world/blender/stage/cars/plant.py). */
+const cart = (x: number, z: number, h: number): Box => { const s = Math.sin(h), c = Math.cos(h), ex = Math.abs(s) * 0.97 + Math.abs(c) * 0.29, ez = Math.abs(c) * 0.97 + Math.abs(s) * 0.29, mx = x - 0.02 * s, mz = z - 0.02 * c; return { x0: mx - ex, x1: mx + ex, z0: mz - ez, z1: mz + ez, cart: true }; };
 /** Speed (m/s) at which the men module shows him pushing: also while he leans on the bar and it does not move yet. */
 const LEANS = 0.23;
 export const TRUCK = { half: 0.95, halfW: 0.375 } as const;
@@ -400,7 +408,7 @@ export class ChoreoA {
 
   /** Where every truck is now. */
   private moveTrucks(t: number, seen: boolean): void {
-    if (seen || this.jump) advance(this.fleet, this.view!.floor!.rounds, this.comps, t, this.jump); /* one round is planned in a picture, not in each of its steps: in quick motion a picture has many */ this.waits(t); const now = new Map<string, Plan>();
+    if (seen || this.jump) advance(this.fleet, this.view!.floor!.rounds, this.comps, t, this.jump); /* one round is planned in a picture, not in each of its steps: in quick motion a picture has many */ this.waits(t); if (!this.jump) { visitor(this.fleet, this.guest, t); traffic(this.fleet, t); } const now = new Map<string, Plan>();
     for (const p of this.fleet.plans) if (p.from <= t || p.legs[0].t0 <= t) { const o = now.get(p.truck); if (!o || o.from <= p.from) now.set(p.truck, p); }
     this.rolling = this.fleet.trucks.map((q) => {
       const p = now.get(q.id) ?? null; if (p && t < p.end) return { p, id: q.id, ...truckAt(p, t) };
@@ -423,6 +431,35 @@ export class ChoreoA {
   private planOf(t: number): Map<string, { p: Plan; i: number }> {
     const out = new Map<string, { p: Plan; i: number }>(); for (const p of this.fleet.plans) if (p.from <= t) p.round.men.forEach((m, i) => { const o = out.get(m); if (!o || o.p.from <= p.from) out.set(m, { p, i }); }); return out;
   }
+  /** The trucks as things in the way of everybody who does not follow one: deck and bar, turned as they are. Not at the docks: there they stand 0.71 m from middle to middle, and nobody could reach a bar. */
+  private carts(): Box[] { return this.rolling.filter((q) => q.z < DOCKED).map((q) => cart(q.x, q.z, q.heading)); }
+  /** Does the straight way go through the ground of another gang, or through a truck that stands? */
+  private crossed(p: Plan, a: { x: number; z: number }, b: { x: number; z: number }): boolean {
+    const L = Math.hypot(b.x - a.x, b.z - a.z), n = Math.ceil(L / 0.3), off = (x: number, z: number): boolean => this.taken.some((q) => q.of !== p && Math.hypot(q.x - x, q.z - z) < q.r) || this.rolling.some((q) => q.id !== p.truck && q.v < 0.05 && holds_(cart(q.x, q.z, q.heading), x, z));
+    for (let i = 1; i <= n; i++) if (off(a.x + ((b.x - a.x) * i) / n, a.z + ((b.z - a.z) * i) / n)) return true; return false;
+  }
+  /** The ground of all parts that are on their way or soon will be, in this picture. */
+  private taken: (Keep & { of: Plan })[] = [];
+  /** Parts in the hands of truck men, with those who carry them: nobody walks into them (F140, F142). */
+  private loads(goals: Map<string, Goal>): Box[] {
+    const by = new Map<string, Goal[]>(); for (const g of goals.values()) { const h = g.handling; if (!g.key.startsWith("load:") || !h?.load || h.phase === "reach" || h.phase === "grip") continue; const L = LOADS[h.load.comp], k = `${g.key}/${holds(L)[h.slot ?? 0].piece}`; (by.get(k) ?? by.set(k, []).get(k)!).push(g); }
+    return [...by.values()].map((l) => { const one = l.length === 1, xs = l.map((g) => g.x + (one ? 0.35 * Math.sin(g.heading) : 0)), zs = l.map((g) => g.z + (one ? 0.35 * Math.cos(g.heading) : 0)), r = one ? 0.15 : 0.05; return { x0: Math.min(...xs) - r, x1: Math.max(...xs) + r, z0: Math.min(...zs) - r, z1: Math.max(...zs) + r }; });
+  }
+  /** Where a part and those who carry it will be from now until it is down: whoever waits there steps aside in time (F140). */
+  private ground(t: number): (Keep & { of: Plan })[] {
+    const out: (Keep & { of: Plan })[] = []; for (const p of this.fleet.plans) for (const j of p.jobs) {
+      if (t < j.t - CLEAR || t > j.down) continue; const c = course(j.carried), L = c.load, gone = Math.max(0, Math.min(1, ((t - j.t) / j.f - c.ms.reach - c.ms.grip - c.ms.lift) / c.ms.move));
+      holds(L).forEach((_, slot) => { for (let k = 0; k <= 8; k++) { const u = k / 8; if (u < gone - 0.15) continue; const s = spot({ load: u === 1 ? asDown(j.carried) : j.carried, phase: u === 0 ? "reach" : u === 1 ? "reach" : "move", u: u === 1 ? 0 : u, slot }); out.push({ x: s.x, z: s.z, r: ROOMY, of: p }); } });
+      for (const w of c.ways) for (let k = 0; k < w.p.length; k += Math.max(1, Math.floor(w.p.length / 8))) out.push({ x: w.p[k][0], z: w.p[k][1], r: ROOMY + 0.1, of: p });
+    } return out;
+  }
+  /** He waits at the car for a part that its truck men have not set down yet. */
+  private awaits(g: Goal): boolean { const m = /^lift:(\d+):(\w+)/.exec(g.key); return !!m && g.action === "wait" && this.fleet.plans.some((p) => p.round.component === m[2] && p.jobs.some((j) => j.carried.to === Number(m[1]) && this.now < j.down)); }
+  /** A way of some steps round trucks, cars and men: worked out once, when he sets out. */
+  private around(a: Agent | undefined, key: string, x: number, z: number, own: Box[]): P2[] {
+    if (!a || a.goal?.key === key) return a?.goal?.via ?? []; const near = (q: { x: number; z: number }): boolean => Math.abs(q.x - a.x) < 4 && Math.abs(q.z - a.z) < 4;
+    return freeWay([a.x, a.z], [x, z], [...this.boxes, ...this.carts(), ...own].filter((b) => b.x1 > a.x - 4 && b.x0 < a.x + 4 && b.z1 > a.z - 4 && b.z0 < a.z + 4), this.men.filter((o) => o !== a && near(o)))?.slice(0, -1) ?? [];
+  }
   /** Truck men: each piece in their hands by the timetable (rounds.ts, deliver.ts), between two pieces on their way to the next one, else at the bar or behind the truck. */
   private carrierGoal(p: Plan, i: number, t: number): Goal {
     const m = p.round.men[i], L = LOADS[p.round.component], base = { op: "chassis.A.carriers", progress: -1, reach: "waist" as const }, name = p.round.component === "small_parts" ? "muffler" : p.round.component;
@@ -437,11 +474,12 @@ export class ChoreoA {
     }
     const q = this.rolling.find((r) => r.id === p.truck)!, coming = p.legs.find((l) => l.t1 > t), leg = Math.max(0, q.leg + (q.leg >= 0 && t > p.legs[q.leg].t1 + 500 ? 1 : 0)), turns = holds(L).length === 1, rank = turns ? (i === barman(p, leg) ? 0 : 1) : i, pushes = turns || i === 0;
     if (next) {
-      const slot = next.men.indexOf(m), at = spot({ load: next.carried, phase: "reach", u: 0, slot }), a = this.agents.get(m), far = a ? Math.hypot(a.x - at.x, a.z - at.z) : 0, by = next.t - 150;
+      const slot = next.men.indexOf(m), at = spot({ load: next.carried, phase: "reach", u: 0, slot }), a = this.agents.get(m), far = a ? Math.hypot(a.x - at.x, a.z - at.z) : 0, by = next.t - 150, key = `next:${p.key}:${p.jobs.indexOf(next)}${(next.late ?? 0) > 3000 && far < 4 ? "!" : ""}`, stands = next.stop >= 0 ? [cart(wx(A.rows[p.round.row].pocket), p.stops[next.stop], NORTH)] : [];
       // from the floor straight on to where the truck will stand next; with a long way before them they go with it. Who pushes stays at the bar until it stands
       const walk = wx(A.rows[p.round.row].walk); // a long way ahead he goes down the free strip of the aisle, not where the trucks stand
       const free = !pushes || !coming || coming.t0 > next.t || t > coming.t1 - 50 || next.stop < 0;
-      if (free && (next.stop < 0 || (next.stop === 0 ? t > p.legs[0].t1 - 3500 : (next.t - t) / 1000 < 4 + far / 1.2 || far < 5))) return { ...base, key: `next:${p.key}:${p.jobs.indexOf(next)}${(next.late ?? 0) > 3000 && far < 4 ? "!" : ""}`, ...at, /* kept from it by a kit that was laid in his way: he steps over the corner of it */ fixed: (next.late ?? 0) > 3000 && far < 4, action: "wait", target: null, carrying: null, by: t < by - 900 ? by - 600 : t, max: 2.1, ...(far < 4.5 ? { via: [] } : a && far > 9 && Math.abs(a.x - at.x) < 6 ? { via: [[walk, a.z + Math.sign(at.z - a.z) * 1.5], [walk, at.z - Math.sign(at.z - a.z) * 1.5]] as [number, number][] } : {}) };
+      const early = !!coming && t < coming.t1 - 50 && next.stop >= 0 && a?.goal?.key !== key; // he goes ahead of his truck only over free ground, else he comes behind it in the file (F142)
+      if (free && !(early && this.crossed(p, a!, at)) && (next.stop < 0 || (next.stop === 0 ? t > p.legs[0].t1 - 3500 : (next.t - t) / 1000 < 4 + far / 1.2 || far < 5))) return { ...base, key, ...at, /* kept from it by a kit that was laid in his way: he steps over the corner of it */ fixed: (next.late ?? 0) > 3000 && far < 4, action: "wait", target: null, carrying: null, by: t < by - 900 ? by - 600 : t, max: 2.1, ...(far < 4.5 ? { via: this.around(a, key, at.x, at.z, stands) } : a && Math.abs(a.x - at.x) < 6 ? { via: [[walk, a.z + Math.sign(at.z - a.z) * 0.6], [walk, at.z - Math.sign(at.z - a.z) * 1.2]] as [number, number][] } : {}) };
     }
     // from the stand he goes out as he came in, by the gap his part was carried through; slantwise after the truck he would walk into the next car
     const me = this.agents.get(m), P = wx(A.rows[p.round.row].pocket), in_ = me ? (me.x - P) * Math.sign(standAt(p.round.locations[0]).x - P) : 0; /* on the side of the cars only: on the way home the lane lies as far on the other side */ if (me && turns && in_ > 1 && in_ < 4 && p.jobs.some((j) => j.stop >= 0 && j.t < t && j.men.includes(m))) return { ...base, key: `out:${p.key}`, x: P + Math.sign(me.x - P) * 0.95, z: me.z, heading: Math.sign(P - me.x) * Math.PI / 2, action: "walk", going: "walk", target: null, carrying: null, track: true, max: 2.1, pace: 1.35 };
@@ -449,7 +487,7 @@ export class ChoreoA {
     // the truck they would walk through piers, shafts and the men who wait along the columns. They go where the truck has gone, not where its tail swings
     const back = TRUCK.half + 0.7 + (FILE0 + (FILE - FILE0) * Math.min(1, q.s / 4)) * rank, trail = q.leg >= 0 && (q.v > 0.02 || rank > 0) ? trailAt(p, q, back) : null, [bx, bz] = local(q.x, q.z, q.heading, -back, 0), off = trail && rank === 0 ? Math.hypot(trail[0] - bx, trail[1] - bz) : 0, k = off > ARM ? ARM / off : 1, /* in a tight turn the bar swings out: he goes with it as far as his arms need */ [x, z] = trail ? [bx + (trail[0] - bx) * k, bz + (trail[1] - bz) * k] : [bx, bz], rolls = q.v > 0.02, takes = rank === 0 && !rolls && q.v < 0.02 && p.legs.some((l) => l.t0 > t && l.t0 - t < GRASP); /* he has his hands on the bar before it moves */
     // still far from it he looks for a way through the hall, not straight through what stands there
-    if (me && q.v < 0.02 && Math.hypot(me.x - x, me.z - z) > 4) return { ...base, key: `come:${p.key}`, x, z, heading: q.heading, action: "walk", going: "walk", target: null, carrying: null, by: t, max: 2.8 };
+    const off_ = me ? Math.hypot(me.x - x, me.z - z) : 0, key = `come:${p.key}`; if (me && q.v < 0.02 && off_ > (me.goal?.key === key ? 0.25 : 0.7)) return { ...base, key, x, z, heading: q.heading, action: "walk", going: "walk", target: null, carrying: null, by: t, max: off_ > 4 ? 2.8 : WALK_MAX, ...(off_ < 4 || me.goal?.key === key ? { via: this.around(me, key, x, z, []) } : {}) };
     return { ...base, key: `push:${p.key}`, x, z, heading: trail && Math.hypot(q.x - x, q.z - z) > 0.2 ? faceTo(x, z, q.x, q.z) : q.heading, action: takes ? "push_truck" : !rolls ? "wait" : rank === 0 ? "push_truck" : "walk", going: rank === 0 && rolls ? "push_truck" : "walk", target: null, carrying: null, track: true, max: 2.9, pace: q.v };
   }
 
@@ -550,6 +588,7 @@ export class ChoreoA {
       for (let left = dt; left > 1e-9; left -= 0.5) this.moveLeaving(Math.min(0.5, left));
     }
     this.moveTrucks(t, seen);
+    this.taken = this.ground(t);
     const goals = new Map<string, Goal>();
     for (const [k, q] of this.lifted) if (q.t === Infinity && t > q.endT + OWED) { this.alone.push(`${q.unit}:${q.id}`); Object.assign(q, { t: q.endT, on: q.endT }); } else if (t > Math.max(q.on, q.endT) + 60000 /* not before its operation is over: else they would fetch the same part again */ || this.units.get(q.stand)?.unit !== q.unit) this.lifted.delete(k);
     for (const g of F.gangs) g.men.forEach((m, i) => goals.set(m, this.carry(m, t) ?? this.owed(g, i, t) ?? this.gangGoal(g, i, t)));
@@ -575,7 +614,7 @@ export class ChoreoA {
     }
 
     if (this.jump) this.beside.clear();
-    apart(this.men, goals, this.boxes, this.beside);
+    const carts = [...this.carts(), ...this.loads(goals), ...(this.guest ? [around(this.guest.x, this.guest.z, EYES)] : [])]; apart(this.men, goals, [...this.boxes, ...carts], this.beside, this.taken, (g) => this.awaits(g));
     const x0 = this.men.map((a) => a.x), z0 = this.men.map((a) => a.z);
     for (const a of this.men) {
       const g = goals.get(a.id);
@@ -587,7 +626,7 @@ export class ChoreoA {
       else a.step(g, t, dt, (p, q) => { const out = a.inside ? this.outOf(p, q) : []; a.own = out.length > 0; return [...out, ...wayBack(out[out.length - 1] ?? p, q, num(a.id) * 2 - 1)]; });
     }
     this.buildCars(t);
-    if (!this.jump && dt > 0 && dt < 1) separate(this.men, this.boxes, dt, this.guest);
+    if (!this.jump && dt > 0 && dt < 1) separate(this.men, [...this.boxes, ...carts], dt, this.guest);
     this.men.forEach((a, i) => {
       if (this.jump && a.placed && !a.goal?.fixed) for (const b of boxesFor(a, this.boxes)) pushOut(a, [b], 0.2);
       if (seen) a.write(Math.max(a.goal?.action === "push_truck" && a.goal.key.startsWith("push:") ? LEANS : 0, dt > 0 && !this.jump ? Math.hypot(a.x - x0[i], a.z - z0[i]) / dt : 0));

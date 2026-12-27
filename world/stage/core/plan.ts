@@ -65,7 +65,7 @@ export interface RowPlan {
   dir: 1 | -1;
   /** Truck aisle lanes (ft): stopping place, running lane, return lane. */
   pocket: number; lane: number; back: number;
-  /** Free strip of the aisle beside the lanes, for the men of a truck who walk ahead of it (ft, estimate). */
+  /** Free strip between the noses of the cars and the trucks that stand there, for everybody who walks along the aisle (ft, estimate): 0.5 m from what lies ahead of a car, 0.33 m from a truck. At the wall and along the columns pails, brooms and coats stand in the way. */
   walk: number;
   /** Lane of a finished car being taken out (ft); the man who steers walks between it and the columns. */
   out: number;
@@ -73,13 +73,13 @@ export interface RowPlan {
 export const A = {
   Y0: 120, pitchFt: 12, perRow: 50,
   rows: [
-    { X: 801.25, dir: 1, pocket: 810.8, lane: 813.42, back: 816.1, walk: 818.1, out: 813.8 },
-    { X: 782.5, dir: -1, pocket: 773.0, lane: 770.4, back: 764.4, walk: 767.4, out: 772.7 },
+    { X: 801.25, dir: 1, pocket: 810.8, lane: 813.42, back: 816.1, walk: 808.75, out: 813.8 },
+    { X: 782.5, dir: -1, pocket: 773.0, lane: 770.4, back: 764.4, walk: 775.05, out: 772.7 },
   ] as RowPlan[],
   /** Walking lanes (ft): between the two rows, window aisle, west aisle. */
-  walk: { C: 790.2, E: 811.2, W: 771.6 },
+  walk: { C: 790.2, E: 808.75, W: 775.05 },
   /** Loading docks at the south end: truck rows and the stock behind them (ft). */
-  dockCols: 30, dockY: 112.5, dockStockY: 100.9, dockX: [745.5, 815.5] as [number, number], crossY: 119.9, crossBackY: 117.2,
+  dockCols: 30, dockY: 112.5, dockStockY: 100.9, dockX: [745.5, 815.5] as [number, number], crossY: 119.7, crossBackY: 117.2,
   /** Finished cars of row 1 go round the north end of the rows (ft). */
   northY: 730,
   /** Gap line used for walking, measured from the car on the south side of the gap (m). */

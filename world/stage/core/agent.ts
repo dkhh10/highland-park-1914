@@ -72,7 +72,7 @@ const YIELD = { see: 1.1, room: 0.62, pace: 0.6, far: 0.4, stay: 0.5 } as const;
 /** He goes to a heavy part that his gang lifts together, or to a wheel of 1913, which is lifted at its moment whether he is there or not: the others let him through, and he slows only for who is right before him. */
 const urgent = (m: Agent): boolean => !!m.goal && /^(lift|wheels):/.test(m.goal.key);
 /** He only waits, at no part: with `out:` or `push:` he stands where he will take hold in a moment, and from half a metre beside it he slid there. */
-const idles = (g: Goal): boolean => g.action === "wait" && !/^(lift|wheels|out|push|off|load|grab|put):/.test(g.key);
+const idles = (g: Goal): boolean => g.action === "wait" && !/^(lift|wheels|out|push|off|load|grab|put|next|come):/.test(g.key);
 const BESIDE = 0.72, SIDESTEP = 0.75;
 /** With Goal.round he takes that way round only for a turn of more than this (rad); the last bit he turns the short way. */
 const ABOUT = 1;
@@ -284,7 +284,9 @@ export function turnTo(from: number, to: number, max: number): number {
 export const faceTo = (x: number, z: number, tx: number, tz: number): number => Math.atan2(tx - x, tz - z);
 
 /** Obstacle rectangle in world axes. */
-export interface Box { x0: number; x1: number; z0: number; z1: number; /** The thing itself, without what stands against it: for a man whose place is beside it. */ bare?: Box }
+export interface Box { x0: number; x1: number; z0: number; z1: number; /** The thing itself, without what stands against it: for a man whose place is beside it. */ bare?: Box; /** A hand truck: its own men, who follow it, are not kept off it. */ cart?: true }
+/** Ground that a part and its carriers need in a moment: who only waits stands clear of it. */
+export interface Keep { x: number; z: number; r: number }
 const R = 0.2, holds = (b: Box, x: number, z: number): boolean => x > b.x0 - R && x < b.x1 + R && z > b.z0 - R && z < b.z1 + R;
 /** Is he at a place inside an outline? Later he walks out of it, he is not thrown out; on his way there he goes round it. */
 function enters(m: Agent, l: Box[]): void { const g = m.goal; if (g && l.some((b) => holds(b, g.x, g.z) && holds(b, m.x, m.z) && (b.bare || Math.hypot(m.x - g.x, m.z - g.z) < 0.3))) m.inside = true; }
@@ -332,20 +334,22 @@ function goRound(m: Agent, l: Box[], x: number, z: number, dt: number): void {
 const PLACES = { room: 0.66, far: 1 } as const;
 /** Two gangs may wait at the same spot, and a man who is to be fetched for a part was sent to where another already waited: they stood in one another (F122). Who only waits gets the free spot nearest to his place; he keeps
  *  it until his goal changes. `kept` is the memory of the choreography. */
-export function apart(men: readonly Agent[], goals: Map<string, Goal>, boxes: readonly Box[], kept: Map<string, { key: string; x: number; z: number; dx: number; dz: number }>): void {
+export function apart(men: readonly Agent[], goals: Map<string, Goal>, boxes: readonly Box[], kept: Map<string, { key: string; x: number; z: number; dx: number; dz: number }>, keep: readonly Keep[] = [], /** Who waits for a part that is still on its way stands clear of its carriers too. */ also: (g: Goal) => boolean = () => false): void {
   const C = 1.7, grid = new Map<number, { x: number; z: number; id: string }[]>(), key = (x: number, z: number): number => Math.floor(x / C) * 4096 + Math.floor(z / C), put = (id: string, x: number, z: number): void => { const k = key(x, z), l = grid.get(k); if (l) l.push({ x, z, id }); else grid.set(k, [{ x, z, id }]); };
-  const only = (g: Goal): boolean => idles(g) && !g.fixed && !g.led && !g.track && !g.handling && !g.carrying && !g.target && g.y === undefined, late: Agent[] = [];
+  const only = (g: Goal): boolean => (idles(g) || also(g)) && !g.fixed && !g.led && !g.track && !g.handling && !g.carrying && !g.target && g.y === undefined, late: Agent[] = [];
   for (const m of men) { const g = goals.get(m.id); if (!g) continue; if (only(g)) late.push(m); else put(m.id, g.x, g.z); }
   const free = (x: number, z: number, room: number): boolean => { for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (const q of grid.get(key(x + i * C, z + j * C)) ?? []) if (Math.hypot(q.x - x, q.z - z) < room) return false; return true; };
+  const ground = new Map<number, Keep[]>(); for (const q of keep) { const k = key(q.x, q.z), l = ground.get(k); if (l) l.push(q); else ground.set(k, [q]); }
+  const clear = (x: number, z: number): boolean => { if (ground.size) for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (const q of ground.get(key(x + i * C, z + j * C)) ?? []) if (Math.hypot(q.x - x, q.z - z) < q.r) return false; return true; };
   // who already has a spot of his own keeps it before others choose
   late.sort((a, b) => (kept.has(b.id) ? 1 : 0) - (kept.has(a.id) ? 1 : 0) || (a.id < b.id ? -1 : 1));
   for (const m of late) {
     const g = goals.get(m.id)!, k = kept.get(m.id); let dx = 0, dz = 0;
-    if (k && k.key === g.key && Math.hypot(g.x - k.x, g.z - k.z) < 0.02 && free(g.x + k.dx, g.z + k.dz, PLACES.room - 0.1)) { dx = k.dx; dz = k.dz; }
-    else if (free(g.x, g.z, 0.5)) kept.delete(m.id); // places drawn close together on purpose stay as they are (0.56 and 0.62 m)
+    if (k && k.key === g.key && Math.hypot(g.x - k.x, g.z - k.z) < 0.02 && free(g.x + k.dx, g.z + k.dz, PLACES.room - 0.1) && clear(g.x + k.dx, g.z + k.dz)) { dx = k.dx; dz = k.dz; }
+    else if (free(g.x, g.z, 0.5) && clear(g.x, g.z)) kept.delete(m.id); // places drawn close together on purpose stay as they are (0.56 and 0.62 m)
     else {
       kept.delete(m.id); const c = Math.cos(g.heading), s = Math.sin(g.heading);
-      out: for (const r of [0.35, 0.5, 0.68, 0.85, PLACES.far]) for (const [b, l] of [[0, 1], [0, -1], [-0.7, 0.7], [-0.7, -0.7], [-1, 0]]) { const X = r * (l * c + b * s), Z = r * (-l * s + b * c); if (free(g.x + X, g.z + Z, PLACES.room) && !boxes.some((q) => holds(q, g.x + X, g.z + Z))) { dx = X; dz = Z; kept.set(m.id, { key: g.key, x: g.x, z: g.z, dx, dz }); break out; } }
+      out: for (const r of clear(g.x, g.z) ? [0.35, 0.5, 0.68, 0.85, PLACES.far] : [0.35, 0.5, 0.68, 0.85, PLACES.far, 1.25, 1.5, 1.8, 2.2]) for (const [b, l] of [[0, 1], [0, -1], [-0.7, 0.7], [-0.7, -0.7], [-1, 0], [0.7, 0.7], [0.7, -0.7], [1, 0]]) { const X = r * (l * c + b * s), Z = r * (-l * s + b * c); if (free(g.x + X, g.z + Z, PLACES.room) && clear(g.x + X, g.z + Z) && !boxes.some((q) => holds(q, g.x + X, g.z + Z))) { dx = X; dz = Z; kept.set(m.id, { key: g.key, x: g.x, z: g.z, dx, dz }); break out; } }
     }
     if (dx || dz) goals.set(m.id, { ...g, x: g.x + dx, z: g.z + dz });
     put(m.id, g.x + dx, g.z + dz);
@@ -430,13 +434,13 @@ export function separate(men: Agent[], boxes: Box[], dt: number, guest: { x: num
     if (l) l.push(b);
     else strip.set(k, [b]);
   }
-  for (const m of men) if (!m.goal?.led && !m.goal?.fixed) { const near = strip.get(Math.floor(m.z / STRIP)); if (!near) continue; enters(m, near); if (!m.moving) continue; const l = boxesFor(m, near);
+  for (const m of men) if (!m.goal?.led && !m.goal?.fixed) { const near = strip.get(Math.floor(m.z / STRIP)); if (!near) continue; enters(m, near); if (!m.moving) continue; const l = boxesFor(m, m.goal?.track ? near.filter((b) => !b.cart) : near);
     const x = m.x, z = m.z; pushOut(m, l, 0.2);
     { const d = Math.hypot(m.x - x, m.z - z), most = 2 * dt; if (d > most && d < 0.15) { m.x = x + ((m.x - x) / d) * most; m.z = z + ((m.z - z) / d) * most; } } // round a corner in two steps, not in one leap on top of his pace
     // a corner of his way that lies in an outline cannot be reached: he goes on to the next, or he would press against it for good
     if (m.path.length > 1 && (m.x !== x || m.z !== z) && Math.hypot(m.path[0][0] - m.x, m.path[0][1] - m.z) < 0.35 && l.some((b) => m.path[0][0] > b.x0 - 0.2 && m.path[0][0] < b.x1 + 0.2 && m.path[0][1] > b.z0 - 0.2 && m.path[0][1] < b.z1 + 0.2)) m.path.shift();
     if (!m.inside && !m.free) goRound(m, l, x, z, dt);
-    if (m.path.length && m.left > 0.4 && m.marksTime(dt)) m.goFree(boxesFor(m, boxes), men);
+    if (m.path.length && m.left > 0.4 && m.marksTime(dt)) m.goFree(boxesFor(m, m.goal?.track ? boxes.filter((b) => !b.cart) : boxes), men);
     if (!m.inside) continue;
     // not thrown out at once
     const d = Math.hypot(m.x - x, m.z - z), most = 1.2 * dt;

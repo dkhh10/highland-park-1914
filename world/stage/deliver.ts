@@ -135,6 +135,8 @@ export const LOADS: Record<string, Load> = {
     { at: [-0.82, 0, 0], left: tail(0.18), right: tail(-0.18) }, { at: [-0.12, 0.56, -HALF], left: rail(1, 0.0), right: rail(1, -0.26) }, { at: [-0.45, -0.56, HALF], left: rail(-1, -0.45), right: rail(-1, -0.22) }, { at: [0.42, 0.56, -HALF], left: rail(1, 0.5), right: rail(1, 0.28), after: true }], deck: (i) => [i ? 0.39 : -0.39, 1.1, -HALF], via: [[1.5, 1.72, 0.05]], stand: [KIT_AT.motor[0], KIT_AT.motor[1], 0.087] }] },
 };
 /** Seconds of the phases at the deck (reach, grip, lift) and on the floor (lower, release); the way between goes at PACE (m/s), and a radian of turning counts for TURN metres. Estimates; `brisk`: what is left of them when a man hurries. */
+/** To let go and stand up from a deep squat takes a man in a hurry a second still (s, estimate): in 0.35 s the hips went up at 3.5 m/s. */
+const RISE = 1.4;
 export const STEPS = { reach: 0.6, grip: 0.25, lift: 1.1, lower: 1.3, release: 0.5 } as const, PACE = 1.15, TURN = 0.45;
 const HEAVY: Record<string, number> = { rear_axle: 1.9, motor: 2.6, frame: 1.4, front_axle: 1.3 };
 
@@ -165,7 +167,7 @@ function made(c: Carried): Course {
     const w = smooth(p), d = [0], far = Math.max(0.3, ...q.men.map((m) => Math.hypot(m.at[0], m.at[1]))); for (let i = 1; i < w.length; i++) d.push(d[i - 1] + Math.hypot(w[i][0] - w[i - 1][0], w[i][1] - w[i - 1][1]) + Math.abs(w[i][2] - w[i - 1][2]) * Math.max(TURN * 0.9, far * 0.6));
     long = Math.max(long, d[d.length - 1]); return { p: w, d };
   });
-  const r: Course = { load, c, a, b, ways, ms: { reach: STEPS.reach * 1000, grip: STEPS.grip * 1000, lift: 1000 * (HEAVY[c.comp] ?? STEPS.lift), move: (1000 * long) / PACE + 350, lower: STEPS.lower * 1000, release: STEPS.release * 1000 } };
+  const r: Course = { load, c, a, b, ways, ms: { reach: STEPS.reach * 1000, grip: STEPS.grip * 1000, lift: 1000 * (HEAVY[c.comp] ?? STEPS.lift), move: (1000 * long) / PACE + 350, lower: STEPS.lower * 1000, release: (load.low && typeof c.to === "number" ? RISE : STEPS.release) * 1000 } };
   if (courses.size > 800) courses.clear(); courses.set(k, r); return r;
 }
 /** ms from the moment the first hand reaches out until the last piece is down. */
@@ -193,10 +195,14 @@ function group(c: Course, piece: number, q: Q): Spot {
 const deckAt = (c: Course, q: Q): Deck | null => (!lays(q) ? c.c.from : typeof c.c.to === "number" ? null : c.c.to);
 /** How far the part still has to be drawn over the deck towards the gang (m); pushed back onto a deck the same way. */
 const drawn = (c: Course, P: Piece, q: Q): number => (P.slide && deckAt(c, q) && q.phase !== "move" ? P.slide * (q.phase === "lift" ? 1 - ease(q.u / 0.55) : 1) : 0);
+/** So far beside his place he waits for it (m, estimate). */
+const CLEAR = 0.5;
 /** His place and the way he faces. */
 export function spot(q: Q): Spot {
   const c = course(q.load!), s = places(c.load)[q.slot ?? 0], P = c.load.pieces[s.piece], m = P.men[s.man], f = group(c, s.piece, q), [x, z, h] = world(f, m.at[0], m.at[1], m.at[2]), out: Spot = { x, z, heading: wrap(h) };
   const D = deckAt(c, q), d = m.after ? 0 : drawn(c, P, q); if (d && D) { out.x -= d * Math.cos(D.heading); out.z += d * Math.sin(D.heading); } // he goes back with it as it comes
+  // who cannot get at it yet keeps out of the way of the one who does, and steps up as it comes: they stood 0.26 m from middle to middle (F142)
+  if (m.after && D && q.phase !== "move") { const k = CLEAR * Math.sign(m.at[1]) * (q.phase === "lift" ? 1 - ease((q.u - 0.2) / 0.32) : 1); out.x += k * Math.cos(f.heading); out.z -= k * Math.sin(f.heading); }
   if (m.takes !== undefined && D && q.phase !== "move") { const to = D.heading - HALF + m.takes; out.heading = wrap(h + wrap(to - h) * (q.phase === "lift" ? 1 - ease(q.u) : 1)); }
   return out;
 }
