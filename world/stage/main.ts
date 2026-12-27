@@ -369,7 +369,7 @@ function show(f: StageFrame, dt: number, still = false): void {
   lastFrame = f;
   calm.behind = ride.running ? ride.behind * 1000 : follow.behind > 0 && SPEEDS[speedI] * ahead <= 1 ? follow.behind * 1000 : null;
   follow.update(f, dt, ride.running || tour.running || change.turning);
-  { const free = entered && !still && !ride.running && !tour.running && !change.turning && !follow.leading && !visitor.fly && visitor.y < 2.2, d = yields.step(visitor, free ? f.men : [], dt, () => blockers()); if (d) { visitor.x += d[0]; visitor.z += d[1]; follow.shift(d[0], d[1]); } }
+  { const free = entered && !still && !ride.running && !tour.running && !change.turning && !follow.leading && !visitor.fly && !visitor.walks /* then he goes where he wants, and the men step round him */ && visitor.y < 2.2, d = yields.step(visitor, free ? f.men : [], dt, () => blockers()); if (d) { visitor.x += d[0]; visitor.z += d[1]; follow.shift(d[0], d[1]); } }
   if (ride.running) visitor.led(ride.pose(f)); // from this very frame: the mount is on the car, not behind it
   if (!still) visitor.update(dt, camera, blockers()); // first, or the modules choose what is in view for where he looked a frame ago
   const slack = ride.slack, now = change.view(f, visitor.z, visitor.x), seen = slack === undefined ? now : { ...now, slack };

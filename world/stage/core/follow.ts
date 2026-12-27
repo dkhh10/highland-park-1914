@@ -24,7 +24,7 @@ export interface FollowHand {
   sign(text: string): void;
 }
 /** Times as fast as life while he lets it run (as on the ride); when it slows down again: so many seconds of the plant before the men's hands are on the part, and how gently (s). Estimates. */
-const FAST = 20, /** and while he goes along with a truck, or men have their hands on his car */ BRISK = 4, /** or while a part is put on, which he is to see */ HANDS = 2, SOON = 2.5, SOFT = 0.34, UP = 0.5;
+const FAST = 20, /** and while he goes along with a truck, or men have their hands on his car */ BRISK = 4, /** or while a part is put on, which he is to see */ HANDS = 2, /** for so long (s of his own time); a long job then runs on faster */ LOOK = 5, SOON = 2.5, SOFT = 0.34, UP = 0.5;
 /** Waiting longer than this (s of the plant) is left out, up to so long before; and the longest run when the plant has not decided when. */
 const LONG = 150, BEFORE = 45, PATIENCE = 420;
 /** How far he may be from a car to make it his own (m), how near his car counts as at hand, and from where the way to a goal is cut short. */
@@ -66,7 +66,7 @@ export class Follow {
   behind = 0;
   private year: Year = "1913"; private frame: StageFrame | null = null;
   private journey: Journey | null = null; private along: Along | null = null; private withPart: PartId | null = null; private stood: [number, number] = [0, 0]; private shade = 1;
-  private run: { was: Need; goal: Goal; t: number; ran: number; end: number } | null = null; private signed = 0; private skipped = false;
+  private run: { was: Need; goal: Goal; t: number; ran: number; end: number } | null = null; private signed = 0; private saw = 0; private skipped = false;
   private missingFor = 0;
   /** 1914: the part and its men were there before his car came. */
   private awaited: PartId | null = null;
@@ -176,12 +176,12 @@ export class Follow {
     if (this.landed > 0 && --this.landed === 0 && !this.leading) this.h.visitor.led(null);
     if (this.journey) { this.h.visitor.led(this.journey.advance(dt)); if (this.journey.done) { this.journey = null; this.h.visitor.led(null); } }
     const r = this.run; if (r) {
-      const n = this.need, through = r.goal === "on" || r.goal === "outside", soon = r.goal === "on" || r.goal === "outside" || r.goal === "here" || r.goal === "fetched" || (r.goal === "away" && n?.part !== "out") ? null : n?.soon ?? null; r.t += dt; r.ran += dt * this.rate;
+      const n = this.need, through = r.goal === "on" || r.goal === "outside", soon = r.goal === "on" || r.goal === "outside" || r.goal === "here" || r.goal === "fetched" || (r.goal === "away" && n?.part !== "out") ? null : n?.soon ?? null; r.t += dt; r.ran += dt * this.rate; this.saw = n?.going ? this.saw + dt : 0;
       if (!this.skipped && !this.journey && this.shade >= 1 && this.h.toEnd && r.goal === "away" && n?.year === "1914" && n.part === "out" && n.out === "line" && (n.soon ?? 0) > BEFORE) { this.skipped = this.land = true; this.h.hold(); this.shade = 0; this.h.sign("later"); this.signed = 1.6; this.h.toEnd(n.unit); return; }
       if (!this.skipped && !this.journey && this.shade >= 1 && soon !== null && soon > LONG && n!.part !== "out" /* a car that is off the chain is not in the simulation any more: after a jump it would be gone */) { this.skipped = true; this.land = !this.withPart; this.h.hold(); this.shade = 0; this.h.sign("later"); this.signed = 1.6; this.h.skip(soon - BEFORE); return; }
       if (r.end < 0 && (reached(r.goal, r.was, n) || (r.goal === "hands" && soon !== null && soon < SOON && !n?.busy) || r.ran > (n?.part === "out" ? 2 : 1) * PATIENCE)) { r.end = 0; this.better(); }
       if (r.end >= 0) r.end += dt;
-      const goal = r.end >= 0 ? Math.max(1, FAST * (1 - r.end / UP)) : this.journey || this.shade < 1 ? 1 : soon !== null ? Math.max(1.5, Math.min(FAST, (soon - SOON + 1) / SOFT)) : through && n && n.going && !n.finish && n.part !== "out" ? HANDS : this.along || (r.goal === "away" && n?.going) || (through && n && (n.part === "out" || (n.going && !n.finish) || this.soon || n.soon === 0)) ? BRISK : FAST;
+      const goal = r.end >= 0 ? Math.max(1, FAST * (1 - r.end / UP)) : this.journey || this.shade < 1 ? 1 : soon !== null ? Math.max(1.5, Math.min(FAST, (soon - SOON + 1) / SOFT)) : through && n && n.going && !n.finish && n.part !== "out" && this.saw < LOOK ? HANDS : this.along || (r.goal === "away" && n?.going) || (through && n && (n.part === "out" || (n.going && !n.finish) || this.soon || n.soon === 0)) ? BRISK : FAST;
       this.rate = paused ? 1 : r.end >= 0 ? Math.min(this.rate, goal) : Math.min(goal, this.rate + (FAST * dt) / UP);
       if (this.signed > 0) this.signed -= dt; else this.h.sign(this.rate > 1.6 ? `${Math.max(2, Math.round(this.rate))}x` : "");
       if (r.end >= UP || (r.end >= 0 && this.rate <= 1.01)) this.halt();

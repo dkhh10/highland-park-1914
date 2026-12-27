@@ -32,6 +32,8 @@ export class Visitor {
   private lead: [number, number, number, number, number] | null = null;
   private ownYaw = 0; private ownPitch = 0;
   onWalk: () => void = () => {};
+  /** He walks with a key or the stick. */
+  get walks(): boolean { return !!this.stick || [...this.keys].some((c) => WALKING.test(c)); }
   led(p: [number, number, number, number, number] | null): void {
     if (!p && this.lead) { this.ownYaw = this.ownPitch = 0; this.vx = this.vz = this.vy = 0; }
     this.lead = p;
