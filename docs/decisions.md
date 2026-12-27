@@ -10319,3 +10319,12 @@ After that the 1914 half of the ride gets another camera, because riding on the 
 **Decision.** Ride 11 is merged and the new standard. As fixed in D278, there is no further round on the opening. Its rest (F131 to F133) is repaired only where the free walk needs the same thing: the wheel visibly put on, the radiator put on by a man, the yard.
 **Kept in mind.** The critic misses from ride 9 the motor coming in large and close, and the longer 20x stretch past many crews.
 **Looser than before.** The test "the eye stands while the chain moves the car" now holds for the first scene only (it was three), because the visitor rides from then on.
+
+### D285: the legs of a walking man are computed, print by print (2026-12-27)
+
+**Question.** Walking was the worst flaw of the men (F144): deep knees, crossed legs, body one way and feet another.
+**Causes, measured** (60 s of each year, men within 12 m of the views). (1) The recorded clips themselves: 29 degrees of knee under the body in `walk`, 60 in `push`, where people have 4 to 8; and one length of step for every pace. (2) The held foot was pulled away from the leg of the clip on slow, sideways and curved ways. (3) Truck men sent back for their truck went at up to 2 m/s with the body 130 to 180 degrees off their way: a goal that he tracks skipped the rule "turn first". (4) `walk_fast` stood on the other foot at the moment of passing, so whoever crossed its threshold changed legs in mid step. (5) Pushes to the side had no inertia.
+**Decision.** Trunk, arms and head stay from the clips; prints, feet, hips and knees are computed (`men/stride.ts`) from published curves (facts_men.md, "Walking"). In `agent.ts` he turns before he goes back for a truck, his pace has a direction, and side steps begin and end softly.
+**Conflict.** Straighter knees raise the shoulders, and hands no longer reached wheels and bars: who holds something stands no taller than his arms reach. So knees behind a truck stay at about 30 degrees, half of before, not at 8.
+**Limits.** Times, crews and order are untouched (D108). The due times of 1913 ask for more than 1.8 m/s in a third of all walking pictures near the views; that is a very brisk walk and stays so. Men who step sideways round a part still go with the body across their way.
+**Measure changed.** The test of hip speed read hips over the man's root; it now reads them in the hall, and the balance test counts a foot on the platform of 1914 as standing. Limits are unchanged.
