@@ -125,6 +125,14 @@ try {
       else if (what === "look") { const m = Math.round(q[2] * fps), w = Array.from({ length: m }, (_, i) => Math.sin((Math.PI * (i + 0.5)) / m) ** 2), W = w.reduce((a, b) => a + b, 0); for (const k of w) await run(1 / fps, [(q[0] * k) / W, (q[1] * k) / W]); }
       else if (what === "key") await page.evaluate((k) => (window as any).__stage.act(k), rest);
       else if (what === "hold") { const [k, s] = rest.split(","); await page.keyboard.down(k); await run(Number(s)); await page.keyboard.up(k); }
+      else if (what === "to") { // to wheels,200: the one key whenever it is offered, until that part is on, and 2 s more
+        const [want, most] = rest.split(","); const had = new Set<string>(); let going = 0, still = 0, was = false, at = 0; for (let i = 0; i < Number(most) * 10; i++) {
+          await run(0.1); const l = await page.evaluate(() => { const l = (window as any).__stageLive(), n = l.follow.need; return { t: l.t, part: n && (n.missing ?? n.part), on: !!n && n.going, near: !!n && !n.going && !n.missing && n.soon !== null && n.soon < 4, free: l.follow.rate === 1 && l.follow.mode !== "down", run: l.follow.words.run }; });
+          if (l.part === want) was = true; else if (was) { console.log(`${(n / fps).toFixed(1)} s  ${want} is on, second ${(l.t / 1000).toFixed(0)}`); at = 1; } if (at) { await run(2); break; }
+          going = l.on ? going + 0.1 : 0; still = l.free ? still + 0.1 : 0; if (going >= 0.8 - 1e-6) had.add(l.part);
+          if (l.free && l.run !== "Stop here" && (l.on ? had.has(l.part) && still > 0.1 : !l.near && still > 0.3)) { console.log(`${(n / fps).toFixed(1)} s  N at ${l.part}, second ${(l.t / 1000).toFixed(0)}`); await page.evaluate(() => (window as any).__stage.act("KeyN")); still = 0; }
+        }
+      }
       else if (what === "steps") { // steps 1.2,240: with the one key through all the work on his car, a still so many seconds after hands are first on each part, and one (_on) while they set it on the car (phase seat, half through); at most so many seconds in all; steps 0.8,300,tank: only until hands are on that part; with --bare no stills, and the key sooner
         const had = new Set<string>(); let going = 0, still = 0; for (let i = 0; i < q[1] * 10; i++) {
           await run(0.1); const l = await page.evaluate(() => { const l = (window as any).__stageLive(), n = l.follow.need; return { year: l.year, part: n && (n.missing ?? n.part), on: !!n && (n.part === "out" ? n.out === "hands" || n.out === "rolls" : n.going), end: !n || n.out === "parked" || /^Your car of .* is finished/.test(l.follow.words.now), near: !!n && n.part !== "out" && !n.going && !n.missing && n.soon !== null && n.soon < 4, free: l.follow.rate === 1 && l.follow.mode !== "down", seat: l.follow.hands.find((h: any) => h.phase === "seat" && h.u > 0.45)?.part ?? null, now: l.follow.words.now }; }); if (l.end || (l.on && l.part === rest.split(",")[2] && going > 0.7)) break;
