@@ -218,3 +218,10 @@ A moment is **done** only when a fresh critic has checked it in motion or in den
 | F177 | 1913, push-out: the finished car rolls over its trestles, nobody lifts it off; a beam cuts through the pusher's thighs (`critics/visitor-2026-12-27e.md`) | Not yet looked into | | 0 | no |
 | F178 | "Show me round" started in the middle of a walk: says "The men bring it the motor" while motor and radiator are on, and "Two men push it out" while men still work (`critics/visitor-2026-12-27e.md`) | Not yet looked into; suspected: the start at the next motor lift (F175) | | 0 | no |
 | F179 | 1914 at 12x to 20x: sentences change every second or two, not readable; 1914 goes on in another place after a look at 1913 (`critics/visitor-2026-12-27e.md`) | Not yet looked into | | 0 | no |
+| F180 | 1914: finished frames glide alone and sideways from the side line to the stack; the stack hovers (most likely what Dennis saw, 27 Dec) | Proven, stage-pops b26fe827, stills seen by the lead: `core/choreoB.ts:279` moves the frame with no carrier; stack height `:253` | in work (stage-pops) | 0 | no |
+| F181 | 1914: waiting frames shoot onto the rails unpushed, once 11 m diagonally to another line | Code: line chosen anew every picture (`choreoB.ts:225`), way at `:284-291`; not yet filmed | in work (stage-pops) | 0 | no |
+| F182 | 1914: a carried frame is drawn once per carrier on top of the real one | Proven by a still: `cars/carry.ts:114` | in work (stage-pops) | 0 | no |
+| F183 | 1914: finished cars leave the chain over the rollers with nobody at them | Counted by script (3 cases, 13 s): `choreoB.ts:347` | in work (stage-pops) | 0 | no |
+| F184 | 1913: axle stands jump 3 m (50 cases, nearest 3 m) | `cars/plant.ts:194` | in work (stage-pops) | 0 | no |
+| F185 | Small parts (hoses, pans, guards, muffler) appear on the car without a hand, nearest 2.3 m | `cars/car.ts:48-55`, `carry.ts:42` | in work (stage-pops) | 0 | no |
+| F186 | In fast time men leap over 0.5 m a picture, loads and stock pop | Steps of the choreography at high pace; counted by script | method to change: cut or dissolve instead of running fast (tried first in the story) | 0 | no |
