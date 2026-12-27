@@ -16,7 +16,7 @@ import { CARRY, CREW, GANG_PLACES, HAUL, HAUL_PACE, HAUL_TOP, KIT_USED_AT, ON_CA
 import { A, CAR, FT, COLUMN_X, COLUMN_Z, columnBox, EAST, HALL, KIT_AT, KIT_BOX, NORTH, SHAFTS_FT, TRUCK_OPENINGS_Z, WAIT_SPOTS, local, standAt, standHeading, wx, wz, B } from "./plan";
 import { routeA, type P2 } from "./route";
 import { asDown, clipFor, LOADS, course, places as holds, slots, spot, ahead, lagOf } from "../deliver";
-import { advance, barman, dockAt, fleet, stockAt, trailAt, rollers, truckAt, traffic, visitor, wait, type Fleet, type Job, type Plan } from "./rounds";
+import { advance, barman, dockAt, fleet, stockAt, trailAt, rollers, finish, truckAt, traffic, visitor, wait, type Fleet, type Job, type Plan } from "./rounds";
 import { WheelCrewA } from "./wheelsA";
 import { freeWay } from "./free";
 import { freeFor, gives, inWay, wayOut, type Way } from "./way";
@@ -36,7 +36,7 @@ const ARM = 0.3;
 const GRASP = 800;
 /** So long before a part is taken from a truck its ground is kept free (ms), and so far beside the middle of a carrier (m). Estimates. */
 /** Half the room that is kept free round the visitor's eyes, less a man's half width (m, estimate). */
-const EYES = 0.66, around = (x: number, z: number, r: number): Box => ({ x0: x - r, x1: x + r, z0: z - r, z1: z + r });
+const EYES = 0.66, SHOVED = 3.1 /* m/s, estimate: a man who hurries */, around = (x: number, z: number, r: number): Box => ({ x0: x - r, x1: x + r, z0: z - r, z1: z + r });
 /** Line along the stock at the docks where a gang waits, and so long before its truck sets off the man at the bar and the others leave it (ms). Estimates. */
 const AT_STOCK = wz(A.dockStockY) - 0.78, STEPS_UP = [3500, 1800];
 /** So long the men with a finished car wait for the trucks before them (s, estimate). */
@@ -411,6 +411,9 @@ export class ChoreoA {
 
   // ------------------------------------------------------------------ trucks
 
+  /** After a jump of the clock: nothing is left half looked for. */
+  settle(): void { finish(this.fleet, this.now); }
+
   /** Where every truck is now. */
   private moveTrucks(t: number, seen: boolean): void {
     if (seen || this.jump) advance(this.fleet, this.view!.floor!.rounds, this.comps, t, this.jump); /* one round is planned in a picture, not in each of its steps: in quick motion a picture has many */ this.waits(t); if (!this.jump) { visitor(this.fleet, this.guest, t); this.rolls(t); traffic(this.fleet, t); } const now = new Map<string, Plan>();
@@ -496,7 +499,7 @@ export class ChoreoA {
       const handling: Handling = { ...clipFor(L, q, at, floor), slot, crew: holds(L).filter((o) => o.piece === holds(L)[slot].piece).length, phase, u, ms: ms * j.f, carId: null, load, ...(L.both && phase === "move" ? { both: true as const } : {}) };
       return { ...base, key, ...at, fixed: true, action: "work", going: phase === "move" ? "carry" : "walk", reach: floor ? "floor" : "waist", target: [at.x + Math.sin(at.heading) * 0.5, floor ? 0.3 : 0.8, at.z + Math.cos(at.heading) * 0.5], carrying: L.arms && held ? name : null, handling };
     }
-    const q = this.rolling.find((r) => r.id === p.truck)!, coming = p.legs.find((l) => l.t1 > t), leg = Math.max(0, q.leg + (q.leg >= 0 && t > p.legs[q.leg].t1 + 500 ? 1 : 0)), turns = holds(L).length === 1, rank = turns ? (i === barman(p, leg) ? 0 : 1) : i, pushes = turns || i === 0;
+    const r0 = this.rolling.find((r) => r.id === p.truck)!, q = r0.p && r0.p !== p ? { ...r0, ...truckAt(p, t) } : r0 /* the truck may be on its next round, with other men: these stay with the round that was theirs */, coming = p.legs.find((l) => l.t1 > t), leg = Math.max(0, q.leg + (q.leg >= 0 && t > p.legs[q.leg].t1 + 500 ? 1 : 0)), turns = holds(L).length === 1, rank = turns ? (i === barman(p, leg) ? 0 : 1) : i, pushes = turns || i === 0;
     if (next) {
       const slot = next.men.indexOf(m), at = spot({ load: next.carried, phase: "reach", u: 0, slot }), a = this.agents.get(m), far = a ? Math.hypot(a.x - at.x, a.z - at.z) : 0, by = next.t - 150, key = `next:${p.key}:${p.jobs.indexOf(next)}${(next.late ?? 0) > 3000 && far < 4 ? "!" : ""}`, stands = next.stop >= 0 ? [cart(wx(A.rows[p.round.row].pocket), p.stops[next.stop], NORTH)] : [];
       // from the floor straight on to where the truck will stand next; with a long way before them they go with it. Who pushes stays at the bar until it stands
@@ -669,6 +672,7 @@ export class ChoreoA {
     this.buildCars(t);
     if (!this.jump && dt > 0 && dt < 1) separate(this.men, [...this.boxes, ...carts], dt, this.guest);
     this.men.forEach((a, i) => {
+      if (!this.jump && dt > 0 && dt < 1 && a.moving && !a.goal?.fixed && !a.goal?.led) { const d = Math.hypot(a.x - x0[i], a.z - z0[i]), top = SHOVED * dt; if (d > top) { a.x = x0[i] + ((a.x - x0[i]) / d) * top; a.z = z0[i] + ((a.z - z0[i]) / d) * top; } } // his pace, a step aside and the push out of a thing together
       if (this.jump && a.placed && !a.goal?.fixed) for (const b of boxesFor(a, this.boxes)) pushOut(a, [b], 0.2);
       if (seen) a.write(Math.max(a.goal?.action === "push_truck" && a.goal.key.startsWith("push:") ? LEANS : 0, dt > 0 && !this.jump ? Math.hypot(a.x - x0[i], a.z - z0[i]) / dt : 0));
     });

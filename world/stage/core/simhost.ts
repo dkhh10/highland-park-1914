@@ -133,6 +133,7 @@ export class YearSim {
       if (pause) await pause();
       f = await this.stepTo(t, 1, 0);
     }
+    this.director.settle();
     this.director.finest = fine;
     this.t = end;
     return f;

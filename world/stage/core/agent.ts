@@ -437,7 +437,8 @@ export function separate(men: Agent[], boxes: Box[], dt: number, guest: { x: num
   }
   for (const m of men) if (!m.goal?.led && !m.goal?.fixed) { const near = strip.get(Math.floor(m.z / STRIP)); if (!near) continue; enters(m, near); if (!m.moving) continue; const l = boxesFor(m, m.goal?.track ? near.filter((b) => !b.cart) : near);
     const x = m.x, z = m.z; pushOut(m, l, 0.2);
-    { const d = Math.hypot(m.x - x, m.z - z), most = 2 * dt; if (d > most && d < 0.15) { m.x = x + ((m.x - x) / d) * most; m.z = z + ((m.z - z) / d) * most; } } // round a corner in two steps, not in one leap on top of his pace
+    { const d = Math.hypot(m.x - x, m.z - z), most = 2 * dt; if (d > most) { m.x = x + ((m.x - x) / d) * most; m.z = z + ((m.z - z) / d) * most; }
+      if (d > 0) { const bx = x - Math.sin(m.heading) * m.v * dt, bz = z - Math.cos(m.heading) * m.v * dt, all = Math.hypot(m.x - bx, m.z - bz), top = SHOVED * dt; if (all > top) { m.x = bx + ((m.x - bx) / all) * top; m.z = bz + ((m.z - bz) / all) * top; } } } // round a corner, or out from between two things, in steps: never in one leap on top of his pace
     // a corner of his way that lies in an outline cannot be reached: he goes on to the next, or he would press against it for good
     if (m.path.length > 1 && (m.x !== x || m.z !== z) && Math.hypot(m.path[0][0] - m.x, m.path[0][1] - m.z) < 0.35 && l.some((b) => m.path[0][0] > b.x0 - 0.2 && m.path[0][0] < b.x1 + 0.2 && m.path[0][1] > b.z0 - 0.2 && m.path[0][1] < b.z1 + 0.2)) m.path.shift();
     if (!m.inside && !m.free) goRound(m, l, x, z, dt);
@@ -448,12 +449,14 @@ export function separate(men: Agent[], boxes: Box[], dt: number, guest: { x: num
     if (d === 0) m.own = m.inside = false; else if (m.own) { m.x = x; m.z = z; } else if (d > most) { m.x = x + ((m.x - x) / d) * most; m.z = z + ((m.z - z) / d) * most; }
   }
 }
-const STRIP = 2;
+const STRIP = 2, /** His own pace and the push out of a thing together (m/s, estimate): a man who hurries. */ SHOVED = 3.1;
 export function pushOut(m: { x: number; z: number }, boxes: Box[], r: number): void {
   for (const b of boxes) {
     if (m.x <= b.x0 - r || m.x >= b.x1 + r || m.z <= b.z0 - r || m.z >= b.z1 + r) continue;
     const d = [m.x - (b.x0 - r), b.x1 + r - m.x, m.z - (b.z0 - r), b.z1 + r - m.z];
-    const i = d.indexOf(Math.min(...d));
+    // not into the next thing, when the gap between the two is too small for him: he was thrown to and fro
+    const ends = [[b.x0 - r, m.z], [b.x1 + r, m.z], [m.x, b.z0 - r], [m.x, b.z1 + r]], open = ends.map(([x, z]) => !boxes.some((q) => q !== b && x > q.x0 - r && x < q.x1 + r && z > q.z0 - r && z < q.z1 + r)), some = open.includes(true);
+    const i = d.reduce((k, v, j) => ((open[j] || !some) && (k < 0 || v < d[k]) ? j : k), -1);
     if (i === 0) m.x = b.x0 - r;
     else if (i === 1) m.x = b.x1 + r;
     else if (i === 2) m.z = b.z0 - r;

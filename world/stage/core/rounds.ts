@@ -318,6 +318,8 @@ export function traffic(F: Fleet, t: number): void {
   const l = F.plans.filter((p) => p.held_ !== undefined && (t - p.held_ > 400 || p.legs.some((q) => q.t0 > t && q.t0 < t + 700))).sort((a, b) => a.held_! - b.held_!); const p = l[0]; if (!p) return;
   delete p.held_; looks.set(F, { p, g: settling(p, [...F.plans, ...(F.eye ? [F.eye] : []), ...(F.cars ?? [])], t, true) });
 }
+/** Ends the search that is under way: it cannot be handed over from the worker to the page (away.ts), and both must go on alike. */
+export function finish(F: Fleet, t: number): void { const w = looks.get(F); if (!w) return; if (F.plans.includes(w.p)) while (!w.g.next().done); looks.delete(F); if (F.plans.includes(w.p)) heed(F, w.p, t); }
 /** From the stock round the tail of the truck to its gang's side. */
 function over(stock: Deck, dk: Deck): [number, number][] { const side = dk.nose > 0 ? -1 : 1, z = Math.min(stock.z - 1.1, dk.z + 1.35); return [[dk.x + side * 0.7, z]]; }
 /** The places at every tick, for those who are planned later. */

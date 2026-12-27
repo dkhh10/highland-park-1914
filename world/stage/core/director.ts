@@ -41,6 +41,8 @@ export class Director {
     this.last = -1;
   }
 
+  /** At the end of a seek, in the worker and on the page alike. */
+  settle(): void { if (this.choreo instanceof ChoreoA) this.choreo.settle(); }
   set guest(p: { x: number; z: number; guided?: boolean } | null) { this.choreo.guest = p; }
 
   /**

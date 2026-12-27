@@ -112,6 +112,7 @@ export class PlantHost {
       if (t > v.t || v.t === m.origin) { const r = step(Math.max(t, v.t)); v = r.result.view; d.setView(v, r.events); }
       d.frame(t, 1, false, 0);
     }
+    d.settle();
     return { stage: "sought", id: m.id, t: end, viewT: v.t, state: freeze(d) };
   }
 }
