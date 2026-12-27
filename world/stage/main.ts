@@ -547,7 +547,9 @@ function act(code: string): void {
   if (ride.running || tour.running || change.turning || skipping) return;
   if (code === "KeyC") follow.car(); else { if (paused) setPaused(false); setSpeed(0); if (overlay.on) setTrace(false); follow.hurry(); }
 }
-for (const [id, code] of [["car-c", "KeyC"], ["car-n", "KeyN"]] as const) $(id).onclick = () => { act(code); $(id).blur(); };
+/** Where the finger or the mouse went down. A tap on a car brings up its panel, and the click that the browser sends after the same tap then fell on the button that had just come up there: time ran without anybody asking for it. Such a click is not one on the button; one by key (detail 0) is. */
+let pressed: EventTarget | null = null; addEventListener("pointerdown", (e) => { pressed = e.target; }, true);
+for (const [id, code] of [["car-c", "KeyC"], ["car-n", "KeyN"]] as const) $(id).onclick = (e) => { if (e.detail === 0 || $(id).contains(pressed as Node | null)) act(code); $(id).blur(); };
 { // a click or a tap on a car makes it his; a drag does not, nor the click with which he gives the mouse back to the walk when he has a car
   let down = { x: 0, y: 0, t: 0 }; const v = $("view"), at = (x: number, y: number) => entered && !ride.running && !tour.running && !change.turning && follow.pick((x / innerWidth) * 2 - 1, 1 - (y / innerHeight) * 2);
   v.addEventListener("pointerdown", (e) => { down = { x: e.clientX, y: e.clientY, t: performance.now() }; });
