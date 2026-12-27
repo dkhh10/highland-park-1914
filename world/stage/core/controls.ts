@@ -19,6 +19,8 @@ export class Visitor {
   /** On a mount: no motion of the head. */
   steady = false;
   moved = 0;
+  /** Seconds since he last steered himself, by key, stick, mouse or finger. */
+  idle = 60;
   private readonly keys = new Set<string>();
   private vx = 0; private vz = 0; private vy = 0;
   private stride = 0; private bob = 0;
@@ -30,6 +32,8 @@ export class Visitor {
   private lead: [number, number, number, number, number] | null = null;
   private ownYaw = 0; private ownPitch = 0;
   onWalk: () => void = () => {};
+  /** He walks with a key or the stick. */
+  get walks(): boolean { return !!this.stick || [...this.keys].some((c) => WALKING.test(c)); }
   led(p: [number, number, number, number, number] | null): void {
     if (!p && this.lead) { this.ownYaw = this.ownPitch = 0; this.vx = this.vz = this.vy = 0; }
     this.lead = p;
@@ -74,6 +78,7 @@ export class Visitor {
   }
 
   turn(dx: number, dy: number): void {
+    if (Math.hypot(dx, dy) > 0.004) this.idle = 0; // a hand that lies on the mouse is not steering
     this.dYaw -= dx;
     this.dPitch -= dy;
   }
@@ -83,7 +88,7 @@ export class Visitor {
 
   update(dt: number, camera: THREE.PerspectiveCamera, blockers: readonly WalkBlocker[]): void {
     // a trace of smoothing takes the steps out of the mouse without a feeling of lag
-    const k = 1 - Math.exp(-dt * 38);
+    const k = 1 - Math.exp(-dt * 38); this.idle += dt; for (const c of this.keys) if (WALKING.test(c)) this.idle = 0; if (this.stick || this.look) this.idle = 0;
     if (this.lead) {
       const [x, y, z, yaw, pitch] = this.lead, d = Math.exp(-dt * 0.4), gone = Math.hypot(x - this.x, z - this.z);
       this.ownYaw = (this.ownYaw + this.dYaw * k) * d; this.ownPitch = (this.ownPitch + this.dPitch * k) * d; this.dYaw *= 1 - k; this.dPitch *= 1 - k;

@@ -12,7 +12,7 @@ import { atCar, atTable, FETCH, FETCH_STEPS, isFetched, type FetchPart } from ".
 import type { Spot } from "../handling";
 import { CLEAR_OF_HOIST, DROP, dropAt, dropPhase, hoistSpot, PLANK, plankAt } from "../hoist";
 import { PLACES_1914 } from "./places";
-import { FITS, type Need } from "./need";
+import { comesIn, FITS, type Need } from "./need";
 import { FETCHED, fetchSide, HELD, FITTING_OPS, LINE_OPS, SIDE_SLOTS, opNumber, type Anchor, CARRY } from "./ops";
 import { B, CAR, EAST_THINGS, COLUMN_HALF, COLUMN_THINGS, COLUMN_X, COLUMN_Z, columnBox, HALL, NORTH, ZONES, carYOnRail, local, wx, wz } from "./plan";
 import type { P2 } from "./route";
@@ -304,7 +304,7 @@ const front = before(u.id, R.x, R.s);
   /** What happens to them later is outside the simulation: they are gone when no visitor is near, or the farthest when all places are taken. */
   private clearKerb(): void {
     const l = this.out.filter((o) => o.phase === "parked" && ![...this.drive.values()].some((d) => d.out === o)).sort((a, b) => b.place - a.place), g = this.guest;
-    if (l.length > 3) this.out.splice(this.out.indexOf(l[0]), 1);
+    if (l.length > 3) { const from = (o: Out): number => (g ? Math.hypot(o.x - g.x, o.z - g.z) : o.place); this.out.splice(this.out.indexOf(l.reduce((a, o) => (from(o) > from(a) ? o : a))), 1); } // the one farthest from the visitor, not the one beside which he stands
     if (g) this.out = this.out.filter((o) => !l.includes(o) || Math.hypot(o.x - g.x, o.z - g.z) < 45);
   }
   private moveOut(t: number, dt: number): void {
@@ -652,21 +652,24 @@ const front = before(u.id, R.x, R.s);
   }
 
   /** What stands in front of a car now, for whoever follows it (need.ts); null when it is not on a line or on its way out. Reads only. */
+  /** Seconds until a finished car, so far along its line (m), has left the chain and stands on the starting drive. */
+  private toEnd(at: number, line: number, t: number): number | null { const v = this.lineAt(`chassis.B.line${line}`, t).v; return v > 0 ? Math.max(0, B.chainEndM - at) / v + Math.max(0, B.starterM - Math.max(at, B.chainEndM)) / 0.55 : null; }
   about(unit: number, t: number, _fresh = false): Need | null {
     const v = this.view; if (!v) return null;
     const o = this.out.find((q) => q.id === unit), base = { unit, year: "1914" as const, missing: null, crew: "here" as const };
-    if (o) { const m = o.driver ? [o.driver] : [], d = o.driver ? this.drive.get(o.driver) : undefined; return { ...base, x: o.x, y: o.y, z: o.z, heading: o.heading, op: 0, size: 1, part: "out", at: [o.x, 0.8, o.z], place: "line", bring: m, fit: m, going: o.phase === "drive" || o.phase === "parked" || d?.phase === "board", soon: null }; }
+    if (o) { const m = o.driver ? [o.driver] : [], d = o.driver ? this.drive.get(o.driver) : undefined; return { ...base, x: o.x, y: o.y, z: o.z, heading: o.heading, op: 0, size: 1, part: "out", at: [o.x, 0.8, o.z], place: "line", bring: m, fit: m, going: o.phase === "drive" && o.s > 0 && o.v > 0.02, out: o.phase === "drive" ? (o.v > 0.02 ? "rolls" : "hands") : o.phase === "parked" ? "parked" : d?.phase === "board" ? "hands" : o.driver ? "comes" : o.phase === "ready" ? "waits" : "line", soon: o.phase === "chain" ? this.toEnd(o.m + o.s, o.line, t) : d?.phase === "go" ? comesIn(this.agents.get(o.driver!)!, o) : null }; }
     const c = this.body.get(unit), l = c?.line as 1 | 2 | 3; if (!c || c.mode !== "line" || !l) return null;
     const d = B.southZ - c.z, line = `chassis.B.line${l}`, on = v.stations.filter((s) => s.unit === unit && s.op).sort((a, b) => a.op!.startT - b.op!.startT), number = (s: { op: { id: string } | null }) => opNumber(s.op?.id);
     const has = this.given.get(unit), wheels = [...this.wheels.fitted(unit, t)].length, STAGES = FITS.map((f) => f.stage), past = STAGES.indexOf(c.stage === "front_guards" ? "axles" : c.stage ?? "");
-    const next = FITS.find((f, i) => i > past && !has?.has(f.part) && !(f.part === "wheels" && wheels >= 4) && !(f.part === "motor" && dropAt(c) >= DROP.down)); if (!next) return null;
-    const st = this.layout.stations.find((s) => s.transport === line && opNumber(s.ops[0]) === next.op), seats = [...this.seats.values()].filter((s) => s.line === l && opNumber(s.st) === next.op).sort((a, b) => a.k - b.k), men = seats.map((s) => s.m), works = on.some((s) => number(s) === next.op);
-    const mine = men.filter((m) => { const h = this.agents.get(m)?.pose.handling; return !!h && h.carId === unit; }), zone = st?.zone?.startM ?? ZONES[next.op]?.startM ?? d, { v: pace } = this.lineAt(line, t);
+    const next = FITS.find((f, i) => i > past && !has?.has(f.part) && !(f.part === "wheels" && wheels >= 4) && !(f.part === "motor" && dropAt(c) >= DROP.down));
+    if (!next || next.part === "out") return { ...base, x: c.x, y: c.y, z: c.z, heading: c.heading, op: 0, size: 1, part: "out", at: [c.x, 0.9, c.z], place: "line", bring: [], fit: [], going: false, out: "line", soon: this.toEnd(d, l, t) }; // operation 45 is counted, and over, while the car is still on the chain; its driver gets on at the end of the line. Until 26 December the car was then without words for minutes, or said to drive out (F125)
+    const st = this.layout.stations.find((s) => s.transport === line && opNumber(s.ops[0]) === next.op), seats = [...this.seats.values()].filter((s) => s.line === l && opNumber(s.st) === next.op).sort((a, b) => a.k - b.k), men = seats.map((s) => s.m), begun = on.some((s) => number(s) === next.op), busy = (op: number): boolean => _fresh || v.stations.some((s) => s.unit === unit && s.op && number(s) === op) && [...this.seats.values()].some((s) => { if (s.line !== l || opNumber(s.st) !== op) return false; const p = this.agents.get(s.m)!.pose; return (p.action === "work" || !!p.handling && p.handling.phase !== "reach") && Math.hypot(p.x - c.x, p.z - c.z) < 3.2; });
+    const mine = men.filter((m) => { const h = this.agents.get(m)?.pose.handling; return !!h && h.carId === unit && h.phase !== "reach" && h.phase !== "release"; }), works = mine.length > 0 || (begun && (busy(next.op) || (next.part === "wheels" && wheels > 0))) /* said only while hands are seen at it (F125) */, zone = st?.zone?.startM ?? ZONES[next.op]?.startM ?? d, { v: pace } = this.lineAt(line, t);
     const zoneX = B.lineX[l - 1], hand = mine.map((m) => this.agents.get(m)!), pile = this.piles.find((q) => (next.part === "motor" ? /motors/ : next.part === "tank" ? /tanks/ : next.part === "dash" ? /dashes/ : next.part === "radiator" ? /radiators/ : next.part === "muffler" ? /mufflers/ : /^$/).test(q.id) && (!/\.L\d\./.test(q.id) || q.id.includes(`.L${l}.`)));
     const side = fetchSide(l), table = next.part === "tank" || next.part === "dash" || next.part === "radiator" ? atTable(next.part, l, side) : null, first = this.agents.get(men[0] ?? "");
     const at: Need["at"] = hand.length ? [hand.reduce((a, m) => a + m.x, 0) / hand.length, 1, hand.reduce((a, m) => a + m.z, 0) / hand.length] : works ? [c.x, 0.9, c.z] : table ? [table.x - side * 0.6, 1, table.z] : pile ? [pile.x, 0.7, pile.z] : first ? [(first.x + zoneX) / 2, 0.9, first.z] : [zoneX, 0.9, B.southZ - zone];
     const fit = isFetched(FETCHED[next.op]) ? seats.filter((s) => s.side === side).slice(0, 1).map((s) => s.m) : men;
-    return { ...base, x: c.x, y: c.y, z: c.z, heading: c.heading, op: number(on.find((s) => number(s) === next.op) ?? on[0] ?? { op: null }), size: men.length, part: next.part, busy: !works && men.some((m) => v.workers.find((w) => w.id === m)?.state === "working"), at, place: hand.length || works ? "hands" : table ? "table" : "line", bring: mine, fit, going: works || hand.length > 0, soon: works || hand.length ? 0 : pace > 0 ? Math.max(0, (zone - d) / pace) : null };
+    return { ...base, x: c.x, y: c.y, z: c.z, heading: c.heading, op: works ? next.op : number(on.find((s) => number(s) !== next.op && busy(number(s))) ?? { op: null }), size: men.length, part: next.part, busy: !begun && men.some((m) => v.workers.find((w) => w.id === m)?.state === "working"), at, place: hand.length || works ? "hands" : table ? "table" : "line", bring: mine, fit, going: works || hand.length > 0, soon: begun || hand.length ? 0 : pace > 0 ? Math.max(0, (zone - d) / pace) : null };
   }
 
   /** The operation shown on each car: one that fits a part before the others, else the one that started first. Its share never runs back. */
