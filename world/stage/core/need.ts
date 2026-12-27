@@ -129,9 +129,9 @@ export function tell(n: Need, hands = false): Told {
   }
   if (n.year === "1914") return p === "water" ? { now: "All its parts are on. The chain carries it on.", next: "", part: "", car: "your car", until: "until its driver gets on", goal: "away" } : { now: "The chain carries your car on.", next: n.going ? "" : `Next: ${the}.`, part: short, car: "your car", ...on };
   // 1913: it stands, whoever is at it. It waits as long as its next men are not there, or a part is missing that they need
-  if (n.finish || (p === "fluids" && !n.missing)) return { now: n.crew === "works" || hands ? "All its parts are on." : "All its parts are on. It waits.", next: "", part: "", car: n.crew === "works" || hands ? "your car" : "your car waits", until: n.finish ? "until they are done with it" : "until this work is done", goal: "on" };
+  const waits = !hands && !n.finish && (n.crew === "none" || n.crew === "coming"); if (n.finish || (p === "fluids" && !n.missing)) return { now: waits ? "All its parts are on. It waits." : "All its parts are on.", next: "", part: "", car: waits ? "your car waits" : "your car", until: n.finish ? "until they are done with it" : "until this work is done", goal: "on" };
   if (n.missing) return { now: veiled(p) ? "Your car waits for parts." : `Your car waits for ${the}.`, next: "", part: short, car: "your car waits", ...on };
-  const waits = !hands && (n.crew === "none" || n.crew === "coming"); return { now: waits ? "Your car waits." : "Your car stands in its place.", next: n.going || veiled(p) ? "" : `Next: ${the}.`, part: veiled(p) ? "" : short, car: waits ? "your car waits" : "your car", ...on };
+  return { now: waits ? "Your car waits." : "Your car stands in its place.", next: n.going || veiled(p) ? "" : `Next: ${the}.`, part: veiled(p) ? "" : short, car: waits ? "your car waits" : "your car", ...on };
 }
 /** At the end of a year: what the visitor has seen of the two, and no more: no number, and not which of them was the better way (D267, D270). */
 export const SUM: Readonly<Record<Year | "both", string>> = {

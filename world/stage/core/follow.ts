@@ -24,7 +24,7 @@ export interface FollowHand {
 const OUTSIDE = 4.2, FAREWELL: P2 = [HALL.door.x + 2.9, HALL.door.z - 3.9], PACE = 1.4, /** from the car to the floor (s) */ STEP = 0.8;
 /** Times as fast as life (F165, D302). One unbroken run: every second of the plant and every metre of the chain passes in the picture. Nobody seen at his car: WAIT; men seen at work on it: WORK; a part is seen in hands, brought or set on:
  *  HANDS, for so long (LOOK, s of his own time), a long job then runs on faster (BRISK); his car is pushed or driven: MOVES. Seconds of the plant before the men's hands are on the part at which it is slow again (SOON); the shorter the time to it, the slower (SOFT). Chosen from films; estimates. */
-const WAIT = 20, WORK = 12, HANDS = 2, LOOK = 4, BRISK = 6, MOVES = 5, SOON = 2.5, SOFT = 0.4;
+const WAIT = 20, WORK = 12, HANDS = 2, LOOK = 5, BRISK = 6, MOVES = 5, SOON = 2.5, SOFT = 0.4;
 /** How soon time runs so many times faster, and slower (s of his own time for a factor of e); it ends within END (s). Estimates. */
 const FASTER = 0.55, SLOWER = 0.22, UP = 0.6;
 /** The longest run when the plant has not decided when (s of the plant). */
@@ -131,7 +131,7 @@ export class Follow {
       const n = this.need, now = this.now, left = this.left; r.ran += Math.max(0, now - r.at); r.at = now;
       if (r.end < 0 && (reached(r.goal, r.was, n) || (left === null && r.ran > (n?.part === "out" ? 2 : 1) * PATIENCE))) r.end = 0;
       if (r.end >= 0) r.end += dt;
-      const moves = !!n && (n.out === "rolls" || n.out === "hands"), held = this.deeds.some((d) => d.part && d.does !== "fix"), job = held || !!n && !n.missing && n.soon !== null && n.soon < SOON + 1 && !n.busy; this.saw = held ? this.saw + dt : Math.max(0, this.saw - dt);
+      const moves = !!n && (n.out === "rolls" || n.out === "hands"), held = this.deeds.some((d) => d.part && d.does !== "fix") || !!n && n.going && n.place === "hands", job = held || !!n && !n.missing && n.soon !== null && n.soon < SOON + 1 && !n.busy; this.saw = held ? this.saw + dt : 0;
       const goal = r.end >= 0 || this.shade < 1 ? 1 : moves ? MOVES : held && this.saw < LOOK ? HANDS : job ? BRISK : Math.min(this.deeds.length ? WORK : WAIT, left === null ? WAIT : Math.max(HANDS, (left - SOON + 1) / SOFT));
       this.rate = paused ? 1 : goal < this.rate ? Math.max(goal, this.rate * Math.exp(-dt / SLOWER)) : Math.min(goal, this.rate * Math.exp(dt / FASTER));
       this.h.sign(this.rate > 1.6 ? `${Math.round(this.rate)}x` : "");

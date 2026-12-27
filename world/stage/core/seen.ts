@@ -17,6 +17,8 @@ export interface Deed { man: string; part: PartId | null; does: "take" | "bring"
 const PARTS: Record<string, PartId> = { front_axle: "front_axle", rear_axle: "rear_axle", frame: "frame", wheel_f: "wheels", wheel_r: "wheels", motor: "motor", hoist_motor: "motor", dash: "dash", tank: "tank", radiator: "radiator", muffler: "muffler" };
 /** Hands farther than this from the point they work at are not on it (m); a part farther than this from the car is not told of; a part that is carried without a table of grips is so far ahead of him and so high (m). Estimates. */
 const TOUCH = 0.35, NEAR = 5, HOLDS = [0.45, 1.05] as const;
+/** A part in hands reaches so far above the point by which it is held (m): the motor stands out over the words while its lower end lies behind them. Estimate. */
+const TOP = 0.3;
 /** So far he has gone with it: he brings it. Measured over 40 carries of 1913: at most 0.04 m while he picks it up, 0.28 m and more at the car. */
 const GONE = 0.15;
 /** Share of the picture, from the middle, in which hands and head must lie; and the corner of the words about his car (from the left and from below, of the whole picture). */
@@ -51,7 +53,7 @@ export class Seen {
     const car = f.cars.find((c) => c.id === n.unit), out: Deed[] = []; this.busy = false; if (!car) return out;
     for (const m of f.men) {
       const far = Math.hypot(m.x - car.x, m.z - car.z); if (far > NEAR) continue; if (m.action === "work" && m.target && Math.hypot(m.target[0] - car.x, m.target[2] - car.z) < 2 && this.in(m.target)) this.busy = true; const d = this.deed(m, n, f, car, far); if (!d) continue;
-      const head = headOf(m, f.year, f.t, f.speed); if (this.in(d.at) || (d.part && this.in(head))) out.push({ ...d, clear: this.shows(d.at) && this.shows(head) && !this.hidden(d.at, m.id, f, car, d.part !== null) });
+      const head = headOf(m, f.year, f.t, f.speed); if (this.in(d.at) || (d.part && this.in(head))) out.push({ ...d, clear: (this.shows(d.at) || d.part !== null && this.shows([d.at[0], d.at[1] + TOP, d.at[2]])) && this.shows(head) && !this.hidden(d.at, m.id, f, car, d.part !== null) });
     }
     return out;
   }
