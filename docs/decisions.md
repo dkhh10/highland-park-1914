@@ -10373,3 +10373,12 @@ After that the 1914 half of the ride gets another camera, because riding on the 
 **Decision.** A guided story of about four minutes, "The Walk", becomes the opening in place of ride 11 (D279): one man fetches a part; the visitor walks with him and leaves his own path of light; the tangle; the magneto line, too low at first; the floor moves; the visitor's place on the line; out into the street. In 1914 the camera stands on the floor. The free walk stays, after it. First to be built: tangle and moving floor. Measure: fresh viewers say unprompted what changed and why it mattered, four of five; no more comparisons of small versions.
 
 **Limits.** Both years on one clock would show the chassis result: it waits for the holdout judgement (D267). Reconstructions are marked. Nobody is named as inventor. Order of the steps after S001: first motor lines November 1913, after the first chassis line; this differs from `CLAUDE.md` section 1, which follows S010.
+
+### D376: the parts trucks of 1913 go in, after the repairs of what glides (2026-12-28)
+
+A critic who built nothing compared five clips blind (3 pictures a second, order drawn by lot per clip): stage-cars d4e098b0 preferred
+in four (two clear, two slight), no clear difference in the fifth. Against it: `clear` 1913 newly red (trucks up to 21 cm through brooms
+and window boards, D336), about a quarter of deliveries late, speed at low load and `shell` not measured. Kept, because a viewer sees whole tasks
+(two men lift an axle, four carry a motor) where little happened before. Order: stage-map, stage-pops, stage-story, then stage-cars, which conflicts
+with stage-pops in `choreoA.ts`, `plant.ts`, `away.ts`. Before it counts as merged: brooms and boards out of the trucks' lane, speed and
+`shell` on a quiet Mac.
