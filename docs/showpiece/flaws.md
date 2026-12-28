@@ -225,3 +225,4 @@ A moment is **done** only when a fresh critic has checked it in motion or in den
 | F184 | 1913: axle stands jump 3 m (50 cases, nearest 3 m) | `cars/plant.ts:194` | in work (stage-pops) | 0 | no |
 | F185 | Small parts (hoses, pans, guards, muffler) appear on the car without a hand, nearest 2.3 m | `cars/car.ts:48-55`, `carry.ts:42` | in work (stage-pops) | 0 | no |
 | F186 | In fast time men leap over 0.5 m a picture, loads and stock pop | Steps of the choreography at high pace; counted by script | method to change: cut or dissolve instead of running fast (tried first in the story) | 0 | no |
+| F187 | 1913: a man stands upright with empty hands in carrying pose while the radiator rises from the floor by itself into them (sheet `F185_radiator.jpg` on stage-pops, before and after alike) | Not proven yet | in work (stage-pops) | 0 | no |
