@@ -10478,3 +10478,7 @@ At twenty times life the choreography goes in steps of 0.1 s, so a slow picture 
 ### D335: Who looks for a car of 1913 plans no trucks (2026-12-27)
 
 The way back to 1913 took 650 to 875 pictures, on `showpiece` 380 to 400. The search looks at the plant every ten seconds of its time and planned all trucks anew each time: 635 ms a look, 38 ms without trucks. About 786 cars it says the same either way. A finished car now waits at its stand at most 39 s for trucks, not 40: its men stood ready longer than `back.test.ts` allows (40 s from the search until it rolls).
+
+### D336: 1913, trucks on the way home brush what stands at the window wall: open (2026-12-28)
+
+`clear.test.ts` for 1913 is red here and green on `showpiece`: 12 rows of trucks up to 21 cm through brooms and window boards, 6 rows of men at the outermost docks. Cause of the truck rows, proven: d7580e30 moved the way home from X 815.1 to 816.1 ft, one foot nearer to the wall. With 815.4 all truck rows are gone, but other plans follow from it, and `same.test.ts` (0.43 s, limit 0.4) and the palm test turned red. Not taken over. With 49 trucks and 27 usable docks the outermost docks cannot be left empty either.
