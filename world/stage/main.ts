@@ -286,7 +286,7 @@ const map = new PlantMap($("map"), () => ({ year, ...(door.inside ? onSheet(visi
   if (door.inside) { if (door.moves) return false; door.leave(() => { const to = lastFrame && landing(x, z, lastFrame, blockers(), visitor.yaw); if (to) visitor.set(to.x, START.eye, to.z, to.yaw, to.pitch); }); return true; }
   const to = lastFrame && !taken() ? landing(x, z, lastFrame, blockers(), visitor.yaw) : null; if (!to) return false;
   follow.stop(); visitor.fly = false; visitor.set(to.x, START.eye, to.z, to.yaw, to.pitch); pipe.cut(); return true; // his car stays his
-}, (open) => { $("map-open").setAttribute("aria-expanded", String(open)); document.body.classList.toggle("mapped", open); if (coarse) return; if (open) document.exitPointerLock(); else void ($("view").requestPointerLock() as unknown as Promise<void> | undefined)?.catch?.(() => undefined); }, (id) => id === "magneto" && toRoom());
+}, (open) => { $("map-open").setAttribute("aria-expanded", String(open)); document.body.classList.toggle("mapped", open); if (open) door.prepare(year); if (coarse) return; if (open) document.exitPointerLock(); else void ($("view").requestPointerLock() as unknown as Promise<void> | undefined)?.catch?.(() => undefined); }, (id) => id === "magneto" && toRoom());
 function showMap(on = !map.open): void { if (!on || !taken()) map.toggle(on); }
 // ------------------------------------------------------------------ the magneto room (magneto/door.ts), ?room=magneto
 

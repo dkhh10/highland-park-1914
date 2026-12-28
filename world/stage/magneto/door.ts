@@ -23,13 +23,23 @@ export class Door {
   private busy: { t: number; back: boolean; work: () => Promise<void>; done: boolean } | null = null; private fade = -1; private hurry = 0; private warmed = false; private away: [number, number, number, number, number] | null = null; private last = 0;
   constructor(private readonly h: DoorHost) {}
   /** Something is under way: no key, no walk. */
-  get moves(): boolean { return this.busy !== null || this.fade >= 0; }
+  get moves(): boolean { return this.coming || this.busy !== null || this.fade >= 0; }
   private through(work: () => Promise<void>): void { if (!this.busy) this.busy = { t: 0, back: false, work, done: false }; }
+  private coming = false; private loading: Promise<void> | null = null; private ahead: Promise<unknown> | null = null;
+  private load(y: Year): Promise<void> { return (this.loading ??= import("./index").then(async (m) => { this.room = await m.Room.open(this.h.ctx(), this.h.pipe.sunLight, this.h.crowd(), y); }).catch((e) => { this.loading = null; throw e; })); }
+  /** Lets the page draw when a piece of work behind the picture has taken 8 ms; 40 ms when he has chosen the room and waits for it. */
+  private since = 0; private readonly rest = async (): Promise<void> => { if (performance.now() - this.since < (this.coming ? 40 : 8)) return; await new Promise((r) => setTimeout(r)); this.since = performance.now(); };
+  /** The map is open, he may go there: the room is loaded behind the picture, and its shaders are made. */
+  prepare(y: Year): void { if (this.loading) return; this.ahead = this.load(y).then(async () => { await this.room!.ready(); await this.h.pipe.prepare(this.room!.scene, this.room!.all); await this.room!.rehearse(this.rest); }).catch(() => undefined); }
   /** To the room, in this year. */
-  go(y: Year, at?: { x: number; z: number; yaw: number; pitch: number }): void { if (!this.room) this.h.words("", "To the flywheel magneto line", 30); this.through(() => this.enter(y, at)); }
+  go(y: Year, at?: { x: number; z: number; yaw: number; pitch: number }): void {
+    if (this.warmed) return this.through(() => this.enter(y, at));
+    // the picture goes dark only when the room is ready behind it; until then the hall goes on
+    this.h.words("", "To the flywheel magneto line", 30); this.prepare(y); this.coming = true; void (this.ahead ?? Promise.resolve()).then(() => { this.coming = false; this.through(() => this.enter(y, at)); });
+  }
   async enter(y: Year, at?: { x: number; z: number; yaw: number; pitch: number }): Promise<void> {
-    const { pipe, visitor: v } = this.h; if (!this.room) { const m = await import("./index"); this.room = await m.Room.open(this.h.ctx(), pipe.sunLight, this.h.crowd(), y); } else await this.room.turn(y);
-    if (!this.inside) this.away = [v.x, v.y, v.z, v.yaw, v.pitch]; this.inside = true; this.h.year(y); await this.room.turn(y); /* after the hall, which sets sun and place for itself */ v.fly = false; const e = at ?? this.room.entry(y); v.set(e.x, 1.66, e.z, e.yaw, e.pitch); pipe.enter(this.room.scene); if (!this.warmed) { this.warmed = true; await this.room.warm(this.h.draw); pipe.cut(); } this.h.words(...SAYS[y], 8);
+    const { pipe, visitor: v } = this.h; await this.load(y); await this.ahead; await this.room!.turn(y);
+    if (!this.inside) this.away = [v.x, v.y, v.z, v.yaw, v.pitch]; this.inside = true; this.h.year(y); await this.room!.turn(y); /* after the hall, which sets sun and place for itself */ v.fly = false; const e = at ?? this.room!.entry(y); v.set(e.x, 1.66, e.z, e.yaw, e.pitch); pipe.enter(this.room!.scene); if (!this.warmed) { this.warmed = true; await this.room!.warm(this.h.draw); pipe.cut(); } this.h.words(...SAYS[y], 8);
   }
   /** Back to the hall: to the place he left, or to another one. */
   leave(after?: () => void): void { this.through(async () => { const { pipe, scene, visitor: v } = this.h; this.inside = false; this.fast(false); if (this.away) v.set(...this.away); pipe.enter(scene); this.h.year(this.room!.year); after?.(); pipe.cut(); }); }

@@ -2,11 +2,13 @@
 import { WHEEL } from "./hand";
 export type State = "A" | "B";
 const IN = 0.0254;
+/** The ledge of 1914 with tray and trough hangs so much higher than the asset has it (m): rim of the trough level with the rails, or a man folds up over it (estimate, D430). */
+export const UPPER = 0.062;
 export interface Plan { /** Underside of the wheels: top of the rails. */ rail: number; /** From one man to the next on the slide (estimate). */ gap: number; /** A man's distance from the middle of the line. */ stand: number;
   /** In a man's own axes (to his left, up, ahead): middle of the tray of magnets and of his trough, rims. */ tray: [number, number, number]; trough: [number, number, number]; /** Top of the parts lying in it. */ heap: number; /** Where he lays his tool. */ rest: [number, number, number]; body: string }
 export const PLAN: Record<State, Plan> = {
   A: { rail: 27 * IN, gap: 31 * IN, stand: 0.41, tray: [-0.2, 0.6, 0.768], trough: [0.215, 0.593, 0.803], heap: 0.555, rest: [-0.16, 0.625, 0.805], body: "line_low" },
-  B: { rail: 35 * IN, gap: 0, stand: 0.61, tray: [-0.226, 0.8128, 0.272], trough: [0.226, 0.8154, 0.272], heap: 0.777, rest: [-0.2, 0.84, 0.33], body: "line_fit" },
+  B: { rail: 35 * IN, gap: 0, stand: 0.61, tray: [-0.226, 0.8128 + UPPER, 0.272], trough: [0.226, 0.8154 + UPPER, 0.272], heap: 0.777 + UPPER, rest: [-0.2, 0.84 + UPPER, 0.355], body: "line_fit" },
 };
 /** Sixteen magnets round the wheel; the four next to him are worked, then he turns it on by a quarter. */
 export const STEP = Math.PI / 8, QUARTER = Math.PI / 2;

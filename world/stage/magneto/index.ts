@@ -12,7 +12,7 @@ import { Crew, toWorld, type Place } from "./crew";
 import { SHOWN, Shop } from "./jobs";
 import { Clatter } from "./sound";
 import type { ScoreOut } from "../audio/score";
-import { PLAN, type State } from "./plan";
+import { PLAN, UPPER, type State } from "./plan";
 import { ends, FEED, OUT } from "./stations";
 import { CHAIN, Stuff } from "./stuff";
 import { unpack } from "./tracks";
@@ -55,7 +55,7 @@ export class Room {
   private line(y: Year): Promise<Line> { return (this.lines[y] ??= this.build(y)); }
   private async build(y: Year): Promise<Line> {
     const state = STATE[y], url = (p: string): string => this.c.assetUrl(`stage/magneto/${p}`), shop = new Shop(state, ends(unpack(await (await fetch(url(`track_${state}.json`))).json())));
-    const n = shop.x.length, step = PLAN[state].gap / 2, [from, to] = state === "A" ? [shop.x[0] - FEED * step + 0.225, shop.x[n - 1] + OUT * step - 0.225] : [0, 60 * FT], [lo, hi] = state === "A" ? [from - 0.225, to + 0.225] : [-0.42, to + 0.44], mid = (from + to) / 2;
+    const n = shop.x.length, step = PLAN[state].gap / 2, [from, to] = state === "A" ? [shop.x[0] - FEED * step + 0.225, shop.at(2 * n - 2 + OUT) - 0.225] : [0, 60 * FT], [lo, hi] = state === "A" ? [from - 0.225, to + 0.225] : [-0.42, to + 0.44], mid = (from + to) / 2;
     const place: Place = { x: LINE, z: MIDDLE + mid, yaw: Math.PI / 2 }, group = new THREE.Group(); group.name = `magneto line ${y}`; group.position.set(place.x, 0, place.z); group.rotation.y = place.yaw;
     const crew = new Crew(this.crowd, shop, state, place), stuff = await Stuff.load(group, url, state, shop); stuff.span = [lo, hi]; stuff.piles = state === "A" ? step : shop.track.pitch || 0.4224; if (state === "B") stuff.run = [0.12, to - 0.12];
     const put = async (path: string, at: [number, number, number, number][], skip?: RegExp): Promise<void> => { const l = await pieces(url, path, skip); if (!at.length) return; const m = new Many(group, l, at.length); m.begin(); for (const a of at) m.add(...a); m.end(); };
@@ -68,7 +68,7 @@ export class Room {
       await Promise.all([put("mach/mach.magneto.slide_a.bay.glb", Array.from({ length: k }, (_, i) => [x0 + (i + 0.5) * bay, 0, 0, P])), put("mach/mach.magneto.slide_a.end.glb", [[x0, 0, 0, P], [x0 + k * bay, 0, 0, 0]]), put("prop/prop.bg.rack_flywheel.glb", [[to + 1.05, 0, 0, H], [to + 1.7, 0, 0.1, H]])]);
     } else {
       const L = to, bay = 1.524, a = 0.46, k = Math.floor((L - 0.9 - a) / bay);
-      await Promise.all([put("mach/mach.magneto.line_b.tail.glb", [[0, 0, 0, P]], /sprocket/), turning("mach/mach.magneto.line_b.tail.glb", 0), turning("mach/mach.magneto.line_b.drive.glb", L), put("mach/mach.magneto.line_b.pipe_bay.glb", [0, 1].map((i) => [a + (i + 0.5) * bay * 0.78, 0, 0, P])), put("mach/mach.magneto.line_b.bay.glb", Array.from({ length: k - 1 }, (_, i) => [L - 0.86 - (i + 0.5) * bay, 0, 0, P])), put("mach/mach.magneto.line_b.drive.glb", [[L, 0, 0, P]], /sprocket/), put("mach/mach.magneto.line_b.ledge.glb", shop.x.map((x, i) => [x, 0, 0, shop.facing(i) > 0 ? 0 : P])), put("prop/prop.bg.rack_flywheel.glb", [[L + 1.4, 0, -0.1, H], [L + 2.05, 0, 0, H]])]);
+      await Promise.all([put("mach/mach.magneto.line_b.tail.glb", [[0, 0, 0, P]], /sprocket/), turning("mach/mach.magneto.line_b.tail.glb", 0), turning("mach/mach.magneto.line_b.drive.glb", L), put("mach/mach.magneto.line_b.pipe_bay.glb", [0, 1].map((i) => [a + (i + 0.5) * bay * 0.78, 0, 0, P])), put("mach/mach.magneto.line_b.bay.glb", Array.from({ length: k - 1 }, (_, i) => [L - 0.86 - (i + 0.5) * bay, 0, 0, P])), put("mach/mach.magneto.line_b.drive.glb", [[L, 0, 0, P]], /sprocket/), put("mach/mach.magneto.line_b.ledge.glb", shop.x.map((x, i) => [x, UPPER, 0, shop.facing(i) > 0 ? 0 : P])), put("prop/prop.bg.rack_flywheel.glb", [[L + 1.4, 0, -0.1, H], [L + 2.05, 0, 0, H]])]);
     }
     await crates(url, group, [lo, hi], PLAN[state].rail);
     // stock within reach of the line: trays of magnets for its first men, skids of wheels
@@ -82,7 +82,11 @@ export class Room {
   /** Both years are there: nothing has to be waited for any more. */
   async ready(): Promise<void> { await this.line("1913"); await this.line("1914"); }
   /** Both years are drawn once while the picture is still dark, so that nothing has to be made later in the open. */
-  async warm(draw: () => Promise<unknown>): Promise<void> { const y = this.year; await this.ready(); for (const q of [y === "1913" ? "1914" : "1913", y] as const) { await this.turn(q); for (let i = 0; i < 2; i++) { this.update(0, 0); await draw(); } } }
+  async warm(draw: () => Promise<unknown>): Promise<void> { const y = this.year; await this.ready(); let drawn: Promise<unknown> | null = null; for (const q of [y === "1913" ? "1914" : "1913", y] as const) { await this.turn(q); this.update(0, 0); drawn = draw(); } await drawn; }
+  /** What the first picture of each year needs of its men, between the pictures of the place that is shown. */
+  async rehearse(rest: () => Promise<void>): Promise<void> { for (const y of ["1913", "1914"] as const) await (await this.line(y)).crew.prepare(this.t[y], this.entry(y), rest); }
+  /** Everything of both years to be seen for a moment, for shaders made ahead (Pipeline.prepare); gives back how it was. */
+  readonly all = (): (() => void) => { const was: [THREE.Object3D, boolean, boolean][] = []; this.scene.traverse((o) => { if ((o as THREE.DirectionalLight).isLight) return; was.push([o, o.visible, o.frustumCulled]); o.visible = true; o.frustumCulled = false; }); return () => { for (const [o, v, f] of was) { o.visible = v; o.frustumCulled = f; } }; };
   async turn(y: Year): Promise<void> { const l = await this.line(y); this.year = y; for (const q of ["1913", "1914"] as const) if (this.now[q]) this.now[q]!.group.visible = q === y; this.hall.setYear(y); l.crew.cut(); }
   /** Year and moment, given from outside. */
   async show(y: Year, seconds: number): Promise<void> { await this.turn(y); this.t[y] = Math.max(SHOWN[STATE[y]][0], Math.min(SHOWN[STATE[y]][1] - 1, seconds)); }
@@ -90,7 +94,7 @@ export class Room {
   /** `rate`: seconds of the plant to one of the visitor, 0 while it is paused. */
   update(dt: number, rate: number): void {
     const l = this.now[this.year]!, e = this.c.camera.position; let t = this.t[this.year] + dt * rate; this.jumped = false; if (t > SHOWN[STATE[this.year]][1] - 3) { t = OPENS[this.year]; this.jumped = true; l.crew.cut(); } this.before = this.jumped ? t : this.t[this.year]; this.soft = rate > 1.5; this.t[this.year] = t;
-    const f = this.heads(); l.crew.hidden = (k) => Math.hypot(f[k][0] - e.x, f[k][1] - e.z) < 0.42 && e.y < 2; l.crew.pose(t, e); l.stuff.show(t, l.crew.men.map((m) => m.solved)); for (const w of l.wheels) w.o.rotation.z = (l.shop.track.speed * t * w.k) % (2 * Math.PI);
+    const f = this.heads(); l.crew.fast = this.soft; l.crew.hidden = (k) => Math.hypot(f[k][0] - e.x, f[k][1] - e.z) < 0.42 && e.y < 2; l.crew.pose(t, e); l.stuff.show(t, l.crew.men.map((m) => m.solved)); for (const w of l.wheels) w.o.rotation.z = (l.shop.track.speed * t * w.k) % (2 * Math.PI);
     this.hall.update({ year: this.year } as never);
   }
   /** The sounds of this picture, for the engine of the page. */

@@ -12,12 +12,12 @@ const PITCH = 0.4224 / 8; // links of the chain as modelled (m): mach.magneto.ch
 export class Clatter {
   private readonly hits: Hit[] = [];
   constructor(private readonly shop: Shop, private readonly place: Place, private readonly ends: [number, number]) {
-    const { track, x, plan } = shop, z = (k: number): number => shop.facing(k) * 0.12;
+    const { x, plan } = shop, z = (k: number): number => shop.facing(k) * 0.12;
     shop.jobs.forEach((j, k) => {
       for (const h of j.held) { this.hits.push({ t: h.t1, shot: h.kind === "magnet" ? "clink" : h.kind === "spool" ? "light" : h.kind === "bolt" ? "tap" : "clink", gain: GAIN[h.kind], x: x[k], z: z(k), who: k }); this.hits.push({ t: h.t0, shot: "clink", gain: GAIN.take, x: x[k], z: z(k) * 3, who: k }); }
     });
     // a row of wheels that moves up: iron on iron where it comes to rest
-    if (shop.state === "A") track.steps.forEach((s, i) => { if (s.t > 0 && i % 2 === 0) this.hits.push({ t: s.t + 0.6, shot: "medium", gain: GAIN.push - 14, x: shop.wheelX(s.unit, s.t + 1), z: 0, who: s.unit }); });
+shop.shoves.forEach((l, k) => { for (const p of l) if (p.t0 > 0) this.hits.push({ t: p.t1 - 0.12, shot: "medium", gain: GAIN.push - 14, x: shop.wheelX((p.out ?? p.come)!, p.t1), z: 0, who: k }); });
     void plan; this.hits.sort((a, b) => a.t - b.t);
   }
   /** Adds what happened from t0 to t1 (s of the plant) to the frame. `soft`: time runs fast. */
