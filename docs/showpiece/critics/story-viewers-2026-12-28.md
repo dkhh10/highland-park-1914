@@ -28,3 +28,10 @@ unprompted what changed and why it mattered.
 - **One viewer:** not clear who "him" is; stacks of wheels look like one white tube.
 
 They are agents who see stills, not people who see a film: a real friend may judge otherwise.
+
+## Third showing: shorter story, 78 s (film `story_312d5e20.mp4`, 28 Dec, 05:30)
+
+- **Two fresh viewers:** both understood it, both would send it on. In all three showings 9 of 9 understood.
+- **Blind comparison with the 109 s version:** the new one, clearly. It ends on its point (few paths, tangle, few paths), is tighter, opens on hands and wheel.
+- **Old one better at:** showing his face in both years; the wheel carried towards the camera; the 1914 side view with man, wheel, chain and car together.
+- **Weak:** "drawn" for lines and "draws" for the chain confused all three (reworded the same morning, not yet shown again); wheel job and blur in 1914 still long; fast time turns people into smears; two men at the wheel stack merge at 3 to 5 s; his lower hand holds no tool while he fastens; one fixed view for 17 s.
