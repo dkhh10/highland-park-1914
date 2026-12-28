@@ -292,7 +292,7 @@ export class Plant {
       if (s < 4 || s > B.chainEndM - 3) continue;
       const near = [8, 10, 18, 19, 33, 38].some((o) => Math.abs(s - ZONES[o].mid) < (o === 38 ? 5 : 3.6));
       out.push([kinds[i % 6], at(COLUMN_X[1] + 0.2, 0, c + 0.4 * hash(i), i % 2 ? 0.02 : NORTH + 0.03)], [kinds[(i + 2) % 6], at(COLUMN_X[1] + 0.1, 0, c - 1.9 + 0.3 * hash(i + 5), NORTH - 0.02)]);
-      if (!near) out.push([kinds[(i + 3) % 6], at(COLUMN_X[0] + 0.1, 0, c + 0.3, NORTH)]);
+      if (!near) out.push([kinds[(i + 3) % 6], at(COLUMN_X[0] + 0.52 /* the men of line 3 wait at +0 to +0.2: three of them stood in a bench (F176) */, 0, c + 0.3, NORTH)]);
     }
     return out;
   }
