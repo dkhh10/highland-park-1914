@@ -10595,3 +10595,11 @@ Every sound is an event of the line at that moment: a part let go or taken, a tu
 ### D412: the chain is seen to pull (2026-12-28)
 
 A dog of the chain stands behind every wheel; the run that comes back below is shown too, and the sprockets at both ends turn with it. Chain and dogs remain estimates (D010).
+
+### D413: the men of 1913 stay 31 in apart (2026-12-28)
+
+The table's 21.2 in was tried with the men turned by 26 degrees. The bodies almost fit, but the wheels do not: one in work and one waiting for each man need twice the wheel's 14.63 in, so at least 29.3 in. At 21.2 in the wheels cut into each other and two hats met. The picture keeps 31 in (`estimate`); the simulation is unchanged. Either the photo reading or the wheel waiting between two men is wrong; no source at hand decides it.
+
+### D414: entry for the story and films (2026-12-28)
+
+`room.show(year, seconds)` sets year and moment, `room.beside(man, along, across, look)` gives a place and a look by the line itself, `room.update(dt, rate)` moves time on; the camera belongs to whoever draws. The story is not changed.
