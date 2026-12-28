@@ -95,16 +95,16 @@ const pace: Scene = {
   camera: [[0, 248.5, 1.75, -131.9, 246.85, 1.25, -130.2, 46]],
   words: [{ at: 0.7, big: "", small: "Now the chain sets the pace. It hurries the slow men and holds back the quick ones.", secs: 6.4 }],
 };
-/** The end of the line: a man takes a finished car off the chain and walks it down. */
+/** The end of the line: a man walks a finished car off the chain. He takes hold of it at 852 to 854 s of the plant; before that he only stands beside it. */
 const off: Scene = {
   id: "off", year: "1914", seconds: 5.2,
-  plant: { pace: passed(47.4) }, unseen: HID, dissolve: 0.9,
+  plant: { pace: passed(58.4) }, unseen: HID, dissolve: 0.9,
   camera: [[0, 245.7, 1.4, -174.4, 247.35, 0.98, -170.2, 42], [5.2, 245.5, 1.4, -174.0, 247.35, 1.0, -171.6, 44]],
 };
 /** He drives it out into the light. As the next one reaches the light it goes dark: the end (D406). */
 const out: Scene = {
   id: "out", year: "1914", seconds: 10.4,
-  plant: { pace: passed(22.6) }, unseen: HID, dissolve: 0.9, dark: { at: 8, over: 2.1 },
+  plant: { pace: passed(12.8) }, unseen: HID, dissolve: 0.9, dark: { at: 8, over: 2.1 },
   camera: [[0, 236.8, 1.5, -187.4, 249.5, 1.5, -186.9, 42], [3.6, 236.8, 1.5, -187.4, 249.5, 1.5, -186.9, 42], [10.4, 238.6, 1.62, -187.2, 249.5, 1.5, -186.9, 50]],
 };
 export const SCENES: readonly Scene[] = [man, carry, walk, tangle, hall, floor, fit, answer, pace, off, out];

@@ -10590,7 +10590,7 @@ He has finished a car and stands; the chain takes it away and brings the next on
 
 ### D406: what the chain does to two men, and an end in the dark (2026-12-28)
 
-"It hurries the slow men and holds back the quick ones" stands over one picture of two neighbours: one works on a car that does not stop for him, our man is done and waits with folded arms. Nobody is shown in haste, for the simulation has nobody on the chain who runs late. The last picture goes dark over 2.1 s as the second car reaches the light (`dark`); then the hall comes back and is the visitor's.
+"It hurries the slow men and holds back the quick ones" stands over one picture of two neighbours: one works on a car that does not stop for him, our man is done and waits. Nobody is shown in haste, for the simulation has nobody on the chain who runs late. The last picture goes dark over 2.1 s as the second car reaches the light (`dark`); then the hall comes back and is the visitor's. The driver before it is shown from 854.9 s of the plant on: he takes hold of the car at 852 to 854 s, depending on the picture rate, and until then only stands beside it.
 
 ## D371 Finished frames of 1914 wait on their side line and go to the chain in men's hands (F180, F181, F182)
 **Cause.** The buffer between the side lines and the chains was drawn as a stack 11 m away. No man of the simulation carries frames to it, so they glided through the air; the line was chosen anew in every picture, so a waiting frame shot across to another line; the carried frame was drawn once by the car and once more by each carrier.
