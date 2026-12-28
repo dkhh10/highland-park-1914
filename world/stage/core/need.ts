@@ -33,8 +33,8 @@ export interface Need {
   going: boolean;
   /** 1914: the men of that part are still at another car. */
   busy?: boolean;
-  /** The finished car. 1914: still on the chain; at its end, without a driver; he comes; he gets on; it drives; it stands outside. 1913: it waits; its two men come; they take hold; it rolls. */
-  out?: "line" | "waits" | "comes" | "hands" | "rolls" | "parked";
+  /** The finished car. 1914: still on the chain; at its end, without a driver; he comes; he walks it down the rollers; he gets on; it drives; it stands outside. 1913: it waits; its two men come; they take hold; it rolls. */
+  out?: "line" | "waits" | "comes" | "pushed" | "hands" | "rolls" | "parked";
   /** On its way out: another car or a truck has the way, and it stands. */
   halts?: true;
   /** 1913: everything is on it, and the men of the last operation go on to its end. */
@@ -77,6 +77,8 @@ export const LINE_DOES: Readonly<Record<number, readonly [one: string, more: str
 const AT: Readonly<Record<number, PartId>> = { 3: "axles", 8: "tank", 10: "motor", 18: "dash", 19: "muffler", 33: "wheels", 38: "radiator" };
 /** What is taken from the rack beside the line and set on by one man. */
 const RACK: ReadonlySet<PartId> = new Set(["tank", "dash", "radiator"]);
+/** 1914: the driver goes beside the finished car from the end of the chain to the starting drive (F183). */
+const OFF = "Its driver walks it off the chain.";
 /** The whole wheel job in one sentence: wheel after wheel is fetched, set on and fastened, and a sentence for each of these changed thirteen times in fifteen seconds (D305). */
 export const WHEELS = "Men bring the wheels and put them on.";
 /** What the hands in the picture do at his car, everything that is true of them, what matters most first (D303, D305); [] when none are seen there. One man or several, as many as are seen at that very thing; the number itself is not said. A part that several carry together is told only when two
@@ -91,7 +93,7 @@ export function truths(n: Need, all: readonly Deed[]): string[] {
     else if (does === "bring") by(M, "brings", "bring", the); else if (does === "fix") by(M, "fastens", "fasten", the);
     else if (part === "motor") by(M, "sets", "set", "the motor into the frame"); else if (part === "frame") by(M, "lays", "lay", "the frame on the axles"); else if (part === "front_axle" || part === "rear_axle") by(M, "sets down", "set down", the); else by(M, "puts on", "put on", the);
   }
-  const out = deeds.filter((d) => d.does === "out").length; if (out && n.year === "1914") said.push("Its driver gets on."); else if (out) by(out > 1, "has", "have", "hold of your car");
+  const out = deeds.filter((d) => d.does === "out").length; if (out && n.year === "1914") said.push(n.out === "pushed" ? OFF : "Its driver gets on."); else if (out) by(out > 1, "has", "have", "hold of your car");
   const at = deeds.filter((d) => d.does === "work"); if (n.year === "1914") for (const op of new Set(at.map((d) => d.op))) { const l = LINE_DOES[op], here = at.filter((d) => d.op === op); if (l && AT[op] !== n.part && (!l[3] || here.some((d) => d.clear))) by(here.length > 1, l[0], l[1], l[2]); }
   if (at.length || (!said.length && deeds.length)) by((at.length || deeds.length) > 1, "works", "work", "on your car"); /* also when only one of those who carry the frame is seen */ return said;
 }
@@ -139,6 +141,7 @@ export function tell(n: Need, hands = false): Told {
     const base = { next: o === "hands" || o === "rolls" ? "" : BODY[n.year], part: "", car: o === "waits" || n.halts ? "your car waits" : "your car" };
     if (o === "parked") return { ...base, now: "Your car is outside, finished.", until: "", goal: null };
     if (o === "rolls") return { ...base, now: n.halts ? "Finished. It waits until the way is clear." : B4 ? "Finished. It drives out under its own power." : "Finished. It is pushed out.", ...outside };
+    if (o === "pushed") return { ...base, next: "", now: OFF, ...go };
     if (o === "line") return { ...base, now: "All its parts are on. The chain carries it on.", ...go };
     return { ...base, now: B4 ? "Finished. It waits for its driver." : "Finished. It waits to be pushed out.", ...(o === "hands" || nearly && o === "comes" ? outside : go) };
   }

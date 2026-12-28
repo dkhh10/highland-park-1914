@@ -1,0 +1,9 @@
+// 1913: who has the bar of each truck that rolls? (F172)   npx tsx world/stage/core/test/bar.cli.ts 200 60    second of the plant, seconds
+import { local } from "../plan";
+import type { Plan } from "../rounds";
+import { Plant } from "./helpers";
+const [from, sec] = process.argv.slice(2).map(Number), P = new Plant("1913"); P.seek(from);
+type In = { rolling: { p: Plan | null; id: string; x: number; z: number; heading: number; v: number; leg: number }[]; agents: Map<string, { x: number; z: number; moving: boolean; goal: { key: string } | null; pose: { action: string } }> };
+const A = P.director.choreo as unknown as In, open = new Map<string, { a: number; b: number; far: number; v: number; what: string }>(), said: string[] = []; let rolls = 0, bare = 0; const end = (id: string): void => { const o = open.get(id); if (o) said.push(`${id} ${o.a.toFixed(1)}-${o.b.toFixed(1)} s, ${o.far.toFixed(2)} m, ${o.v.toFixed(1)} m/s ${o.what}`); open.delete(id); };
+for (let i = 0; i < sec * 30; i++) { P.step(1 / 30); for (const q of A.rolling) { if (!q.p || q.v < 0.03) { end(q.id); continue; } rolls++; const [x, z] = local(q.x, q.z, q.heading, -1.65, 0), off = (k: string): number => { const e = A.agents.get(k)!; return Math.hypot(e.x - x, e.z - z); }, m = [...q.p.round.men].sort((e, f) => off(e) - off(f))[0], a = A.agents.get(m)!, d = Math.hypot(a.x - x, a.z - z), bad = d > 0.35 || a.pose.action !== "push_truck"; if (!bad) { end(q.id); continue; } bare++; const o = open.get(q.id); if (o) { o.b = P.t; o.far = Math.max(o.far, d); o.v = Math.max(o.v, q.v); } else open.set(q.id, { a: P.t, b: P.t, far: d, v: q.v, what: `${m} ${a.goal?.key} ${a.pose.action}${a.moving ? "~" : ""} leg ${q.leg} of ${q.p.legs.length}` }); } }
+for (const id of [...open.keys()]) end(id); for (const l of said) console.log(l); console.log(`${(rolls / 30).toFixed(0)} truck seconds rolling, ${(bare / 30).toFixed(1)} without a man at the bar, ${said.length} cases`);

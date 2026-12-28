@@ -4,7 +4,7 @@
 import type { Year } from "../contract";
 import type { YearSim } from "./simhost";
 
-export interface Wanted { /** Where the visitor will stand. */ at?: { x: number; z: number } | null; from: number; lead?: [secs: number, step: number] }
+export interface Wanted { /** Where the visitor will stand. */ at?: { x: number; z: number; guided?: boolean } | null; from: number; lead?: [secs: number, step: number] }
 /** Choreography of more than so many seconds before a scene is long: it does not fit into the scene before. */
 const LONG = 60;
 interface Job { year: Year; from: number; ready: boolean; done: Promise<void> }

@@ -7,7 +7,7 @@ import type { ManPose, StageFrame, Year } from "../../contract";
 import { groupsOf } from "../../cars/car";
 import { holding } from "../../handling";
 import { CLIPS } from "../../men/clipdata";
-import { playOf } from "../../men/timing";
+import { playOf, SHOWN } from "../../men/timing";
 import { headOf } from "../near";
 import { opNumber } from "../ops";
 import { Guest } from "./own";
@@ -37,7 +37,7 @@ export class Judge {
   hands(m: ManPose, f: StageFrame): { part: string; phase: string; op: number } | null {
     const car = f.cars.find((c) => c.id === this.unit)!, h = m.handling; if (Math.hypot(m.x - car.x, m.z - car.z) > 6 || !inPicture(headOf(m, f.year, f.t, f.speed), this.camera)) return null;
     if (h) { if (h.carId !== this.unit || /^(reach|release)$/.test(h.phase)) return null; const p = holding(h, m, car); return framed([p.x, p.y, p.z], this.camera) ? { part: h.part.replace("hoist_", ""), phase: h.phase, op: 0 } : null; }
-    if (m.carrying) return !f.cars.some((c) => c !== car && Math.hypot(m.x - c.x, m.z - c.z) < Math.hypot(m.x - car.x, m.z - car.z)) /* else it is for that one */ && framed([m.x + 0.45 * Math.sin(m.heading), m.y + 1.05, m.z + 0.45 * Math.cos(m.heading)], this.camera) ? { part: m.carrying, phase: "any", op: 0 } : null;
+    if (m.carrying) return SHOWN.has(m.carrying) /* small parts in a hand are not drawn: he is seen to walk with empty hands */ && !f.cars.some((c) => c !== car && Math.hypot(m.x - c.x, m.z - c.z) < Math.hypot(m.x - car.x, m.z - car.z)) /* else it is for that one */ && framed([m.x + 0.45 * Math.sin(m.heading), m.y + 1.05, m.z + 0.45 * Math.cos(m.heading)], this.camera) ? { part: m.carrying, phase: "any", op: 0 } : null;
     if (m.action !== "work" || !m.target || m.speed > 0.22 || Math.hypot(m.target[0] - car.x, m.target[2] - car.z) > 2 || Math.hypot(m.target[0] - m.x, m.target[2] - m.z) > 1.3 || !CLIPS[playOf(m, f.year, f.t, f.speed).clip].hand || !framed(m.target, this.camera)) return null; return { part: "", phase: "work", op: opNumber(m.op) };
   }
   look(t: number, plant: number, rate: number, words: { now: string; next: string; run: string }, f: StageFrame, dt: number): void {
@@ -73,6 +73,7 @@ export class Judge {
       if (/^Next: the finishing crew/.test(s)) return ""; if (/^Next: /.test(s)) return !p ? "names nothing" : on.has(p[2]) ? "it is on" : p[2] !== "wheels" && handled(p[1]) ? "it is in hands" : "";
       if (/^All its parts are on\.( It waits\.)?$/.test(s)) return !["motor", "dash", "tank", "muffler", "radiator"].every((g) => on.has(g as never)) ? "parts are missing" : /waits/.test(s) && !within("idle", !seen.length, 0.65) ? "hands are on it" : "";
       if (/^(Finished\. )?Its driver gets on/.test(s)) return within("driver", f.men.some((m) => m.handling?.part === "driver" && m.handling.carId === this.unit), lag) ? "" : "nobody gets on";
+      if (/^Its driver walks it off the chain\.$/.test(s)) return within("off", this.moved < 1.2 && f.men.some((m) => m.handling?.part === "car" && m.handling.carId === this.unit), lag) ? "" : "nobody has a hand on it as it goes";
       if (/hold of (it|your car)/.test(s)) return within(`h${men}`, seen.filter((h) => h.part === "car").length >= men, lag) ? "" : "nobody has";
       if (/waits (at the end of the line )?(for its driver|to be pushed out)|come to push|driver (comes|is on)|waits? (with it )?until the way is clear/.test(s)) return this.moved > 0 ? "" : "it moves"; if (/drives out|push it out|is pushed out/.test(s)) return this.moved < 1.2 ? "" : "it stands";
       if (/^The body goes on later/.test(s)) return this.year === "1914" ? "" : "no source for 1913"; if (/is outside, finished|is finished|^It stood in one place|^The men and the parts kept|^In 1913/.test(s)) return "";

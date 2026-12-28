@@ -112,6 +112,14 @@ export class Room {
 
 /** Lane along the window wall (m); a car goes in it, with the man who steers at its left. */
 const LANE_E = wx(A.rows[0].out), Q = Math.PI / 2;
+/** Where the aisle is long enough he goes nearer to the wall and comes back to that lane before the door: beside the trucks that stand in the aisle there is room for the car and for the man who steers (F149). Middle of the car (m), estimate: 21 cm to the wall, for the nose swings out on the way over. */
+const FAR = wx(814.6);
+/** The stand of the car that the opening follows (ride.ts, STAND): its car keeps to the near lane, where the trucks on their way home are clear of it and the picture was composed. */
+const OPENING_STAND = 12;
+/** Straight on for `run` metres (more than 0), on the way over to the far lane and back if there is room for it; `left`: +1 when the wall is at his left. */
+function along(run: number, off: number, left: 1 | -1): Leg[] {
+  const d = FAR - off, n = 10, soft = (e: number): ReturnType<typeof shift> => { const one = shift(e / n); return { legs: Array.from({ length: n }, () => one.legs).flat(), along: one.along * n }; }, /* over by little and little: at once his nose would swing 0.4 m past the lane, into the wall */ out = soft(left * d), back = soft(-left * d); return d > 0.15 && run > out.along + back.along + 3 ? [...out.legs, { go: run - out.along - back.along }, ...back.legs] : [{ go: run }];
+}
 const ways = new Map<number, Way>();
 /** Which of the ways that are tried below is the one, for each stand: the search takes some hundredths of a second a stand, seven seconds for the hall. Written by way.test.ts, which also checks it (WRITE_WAYS=1). */
 const FOUND = found as number[];
@@ -158,7 +166,7 @@ export function find(stand: number, room: Room | null, nth = -1): { way: Way; nt
     // round the corner he keeps off the wall, for the nose swings 1.9 m past the way of the rear axle; along the row he is a little nearer to it
     for (const lane of [0.45, 0.3, 0.6]) for (const in1 of [0.6, 0.75, 0.45]) for (const e of [0, 0.3, 0.6, 0.9]) {
       const x1 = LANE_E - lane - in1, side = shift(in1), run = Math.abs(D.z + e - T - (zN + T)) - side.along; // heading south: the wall is at his left
-      if (take([...head, ...in0.legs, { go: e0.z - in0.along - (zN + T) }, { turn: -Q }, { go: x1 - T - (xW + T) }, { turn: -Q }, { go: 0.5 }, ...side.legs, { go: run - 0.5 }, { turn: Q }, ...street(e, lane)])) return done();
+      if (take([...head, ...in0.legs, { go: e0.z - in0.along - (zN + T) }, { turn: -Q }, { go: x1 - T - (xW + T) }, { turn: -Q }, { go: 0.5 }, ...side.legs, ...along(run - 0.5, LANE_E - lane, 1), { turn: Q }, ...street(e, lane)])) return done();
     }
     return done();
   }
@@ -166,7 +174,7 @@ export function find(stand: number, room: Room | null, nth = -1): { way: Way; nt
   for (const back of [false, true]) for (const e of [0, 0.3, -0.3, 0.6, -0.6, 0.9, -0.9]) for (const lane of [0, 0.3, 0.6, 0.9, 1.2]) for (const a of [0.9, 0.6, 1.2, 0.3, 1.5]) {
     const d = LANE_E - lane - (rx + a + T), side = shift(north ? -d : d), z1 = s.z + y * (T + side.along), go = (D.z + e - y * T - z1) * y;
     if (d < -0.01 || (back ? go >= 0 : go < 0)) continue;
-    if (take([{ go: a }, { turn: north ? Q : -Q }, ...side.legs, { go }, { turn: north ? -Q : Q }, ...street(e, lane)])) return done();
+    if (take([{ go: a }, { turn: north ? Q : -Q }, ...side.legs, ...(go > 0 && stand !== OPENING_STAND ? along(go, LANE_E - lane, north ? -1 : 1) : [{ go }]), { turn: north ? -Q : Q }, ...street(e, lane)])) return done();
   }
   return done();
 }

@@ -8,6 +8,8 @@
 
 import type * as THREE from "three/webgpu";
 
+import type { Hefted } from "./heft";
+
 export type Year = "1913" | "1914";
 export type StageTier = "high" | "medium" | "low";
 
@@ -37,7 +39,13 @@ export interface Handling {
   fore?: true;
   /** 1913, a wheel: he lifts it where it stands and brings it in both hands (`move`), instead of rolling it to the hub. */
   both?: true;
+  /** 1913, a truck gang: this unit of a component goes from here to there (deliver.ts); `slot` is then his place in the gang's table, and `carId` is null. */
+  load?: Carried;
 }
+/** Where a unit lies on a hand truck or in a stock: the surface (m) and the way the load lies on it, the gang's side to its left; `nose`: the truck's front is ahead (1) or behind (-1). */
+export interface Deck { x: number; y: number; z: number; heading: number; nose: 1 | -1 }
+/** Unit `unit` of a component on its way: from a deck to the floor beside stand `to`, or to place `to2` on another deck, by way of `over`. `down`: it is being set down, not taken up. */
+export interface Carried { comp: string; unit: number; from: Deck; to: number | Deck; to2?: number; over?: [number, number][]; down?: true }
 
 /** Standing with the hands high, at the rail, low before the knees, at the frame, on one knee, bent down. */
 export type Posture = "high" | "line" | "low" | "frame" | "kneel" | "bend_low";
@@ -68,6 +76,8 @@ export interface ManPose {
   target: [number, number, number] | null;
   /** Part in the hands or on the truck. */
   carrying: string | null;
+  /** 1913, a radiator or a tank from the floor by one man: below 0 he goes down to it and takes hold, 0..1 he comes up with it (heft.ts). Absent otherwise. */
+  heft?: { part: Hefted; u: number; /** Phase of the clip `crew_lift`. */ phase: number };
   /** The part he is handling, phase by phase; absent or null for all other work. */
   handling?: Handling | null;
 }
@@ -102,10 +112,16 @@ export interface TruckPose {
   /** Units still on the truck. */
   load: number;
   rolled: number;
+  /** 1913 (deliver.ts): the places on the deck on which units lie; the first `rest` of them were loaded by nobody whom the visitor sees. */
+  units?: number[]; rest?: number;
+  /** 1913: which way its load lies (Deck): the gang takes it off to the left of the truck (1) or to its right (-1). */
+  nose?: 1 | -1;
+  /** It has the rack for wheels, whatever it carries now. */
+  rack?: boolean;
 }
 
 /** Parts lying beside a stand (1913) or at a line-side stock (1914). */
-export interface PilePose { id: string; x: number; y: number; z: number; heading: number; part: string; count: number; capacity: number }
+export interface PilePose { id: string; x: number; y: number; z: number; heading: number; part: string; count: number; capacity: number; /** 1913, stock at the docks: units that somebody has just taken; wheels of a kit: those not set down yet. */ gone?: number[] }
 
 export interface ChainState { transport: string; running: boolean; speed: number; odometer: number }
 

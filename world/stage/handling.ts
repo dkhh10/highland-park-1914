@@ -9,6 +9,7 @@
 // row beside the line, a man keeps two upright with a hand on each. S143: front wheels first. No source describes the way a wheel
 // was taken up, so every grip, path and share below is an `estimate` (hand work on a part of this size and weight).
 import type { Matrix4 } from "three/webgpu";
+import { carried } from "./deliver";
 import { stand, standOn } from "./cars/car";
 import { onRim, steerOf } from "./steer";
 import { isBoarding, onBoard } from "./board";
@@ -184,7 +185,8 @@ const palm = (h: Held, g: Grip, w: number): Palm => ({ p: world(h, g.p), out: tu
  * The part and the palms in this phase, for the man where he stands. The wheel goes with him while it rolls, stands while he takes hold of both
  * sides, comes up with a short stop where the weight is taken, and slides on. After `release` it belongs to the car.
  */
-export function holding(q: Pick<Handling, "phase" | "u" | "at"> & Partial<Pick<Handling, "part" | "slot" | "fore" | "both" | "ms">>, man: Spot, car: Pick<CarPose, "x" | "y" | "z" | "heading"> | null): Held {
+export function holding(q: Pick<Handling, "phase" | "u" | "at"> & Partial<Pick<Handling, "part" | "slot" | "fore" | "both" | "ms" | "load">>, man: Spot, car: Pick<CarPose, "x" | "y" | "z" | "heading"> | null): Held {
+  if (q.load) return carried(q, man);
   if (inKit(q) && car) return fromKit(q, man, car);
   if (isMuffler(q.part)) return muffled(q, man, car);
   if (isFetched(q.part)) return fetched(q, man, car);
@@ -252,7 +254,7 @@ const ROAD = stand();
 function pushing(phase: HandlingPhase, u: number, slot: number, man: Spot, car: Pick<CarPose, "x" | "y" | "z" | "heading"> | null): Held {
   const c = car ?? { x: man.x, y: 0, z: man.z, heading: man.heading }, h: Held = { x: c.x, y: c.y, z: c.z, yaw: c.heading, on: "car", left: null, right: null }, g = PUSH[slot], w = phase === "reach" ? ease(u) : phase === "release" ? 1 - ease(u) : 1;
   // the sill and the street lie lower than the floor and each axle stands on its own ground: the grips go with the car as it is drawn
-  const e = car ? standOn(car as CarPose, "1913", true, ROAD).m.elements : null, palm = (_: Held, q: Grip, k: number): Palm => ({ p: [0, 1, 2].map((i) => e![i] * q.p[0] + e![4 + i] * q.p[1] + e![8 + i] * q.p[2] + e![12 + i]) as V3, out: turned(h, q.out), fingers: turned(h, q.fingers), thick: q.thick, w: k });
+  const e = car ? standOn(car as CarPose, (car as CarPose).stage === "started" ? "1914" : "1913", true, ROAD).m.elements : null, palm = (_: Held, q: Grip, k: number): Palm => ({ p: [0, 1, 2].map((i) => e![i] * q.p[0] + e![4 + i] * q.p[1] + e![8 + i] * q.p[2] + e![12 + i]) as V3, out: turned(h, q.out), fingers: turned(h, q.fingers), thick: q.thick, w: k });
   if (car && g) { const s = steerOf(car); h.left = g.left && palm(h, g.on.left === "steering" ? onRim(g.left, s) : g.left, w); h.right = palm(h, g.on.right === "steering" ? onRim(g.right, s) : g.right, w); }
   return h;
 }

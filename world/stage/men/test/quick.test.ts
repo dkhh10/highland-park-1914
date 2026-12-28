@@ -21,8 +21,9 @@ describe.skipIf(!existsSync(FILE))("as fast as a person", async () => {
     }
   });
   it("lets the drivers of 1914 get on, sit down and stay down", async () => {
-    const seen = new Set<string>(), l = await quickest("1914", 200, (p) => { const d = p.op === "stage.drive" && (!!p.handling || p.action === "rest"); if (d) seen.add(p.id); return d || !!p.handling; }, { men, from: 150 });
-    expect(seen.size).toBeGreaterThan(1); expect(l.filter((q) => q.what === "height" && q.rate > MOST).slice(0, 5)).toEqual([]);
+    // they walk their cars down first (D372) and get on sooner than before: at 111 to 116 s, and off again at 142 to 154 s
+    const seen = new Set<string>(), l = await quickest("1914", 160, (p) => { const d = p.op === "stage.drive" && (!!p.handling || p.action === "rest"); if (d) seen.add(p.id); return d || !!p.handling; }, { men, from: 90 });
+    expect(seen.size).toBe(3); expect(l.filter((q) => q.what === "height" && q.rate > MOST).slice(0, 5)).toEqual([]);
   }, 120_000);
   // F73: they had 0.36 s to go down for the axle, the frame and the motor; the clip takes 0.81 s for it
   it("lets the crews of 1913 go down at the pace of men who lift", async () => {

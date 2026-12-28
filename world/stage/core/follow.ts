@@ -121,12 +121,13 @@ export class Follow {
   /** Why his car waits is said for as long as it can be read, also when the plant has got further meanwhile; and nothing of a truck when it stands before him or men have the part already (D305). */
   private because(n: Need, f: StageFrame, dt: number): void {
     const t = this.told!, of = `${n.unit} ${n.part} ${n.going}`, s = this.second; if (f.trucks.some((k) => k.load && k.component === n.part && Math.hypot(k.x - n.x, k.z - n.z) < 5) || f.men.some((m) => m.carrying === n.part && Math.hypot(m.x - n.x, m.z - n.z) < 5)) this.hush = READ; else this.hush = Math.max(0, this.hush - dt);
-    const now = this.hush && /truck/.test(t.next) ? "" : this.line.hands ? t.next.replace(MEN, "").replace(GOES, "") : t.next; s.t += dt; if (now !== s.text && (of !== s.of || !now || !s.text || this.hush || (this.line.hands && MEN.test(s.text)) || s.t >= LEAST || !/ (truck|men) /.test(s.text))) this.second = { of, text: now, t: 0 };
+    const hands = this.line.hands || !!this.true_.text /* hands are seen, though the first line does not tell of them yet: then it is not said for a moment that no men are there */, held = f.men.some((m) => m.carrying === n.part && Math.hypot(m.x - n.x, m.z - n.z) < 6); // the part itself is just being laid down beside his car: "next" is said of it again when it lies there
+    const said = this.hush && /truck/.test(t.next) ? "" : hands ? t.next.replace(MEN, "").replace(this.line.hands ? GOES : MEN, "") /* that it goes on now is left out only once the first line tells of it: else both were empty */ : t.next, now = held && n.year === "1913" ? said.replace(/ ?Next: .*$/, "") : said; s.t += dt; if (now !== s.text && (of !== s.of || !now || !s.text || (this.hush && /truck/.test(s.text)) || (hands && MEN.test(s.text)) || s.t >= LEAST || !/ (truck|men) /.test(s.text))) this.second = { of, text: now, t: 0 };
   }
   /** What is always true of his car, put right by the picture: whether it moves, whether hands are on it, and whether the part that is spoken of is in hands already (D303). */
   private get told(): Told | null {
     const n = this.need; if (!n) return null; const out = n.out, moves = this.still === 0, hands = this.deeds.length > 0 || this.eyes.busy;
-    if (out) return tell({ ...n, out: out === "rolls" || out === "parked" ? out : out === "line" ? (this.still > RESTS ? "waits" : out) : moves ? (n.year === "1914" ? "line" : "rolls") : out, halts: out === "rolls" && this.still > RESTS ? true : undefined }, hands);
+    if (out) return tell({ ...n, out: out === "rolls" || out === "parked" || out === "pushed" ? out : out === "line" ? (this.still > RESTS ? "waits" : out) : moves ? (n.year === "1914" ? "line" : "rolls") : out, halts: out === "rolls" && this.still > RESTS ? true : undefined }, hands);
     return tell(this.deeds.some((d) => d.part === spoken(n)) ? { ...n, part: spoken(n), missing: null, going: true } : n, hands);
   }
   /** Lets the clock run until the next thing happens to his car; while hands are on it, until they are done. */
@@ -156,7 +157,7 @@ export class Follow {
       if (n?.year === "1913" && n.out === "rolls" && r.goal === "outside" && this.h.leave && this.shade >= 1 && !this.later) {
         this.push += dt; if (toDoor(n) > TO_GO && (this.push > PUSHED || (this.push > LEASTS && foul(this.frame!, n.unit).deep > -CLOSER))) { this.h.hold(); this.shade = 0; this.later = SIGN; this.rate = 1; this.h.sign("later"); r.at = Infinity; /* what is left out is not time he has waited */ this.h.leave(n.unit); return; }
       }
-      const moves = !!n && (n.out === "rolls" || n.out === "hands"), held = this.deeds.some((d) => d.part && d.does !== "fix") || !!n && n.going && n.place === "hands", job = held || !!n && !n.missing && n.soon !== null && n.soon < SOON + 1 && !n.busy; this.saw = held ? this.saw + dt : 0;
+      const moves = !!n && (n.out === "rolls" || n.out === "hands" || n.out === "pushed"), held = this.deeds.some((d) => d.part && d.does !== "fix") || !!n && n.going && n.place === "hands", job = held || !!n && !n.missing && n.soon !== null && n.soon < SOON + 1 && !n.busy; this.saw = held ? this.saw + dt : 0;
       const goal = r.end >= 0 || this.shade < 1 ? 1 : moves ? (n.year === "1913" && this.h.leave ? HANDS : MOVES) : held && this.saw < LOOK ? HANDS : job ? BRISK : Math.min(this.deeds.length || this.eyes.busy ? WORK : n?.year === "1914" && (n.part === "water" || n.out === "line") ? EMPTY : WAIT, left === null ? EMPTY : Math.max(HANDS, (left - SOON + 1) / SOFT));
       this.rate = paused ? 1 : goal < this.rate ? Math.max(goal, this.rate * Math.exp(-dt / SLOWER)) : Math.min(goal, this.rate * Math.exp(dt / FASTER));
       this.later = Math.max(0, this.later - dt); this.h.sign(this.later ? "later" : this.rate > 1.6 ? `${Math.round(this.rate)}x` : "");

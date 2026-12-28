@@ -109,7 +109,7 @@ export class Show {
       for (const g of GROUPS) if (has.has(g)) { const m = carry.toCar(f, c, g, M); if (m) put(g, c.id, m, seed, dirt); }
       carry.seen(c.id, has);
       // in 1913 every part comes in the hands of the gang (carry.ts)
-      if (f.year === "1914") for (const a of arrivals(c, has)) { B.makeRotationFromEuler(eul.set(a.rx, 0, a.rz)).setPosition(a.x, a.y, a.z).premultiply(M); put(a.group, c.id, B, seed, dirt); }
+      if (f.year === "1914") for (const a of arrivals(c, has)) { B.makeRotationFromEuler(eul.set(a.rx, 0, a.rz)).setPosition(a.x, a.y, a.z).premultiply(M); if (!carry.waits(f, c, a.group, B, true)) put(a.group, c.id, B, seed, dirt); }
       const all = has.has("wheels");
       const curve = this.curve(c), near = Math.abs(c.z - this.eyeZ) < 20; // farther off a nut is under two screen pixels, dark on a dark hub
       for (let i = 0; i < 4; i++) {

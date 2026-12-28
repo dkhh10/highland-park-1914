@@ -13,6 +13,8 @@ const MOST = 2;
 const ALLOWED: readonly { year: Year; ops: readonly number[]; key: RegExp; most: number; why: string }[] = [
   { year: "1914", ops: [10], key: /^hoist:/, most: 3.5, why: "his hands are not needed until the motor hangs over the frame, and after the release the empty chains rise past him for 3.1 s; then he works at the universal joint" },
   { year: "1914", ops: [8, 18, 38], key: /^line:/, most: 4, why: "two men fetch the same kind of part from one table: the second waits until the first has his in his hands" },
+  { year: "1914", ops: [45], key: /^sit:/, most: 24, why: "he drives his car out (F183) while the simulation already has him at the next one: measured 9 to 24 s, in which nothing changes on that car" },
+  { year: "1913", ops: [3], key: /^wheels:/, most: 5, why: "two men take their wheels from one stack: the second waits until the first goes off" },
   { year: "1913", ops: [1, 2, 4], key: /^lift:/, most: 8, why: "a heavy part is lifted by all its men together: who is there first waits for the last, and then they lift at once" },
   { year: "1913", ops: [1, 2], key: /^stand:\d+:[12]:0$/, most: 5, why: "there is nothing on the stand yet that he could work at: others of his gang are bringing the first axle or the frame" },
 ];

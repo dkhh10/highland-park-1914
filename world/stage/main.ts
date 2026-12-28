@@ -474,7 +474,7 @@ function show(f: StageFrame, dt: number, still = false): void {
   if (stroll) { visitor.led(stroll.step(dt, visitor, f.men.find((m) => m.id === story.hero), visitor.walks, points(f, visitor).filter((p) => p.id.includes("/") && !p.id.startsWith(story.hero)))); if (visitor.walks) story.own = true; overlay.you = story.own ? visitor : null; } if (shot) { visitor.led(shot.at); if (Math.abs(camera.fov - shot.fov) > 1e-3) { camera.fov = shot.fov; camera.updateProjectionMatrix(); } }
   if (ride.running) visitor.led(ride.pose(f)); // from this very frame: the mount is on the car, not behind it
   if (!still) visitor.update(dt, camera, blockers(), entered && !visitor.fly && !follow.leading && visitor.y < 2.2 ? points(f, visitor) : []); // first, or the modules choose what is in view for where he looked a frame ago
-  const eye = camera.position, bare = entered && !visitor.fly && !ride.running && f.men.some((m) => tooNear(m, f, eye)) ? { ...f, men: f.men.filter((m) => !tooNear(m, f, eye)) } : f; // nobody is seen from inside (F162)
+  const eye = camera.position, bare = !ride.running && f.men.some((m) => tooNear(m, f, eye)) ? { ...f, men: f.men.filter((m) => !tooNear(m, f, eye)) } : f; // nobody is seen from inside (F162), nor by a camera that stands still or flies (D385)
   const slack = ride.slack, now = story.running ? story.view(bare) : change.view(bare, visitor.z, visitor.x), seen = slack === undefined ? now : { ...now, slack };
   for (const m of modules) {
     if (broken.has(m)) continue;
