@@ -1,0 +1,58 @@
+// The way into the magneto room and back, for the visitor's page (main.ts): the picture goes dark, the other place is loaded when it is wanted for the first
+// time, and comes up again. The plant of the hall stands still meanwhile and goes on when he is back.
+import type * as THREE from "three/webgpu";
+import type { StageContext, WalkBlocker, Year } from "../contract";
+import type { Pipeline } from "../core/pipeline";
+import type { Visitor } from "../core/controls";
+import type { Crowd } from "../men/crowd";
+import type { Room } from "./index";
+
+export interface DoorHost {
+  pipe: Pipeline; scene: THREE.Scene; ctx(): StageContext; crowd(): Crowd; visitor: Visitor;
+  /** How dark the picture is, 0..1. */ dark(v: number): void; /** The page waits for this, and draws nothing meanwhile. */ wait(work: Promise<unknown>): void;
+  /** One picture, unseen. */ draw(): Promise<unknown>; /** The page is of this year now. */ year(y: Year): void; words(big: string, small: string, seconds: number): void; sign(text: string): void;
+}
+/** Seconds to dark and out of it; the change of year; how fast time runs with N, and for how many seconds of the plant (estimates). */
+const DIM = 0.45, FADE = 1.1, FAST = 8, HURRY = 75;
+const SAYS: Record<Year, [string, string]> = {
+  "1913": ["1913", "Flywheel magnetos. Each man does a little and pushes the wheel to the next. The place of this line in the plant is an estimate."],
+  "1914": ["1914", "The same work on a moving chain, eight inches higher. The place of this line in the plant is an estimate."],
+};
+export class Door {
+  room: Room | null = null; inside = false; rate = 1;
+  private busy: { t: number; back: boolean; work: () => Promise<void>; done: boolean } | null = null; private fade = -1; private hurry = 0; private warmed = false; private away: [number, number, number, number, number] | null = null; private last = 0;
+  constructor(private readonly h: DoorHost) {}
+  /** Something is under way: no key, no walk. */
+  get moves(): boolean { return this.busy !== null || this.fade >= 0; }
+  private through(work: () => Promise<void>): void { if (!this.busy) this.busy = { t: 0, back: false, work, done: false }; }
+  /** To the room, in this year. */
+  go(y: Year, at?: { x: number; z: number; yaw: number; pitch: number }): void { if (!this.room) this.h.words("", "To the flywheel magneto line", 30); this.through(() => this.enter(y, at)); }
+  async enter(y: Year, at?: { x: number; z: number; yaw: number; pitch: number }): Promise<void> {
+    const { pipe, visitor: v } = this.h; if (!this.room) { const m = await import("./index"); this.room = await m.Room.open(this.h.ctx(), pipe.sunLight, this.h.crowd(), y); } else await this.room.turn(y);
+    if (!this.inside) this.away = [v.x, v.y, v.z, v.yaw, v.pitch]; this.inside = true; this.h.year(y); await this.room.turn(y); /* after the hall, which sets sun and place for itself */ v.fly = false; const e = at ?? this.room.entry(y); v.set(e.x, 1.66, e.z, e.yaw, e.pitch); pipe.enter(this.room.scene); if (!this.warmed) { this.warmed = true; await this.room.warm(this.h.draw); pipe.cut(); } this.h.words(...SAYS[y], 8);
+  }
+  /** Back to the hall: to the place he left, or to another one. */
+  leave(after?: () => void): void { this.through(async () => { const { pipe, scene, visitor: v } = this.h; this.inside = false; this.fast(false); if (this.away) v.set(...this.away); pipe.enter(scene); this.h.year(this.room!.year); after?.(); pipe.cut(); }); }
+  /** The same place in the other year: one picture goes over into the other. */
+  turn(y: Year): void {
+    if (this.moves || !this.room || y === this.room.year) return; const { pipe } = this.h, r = this.room; this.fast(false);
+    this.h.wait(r.ready().then(async () => { if (pipe.full) { pipe.hold(); pipe.pinned = true; } this.h.year(y); await r.turn(y); pipe.enter(r.scene); this.fade = 0; this.h.words(...SAYS[y], 7); }));
+  }
+  /** N: time runs faster for a while. */
+  fast(on = this.hurry <= 0): void { this.hurry = on ? HURRY : 0; this.h.sign(on ? "time runs faster" : ""); }
+  /** Before every picture. */
+  advance(dt: number): void {
+    const b = this.busy;
+    if (b) {
+      b.t += dt; if (!b.back) { this.h.dark(Math.min(1, b.t / DIM)); if (b.t >= DIM && !b.done) { b.done = true; this.h.wait(b.work().catch((e) => { console.error("magneto room", e); this.h.words("", "This way is closed just now.", 6); }).then(() => { b.back = true; b.t = 0; })); } }
+      else { this.h.dark(Math.max(0, 1 - b.t / DIM / 1.6)); if (b.t >= DIM * 1.6) this.busy = null; }
+    }
+    if (this.fade >= 0) { this.fade += dt / FADE; const { pipe } = this.h; if (this.fade >= 1) { this.fade = -1; pipe.release(); pipe.pinned = false; } else pipe.reveal(this.fade * this.fade * (3 - 2 * this.fade), 0); }
+  }
+  /** The room in this frame: men, wheels and parts at their moment. `speed`: of the visitor's clock. */
+  update(dt: number, speed: number): void {
+    const r = this.room!, rate = speed * (this.hurry > 0 ? FAST : 1); if (this.hurry > 0 && (this.hurry -= dt * rate) <= 0) this.fast(false); this.last = rate; r.update(dt, rate); if (r.jumped) this.h.pipe.cut();
+  }
+  get pace(): number { return this.last; }
+  blockers(): readonly WalkBlocker[] { return this.room!.blockers(); }
+}

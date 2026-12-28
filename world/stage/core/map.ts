@@ -9,7 +9,7 @@ import { towards } from "./mount";
 export interface Place { id: string; name: string; dept: string; walk: boolean; note: string }
 export const PLACES: readonly Place[] = [
   { id: "chassis", name: "Chassis hall", dept: "bldg.johnR.final_assembly", walk: true, note: "" },
-  { id: "magneto", name: "Flywheel magneto line", dept: "bldg.shop.transmission_assembly", walk: false, note: "not built yet; it comes next. Its place is probable, not certain" },
+  { id: "magneto", name: "Flywheel magneto line", dept: "bldg.shop.transmission_assembly", walk: true, note: "a click takes you there. Its place in the plant is probable, not certain" },
 ];
 export interface Dept { id: string; name: string; X: readonly [number, number]; Y: readonly [number, number]; note: string }
 /** The departments around the hall by the names of the plan, without what it adds in brackets. The hall takes the place of those in its own building. */
@@ -58,7 +58,9 @@ export function landing(x: number, z: number, f: Pick<StageFrame, "year" | "men"
   return null;
 }
 
-export interface MapState { year: Year; x: number; z: number; yaw: number; car: { x: number; z: number } | null; cars: StageFrame["cars"] }
+/** Where the magneto room (its own bays lie in the frame of the hall) is drawn on the sheet: in the middle of its department. */
+export function onSheet(x: number, z: number): { x: number; z: number } { const d = DEPTS.find((q) => q.id === PLACES[1].dept)!; return { x: x - (HALL.minX + HALL.maxX) / 2 + ((d.X[0] + d.X[1]) / 2) * FT, z: z - wz(283.3) + wz((d.Y[0] + d.Y[1]) / 2) }; }
+export interface MapState { year: Year; /** He is in the magneto room. */ there?: boolean; x: number; z: number; yaw: number; car: { x: number; z: number } | null; cars: StageFrame["cars"] }
 /** Words that fit into a box, line by line; null when they do not. Width of a letter and height of a line (px): of the type in shell.css. */
 export function fitted(name: string, w: number, h: number, letter = 6, line = 13): string[] | null {
   const out: string[] = []; for (const word of name.split(" ")) { const last = out[out.length - 1]; if (word.length * letter > w - 4) return null; if (last !== undefined && (last.length + 1 + word.length) * letter <= w - 4) out[out.length - 1] = `${last} ${word}`; else out.push(word); } return out.length * line <= h - 2 ? out : null;
@@ -69,7 +71,7 @@ const NOTE: Record<Year, string> = { "1913": "Each car is built where it stands,
 export class PlantMap {
   open = false; sheet: Sheet = sheet(600, 600);
   private shown = ""; private since = 1; private readonly draw: HTMLElement; private readonly note: HTMLElement; private readonly text: HTMLElement;
-  constructor(private readonly root: HTMLElement, private readonly state: () => MapState, /** Takes him there; false when it cannot be done now. */ private readonly go: (x: number, z: number) => boolean, private readonly changed: (open: boolean) => void) {
+  constructor(private readonly root: HTMLElement, private readonly state: () => MapState, /** Takes him there; false when it cannot be done now. */ private readonly go: (x: number, z: number) => boolean, private readonly changed: (open: boolean) => void, /** To another place that is built; false when it cannot be done now. */ private readonly visit: (id: string) => boolean = () => false) {
     this.draw = root.querySelector<HTMLElement>(".sheet")!; this.note = root.querySelector<HTMLElement>(".said")!; this.text = root.querySelector<HTMLElement>(".year")!;
     this.draw.addEventListener("click", (e) => { const r = this.draw.getBoundingClientRect(); this.point(e.clientX - r.left, e.clientY - r.top); });
   }
@@ -78,7 +80,8 @@ export class PlantMap {
   point(u: number, v: number): void {
     const s = this.sheet, [x, z] = fromSheet(s, u, v), slack = (10 / s.k) * FT /* half a finger */;
     if (x > HALL.minX - slack && x < HALL.maxX + slack && z < HALL.southZ + slack && z > HALL.northZ - slack) { if (this.go(x, z)) this.toggle(false); else this.note.textContent = "There is no free floor just now. Try a place beside it."; return; }
-    const d = DEPTS.find((q) => x / FT > q.X[0] && x / FT < q.X[1] && -z / FT > q.Y[0] && -z / FT < q.Y[1]); this.note.textContent = d ? `${d.name}: ${d.note}.` : x > HALL.maxX ? "John R Street. The door leads to it." : "";
+    const d = DEPTS.find((q) => x / FT > q.X[0] && x / FT < q.X[1] && -z / FT > q.Y[0] && -z / FT < q.Y[1]); const p = d && PLACES.find((w) => w.dept === d.id && w.walk); if (p) { if (this.state().there) this.note.textContent = "You are here."; else if (this.visit(p.id)) this.toggle(false); else this.note.textContent = "Not just now. Try again in a moment."; return; }
+    this.note.textContent = d ? `${d.name}: ${d.note}.` : x > HALL.maxX ? "John R Street. The door leads to it." : "";
   }
   /** Each frame; drawn ten times a second. */
   tick(dt: number): void {
@@ -92,7 +95,7 @@ export class PlantMap {
     const depts = DEPTS.map((d) => ({ d, b: box(d.X, d.Y) })).map(({ d, b }) => { const u = Math.max(1, b.u), v = Math.max(s.top - 2, b.v); return { d, u, v, w: b.u + b.w - u, h: Math.min(b.v + b.h, s.H - 1) - v }; }).filter((b) => b.w > 14 && b.h > 14).map(({ d, u, v, w, h }) => {
       // across the box, or along it when it is slim; what fits in neither way is told by a click
       const across = fitted(d.name, w, h), l = across ?? fitted(d.name, h, w) ?? [], cx = u + w / 2, cy = v + h / 2, turn = across ? "" : ` transform="rotate(-90 ${n1(cx)} ${n1(cy)})"`, y0 = cy - (l.length - 1) * 6.5 + 4;
-      return `<g class="dept" data-id="${d.id}"><title>${esc(d.name)}: ${d.note}</title><rect x="${n1(u + 1)}" y="${n1(v + 1)}" width="${n1(Math.max(1, w - 2))}" height="${n1(Math.max(1, h - 2))}"/>${l.map((t, i) => `<text x="${n1(cx)}" y="${n1(y0 + i * 13)}"${turn}>${esc(t)}</text>`).join("")}</g>`;
+      return `<g class="dept${PLACES.some((p) => p.dept === d.id && p.walk) ? " open" : ""}" data-id="${d.id}"><title>${esc(d.name)}: ${d.note}</title><rect x="${n1(u + 1)}" y="${n1(v + 1)}" width="${n1(Math.max(1, w - 2))}" height="${n1(Math.max(1, h - 2))}"/>${l.map((t, i) => `<text x="${n1(cx)}" y="${n1(y0 + i * 13)}"${turn}>${esc(t)}</text>`).join("")}</g>`;
     }).join("");
     const [hu, hv] = at(HALL.minX, HALL.northZ), [hr, hs] = at(HALL.maxX, HALL.southZ), [du, dv] = at(HALL.door.x, HALL.door.z), dh = Math.max(5, (HALL.door.halfW / FT) * s.k), rows = rowsOf(year).map((r) => { const [u, a] = at(r.x, r.from), [, b] = at(r.x, r.to); return year === "1913" ? `<line class="row" x1="${n1(u)}" x2="${n1(u)}" y1="${n1(a)}" y2="${n1(b)}"/>` : `<g class="line"><line x1="${n1(u)}" x2="${n1(u)}" y1="${n1(a)}" y2="${n1(b)}"/><path d="M${n1(u - 3.5)} ${n1(b + 1)}l3.5 -7l3.5 7z"/></g>`; }).join("");
     return `<svg width="${s.W}" height="${s.H}" role="img" aria-label="Map of the chassis hall in ${year}">${depts}<g class="hall"><rect x="${n1(hu)}" y="${n1(hv)}" width="${n1(hr - hu)}" height="${n1(hs - hv)}"/><text x="${n1(hr)}" y="${s.top - 14}">${PLACES[0].name}, ${year}</text></g>${rows}<path class="cars"/><line class="door" x1="${n1(du)}" x2="${n1(du)}" y1="${n1(dv - dh)}" y2="${n1(dv + dh)}"/><text class="street" transform="translate(${n1(s.W - 8)} ${n1(at(0, wz(150))[1])}) rotate(-90)">John R Street</text><text class="north" x="${n1(s.W - 6)}" y="${s.top - 14}">&#8593; north</text><g class="tags"></g><circle class="own" r="7"/><g class="you"><path d="M0 0L-11 -26A28 28 0 0 1 11 -26Z"/><circle r="5.5"/></g></svg>`;
@@ -104,7 +107,7 @@ export class PlantMap {
     find(".you").setAttribute("transform", `translate(${n1(you[0])} ${n1(you[1])}) rotate(${n1(turnOf(q.yaw))})`);
     const o = find(".own") as SVGElement; o.style.display = own ? "" : "none"; if (own) { o.setAttribute("cx", n1(own[0])); o.setAttribute("cy", n1(own[1])); }
     // the words stand beside the hall, each tied to its thing, and never on one another
-    const tags = [{ c: "tdoor", t: s.W > 520 ? "door to the street" : "door", p: door }, { c: "tyou", t: "you", p: you }, ...(own ? [{ c: "town", t: "your car", p: own }] : [])].sort((a, b) => a.p[1] - b.p[1]).map((t) => ({ ...t, y: t.p[1] }));
+    const tags = [{ c: "tdoor", t: s.W > 520 ? "door to the street" : "door", p: door }, ...(q.there ? [] : [{ c: "tyou", t: "you", p: you }]), ...(own ? [{ c: "town", t: "your car", p: own }] : [])].sort((a, b) => a.p[1] - b.p[1]).map((t) => ({ ...t, y: t.p[1] }));
     for (let i = 1; i < tags.length; i++) tags[i].y = Math.max(tags[i].y, tags[i - 1].y + 16); for (let i = tags.length - 1, most = s.H - 8; i >= 0; i--, most -= 16) tags[i].y = Math.min(tags[i].y, most);
     find(".tags").innerHTML = tags.map((t) => { const u = s.right + 12; return `<g class="${t.c}"><path d="M${n1(s.right + 2)} ${n1(t.p[1])}L${n1(u)} ${n1(t.y)}"/><text x="${n1(u + 4)}" y="${n1(t.y + 4)}">${t.t}</text></g>`; }).join("");
   }

@@ -18,6 +18,9 @@ export class StageAudio implements StageModule {
   private stage: StageContext | null = null;
   private bank: Promise<Bank | null> | null = null;
   private engine: Engine | null = null;
+  /** Another place than the hall adds its own sounds to the frame (magneto/index.ts). */
+  extra: ((out: ScoreOut, ear: Pose) => void) | null = null;
+  private heard(f: StageFrame, p: Pose): ScoreOut { const o = this.score.frame(f, p); this.extra?.(o, p); return o; }
   private score = new Score("1913");
   private year: Year = "1913";
   private paused = false;
@@ -128,7 +131,7 @@ export class StageAudio implements StageModule {
     const p: Pose = { x: pos.x, y: pos.y, z: pos.z, fx: dir.x, fy: dir.y, fz: dir.z };
     try {
       e.listener(p);
-      e.frame(this.score.frame(f, p));
+      e.frame(this.heard(f, p));
     } catch (x) {
       e.pause(true); // rather silence than a hall that hangs on its last loops
       this.engine = null;
@@ -151,7 +154,7 @@ export class StageAudio implements StageModule {
     cam.getWorldDirection(dir);
     const p: Pose = { x: pos.x, y: pos.y, z: pos.z, fx: dir.x, fy: dir.y, fz: dir.z };
     if (last) this.reel += f.dt; else this.reel = 0;
-    tape.push({ t: this.reel, pose: p, out: f.year === this.year && !f.paused ? this.score.frame(f, p) : null, ...(last && this.year !== this.taped ? { year: this.year } : {}) });
+    tape.push({ t: this.reel, pose: p, out: f.year === this.year && !f.paused ? this.heard(f, p) : null, ...(last && this.year !== this.taped ? { year: this.year } : {}) });
     this.taped = this.year;
   }
   private reel = 0;
