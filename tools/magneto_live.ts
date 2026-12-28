@@ -9,7 +9,7 @@ const REPO = resolve(import.meta.dirname, ".."), arg = (n: string, d: string): s
 const T: Record<string, string> = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".wasm": "application/wasm", ".json": "application/json" }; let sent = 0; const room: string[] = [];
 const server = createServer((q, r) => { const p = normalize(decodeURIComponent(q.url!.split("?")[0])), f = join(DIST, p === "/" ? "index.html" : p); try { const n = statSync(f).size; sent += n; if (/magneto/.test(p)) room.push(`${p} ${n}`); r.writeHead(200, { "Content-Type": T[extname(f)] ?? "application/octet-stream", "Content-Length": n }); createReadStream(f).pipe(r); } catch { r.writeHead(404); r.end(); } });
 await new Promise<void>((ok) => server.listen(0, "127.0.0.1", ok)); const base = `http://127.0.0.1:${(server.address() as { port: number }).port}/`, more = arg("renderer", "") ? `&renderer=${arg("renderer", "")}` : "";
-const browser = await chromium.launch({ channel: "chrome", headless: false, args: ["--enable-unsafe-webgpu", "--ignore-gpu-blocklist", "--mute-audio"] }), errors: string[] = [], bad: string[] = [], out: Record<string, unknown> = { load: loadavg()[0] };
+const browser = await chromium.launch({ channel: "chrome", headless: !process.argv.includes("--headed"), args: ["--enable-unsafe-webgpu", "--ignore-gpu-blocklist", "--mute-audio"] }), errors: string[] = [], bad: string[] = [], out: Record<string, unknown> = { load: loadavg()[0] };
 const ok = (what: string, v: boolean): void => { console.log(v ? "ok  " : "FAIL", what); if (!v) bad.push(what); };
 type S = { room: { t: number; moves: boolean; pace: number } | null; year: string; frame: number; backend: string; gaps: string[] };
 try {
