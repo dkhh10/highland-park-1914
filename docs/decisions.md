@@ -10727,4 +10727,4 @@ They turned 90 degrees in 0.7 s at 1.10 m/s. The way is now rounded (0.9 m, esti
 
 ### D422: `deliver` 1913 stays red, known (2026-12-28)
 
-Parts more than 3 s late in ten minutes, same script on all: stage-cars alone 24.5 %, after the join 29.9 %, with D386 27.5 %; limit 12 %, not loosened (missed before the join too, D296 there). So the join itself costs about 3 points.
+Parts more than 3 s late in ten minutes, same script on all: stage-cars alone 24.5 %, after the join 29.9 %, with D386 27.5 %; limit 12 %, not loosened (missed before the join too, D296 there). So the join itself costs about 3 points. Tried once: 14 s in hand on the first way instead of 8 (leave earlier, same pace): 28.5 %, no gain, not taken.
