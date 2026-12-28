@@ -1,6 +1,6 @@
 // Plays the scenes of the guided story one after the other (scene.ts, scenes.ts). It moves with the time of whoever looks, before each picture is made; the page
 // (main.ts) asks it where the plant's clock stands, where the eye is and what of the picture is shown.
-import type { StageFrame, Year } from "../contract";
+import type { ManPose, StageFrame, Year } from "../contract";
 import { overlay } from "../core/overlay";
 import { FINEST } from "../core/ride";
 import { Clock, along, towards, type Pose, type Scene } from "./scene";
@@ -23,6 +23,8 @@ export interface StoryHand {
 const FAST = 1.6, OPEN = 0.3, FULL = 18;
 /** Whoever passes the resting eye nearer than this (m) while time runs fast is left out: for half a second he would be a wall of cloth. */
 const NEAR = 1.15;
+/** So far below the floor (m) lies the man who keeps the crowd ready on the graphics chip. */
+const DEEP = 4;
 /** How bright the lines of all others are beside the hero's. The same in both years. */
 export const OTHERS = 0.5;
 const soft = (x: number) => { const q = Math.max(0, Math.min(1, x)); return q * q * (3 - 2 * q); };
@@ -110,6 +112,12 @@ export class Story {
     const v = typeof c === "function" ? null : along(c, this.s), to = v ? { at: towards(v.slice(0, 3), v.slice(3, 6)), fov: v[6] } : (c as (s: number, f: StageFrame) => { at: Pose; fov: number })(this.s, f), j = this.scene.join, e = this.entry;
     if (j && e && this.s < j) { const k = soft(this.s / j), m = (a: number, b: number) => a + (b - a) * k, turn = (a: number, b: number) => a + (((((b - a + Math.PI) % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI)) - Math.PI) * k; return (this.last = { at: [m(e.at[0], to.at[0]), m(e.at[1], to.at[1]), m(e.at[2], to.at[2]), turn(e.at[3], to.at[3]), m(e.at[4], to.at[4])], fov: m(e.fov, to.fov) }); }
     return (this.last = to);
+  }
+  /** While the hall is empty one man lies far below its floor, in the middle of the picture, where nobody can see him: for the men only. When nothing of theirs had been drawn for five seconds the picture in
+   *  which all of them came back stood for 80 ms and more in 16 of 42 cases, with him in 1 of 26 (D429). `f`: before view(). */
+  below(f: StageFrame): ManPose | null {
+    const e = this.last?.at, m = f.men[0]; if (!this.running || !this.gone || !e || !m || e[4] > -0.05) return null;
+    const far = (e[1] + DEEP) / Math.tan(-e[4]); return { id: "w9999", x: e[0] - Math.sin(e[3]) * far, y: -DEEP, z: e[2] - Math.cos(e[3]) * far, heading: 0, speed: 0, action: "wait", reach: "waist", op: null, progress: -1, target: null, carrying: null };
   }
   /** What of the plant is shown. */
   view(f: StageFrame): StageFrame {

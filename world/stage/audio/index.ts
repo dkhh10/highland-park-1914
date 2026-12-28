@@ -119,7 +119,7 @@ export class StageAudio implements StageModule {
     this.score.follow(f); // also unheard: steps must be counted from the first frame
     this.record(f);
     const e = this.engine;
-    if (!e) return;
+    if (!e) return this.warm(f);
     if (f.paused !== this.paused) { this.paused = f.paused; this.settle(); }
     if (f.year !== this.year || document.hidden) return;
     const t0 = performance.now(), cam = this.stage!.camera;
@@ -137,6 +137,10 @@ export class StageAudio implements StageModule {
     this.cost.push(performance.now() - t0);
     if (this.cost.length > 600) this.cost.shift();
   }
+
+  private rehearsed: Year[] = [];
+  /** The first frame of each year, while nothing is heard yet: what everybody's work sounds like is worked out then (some 40 ms), not in the first pictures of the walk. By a score of its own, so that the real one starts as it always does. */
+  private warm(f: StageFrame): void { if (!this.ctx || this.rehearsed.includes(f.year) || !f.men.length) return; this.rehearsed.push(f.year); new Score(f.year).frame(f, { x: 0, y: 1.6, z: 0 }); }
 
   /**
    * For films (tools/stage_shot.ts): while the page holds a list `__stageTape`, every frame's score and place of

@@ -39,3 +39,9 @@ it("1913 goes on to the next motor lift in jumps, also when none comes for minut
   }
   const s = await plant("1913"); await s.seekAway(4920, 8, 0.25); let n = 0; const t = s.t; await s.toLift(4, 0.5, 900, () => ++n < 3); expect(n).toBe(3); expect(s.t - t).toBeLessThan(130_000);
 }, 120_000);
+it("behind a held picture the plant catches up in portions, and gets there (D428)", async () => {
+  const s = await plant("1914"); await s.seekAway(320, 8, 0.1); s.director.finest = 0.1; s.hidden = true;
+  const to = s.t + 13_000, inner = s as unknown as { cost: number }, c = s.director.choreo as unknown as { frame(...a: unknown[]): unknown }, step = c.frame.bind(c); let n = 0, pictures = 0; c.frame = (...a) => { n++; return step(...a); };
+  while (s.t < to - 400 && pictures < 2000) { const most = Math.max(3, Math.floor(14 / inner.cost)); n = 0; s.tick(1 / 60, Math.max(1, (to - s.t) / 1000 * 60), false); expect(n).toBeLessThanOrEqual(most); pictures++; await new Promise((ok) => setTimeout(ok, 1)); }
+  expect(s.t).toBeGreaterThanOrEqual(to - 400); expect(s.t).toBeLessThanOrEqual(to + 1);
+}, 120_000);

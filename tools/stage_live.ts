@@ -3,7 +3,9 @@
 //   npx vite build -c world/stage/vite.config.ts
 //   tools/gpu_lock.sh live npx tsx tools/stage_live.ts --runs 2 --out build/live/now.json      each run is a new page: the ride, and at once again
 //   ... --story                         the guided story (?story=1) instead of the ride
-//   ... --rides 1 --memory --max 100 --dist dist/stage --renderer webgl2 --profile build/live/a.cpuprofile
+//   ... --why                           what the longest pictures went into: script, pipelines, bytes sent to the GPU, how long the GPU took
+//   ... --story --wait 20 --until 3     the visitor reads the title for 20 s first; only the first 3 s of the story
+//   ... --rides 1 --memory --max 100 --dist dist/stage --renderer webgl2 --profile build/live/a.cpuprofile --trace build/live/a.trace.json (Chrome's own trace, with garbage collection and the time each thread really ran) --heap build/live/a.heapprofile (who allocates)
 //
 // A picture stands from one drawn frame to the next (its number, main.ts), at the times the browser gives. The exit code is 1 when one stands
 // longer than --max ms (100) or the GPU reports an error. Look at the load that is printed: with other work on the machine the numbers mean little.
@@ -32,7 +34,7 @@ const server = createServer((q, r) => {
   try { const n = statSync(f).size; sent += n; r.writeHead(200, { "Content-Type": TYPES[extname(f)] ?? "application/octet-stream", "Content-Length": n }); createReadStream(f).pipe(r); } catch { r.writeHead(404); r.end(); }
 });
 await new Promise<void>((ok) => server.listen(0, "127.0.0.1", ok));
-const query = new URLSearchParams(arg("query", "")); if (arg("renderer", "")) query.set("renderer", arg("renderer", ""));
+const query = new URLSearchParams(arg("query", "")); if (has("why")) query.set("why", "1"); if (arg("renderer", "")) query.set("renderer", arg("renderer", ""));
 const url = `http://127.0.0.1:${(server.address() as { port: number }).port}/?${query}${STORY ? "&story=1" : ""}`;
 const load = () => loadavg()[0].toFixed(1), at = (v: number[], f: number) => +([...v].sort((a, b) => a - b)[Math.min(v.length - 1, Math.floor(v.length * f))] ?? 0).toFixed(1);
 let bad = false;
@@ -40,7 +42,7 @@ const all: unknown[] = [];
 
 for (let run = 1; run <= RUNS; run++) {
   sent = 0;
-  const browser = await chromium.launch({ channel: "chrome", headless: false, args: ["--enable-unsafe-webgpu", "--ignore-gpu-blocklist", "--mute-audio"] });
+  const browser = await chromium.launch({ channel: "chrome", headless: !process.argv.includes("--headed"), args: ["--enable-unsafe-webgpu", "--ignore-gpu-blocklist", "--mute-audio"] });
   try {
     const page = await browser.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: 2 }), errors: string[] = [];
     page.on("console", (m) => { if (m.type() === "error") errors.push(m.text().slice(0, 300)); });
@@ -55,6 +57,15 @@ for (let run = 1; run <= RUNS; run++) {
         const count = (make: string, k: "tex" | "buf", of: (d: any) => number) => { const f = D[make]; D[make] = function (d: any) { const o = f.call(this, d), n = of(d), end = o.destroy; let gone = false; G[k] += n; o.destroy = function () { if (!gone) { gone = true; G[k] -= n; } return end.call(this); }; return o; }; };
         count("createTexture", "tex", size); count("createBuffer", "buf", (d) => d.size);
       }
+      const N = ((window as any).__why = { on: false, log: [] as number[][] }), n = [0, 0, 0, 0, 0, 0], P = (o: any, f: string, k: number, of: (a: any[]) => number) => { const g = o?.[f]; if (g) o[f] = function (...a: any[]) { const t = performance.now(), r = g.apply(this, a); n[k] += of(a); if (k < 2) n[5] += performance.now() - t; return r; }; };
+      P(D, "createRenderPipeline", 0, () => 1); P(D, "createRenderPipelineAsync", 0, () => 1); P(D, "createComputePipeline", 0, () => 1); P(D, "createShaderModule", 1, () => 1);
+      const Q = (globalThis as any).GPUQueue?.prototype; P(Q, "writeBuffer", 2, (a) => (a[4] !== undefined ? a[4] * (a[2].BYTES_PER_ELEMENT ?? 1) : a[2].byteLength)); P(Q, "writeTexture", 3, (a) => a[1].byteLength); P(D, "createBuffer", 4, (a) => a[0].size);
+      let queue: any = null; if (Q) { const sub = Q.submit; Q.submit = function (l: any) { queue = this; return sub.call(this, l); }; }
+      const raf = window.requestAnimationFrame.bind(window); let begun = 0, row: number[] | null = null;
+      if (/[?&]why=1/.test(location.search)) window.requestAnimationFrame = (f) => raf((t) => { // several in one frame: added up
+        if (t !== begun) { begun = t; n.fill(0); row = [t, 0, 0, 0, 0, 0, 0, 0, 0, performance.now() - t]; const r = row; if (N.on) { performance.mark(`picture ${N.log.length}`); N.log.push(r); } if (N.on) void Promise.resolve().then(() => queue?.onSubmittedWorkDone().then(() => { r[8] = performance.now() - t; })); }
+        const a = performance.now(); f(t); row![1] += performance.now() - a; n.forEach((x, i) => { row![i + 2] = x; });
+      });
       const look = () => { try { const s = window.__stageLive?.(); if (s?.frame) window.__first ??= performance.now(); } catch { /* not yet */ } if (document.body?.classList.contains("ready")) window.__ready = performance.now(); else requestAnimationFrame(look); };
       requestAnimationFrame(look);
     });
@@ -71,23 +82,35 @@ for (let run = 1; run <= RUNS; run++) {
     console.log(`run ${run}: first picture ${(start.first / 1000).toFixed(1)} s, ready ${(start.ready / 1000).toFixed(1)} s, ${start.MB} MB, ${await page.evaluate(() => window.__stageLive().backend)}, load ${load()}`);
     if (!STORY) { await page.click("#enter"); await page.waitForTimeout(5000); }
     for (let n = 1; n <= (STORY ? 1 : RIDES); n++) {
-      const before = load(), peak = { processes: 0, textures: 0, buffers: 0 }, prof = arg("profile", "");
+      const before = load(), peak = { processes: 0, textures: 0, buffers: 0 }, prof = arg("profile", ""), trace = arg("trace", ""), parts: unknown[] = [];
       const mem = async () => { if (!has("memory")) return; const m = await memory(); for (const k of ["processes", "textures", "buffers"] as const) peak[k] = Math.max(peak[k], m[k]); };
       if (prof) { await cdp.send("Profiler.enable"); await cdp.send("Profiler.setSamplingInterval", { interval: 500 }); await cdp.send("Profiler.start"); }
+      if (trace) { info.on("Tracing.dataCollected", (d) => { for (const e of d.value as { ph: string; name: string; dur?: number }[]) if ((e.ph === "X" && (e.dur! > 2000 || e.name === "FireAnimationFrame")) || e.name === "thread_name" || /^picture /.test(e.name)) parts.push(e); }); await info.send("Tracing.start", { transferMode: "ReportEvents", traceConfig: { recordMode: "recordAsMuchAsPossible", includedCategories: ["devtools.timeline", "v8", "disabled-by-default-v8.gc", "gpu", "blink.user_timing", "__metadata"], excludedCategories: ["*"] } } as never); }
+      const heap = arg("heap", ""); if (heap) await cdp.send("HeapProfiler.startSampling", { samplingInterval: 65536, includeObjectsCollectedByMajorGC: true, includeObjectsCollectedByMinorGC: true } as never);
+      await page.evaluate((s) => { (window as any).__why.until = s; }, Number(arg("until", "1e9")));
       await page.evaluate((what) => {
-        window.__rows = []; window.__over = false; window.__begins = 0; let on = false; const t0 = performance.now();
-        const f = (t: number) => { const s = window.__stageLive(), R = what === "story" ? s.story : s.ride; if (!on && R) window.__begins = performance.now() - t0; on ||= !!R; if (R) window.__rows.push([t, s.frame, R.t, s.year, R.plant, s.governor.level, s.governor.note]); if ((on && !R) || performance.now() - t0 > 300_000) window.__over = true; else requestAnimationFrame(f); };
+        const why = (window as any).__why; why.on = true; why.log.length = 0; window.__rows = []; window.__over = false; window.__begins = 0; let on = false; const t0 = performance.now();
+        const f = (t: number) => { const s = window.__stageLive(), R = what === "story" ? s.story : s.ride; if (!on && R) window.__begins = performance.now() - t0; on ||= !!R; if (R) window.__rows.push([t, s.frame, R.t, s.year, R.plant, s.governor.level, s.governor.note]); if ((on && !R) || (R && R.t > why.until) || performance.now() - t0 > 300_000) window.__over = true; else requestAnimationFrame(f); };
         requestAnimationFrame(f);
       }, STORY ? "story" : "ride");
-      if (STORY) await page.click("#enter"); else await page.keyboard.press("r");
+      if (STORY) { await page.waitForTimeout(1000 * Number(arg("wait", "0"))); await page.click("#enter"); } else await page.keyboard.press("r");
       await page.evaluate(() => { window.__keys = []; addEventListener("keydown", (e) => window.__keys.push(e.code), true); });
       while (!(await page.evaluate(() => window.__over))) { await mem(); await page.waitForTimeout(3000); }
       if (prof) writeFileSync(prof.replace(/(\.\w+)$/, `_${run}_${n}$1`), JSON.stringify((await cdp.send("Profiler.stop")).profile));
+      if (heap) writeFileSync(heap.replace(/(\.\w+)$/, `_${run}$1`), JSON.stringify((await cdp.send("HeapProfiler.stopSampling")).profile));
+      if (trace) { const all_ = new Promise((ok) => info.once("Tracing.tracingComplete", ok)); await info.send("Tracing.end"); await all_; writeFileSync(trace.replace(/(\.trace)?(\.\w+)$/, `_${run}$1$2`), `[${parts.map((e) => JSON.stringify(e)).join(",\n")}]`); }
       const rows = await page.evaluate(() => window.__rows), end = rows[rows.length - 1], keys = await page.evaluate(() => window.__keys);
       // the window is open to whoever sits at the machine: a key ends the ride, and what was measured is then not the ride
       if (end[3] !== "1914" || keys.length) errors.push(`the ride was broken off or disturbed: ended at ${end[2].toFixed(1)} s in ${end[3]}, keys: ${keys.join(" ") || "none"}`);
       const stood: { ms: number; at: number; year: string; plant: number }[] = [];
       let last = rows[0]; for (const x of rows) if (x[1] !== last[1]) { stood.push({ ms: x[0] - last[0], at: +x[2].toFixed(1), year: x[3], plant: +x[4].toFixed(0) }); last = x; }
+      if (has("why")) {
+        const log = (await page.evaluate(() => (window as any).__why.log)) as number[][], t0 = rows[0][0], of = new Map(rows.map((x) => [x[0], x]));
+        const out = log.map((l, i) => ({ gap: i + 1 < log.length ? log[i + 1][0] - l[0] : 0, l })).filter((x) => of.has(x.l[0])).sort((a, b) => b.gap - a.gap).slice(0, 25).sort((a, b) => a.l[0] - b.l[0]);
+        console.log("  story s | plant | stood ms | began late | script ms | pipelines, modules (ms) | buffers MB | textures MB | new buffers MB | GPU done after ms");
+        for (const { gap, l } of out) { const x = of.get(l[0])!; console.log(`  ${x[2].toFixed(2)} | ${x[3]} ${x[4].toFixed(1)} | ${gap.toFixed(0)} | ${l[9].toFixed(1)} | ${l[1].toFixed(1)} | ${l[2]}, ${l[3]} (${l[7].toFixed(1)}) | ${(l[4] / 1e6).toFixed(2)} | ${(l[5] / 1e6).toFixed(2)} | ${(l[6] / 1e6).toFixed(2)} | ${l[8].toFixed(0)}`); }
+        if (arg("whyout", "")) writeFileSync(resolve(REPO, `${arg("whyout", "")}_${run}.json`), JSON.stringify({ t0, log, rows }));
+      }
       const ms = stood.map((s) => s.ms), over = (l: number) => ms.filter((x) => x > l).length, r = {
         run, ride: n, begins: +((await page.evaluate(() => window.__begins)) / 1000).toFixed(1), seconds: +((rows[rows.length - 1][0] - rows[0][0]) / 1000).toFixed(1), pictures: ms.length, median: at(ms, 0.5), p95: at(ms, 0.95), p99: at(ms, 0.99), longest: at(ms, 1), over50: over(51), over100: over(MAX),
         worst: [...stood].sort((a, b) => b.ms - a.ms).slice(0, 12).map((s) => `${Math.round(s.ms)} ms at ${s.at} s (${s.year} ${s.plant})`), loads: [before, load()], level: [Math.min(...rows.map((x) => x[5])), Math.max(...rows.map((x) => x[5]))], moves: rows.filter((x, i) => i && x[5] !== rows[i - 1][5]).map((x) => [+x[2].toFixed(1), x[5], x[6]]), notes: rows.filter((x, i) => i && x[6] !== rows[i - 1][6]).map((x) => `${x[2].toFixed(1)} ${x[6]}`), levels: Object.fromEntries([...new Set(rows.map((x) => x[5]))].sort((p, q) => p - q).map((l) => [l, +(rows.filter((x) => x[5] === l).length / rows.length).toFixed(2)])),
