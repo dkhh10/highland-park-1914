@@ -326,7 +326,7 @@ const story = new Story(SCENES, {
   },
   words: (big, small, seconds) => { if (q.get("words") !== "0") words(big, small, seconds); },
   fast: (on) => { if (on !== hurried) { hurried = on; sign(on ? "time runs faster" : "", true); } },
-  over: (finished) => { visitor.led(null); visitor.steady = false; visitor.brisk = 1; stroll = null; pipe.shutter = 0; walked = visitor.moved; for (const y of ["1913", "1914"] as const) sims[y].director.finest = 0; for (const y of ["1913", "1914"] as const) delete LOOKS_OF[y]; document.body.classList.remove("led", "story", "strolls"); hintOff(); resize(); pipe.release(); if (finished && capture) entered = true; if (finished && q.get("words") !== "0") words("", "The hall is yours now.", 6); },
+  over: (finished) => { visitor.led(null); visitor.steady = false; visitor.brisk = 1; stroll = null; pipe.shutter = 0; walked = visitor.moved; for (const y of ["1913", "1914"] as const) sims[y].director.finest = 0; for (const y of ["1913", "1914"] as const) delete LOOKS_OF[y]; document.body.classList.remove("led", "story", "strolls"); hintOff(); resize(); pipe.release(); if (finished) guide = new Guide(); /* the walk is his only now */ if (finished && capture) entered = true; if (finished && q.get("words") !== "0") words("", "The hall is yours now.", 6); },
 });
 story.heroes = { "1913": HERO["1913"], "1914": HERO["1914"] };
 let stroll: Walk | null = null, hurried = false, walked = 0;
@@ -485,7 +485,7 @@ function quality(): void {
   if (pipe.setQuality(l.scale * k, l.settled, l.haze, l.ssr) && !pipe.full) resize();
 }
 addEventListener("visibilitychange", () => { governor.forget(); last = 0; });
-const guide = new Guide(), key = (k: string) => `<kbd>${k}</kbd>`;
+let guide = new Guide(), key = (k: string) => `<kbd>${k}</kbd>`;
 const HINTS: Record<Exclude<Hint, null>, string> = coarse
   ? { walk: "Left thumb walks, right thumb looks", year: "Tap 1914: the same place seven months later", trace: "Paths of light: where men and cars went" }
   : { walk: `${key("W")}${key("A")}${key("S")}${key("D")} walk, the mouse looks`, year: `${key("Space")} the same place seven months later`, trace: `${key("Space")} back to 1913 &ensp; ${key("T")} the paths of men and cars, in light &ensp; ${key("H")} all keys` };
