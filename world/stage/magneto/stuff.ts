@@ -4,7 +4,7 @@ import { Many, pieces, type Piece } from "./assets";
 import type { Solved } from "./body";
 import { WHEEL, type M, type V } from "./hand";
 import type { Shop } from "./jobs";
-import { BOLT, BRACE, DRIVER, PLAN, RAISE, STEP, type State } from "./plan";
+import { BOLT, BRACE, DRIVER, PLAN, RAISE, SHORTER, STEP, type State } from "./plan";
 import { CLAMP } from "./stations";
 
 /** Where a clamp and the foot of its brass screw lie on the finished wheel (m from its middle, above its underside), read off part.flywheel.clamps16. */
@@ -88,6 +88,6 @@ export class Stuff {
 /** The geared driver is one mesh: what lies beyond its gear case turns with the crank. */
 function cut(g: THREE.BufferGeometry): [THREE.BufferGeometry, THREE.BufferGeometry] {
   const p = g.getAttribute("position"), ix = g.index ? [...g.index.array] : Array.from({ length: p.count }, (_, i) => i), a: number[] = [], b: number[] = []; for (let i = 0; i < ix.length; i += 3) { const t = ix.slice(i, i + 3), z = Math.max(...t.map((j) => p.getZ(j))), y = (p.getY(t[0]) + p.getY(t[1]) + p.getY(t[2])) / 3; (z < -0.0352 && y < 0.36 ? b : a).push(...t); }
-  const mk = (l: number[]) => { const q = g.clone(); q.setIndex(l); return q; }; return [mk(a), mk(b)];
+  const mk = (l: number[]) => { const q = g.clone(); q.setIndex(l); return q; }; const arm = mk(b), q = arm.getAttribute("position").clone() as THREE.BufferAttribute; for (const i of new Set(b)) if (q.getX(i) > SHORTER) q.setX(i, q.getX(i) - SHORTER); arm.setAttribute("position", q); return [mk(a), arm];
 }
 void BRACE;

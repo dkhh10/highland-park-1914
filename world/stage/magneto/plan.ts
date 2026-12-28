@@ -5,15 +5,17 @@ const IN = 0.0254;
 export interface Plan { /** Underside of the wheels: top of the rails. */ rail: number; /** From one man to the next on the slide (estimate). */ gap: number; /** A man's distance from the middle of the line. */ stand: number;
   /** In a man's own axes (to his left, up, ahead): middle of the tray of magnets and of his trough, rims. */ tray: [number, number, number]; trough: [number, number, number]; /** Top of the parts lying in it. */ heap: number; /** Where he lays his tool. */ rest: [number, number, number]; body: string }
 export const PLAN: Record<State, Plan> = {
-  A: { rail: 27 * IN, gap: 31 * IN, stand: 0.41, tray: [-0.2, 0.6, 0.768], trough: [0.215, 0.593, 0.803], heap: 0.555, rest: [0.08, 0.59, 0.75], body: "line_low" },
-  B: { rail: 35 * IN, gap: 0, stand: 0.61, tray: [-0.226, 0.8128, 0.272], trough: [0.226, 0.8154, 0.272], heap: 0.777, rest: [-0.2, 0.84, 0.3], body: "line_fit" },
+  A: { rail: 27 * IN, gap: 31 * IN, stand: 0.41, tray: [-0.2, 0.6, 0.768], trough: [0.215, 0.593, 0.803], heap: 0.555, rest: [-0.16, 0.625, 0.805], body: "line_low" },
+  B: { rail: 35 * IN, gap: 0, stand: 0.61, tray: [-0.226, 0.8128, 0.272], trough: [0.226, 0.8154, 0.272], heap: 0.777, rest: [-0.2, 0.84, 0.33], body: "line_fit" },
 };
 /** Sixteen magnets round the wheel; the four next to him are worked, then he turns it on by a quarter. */
 export const STEP = Math.PI / 8, QUARTER = Math.PI / 2;
 /** Bolt: from its point to the middle of its head, head height; how far it stands out when it is only started by hand, and per turn (3/8-24). */
 export const BOLT = { grip: 0.0222, head: 0.00635, shank: 0.01905, turn: IN / 24, started: (8 * IN) / 24, washer: 0.00165 };
 /** Tools: from the origin to the point, the head, the crank (radius, height). build_magneto.py. */
-export const BRACE = { tip: 0.1016, knob: 0.2591, crank: 0.1016, at: 0.1143, revs: 10 }, DRIVER = { tip: 0.0697, tee: 0.3832, crank: 0.1524, at: 0.2555, out: 0.1016, revs: 10 / 3 };
+export const BRACE = { tip: 0.1016, knob: 0.2591, crank: 0.1016, at: 0.1143, revs: 10 }, DRIVER = { tip: 0.0697, tee: 0.3832, crank: 0.0762, at: 0.2555, out: 0.1016, shank: 0.13, revs: 10 / 3 };
+/** The asset has the crank of the driver twice as long: 6 in of the MTM element is the width of the circle, not its radius (D416). So much of its arm is taken off (m). */
+export const SHORTER = 0.0762;
 export const TOP = WHEEL.magnets;
 /** The heap of the trough asset lies lower: it is raised to a trough two thirds full (m, estimate). */
 export const RAISE = 0.055;

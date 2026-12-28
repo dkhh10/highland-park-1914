@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { appendFileSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import * as THREE from "three/webgpu";
 import { beforeAll, describe, expect, it } from "vitest";
@@ -11,6 +11,7 @@ import { Shop } from "./jobs";
 import { BOLT, FIRST, MEN, PLAN, SECONDS, type State } from "./plan";
 import { record, type Track } from "./timeline";
 
+const say = (...a: unknown[]): void => { if (process.env.ARMS_LOG) appendFileSync(process.env.ARMS_LOG, a.join(" ") + "\n"); };
 const FROM = { A: 6, B: 27.6 }, LONG = 14, DT = 1 / 15;
 const file = readFileSync(resolve(import.meta.dirname, "../../../assets/stage/men/crowd.bin")), tex = () => new THREE.DataArrayTexture(new Uint8Array(4), 1, 1, 1);
 let crowd: Crowd; beforeAll(async () => { const real = globalThis.fetch; globalThis.fetch = (async () => new Response(file)) as typeof fetch; crowd = await Crowd.load("crowd.bin", { head: tex(), headN: tex(), arm: tex(), armN: tex(), mac: tex(), mac2: tex(), fabrics: tex() } as never, looksFor, 620, 1); globalThis.fetch = real; }, 60000);
@@ -35,9 +36,9 @@ describe.each(["A", "B"] as const)("magneto line, state %s", (state: State) => {
     }
     console.log(state, "worst hand", (worst * 1000).toFixed(1), "mm;", miss.length, "over 3 mm", miss.slice(0, 12), "wheels", loose.slice(0, 12)); expect(loose).toEqual([]); expect(miss.length).toBe(0);
   });
-  it("the back does not bob: from one posture to the next it moves at most 30 degrees", () => {
-    const crew = new Crew(crowd, shop, state), lo = shop.jobs.map(() => 9), hi = shop.jobs.map(() => -9); let step = 0, at = ""; const last: number[] = []; for (const t of times) { crew.pose(t, { x: 0, z: 0 }); crew.men.forEach((m, k) => { const p = m.solved.pitch; lo[k] = Math.min(lo[k], p); hi[k] = Math.max(hi[k], p); if (last[k] !== undefined) { const v = Math.abs(p - last[k]) / DT; if (v > step) { step = v; at = `${shop.number[k]} ${t.toFixed(2)}`; } }; last[k] = p; }); }
-    console.log(state, "back, degrees from/to", lo.map((v, k) => `${shop.number[k]}: ${(v * 57.3).toFixed(0)}/${(hi[k] * 57.3).toFixed(0)}`).join(" "), "fastest", (step * 57.3).toFixed(0), "deg/s", at); expect(Math.max(...hi.map((v, k) => v - lo[k])) * 57.3).toBeLessThan(30);
+  it("the back does not bob: while he works it moves at most 30 degrees (45 with a tool that he fetches and lays down), never faster than 160 degrees a second; waiting he stands up", () => {
+    const crew = new Crew(crowd, shop, state), lo = shop.jobs.map(() => 9), hi = shop.jobs.map(() => -9); let step = 0, at = ""; const last: number[] = []; for (const t of times) { crew.pose(t, { x: 0, z: 0 }); crew.men.forEach((m, k) => { const p = m.solved.pitch; if (shop.standing(k, t).wait < 0.01) { lo[k] = Math.min(lo[k], p); hi[k] = Math.max(hi[k], p); } if (last[k] !== undefined) { const v = Math.abs(p - last[k]) / DT; if (v > step) { step = v; at = `${shop.number[k]} ${t.toFixed(2)}`; } }; last[k] = p; }); }
+    say(state, "back, degrees from/to", lo.map((v, k) => `${shop.number[k]}: ${(v * 57.3).toFixed(0)}/${(hi[k] * 57.3).toFixed(0)}`).join(" "), "fastest", (step * 57.3).toFixed(0), "deg/s", at); shop.jobs.forEach((j, k) => expect((hi[k] - lo[k]) * 57.3, `station ${shop.number[k]}`).toBeLessThan(j.tool ? 45 : 30)); expect(step * 57.3).toBeLessThan(160);
   });
   it("a part lies where the hand left it: no jump over 6 mm when it is let go", () => {
     const crew = new Crew(crowd, shop, state), jumps: string[] = [];

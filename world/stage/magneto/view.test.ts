@@ -1,0 +1,34 @@
+import { readFileSync, writeFileSync } from "node:fs";
+import { resolve } from "node:path";
+import * as THREE from "three/webgpu";
+import { it } from "vitest";
+import { loadScenarioFiles } from "../../../sim/node/files";
+import { Crowd } from "../men/crowd";
+import { looksFor } from "../men/looks";
+import { Crew } from "./crew";
+import { add, cross, dot, mv, sub, unit, WHEEL, type V } from "./hand";
+import { Shop } from "./jobs";
+import { BRACE, DRIVER, FIRST, MEN, PLAN, SECONDS, type State } from "./plan";
+import { record } from "./timeline";
+const file = readFileSync(resolve(import.meta.dirname, "../../../assets/stage/men/crowd.bin")), tex = () => new THREE.DataArrayTexture(new Uint8Array(4), 1, 1, 1);
+it("view", async () => {
+  globalThis.fetch = (async () => new Response(file)) as typeof fetch; const crowd = await Crowd.load("crowd.bin", { head: tex(), headN: tex(), arm: tex(), armN: tex(), mac: tex(), mac2: tex(), fabrics: tex() } as never, looksFor, 620, 1);
+  // VIEW = state;k;from;step;count;cols;ex:ey:ez:tx:ty:tz:fov
+  const [state, K, FROM, STEP, COUNT, COLS, CAM] = process.env.VIEW!.split(";"), k = +K, n = +COUNT, cols = +COLS, S = +(process.env.SIZE ?? 300), rowsN = Math.ceil(n / cols), img = Buffer.alloc(S * cols * S * rowsN * 3, 235), cam = CAM.split(":").map(Number);
+  const q = loadScenarioFiles(`magneto_${state}`), track = record(state as State, q.scenario, q.tables, FIRST[state as State], MEN, SECONDS), shop = new Shop(state as State, track), crew = new Crew(crowd, shop, state as State), P = PLAN[state as State];
+  const g = (crowd as any).geo[0], pos = g.getAttribute("aPos").array, wi = g.getAttribute("aWi").array, ww = g.getAttribute("aWw").array, mat = g.getAttribute("aMat").array, idx = g.index.array;
+  for (let f = 0; f < n; f++) {
+    const t = +FROM + f * +STEP; crew.pose(t, { x: 0, z: 0 }); const eye: V = [cam[0], cam[1], cam[2]], fw = unit(sub([cam[3], cam[4], cam[5]], eye)), rt = unit(cross(fw, [0, 1, 0])), up = cross(rt, fw), fl = S / 2 / Math.tan((cam[6] * Math.PI) / 360), z = new Float32Array(S * S).fill(1e9), X0 = (f % cols) * S, Y0 = Math.floor(f / cols) * S;
+    const pr = (p: V): V => { const d = sub(p, eye), w = dot(d, fw); return [S / 2 + (fl * dot(d, rt)) / w, S / 2 - (fl * dot(d, up)) / w, w]; };
+    const tri = (a: V, b: V, c: V, col: number[]): void => { const N = unit(cross(sub(b, a), sub(c, a))), sh = 0.35 + 0.65 * Math.abs(dot(N, unit([0.4, 0.8, 0.45]))), A = pr(a), B = pr(b), C = pr(c); if (A[2] < 0.05 || B[2] < 0.05 || C[2] < 0.05) return; const x0 = Math.max(0, Math.floor(Math.min(A[0], B[0], C[0]))), x1 = Math.min(S - 1, Math.ceil(Math.max(A[0], B[0], C[0]))), y0 = Math.max(0, Math.floor(Math.min(A[1], B[1], C[1]))), y1 = Math.min(S - 1, Math.ceil(Math.max(A[1], B[1], C[1]))), ar = (B[0] - A[0]) * (C[1] - A[1]) - (C[0] - A[0]) * (B[1] - A[1]); if (!ar) return;
+      for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { const u = ((B[0] - x) * (C[1] - y) - (C[0] - x) * (B[1] - y)) / ar, v = ((C[0] - x) * (A[1] - y) - (A[0] - x) * (C[1] - y)) / ar, w = 1 - u - v; if (u < -0.001 || v < -0.001 || w < -0.001) continue; const d = u * A[2] + v * B[2] + w * C[2]; if (d >= z[y * S + x]) continue; z[y * S + x] = d; const o = ((Y0 + y) * S * cols + X0 + x) * 3; for (let i = 0; i < 3; i++) img[o + i] = Math.min(255, col[i] * sh); } };
+    const rod = (a: V, b: V, r: number, col: number[]): void => { const n1 = unit(sub(b, a)), e = unit(cross(n1, Math.abs(n1[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0])), h = cross(n1, e), ring = (c: V, i: number): V => add(add(c, e, r * Math.cos((i * Math.PI) / 4)), h, r * Math.sin((i * Math.PI) / 4)); for (let i = 0; i < 8; i++) { tri(ring(a, i), ring(a, i + 1), ring(b, i), col); tri(ring(b, i), ring(a, i + 1), ring(b, i + 1), col); } };
+    const fac = shop.facing(k), W = (p: V): V => [p[0], p[1], p[2]];   // everything in the man's own axes
+    { const m = crew.men[k], { rows } = m, D = crowd.data, cast = (crew as any).cast[k].c, parts = [(crew as any).outs[cast.outfit][0], (crew as any).heads[cast.head][0]];
+      for (const p of parts) { const w0 = rows + crowd.h.bones * 12 + 32 + 8 + 4, off = p.kind === "head" ? [D[w0], D[w0 + 1], D[w0 + 2]] : [0, 0, 0], cache = new Map<number, V>(), vert = (i: number): V => { let c = cache.get(i); if (c) return c; const x = [0, 1, 2].map((q2) => (pos[i * 4 + q2] / 32767) * p.posR + off[q2]); c = [0, 0, 0]; for (let j = 0; j < 4; j++) { const w = ww[i * 4 + j] / 255; if (!w) continue; const o = rows + wi[i * 4 + j] * 12; for (let a = 0; a < 3; a++) c[a] += w * (D[o + a * 4] * x[0] + D[o + a * 4 + 1] * x[1] + D[o + a * 4 + 2] * x[2] + D[o + a * 4 + 3]); } c = [c[0] * -fac, c[1], c[2] * -fac]; cache.set(i, c); return c; };
+        const [first, count] = p.lods[1]; for (let i = first; i < first + count; i += 3) { const mt = mat[idx[i] * 4], col = mt === 0 || mt === 1 ? [225, 175, 150] : mt === 3 ? [150, 170, 200] : mt === 4 ? [90, 90, 100] : mt === 16 ? [110, 95, 70] : [130, 140, 160]; tri(vert(idx[i]), vert(idx[i + 1]), vert(idx[i + 2]), col); } } }
+    for (const u of shop.units) { const x = (shop.wheelX(u, t) - shop.x[k]) * -fac; if (!(Math.abs(x) < 0.9)) continue; const c: V = [x, P.rail + WHEEL.magnets, P.stand]; for (let i = 0; i < 24; i++) { const a = (i * Math.PI) / 12, b = ((i + 1) * Math.PI) / 12, r = WHEEL.r, p1 = W([c[0] + r * Math.cos(a), c[1], c[2] + r * Math.sin(a)]), p2 = W([c[0] + r * Math.cos(b), c[1], c[2] + r * Math.sin(b)]); tri(c, p1, p2, i % 2 ? [120, 120, 125] : [95, 95, 100]); tri(p1, p2, [p1[0], p1[1] - 0.04, p1[2]], [170, 170, 170]); tri([p1[0], p1[1] - 0.04, p1[2]], p2, [p2[0], p2[1] - 0.04, p2[2]], [170, 170, 170]); } }
+    if (shop.jobs[k].tool) { const o = shop.jobs[k].tool!(t), at = (p: V): V => add(o.p, mv(o.q, p)), c = Math.cos(o.crank), s = Math.sin(o.crank), R = [200, 60, 40]; if (state === "A") { const r = BRACE.crank, h = (y: number): V => at([r * c, y, -r * s]); rod(at([0, -BRACE.tip, 0]), at([0, 0.03, 0]), 0.008, R); rod(at([0, 0.03, 0]), h(0.066), 0.006, R); rod(h(0.066), h(0.163), 0.012, [190, 130, 60]); rod(h(0.163), at([0, 0.198, 0]), 0.006, R); rod(at([0, 0.198, 0]), at([0, 0.23, 0]), 0.006, R); rod(at([0, 0.23, 0]), at([0, 0.259, 0]), 0.028, [190, 130, 60]); } else { rod(at([0, -DRIVER.tip, 0]), at([0, DRIVER.tee, 0]), 0.007, R); rod(at([0, 0.21, 0]), at([0, 0.3, 0]), 0.04, [90, 90, 90]); const e: V = [-0.0635, DRIVER.at + DRIVER.crank * s, -DRIVER.crank * c]; rod(at([0, DRIVER.at, 0]), at([-0.0635, DRIVER.at, 0]), 0.006, R); rod(at([-0.0635, DRIVER.at, 0]), at(e), 0.006, R); rod(at(e), at([-0.152, e[1], e[2]]), 0.011, [190, 130, 60]); rod(at([0, DRIVER.tee, -0.089]), at([0, DRIVER.tee, 0.089]), 0.013, [190, 130, 60]); } }
+  }
+  writeFileSync(process.env.OUT!, Buffer.concat([Buffer.from(`P6 ${S * cols} ${S * rowsN} 255\n`), img]));
+}, 200000);
