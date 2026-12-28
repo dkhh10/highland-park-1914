@@ -49,3 +49,4 @@ They are agents who see stills, not people who see a film: a real friend may jud
 - **Blind comparison with the 93 s version (one critic):** polished one preferred, slight to clear. Better: walk, 1914 wheel job, "sets the pace", ending. Worse: the first 12 seconds (the lift is cut in the middle, his face is seen less).
 - **Weak:** fast time in the 1914 wheel job smears him, his back to us; crowded walk, a blue jacket hides him; the gate stands empty for 2 s; floor lines hold still for long.
 - **Live:** not settled. 84 ms on 68b5ed07; 117 and 134 ms on the final commit with the Mac at load 108. To be repeated on a calmer Mac before the merge.
+- **Live, repeated on the calm Mac (13:35, load 2.7): not passed.** 167 ms as 1914 first appears, 150 ms at the cut to "the chain sets the pace"; second run (load 14) 207, 152, 139 ms. The load was not the only cause.
