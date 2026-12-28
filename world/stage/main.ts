@@ -33,6 +33,7 @@ import { Yield } from "./core/yield";
 import { landing, onSheet, PlantMap } from "./core/map";
 import { called, same, spoken, stepIn, stepOf, type PartId } from "./core/need";
 import { Door } from "./magneto/door";
+import { WheelWalk } from "./magneto/wheel";
 import type { ScoreOut } from "./audio/score";
 import type { Crowd } from "./men/crowd";
 import borrowed from "virtual:stage-from";
@@ -293,13 +294,19 @@ function showMap(on = !map.open): void { if (!on || !taken()) map.toggle(on); }
 const door = new Door({
   pipe, scene, ctx: () => ctxOf, crowd: () => (modules.find((m) => m.id === "men") as unknown as { dev: { crowd: Crowd } }).dev.crowd, visitor,
   dark: (v) => { pipe.renderer.domElement.style.opacity = v ? String(1 - v) : ""; }, wait: (w) => inDark(() => w), draw: () => { pipe.render(1 / 60, true); return (pipe.renderer.backend as unknown as { device?: GPUDevice }).device?.queue.onSubmittedWorkDone() ?? Promise.resolve(); },
-  year: (y) => { if (y !== year || !door.inside) applyYear(y); document.body.classList.toggle("in-room", door.inside); hintOff(); $("hints").innerHTML = door.inside && KEYS ? (y === "1913" ? "<kbd>Space</kbd> the same work seven months later" : "<kbd>L</kbd> back to the hall") : ""; if (door.inside && KEYS) $("hints").classList.add("on"); }, words, sign: (text) => sign(text, text !== ""),
+  year: (y) => { if (!door.inside) wheel.stop(); if (y !== year || !door.inside) applyYear(y); document.body.classList.toggle("in-room", door.inside); roomHint(y); }, words, sign: (text) => sign(text, text !== ""),
 });
+/** One wheel on its way (magneto/wheel.ts): C or the button; Space stays with a wheel in the other year; a step leaves it. */
+const wheel = new WheelWalk({ visitor, camera, room: () => door.room, hold: () => { stagehand.hold(); pipe.pinned = true; pipe.cut(); }, reveal: (a) => (a < 1 ? stagehand.reveal(a, 0) : door.moves || stagehand.release()), sign: (text) => sign(text, text !== ""), fov: () => usualFov(), changed: () => roomHint(year) });
+function roomHint(y: Year): void {
+  hintOff(); const on = door.inside && KEYS, other = y === "1913" ? "seven months later" : "back to 1913"; $("hints").innerHTML = !on ? "" : wheel.on ? `<kbd>Space</kbd> ${other} &ensp; <kbd>W</kbd> walk on` : `<kbd>C</kbd> follow a wheel &ensp; <kbd>Space</kbd> ${other}`; if (on) $("hints").classList.add("on"); $("wheel").setAttribute("aria-pressed", String(wheel.on));
+}
+function followOne(): void { if (!door.inside || door.moves || skipping || wheel.on) return; map.toggle(false); door.fast(false); setPaused(false); setSpeed(0); void wheel.begin(); }
 function toRoom(y: Year = year): boolean { if (door.inside || door.moves || taken()) return false; follow.stop(); setTrace(false); setSpeed(0); visitor.fly = false; door.go(y); return true; }
 /** The room in place of the hall, with the visitor's own walk, clock, map and sound. */
 function showRoom(dt: number, still = false): void {
-  if (!still) visitor.update(dt, camera, blockers(), entered ? door.room!.bodies() : []);
-  door.update(dt, paused ? 0 : SPEEDS[speedI]);
+  if (wheel.getting && door.moves) wheel.go(); const own = wheel.getting ? null : wheel.step(dt, paused); if (!still || own !== null) visitor.update(dt, camera, blockers(), entered ? door.room!.bodies() : []);
+  if (!wheel.getting) { door.update(dt, own ?? (paused ? 0 : SPEEDS[speedI])); wheel.after(); }
   for (const m of modules) if (m.id === "audio") { (m as unknown as { extra: unknown }).extra = (o: ScoreOut, ear: { x: number; z: number }) => door.inside && door.room!.sound(o, ear); m.update({ year, t: door.room!.t[year] * 1000, speed: door.pace, paused, dt, men: [], cars: [], trucks: [], piles: [], chains: [], events: [], finished: 0 }); }
   map.tick(dt); pipe.render(dt, paused); frameNo++;
 }
@@ -348,7 +355,7 @@ async function boardLive(): Promise<void> {
   if (q.get("spare") !== "0") next.load();
   skipping = board().catch(() => undefined).then(() => { skipping = null; });
 }
-visitor.onWalk = () => { if (story.running && strolling()) return; tour.stop(); ride.stop(); story.stop(); if (!change.turning) follow.free(); };
+visitor.onWalk = () => { if (wheel.on) return wheel.stop(); if (story.running && strolling()) return; tour.stop(); ride.stop(); story.stop(); if (!change.turning) follow.free(); };
 // ------------------------------------------------------------------ the guided story (story/scene.ts, story/scenes.ts), ?story=1
 
 const story = new Story(SCENES, {
@@ -554,11 +561,12 @@ function dev(dt: number): void {
   ].join("\n");
 }
 
+const usualFov = (): number => (camera.aspect > 1 ? 58 : 74);
 function resize(): void {
   const cap = tier === "high" ? 2560 : tier === "medium" ? 1920 : 1280;
   const ratio = Math.min(devicePixelRatio, cap / innerWidth);
   camera.aspect = innerWidth / innerHeight;
-  camera.fov = camera.aspect > 1 ? 58 : 74;
+  camera.fov = usualFov();
   camera.updateProjectionMatrix();
   // without the pipeline there is no upscaling: there the canvas itself gets smaller
   pipe.resize(innerWidth, innerHeight, capture ? 1 : pipe.full ? ratio : ratio * Math.min(1, pipe.scale / pipe.base));
@@ -623,7 +631,8 @@ visitor.onKey = (code, e) => {
   if (!entered) { if (/^(Key[WASD]|Arrow\w+)$/.test(code)) enter(); return; }
   if (tour.running && /^(Space|KeyT|KeyF)$/.test(code)) tour.stop();
   if (ride.running && /^(Space|KeyT|KeyF|KeyG)$/.test(code)) ride.stop();
-  if (door.inside && /^Key[CFGRT]$/.test(code)) return; // these belong to the hall
+  if (door.inside && code === "KeyC") return followOne();
+  if (door.inside && /^Key[FGRT]$/.test(code)) return; // these belong to the hall
   if (story.running && /^(Space|KeyT|KeyF|KeyG|KeyR|KeyC|KeyN|KeyL|Escape)$/.test(code)) { story.stop(); if (code === "Space") return; }
   if (code === "KeyH" || e.key === "?") $("keys").classList.toggle("on");
   else if (code === "KeyL") showMap();
@@ -643,7 +652,7 @@ document.querySelectorAll<HTMLButtonElement>("#years button").forEach((b) => (b.
 /** The two keys of his car; the same as the buttons in its panel. */
 function act(code: string): void {
   if (ride.running || tour.running || change.turning || skipping) return;
-  if (door.inside) { if (code === "KeyN") door.fast(); return; }
+  if (door.inside) { if (code === "KeyN" && !wheel.on) door.fast(); return; }
   if (code === "KeyC") follow.car(); else { if (paused) setPaused(false); setSpeed(0); if (overlay.on) setTrace(false); follow.hurry(); }
 }
 /** Where the finger or the mouse went down. A tap on a car brings up its panel, and the click that the browser sends after the same tap then fell on the button that had just come up there: time ran without anybody asking for it. Such a click is not one on the button; one by key (detail 0) is. */
@@ -658,6 +667,7 @@ for (const [id, code] of [["car-c", "KeyC"], ["car-n", "KeyN"]] as const) $(id).
 $("start").onclick = (e) => enter((e.target as HTMLElement).id === "round");
 $("help").onclick = () => { $("keys").classList.toggle("on"); $("help").blur(); };
 $("map-open").onclick = () => { showMap(); $("map-open").blur(); };
+$("wheel").onclick = () => { followOne(); $("wheel").blur(); };
 $("map-close").onclick = () => showMap(false);
 $("tour").onclick = () => { showRound(); $("tour").blur(); };
 $("pause").onclick = () => { setPaused(!paused); $("pause").blur(); };
@@ -741,6 +751,8 @@ function captureApi(): void {
     },
     /** The magneto room at once, at a moment of its plant (s). */
     async room(y: Year, sec?: number) { await door.enter(y); if (sec !== undefined) await door.room!.show(y, sec); pipe.cut(); return door.room!.year; },
+    /** One wheel followed from second s of its film on, as the visitor sees it: step() then moves it on (tools/magneto_wheel.ts). */
+    async wheel(y: Year, s = 0) { if (!door.inside || door.room!.year !== y) await door.enter(y); wheel.start(s); wheel.step(1, true); pipe.release(); pipe.cut(); return wheel; },
     door, pipe, scene, camera, modules, sims, visitor, THREE,
   };
   (window as unknown as Record<string, unknown>).__stage = api;
@@ -748,7 +760,7 @@ function captureApi(): void {
 
 /** Read-only state for the shell test (world/stage/core/test/shell.ui.ts). */
 (window as unknown as Record<string, unknown>).__stageLive = () => ({
-  room: door.inside ? { t: door.room!.t[year], moves: door.moves, pace: door.pace } : null, year, entered, paused, speed: SPEEDS[speedI] * ahead, t: sims[year].ready ? sims[year].t - sims[year].origin : 0, now: performance.now(), frame: frameNo, fly: visitor.fly, tour: tour.t, ride: ride.running ? { t: ride.t, plant: ride.plant, rate: ride.rate } : null, story: story.running ? { t: story.t, s: story.s, scene: story.scene.id, plant: story.plant, rate: story.rate, change: change.running } : null, hint: hinted, map: map.open ? { sheet: map.sheet } : null, trace: { on: overlay.on, shown: overlay.shown, drawn: overlay.drawn },
+  room: door.inside ? { t: door.room!.t[year], moves: door.moves, pace: door.pace, wheel: wheel.on ? wheel.s : null, fov: camera.fov } : null, year, entered, paused, speed: SPEEDS[speedI] * ahead, t: sims[year].ready ? sims[year].t - sims[year].origin : 0, now: performance.now(), frame: frameNo, fly: visitor.fly, tour: tour.t, ride: ride.running ? { t: ride.t, plant: ride.plant, rate: ride.rate } : null, story: story.running ? { t: story.t, s: story.s, scene: story.scene.id, plant: story.plant, rate: story.rate, change: change.running } : null, hint: hinted, map: map.open ? { sheet: map.sheet } : null, trace: { on: overlay.on, shown: overlay.shown, drawn: overlay.drawn },
   hero: story.running ? lastFrame?.men.filter((m) => m.id === story.hero).map((m) => [m.x.toFixed(1), m.z.toFixed(1), m.y.toFixed(1)].join(" "))[0] : undefined,
   x: visitor.x, y: visitor.y, z: visitor.z, yaw: visitor.yaw, cpu: cpu.length ? cpu.reduce((a, b) => a + b, 0) / cpu.length : 0,
   men: lastFrame?.men.slice(0, 40).map((m) => [m.x, m.z]) ?? [], backend: pipe.backend, gaps, info: pipe.info, governor: { level: governor.level - START_LEVEL, note: governor.note, scale: pipe.scale, settled: pipe.settled }, change: change.time, ahead: next.log,

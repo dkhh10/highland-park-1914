@@ -10641,3 +10641,17 @@ A reach now takes the time of the MTM-1 reach table (about 0.2 s + 0.95 s per me
 
 Whoever waits breathes, changes his leg every 7 to 9 s with a small shift of the foot, and looks at the next wheel, his neighbour or the work before him. No work is invented (D253). **Cause of the dark way in:** shaders, and how each hand closes round each thing (1.4 s), were worked out in the first picture. Now the room is loaded, its shaders and hands are made ready between the pictures as soon as the map is opened, and the picture goes dark only when that is done; until then the hall goes on. Measured the same headless way on the busy Mac: black for 0.5 to 0.9 s, before 6.1 s; from the click to the room 12 to 25 s, before 8 s, now with the hall in sight. With N the trunks are not evened out, which keeps fast time at 100 ms a picture. The film of 1914 goes along the whole chain, from the first sprocket to the last; the film of 1913 shows two pushes.
 **Tests changed openly:** in `hands.test.ts` a hand's place counts from where the man stands now, not from the middle of his place, and a bolt from the height at which this one was let go. In `room.test.ts` the end of the row follows its new length. New limits: `near.test.ts`; the state before breaks them (hands 24 m/s, bending 183 degrees a second, wheels in each other, little finger bent by 28 degrees).
+
+### D434: one flywheel is followed, in both years (2026-12-28)
+
+First-time viewers never saw a wheel go on (F193): the camera showed men. Now one wheel is the subject, from man to man (`world/stage/magneto/wheel.ts`; C or the button in the room, Space keeps the wheel in the other year, a step leaves it). 1913: wheel 1510, stations 4 to 6; 1914: wheel 1105, stations 3 to 5. These are the same three pieces of work (magnets 9 to 12, magnets 13 to 16, do they lie true). Wheel and moments were chosen by looking through the record; men, order and times are the simulation's.
+
+
+### D435: the two years are a pair by the same rule (2026-12-28)
+
+Same side, distance, height over the rails, angle and length at every second. While hands are seen the eye stands still and time runs at the pace of life, so that one sees whether the wheel moves and what moves it. Waiting and long work are shortened with the story's sign "time runs faster"; then the eye glides on with the wheel. An eye fixed to the wheel of 1914 was tried first: at 44 in/min nobody can see then that the wheel moves. The shortening differs between the years, for the wheel of 1914 has a longer way to the next man; no time is shown.
+
+
+### D436: a line of light round the wheel (2026-12-28)
+
+The wheels all look alike. A thin line of light lies round the one that is followed; it is in the room, so that hands cover it. It is a mark for the visitor, like "your car" in the hall, and not a thing of 1913 or 1914 (`estimate` in every measure). A start is worked out in pieces behind the held picture (`WheelWalk.begin`): all men in one made a picture of half a second. The same happens at every change of pace (`Crew.step` changes for all men at once), which is for the crew's builder to spread.
