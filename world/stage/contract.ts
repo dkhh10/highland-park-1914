@@ -8,6 +8,8 @@
 
 import type * as THREE from "three/webgpu";
 
+import type { Hefted } from "./heft";
+
 export type Year = "1913" | "1914";
 export type StageTier = "high" | "medium" | "low";
 
@@ -68,6 +70,8 @@ export interface ManPose {
   target: [number, number, number] | null;
   /** Part in the hands or on the truck. */
   carrying: string | null;
+  /** 1913, a radiator or a tank from the floor by one man: below 0 he is down with his hands on it, 0..1 he comes up with it (heft.ts). Absent otherwise. */
+  heft?: { part: Hefted; u: number; /** Phase of the clip `crew_floor`. */ phase: number };
   /** The part he is handling, phase by phase; absent or null for all other work. */
   handling?: Handling | null;
 }

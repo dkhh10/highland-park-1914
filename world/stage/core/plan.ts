@@ -8,6 +8,7 @@ import chassisEst from "../../../sim/params/chassis_estimates.json";
 import { johnRDerived, paramFeet, type JohnRDerived, type ParamTable } from "../../src/johnR";
 import scenarioB from "../../../sim/scenarios/slice2/chassis_B.json";
 import type { PlantLayout } from "../../src/layout";
+import { CHASSIS_LAYOUT, polylineAt } from "../../src/chassisLayout";
 
 export const FT = 0.3048;
 export const wx = (Xft: number): number => Xft * FT;
@@ -94,7 +95,7 @@ export const KIT_AT: Record<string, [number, number, number]> = {
 /** What each kit takes up on the floor, from its KIT_AT: ahead from and to, left from and to, height (m). Measured on the parts as drawn (way.test.ts). */
 export const KIT_BOX: Record<string, [number, number, number, number, number]> = {
   front_axle: [-0.36, 0.42, -0.73, 0.8, 0.17], rear_axle: [-0.8, 0.78, -0.69, 0.81, 0.29], frame: [-1.35, 1.35, -0.81, 0.8, 0.37], wheels: [-0.45, 0.45, -0.32, 0.32, 0.79],
-  motor: [-0.57, 0.81, -0.33, 0.31, 0.79], dash: [-0.67, 0.66, -0.4, 0.4, 0.48], radiator: [-0.08, 0.05, -0.29, 0.28, 0.59], tank: [-0.39, 0.39, -0.2, 0.2, 0.37],
+  motor: [-0.57, 0.81, -0.33, 0.31, 0.79], dash: [-0.67, 0.66, -0.4, 0.4, 0.48], radiator: [-0.71, 0.05, -0.29, 0.28, 0.59] /* with its hoses and the water pipe */, tank: [-0.39, 0.39, -0.2, 0.2, 0.37],
   muffler: [-0.97, 0.97, -0.1, 0.13, 0.31], small_parts: [-1.63, 0.34, -0.7, 0.74, 0.51], fluids: [-0.14, 0.46, -0.59, 0.29, 0.48],
 };
 
@@ -197,6 +198,14 @@ export const ZONES: Readonly<Record<number, { startM: number; endM: number; mid:
   });
   return out;
 })();
+/**
+ * The two side lines of 1914 (operations 1 and 2): lengths of rail of 8 ft, `pitch` apart, from the presses to the south. The finished frames wait on them (F180), so they go on past the end of the sketch in
+ * world/src/chassisLayout.ts, by one length and by three. Estimates: no source says how or where frames waited. x and z of the first length's north end; z: where the last one ends.
+ */
+export const SIDE_ENDS: readonly { id: string; x: number; from: number; pitch: number; count: number; z: number }[] = CHASSIS_LAYOUT.transports.filter((t) => /side\d$/.test(t.id)).map((t) => {
+  const a = polylineAt(t.path, 0), b = polylineAt(t.path, 1), BAY = 96 * 0.0254, L = wz(b.Y) - wz(a.Y), n = Math.round(L / BAY), east = !CHASSIS_LAYOUT.transports.some((q) => /side\d$/.test(q.id) && polylineAt(q.path, 0).X > a.X), count = n + (east ? 1 : 3);
+  return { id: t.id, x: wx(a.X), from: wz(a.Y), pitch: L / n, count, z: wz(a.Y) + (count - 1) * (L / n) + BAY };
+});
 /** From the radiator table beside the line back to the platform the slide comes from (m): length of the slide on the 1914 drawing plus half the platform (cars/plant.ts). */
 export const SLIDE_FOOT = (118 + 39) * 0.0254;
 export const ZONE_NOTE = "Positions along the 1914 lines are estimated, up to about 25 m from the plan of April 1914.";

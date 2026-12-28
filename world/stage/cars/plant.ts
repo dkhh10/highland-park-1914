@@ -3,7 +3,7 @@
 // world/blender/stage/cars/plant.py. Everything here is an estimate of arrangement unless facts_cars.md says otherwise.
 import * as THREE from "three/webgpu";
 import type { CarPose, ManPose, PilePose, StageFrame, WalkBlocker } from "../contract";
-import { A, B, local, COLUMN_HALF, COLUMN_X, COLUMN_Z, EAST, KIT_AT, NORTH, ZONES, standAt, standHeading, wx, wz, FT } from "../core/plan";
+import { A, B, SIDE_ENDS, local, COLUMN_HALF, COLUMN_X, COLUMN_Z, EAST, KIT_AT, NORTH, ZONES, standAt, standHeading, wx, wz, FT } from "../core/plan";
 import { CHASSIS_LAYOUT, polylineAt } from "../../src/chassisLayout";
 import type { Part } from "./batch";
 import { isCrewed, pileAt } from "../crew";
@@ -41,6 +41,8 @@ export function componentOf(part: string): string {
 }
 const GROUPS_OF: Record<string, string[]> = { front_axle: ["front_axle"], rear_axle: ["rear_axle"], frame: ["frame", "brackets", "springs"], motor: ["motor"], dash: ["dash"], radiator: ["radiator"], tank: ["tank"], muffler: ["muffler"] };
 
+/** What comes with a part from the first on: its hoses hang on the radiator. Not the tank's feed pipe: it is 0.9 m long and would lie in the kit of the next stand. */
+const WITH: Record<string, string[]> = { radiator: ["hoses"] };
 export class Loads {
   constructor(readonly parts: Map<string, Part>) {}
   private rests = new Map<string, { m: THREE.Matrix4; h: number }>();
@@ -59,7 +61,7 @@ export class Loads {
   }
   private group(groups: string[], p: THREE.Matrix4, rx = 0, ry = 0, rz = 0): Item[] {
     const m = p.multiply(this.rest(groups, rx, ry, rz).m);
-    return groups.map((g) => [g, m]);
+    return [...groups, ...(WITH[groups[0]] ?? [])].map((g) => [g, m]);
   }
   /**
    * Unit i of a component as it lies in its place. "kit": beside a stand; "truck": on the deck of a hand truck;
@@ -151,12 +153,16 @@ export class Plant {
   private readonly laid = new Set<string>();
   private readonly wanted = new Set<string>();
   private running = false;
+  /** 1913: stands and horses that are under their car, or under the place of the next one. */
+  private readonly under = new Map<string, boolean>();
+  /** 1913: the car that stands or stood last on each stand. */
+  private readonly last = new Map<number, number>();
   readonly supply: Supply;
   constructor(readonly loads: Loads, private readonly put: Put) {
     this.supply = new Supply(loads, put, (items) => this.hidden(items, true));
     this.fixed = { "1913": [], "1914": this.lines() };
   }
-  forget(): void { this.supply.forget(); this.odo.clear(); this.roll.clear(); this.kitAt.clear(); this.laid.clear(); this.shown.clear(); this.taken.clear(); this.left.clear(); this.stood.clear(); this.parked = []; this.running = false; for (const h of this.hoists) { h.id = -1; h.r = -1; h.floor = []; h.next = -1; h.at = 0; } }
+  forget(): void { this.supply.forget(); this.odo.clear(); this.roll.clear(); this.kitAt.clear(); this.laid.clear(); this.shown.clear(); this.taken.clear(); this.left.clear(); this.stood.clear(); this.under.clear(); this.last.clear(); this.parked = []; this.running = false; for (const h of this.hoists) { h.id = -1; h.r = -1; h.floor = []; h.next = -1; h.at = 0; } }
   /** Units drawn of a stock at which nobody of the simulation is seen to lay down or to take away (axles, mufflers): it changes, unit by unit from the top, only where the visitor does not see it. */
   private readonly shown = new Map<string, number>();
   private shelf(key: string, want: number, fast: boolean, at: (i: number) => (readonly [string, THREE.Matrix4])[]): number {
@@ -181,23 +187,27 @@ export class Plant {
 
   // ------------------------------------------------------------------ 1913
   year1913(f: StageFrame, block: WalkBlocker[]): void {
-    const on = new Map<number, CarPose>();
+    const on = new Map<number, CarPose>(), quick = f.dt * f.speed > 1 || !this.running;
     for (const c of f.cars) if (c.stage !== "driven_off") on.set(Math.round(c.x * 10) * 100000 + Math.round(-c.z * 10), c);
     for (let i = 0; i < A.perRow * A.rows.length; i++) {
       const s = standAt(i), h = standHeading(s.row), c = on.get(Math.round(s.x * 10) * 100000 + Math.round(-s.z * 10));
       M.makeRotationY(h).setPosition(s.x, 0, s.z);
       const wheels = !!c && (c.stage === "wheels" || c.stage === "components" || !!c.fitted?.includes("wheels"));
       const j = (k: number, a: number) => (hash(i * 13.1 + k) - 0.5) * 2 * a;
-      // short stands under the axles until the wheels are on, then out of the way behind the car
+      // short stands under the axles and the tall horse under the frame until the wheels are on. Nobody of the simulation takes them away or brings them back: each goes and comes while the visitor does not see it (F184), at the latest when the car is pushed out, or it rolled over them (F177), and when the next axles come
+      if (c) this.last.set(i, c.id); const leaves = f.cars.some((q) => q.id === this.last.get(i) && q.stage === "driven_off" && Math.hypot(q.x - s.x, q.z - s.z) < 3.6), bears = !!c && !wheels && (c.stage !== null || !!c.fitted?.length);
+      const stays = (key: string, part: string, m: THREE.Matrix4): boolean => {
+        const want = !wheels && !leaves; let on = this.under.get(key) ?? want; if (on !== want && (quick || this.hidden([[part, m]], true))) on = want;
+        if (on !== want && (leaves || bears)) { on = want; this.stared++; } this.under.set(key, on); return on;
+      };
       for (let k = 0; k < 4; k++) {
         const front = k < 2, side = k % 2 ? 1 : -1;
-        const p = wheels ? pose(-66 - 9 * (k >> 1) + j(k, 2), side * 9 - 4 + j(k + 9, 2), 0, 0, 0, j(k + 5, 25)) : pose((front ? 50 : -50) + j(k, 0.4), side * (front ? 15.5 : 18) + j(k + 3, 0.7), front ? -0.05 : 0.95, 0, 0, j(k + 5, 4));
-        if (!wheels && !front) p.multiply(new THREE.Matrix4().makeScale(1, 1.0, 1));
-        this.put("axle_stand", i * 8 + k, N.multiplyMatrices(M, p), hash(i * 8 + k));
+        const p = pose((front ? 50 : -50) + j(k, 0.4), side * (front ? 15.5 : 18) + j(k + 3, 0.7), front ? -0.05 : 0.95, 0, 0, j(k + 5, 4));
+        N.multiplyMatrices(M, p); if (stays(`stand/${i}/${k}`, "axle_stand", N)) this.put("axle_stand", i * 8 + k, N, hash(i * 8 + k));
       }
       // the tray lies under the middle of the car, along it: beside the car a man stands or walks on every spot sooner or later (estimate, no source)
       if (hash(i + 0.77) > 0.25) this.put("tools", i, N.multiplyMatrices(M, pose(8 + j(30, 7), j(32, 2), 0, 0, 0, j(33, 6))), hash(i + 0.6));
-      this.put("horse", i, N.multiplyMatrices(M, pose(HORSE_X + j(20, 0.8), j(21, 0.8), 0, 0, 0, j(22, 2))), hash(i + 0.3));
+      N.multiplyMatrices(M, pose(HORSE_X + j(20, 0.8), j(21, 0.8), 0, 0, 0, j(22, 2))); if (stays(`horse/${i}`, "horse", N)) this.put("horse", i, N, hash(i + 0.3));
     }
     const fast = f.dt * f.speed > 1 || !this.running, dock = new Map(f.piles.filter((p) => p.id.startsWith("dock.")).map((p) => [componentOf(p.part), Math.round(p.count / 3)]));
     for (const t of f.trucks) {
@@ -271,12 +281,9 @@ export class Plant {
       for (const d of [-13.7, 13.7]) for (let q = 0; q < 4; q++) out.push(["hoist_beam", at(249.2 - 4 * 120 * IN + q * 120 * IN, 129.5 * IN, z(s + d * IN), EAST)]);
     }
     // frame lines (operations 1 and 2) with their presses
-    for (const t of CHASSIS_LAYOUT.transports) {
-      const p = t.path, L = Math.hypot(p[p.length - 1].X - p[0].X, p[p.length - 1].Y - p[0].Y) * 0.3048;
-      if (!/side|frame/.test(t.id) && lineLike(t.id)) continue;
-      const a = polylineAt(p, 0), b = polylineAt(p, 1), h = Math.atan2(wx(b.X) - wx(a.X), wz(b.Y) - wz(a.Y)), n = Math.max(1, Math.round(L / BAY));
-      for (let k = 0; k < n; k++) { const q = polylineAt(p, k / n); out.push(["side_rail", at(wx(q.X), 0, wz(q.Y), h)]); }
-      const q = polylineAt(p, 0.12); for (const s of [1, -1]) out.push(["press", at(wx(q.X) + s * 1.05, 0, wz(q.Y), s > 0 ? -Math.PI / 2 : Math.PI / 2)]);
+    for (const t of SIDE_ENDS) {
+      for (let k = 0; k < t.count; k++) out.push(["side_rail", at(t.x, 0, t.from + k * t.pitch, 0)]);
+      const q = polylineAt(CHASSIS_LAYOUT.transports.find((o) => o.id === t.id)!.path, 0.12); for (const s of [1, -1]) out.push(["press", at(wx(q.X) + s * 1.05, 0, wz(q.Y), s > 0 ? -Math.PI / 2 : Math.PI / 2)]);
     }
     // tools along the lines, half under the rail and clear of the feet of the men who go along (they walked through them at 0.66 m); none where the two men at the hoist go up to the line
     for (const [l, x] of B.lineX.entries()) for (let s = 3; s < B.chainEndM - 2; s += 2.04 * 1.5) { const q = s * 3.7 + l * 11, side = hash(q) > 0.5 ? 1 : -1; if (hash(q + 2) > 0.3 && Math.abs(s + hash(q + 4) - ZONES[10].mid) > 2.5) out.push(["tools", at(x + side * (0.44 + 0.04 * hash(q + 3)), 0, B.southZ - s - hash(q + 4), hash(q + 5) * 0.3 - 0.15)]); }
@@ -287,7 +294,7 @@ export class Plant {
       if (s < 4 || s > B.chainEndM - 3) continue;
       const near = [8, 10, 18, 19, 33, 38].some((o) => Math.abs(s - ZONES[o].mid) < (o === 38 ? 5 : 3.6));
       out.push([kinds[i % 6], at(COLUMN_X[1] + 0.2, 0, c + 0.4 * hash(i), i % 2 ? 0.02 : NORTH + 0.03)], [kinds[(i + 2) % 6], at(COLUMN_X[1] + 0.1, 0, c - 1.9 + 0.3 * hash(i + 5), NORTH - 0.02)]);
-      if (!near) out.push([kinds[(i + 3) % 6], at(COLUMN_X[0] + 0.1, 0, c + 0.3, NORTH)]);
+      if (!near) out.push([kinds[(i + 3) % 6], at(COLUMN_X[0] + 0.52 /* the men of line 3 wait at +0 to +0.2: three of them stood in a bench (F176) */, 0, c + 0.3, NORTH)]);
     }
     return out;
   }
@@ -314,14 +321,13 @@ export class Plant {
     });
     for (const c of f.cars) {
       const l = B.lineX.findIndex((x) => Math.abs(x - c.x) < 0.05), s = B.southZ - c.z;
-      if (l < 0 || c.y < 0.15) continue;
+      if (l < 0 || c.y < 0.15 || c.y > B.railTop[l] + 0.03 - 0.381 + 0.05 /* over the rails in men's hands */) continue;
       const bare = c.stage === null || c.stage === "brackets" || c.stage === "springs";
       M.makeRotationY(NORTH).setPosition(c.x, B.railTop[l], c.z);
       if (bare && !(c.work && /op0?3\b/.test(c.work.op) && c.work.progress > 0.5)) for (const e of [34, -34]) this.put("saddle", c.id * 2 + (e > 0 ? 1 : 0), N.multiplyMatrices(M, pose(e, 0, 0)), hash(c.id + e));
       if (s > 1.6 && s < B.chainEndM + 1.2) this.put("dog", c.id, N.multiplyMatrices(M, pose(-57.4, 0, -6.6)), hash(c.id));
     }
     for (const p of f.piles) this.stock(p, f, block);
-    for (const x of [wx(776)]) for (const e of [34, -34]) this.put("bearer", `stack${e}`, at(x, 0.15 - 3.5 * IN, wz(232) - e * IN, NORTH), 0.3);
   }
 
   private clear(x: number, z: number, hx: number, hz: number): boolean {
@@ -478,4 +484,3 @@ export const STARTER_S = ZONES[44].startM + 0.28 - AXLE_Z;
 /** The hoist's way back: seconds since the unhooking. */
 const BACK = { up: 1.8, home: 5.2, down: 7, end: 10 };
 const O2 = new THREE.Matrix4();
-const lineLike = (id: string): boolean => /line[123]$/.test(id);

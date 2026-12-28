@@ -73,6 +73,7 @@ export class Judge {
       if (/^Next: the finishing crew/.test(s)) return ""; if (/^Next: /.test(s)) return !p ? "names nothing" : on.has(p[2]) ? "it is on" : p[2] !== "wheels" && handled(p[1]) ? "it is in hands" : "";
       if (/^All its parts are on\.( It waits\.)?$/.test(s)) return !["motor", "dash", "tank", "muffler", "radiator"].every((g) => on.has(g as never)) ? "parts are missing" : /waits/.test(s) && !within("idle", !seen.length, 0.65) ? "hands are on it" : "";
       if (/^(Finished\. )?Its driver gets on/.test(s)) return within("driver", f.men.some((m) => m.handling?.part === "driver" && m.handling.carId === this.unit), lag) ? "" : "nobody gets on";
+      if (/^Its driver walks it off the chain\.$/.test(s)) return within("off", this.moved < 1.2 && f.men.some((m) => m.handling?.part === "car" && m.handling.carId === this.unit), lag) ? "" : "nobody has a hand on it as it goes";
       if (/hold of (it|your car)/.test(s)) return within(`h${men}`, seen.filter((h) => h.part === "car").length >= men, lag) ? "" : "nobody has";
       if (/waits (at the end of the line )?(for its driver|to be pushed out)|come to push|driver (comes|is on)|waits? (with it )?until the way is clear/.test(s)) return this.moved > 0 ? "" : "it moves"; if (/drives out|push it out|is pushed out/.test(s)) return this.moved < 1.2 ? "" : "it stands";
       if (/^The body goes on later/.test(s)) return this.year === "1914" ? "" : "no source for 1913"; if (/is outside, finished|is finished|^It stood in one place|^The men and the parts kept|^In 1913/.test(s)) return "";

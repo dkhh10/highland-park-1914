@@ -10551,3 +10551,24 @@ Over the empty floor of 1914 the lines of 1913 return for 3 s, labelled by year,
 ### D381: films show no keys (2026-12-28)
 
 `?keys=0` hides all key hints; `tools/stage_shot.ts --story` sets it, `--keys` brings them back. The live page keeps them.
+## D371 Finished frames of 1914 wait on their side line and go to the chain in men's hands (F180, F181, F182)
+**Cause.** The buffer between the side lines and the chains was drawn as a stack 11 m away. No man of the simulation carries frames to it, so they glided through the air; the line was chosen anew in every picture, so a waiting frame shot across to another line; the carried frame was drawn once by the car and once more by each carrier.
+**Decision.** There is no stack. The side lines are drawn longer at their south ends and the finished frames queue there on the rails (the length is an estimate; the sketch does not show the end). The three men of operation 3, who take the frame over in the simulation, fetch the first one, carry it to the rails of their line, wait beside it and push it to the chain when its place comes. The line is chosen once. The frame is drawn once.
+**Left.** On the side line itself the frames still move with the pace of the simulation; there is no man for that. Times, crews and order are untouched.
+
+## D372 The driver of 1914 walks his car down the rollers (F183)
+**Cause.** Behind the chain the finished car rolled on alone until it met its driver.
+**Decision.** The man of operation 45, who drives it out in the simulation, meets it at the end of the chain, takes hold, walks beside it down the rollers and boards at the end. The car waits for his hand there. No man was added.
+
+## D373 Stands and tall horse of 1913 go and come only unseen (F184, F177)
+**Cause.** All four stands were put behind the car in one picture when the wheels were on; the tall horse never moved. Both then lay in the way of the car and of the men who push it out.
+**Decision.** The simulation has no lifting and no man for the stands. Each piece disappears once the wheels are on and comes back for the next car, one at a time, while the visitor does not see it; at the latest when the car leaves and when the next axles come. Beside a car the visitor never looks away from, that last moment can still be seen.
+
+## D374 Small parts do not jump onto the car (F185)
+**Cause.** Hoses, feed pipe, pans, irons, brackets and muffler were in nobody's hands and showed on the car at a fixed share of the operation.
+**Decision.** Hoses hang on their radiator from the stock on, in the hands and on the car. The feed pipe of the tank does so only in 1914: in 1913 it is 0.9 m long and would lie in the kit of the next stand, so it shows when the tank leaves the hands. The other parts of 1914 show when their place is out of sight or under the hands of a man who works there, after two simulated minutes in any case (estimate). Irons and pans of 1913 lie beside the car until the visitor does not look, as before. Each of them in a hand would need grips for four more parts.
+**A radiator or a tank from the floor, 1913 (F187).** Cause: the part rose on a clock of its own (0.9 s), while the man's clip changed to the upright `hold_load` as soon as it was his; and it was tied to the car that was nearest just then, so it leapt to another kit when he walked past one. Now one number (`heft.ts`) drives the clip in which he bends down, the part and his palms, and he keeps the car whose kit he took it from. He stands before the broad side of the radiator, its front to his chest. Only these two parts were lifted so; all others have their own grips.
+
+## D375 The benches between lines 2 and 3 stand clear of the men (F176)
+**Cause.** Benches and racks stood on the row of columns, where the men of line 3 wait and step aside for the visitor: two of them stood in the same bench.
+**Decision.** They stand 0.4 m further east, in the free strip between both lines. Their place was an estimate before and is one now.
