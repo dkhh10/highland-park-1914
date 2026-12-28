@@ -12,13 +12,13 @@ interface Block { x0: number; x1: number; z0: number; z1: number }
 interface At { x: number; z: number }
 
 export class Walk {
-  /** Seconds since he last walked by himself. */
-  idle = 0;
+  /** Seconds since he last walked by himself; whoever does nothing is taken along from the beginning. */
+  idle = AFTER;
   /** He is on the way chosen beforehand, which keeps clear of everybody: the men need not make room, and so walk as they did when it was chosen. */
   planned = false;
   /** The men make room for him: once he has walked by himself, and until he is on that way again. */
   get met(): boolean { return this.own && !this.planned; }
-  private own = false;
+  private own = false; 
   private readonly way: At[] = []; private vx = 0; private vz = 0; private yaw = 0; private pitch = 0; private led = false; private seen = new Map<string, At>(); private s = 0;
   constructor(private readonly eye: number, private readonly blocks: readonly Block[] = [], private readonly plan: readonly (readonly [number, number, number])[] = []) {}
   private at(s: number): At { const P = this.plan, i = Math.max(1, Math.min(P.length - 1, P.findIndex((p) => p[0] >= s) + (s > P[P.length - 1][0] ? P.length : 0))), a = P[i - 1], b = P[i], u = Math.max(0, Math.min(1, (s - a[0]) / (b[0] - a[0]))); return { x: a[1] + (b[1] - a[1]) * u, z: a[2] + (b[2] - a[2]) * u }; }

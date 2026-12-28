@@ -23,7 +23,7 @@ import { FINEST, LAPSE, RIDE, Ride, Warp, type Scene } from "./core/ride";
 import { calm, numberOf } from "./men/timing";
 import { LOOKS_OF } from "./men/cast";
 import { Story, yearsOf } from "./story/story";
-import { BEATS, HERO, SCENES } from "./story/scenes";
+import { BEATS, HEADING, HERO, SCENES } from "./story/scenes";
 import { Walk } from "./story/walk";
 import { Ahead } from "./core/ahead";
 import { Follow, Marks } from "./core/follow";
@@ -121,11 +121,11 @@ const CAPTIONS: Record<Year, string> = {
 };
 /** The few words over the picture. Their fading follows the frames, so that a capture shows them as a visitor sees them. */
 const said = { t: 1, until: 0 };
-function words(big: string, small: string, seconds: number, aside = ""): void {
+function words(big: string, small: string, seconds: number, own = ""): void {
   const c = $("caption"), b = document.createElement("b"), t = document.createElement("span");
   b.textContent = big; t.textContent = small;
-  const a = document.createElement("small"); a.textContent = aside;
-  c.replaceChildren(...(big ? [b] : []), t, ...(aside ? [a] : []));
+  const a = document.createElement("span"); a.className = "own"; a.textContent = own;
+  c.replaceChildren(...(big ? [b] : []), t, ...(own ? [a] : []));
   said.t = 0; said.until = seconds;
 }
 function wordsTick(dt: number): void {
@@ -327,7 +327,7 @@ const story = new Story(SCENES, {
     const c = sims[s.year], at = c.origin + from * 1000; pipe.cut(); if (Math.abs(c.t - at) < 500) return;
     skipping = (async () => { if (c.t > at) await c.load(() => undefined); await (capture ? c.seek(from, ...(s.plant.lead ?? LEAD)) : c.seekAway(from, ...(s.plant.lead ?? LEAD))); })().catch(() => undefined).then(() => { skipping = null; pipe.cut(); });
   },
-  words: (big, small, seconds, aside) => { if (q.get("words") !== "0") words(big, small, seconds, aside); },
+  words: (big, small, seconds, own) => { if (q.get("words") !== "0") words(big, small, seconds, own); }, cut: () => pipe.cut(),
   fast: (on) => { if (on !== hurried) { hurried = on; sign(on ? "time runs faster" : "", true); } },
   over: (finished) => { visitor.led(null); visitor.steady = false; visitor.brisk = 1; stroll = null; pipe.shutter = 0; walked = visitor.moved; for (const y of ["1913", "1914"] as const) { sims[y].director.finest = 0; sims[y].beats = null; } for (const y of ["1913", "1914"] as const) delete LOOKS_OF[y]; document.body.classList.remove("led", "story", "strolls"); hintOff(); resize(); pipe.release(); if (finished) guide = new Guide(); /* the walk is his only now */ if (finished && capture) entered = true; if (finished && q.get("words") !== "0") words("", "The hall is yours now.", 6); },
 });
@@ -351,13 +351,15 @@ function tellStory(): void {
 }
 /** The visitor's own walk within the story: begins and ends with its scene. */
 function strolls(): void {
-  const on = story.walks; if (on && story.s > 9) $("hints").classList.remove("on"); if (on === (stroll !== null)) return;
-  stroll = on ? new Walk(START.eye, COLUMN_X.flatMap((_, i) => COLUMN_Z.map((z) => columnBox(i, z).bare ?? columnBox(i, z))), WAY) : null; visitor.steady = !on; visitor.brisk = on ? 1.5 : 1; overlay.you = null; document.body.classList.toggle("strolls", on);
-  if (on) { $("hints").innerHTML = HINTS.walk; $("hints").classList.add("on"); } else hintOff();
+  const on = story.walks; if (on && story.s > 6) $("hints").classList.remove("on"); if (on === (stroll !== null)) return;
+  stroll = on ? new Walk(START.eye, COLUMN_X.flatMap((_, i) => COLUMN_Z.map((z) => columnBox(i, z).bare ?? columnBox(i, z))), WAY) : null; visitor.steady = !on; visitor.brisk = on ? 1.5 : 1; overlay.you = null; document.body.classList.toggle("strolls", on); if (on) visitor.set(WAY[0][1], START.eye, WAY[0][2], ...HEADING);
+  if (on && KEYS) { $("hints").innerHTML = HINTS.walk; $("hints").classList.add("on"); } else hintOff();
 }
+/** The plant is still on its way through what is passed over unseen: the picture before stands until it has arrived, or he would be led after a man who is not there yet. */
+const lags = (dt: number): boolean => story.unseen && story.s + dt >= story.scene.unseen! && sims[year].t < sims[year].origin + story.plant * 1000 - 400;
 /** Everything that goes on beside the plant's clock; before the frame is made. */
 function beside(dt: number): void {
-  if (story.running) { change.advance(dt); story.advance(dt); wordsTick(dt); strolls(); pipe.shutter = story.shutter; for (const y of ["1913", "1914"] as const) if (sims[y].ready) { sims[y].director.guest = story.walks && y === year && stroll?.met ? visitor : null; if (y === "1913" && story.running && story.i < 2 && !skipping && !sims[y].beats && sims[y].t < sims[y].origin + BEATS[BEATS.length - 1].to * 1000 - 50) sims[y].beats = new Beats(BEATS, sims[y].origin); sims[y].director.finest = story.running ? story.finest : 0; } if (story.running) return; }
+  if (story.running) { change.advance(dt); if (!lags(dt)) story.advance(dt); wordsTick(dt); strolls(); pipe.shutter = story.shutter; for (const y of ["1913", "1914"] as const) if (sims[y].ready) { sims[y].director.guest = story.walks && y === year && stroll?.met ? visitor : null; if (y === "1913" && story.running && story.i < 3 && !skipping && !sims[y].beats && sims[y].t < sims[y].origin + BEATS[BEATS.length - 1].to * 1000 - 50) sims[y].beats = new Beats(BEATS, sims[y].origin); sims[y].director.finest = story.running ? story.finest : 0; } if (story.running) return; }
   if (tour.running) visitor.led(tour.advance(dt, lastFrame));
   change.advance(dt);
   if (ride.running && !capture) next.prepare(year, ride.next && { ...ride.next, at: ride.foothold(ride.next.from) }, FINEST);
@@ -431,7 +433,7 @@ function show(f: StageFrame, dt: number, still = false): void {
   follow.update(f, dt, ride.running || tour.running || change.turning);
   { const free = entered && !still && !ride.running && !tour.running && !change.turning && !follow.leading && !visitor.fly && !visitor.walks /* then he goes where he wants, and the men step round him */ && visitor.y < 2.2, d = yields.step(visitor, free ? points(f, visitor) : [], dt, () => blockers()); if (d) { visitor.x += d[0]; visitor.z += d[1]; } }
   const shot = story.running ? story.pose(f, { at: [visitor.x, visitor.y, visitor.z, visitor.yaw, visitor.pitch], fov: camera.fov }) : null;
-  if (stroll) { visitor.led(stroll.step(dt, visitor, f.men.find((m) => m.id === story.hero), visitor.walks, points(f, visitor).filter((p) => p.id.includes("/") && !p.id.startsWith(story.hero)))); overlay.you = visitor; } if (shot) { visitor.led(shot.at); if (Math.abs(camera.fov - shot.fov) > 1e-3) { camera.fov = shot.fov; camera.updateProjectionMatrix(); } }
+  if (stroll) { visitor.led(stroll.step(dt, visitor, f.men.find((m) => m.id === story.hero), visitor.walks, points(f, visitor).filter((p) => p.id.includes("/") && !p.id.startsWith(story.hero)))); if (visitor.walks) story.own = true; overlay.you = story.own ? visitor : null; } if (shot) { visitor.led(shot.at); if (Math.abs(camera.fov - shot.fov) > 1e-3) { camera.fov = shot.fov; camera.updateProjectionMatrix(); } }
   if (ride.running) visitor.led(ride.pose(f)); // from this very frame: the mount is on the car, not behind it
   if (!still) visitor.update(dt, camera, blockers(), entered && !visitor.fly && !follow.leading && visitor.y < 2.2 ? points(f, visitor) : []); // first, or the modules choose what is in view for where he looked a frame ago
   const eye = camera.position, bare = entered && !visitor.fly && !ride.running && f.men.some((m) => tooNear(m, f, eye)) ? { ...f, men: f.men.filter((m) => !tooNear(m, f, eye)) } : f; // nobody is seen from inside (F162)
@@ -492,9 +494,11 @@ let guide = new Guide(), key = (k: string) => `<kbd>${k}</kbd>`;
 const HINTS: Record<Exclude<Hint, null>, string> = coarse
   ? { walk: "Left thumb walks, right thumb looks", year: "Tap 1914: the same place seven months later", trace: "Paths of light: where men and cars went" }
   : { walk: `${key("W")}${key("A")}${key("S")}${key("D")} walk, the mouse looks`, year: `${key("Space")} the same place seven months later`, trace: `${key("Space")} back to 1913 &ensp; ${key("T")} the paths of men and cars, in light &ensp; ${key("H")} all keys` };
+/** ?keys=0: a film shows no keys; whoever sees it has none (D381). */
+const KEYS = q.get("keys") !== "0";
 let hinted: Hint = null, hintedIn: Year = "1913";
 function hints(dt: number): void {
-  if (!entered) return;
+  if (!entered || !KEYS) return;
   const h = guide.update(dt, { moved: visitor.moved - walked, year, changing: change.running, traced: overlay.on, led: tour.running || ride.running || story.running });
   if (h === hinted && year === hintedIn) return;
   hinted = h; hintedIn = year;

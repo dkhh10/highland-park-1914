@@ -68,7 +68,7 @@ function mesh(shape: THREE.BufferGeometry, buf: THREE.InstancedInterleavedBuffer
 export function createModule(): StageModule {
   let year: Year = "1913", webs: Record<Year, Web>, live: THREE.Mesh, liveBuf: THREE.InstancedInterleavedBuffer, feet: THREE.Mesh, feetBuf: THREE.InstancedInterleavedBuffer, frameNo = 0, ctx: StageContext;
   const liveData = new Float32Array(LIVE * STRIDE), feetData = new Float32Array(LIVE * STRIDE), root = new THREE.Group(), size = new THREE.Vector2();
-  const uNow = uniform(0), uFocal = uniform(1000), near = 0.12, far = 420;
+  const uWeb = { "1913": uniform(1), "1914": uniform(1) } as Record<Year, { value: number }>, uNow = uniform(0), uFocal = uniform(1000), near = 0.12, far = 420;
 
   const his = (k: any) => k.lessThan(0.5).or(k.greaterThan(2.5)), part = (k: any) => select(his(k), overlay.uPart[0], select(k.lessThan(1.5), overlay.uPart[1], (overlay.uPart[2] as any).mul(0.8)));
   const base = (name: string, piped: boolean) => {
@@ -89,7 +89,7 @@ export function createModule(): StageModule {
   const own = (C: any) => mix(ink(C.x), select(C.z.lessThan(0.5), vec3(...ONE), vec3(...YOU)), select(his(C.z), overlay.uOne as any, float(0)));
   const ink = (car: any) => mix(vec3(...MAN), vec3(...CAR), car);
 
-  function lines(piped: boolean): THREE.NodeMaterial {
+  function lines(piped: boolean, much: { value: number }): THREE.NodeMaterial {
     const m = base("lines", piped), A = attribute("tA", "vec4"), B = attribute("tB", "vec4"), C = attribute("tC", "vec4");
     const vAt = varyingProperty("vec4", "tAt"), vWide = varyingProperty("vec4", "tWide"), vInk = varyingProperty("vec4", "tInk");
     // a capsule on the screen round the two ends of the piece
@@ -105,7 +105,7 @@ export function createModule(): StageModule {
       const at = mix(pa, pb, u).add(dir.mul(s.x.mul(R))).add(vec2(dir.y.negate(), dir.x).mul(s.y.mul(R)));
       vAt.assign(vec4(mix(R.negate(), L.add(R), u), s.y.mul(R), L, 0));
       vWide.assign(vec4(ra, rb, a1.z.negate(), b1.z.negate()));
-      vInk.assign(vec4(own(C), part(C.z).mul(smoothstep(1, 0.9, age)).mul(select(gone, float(0), float(1)))));
+      vInk.assign(vec4(own(C), part(C.z).mul(much).mul(smoothstep(1, 0.9, age)).mul(select(gone, float(0), float(1)))));
       return select(gone, vec4(3, 3, 0.5, 1), vec4(at.div(overlay.uOut).mul(2), 0.5, 1));
     })();
     m.fragmentNode = Fn(() => {
@@ -156,8 +156,8 @@ export function createModule(): StageModule {
       const piped = overlay.depth !== null, quad = new THREE.BufferGeometry();
       quad.setAttribute("position", new THREE.BufferAttribute(new Float32Array([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0]), 3));
       quad.setIndex([0, 1, 2, 0, 2, 3]);
-      const mat = lines(piped);
-      webs = { "1913": new Web(mat, quad), "1914": new Web(mat, quad) };
+      const mat = lines(piped, uniform(1) as { value: number });
+      webs = { "1913": new Web(lines(piped, uWeb["1913"]), quad), "1914": new Web(lines(piped, uWeb["1914"]), quad) };
       liveBuf = new THREE.InstancedInterleavedBuffer(liveData, STRIDE, 1); feetBuf = new THREE.InstancedInterleavedBuffer(feetData, STRIDE, 1);
       live = mesh(quad, liveBuf, mat); live.renderOrder = 1;
       feet = mesh(quad, feetBuf, discs(piped));
@@ -169,6 +169,7 @@ export function createModule(): StageModule {
       frameNo++;
       root.visible = overlay.shown > 0.001 || overlay.on;
       if (!root.visible) return;
+      uWeb["1913"].value = uWeb["1914"].value = 1;
       if (overlay.kept) { // the ways of the year before, over the hall of the next one, until they have faded
         live.visible = feet.visible = false; for (const y of ["1913", "1914"] as const) webs[y].mesh.visible = y === overlay.kept && webs[y].count > 0;
         ctx.renderer.getDrawingBufferSize(size); overlay.uOut.value.copy(size); uFocal.value = (size.y / 2) * ctx.camera.projectionMatrix.elements[5]; return;
@@ -194,7 +195,7 @@ export function createModule(): StageModule {
       }
       if (frameNo % 120 === 0) for (const [id, l] of w.lamps) if (l.seen < frameNo - 100) w.lamps.delete(id);
       overlay.drawn = (t - w.first) / 1000;
-      for (const y of ["1913", "1914"] as const) if (y !== year) webs[y].mesh.visible = false;
+      for (const y of ["1913", "1914"] as const) if (y !== year) { webs[y].mesh.visible = overlay.back > 0.001 && webs[y].count > 0; uWeb[y].value = overlay.back; }
       w.flush();
       for (const [m, b, c] of [[live, liveBuf, n], [feet, feetBuf, k]] as const) {
         (m.geometry as THREE.InstancedBufferGeometry).instanceCount = c; m.visible = c > 0;

@@ -78,7 +78,14 @@ export class Plant {
     const r = outside(thaw(structuredClone(freeze(this.director))), this.t0 + this.t * 1000, unit, 900, { go: (t) => { if (t > this.sim.now) this.sim.step(Math.round(t)); const events = this.evs; this.evs = []; return { view: this.sim.view(), events }; }, keep: () => { const s = this.sim.snapshot(); return () => { this.sim.restore(s); this.evs = []; }; } });
     r.d.finest = this.director.finest; this.director = r.d; this.t = (r.t - this.t0) / 1000; this.viewT = (this.sim.now - this.t0) / 1000; return r;
   }
-  /** As the page does it: on to 20 s before, then in small steps; or on to `lead` seconds before, then in steps of `every` seconds. */
+  /** Exactly as YearSim.seek does it, to the millisecond: a hair's difference in one step, and a minute later some men walk elsewhere. */
+  seekPage(seconds: number, lead: number, every: number): void {
+    const end = this.t0 + seconds * 1000, from = end - lead * 1000, d = this.director, fine = d.finest, look = (t: number): void => { this.sim.step(Math.round(t)); const v = this.sim.view(); d.setView(v, this.evs); this.evs = []; this.viewT = (v.t - this.t0) / 1000; };
+    this.sim.step(Math.round(from)); this.evs = []; d.reset(); look(from); d.finest = 0; d.frame(from, 1, false, 0);
+    for (let t = from; t < end - 1;) { t = Math.min(end, t + every * 1000); if (t > this.t0 + this.viewT * 1000) look(t); d.frame(t, 1, false, 0); }
+    d.finest = fine; this.t = seconds;
+  }
+  /** On to 20 s before, then in small steps; or on to `lead` seconds before, then in steps of `every` seconds. */
   seek(t: number, lead = 20, every = 0): StageFrame {
     if (t - lead > this.t) { this.t = this.viewT = t - lead; this.sim.step(Math.round(this.t0 + this.t * 1000)); this.director.reset(); this.director.setView(this.sim.view(), []); this.evs = []; }
     if (!every) return this.step(t - this.t);

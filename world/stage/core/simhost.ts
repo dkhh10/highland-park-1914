@@ -25,6 +25,8 @@ const CHUNK = 30 * 60 * 1000;
 
 const spawnPlant = (name: string): WorkerLike => new Worker(new URL("./plant.worker.ts", import.meta.url), { type: "module", name }) as unknown as WorkerLike;
 
+/** On beats the states are fetched so far beforehand (ms of the plant), one with every fourth picture, so that a stretch passed over in a moment is there when it is wanted. */
+const AHEAD = 60_000;
 export class YearSim {
   director!: Director;
   layout!: Layout;
@@ -67,27 +69,29 @@ export class YearSim {
 
   /** While this is set, and until its end, men move on fixed beats (beat.ts), in live running and in captures alike. */
   get beats(): Beats | null { return this.beat; }
-  set beats(b: Beats | null) { if (b === this.beat) return; this.beat = b; this.stood = this.viewT; if (!b) this.flush(); }
+  set beats(b: Beats | null) { if (b === this.beat) return; this.beat = b; if (b) { this.flush(); this.stood = this.viewT; } }
   private beat: Beats | null = null; private states: { v: ViewState; e: SimEvent[] }[] = [];
-  private flush(): void { for (const s of this.states) this.director.setView(s.v, s.e); this.states = []; }
+  private flush(): void { this.feed(Infinity); }
+  /** Hands on the states fetched beforehand, up to the first one that is not before t: none comes sooner than its time, also when the beats are left early. */
+  private feed(t: number): void { while (this.states.length && this.stood < t) { const s = this.states.shift()!; this.stood = s.v.t; this.director.setView(s.v, s.e); } }
   /** The state after the last one known. */
   private async ahead(b: Beats): Promise<void> {
     const r = await this.client.step(Math.round(b.after(this.viewT, "state")), { view: true }); this.states.push({ v: r.view!, e: this.events }); this.events = []; this.viewT = r.view!.t;
   }
   private onBeats(b: Beats, speed: number, paused: boolean, dtWall: number): StageFrame {
-    return this.director.onBeats(this.t, b, (t) => { while (this.states.length && (this.stood < t - 0.6)) { const s = this.states.shift()!; this.stood = s.v.t; this.director.setView(s.v, s.e); } }, speed, paused, dtWall);
+    return this.director.onBeats(this.t, b, (t) => this.feed(t - 0.6), speed, paused, dtWall);
   }
-  private stood = -1;
+  private stood = -1; private turn = 0;
   private tickOnBeats(b: Beats, dtWall: number, speed: number, paused: boolean): StageFrame {
     if (!paused) this.t = Math.min(this.t + Math.min(dtWall, 0.1) * speed * 1000, this.viewT);
     if (this.newest) this.take(); // asked for before the beats began
-    if (!this.busy) { const far = () => this.viewT < this.t + 120 + 120 * speed && this.beat === b; if (far()) { this.busy = true; void (async () => { while (far()) await this.ahead(b); this.busy = false; })(); } }
+    if (!this.busy) { const far = () => this.viewT < this.t + 120 + 120 * speed && this.beat === b; if (far()) { this.busy = true; void (async () => { while (far()) await this.ahead(b); this.busy = false; })(); } else if (++this.turn % 4 === 0 && this.viewT < Math.min(this.t + AHEAD, b.end - 1)) { this.busy = true; void this.ahead(b).then(() => { this.busy = false; }); } }
     return this.onBeats(b, speed, paused, dtWall);
   }
 
   private params: ParamTable[] = [];
   /** Everybody forgets where he went before; for a seek after which the men must walk as they always do. */
-  renew(): void { this.beats = null; this.director = new Director(this.year, this.layout, this.params as never); }
+  renew(): void { this.beats = null; this.states = []; this.director = new Director(this.year, this.layout, this.params as never); }
 
   /** Live clock: moves time on and asks the worker for the state just ahead of it. */
   tick(dtWall: number, speed: number, paused: boolean): StageFrame {
@@ -96,7 +100,7 @@ export class YearSim {
     if (this.beat) return this.tickOnBeats(this.beat, dtWall, speed, paused);
     if (!paused) {
       this.t = Math.min(this.t + Math.min(dtWall, 0.1) * speed * 1000, this.viewT + 250 * speed);
-      const lead = Math.max(60, 40 * speed);
+      const lead = Math.max(60, 40 * speed); this.feed(this.t + lead);
       if (!this.busy && (this.viewT - this.t < lead * 0.5)) {
         this.busy = true;
         void this.client.step(Math.round(Math.max(this.t + lead, this.viewT + 1)), { view: true }).then((r) => {
@@ -120,6 +124,7 @@ export class YearSim {
   async stepTo(t: number, speed = 1, dtWall = 0): Promise<StageFrame> {
     if (this.beat && t >= this.beat.end - 1) this.beats = null;
     if (this.beat) { while (this.viewT < t) await this.ahead(this.beat); this.t = t; return this.onBeats(this.beat, speed, false, dtWall); }
+    this.feed(t);
     if (t > this.viewT || this.viewT === this.origin) {
       const r = await this.client.step(Math.round(Math.max(t, this.viewT)), { view: true });
       this.newest = r.view!;
@@ -149,6 +154,7 @@ export class YearSim {
   async seek(seconds: number, lead = 20, step = 0.1, pause?: () => Promise<void>): Promise<StageFrame> {
     const end = this.origin + seconds * 1000, from = Math.max(this.origin, end - lead * 1000);
     if (from > this.t + 1) {
+      this.states = [];
       const r = await this.client.step(Math.round(from), { view: true });
       this.events = [];
       this.newest = r.view!;
@@ -173,7 +179,7 @@ export class YearSim {
   /** On to `ahead` seconds before the next motor lift of 1913 (`near`: as good as that, s), at most `limit` seconds of the plant. The plant knows a lift a minute before it comes, so it goes there in jumps, in the worker;
    *  step by step this took as long as the wait: up to seven minutes of the plant between two of them, half a minute for whoever had clicked. `go`: asked between the jumps. */
   async toLift(ahead: number, near: number, limit: number, go: () => boolean): Promise<void> {
-    while (this.busy) await new Promise((ok) => setTimeout(ok, 2)); this.take(); // what the live clock asked for last
+    while (this.busy) await new Promise((ok) => setTimeout(ok, 2)); this.flush(); this.take(); // what the live clock asked for last
     for (const end = this.t + limit * 1000; this.t < end && go(); ) {
       const l = this.director.lift(); if (l && Math.abs(l.wait - ahead) <= near) return;
       const there = !!l && l.wait > ahead, on = this.t + 1000 * (there ? l.wait - ahead : l ? l.wait + 0.5 : 10); // one that comes sooner is let go by
@@ -181,12 +187,12 @@ export class YearSim {
     }
   }
   /** On until this finished car is taken out (away.ts), from the plant exactly as it stands now; false when it was lost on the way. */
-  async onAway(unit: number, limit: number): Promise<boolean> { while (this.busy) await new Promise((ok) => setTimeout(ok, 2)); this.take(); /* what the last request brought must not be lost */ this.director.guest = null; /* the visitor himself cannot be handed over */ return (await this.away({ seconds: 0, lead: 0, step: 0.1, on: { state: freeze(this.director), t: this.t, unit, limit } })) !== null; }
+  async onAway(unit: number, limit: number): Promise<boolean> { while (this.busy) await new Promise((ok) => setTimeout(ok, 2)); this.flush(); this.take(); /* what the last request brought must not be lost */ this.director.guest = null; /* the visitor himself cannot be handed over */ return (await this.away({ seconds: 0, lead: 0, step: 0.1, on: { state: freeze(this.director), t: this.t, unit, limit } })) !== null; }
   /** 1913: his pushed car, from the plant exactly as it stands now, to the door (away.ts, outside); false when it was lost on the way. */
-  async leave(unit: number, limit: number): Promise<boolean> { while (this.busy) await new Promise((ok) => setTimeout(ok, 2)); this.take(); this.director.guest = null; return (await this.away({ seconds: 0, lead: 0, step: 0.1, on: { state: freeze(this.director), t: this.t, unit, limit, door: true } })) !== null; }
+  async leave(unit: number, limit: number): Promise<boolean> { while (this.busy) await new Promise((ok) => setTimeout(ok, 2)); this.flush(); this.take(); this.director.guest = null; return (await this.away({ seconds: 0, lead: 0, step: 0.1, on: { state: freeze(this.director), t: this.t, unit, limit, door: true } })) !== null; }
   private async away(how: Pick<SeekAway, "seconds" | "lead" | "step" | "find" | "on">): Promise<number | null> {
     while (this.busy) await new Promise((ok) => setTimeout(ok, 2)); // the live clock's last request is still on its way
-    const id = ++this.asked, ask: SeekAway = { stage: "seek", id, year: this.year, origin: this.origin, ...how, trucks: "truckNo" in this.director.choreo ? this.director.choreo.truckNo : 0, guest: ((g) => g && { x: g.x, z: g.z })(this.director.choreo.guest) };
+    this.states = []; const id = ++this.asked, ask: SeekAway = { stage: "seek", id, year: this.year, origin: this.origin, ...how, trucks: "truckNo" in this.director.choreo ? this.director.choreo.truckNo : 0, guest: ((g) => g && { x: g.x, z: g.z })(this.director.choreo.guest) };
     const r = await new Promise<Sought>((ok) => { this.waiting.set(id, ok); this.worker.postMessage(ask); });
     if ("error" in r) throw new Error(r.error);
     const was = this.director;

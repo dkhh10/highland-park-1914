@@ -83,6 +83,7 @@ try {
   page.on("pageerror", (e) => console.log("[page error]", e.message));
   const u = new URLSearchParams({ capture: "1", year: years[0] });
   for (const k of ["off", "standin", "tier", "renderer", "post", "set", "lapse", "words", "hud"]) if (arg(k, "")) u.set(k, arg(k, ""));
+  if (has("story") && !has("keys")) u.set("keys", "0"); // a film shows no keys
   await page.goto(`${base}?${u}`);
   await page.waitForFunction(() => window.__stage || window.__stageError, undefined, { timeout: 420_000 });
   const err = await page.evaluate(() => window.__stageError);

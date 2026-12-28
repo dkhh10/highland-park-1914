@@ -9,6 +9,7 @@ export type Mark = readonly [s: number, x: number, y: number, z: number, toX: nu
 /** Seconds into the scene, and how many times as fast as life the plant runs there; in between it gathers and loses speed evenly. 0: the plant is at rest. */
 export type Pace = readonly [s: number, rate: number];
 
+export interface Words { at: number; big: string; small: string; secs: number; own?: string }
 export interface Scene {
   id: string;
   year: Year;
@@ -20,18 +21,22 @@ export interface Scene {
   camera: readonly Mark[] | ((s: number, f: StageFrame) => { at: Pose; fov: number }) | null;
   /** The first so many seconds the eye goes over from where it was into its way. */
   join?: number;
-  /** Seconds in which this scene comes through the one before; without: a cut. Its first mark should be the last one of the scene before, or two places are seen through each other. */
+  /** Seconds in which this scene comes through the one before; without: a cut. */
   dissolve?: number;
+  /** So long (s) at its beginning the picture before stands still while the plant goes on unseen: a way is cut short, but nobody jumps and every line on the floor is walked. Then the dissolve begins (D377). */
+  unseen?: number;
   /** Men, cars and parts go, and only the hall and the paths of light stay: when, and in how long. */
   empty?: { at: number; over: number };
-  /** The scene begins with the empty hall; men, cars and parts come: when, and in how long. */
+  /** Men, cars and parts come: when, and in how long. Until then the hall is empty, from the beginning of the scene or from `empty` on. */
   fill?: { at: number; over: number };
   /** Paths of light, always of everybody. `record`: from this second of the plant on they are taken down, seen or not. When they come (from `show[0]` on, in `show[1]` seconds); when those of the others join the hero's and the visitor's own; how dim the hall goes (0..1). */
   lines?: { record?: number; show: readonly [at: number, over: number]; others?: readonly [at: number, over: number]; dusk: number };
   /** When they go again. Those of the year before stay until then on the floor of the next. */
   linesFade?: { at: number; over: number };
-  /** One short sentence at most. */
-  words?: { at: number; big: string; small: string; secs: number; /** Smaller, below: what the picture leaves out. */ aside?: string };
+  /** While the hall is empty the lines of the other year come back over the same floor: in and out, each in `over` seconds (D380). */
+  back?: { at: number; until: number; over: number };
+  /** One short sentence at a time. `own`: added when the visitor has walked by himself, in the colour of his line. */
+  words?: readonly Words[];
   /** 1914: when the chains take hold (s); until then the line is at rest, and so is its sound. */
   jolt?: number;
 }
