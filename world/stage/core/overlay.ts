@@ -43,6 +43,8 @@ export const overlay = {
   uDusk: uniform(0) as { value: number },
   /** The story: where the visitor himself walks, for his own line; null: he draws none. */
   you: null as { x: number; z: number } | null,
+  /** Draw everything once, whether there is anything to see or not: before the visitor walks in, so that nothing is built when the first line appears. */
+  rehearse: false,
   /** What is shown of the one, of his gang, of all others. */
   uPart: [uniform(1), uniform(0), uniform(0)] as { value: number }[],
   /** The story (story/): no lines of cars; the lines of this year stay as they are while the other one is shown; how much paler, and so brighter, than the others the line of the one is. */

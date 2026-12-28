@@ -199,6 +199,7 @@ export function createModule(): StageModule {
         (m.geometry as THREE.InstancedBufferGeometry).instanceCount = c; m.visible = c > 0;
         b.clearUpdateRanges(); b.addUpdateRange(0, c * STRIDE); b.needsUpdate = true;
       }
+      if (overlay.rehearse) for (const m of [webs["1913"].mesh, webs["1914"].mesh, live, feet]) { const g = m.geometry as THREE.InstancedBufferGeometry; g.instanceCount = Math.max(1, g.instanceCount); m.visible = true; }
       uNow.value = (t - w.first) / 1000; // times count from the first one: 32-bit floats would lose the seconds of a long shift
       ctx.renderer.getDrawingBufferSize(size);
       overlay.uOut.value.copy(size); uFocal.value = (size.y / 2) * ctx.camera.projectionMatrix.elements[5];

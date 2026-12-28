@@ -492,7 +492,7 @@ const HINTS: Record<Exclude<Hint, null>, string> = coarse
 let hinted: Hint = null, hintedIn: Year = "1913";
 function hints(dt: number): void {
   if (!entered) return;
-  const h = guide.update(dt, { moved: visitor.moved - walked, year, changing: change.running, traced: overlay.on, led: tour.running || ride.running });
+  const h = guide.update(dt, { moved: visitor.moved - walked, year, changing: change.running, traced: overlay.on, led: tour.running || ride.running || story.running });
   if (h === hinted && year === hintedIn) return;
   hinted = h; hintedIn = year;
   if (h) $("hints").innerHTML = (h === "year" && follow.need ? HINTS[h].replace("the same place", /^(frame|small_parts)$/.test(spoken(follow.need)) ? "the nearest step" : "the same step") : HINTS[h]).replace("seven months later", year === "1914" && h === "year" ? "in 1913" : "seven months later").replace("back to 1913", year === "1913" ? "1914 again" : "back to 1913");
@@ -565,7 +565,7 @@ function rehearse(first: Year, second: Year): void {
     once(y);
     for (const o of culled) o.frustumCulled = true;
   }
-  if (pipe.full) { pipe.hold(); pipe.reveal(0, 1); once(first); pipe.release(); pipe.shutter = 0.1; overlay.shown = 0.001; once(first); once(first); overlay.shown = pipe.shutter = 0; }
+  if (pipe.full) { pipe.hold(); pipe.reveal(0, 1); once(first); pipe.release(); pipe.shutter = 0.1; overlay.rehearse = true; overlay.shown = 0.001; once(first); once(first); overlay.shown = pipe.shutter = 0; overlay.rehearse = false; }
   last = 0;
 }
 function enter(round = false): void {

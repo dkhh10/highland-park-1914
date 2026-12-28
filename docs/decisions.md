@@ -10463,3 +10463,25 @@ After the tangle men, cars and parts fade; the lines stay on the bare floor; rai
 ### D364: true speed of the chain is too slow to be seen at once (2026-12-27)
 
 3 cm/s is hardly a movement in the picture. After the jolt the plant runs up to 8 times life until the car is at the man, at the pace of life while his hands work, up to 27 times to the next car, and at the pace of life to the end (all choices). A small clock without a number turns while time is faster. While the plant rests, the men's hands go on breathing and moving (`calm.behind` below nought).
+
+### D365: his errand and the visitor's walk are one piece of the simulation (2026-12-28)
+
+**1913, w38.** From second 706 he takes a wheel, carries it round to the front of car 2115 and sets it on; then its fellow; then he walks some 40 m down the aisle to his next car, 2122, near which the later scenes stand. Nothing is invented and no second is left out: while he does the second wheel time runs faster. So the story goes from his face to the ceiling without a cut.
+**The visitor** walks with his own keys, half as fast again as usual, for the man is in a hurry. Who presses nothing for 1.2 s is taken along, a metre behind the man and a metre to his left, and gives way to heads that come (`story/walk.ts`; the place was chosen by counting how long other men hide the hero). Walking keys do not end the story in this scene or the next. His own way is written down only while he walks.
+
+### D366: time run fast is a long exposure (2026-12-28)
+
+**Cause.** At 50 times life a man is at another place in every picture: he blinks.
+**Decision.** While time runs fast the shutter stays open for up to 0.3 s (`Pipeline.shutter`): each picture is laid over the ones before. Whoever moves leaves a soft trail, what stands stays sharp. Only while the eye rests (test). The sign says "time runs faster" and no hour; the small clock of D364 is gone, for viewers read hours off it. Without the pipeline (WebGL2) there are no trails.
+
+### D367: whose path is whose (2026-12-28)
+
+The man's line is pale gold, the visitor's blue, both 1.7 times as wide and, where lines cross, stronger than all others, which are orange at half strength and come seconds later. They stay until the hall is empty. The hall goes dim only when all have joined.
+
+### D368: the picture from above is the same measurement in both years (2026-12-28)
+
+Same place of the eye, all men, no cars' lines, and the same length of the plant's time (`SPAN`, reckoned from the scenes, held by a test). In 1913 it begins with the first step of the walk and ends when the hall empties; in 1914 it ends when the lines go again. The stretch of 1914 is thus given by the scene, not picked for its look. The contrast is clear and nothing was thinned. **Limit:** men fetching stock are not simulated for 1914, so that picture is somewhat too calm; the note behind "?" says so. The visitor's own line exists only in 1913.
+
+### D369: the rhythm of the line (2026-12-28)
+
+First car: five seconds at his hands at the pace of life. Second: 2.4 s. Third: 0.9 s. Then two more in one sweep. In between and in the sweep time runs up to about 75 times life. Then up to the place of D368, down again to the floor, and the walk is the visitor's, with the keys shown once. All lengths are choices. D364 holds for the jolt and the resting line.
