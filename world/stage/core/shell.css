@@ -129,3 +129,6 @@ body.capture #start, body.capture #dev, body.capture #fade, body.capture:not(.wa
 #map .own { fill: none; stroke: #fff; stroke-width: 2.5; } #map .you path { fill: rgba(255, 180, 90, 0.8); } #map .you circle { fill: #ffb45a; stroke: #17110b; stroke-width: 1.5; }
 body.coarse #map-open kbd, body.coarse #map-close kbd { display: none; }
 @media (max-width: 720px) { #caption { top: 70px; } #caption::before { top: -70px; } #map { flex-direction: column; gap: 8px; padding: 14px 10px max(12px, env(safe-area-inset-bottom)); } #map .sheet { flex: 1 1 auto; width: 100%; height: auto; min-height: 0; } #map .beside { flex: 0 0 auto; align-self: stretch; max-width: none; font-size: 14px; position: relative; padding: 0 6px; } #map h2 { display: none; } #map p { margin: 0 0 5px; } #map .how { padding-right: 90px; } #map .said { min-height: 1.4em; } #map-close { position: absolute; right: 4px; top: -4px; padding: 8px 16px; } }
+
+/* the magneto room: what belongs to the cars of the hall is not offered there */
+body.in-room :is(#car, #marks, #trace, #trace-note, #tour) { display: none; }

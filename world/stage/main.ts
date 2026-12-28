@@ -173,7 +173,7 @@ function applyYear(y: Year): void {
   // its choreography stands where its clock stands: set up anew, forty crews of 1913 took hold a second time of motors that had long been on their cars
   sun.direction.copy(sunDirection(y));
   pipe.setSun();
-  for (const m of modules) m.setYear(y);
+  for (const m of modules) if (!door.inside || m.id === "audio") m.setYear(y); // the hall follows when he goes back
   pipe.cut();
   document.querySelectorAll<HTMLButtonElement>("#years button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.year === y)));
   if (entered && !tour.running && !ride.running && !door.inside) caption();
@@ -293,7 +293,7 @@ function showMap(on = !map.open): void { if (!on || !taken()) map.toggle(on); }
 const door = new Door({
   pipe, scene, ctx: () => ctxOf, crowd: () => (modules.find((m) => m.id === "men") as unknown as { dev: { crowd: Crowd } }).dev.crowd, visitor,
   dark: (v) => { pipe.renderer.domElement.style.opacity = v ? String(1 - v) : ""; }, wait: (w) => inDark(() => w), draw: () => { pipe.render(1 / 60, true); return (pipe.renderer.backend as unknown as { device?: GPUDevice }).device?.queue.onSubmittedWorkDone() ?? Promise.resolve(); },
-  year: (y) => { if (y !== year) applyYear(y); else for (const m of modules) if (!door.inside) m.setYear(y); }, words, sign: (text) => sign(text, text !== ""),
+  year: (y) => { if (y !== year || !door.inside) applyYear(y); document.body.classList.toggle("in-room", door.inside); hintOff(); $("hints").innerHTML = door.inside && KEYS ? (y === "1913" ? "<kbd>Space</kbd> the same work seven months later" : "<kbd>L</kbd> back to the hall") : ""; if (door.inside && KEYS) $("hints").classList.add("on"); }, words, sign: (text) => sign(text, text !== ""),
 });
 function toRoom(y: Year = year): boolean { if (door.inside || door.moves || taken()) return false; follow.stop(); setTrace(false); setSpeed(0); visitor.fly = false; door.go(y); return true; }
 /** The room in place of the hall, with the visitor's own walk, clock, map and sound. */
