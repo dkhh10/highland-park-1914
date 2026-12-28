@@ -10572,6 +10572,26 @@ In 1913 the eye is before him when he comes up with the wheel, in 1914 before hi
 
 The view from above in 1913 stands about 13 s instead of 17 s; the emptying hall and the bare paths stay. The second fast run of 1914 on the floor is gone, the first is shorter. The ways of both years still cover the same length of time (test).
 
+### D402: the opening leaves out the mate at the stack (2026-12-28)
+
+**Cause.** The man's gang mate (w37) steps up to the same wheel stack 3 s after him: at 711.3 to 712.8 s of the plant they stand 0.55 m apart, their heads 0.24 m. The other wheel stack of the errand is worse (0.15 m). **Decision.** The first picture ends at 711.3 s, the next begins at 715.4 s, when he carries the wheel. The choreography itself is unchanged.
+
+### D403: the walk begins at the car (2026-12-28)
+
+**Cause.** The old walk began among his gang; three of them were within 0.6 m of him. **Decision.** It begins as he tightens the last nut, gets up and leaves the car, so one picture shows who it is and that he goes. The visitor takes a few steps and looks after him; nearer, the backs of the gang hide him. The picture of his arrival begins close, before his face, and only then goes up. Hidden: 0 s on the chosen way (tools/story_way). Words: "He walks to the next car.", so that 1914 can answer "He stays. The next car comes to him."
+
+### D404: the wheel job of 1914 is shown once (2026-12-28)
+
+He has finished a car and stands; the chain takes it away and brings the next one while he does not go a step; then he puts one wheel on. Before, the job was shown on both sides of the fast run and nobody saw why. The shutter stays open for a shorter time here (`open`), so that the next car is seen coming.
+
+### D405: the picture of the wheel ends before the hand swings back (2026-12-28)
+
+**Cause.** For a wheel on the car's left the clip `wheel_lift_l` is the mirror image of `wheel_lift_r`, which ends with one hand at the hip pocket for the nut. Mirrored it is the left hand; the next clips (`wheel_fetch`, `wheel_nut`) exist only right-handed, so within 0.35 s the left hand goes from tyre to hip and back. **Decision.** The cause lies in the clips and is not touched here; the picture ends at 336.2 s of the plant, just before.
+
+### D406: what the chain does to two men, and an end in the dark (2026-12-28)
+
+"It hurries the slow men and holds back the quick ones" stands over one picture of two neighbours: one works on a car that does not stop for him, our man is done and waits with folded arms. Nobody is shown in haste, for the simulation has nobody on the chain who runs late. The last picture goes dark over 2.1 s as the second car reaches the light (`dark`); then the hall comes back and is the visitor's.
+
 ## D371 Finished frames of 1914 wait on their side line and go to the chain in men's hands (F180, F181, F182)
 **Cause.** The buffer between the side lines and the chains was drawn as a stack 11 m away. No man of the simulation carries frames to it, so they glided through the air; the line was chosen anew in every picture, so a waiting frame shot across to another line; the carried frame was drawn once by the car and once more by each carrier.
 **Decision.** There is no stack. The side lines are drawn longer at their south ends and the finished frames queue there on the rails (the length is an estimate; the sketch does not show the end). The three men of operation 3, who take the frame over in the simulation, fetch the first one, carry it to the rails of their line, wait beside it and push it to the chain when its place comes. The line is chosen once. The frame is drawn once.

@@ -2,8 +2,8 @@
 // the man is hidden as seldom and as shortly as can be, no column stands across the picture, no head or car is near, and he is neither far off nor beside or before him.
 //   npx tsx tools/story_way/plan.ts 3 1 5     farthest without a price (m), price of each metre more, price of 0.2 s hidden
 // Every third row of build/st/way.json is the table in way.ts.
-import { readFileSync, writeFileSync } from "node:fs"; import { COLUMN_X, COLUMN_Z, columnBox } from "../../world/stage/core/plan";
-const R = JSON.parse(readFileSync("build/st/rec.json", "utf8")).filter((r: any) => r.i === 1), B = COLUMN_X.flatMap((_, i) => COLUMN_Z.map((z) => { const c = columnBox(i, z); return c.bare ?? c; }));
+import { readFileSync, writeFileSync } from "node:fs"; import { COLUMN_X, COLUMN_Z, columnBox } from "../../world/stage/core/plan"; import { SCENES } from "../../world/stage/story/scenes";
+const R = JSON.parse(readFileSync("build/st/rec.json", "utf8")).filter((r: any) => SCENES[r.i].id === "walk"), B = COLUMN_X.flatMap((_, i) => COLUMN_Z.map((z) => { const c = columnBox(i, z); return c.bare ?? c; }));
 const G = 0.2, X0 = 237, X1 = 247.6, Z0 = -130, Z1 = -89, nx = Math.round((X1 - X0) / G) + 1, nz = Math.round((Z1 - Z0) / G) + 1, DT = 6, T0 = 12 /* 0.4 s: until then the picture before stands (scenes.ts) */, steps = Math.floor((R.length - 1 - T0) / DT);
 const far = (b: any, x: number, z: number) => Math.hypot(Math.max(b.x0 - x, x - b.x1, 0), Math.max(b.z0 - z, z - b.z1, 0));
 const WALL = new Float32Array(nx * nz); for (let i = 0; i < nx; i++) for (let k = 0; k < nz; k++) { let d = 9; for (const b of B) d = Math.min(d, far(b, X0 + i * G, Z0 + k * G)); WALL[i * nz + k] = d < 0.5 ? 1e6 : d < 1 ? (1 - d) * 3 : 0; }

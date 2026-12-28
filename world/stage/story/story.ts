@@ -15,6 +15,8 @@ export interface StoryHand {
   cut(): void;
   /** The plant's time runs faster than life, or no longer. */
   fast(on: boolean): void;
+  /** How dark the picture is, 0 to 1. */
+  dark(amount: number): void;
   over(finished: boolean): void;
 }
 /** Faster than this the sign is shown and the shutter opens; how long it is open at most (s), and from which pace on. Choices. */
@@ -52,7 +54,7 @@ export class Story {
   /** Longest step of the choreography (s of the plant): the faster time runs, the longer, so that a picture takes one or two of them and never ten. */
   get finest(): number { return Math.max(FINEST, this.rate * 0.02); }
   /** Seconds the shutter is open: while time runs fast whoever moves leaves a soft trail instead of blinking from place to place. */
-  get shutter(): number { return this.running && !this.unseen ? OPEN * soft((this.rate - 1.2) / (FULL - 1.2)) : 0; }
+  get shutter(): number { return this.running && !this.unseen ? (this.scene.open ?? OPEN) * soft((this.rate - 1.2) / (FULL - 1.2)) : 0; }
   /** Seconds by which hands, which always keep the pace of life, are behind the plant's clock; below nought while the plant is at rest. */
   get behind(): number { return this.plant - this.seen.from - this.seen.s; }
   /** For the sound: seconds until the chains take hold, nought from then on (contract.ts). */
@@ -66,7 +68,7 @@ export class Story {
   stop(finished = false): void {
     if (!this.running) return;
     this.i = -1; Object.assign(overlay, { on: false, shown: 0, window: 600, cars: true, builders: false, kept: null, you: null }); overlay.uShown.value = overlay.uDusk.value = overlay.uOne.value = 0; overlay.uBold.value = 1; overlay.back = 0;
-    this.hand.release(); this.hand.fast(false); this.hand.over(finished);
+    this.hand.release(); this.hand.dark(0); this.hand.fast(false); this.hand.over(finished);
   }
   private go(i: number): void {
     const was = this.running ? this.scene : null; this.i = i; this.s = 0; this.said = 0; this.emptied = this.filled = this.recorded = false; const q = this.scene, from = this.plant; this.gone = !!q.fill && !q.empty; this.entry = this.last;
@@ -84,7 +86,7 @@ export class Story {
     if (q.fill && !this.filled && this.s >= q.fill.at) { this.filled = true; this.gone = false; this.hand.hold(); this.through = { from: this.s, over: q.fill.over }; }
     if (this.through) { const a = (this.s - this.through.from) / this.through.over; if (a >= 1) { this.through = null; this.hand.release(); } else this.hand.reveal(soft(a)); }
     const w = q.words?.[this.said]; if (w && this.s >= w.at) { this.said++; this.hand.words(w.big, w.small, w.secs, this.own ? w.own : undefined); }
-    this.light(dt);
+    this.light(dt); if (q.dark) this.hand.dark(soft((this.s - q.dark.at) / q.dark.over));
     this.hand.fast(this.rate > FAST && !this.unseen);
   }
   private light(dt: number): void {
