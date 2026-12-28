@@ -1,0 +1,12 @@
+Not for the critic. Same camera, same moment; before = 70c257d3. Made by tools/men_face.ts with tools/men_face.json.
+p1: before a, after b. story hero, 1913, 752 s, 1.5 m
+p2: before a, after b. story hero, 1914, 690 s, 1.5 m
+p3: before b, after a. w65, 1914, 690 s, 1.4 m
+p4: before a, after b. w127 and w128, 1914, 235 s, 1.5 m
+p5: before a, after b. w62, 1914, 235 s, 1.1 m
+p6: before b, after a. near w128, 1914, 238 s; the head in front came in by chance
+r1: before a, after b. hero, 6 pictures a second for 4 s
+r2: before b, after a. w62, 6 pictures a second for 4 s
+w1: before a, after b. walk between two lines, 1.2 m/s, 3 pictures a second for 8 s
+causes_1: original with one change each, by rows: original, darker corners, skin contrast, more shine, darker eyes, normal map x3, clay, clay with darker corners, all
+causes_2: window light without and with the face's own shadow, painted and in clay; rows 1914 at 690 s, 1914 at 300 s, 1913 at 752 s

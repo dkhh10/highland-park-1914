@@ -3,10 +3,9 @@
 // origin, then his place, for this frame and the last one, so motion vectors are exact (docs/showpiece/men_format.md).
 import * as THREE from "three/webgpu";
 import { uLight } from "../hall/sky";
-import { Fn, If, Loop, attribute, cameraPosition, cameraProjectionMatrix, cameraViewMatrix, dFdx, dFdy, diffuseColor, float, frontFacing, int, ivec2, max, mix, modelViewProjection, normalLocal, normalView, normalWorld, positionPrevious, positionView, positionViewDirection, positionWorld, pow, roughness, smoothstep, specularColor, specularColorBlended, specularF90, storage, texture, textureLoad, transformDirection, uint, uniform, unpackSnorm4x8, varying, vec2, vec3, vec4, vertexIndex, hash } from "three/tsl";
+import { Fn, If, Loop, attribute, cameraPosition, cameraProjectionMatrix, cameraViewMatrix, dFdx, dFdy, diffuseColor, float, frontFacing, int, ivec2, max, mix, modelViewProjection, normalLocal, normalView, normalWorld, positionPrevious, positionView, positionViewDirection, positionWorld, pow, roughness, smoothstep, specularColor, specularColorBlended, specularF90, storage, texture, textureLoad, transformDirection, uint, unpackSnorm4x8, varying, vec2, vec3, vec4, vertexIndex, hash } from "three/tsl";
 
 type N = any;
-export const LIFE: Record<string, any> = Object.fromEntries(Object.entries({ ao: 1, tone: 1, rough: 0, gloss: 1, eye: 1, pore: 1, wet: 1, bump: 1, cloth: 1, clothAo: 1, clay: 0, key: 1, crease: 1 }).map(([k, v]) => [k, uniform(v)]));
 /** id -> look. rough, sheen (cloth fuzz), wrap (light bleeding), fabric layer (-1 none), tile size m, normal gain. */
 export interface MatLook { colour: [number, number, number]; rough: number; sheen: number; wrap: number; layer: number; tile: number; gain: number }
 export const MATS = ["head", "arm", "eye", "shirt", "trousers", "vest", "vestback", "apron", "web", "leather", "sole", "hair", "metal", "button", "steel", "lace", "cap", "brow"];
@@ -132,10 +131,10 @@ export class CrowdMaterial extends THREE.MeshStandardNodeMaterial {
       const iris = tone.mul(fib).mul(mix(1.5, .75, smoothstep(2., 5.4, r))).mul(smoothstep(5.9, 5.0, r).mul(.75).add(.25)), white = vec3(.27, .235, .205).mul(mix(vec3(1), vec3(.62, .45, .40), smoothstep(7.5, 12.5, r)));
       const ey = mix(iris, white, smoothstep(5.2, 6.3, r)).mul(smoothstep(1.75, 2.15, r).mul(.97).add(.03)).mul(smoothstep(.60, .02, uv.y).mul(.72).add(.28));   // the upper lid and its lashes shade the ball
       const c = vA.rgb.toVar(), rgh = vA.w.toVar();
-      If(skin, () => { c.assign(mix(cA.rgb.mul(vA.rgb), cH.rgb.div(vec3(.42,.245,.165)).pow(LIFE.tone).mul(vec3(.42,.245,.165)).mul(.84), head.select(1, 0))); rgh.assign(mix(nA.b.mul(.7).add(.30), nH.b.mul(.85).add(.05), head.select(1, 0))); If(head.and(uv2.x.lessThan(-1.02)), () => {   // hairline: hairs of unequal length on the skin, then the colour of the mass behind them
+      If(skin, () => { c.assign(mix(cA.rgb.mul(vA.rgb), cH.rgb.mul(.84), head.select(1, 0))); rgh.assign(mix(nA.b.mul(.7).add(.30), nH.b.mul(.85).add(.13), head.select(1, 0))); If(head.and(uv2.x.lessThan(-1.02)), () => {   // hairline: hairs of unequal length on the skin, then the colour of the mass behind them
         const h = uv2.x.add(1).negate().mul(20).sub(6).toVar(), x = uv2.y.add(noise(uv2.y.mul(300), h.mul(.25)).mul(.0012)).toVar(), end = hash(x.div(.0009).floor()).mul(.45).add(noise(x.div(.0032), float(3)).mul(.55)).mul(15).sub(4);
         const one = smoothstep(-.8, .8, h.sub(end)), some = smoothstep(-1.6, 1.6, h.sub(noise(x.div(.0032), float(3)).mul(13).sub(3))), all = smoothstep(-3, 9, h), on = mix(mix(all, some, smoothstep(.004, .0016, wide2).mul(.35)), one, seen(.9).mul(.8)).mul(.93).toVar(); c.assign(mix(c, mix(vec3(.27, .165, .12), hairLook, .55), smoothstep(-3, 2, h).mul(.9)));   // the scalp in the map has the hair colour of the head, not of this man
-        c.assign(mix(c, hairLook.mul(.62), on)); rgh.assign(mix(rgh, .62, on)); }); }).ElseIf(eye, () => { c.assign(ey.mul(LIFE.eye)); rgh.assign(mix(.07, .22, smoothstep(5.5, 7, r))); }).ElseIf(hair, () => { rgh.assign(.78); const t = streaks.dot(vec3(.52, .36, .12)).toVar(); If(is("hair"), () => { c.assign(vA.rgb.mul(uv.x.mul(.4).add(.35)).mul(t.mul(2.3).add(.05).mul(is("hair").select(mass, float(1)))).mul(uv.y.mul(.5).add(.85))); rgh.assign(t.mul(-.2).add(.75)); }).Else(() => { c.assign(vA.rgb.mul(uv.x.mul(.7).add(.5)).mul(uv.y.mul(.4).add(.6)).mul(fab.g.mul(1.5).add(fab.r.mul(.5)).add(.55))); }); }).ElseIf(cloth, () => {
+        c.assign(mix(c, hairLook.mul(.62), on)); rgh.assign(mix(rgh, .62, on)); }); }).ElseIf(eye, () => { c.assign(ey); rgh.assign(mix(.07, .22, smoothstep(5.5, 7, r))); }).ElseIf(hair, () => { rgh.assign(.78); const t = streaks.dot(vec3(.52, .36, .12)).toVar(); If(is("hair"), () => { c.assign(vA.rgb.mul(uv.x.mul(.4).add(.35)).mul(t.mul(2.3).add(.05).mul(is("hair").select(mass, float(1)))).mul(uv.y.mul(.5).add(.85))); rgh.assign(t.mul(-.2).add(.75)); }).Else(() => { c.assign(vA.rgb.mul(uv.x.mul(.7).add(.5)).mul(uv.y.mul(.4).add(.6)).mul(fab.g.mul(1.5).add(fab.r.mul(.5)).add(.55))); }); }).ElseIf(cloth, () => {
         c.mulAssign(fab.b.mul(1.5).add(.25)); // single threads are lost beyond arm's length: the slubs and streaks of the cloth, four times coarser, still show
         c.mulAssign((texture(t.fabrics, uv.yx.div(vB.z.fract().max(.02).mul(4.3))) as N).depth(int(vB.z.max(0))).b.sub(.5).mul(.9).add(1)); If(sewn, () => {
           const amount = vL.w, place = m1.b.mul(1.5).clamp(), wear = m2.r, dirt = place.mul(stain.r.mul(1.4).add(.4)).mul(amount.mul(.95).add(.15)).toVar(); c.mulAssign(m2.g.mul(2)); const lum = c.dot(vec3(.3, .6, .1)); // light cloth goes dark where hands wipe; on dark cloth the same dirt is a pale, greasy film
@@ -149,29 +148,29 @@ export class CrowdMaterial extends THREE.MeshStandardNodeMaterial {
     })().toVar();
     const near = smoothstep(9, 2, dist);
     // creases of worn cloth, drawn near the visitor only; every man his own piece of them
-    const slack = id.equal(3).select(float(1), id.equal(4).select(float(.7), id.equal(7).select(float(.75), id.equal(5).select(float(.45), float(0))))).mul(smoothstep(11, 4, dist)).mul(LIFE.crease).toVar();
+    const slack = id.equal(3).select(float(1), id.equal(4).select(float(.7), id.equal(7).select(float(.75), id.equal(5).select(float(.45), float(0))))).mul(smoothstep(11, 4, dist)).toVar();
     const crease = Fn(() => { const o = vec3(.5).toVar(); If(slack.greaterThan(.01), () => { o.assign((texture(t.fabrics, uv.div(CREASED).add(vec2(own.mul(17.3).fract(), own.mul(53.9).fract()))) as N).depth(int(CREASES)).rgb); }); return o; })().toVar();
     // detail normal in a frame made from screen derivatives of position and uv
     const nrm = Fn(() => {
       const N0 = vNa.xyz.normalize().toVar(); N0.assign(hair.select(N0, frontFacing.select(N0, N0.negate())));
       const det = (coord: N, s: N) => { const dp1 = dFdx(positionWorld) as N, dp2 = dFdy(positionWorld) as N, d1 = dFdx(coord) as N, d2 = dFdy(coord) as N; const a = dp2.cross(N0), b2 = N0.cross(dp1); const T = a.mul(d1.x).add(b2.mul(d2.x)), B = a.mul(d1.y).add(b2.mul(d2.y)); const inv = max(T.dot(T), B.dot(B)).max(1e-20).inverseSqrt(); return T.mul(inv).mul(s.x).add(B.mul(inv).mul(s.y)); };
-      const sHead = nH.xy.mul(2).sub(1), sArm = nA.xy.mul(2).sub(1), sFab = fab.xy.mul(2).sub(1).mul(vB.w).mul(near), sMac = m1.xy.mul(2).sub(1).mul(2.4).mul(LIFE.cloth);
-      const cornea = eye.select(smoothstep(.56, .40, uv.length()).mul(.42), 0), grain = fab.xy.mul(2).sub(1).mul(smoothstep(2.4, .8, dist)).mul(.55).mul(LIFE.pore);
-      const dU = det(uv, eye.select(uv.div(uv.length().max(.01)).mul(smoothstep(0, .3, uv.length())).mul(cornea), skin.select(mix(sArm, sHead, head.select(1, 0)).mul(head.select(1.0, .85)).mul(LIFE.bump).add(grain), cloth.select(sFab, vec2(0))))), dM = det(uv2, is("hair").select(vec2(streaks.x.mul(.55).add(streaks.y.mul(.45)).sub(.5).mul(1.1), 0), cloth.and(sewn).select(sMac, vec2(0))));
+      const sHead = nH.xy.mul(2).sub(1), sArm = nA.xy.mul(2).sub(1), sFab = fab.xy.mul(2).sub(1).mul(vB.w).mul(near), sMac = m1.xy.mul(2).sub(1).mul(2.4);
+      const cornea = eye.select(smoothstep(.56, .40, uv.length()).mul(.42), 0), grain = fab.xy.mul(2).sub(1).mul(smoothstep(2.4, .8, dist)).mul(.55);
+      const dU = det(uv, eye.select(uv.div(uv.length().max(.01)).mul(smoothstep(0, .3, uv.length())).mul(cornea), skin.select(mix(sArm, sHead, head.select(1, 0)).mul(head.select(1.0, .85)).add(grain), cloth.select(sFab, vec2(0))))), dM = det(uv2, is("hair").select(vec2(streaks.x.mul(.55).add(streaks.y.mul(.45)).sub(.5).mul(1.1), 0), cloth.and(sewn).select(sMac, vec2(0))));
       const dC = det(uv, crease.xy.mul(2).sub(1).mul(slack).mul(.75));
       return N0.add(dU).add(dM).add(dC).normalize();
     })();
-    this.colorNode = vec4(mix(S.rgb.mul(crease.z.sub(.5).mul(slack).mul(.26).add(1)), vec3(.3), LIFE.clay), 1); this.roughnessNode = S.w.sub(skin.select(LIFE.rough, 0)).sub(skin.select(fab.b.sub(.5).mul(.25).mul(LIFE.pore), 0)).clamp(.05, 1); this.metalnessNode = is("metal").or(is("steel")).select(float(.9), float(0));
-    this.normalNode = (transformDirection as N)(nrm, cameraViewMatrix); this.aoNode = vAo.mul(vAo).mul(.35).add(vAo.mul(.65)).mul(hair.select(uv.y.mul(.45).add(.55), 1)).max(skin.select(.16, .36)).pow(skin.or(eye).select(LIFE.ao, LIFE.clothAo)); // cloth: in clips without a cloth simulation an armpit keeps the dark of a hanging arm; the true tenth percentile is about .3
+    this.colorNode = vec4(S.rgb.mul(crease.z.sub(.5).mul(slack).mul(.26).add(1)), 1); this.roughnessNode = S.w.sub(skin.select(fab.b.sub(.5).mul(.25), 0)).clamp(.05, 1); this.metalnessNode = is("metal").or(is("steel")).select(float(.9), float(0));
+    this.normalNode = (transformDirection as N)(nrm, cameraViewMatrix); this.aoNode = vAo.mul(vAo).mul(.35).add(vAo.mul(.65)).mul(hair.select(uv.y.mul(.45).add(.55), 1)).max(skin.select(.16, .36)); // cloth: in clips without a cloth simulation an armpit keeps the dark of a hanging arm; the true tenth percentile is about .3
     (this.userData as any).__defineGetter__("hallIrradiance", () => {
       const room = this.room; if (!room) return undefined;
       return Fn(() => {
         const n = (normalWorld as N).toVar(), p = probe(room, (positionWorld as N).add(n.mul(.12))), v = vec4(p[3].xyz.dot(n.mul(n)).add(1), n), E = max(vec3(p[0].dot(v), p[1].dot(v), p[2].dot(v)), 0).toVar(), d = side(p).toVar();
         const key = max(vec3(p[0].yzw.dot(d), p[1].yzw.dot(d), p[2].yzw.dot(d)), 0).mul(n.dot(d).max(0).mul(2)).min(E.mul(.92)), ao = this.aoNode as N, free = pow(vSee.max(.02), skin.select(vec3(.85, 1.02, 1.08), vec3(1))).div(max(ao, .16)).toVar();   // light that has gone through skin is red: so are the edges of its shadows
-        return mix(E, E.sub(key).add(key.mul(free)), vSee.greaterThanEqual(0).select(LIFE.key, 0)).mul(uLight);
+        return mix(E, E.sub(key).add(key.mul(free)), vSee.greaterThanEqual(0).select(float(1), float(0))).mul(uLight);
       })();
     });
-    this.wrapN = mix(vec3(vB.y), vec3(.14, .05, .03), skin.select(1, 0)); this.fuzzN = S.rgb.mul(vB.x).add(vB.x.mul(.02)); this.glossN = cloth.and(id.lessThan(9).or(is("cap"))).select(float(.3), skin.select(LIFE.gloss, hair.select(float(.3), float(1)))); void roughness;
+    this.wrapN = mix(vec3(vB.y), vec3(.14, .05, .03), skin.select(1, 0)); this.fuzzN = S.rgb.mul(vB.x).add(vB.x.mul(.02)); this.glossN = cloth.and(id.lessThan(9).or(is("cap"))).select(float(.3), skin.select(head.and(uv2.x.lessThan(-1.02)).select(float(.1), float(.5)), hair.select(float(.3), float(1)))); void roughness;
   }
   /** Threads shade each other: woven cloth throws back far less of a grazing light than a smooth coat of the same roughness. */
   override setupSpecular(b?: any): void { (MeshStandardNodeMaterialSetup as any).call(this, b); (specularColor as N).assign((specularColor as N).mul(this.glossN)); (specularColorBlended as N).assign((specularColorBlended as N).mul(this.glossN)); (specularF90 as N).assign(this.glossN); }

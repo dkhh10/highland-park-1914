@@ -9,7 +9,7 @@ const frac = (x: number) => x - Math.floor(x), noise = (n: number, k: number) =>
 const DOWN: Partial<Record<ClipName, number>> = { line_fit: .55, line_wrench: .6, line_low: .5, line_hammer: .5, frame_low: .5, bend_low: .5, kneel: .45, stand_wipe: .7, wait_wipe: .3, stand_hold: .2, carry: .15, push: .1, walk: .12, walk_fast: .12, rail_fit: .55, low_fit: .5, frame_fit: .5, line_tap: .55, frame_tap: .5, line_brace: .55, hold_load: .2, carry_side: .3, sit: .1 };
 
 /** Lids at rest: a man under a peak in window light, not one who stares. */
-const REST = 0.1;
+const REST = 0.04;
 const smooth = (a: number, b: number, x: number): number => { const u = Math.max(0, Math.min(1, (x - a) / (b - a))); return u * u * (3 - 2 * u); };
 /** Shut in 70 ms, open again in 190 ms. */
 const lid = (u: number): number => (u <= 0 || u >= 0.26 ? 0 : u < 0.07 ? smooth(0, 0.07, u) : 1 - smooth(0.07, 0.26, u));

@@ -10551,3 +10551,23 @@ Over the empty floor of 1914 the lines of 1913 return for 3 s, labelled by year,
 ### D381: films show no keys (2026-12-28)
 
 `?keys=0` hides all key hints; `tools/stage_shot.ts --story` sets it, `--keys` brings them back. The live page keeps them.
+
+### D397: why the men looked like dolls (2026-12-28)
+
+Shown one at a time on the story hero (`renders/dev/fe/faces/causes_*.jpg`). (1) **Light:** the hall's stored light was dimmed evenly on a face; even in grey clay no peak, brow or nose cast a shadow. (2) **Skin colour:** one even orange tone; stronger contrast in the map gave the largest single gain. (3) **Eyes:** light whites, bright blue iris, lids wider open than in the scan. Little effect alone: roughness, three times the normal map, darker corners. The scanned head shapes are not the limit and stay.
+
+### D398: a face shades itself (2026-12-28)
+
+Every point of a head carries which directions it can see (16 numbers, `crewheads.py`), and the main direction of the window light is taken away where peak, brow or nose stand before it. Only within the two nearest levels of detail. It costs no texture and no shadow map. Alone its effect is moderate.
+
+### D399: skin in patches, dull; eyes grey (2026-12-28)
+
+Maps repainted for all twelve heads: red nose and cheeks, dark under the eyes, folds, denser stubble. Red and shine were then cut back: full shine laid a violet film on men against the window and a grey fringe under the hair (proved by switching it off). The eyes are brown, hazel or grey-blue, shaded by the lid. Invented, no portrait used; the base stays the CC0 skins of S160.
+
+### D400: creases, and no dent at the badge (2026-12-28)
+
+The dark dent was light worked out for the badge and smeared over the wide triangles of the shirt beneath; the cloth there now takes the light of the cloth around (`packcrew.ts`). One tiling layer of creases (`creases.py`), on shirts, vests and trousers near the visitor only.
+
+### D401: where a man looks (2026-12-28)
+
+Eyes first, head after, and mostly a blink with it. A man at work looks up for about a second every 8 to 15 s to somebody near or to the next car, never with a part in his hands. Nobody looks up towards the visitor, and where eyes would meet his they drop. Times are estimates. Nothing is said about work or breaks (D253 holds).
