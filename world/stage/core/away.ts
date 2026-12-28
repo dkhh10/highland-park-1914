@@ -10,7 +10,7 @@ import type { Layout, SimEvent, Snapshot, ViewState } from "../../../sim/src/ind
 import type { Year } from "../contract";
 import { Agent } from "./agent";
 import { ChoreoA, type ParamLike } from "./choreoA";
-import { ChoreoB } from "./choreoB";
+import { ChoreoB, OFF } from "./choreoB";
 import { Director } from "./director";
 import { SHADE, stepOf, sunny, unseen, type Need, type StepKey } from "./need";
 import { B, HALL } from "./plan";
@@ -85,8 +85,6 @@ const ORDER: Record<Year, readonly StepKey[]> = { "1913": ["axles", "wheels", "m
 export const later = (y: Year, a: StepKey, b: StepKey): boolean => ORDER[y].indexOf(a) > ORDER[y].indexOf(b);
 /** Whoever takes a finished car out is so near that he is seen coming (m), or has his hands on it. */
 const COMES = 4.5;
-/** 1914: the driver waits beside his car until the chain lets it go (F183): only so near the end of it (m, some 12 s) is it taken out at once. Estimate. */
-const OFF = 0.35;
 export function takenSoon(n: Need, d: Pick<Director, "choreo">): boolean { return n.part === "out" && (n.out === "hands" || n.out === "rolls" || n.out === "parked" || n.year === "1914" && n.out === "pushed" || (n.out === "comes" && !(n.year === "1914" && n.z - (B.southZ - B.chainEndM) > OFF) && n.fit.length > 0 && n.fit.every((m) => { const a = d.choreo.agents.get(m); return !!a && Math.hypot(a.x - n.x, a.z - n.z) < COMES; }))); }
 
 /** What runs in the worker (plant.worker.ts): the simulation as in sim/worker/worker.ts, and the seek of YearSim (simhost.ts) without the page. */
