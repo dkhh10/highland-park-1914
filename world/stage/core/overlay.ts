@@ -39,6 +39,10 @@ export const overlay = {
   /** Seconds of simulated time drawn since the beginning. */
   drawn: 0,
   uShown: uniform(0),
+  /** How far the hall goes dim for them; as much as they are shown, unless the story says otherwise. */
+  uDusk: uniform(0) as { value: number },
+  /** The story: where the visitor himself walks, for his own line; null: he draws none. */
+  you: null as { x: number; z: number } | null,
   /** What is shown of the one, of his gang, of all others. */
   uPart: [uniform(1), uniform(0), uniform(0)] as { value: number }[],
   /** The story (story/): no lines of cars; the lines of this year stay as they are while the other one is shown; how much paler, and so brighter, than the others the line of the one is. */
@@ -53,7 +57,7 @@ export const overlay = {
   ease(dt: number, y: Year, paused = false): void {
     const k = dt / (this.on ? 0.8 : 0.7);
     this.shown = Math.max(0, Math.min(1, this.shown + (this.on ? k : -k)));
-    this.uShown.value = this.shown * this.shown * (3 - 2 * this.shown);
+    this.uDusk.value = this.uShown.value = this.shown * this.shown * (3 - 2 * this.shown);
     if (this.on && !paused) this.t += dt;
     [STORY[y].gang, STORY[y].hall].forEach((from, i) => { if (this.t >= from) this.uPart[i + 1].value = Math.min(1, this.uPart[i + 1].value + dt / 0.8); });
   },

@@ -12,21 +12,23 @@ export type Pace = readonly [s: number, rate: number];
 export interface Scene {
   id: string;
   year: Year;
-  /** Length (s). A scene the visitor walks through himself may end sooner: `until`. */
+  /** Length (s). */
   seconds: number;
-  /** From which second of the plant on (after its opening state), and how fast. `lead`: how the choreography gets there (simhost.ts, seek). */
-  plant: { from: number; pace: readonly Pace[]; lead?: [secs: number, step: number] };
-  /** The way of the eye; or a function of the picture, to go along with somebody; or null: the visitor walks by himself, from where he is. In the first two he may turn his head. */
+  /** From which second of the plant on (after its opening state; without: from where the scene before has left it, so that nothing is left out), and how fast. `lead`: how the choreography gets there (simhost.ts, seek). */
+  plant: { from?: number; pace: readonly Pace[]; lead?: [secs: number, step: number] };
+  /** The way of the eye; or a function of the picture, to go along with somebody; or null: the visitor walks, from where he is, by himself or led along with the hero (walk.ts). He may always turn his head. */
   camera: readonly Mark[] | ((s: number, f: StageFrame) => { at: Pose; fov: number }) | null;
-  until?: (f: StageFrame, visitor: { x: number; z: number }, s: number) => boolean;
+  /** The first so many seconds the eye goes over from where it was into its way. */
+  join?: number;
   /** Seconds in which this scene comes through the one before; without: a cut. Its first mark should be the last one of the scene before, or two places are seen through each other. */
   dissolve?: number;
   /** Men, cars and parts go, and only the hall and the paths of light stay: when, and in how long. */
   empty?: { at: number; over: number };
   /** The scene begins with the empty hall; men, cars and parts come: when, and in how long. */
   fill?: { at: number; over: number };
-  /** Paths of light: from when on they are drawn, whose is the brighter one, when all others join in, when they fade. A scene without this lets those of the scene before fade: `linesFade`, from when and in how long. */
-  lines?: { from: number; one: string; gang?: string[]; all: number };
+  /** Paths of light, always of everybody. `record`: from this second of the plant on they are taken down, seen or not. When they come (from `show[0]` on, in `show[1]` seconds); when those of the others join the hero's and the visitor's own; how dim the hall goes (0..1). */
+  lines?: { record?: number; show: readonly [at: number, over: number]; others?: readonly [at: number, over: number]; dusk: number };
+  /** When they go again. Those of the year before stay until then on the floor of the next. */
   linesFade?: { at: number; over: number };
   /** One short sentence at most. */
   words?: { at: number; big: string; small: string; secs: number };
@@ -54,3 +56,9 @@ export function along(K: readonly (readonly number[])[], s: number): number[] {
   return K[i].slice(1).map((p, n) => { const c = n + 1; return (2 * u ** 3 - 3 * u * u + 1) * p + (u ** 3 - 2 * u * u + u) * h * slope(i, c) + (3 * u * u - 2 * u ** 3) * K[i + 1][c] + (u ** 3 - u * u) * h * slope(i + 1, c); });
 }
 export const towards = (e: readonly number[], a: readonly number[]): Pose => [e[0], e[1], e[2], Math.atan2(-(a[0] - e[0]), -(a[2] - e[2])), Math.atan2(a[1] - e[1], Math.hypot(a[0] - e[0], a[2] - e[2]))];
+/** A pace made of stretches: so many seconds as in life, or so many seconds in which the plant goes on by so much (s), gathering and losing speed at both ends. `at`: seconds into the scene and pace at which it begins. */
+export function stretches(list: readonly (number | readonly [seconds: number, on: number])[], at = 0, ramp = 0.5): Pace[] {
+  const out: Pace[] = [[at, 1]]; let s = at;
+  for (const q of list) { if (typeof q === "number") { s += q; out.push([s, 1]); continue; } const [T, D] = q, R = (D - ramp) / (T - ramp); out.push([s + ramp, R], [s + T - ramp, R], [s + T, 1]); s += T; }
+  return out;
+}

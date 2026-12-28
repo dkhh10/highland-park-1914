@@ -12,7 +12,7 @@ import { overlay } from "../core/overlay";
 const { Fn, attribute, cameraProjectionMatrix, cameraViewMatrix, clamp, exp, float, ivec2, length, max, min, mix, positionGeometry, screenCoordinate, select, smoothstep, uniform, varyingProperty, vec2, vec3, vec4 } = TSL as any;
 
 /** Pieces kept per year; the oldest give way. */
-const RING = 1 << 16, LIVE = 1024, STRIDE = 12;
+const RING = 1 << 17, LIVE = 1024, STRIDE = 12;
 /** A new piece after so many ms and metres; faster than JUMP (m/s) is not a walk but a new place. */
 const BEAT = 400, STEP = 0.08, JUMP = 5;
 /**
@@ -21,10 +21,10 @@ const BEAT = 400, STEP = 0.08, JUMP = 5;
  */
 const FLOOR = 0.015, DASH = { up: 1.32, ahead: 0.32, long: 0.05 }, WIDE = { man: 0.008, car: 0.014 }, FINE = 0.00125, HALO = 7;
 /** Colours after exposure. One for men, one for cars: at the feet, on the car and on the line alike. */
-const MAN: [number, number, number] = [1.0, 0.40, 0.035], CAR: [number, number, number] = [0.16, 0.52, 1.0], ONE: [number, number, number] = [1.6, 1.15, 0.5];
+const MAN: [number, number, number] = [1.0, 0.40, 0.035], CAR: [number, number, number] = [0.16, 0.52, 1.0], ONE: [number, number, number] = [1.6, 1.15, 0.5], YOU: [number, number, number] = [0.12, 0.95, 1.7];
 
-/** Whose line it is: 0 the one it begins with, 1 his gang (or the men at that car), 2 all others. */
-type Part = 0 | 1 | 2;
+/** Whose line it is: 0 the one it begins with, 1 his gang (or the men at that car), 2 all others, 3 the visitor's own (the story). */
+type Part = 0 | 1 | 2 | 3;
 interface Lamp { x: number; y: number; z: number; t: number; seen: number; part: Part; car: boolean }
 
 class Web {
@@ -53,7 +53,7 @@ class Web {
   }
 }
 function write(d: Float32Array, i: number, x0: number, y0: number, z0: number, x1: number, y1: number, z1: number, t: number, l: { part: Part; car: boolean }, wide = 1): void {
-  d.set([x0, y0, z0, t, x1, y1, z1, 0, l.car ? 1 : 0, (l.car ? WIDE.car : WIDE.man) * wide * (l.part === 0 ? 1.7 : 1), l.part, 0], i * STRIDE);
+  d.set([x0, y0, z0, t, x1, y1, z1, 0, l.car ? 1 : 0, (l.car ? WIDE.car : WIDE.man) * wide * (l.part === 0 || l.part === 3 ? 1.7 : 1), l.part, 0], i * STRIDE);
 }
 function mesh(shape: THREE.BufferGeometry, buf: THREE.InstancedInterleavedBuffer, mat: THREE.Material): THREE.Mesh {
   const g = new THREE.InstancedBufferGeometry();
@@ -70,7 +70,7 @@ export function createModule(): StageModule {
   const liveData = new Float32Array(LIVE * STRIDE), feetData = new Float32Array(LIVE * STRIDE), root = new THREE.Group(), size = new THREE.Vector2();
   const uNow = uniform(0), uFocal = uniform(1000), near = 0.12, far = 420;
 
-  const part = (k: any) => select(k.lessThan(0.5), overlay.uPart[0], select(k.lessThan(1.5), overlay.uPart[1], (overlay.uPart[2] as any).mul(0.8)));
+  const his = (k: any) => k.lessThan(0.5).or(k.greaterThan(2.5)), part = (k: any) => select(his(k), overlay.uPart[0], select(k.lessThan(1.5), overlay.uPart[1], (overlay.uPart[2] as any).mul(0.8)));
   const base = (name: string, piped: boolean) => {
     const m = new THREE.NodeMaterial();
     m.name = name;
@@ -86,7 +86,7 @@ export function createModule(): StageModule {
     return (smoothstep(z.mul(0.012).add(0.22), z.mul(0.012).add(0.05), z.sub(zs)) as any);
   };
   /** The line of the one, when it is to stand out: nearly white gold. */
-  const own = (C: any) => mix(ink(C.x), vec3(...ONE), select(C.z.lessThan(0.5), overlay.uOne as any, float(0)));
+  const own = (C: any) => mix(ink(C.x), select(C.z.lessThan(0.5), vec3(...ONE), vec3(...YOU)), select(his(C.z), overlay.uOne as any, float(0)));
   const ink = (car: any) => mix(vec3(...MAN), vec3(...CAR), car);
 
   function lines(piped: boolean): THREE.NodeMaterial {
@@ -101,7 +101,7 @@ export function createModule(): StageModule {
       const a1 = cut(a, b).toVar(), b1 = cut(b, a).toVar();
       const px = (p: any) => { const c = cameraProjectionMatrix.mul(vec4(p, 1)); return c.xy.div(c.w).mul(overlay.uOut).mul(0.5); };
       const pa = px(a1).toVar(), pb = px(b1).toVar(), d = pb.sub(pa).toVar(), L = length(d).toVar(), dir = select(L.greaterThan(0.01), d.div(L.max(0.01)), vec2(1, 0)).toVar();
-      const most = overlay.uOut.y.mul(FINE).mul(select(C.z.lessThan(0.5), (overlay.uOne as any).mul(0.9).add(1.6), float(1))).mul(overlay.uBold as any).toVar(), wide = C.y.mul(overlay.uBold as any).toVar(), ra = min(wide.mul(uFocal).div(a1.z.negate()), most).toVar(), rb = min(wide.mul(uFocal).div(b1.z.negate()), most).toVar(), R = max(ra, rb).max(0.7).mul(HALO).add(1.5).toVar(), u = s.x.mul(0.5).add(0.5).toVar();
+      const most = overlay.uOut.y.mul(FINE).mul(select(his(C.z), (overlay.uOne as any).mul(0.9).add(1.6), float(1))).mul(overlay.uBold as any).toVar(), wide = C.y.mul(overlay.uBold as any).toVar(), ra = min(wide.mul(uFocal).div(a1.z.negate()), most).toVar(), rb = min(wide.mul(uFocal).div(b1.z.negate()), most).toVar(), R = max(ra, rb).max(0.7).mul(HALO).add(1.5).toVar(), u = s.x.mul(0.5).add(0.5).toVar();
       const at = mix(pa, pb, u).add(dir.mul(s.x.mul(R))).add(vec2(dir.y.negate(), dir.x).mul(s.y.mul(R)));
       vAt.assign(vec4(mix(R.negate(), L.add(R), u), s.y.mul(R), L, 0));
       vWide.assign(vec4(ra, rb, a1.z.negate(), b1.z.negate()));
@@ -184,6 +184,7 @@ export function createModule(): StageModule {
         tail(l, m.x, FLOOR, m.z);
         if (k < LIVE) { write(feetData, k, m.x, FLOOR, m.z, 0, 0, 0, 0, l); feetData[k++ * STRIDE + 9] = p === 0 ? 0.62 : 0.42; }
       }
+      if (overlay.you) { const { x, z } = overlay.you, l = follow(w, "you", x, FLOOR, z, t, 3, false); tail(l, x, FLOOR, z); if (k < LIVE) { write(feetData, k, x, FLOOR, z, 0, 0, 0, 0, l); feetData[k++ * STRIDE + 9] = 0.5; } }
       if (overlay.cars) for (const c of f.cars) {
         const s = Math.sin(c.heading), q = Math.cos(c.heading), x = c.x + s * DASH.ahead, z = c.z + q * DASH.ahead, y = c.y + DASH.up, p: Part = F && c.id === F.one ? 0 : 2;
         tail(follow(w, c.id, x, y, z, t, p, true), x, y, z);

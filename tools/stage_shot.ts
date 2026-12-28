@@ -154,9 +154,10 @@ try {
     await page.evaluate((n) => (window.__stage as any).story(true, n), Number(arg("scene", "0"))); await listen(page);
     let n = 0; for (let on = true; on && n / fps < until; n++) {
       const r = await page.evaluate(async ({ sub, fps }) => { const s = window.__stage! as any; let r = await s.story(); for (let k = 0; k < sub && r; k++) { await s.step(1000 / fps / sub); r = await s.story(); } await s.wait(); return r; }, { sub, fps }); on = !!r;
-      if (r && n % fps === 0 && has("log")) console.log(`${(n / fps).toFixed(0)} s: ${r.scene} ${r.s.toFixed(1)}, plant ${r.plant.toFixed(1)} x${r.rate.toFixed(1)}`);
+      if (r && n % fps === 0 && has("log")) console.log(`${(n / fps).toFixed(0)} s: ${r.scene} ${r.s.toFixed(1)}, plant ${r.plant.toFixed(1)} x${r.rate.toFixed(1)}  ${await page.evaluate(() => { const l = (window as any).__stageLive(); return `at ${l.x.toFixed(1)},${l.z.toFixed(1)}, hero ${l.hero}`; })}`);
       if (r && n / fps >= begin) await ff.add(await page.screenshot({ type: "jpeg", quality: 95 }));
     }
+    for (let k = 0; k < Number(arg("after", "0")) * fps; k++, n++) { await page.evaluate(async ({ sub, fps }) => { const s = window.__stage!; for (let k = 0; k < sub; k++) await s.step(1000 / fps / sub); await s.wait(); }, { sub, fps }); await ff.add(await page.screenshot({ type: "jpeg", quality: 95 })); } // the free walk that follows
     await ff.end(); console.log(`${name}, ${(n / fps).toFixed(1)} s`); await sound(page, name.replace(/\.\w+$/, ".mp4"), begin); years.length = 0;
   }
   if (has("ride")) {
@@ -188,7 +189,7 @@ try {
       for (let on = true; on && n / fps < until; n++) {
         const r = await page.evaluate(async ({ sub, fps }) => { const s = window.__stage!; let r = await s.ride(); for (let k = 0; k < sub && r; k++) { await s.step(1000 / fps / sub); r = await s.ride(); } await s.wait(); return r; }, { sub, fps });
         on = !!r;
-        if (r && n % fps === 0 && has("log")) console.log(`${(n / fps).toFixed(0)} s: ${r.year} ${r.plant.toFixed(1)} x${r.rate.toFixed(1)}`);
+        if (r && n % fps === 0 && has("log")) console.log(`${(n / fps).toFixed(0)} s: ${r.year} ${r.plant.toFixed(1)} x${r.rate.toFixed(1)}  ${await page.evaluate(() => { const l = (window as any).__stageLive(); return `at ${l.x.toFixed(1)},${l.z.toFixed(1)}, hero ${l.hero}`; })}`);
         if (n / fps >= begin) { await ff.add(await jpeg()); if (bare) { await hud(false); await bare.add(await jpeg()); await hud(true); } }
       }
       await ff.end(); await bare?.end();
