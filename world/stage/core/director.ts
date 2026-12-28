@@ -41,9 +41,9 @@ export class Director {
   }
   /** On beats (beat.ts) up to t: `state` brings the simulation up to a step before it is made. The picture lies between the last two steps. */
   onBeats(t: number, b: Beats, state: (t: number) => void, speed: number, paused: boolean, dtWall: number): StageFrame {
-    const c = this.choreo; if (this.last < 0) { this.last = t; c.frame(t, 0); this.was = null; }
+    const c = this.choreo; if (this.last < 0) { this.last = t; c.frame(t, 0, true, true); this.was = null; }
     const steps: number[] = []; for (let n = b.after(this.last, "step"); n <= t + 0.01; n = b.after(n, "step")) steps.push(n);
-    steps.forEach((n, i) => { state(n); if (i === steps.length - 1) this.was = this.still(); c.frame(n, (n - this.last) / 1000, i >= steps.length - 2); this.last = n; });
+    steps.forEach((n, i) => { state(n); if (i === steps.length - 1) this.was = this.still(); c.frame(n, (n - this.last) / 1000, i >= steps.length - 2, true); this.last = n; });
     const f = this.picture(speed, paused, dtWall, this.heard(speed)), w = this.was; f.t = t; if (!w) return f;
     const next = b.after(this.last, "step"), k = Math.max(0, Math.min(1, (t - this.last) / (next - this.last))), mix = (p: number, q: number) => p + (q - p) * k, turn = (p: number, q: number) => p + Math.atan2(Math.sin(q - p), Math.cos(q - p)) * k;
     const go = <T extends { x: number; z: number; heading: number }>(m: T, o: Place | undefined): T => (!o || Math.hypot(m.x - o.x, m.z - o.z) > 0.9 ? { ...m } : { ...m, x: mix(o.x, m.x), z: mix(o.z, m.z), heading: turn(o.heading, m.heading) });

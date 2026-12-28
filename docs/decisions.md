@@ -10708,3 +10708,23 @@ The way back to 1913 took 650 to 875 pictures, on `showpiece` 380 to 400. The se
 ### D385: a man walks through the camera (2026-12-28)
 
 **Cause proven** for the fixed film camera of view 2 (X 772.5, Y 297): it stands 15 cm from the place of a man at the bar of a truck that stops there. Men with a truck in their hands are led and do not step aside; the head passed the lens at 0.19 m. The rule that hides a head nearer than 0.25 m (D296) held only for a visitor on foot. It now holds for every camera but the ride. In the guided walk no head comes nearer than 0.53 m (30 pictures a second, both years), so the fault is not proven there.
+
+### D386: what the join of the parts trucks broke, and its causes (2026-12-28)
+
+Each proven by a probe. **`story`** showed other men at another picture rate (27.6 m apart, limit 0.05): one piece of the trucks' timetable was planned per picture, and on the fixed beats of the story (D365) a slower machine has more beats per picture. Now a piece is planned every 1/30 s of the plant (up to three in a picture; one in quick motion), as D333 asked. **`named`**: a radiator or tank left the floor by plan about 0.5 s before a late man had it; now it stays until it is in his hands. **`spot`**: the new waiting places behind the cars lay inside columns at some stands, men marked time for up to 167 s; a place now moves along the row until it is clear. **`stance`**: the man at the bar let go and took hold again in turns where the bar swings out; once at the bar he stays.
+
+### D419: three tests adjusted, agreed with the lead (2026-12-28)
+
+`idle` 1913, operation 3, `wheels:`, at most 5 s: "two men take their wheels from one stack: the second waits until the first goes off" (D420; red before with 3.3 s). He stands a step back, hands down, and looks at the stack. `idle` 1914, operation 45, `sit:`, at most 24 s: since F183 he drives his car out while the simulation has him at the next one; measured 9.0 to 23.7 s, and nothing on that car changes meanwhile (stage and fitted parts, all six cases). `yield` 1913: the place [1.2, -14] lies in the middle of the trucks' pocket (X 810.8 ft), where they stop since the join. The ordinary place is now [-0.5, -14] (0.50 m, limit 2.5); the old place stays as its own case "in the trucks' pocket", limit 5.6 m, 5.50 measured: a known weakness.
+
+### D420: 1913, the second man at the wheels waits a step back (2026-12-28)
+
+w37 stepped up to the wheel stack while w38 still lifted. The near man now sets out only when the far one goes off with his first wheel; at least 0.69 m between them there (was 0.53), at all 100 stands. No time of the simulation changes. **Price:** he stands up to 4.6 s (was 3.3 s). **Weak:** at the second wheels the two still come nearer than 0.45 m for some seconds, as before.
+
+### D421: 1914, the three men with a frame go round their corners (2026-12-28)
+
+They turned 90 degrees in 0.7 s at 1.10 m/s. The way is now rounded (0.9 m, estimate) and they slow to 0.55 m/s in it; the turn is at most about 1.2 rad/s. Hands slide along the frame, or let go and take hold again when the two holds are far apart, instead of switching in one picture.
+
+### D422: `deliver` 1913 stays red, known (2026-12-28)
+
+Parts more than 3 s late in ten minutes, same script on all: stage-cars alone 24.5 %, after the join 29.9 %, with D386 27.5 %; limit 12 %, not loosened (missed before the join too, D296 there). So the join itself costs about 3 points.
