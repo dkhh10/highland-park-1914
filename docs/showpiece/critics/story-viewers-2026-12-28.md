@@ -16,12 +16,15 @@ Both already knew of the moving line and saw "Ford" in the folder name, which ma
 ## Second showing: whole story, 109 s (film `story_3a2616bb.mp4`, 28 Dec, 04:00)
 
 Five fresh viewers, agents, no knowledge of the project, picture sheets at 2 a second with text, no sound. Goal (D360): four of five say
-unprompted what changed and why it mattered. First four reports:
+unprompted what changed and why it mattered.
 
-- **Understood: 4 of 4.** All: 1913 the cars stand and the men walk, 1914 the cars come to the men. All would send it on.
-- **Best moment, 4 of 4:** people and cars vanish, only the tangle of paths is left, then the rails.
-- **Weak, 4 of 4:** walk behind him too long, he gets lost; blue line not explained; the 1914 wheel job repeats too often; stiff, doll-like faces at the start; fast time smears people into ghosts.
-- **Weak, 3 of 4:** note about the men who bring parts too small, two doubt the fairness; in 1914 the wheel is never seen going on.
-- **Missing, 2 of 4:** how much faster it got. Stays closed until the holdout judgement.
+- **Understood: 5 of 5.** All: 1913 the cars stand and the men walk, 1914 the cars come to the men. All would send it on.
+- **Best moment, 5 of 5:** people and cars vanish, only the tangle of paths is left, then the rails.
+- **Weak, 5 of 5:** walk behind him too long; the 1914 wheel job repeats too often; stiff, doll-like faces.
+- **Weak, 4 of 5:** he gets lost in the crowd; blue line not explained; fast time smears people into ghosts.
+- **Weak, 3 of 5:** note about the men who bring parts too small, two doubt the fairness; in 1914 the wheel is never seen going on.
+- **Missing, 3 of 5:** how much faster it got. Stays closed until the holdout judgement.
+
+- **One viewer:** not clear who "him" is; stacks of wheels look like one white tube.
 
 They are agents who see stills, not people who see a film: a real friend may judge otherwise.
