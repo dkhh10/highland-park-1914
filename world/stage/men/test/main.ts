@@ -30,7 +30,7 @@ spec.forEach((s, i) => {
   if (Number.isNaN(Number(a))) { o = outs.findIndex(([p]) => p.name === a); h = heads.findIndex(([p]) => p.name === "head_" + b); let m = n; const same = (x: any) => x.outfit === o; for (let k = 0; k < 400; k++) { const y = castOf(k * 7 + i, w); if (same(y)) { m = k * 7 + i; c.tints = y.tints; break; } } void m; const t = w.heads[h].tone; c.tints[3] = [...t.map((x, j) => x / [.45, .275, .195][j]), 1]; }
   list.push({ n, o, h, clip: clip as ClipName, heading: Number(head), x: (i - (spec.length - 1) / 2) * gap, z: 0, slot: -1, tints: c.tints, scale: Number.isNaN(Number(a)) ? 1 : c.scale });
 });
-const face = new Float32Array(8);
+const face = new Float32Array(12);
 api.face = null; api.tris = () => crowd.triangles;
 const frame = async (t: number, _dt: number) => { crowd.begin(); for (const m of list) { const p = outs[m.o][0], d = Math.hypot(m.x - cam.position.x, 1.2 - cam.position.y, m.z - cam.position.z), l = force ? Number(force) : lodAt(d), ph = t / CLIPS[m.clip].seconds + m.n * .137, slot = crowd.put(p.body, outs[m.o][1], { x: m.x, y: 0, z: m.z, heading: m.heading, scale: m.scale, lx: 0, lz: 0 }, [{ clip: m.clip, phase: ph, w: 1 }], api.face ?? faceOf(m.n, t, m.clip, face), m.tints, l < 3); for (const k of [outs[m.o][1], heads[m.h][1]]) { crowd.draw(k, l, slot, m.slot < 0 ? slot : m.slot); crowd.draw(k, 1, slot, slot, true); } const tl = TOOLS[m.clip] ? crowd.parts.findIndex((q) => q.name === (TOOLS[m.clip] === "rag" ? `rag_${p.body}` : TOOLS[m.clip])) : -1; if (tl >= 0) crowd.draw(tl, l, slot, slot); m.slot = slot; } crowd.end(); };
 let last = 0;

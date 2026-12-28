@@ -125,8 +125,8 @@ headwear) and at times a tool. `assets/stage/men/crowd.bin` holds all of them; `
   (`crowdMaterial.ts`) with the maps as texture arrays. Ten outfits are ten ranges, not ten objects.
 - Two render objects: the men, and their shadows on `SHADOW_LAYER`. Each issues one indirect draw per part and LOD
   that is in use.
-- Everything a man needs in a frame is one block of 181 rows (vec4) in one palette buffer: 54 bones and one tool x 3, 32 cloth
-  weights, 8 face weights, place, head offset, 4 colour factors. The buffer is a ring of five full frames, so a
+- Everything a man needs in a frame is one block of 182 rows (vec4) in one palette buffer: 54 bones and one tool x 3, 32 cloth
+  weights, 8 face weights, place, head offset, 4 colour factors, 4 more face weights. The buffer is a ring of five full frames, so a
   block stays readable for three frames: the last one serves motion vectors, and a man who stands 18 m or more away is
   worked out only every second or third frame and drawn from his last block in between. Who walks moves in every frame.
 - The instance attribute is four numbers: block now, block of the last frame, part, number of movements to read.
@@ -143,7 +143,7 @@ headwear) and at times a tool. `assets/stage/men/crowd.bin` holds all of them; `
     crowdclips.py A B C D        clips of the four bodies
     crowdclips.py extra A B C D  later clips and all marks, without touching the simulated clips
     wardrobe.py <outfit> <clip>  cloth simulation, about 100 s each
-    crewheads.py                 twelve heads: mesh, eight face movements, maps
+    crewheads.py                 twelve heads: mesh, twelve face movements, maps
     crew.py bodies | outfit <names> | tools | list | pictures
     npx tsx world/blender/stage/men/packcrew.ts
 
@@ -162,7 +162,7 @@ stay planted; he leans after the moving car with his hands on the work and then 
 drives is drawn exactly at the choreography's place, because the cars module draws the part there.
 
 **Who a man is.** `cast.ts` deals outfit and head by worker number, the same in both years and for the whole run: men
-whose numbers differ by up to 3 share neither, and heads made for the stout body stay on it. `face.ts` gives eight
+whose numbers differ by up to 3 share neither, and heads made for the stout body stay on it. `face.ts` gives twelve
 weights as a pure function of number, time and clip.
 
 **Two traps, both met here.**

@@ -10734,6 +10734,57 @@ They turned 90 degrees in 0.7 s at 1.10 m/s. The way is now rounded (0.9 m, esti
 ### D422: `deliver` 1913 stays red, known (2026-12-28)
 
 Parts more than 3 s late in ten minutes, same script on all: stage-cars alone 24.5 %, after the join 29.9 %, with D386 27.5 %; limit 12 %, not loosened (missed before the join too, D296 there). So the join itself costs about 3 points. Tried once: 14 s in hand on the first way instead of 8 (leave earlier, same pace): 28.5 %, no gain, not taken.
+### D397: why the men looked like dolls (2026-12-28)
+
+Shown one at a time on the story hero (`renders/dev/fe/faces/causes_*.jpg`). (1) **Light:** the hall's stored light was dimmed evenly on a face; even in grey clay no peak, brow or nose cast a shadow. (2) **Skin colour:** one even orange tone; stronger contrast in the map gave the largest single gain. (3) **Eyes:** light whites, bright blue iris, lids wider open than in the scan. Little effect alone: roughness, three times the normal map, darker corners. The scanned head shapes are not the limit and stay.
+
+### D398: a face shades itself (2026-12-28)
+
+Every point of a head carries which directions it can see (16 numbers, `crewheads.py`), and the main direction of the window light is taken away where peak, brow or nose stand before it. Only within the two nearest levels of detail. It costs no texture and no shadow map. Alone its effect is moderate.
+
+### D399: skin in patches, dull; eyes grey (2026-12-28)
+
+Maps repainted for all twelve heads: red nose and cheeks, dark under the eyes, folds, denser stubble. Red and shine were then cut back: full shine laid a violet film on men against the window and a grey fringe under the hair (proved by switching it off). The eyes are brown, hazel or grey-blue, shaded by the lid. Invented, no portrait used; the base stays the CC0 skins of S160.
+
+### D400: creases, and no dent at the badge (2026-12-28)
+
+The dark dent was light worked out for the badge and smeared over the wide triangles of the shirt beneath; the cloth there now takes the light of the cloth around (`packcrew.ts`). One tiling layer of creases (`creases.py`), on shirts, vests and trousers near the visitor only.
+
+### D401: where a man looks (2026-12-28)
+
+Eyes first, head after, and mostly a blink with it. A man at work looks up for about a second every 8 to 15 s to somebody near or to the next car, never with a part in his hands. Nobody looks up towards the visitor, and where eyes would meet his they drop. Times are estimates. Nothing is said about work or breaks (D253 holds).
+
+### D423: skin even in the small, different in the large (2026-12-28)
+
+The ash, rash and burnt patches of round 1 came from the colour map: noise and scan detail of 2 to 12 mm, made 1.6 times stronger, and a blue-grey beard. Proved by evening out one thing at a time: only the colour map takes the patches away, relief and shine hardly count. Now only wide zones differ (cheeks, nose, forehead, beard, sockets, hollows), and pores below 1 mm. The beard is brown, not grey.
+
+### D424: what a face does (2026-12-28)
+
+Twelve face movements instead of eight; new are inner brows, strain, one corner of the mouth, pushed-up lip. Each head has its own face at rest (young, tired, stern; never the same on both sides). Work draws the brows down, a load strains them, bright windows make men squint, and eyes rest on the hand, the part or the man looked at. Chest and shoulders breathe, hardly under a load and faster after it. A waiting man only moves his face, he gets no work (D253). All sizes and times are estimates.
+
+### D425: hair lies in one direction (2026-12-28)
+
+Hair looked like a painted cap for three reasons: the combing direction turned half way down the head, the mass was 6 mm thick, and its edge had another colour than the hairs on the skin. Now it is combed from forehead to nape round one line that leaves the head outside the hair. Bare heads have thicker locks and a parting, the hairline wavers, and the edge has one colour. Style is an estimate.
+
+### D426: the collar stays when the head turns (2026-12-28)
+
+The lowest neck joint took too much of the turn and carried the collar with it. The three joints now share it 5, 20 and 75 percent.
+
+### D427: less dirt and softer creases on light cloth (2026-12-28)
+
+Grease and dirt had been set on dark cloth; on light cloth the same strength looked like scorch marks and camouflage. They are now weaker the lighter the cloth is, and creases are half as strong in colour. The smooth shape of the sleeves is in the mesh and stays an open fault.
+
+### D445: skin of round 1, hair of round 2 (2026-12-28)
+
+The blind critic preferred the skin of round 1: D423 had removed the patches, and with them stubble, age and every difference; it is withdrawn. The skin maps are those of ac686212 again. One thing is calmed: colour differences between about 3 and 20 mm keep 45 percent of their strength (red and orange blotches on cheek and ear); light and dark, pores, stubble and lines are untouched. The hair stays that of D425, its single locks half as wide and flatter on the mass; the moustache has more than twice as many hairs, each about a third as wide.
+
+### D446: mouth shut, eyes to be read, effort in brows and lips (2026-12-28)
+
+No face opens its mouth at rest: the open jaw is gone from the resting faces, and a waiting or working man no longer moves his jaw. Only speech, a load (barely, over shut teeth) and the breath after it open it. Lids at rest are 60 percent less closed, light and work screw the eyes up half as much. Under a load brows and pressed lips work, not the lids: a wide mouth with narrowed eyes was tried and read as a grin. Sizes are estimates.
+
+### D451: brows of round 1, neck in one colour (2026-12-28)
+
+Two blind critics found the brows heavy and mournful. Proved by switching the brow weights off in the same picture: hair and colour are the same as in round 1, the weights at rest made the look (tired men raised the inner ends, every working or walking man drew his brows down). Rest and common work now follow the formula of round 1, with its resting pose and its two brow movements; only a load and the breath after it add to them. The step behind the ear came from two separately made halves of the skin map, 12 to 34 percent apart; the back half now takes the colour the front half ends with. The dark blots at the eyes in a turn were not pursued.
 
 ### D392: magneto test, what is shown (2026-12-28)
 

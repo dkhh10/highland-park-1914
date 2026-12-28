@@ -1,0 +1,11 @@
+Not for the critic. Same camera, same moment. Before = round 1 (ac686212), after = this version (round 3). Made by tools/men_face.ts with tools/men_face.json; the pictures of round 1 are the ones of faces2.
+p1: before b, after a. story hero, 1913, 752 s, 1.5 m
+p2: before b, after a. story hero, 1914, 690 s, 1.5 m
+p3: before b, after a. w65, 1914, 690 s, 1.4 m
+p4: before a, after b. w127 and w128, 1914, 235 s, 1.5 m
+p5: before a, after b. w62, 1914, 235 s, 1.1 m
+p6: before a, after b. near w128, 1914, 238 s
+r1: before b, after a. hero, 6 pictures a second for 4 s
+r2: before b, after a. w62, 6 pictures a second for 4 s
+w1: before a, after b. walk between two lines, 1.2 m/s, 3 pictures a second for 8 s
+l1: before a, after b. w57 lifts a wheel and carries it, 1913, 752 s, 1.75 m, 6 pictures a second for 4 s
