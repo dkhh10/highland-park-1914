@@ -5,7 +5,7 @@ import type { Handling, ManPose, Year } from "../contract";
 import { CLIPS, type ClipName } from "./clipdata";
 
 export type { ClipName };
-export type TimedPose = Pick<ManPose, "id" | "y" | "action" | "reach" | "op" | "speed" | "target" | "carrying" | "handling" | "posture">;
+export type TimedPose = Pick<ManPose, "id" | "y" | "action" | "reach" | "op" | "speed" | "target" | "carrying" | "handling" | "posture" | "heft">;
 
 /** Slower than this (m/s) a man stands. */
 export const STILL = 0.22;
@@ -170,6 +170,7 @@ function handles(h: Handling, n: number, t: number, moving: boolean): Playing | 
 function play(p: TimedPose, year: Year, t: number): Playing {
   if (p.carrying && !SHOWN.has(p.carrying)) p = { ...p, carrying: null, action: p.action === "carry" ? "walk" : p.action };
   const own = p.handling && handles(p.handling, numberOf(p.id), t, p.speed > STILL); if (own) return own;
+  if (p.heft && p.speed <= STILL) return { clip: "crew_floor", phase: p.heft.phase };
   const n = numberOf(p.id), moving = p.speed > STILL, calm = () => idle(waiting(n, t), n, t);
   switch (p.action) {
     case "push_truck": return moving ? steady("push", n, t) : n % 2 ? idle("push_stand", n, t) : calm();

@@ -41,8 +41,8 @@ export function componentOf(part: string): string {
 }
 const GROUPS_OF: Record<string, string[]> = { front_axle: ["front_axle"], rear_axle: ["rear_axle"], frame: ["frame", "brackets", "springs"], motor: ["motor"], dash: ["dash"], radiator: ["radiator"], tank: ["tank"], muffler: ["muffler"] };
 
-/** What comes with a part from the first on, as in 1914 on the slides: its hoses hang on the radiator, its straps and pipe on the tank. */
-const WITH: Record<string, string[]> = { radiator: ["hoses"], tank: ["tank_fit"] };
+/** What comes with a part from the first on: its hoses hang on the radiator. Not the tank's feed pipe: it is 0.9 m long and would lie in the kit of the next stand. */
+const WITH: Record<string, string[]> = { radiator: ["hoses"] };
 export class Loads {
   constructor(readonly parts: Map<string, Part>) {}
   private rests = new Map<string, { m: THREE.Matrix4; h: number }>();
