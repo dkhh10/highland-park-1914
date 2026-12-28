@@ -43,3 +43,9 @@ They are agents who see stills, not people who see a film: a real friend may jud
 - **Weak:** "the chain sets the pace" stands over a man who only stands and stares; he and his neighbour merge at 3 to 5 s; his arm swings behind his back with a lump of a hand while he fits the wheel; 40 to 58 s still repeats; he is lost in the crowd at 12 to 24 s.
 - **In every showing, by nearly every viewer:** faces like dolls, blank stares; bodies like rubber. The most frequent flaw by far.
 - **Live:** longest picture 84 ms, none over 100 (one run, load 10).
+
+## Fifth showing: polished, 83 s (film `story_7ce43e97.mp4`, 28 Dec, 10:20)
+
+- **Blind comparison with the 93 s version (one critic):** polished one preferred, slight to clear. Better: walk, 1914 wheel job, "sets the pace", ending. Worse: the first 12 seconds (the lift is cut in the middle, his face is seen less).
+- **Weak:** fast time in the 1914 wheel job smears him, his back to us; crowded walk, a blue jacket hides him; the gate stands empty for 2 s; floor lines hold still for long.
+- **Live:** not settled. 84 ms on 68b5ed07; 117 and 134 ms on the final commit with the Mac at load 108. To be repeated on a calmer Mac before the merge.
