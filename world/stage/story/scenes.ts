@@ -3,6 +3,7 @@
 import { stretches, type Mark, type Pace, type Scene } from "./scene";
 import type { Stretch } from "../core/beat";
 import { clocksOf } from "./story";
+import { SHOTS, type ShotId } from "../magneto/wheel";
 
 /** One man for both years: his number in the plant of 1913 and in that of 1914, and whose looks (number and year) he has, chosen so that he is known again from the ceiling: light shirt, light braces, dark trousers, cap. Both numbers put wheels on, within three metres of the same spot. That they are one man is told, not known. */
 export const HERO = { "1913": "w38", "1914": "w66", looks: [157, "1914"] } as const;
@@ -45,19 +46,24 @@ const walk: Scene = {
 };
 /** He comes to the next car. The eye goes up and back; minutes pass, and the ways of all others join his. */
 const tangle: Scene = {
-  id: "tangle", year: "1913", seconds: 15.2,
+  id: "tangle", year: "1913", seconds: 15.6,
   plant: { pace: [...passed(19.2), ...stretches([5, [7.4, 439.1]], HID, 1).slice(1)] }, unseen: HID, dissolve: 0.8,
-  camera: [[0, 245.4, 1.85, -129.5, 243.0, 1.1, -131.6, 48], [1.7, 245.4, 1.9, -129.4, 243.5, 1.1, -131.7, 48], [5.2, ...ABOVE], [15.2, ...ABOVE]],
+  camera: [[0, 245.4, 1.85, -129.5, 243.0, 1.1, -131.6, 48], [1.7, 245.4, 1.9, -129.4, 243.5, 1.1, -131.7, 48], [5.2, ...ABOVE], [15.6, ...ABOVE]],
   lines: { show: [-1, 1], others: [6.8, 3], dusk: 1 },
   empty: { at: 12.8, over: 1 },
-  words: [{ at: 2.6, big: "", small: "The cars stand, the men walk. Every line is a man who builds the cars.", secs: 9, own: "Blue is your own way." }],
+  words: [{ at: 2.6, big: "", small: "The cars stand, the men walk. Every line is a man who builds the cars.", secs: 9, own: "Blue is your own way." }, { at: 12.5, big: "", small: "What if the work came to the men?", secs: 3.4 }],
 };
-/** 1914: the same floor. Its line is at rest. */
+/** The small beginning (D450): the line for the magnet wheels, in three pictures from above and near. First 1913, where hands push the wheels on; then 1914, where a chain does. Pictures, moments and eye: magneto/wheel.ts. The first sliding line for these wheels came in spring 1913, before anything of the kind for cars (S001 pp. 111 f.); its chain came after that of the cars, so the words do not say "then". */
+const part = (id: string, room: ShotId, dissolve: number, words: Scene["words"]): Scene => { const q = SHOTS[room]; return { id, room, year: q.year, seconds: q.seconds, plant: { from: q.from, pace: [[0, q.pace]] }, dissolve, words }; };
+const row = part("row", "row", 0.9, [{ at: 0.5, big: "1913", small: "They try it first with one small part: the wheel that makes the engine\u2019s spark.", secs: 5.6 }]);
+const push = part("push", "push", 0.7, []);
+const chain = part("chain", "chain", 0.8, [{ at: 0.4, big: "1914", small: "Look between the wheels.", secs: 4.2 }, { at: 5.3, big: "1914", small: "The work comes to the men.", secs: 5 }]);
+/** 1914: back where the ways of 1913 were seen, and they still lie there; then the same floor in 1914. Its line is at rest. */
 const hall: Scene = {
-  id: "hall", year: "1914", seconds: 4.8, plant: { from: 255, pace: [[0, 0]] },
-  camera: [[0, ...ABOVE], [3.3, ...ABOVE], [7, 245.6, 2.4, -122.4, 245.2, 0.6, -130.6, 56]],
-  dissolve: 1.4, linesFade: { at: 0.9, over: 1.5 }, fill: { at: 2.1, over: 1.4 },
-  words: [{ at: 2.6, big: "1914", small: "After months of trying, a chain pulls the cars.", secs: 6 }],
+  id: "hall", year: "1914", seconds: 5.6, plant: { from: 255, pace: [[0, 0]] },
+  camera: [[0, ...ABOVE], [4.1, ...ABOVE], [7.8, 245.6, 2.4, -122.4, 245.2, 0.6, -130.6, 56]],
+  dissolve: 1.2, linesFade: { at: 1.7, over: 1.5 }, fill: { at: 2.9, over: 1.4 },
+  words: [{ at: 2.3, big: "1914", small: "The whole car, too: after months of trying, a chain pulls it.", secs: 6.6, alone: "After months of trying, a chain pulls the cars." }],
 };
 /** When the chains take hold (s into the scene), with a jolt. */
 const JOLT = 1.2, REST: Pace[] = [[0, 0], [JOLT, 0], [JOLT + 0.04, 6], [JOLT + 0.14, 6], [JOLT + 0.2, 0.4], [JOLT + 0.5, 1]];
@@ -107,7 +113,7 @@ const out: Scene = {
   plant: { pace: passed(12.8) }, unseen: HID, dissolve: 0.9, dark: { at: 8, over: 2.1 },
   camera: [[0, 236.8, 1.5, -187.4, 249.5, 1.5, -186.9, 42], [3.6, 236.8, 1.5, -187.4, 249.5, 1.5, -186.9, 42], [10.4, 238.6, 1.62, -187.2, 249.5, 1.5, -186.9, 50]],
 };
-export const SCENES: readonly Scene[] = [man, carry, walk, tangle, hall, floor, fit, answer, pace, off, out];
+export const SCENES: readonly Scene[] = [man, carry, walk, tangle, row, push, chain, hall, floor, fit, answer, pace, off, out];
 const no = (id: string): number => SCENES.findIndex((q) => q.id === id);
 /** The last scene that is moved on fixed beats: until he stands at the next car. */
 export const LAST = no("tangle");

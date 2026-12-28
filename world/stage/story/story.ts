@@ -1,5 +1,6 @@
 // Plays the scenes of the guided story one after the other (scene.ts, scenes.ts). It moves with the time of whoever looks, before each picture is made; the page
 // (main.ts) asks it where the plant's clock stands, where the eye is and what of the picture is shown.
+import type { ShotId } from "../magneto/wheel";
 import type { ManPose, StageFrame, Year } from "../contract";
 import { overlay } from "../core/overlay";
 import { FINEST } from "../core/ride";
@@ -10,6 +11,8 @@ export interface StoryHand {
   hold(): void; reveal(amount: number): void; release(): void;
   /** Shows the year of this scene, with its plant at this second. No picture is made until it is there. */
   place(s: Scene, plant: number): void;
+  /** Into the room of the magnet wheels, to the year of this scene, or (null) back to the hall, to be followed by place(). At once. */
+  room(s: Scene | null): void; /** The room is there, with everything its first pictures need. */ ready(): boolean;
   words(big: string, small: string, seconds: number, own?: string): void;
   /** The eye is somewhere else from one picture to the next. */
   cut(): void;
@@ -17,7 +20,8 @@ export interface StoryHand {
   fast(on: boolean): void;
   /** How dark the picture is, 0 to 1. */
   dark(amount: number): void;
-  over(finished: boolean): void;
+  /** `inside`: it ends in the room, and he stays there. */
+  over(finished: boolean, inside: boolean, shot?: ShotId): void;
 }
 /** Faster than this the sign is shown and the shutter opens; how long it is open at most (s), and from which pace on. Choices. */
 const FAST = 1.6, OPEN = 0.3, FULL = 18;
@@ -29,9 +33,9 @@ const DEEP = 4;
 export const OTHERS = 0.5;
 const soft = (x: number) => { const q = Math.max(0, Math.min(1, x)); return q * q * (3 - 2 * q); };
 
-/** The clocks of all scenes: one that names no second of the plant goes on where the one before it ends. */
+/** The clocks of all scenes: one that names no second of the plant goes on where the one before it ends; the room has a plant of its own. */
 export function clocksOf(scenes: readonly Scene[]): Clock[] {
-  let end = 0; return scenes.map((q) => { const c = new Clock(q.plant.from ?? end, q.plant.pace); end = c.at(q.seconds).plant; return c; });
+  let end = 0; return scenes.map((q) => { const c = new Clock(q.plant.from ?? end, q.plant.pace); if (!q.room) end = c.at(q.seconds).plant; return c; });
 }
 
 export class Story {
@@ -44,7 +48,15 @@ export class Story {
   constructor(readonly scenes: readonly Scene[], private readonly hand: StoryHand) { this.clocks = clocksOf(scenes); }
   get running(): boolean { return this.i >= 0; }
   get scene(): Scene { return this.scenes[this.i]; }
-  get next(): Scene | null { return this.scenes[this.i + 1] ?? null; }
+  /** Number of the scene that comes next: the room is passed over while it is not ready, or nobody could go on. */
+  private get after(): number { let n = this.i + 1; if (!this.scene.room) while (this.scenes[n]?.room && !this.hand.ready()) n++; return n; }
+  get next(): Scene | null { return this.scenes[this.after] ?? null; }
+  /** Seconds for which the picture goes on standing still: the hall is empty, nothing moves in it, and the room comes next. There what takes long can be done unseen. */
+  get standing(): number { const q = this.running ? this.scene : null, e = q?.empty; return q && e && this.gone && this.scenes[this.i + 1]?.room && this.s > e.at + e.over + 0.05 ? q.seconds - this.s : 0; }
+  /** The room is shown, not the hall. */
+  get inRoom(): boolean { return this.running && this.scene.room !== undefined; }
+  /** Year in which the hall was shown last; the scene before was in the room; the room has been shown. */
+  private hall: Year | null = null; private back = false; private told = false;
   get plant(): number { return this.clocks[this.i].at(this.s).plant; }
   get rate(): number { return this.clocks[this.i].at(this.s).rate; }
   /** The visitor walks. */
@@ -56,7 +68,7 @@ export class Story {
   /** Longest step of the choreography (s of the plant): the faster time runs, the longer, so that a picture takes one or two of them and never ten. */
   get finest(): number { return Math.max(FINEST, this.rate * 0.02); }
   /** Seconds the shutter is open: while time runs fast whoever moves leaves a soft trail instead of blinking from place to place. */
-  get shutter(): number { return this.running && !this.unseen ? (this.scene.open ?? OPEN) * soft((this.rate - 1.2) / (FULL - 1.2)) : 0; }
+  get shutter(): number { return this.running && !this.unseen && !this.inRoom ? (this.scene.open ?? OPEN) * soft((this.rate - 1.2) / (FULL - 1.2)) : 0; }
   /** Seconds by which hands, which always keep the pace of life, are behind the plant's clock; below nought while the plant is at rest. */
   get behind(): number { return this.plant - this.seen.from - this.seen.s; }
   /** For the sound: seconds until the chains take hold, nought from then on (contract.ts). */
@@ -66,32 +78,34 @@ export class Story {
     for (const q of this.scenes.slice(this.i + 1)) { if (q.year !== this.scene.year) break; if (q.jolt !== undefined) return wait + q.jolt; wait += q.seconds; } return undefined;
   }
 
-  start(at = 0): void { this.t = 0; this.own = false; overlay.window = 3600; overlay.shown = overlay.uDusk.value = 0; overlay.on = false; overlay.kept = null; overlay.cars = false; overlay.builders = true; this.last = null; this.go(at); }
+  start(at = 0): void { this.t = 0; this.own = false; overlay.window = 3600; overlay.shown = overlay.uDusk.value = 0; overlay.on = false; overlay.kept = null; overlay.cars = false; overlay.builders = true; this.last = this.hall = null; this.told = false; this.go(at); }
   stop(finished = false): void {
     if (!this.running) return;
-    this.i = -1; Object.assign(overlay, { on: false, shown: 0, window: 600, cars: true, builders: false, kept: null, you: null }); overlay.uShown.value = overlay.uDusk.value = overlay.uOne.value = 0; overlay.uBold.value = 1; overlay.back = 0;
-    this.hand.release(); this.hand.dark(0); this.hand.fast(false); this.hand.over(finished);
+    const inside = this.inRoom, shot = this.running ? this.scene.room : undefined; this.i = -1; Object.assign(overlay, { on: false, shown: 0, window: 600, cars: true, builders: false, kept: null, you: null }); overlay.uShown.value = overlay.uDusk.value = overlay.uOne.value = 0; overlay.uBold.value = 1; overlay.back = 0;
+    this.hand.release(); this.hand.dark(0); this.hand.fast(false); this.hand.over(finished, inside, shot);
   }
   private go(i: number): void {
     const was = this.running ? this.scene : null; this.i = i; this.s = 0; this.said = 0; this.emptied = this.filled = this.recorded = false; const q = this.scene, from = this.plant; this.gone = !!q.fill && !q.empty; this.entry = this.last;
     if (was && q.dissolve) { this.hand.hold(); this.through = { from: q.unseen ?? 0, over: q.dissolve }; if (!q.join && was.year === q.year) this.hand.cut(); } else { this.through = null; this.hand.release(); }
-    if (was?.year !== q.year) { overlay.kept = was && overlay.on ? was.year : null; overlay.on = false; this.seen = { from, s: 0 }; }
-    if (was?.year !== q.year || q.plant.from !== undefined) this.hand.place(q, from);
+    this.back = !!was?.room; if (q.room) { this.told = true; return this.hand.room(q); } if (was?.room) this.hand.room(null);
+    const y = this.hall; this.hall = q.year; if (y !== q.year) { overlay.kept = y && overlay.on ? y : null; overlay.on = false; this.seen = { from, s: 0 }; }
+    if (y !== q.year || q.plant.from !== undefined) this.hand.place(q, from);
   }
   /** Moves on; before the picture is made. */
   advance(dt: number): void {
     if (!this.running) return;
     this.t += dt; this.s += dt; this.seen.s += dt;
-    if (this.s >= this.scene.seconds) { if (!this.next) return this.stop(true); this.go(this.i + 1); }
+    if (this.s >= this.scene.seconds) { if (!this.next) return this.stop(true); this.go(this.after); }
     const q = this.scene;
     if (q.empty && !this.emptied && this.s >= q.empty.at) { this.emptied = this.gone = true; this.hand.hold(); this.through = { from: this.s, over: q.empty.over }; }
     if (q.fill && !this.filled && this.s >= q.fill.at) { this.filled = true; this.gone = false; this.hand.hold(); this.through = { from: this.s, over: q.fill.over }; }
     if (this.through) { const a = (this.s - this.through.from) / this.through.over; if (a >= 1) { this.through = null; this.hand.release(); } else this.hand.reveal(soft(a)); }
-    const w = q.words?.[this.said]; if (w && this.s >= w.at) { this.said++; this.hand.words(w.big, w.small, w.secs, this.own ? w.own : undefined); }
+    const w = q.words?.[this.said]; if (w && this.s >= w.at) { this.said++; this.hand.words(w.big, (!this.told && w.alone) || w.small, w.secs, this.own ? w.own : undefined); }
     this.light(dt); if (q.dark) this.hand.dark(soft((this.s - q.dark.at) / q.dark.over));
-    this.hand.fast(this.rate > FAST && !this.unseen);
+    this.hand.fast(this.rate > FAST && !this.unseen && !(this.inRoom && this.s < (this.scene.dissolve ?? 1) / 2)); // not over the last picture of a slow scene (F198)
   }
   private light(dt: number): void {
+    if (this.inRoom) { overlay.shown = overlay.uShown.value = overlay.back = 0; overlay.uDusk.value *= Math.exp(-dt * 4); return; } // the ways wait in the hall
     const l = this.scene.lines, f = this.scene.linesFade, O = overlay, left = f ? 1 - soft((this.s - f.at) / f.over) : 1;
     if (l?.record !== undefined && !this.recorded && this.plant >= l.record) { this.recorded = true; O.begin({ one: this.hero, gang: [] }); O.uOne.value = 1; O.uBold.value = 1.6; O.uPart[0].value = 1; O.shown = 0; }
     if (O.kept) O.shown = left;
@@ -100,7 +114,7 @@ export class Story {
     if (O.on) O.uPart[1].value = O.uPart[2].value = l?.others ? OTHERS * soft((this.s - l.others[0]) / l.others[1]) : 0;
     const b = this.scene.back, n = this.next; O.back = b ? soft((this.s - b.at) / b.over) * (1 - soft((this.s - b.until) / b.over)) : 0;
     // lines lie over a held picture, not in it: they go before a jump of the eye and come with the new place
-    const seam = this.scene.unseen ? soft((this.s - this.scene.unseen) / (this.scene.dissolve ?? 1)) : 1, last = n?.unseen ? soft((this.scene.seconds - this.s) / 0.4) : 1;
+    const seam = this.scene.unseen ? soft((this.s - this.scene.unseen) / (this.scene.dissolve ?? 1)) : this.back ? soft(this.s / (this.scene.dissolve ?? 1)) : 1, last = n?.unseen || n?.room ? soft((this.scene.seconds - this.s) / 0.4) : 1;
     O.uShown.value = O.shown * Math.min(seam, last); const d = O.kept ? left : O.shown * (l?.dusk ?? 0); O.uDusk.value += (d - O.uDusk.value) * (1 - Math.exp(-dt * 3));
   }
   /** Number of the man of this year; set by the page's scenes (scenes.ts). */

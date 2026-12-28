@@ -29,7 +29,7 @@ const DOOR: Record<Year, { man: number; at: [number, number]; look: [number, num
 /** Surfaces of the library as they read in this light: magnets, chain and wood are oiled and handled, not black and not new (colour factor, share of metal; estimates, D409). */
 const TONE: Record<string, [number, number, number, number?]> = { "mat.magnet_steel_bright": [2.1, 2.1, 2.05, 0.5], "mat.cast_iron": [2.6, 2.5, 2.3, 0.5], "mat.wood_oiled": [0.44, 0.65, 1.12], "mat.mach.oiled_wood": [0.44, 0.65, 1.12], "mat.wood_raw": [0.52, 0.62, 0.78], "mat.sheet_steel": [1.7, 1.65, 1.55], "mat.steel_rolled": [1.9, 1.85, 1.75, 0.5] };
 const toned = new Set<THREE.Material>();
-interface Line { clatter: Clatter; /** The light round the wheel that is followed (wheel.ts). */ mark: THREE.Mesh; /** Sprockets, and how far one turns on with a metre of chain (rad). */ wheels: { o: THREE.Object3D; k: number }[]; shop: Shop; crew: Crew; stuff: Stuff; place: Place; group: THREE.Group; box: WalkBlocker[]; /** Ends of the line (m along it). */ from: number; to: number }
+export interface Line { clatter: Clatter; /** The light round the wheel that is followed (wheel.ts). */ mark: THREE.Mesh; /** Sprockets, and how far one turns on with a metre of chain (rad). */ wheels: { o: THREE.Object3D; k: number }[]; shop: Shop; crew: Crew; stuff: Stuff; place: Place; group: THREE.Group; box: WalkBlocker[]; /** Ends of the line (m along it). */ from: number; to: number }
 /** Two crates as high as the rails, open above (boards 1 in, estimate). */
 async function crates(url: (p: string) => string, group: THREE.Group, xs: number[], rail: number): Promise<void> {
   const wood = await material(url, "mat.wood_raw"), h = rail - 0.012, w = 0.4, b = 0.025, g: [number, number, number, number, number, number][] = [];
@@ -42,7 +42,7 @@ export interface Body { id: string; x: number; z: number; of?: string }
 export class Room {
   readonly scene = new THREE.Scene(); year: Year = "1913"; /** Seconds of the plant, in each year. */ readonly t: Record<Year, number> = { ...OPENS };
   /** The record of the plant ended and began again: the picture has jumped. */
-  jumped = false; /** A scene leads (wheel.ts): from where the men are seen, and the pace (s a picture) for which their postures are worked out. */ led: { eye: { x: number; z: number }; pace: number; /** Time runs faster than life. */ fast: boolean } | null = null; private before = 0; private soft = false;
+  jumped = false; /** A scene leads (wheel.ts): from where the men are seen, and the pace (s a picture) for which their postures are worked out. */ led: { eye: { x: number; z: number }; pace: number; /** Time runs faster than life. */ fast: boolean; /** Men who were made ready for this scene (wheel.ts, Cast); without: those of the line. */ crew?: Crew } | null = null; private before = 0; private soft = false;
   private readonly hall = createHall(); private readonly lines: Partial<Record<Year, Promise<Line>>> = {}; private readonly now: Partial<Record<Year, Line>> = {};
   private constructor(private readonly c: StageContext, private readonly crowd: Crowd) {}
 
@@ -88,14 +88,16 @@ export class Room {
   async rehearse(rest: () => Promise<void>): Promise<void> { for (const y of ["1913", "1914"] as const) await (await this.line(y)).crew.prepare(this.t[y], this.entry(y), rest); }
   /** Everything of both years to be seen for a moment, for shaders made ahead (Pipeline.prepare); gives back how it was. */
   readonly all = (): (() => void) => { const was: [THREE.Object3D, boolean, boolean][] = []; this.scene.traverse((o) => { if ((o as THREE.DirectionalLight).isLight) return; was.push([o, o.visible, o.frustumCulled]); o.visible = true; o.frustumCulled = false; }); return () => { for (const [o, v, f] of was) { o.visible = v; o.frustumCulled = f; } }; };
-  async turn(y: Year): Promise<void> { const l = await this.line(y); this.year = y; for (const q of ["1913", "1914"] as const) if (this.now[q]) this.now[q]!.group.visible = q === y; this.hall.setYear(y); l.crew.cut(); }
+  async turn(y: Year): Promise<void> { await this.line(y); this.set(y); }
+  /** At once, for a year that is there already. */
+  set(y: Year): void { const l = this.now[y]!; this.year = y; for (const q of ["1913", "1914"] as const) if (this.now[q]) this.now[q]!.group.visible = q === y; this.hall.setYear(y); l.crew.cut(); }
   /** Year and moment, given from outside. */
   async show(y: Year, seconds: number): Promise<void> { await this.turn(y); this.t[y] = Math.max(SHOWN[STATE[y]][0], Math.min(SHOWN[STATE[y]][1] - 1, seconds)); }
 
   /** `rate`: seconds of the plant to one of the visitor, 0 while it is paused. */
   update(dt: number, rate: number): void {
-    const l = this.now[this.year]!, e = this.c.camera.position; let t = this.t[this.year] + dt * rate; this.jumped = false; if (t > SHOWN[STATE[this.year]][1] - 3) { t = OPENS[this.year]; this.jumped = true; l.crew.cut(); } this.before = this.jumped ? t : this.t[this.year]; this.soft = this.led?.fast ?? rate > 1.5; this.t[this.year] = t;
-    const f = this.heads(); l.crew.fast = this.soft; l.crew.hidden = (k) => Math.hypot(f[k][0] - e.x, f[k][1] - e.z) < 0.42 && e.y < 2; const q = this.led; if (q) l.crew.pose(t - q.pace, q.eye, NOBODY); l.crew.pose(t, q?.eye ?? e); l.stuff.show(t, l.crew.men.map((m) => m.solved)); for (const w of l.wheels) w.o.rotation.z = (l.shop.track.speed * t * w.k) % (2 * Math.PI);
+    const l = this.now[this.year]!, crew = this.led?.crew ?? l.crew, e = this.c.camera.position; let t = this.t[this.year] + dt * rate; this.jumped = false; if (t > SHOWN[STATE[this.year]][1] - 3) { t = OPENS[this.year]; this.jumped = true; crew.cut(); } this.before = this.jumped ? t : this.t[this.year]; this.soft = this.led?.fast ?? rate > 1.5; this.t[this.year] = t;
+    const f = this.heads(); crew.fast = this.soft; crew.hidden = (k) => Math.hypot(f[k][0] - e.x, f[k][1] - e.z) < 0.42 && e.y < 2; const q = this.led; if (q) crew.pose(t - q.pace, q.eye, NOBODY); crew.pose(t, q?.eye ?? e); l.stuff.show(t, crew.men.map((m) => m.solved)); for (const w of l.wheels) w.o.rotation.z = (l.shop.track.speed * t * w.k) % (2 * Math.PI);
     this.hall.update({ year: this.year } as never);
   }
   /** The sounds of this picture, for the engine of the page. */
@@ -112,4 +114,7 @@ export class Room {
     const l = this.now[this.year]!, [x, z] = toWorld(l.place, l.shop.x[k] + along, across), [X, Z] = toWorld(l.place, l.shop.x[k] + look[0], look[1]); return { x, z, yaw: Math.atan2(x - X, z - Z), pitch: Math.atan2(look[2] - eye, Math.hypot(X - x, Z - z)) };
   }
   get line_(): Line { return this.now[this.year]!; }
+  /** The line of a year that is there already. */
+  lineOf(y: Year): Line { return this.now[y]!; }
+  get men(): Crowd { return this.crowd; }
 }

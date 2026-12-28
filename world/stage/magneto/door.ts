@@ -6,6 +6,8 @@ import type { Pipeline } from "../core/pipeline";
 import type { Visitor } from "../core/controls";
 import type { Crowd } from "../men/crowd";
 import type { Room } from "./index";
+import { START, START_LOOK } from "../core/plan";
+import { Cast } from "./wheel";
 
 export interface DoorHost {
   pipe: Pipeline; scene: THREE.Scene; ctx(): StageContext; crowd(): Crowd; visitor: Visitor;
@@ -31,6 +33,24 @@ export class Door {
   private since = 0; private readonly rest = async (): Promise<void> => { if (performance.now() - this.since < (this.coming ? 40 : 8)) return; await new Promise((r) => setTimeout(r)); this.since = performance.now(); };
   /** The map is open, he may go there: the room is loaded behind the picture, and its shaders are made. */
   prepare(y: Year): void { if (this.loading) return; this.ahead = this.load(y).then(async () => { await this.room!.ready(); await this.h.pipe.prepare(this.room!.scene, this.room!.all); await this.room!.rehearse(this.rest); }).catch(() => undefined); }
+  /** The story shows the room (story/scenes.ts, `room`): everything of it is made ready behind its title or its first scenes, in pieces. `men` are the ones of its three pictures. */
+  readonly cast = new Cast(); private told: Promise<void> | null = null;
+  /** `still`: does these pieces of work, one between two pictures, while the picture that is shown does not move. */
+  forStory(still: (pieces: (() => void)[]) => Promise<void>): Promise<void> {
+    return (this.told ??= (async () => {
+      await this.load("1913"); const r = this.room!; await r.ready(); await this.h.pipe.prepare(r.scene, r.all); await this.cast.prepare(r, this.rest);
+      await still(this.pieces(r)); r.led = null; r.set("1913"); this.warmed = true;
+    })().catch((e) => { if (e) console.error("magneto room for the story", e); else this.told = null; }));
+  }
+  /** Everything of the room is drawn once, a few things at a time: only then the graphics chip has it. In one go that was a picture of half a second. */
+  private pieces(r: Room): (() => void)[] {
+    const { pipe, scene, draw } = this.h, things: THREE.Object3D[] = [], N = 8, part = (f: (o: THREE.Object3D, i: number) => boolean) => { const undo = r.all(); things.forEach((o, i) => { o.visible = f(o, i); }); pipe.enter(r.scene); void draw(); undo(); pipe.enter(scene); };
+    r.scene.traverse((o) => { if ((o as THREE.Mesh).isMesh) things.push(o); });
+    return [...(["push", "chain"] as const).map((k) => () => { r.set(k === "push" ? "1913" : "1914"); this.cast.lead(r, k, 0, 0, 0); r.update(0, 0); }), ...Array.from({ length: N }, (_, n) => () => part((_o, i) => i % N === n))];
+  }
+  get told_(): boolean { return this.warmed && this.cast.done; }
+  /** The story goes into the room, to this year of it, or back to the hall. At once: the picture held belongs to the story. */
+  tell(y: Year | null): void { const { pipe, scene } = this.h; if (y) { this.inside = true; this.away ??= [START.x, START.eye, START.z, START_LOOK.yaw, START_LOOK.pitch]; this.room!.set(y); pipe.enter(this.room!.scene); } else { this.inside = false; pipe.enter(scene); } }
   /** To the room, in this year. */
   go(y: Year, at?: { x: number; z: number; yaw: number; pitch: number }): void {
     if (this.warmed) return this.through(() => this.enter(y, at));

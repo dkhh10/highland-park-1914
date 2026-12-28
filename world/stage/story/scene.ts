@@ -2,6 +2,7 @@
 // where paths of light grow, what little is said, and what the visitor may do. The player (story.ts) puts scenes one after the other. The plant is the
 // simulation's: a scene chooses a moment and a pace, never a time, a crew, an order or a place.
 import type { StageFrame, Year } from "../contract";
+import type { ShotId } from "../magneto/wheel";
 
 export type Pose = [x: number, y: number, z: number, yaw: number, pitch: number];
 /** Seconds into the scene; where the eye is and what it looks at (m, in the room); height of the picture (degrees). Between marks it goes without a jump in speed, and rests where two are the same. */
@@ -9,7 +10,7 @@ export type Mark = readonly [s: number, x: number, y: number, z: number, toX: nu
 /** Seconds into the scene, and how many times as fast as life the plant runs there; in between it gathers and loses speed evenly. 0: the plant is at rest. */
 export type Pace = readonly [s: number, rate: number];
 
-export interface Words { at: number; big: string; small: string; secs: number; own?: string }
+export interface Words { at: number; big: string; small: string; secs: number; own?: string; /** Said instead when the room before it could not be shown. */ alone?: string }
 export interface Scene {
   id: string;
   year: Year;
@@ -17,8 +18,10 @@ export interface Scene {
   seconds: number;
   /** From which second of the plant on (after its opening state; without: from where the scene before has left it, so that nothing is left out), and how fast. `lead`: how the choreography gets there (simhost.ts, seek). */
   plant: { from?: number; pace: readonly Pace[]; lead?: [secs: number, step: number] };
-  /** The way of the eye; or a function of the picture, to go along with somebody; or null: the visitor walks, from where he is, by himself or led along with the hero (walk.ts). He may always turn his head. */
-  camera: readonly Mark[] | ((s: number, f: StageFrame) => { at: Pose; fov: number }) | null;
+  /** The way of the eye; or a function of the picture, to go along with somebody; or null: the visitor walks, from where he is, by himself or led along with the hero (walk.ts). He may always turn his head. Left out: `room`. */
+  camera?: readonly Mark[] | ((s: number, f: StageFrame) => { at: Pose; fov: number }) | null;
+  /** This scene is not in the hall but in the room of the flywheel magneto line: picture, eye and clock are those of magneto/wheel.ts. The hall stays as it was left; what is written about lines, men and cars does not apply. Left out when the room is not ready (D449). */
+  room?: ShotId;
   /** The first so many seconds the eye goes over from where it was into its way. */
   join?: number;
   /** Seconds in which this scene comes through the one before; without: a cut. */

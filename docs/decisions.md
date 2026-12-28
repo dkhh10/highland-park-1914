@@ -10669,6 +10669,22 @@ The two lines are not equally long. The row of 1913 is seen exactly one bay of t
 ### D444: one pace for the crew, even steps for the clock (2026-12-28)
 
 `Crew.step()` picks the time between two worked-out postures from the time between two pictures. Each change of pace, and each late picture while time ran fast, therefore worked out all men anew in one picture (250 to 667 ms). A scene that leads the room (`Room.led`) now gives the crew one fixed pace, and the men seen from above are taken as further away; the scene's clock takes even steps (`Steady`). Cost: from above a posture is worked out every 0.8 s of the plant (0.1 s of the film) and the picture goes evenly between. The bodies glide instead of leaping, but a hand can be off its wheel for one or two pictures of a push; near men are still worked out for every picture. `crew.ts` was not changed.
+### D447: a push is seen at the pace of life (F197, F198; 2026-12-28)
+
+**Cause of the ghosts, proven** by the same push drawn four ways: at a pace of 8 with the shutter open for 0.05 s the whole row smears; at 8 with the shutter shut, and at 1, it is clear. At 8 that shutter gathers 0.4 s of the plant, and a push takes 0.75 s. **Decision:** 1913 runs at the pace of life throughout, shutter shut. 1914 runs at 5, near and from above, so the sign "time runs faster" holds for the whole of it and the chain is seen to move. This replaces the paces of D442 and D443.
+
+### D448: three pictures instead of two years of 17 s (2026-12-28)
+
+The row of 1913 from above, one push (3.6 s); near, a hand pushes the wheel with the light (3.1 s); near, a chain has the wheel with the light in the same corner of the picture, then the eye rises to the view of the first picture (10 s). 16.7 s in all. It ends with the wheel arriving at the next man, before he takes it. From above it is a different stretch of time than before, chosen so that no hat covers the wheel. That it is "the same wheel" is told by picture and light only; the simulation has no wheel that lies in both years. In 1914 the eye is 0.24 m closer across the line than in 1913, or a man's back would fill the edge.
+
+### D449: the room is made ready within the story, and left out if it is not (2026-12-28)
+
+Shaders are made between the pictures; the men of the three first pictures are worked out beforehand by crews of their own (`Cast`), which write nothing into the buffers of the hall that is being shown; its things are drawn once, a few between two pictures, behind the title or in the 1.8 s in which the hall of 1913 stands empty and nothing moves (in one go it was a picture of 567 ms). If the room is not ready when its turn comes, the story goes on without it and says other words. Nobody waits. The clock of the hall and the lines of 1913 stay as they were until he comes back. P now holds the story too.
+
+### D450: "They try it first with one small part" (2026-12-28)
+
+The sliding line for flywheel magnetos came in spring 1913, before any moving line for cars (S001 pp. 111 f.; `docs/research/story_of_the_change.md`). Its chain came about March 1914, weeks after the chain for the cars. So the words tie "first" to 1913 only, 1914 does not claim an order, and the note in the story says so. No number, no rate, no inventor.
+
 ### D437: a change of size must not lose shaders made ahead (2026-12-28)
 
 **Cause of "Async render pipeline creation failed" (hall_glass):** the room's shaders are made between the pictures (D433). When the governor or the window changes the picture's size after a picture, the depth texture is gone until the next one; a shader made in that gap fails, and three.js then never draws that surface again. Provoked on purpose: 18 of 18 lost. **Cure:** while shaders are made ahead, the targets are made anew at once: 0 of 18 lost with 355 changes. Test: `core/test/ahead.ui.ts`.

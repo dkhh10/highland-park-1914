@@ -15,17 +15,17 @@ import { COLUMN_X, COLUMN_Z, columnBox } from "../../core/plan";
 
 let night = 0;
 const calls: string[] = [], C = clocksOf(SCENES), no = (id: string) => SCENES.findIndex((q) => q.id === id), scene = (id: string) => SCENES[no(id)], ends = (id: string, s: number) => along(scene(id).camera as never, s);
-const story = () => { calls.length = 0; const s = new Story(SCENES, { hold: () => calls.push("hold"), reveal: () => undefined, release: () => undefined, cut: () => undefined, place: (q, t) => calls.push(`${q.id} ${t.toFixed(0)}`), words: (b, w, _s, own) => calls.push(`${b ? `${b}: ` : ""}${w}${own ? ` ${own}` : ""}`), fast: () => undefined, dark: (a) => { night = a; }, over: (f) => calls.push(`over ${f}`) }); s.heroes = { "1913": HERO["1913"], "1914": HERO["1914"] }; return s; };
+const story = (room = true) => { calls.length = 0; const s = new Story(SCENES, { hold: () => calls.push("hold"), reveal: () => undefined, release: () => undefined, cut: () => undefined, place: (q, t) => calls.push(`${q.id} ${t.toFixed(0)}`), words: (b, w, _s, own) => calls.push(`${b ? `${b}: ` : ""}${w}${own ? ` ${own}` : ""}`), fast: () => undefined, dark: (a) => { night = a; }, over: (f) => calls.push(`over ${f}`), ready: () => room, room: (q) => calls.push(`room ${q ? q.id : "left"}`) }); s.heroes = { "1913": HERO["1913"], "1914": HERO["1914"] }; return s; };
 
 describe("the clock of a scene", () => {
   it("never runs back, has no jump, and is the integral of its pace", () => {
     SCENES.forEach((q, n) => {
       const c = C[n]; let sum = c.at(0).plant, was = c.at(0);
       for (let i = 1; i <= q.seconds * 1000; i++) { const now = c.at(i / 1000); expect(now.plant).toBeGreaterThanOrEqual(was.plant); sum += (now.rate + was.rate) / 2000; was = now; }
-      expect(was.plant).toBeCloseTo(sum, 1); if (q.id !== "hall") expect(was.rate).toBeCloseTo(1, 5);
+      expect(was.plant).toBeCloseTo(sum, 1); if (q.id !== "hall") expect(was.rate).toBeCloseTo(q.id === "chain" ? 5 : 1, 5);
     });
   });
-  it("leaves nothing out within a year", () => { for (let i = 1; i < SCENES.length; i++) if (SCENES[i].year === SCENES[i - 1].year) expect(C[i].at(0).plant).toBeCloseTo(C[i - 1].at(SCENES[i - 1].seconds).plant, 9); });
+  it("leaves nothing out within a year of the hall", () => { const H = SCENES.map((_, i) => i).filter((i) => !SCENES[i].room); for (let k = 1; k < H.length; k++) { const i = H[k], j = H[k - 1]; if (SCENES[i].year === SCENES[j].year) expect(C[i].at(0).plant).toBeCloseTo(C[j].at(SCENES[j].seconds).plant, 9); } });
   it("1914 rests until the jolt, and the eye rests while time runs fast", () => {
     const n = no("floor"), q = SCENES[n]; expect(C[n].at(q.jolt!).plant).toBe(scene("hall").plant.from); const s = story(); s.start(no("hall")); expect(s.slack).toBeCloseTo(scene("hall").seconds + q.jolt!, 6); expect(C[n].at(q.jolt! + 0.1).rate).toBeGreaterThan(1);
     SCENES.forEach((s, i) => { if (!Array.isArray(s.camera)) return; for (let t = 0; t < s.seconds - 0.1; t += 0.05) if (C[i].at(t).rate > 1.6 && !(s.jolt && t < s.jolt + 0.3) && t >= (s.unseen ?? 0)) { expect(t).toBeGreaterThanOrEqual(s.join ?? 0); along(s.camera, t + 0.05).forEach((v, k) => expect(Math.abs(v - along(s.camera as never, t)[k])).toBeLessThan(0.02)); } });
@@ -43,11 +43,22 @@ describe("the story", () => {
   it("plays through, shows an empty hall between the years, and leaves nothing switched on", () => {
     const s = story(), f = { men: [1], cars: [1], trucks: [1], piles: [1], events: [1] } as never; s.start(); let empty = 0, t = 0; const lit = new Set<string>();
     for (let i = 0; i < 9000 && s.running; i++) { s.advance(1 / 60); t += 1 / 60; if (s.running && s.view(f).men.length === 0) empty++; if (s.running && overlay.shown > 0.5) lit.add(`${s.scene.id} ${overlay.focus?.one}`); }
-    expect(calls).toEqual(["man 708", "1913: Ford factory, Highland Park, Michigan", "hold", "hold", "He walks to the next car.", "hold", "The cars stand, the men walk. Every line is a man who builds the cars.", "hold", "hold", "hall 255", "hold", "1914: After months of trying, a chain pulls the cars.", "hold", "He stays. The next car comes to him.", "hold", "hold", "1914: The same floor, over the same length of time. Every line is a man who builds the cars.", "hold", "1913: The men go to the cars.", "1914: The cars come to the men.", "hold", "hold", "Now the chain sets the pace. It hurries the slow men and holds back the quick ones.", "hold", "hold", "over true"]);
-    expect([...lit]).toEqual(["walk w38", "tangle w38", "hall w38", "answer w66"]); expect(t).toBeGreaterThan(80); expect(t).toBeLessThan(86); expect(night).toBe(0);
+    expect(calls).toEqual(["man 708", "1913: Ford factory, Highland Park, Michigan", "hold", "hold", "He walks to the next car.", "hold", "The cars stand, the men walk. Every line is a man who builds the cars.", "What if the work came to the men?", "hold", "hold", "room row", "1913: They try it first with one small part: the wheel that makes the engine’s spark.", "hold", "room push", "hold", "room chain", "1914: Look between the wheels.", "1914: The work comes to the men.", "hold", "room left", "hall 255", "1914: The whole car, too: after months of trying, a chain pulls it.", "hold", "hold", "He stays. The next car comes to him.", "hold", "hold", "1914: The same floor, over the same length of time. Every line is a man who builds the cars.", "hold", "1913: The men go to the cars.", "1914: The cars come to the men.", "hold", "hold", "Now the chain sets the pace. It hurries the slow men and holds back the quick ones.", "hold", "hold", "over true"]);
+    expect([...lit]).toEqual(["walk w38", "tangle w38", "hall w38", "answer w66"]); expect(t).toBeGreaterThan(95); expect(t).toBeLessThan(105); expect(night).toBe(0);
     expect(empty / 60).toBeGreaterThan(9); expect(empty / 60).toBeLessThan(14);
     expect([overlay.on, overlay.kept, overlay.cars, overlay.shown, overlay.window, overlay.you, overlay.uDusk.value, overlay.builders]).toEqual([false, null, true, 0, 600, null, 0, false]);
   });
+});
+describe("the room of the magnet wheels (D449, D450)", () => {
+  const f = { men: [1], cars: [1], trucks: [1], piles: [1], events: [1] } as never;
+  it("comes between the empty hall of 1913 and the same hall of 1914; the ways of 1913 wait there and still lie on the floor when he comes back", () => {
+    const s = story(), order: string[] = []; s.start(no("tangle")); s.heroes = { "1913": HERO["1913"], "1914": HERO["1914"] }; overlay.begin({ one: "w38", gang: [] }); let back = 0;
+    for (let i = 0; i < 4000 && s.running && s.scene.id !== "floor"; i++) { s.advance(1 / 60); if (!s.running) break; if (order[order.length - 1] !== s.scene.id) order.push(s.scene.id); if (s.inRoom) { expect([overlay.shown, overlay.uShown.value, overlay.on]).toEqual([0, 0, true]); expect(s.shutter).toBe(0); } if (s.scene.id === "hall" && s.s > 1.3 && s.s < 1.6) { back++; expect(overlay.kept).toBe("1913"); expect(overlay.uShown.value).toBeGreaterThan(0.95); expect(overlay.uDusk.value).toBeGreaterThan(0.9); expect(s.view(f).men.length).toBe(0); } }
+    expect(order).toEqual(["tangle", "row", "push", "chain", "hall", "floor"]); expect(back).toBeGreaterThan(10); s.stop();
+  });
+  it("is passed over when it is not ready: nobody waits, and the words fit without it", () => { const s = story(false); s.start(no("tangle")); for (let i = 0; i < 9000 && s.running; i++) s.advance(1 / 60); expect(calls.some((c) => /^room/.test(c))).toBe(false); expect(calls).toContain("1914: After months of trying, a chain pulls the cars."); expect(calls.some((c) => /whole car/.test(c))).toBe(false); });
+  it("says that it ends in the room when he leaves there, and only then", () => { for (const [id, inside] of [["push", true], ["hall", false]] as const) { let said: boolean | null = null; const s = story(); (s as unknown as { hand: { over(f: boolean, i: boolean): void } }).hand.over = (_f, i) => { said = i; }; s.start(no(id)); s.advance(0.5); s.stop(); expect(said).toBe(inside); } });
+  it("says no number, no rate and not that one year was faster", () => { for (const q of SCENES) for (const w of q.words ?? []) for (const t of [w.small, w.alone ?? ""]) expect(t).not.toMatch(/\d|faster|quicker than|per hour|minutes|twice/i); });
 });
 describe("the man below the floor (D429)", () => {
   it("is there whenever the hall is empty and never otherwise, under the floor and in the middle of the picture", () => {
