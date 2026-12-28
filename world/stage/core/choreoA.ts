@@ -810,7 +810,7 @@ export class ChoreoA {
       } else if (!lack && (step < WHEELS || next.id === "fluids") && gang.endT && list.every((c) => have?.has(c.id))) soon = Math.max(0, (gang.endT - t) / 1000); // these begin with the operation
     }
     if (/axle/.test(next.id)) fit = who(list.flatMap((c) => this.places(c.id, gang?.men.length ?? 0, stand)).map((j) => gang?.men[j] ?? "")); // both axles come at the same time
-    const base2 = { ...here, crew, size: r?.men ?? gang?.men.length ?? 0, part: PART(next.id), missing: (lack?.id as PartId | undefined) ?? null, ...(lack && { there: men.filter((m) => { const a = this.agents.get(m); return !!a && !a.moving && Math.hypot(a.x - car.x, a.z - car.z) < AT_CAR; }).length }), fit, going, soon };
+    const base2 = { ...here, crew, size: r?.men ?? gang?.men.length ?? 0, part: PART(next.id), missing: (lack?.id as PartId | undefined) ?? null, ...(lack && { there: men.filter((m) => { const a = this.agents.get(m); return !!a && !a.moving && a.pose.speed < 0.2 /* he has come to a stand, else one reads of men who wait and sees them come */ && Math.hypot(a.x - car.x, a.z - car.z) < AT_CAR; }).length }), fit, going, soon };
     if (hold.length) return { ...base2, at: mid(hold), place: "hands", bring: hold };
     // on a truck for this stand, or asked for by one that is not under way yet. It lies there when the gang has set it down, which may be a little before or after the simulation counts it
     const run = this.fleet.plans.find((q) => q.round.component === part.id && q.jobs.some((j) => j.carried.to === stand && t < j.down)), round = F.rounds.find((q) => q.component === part.id && q.locations.includes(stand) && q.dropT[q.locations.indexOf(stand)] > t);
