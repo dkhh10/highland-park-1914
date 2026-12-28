@@ -10366,6 +10366,23 @@ After that the 1914 half of the ride gets another camera, because riding on the 
 
 **Cause proven (F136).** The pans go on under the motor; from no place on the floor or on the car are they seen. **Decision.** The walk tells the operation while it runs, with "out of sight", and names the radiator or the wheels as the next part instead. 1913 "small parts" has its own step; its nearest in 1914 is the radiator.
 
+### D360: the story first (2026-12-27)
+
+**Evidence.** Dennis after his own walk: looks quite good, improvements too small, wants a story to show friends that is close to the real change. Overall critic (`docs/showpiece/critics/overall-2026-12-27.md`): no question and no person at the start; the change of year is not staged; the camera rides on the car, so the car stands still on screen in both years and the one difference is cancelled (this argues against D265 and D292); the visitor does nothing that matters; no consequence. Historian: `docs/research/story_of_the_change.md`.
+
+**Decision.** A guided story of about four minutes, "The Walk", becomes the opening in place of ride 11 (D279): one man fetches a part; the visitor walks with him and leaves his own path of light; the tangle; the magneto line, too low at first; the floor moves; the visitor's place on the line; out into the street. In 1914 the camera stands on the floor. The free walk stays, after it. First to be built: tangle and moving floor. Measure: fresh viewers say unprompted what changed and why it mattered, four of five; no more comparisons of small versions.
+
+**Limits.** Both years on one clock would show the chassis result: it waits for the holdout judgement (D267). Reconstructions are marked. Nobody is named as inventor. Order of the steps after S001: first motor lines November 1913, after the first chassis line; this differs from `CLAUDE.md` section 1, which follows S010.
+
+### D376: the parts trucks of 1913 go in, after the repairs of what glides (2026-12-28)
+
+A critic who built nothing compared five clips blind (3 pictures a second, order drawn by lot per clip): stage-cars d4e098b0 preferred
+in four (two clear, two slight), no clear difference in the fifth. Against it: `clear` 1913 newly red (trucks up to 21 cm through brooms
+and window boards, D336), about a quarter of deliveries late, speed at low load and `shell` not measured. Kept, because a viewer sees whole tasks
+(two men lift an axle, four carry a motor) where little happened before. Order: stage-map, stage-pops, stage-story, then stage-cars, which conflicts
+with stage-pops in `choreoA.ts`, `plant.ts`, `away.ts`. Before it counts as merged: brooms and boards out of the trucks' lane, speed and
+`shell` on a quiet Mac.
+
 ### D294: he bends under the platforms on all three lines (2026-12-27)
 
 **Cause proven (F161).** `mount.ts bent()` was switched off within 3 m of the east wall, but line 1 runs 1.5 m from it: there he never bent and stood on the boards. Replayed over the full length of the line in 2 s steps: line 1 had boards under the eye at 81 of 412 places and the car hidden at 111; lines 2 and 3 none.
