@@ -36,7 +36,7 @@ const post = new THREE.RenderPipeline(renderer), beauty = pass(scene, cam, { sam
 interface Shot { t: number; k: number; eye: V; at: V; fov: number }
 const SHOTS: Record<State, Shot[]> = {
   A: [{ t: 7.4, k: 2, eye: [1.0, 1.45, 1.75], at: [-0.2, 0.85, -0.1], fov: 44 }, { t: 9.3, k: 1, eye: [0.6, 1.2, 1.0], at: [0, 0.86, 0.08], fov: 40 }, { t: 13.4, k: 4, eye: [0.62, 1.12, 0.95], at: [0, 0.9, 0.1], fov: 38 }],
-  B: [{ t: 27.6, k: 2, eye: [-1.6, 1.8, 0.85], at: [0.4, 0.95, -0.35], fov: 50 }, { t: 29.8, k: 2, eye: [0.6, 1.38, 0.85], at: [0, 1.1, 0.03], fov: 42 }, { t: 34.2, k: 4, eye: [-0.7, 1.4, 0.9], at: [0, 1.15, 0.1], fov: 38 }],
+  B: [{ t: 27.6, k: 2, eye: [-1.6, 1.8, 0.85], at: [0.4, 0.95, -0.35], fov: 50 }, { t: 29.8, k: 2, eye: [0.7, 1.5, 1.05], at: [0, 1.2, -0.1], fov: 48 }, { t: 34.2, k: 4, eye: [-0.8, 1.5, 1.05], at: [0, 1.25, -0.05], fov: 46 }],
 };
 const LOOK = { at: (t: number): { eye: V; at: V; fov: number } => { const l = SHOTS[state], s = [...l].reverse().find((x) => x.t <= t + 1e-6) ?? l[0], x = shop.x[s.k]; return { eye: [x + s.eye[0], s.eye[1], s.eye[2]], at: [x + s.at[0], s.at[1], s.at[2]], fov: s.fov }; } };
 const look = (e: V, a: V, fov: number): void => { cam.position.set(...e); cam.lookAt(...a); cam.fov = fov; cam.updateProjectionMatrix(); cam.updateMatrixWorld(); };
