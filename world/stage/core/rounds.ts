@@ -40,9 +40,9 @@ const TICK = 500, FASTEST = 2.5, EMPTY = 2.5, /** One pace for all, out and home
 /** Seconds between the last hand on a part and the first push, and what the walk back to the bar takes besides the way. */
 const TURN = 0.5, STEP = 1.6;
 /** How far men may hurry: share of the usual seconds. */
-const BRISK = 0.75, HURRY = 0.7, /** Down to a part near the ground nobody gets in less: their hands were a quarter of a metre above it when they should have had it (deliver.test.ts). */ STOOP = 0.92, /** The muffler lies on the floor too: in 0.7 of its time his hips went down at 1.45 m/s (quick.test.ts; men who lift: 1.3). */ MUFFLER = 0.82, /** From coming home to setting off with a loaded truck (ms). */ SETOFF = 2500;
-/** The least share of its time in which a gang does a job that it hurries. */
-const soonest = (comp: string, f = HURRY): number => (comp === "muffler" ? Math.max(f, MUFFLER) : f);
+const BRISK = 0.75, HURRY = 0.7, /** Down to a part near the ground nobody gets in less: their hands were a quarter of a metre above it when they should have had it (deliver.test.ts). */ STOOP = 0.92, /** From coming home to setting off with a loaded truck (ms). */ SETOFF = 2500;
+/** The least share of its time in which a gang does a job that it hurries. The muffler lies on the floor too: in 0.7 of its time his hips went at 1.45 m/s, in 0.82 at 1.36 (quick.test.ts; men who lift: 1.3). */
+const soonest = (comp: string, f = HURRY): number => (comp === "muffler" ? Math.max(f, STOOP) : f);
 
 export function dockAt(k: number): P2 {
   const cols = A.dockCols, X = A.dockX[0] + ((k % cols) + 0.5) * ((A.dockX[1] - A.dockX[0]) / cols);

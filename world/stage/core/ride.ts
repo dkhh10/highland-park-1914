@@ -43,7 +43,7 @@ export const RIDE: Record<Year, { car: number; scenes: Scene[]; /** Men who must
       { from: 2955, to: [2960.2] }, // dash and steering wheel: lifted, brought, set on
       { from: 3823, to: [3823.05, 3955.4, 3963.1] }, // the way with most work beside this car, without a cut into the front wheels: rolled up, lifted, put on by one man on each side, nuts started
       // Off the chain: its driver walks it down the last of the rollers with his hand on it, lets go, gets on, and out under its own power (D382). The choreography knows this car only while it is on the line, so it is set up there and runs on unseen.
-      { from: 5234.4, to: [5238.3], lead: [299.8, 0.4] },
+      { from: 5233.6, to: [5237.5], lead: [299, 0.4] },
     ],
   },
 };
