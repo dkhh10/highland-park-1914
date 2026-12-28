@@ -63,14 +63,14 @@ function onHeft(part: Hefted, u: number, m: Pick<ManPose, "x" | "z" | "heading">
   return { left: hand(1), right: hand(-1) };
 }
 /** A bare frame of 1914 carried or pushed by three men (core/choreoB.ts): the side member beside each of them, seen from the middle of the car (m, as drawn), and how far apart along it his hands lie (estimate). */
-const MEMBER = { side: 0.273, low: 0.559, long: 1.2 } as const, SPREAD = 0.3;
-/** Both his hands under the side member next to him: the inner one beside his hip, the outer one before him. Who goes ahead of a frame that lies across his way has it behind his back: his arms stay with the clip. */
+const MEMBER = { side: 0.273, low: 0.559, long: 1.2 } as const, SPREAD = 0.3, HIPS = 0.26;
+/** Both his hands under the side member next to him: the inner one beside his hip, the outer one before him. */
 function onFrame(m: Pick<ManPose, "x" | "z" | "heading">, cars: StageFrame["cars"]): { left: Palm; right: Palm } | null {
   let c: StageFrame["cars"][number] | null = null, d = 1.9; for (const q of cars) { const e = Math.hypot(q.x - m.x, q.z - m.z); if (e < d && (!q.fitted || !q.fitted.length)) { d = e; c = q; } } if (!c) return null;
   const s = Math.sin(c.heading), k = Math.cos(c.heading), dx = m.x - c.x, dz = m.z - c.z, a = dx * s + dz * k, l = dx * k - dz * s, side = Math.sign(l) * MEMBER.side, f = [Math.sin(m.heading), Math.cos(m.heading)], along = Math.sign(f[0] * s + f[1] * k) || 1, y = c.y + MEMBER.low;
   const at = (q: number): [number, number, number] => { const A = Math.max(-MEMBER.long, Math.min(MEMBER.long, a + along * q)); return [c.x + A * s + side * k, y, c.z + A * k - side * s]; }, ahead = (p: readonly number[]): number => (p[0] - m.x) * f[0] + (p[2] - m.z) * f[1], left = (p: readonly number[]): number => (p[0] - m.x) * f[1] - (p[2] - m.z) * f[0];
-  const near = at(-0.02), far = at(SPREAD); if (Math.min(ahead(near), ahead(far)) < -0.15) return null;
-  const inner = left(near) > 0 ? "left" : "right", palm = (p: [number, number, number]): Palm => { const F = Math.max(0.05, ahead(p)), q = left(p) * 0.6, n = Math.hypot(F, q); return { p, out: [0, 1, 0], fingers: [(f[0] * F + f[1] * q) / n, 0, (f[1] * F - f[0] * q) / n], thick: 0, w: 1 }; }, swap = Math.abs(f[0] * s + f[1] * k) < 0.5; // facing it, a hand at each side of him
+  const swap = Math.abs(f[0] * s + f[1] * k) < 0.5 /* it lies across his way: a hand at each side of him, behind him when he goes ahead of it */, near = at(swap ? -HIPS : -0.02), far = at(swap ? HIPS : SPREAD);
+  const inner = left(near) > 0 ? "left" : "right", palm = (p: [number, number, number]): Palm => { const F = swap ? ahead(p) : Math.max(0.05, ahead(p)), q = left(p) * (swap ? 0.3 : 0.6), n = Math.hypot(F, q); return { p, out: [0, 1, 0], fingers: [(f[0] * F + f[1] * q) / n, 0, (f[1] * F - f[0] * q) / n], thick: 0, w: 1 }; };
   const [L, R] = swap ? (left(near) > left(far) ? [near, far] : [far, near]) : inner === "left" ? [near, far] : [far, near]; return { left: palm(L), right: palm(R) };
 }
 const world = (a: Aim, h: number): Aim => { const c = Math.cos(h), s = Math.sin(h), out = (v: readonly [number, number, number]): [number, number, number] => [c * v[0] + s * v[2], v[1], c * v[2] - s * v[0]]; return { p: out(a.p), out: out(a.out), fingers: out(a.fingers), w: a.w, shift: a.shift && out(a.shift) }; };

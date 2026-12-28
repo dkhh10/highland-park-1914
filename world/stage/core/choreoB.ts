@@ -521,7 +521,7 @@ export class ChoreoB {
         const [a, l] = slots[i], [gx, gz] = local(c.x, c.z, NORTH, a, l), m = this.agents.get(s.m)!, at = Math.hypot(m.x - gx, m.z - gz) < 0.6;
         const via = held || at ? undefined : [...this.southRound(s.m, off ? JOIN : gx, off ? off.way[1][1] : gz), ...(off ? [[JOIN, off.way[1][1]] as P2, [gx, off.end + 0.65] as P2] : [])];
         out.set(s.m, { key: `carry:${c.id}:${held}:${!!c.ride}`, x: gx, z: gz, heading: held ? faceTo(c.x, c.z, next[0], next[1]) : c.way === "down" ? NORTH : faceTo(gx, gz, c.x, gz), action: held ? "work" : "wait", going: held ? "carry" : "walk", reach: "waist", op: "chassis.B.op03.work", progress: -1,
-          target: held ? ((q: P2): [number, number, number] => [q[0], c.y + FRAME_ABOVE_TYRE + 0.06, q[1]])(local(c.x, c.z, NORTH, a * 0.95, Math.sign(l) * 0.3)) /* under the side member as drawn, not the air in the middle of the frame */ : null, carrying: held ? "frame" : null, track: held, max: 1.8, via });
+          target: held ? ((q: P2): [number, number, number] => [q[0], c.y + FRAME_ABOVE_TYRE + 0.06, q[1]])(local(c.x, c.z, NORTH, a * 0.95, Math.sign(l) * 0.3)) /* under the side member as drawn, not the air in the middle of the frame */ : null, carrying: held ? "frame" : null, track: held, pace: held ? c.v : undefined /* else each of them trails his place by a third of a metre, the middle one into the side member */, max: 1.8, via });
       });
     }
     // side lines: round the frame on the track
