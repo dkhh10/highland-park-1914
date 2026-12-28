@@ -126,7 +126,7 @@ headwear) and at times a tool. `assets/stage/men/crowd.bin` holds all of them; `
 - Two render objects: the men, and their shadows on `SHADOW_LAYER`. Each issues one indirect draw per part and LOD
   that is in use.
 - Everything a man needs in a frame is one block of 182 rows (vec4) in one palette buffer: 54 bones and one tool x 3, 32 cloth
-  weights, 12 face weights, place, head offset, 4 colour factors. The buffer is a ring of five full frames, so a
+  weights, 8 face weights, place, head offset, 4 colour factors, 4 more face weights. The buffer is a ring of five full frames, so a
   block stays readable for three frames: the last one serves motion vectors, and a man who stands 18 m or more away is
   worked out only every second or third frame and drawn from his last block in between. Who walks moves in every frame.
 - The instance attribute is four numbers: block now, block of the last frame, part, number of movements to read.
