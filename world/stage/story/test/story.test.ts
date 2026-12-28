@@ -47,7 +47,7 @@ describe("the story", () => {
 });
 describe("the walk with the man", () => {
   it("shows the same men at the same places at every picture rate", () => {
-    const end = (fps: number) => { const p = new Plant("1913"); p.seek(706.4, 30, 0.1); p.beats(new Beats(BEATS, p.origin)); let f = p.toBeat(706.41); for (let i = 0; i < 2; i++) for (let s = 1 / fps; s < SCENES[i].seconds; s += 1 / fps) f = p.toBeat(C[i].at(s).plant); return p.toBeat(774.9).men; };
+    const end = (fps: number) => { const p = new Plant("1913"); p.seek(676.4, 0, 0.1); p.seek(706.4, 30, 0.1); p.beats(new Beats(BEATS, p.origin)); let f = p.toBeat(706.41); for (let i = 0; i < 2; i++) for (let s = 1 / fps; s < SCENES[i].seconds; s += 1 / fps) f = p.toBeat(C[i].at(s).plant); return p.toBeat(774.9).men; };
     const a = end(60), b = end(17); expect(Math.max(...a.map((m, i) => Math.hypot(m.x - b[i].x, m.z - b[i].z)))).toBeLessThan(0.05);
   }, 120000);
   const PLAN = Array.from({ length: 33 }, (_, i) => [i * 0.6 + 1.2, -1, -Math.max(0, i * 0.6 + 0.2) * 1.9 + 1] as const);

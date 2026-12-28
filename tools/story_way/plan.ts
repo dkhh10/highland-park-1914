@@ -1,6 +1,6 @@
 // Searches the way on which the visitor is taken along with the man of 1913 (world/stage/story/way.ts): over all ways on a grid of 0.2 m and 0.2 s the one on which
 // the man is hidden as seldom and as shortly as can be, no column stands across the picture, no head or car is near, and he is neither far off nor beside or before him.
-//   npx tsx tools/story_way/plan.ts 4 0.6 6     farthest without a price (m), price of each metre more, price of 0.2 s hidden
+//   npx tsx tools/story_way/plan.ts 3 1 5     farthest without a price (m), price of each metre more, price of 0.2 s hidden
 // Every third row of build/st/way.json is the table in way.ts.
 import { readFileSync, writeFileSync } from "node:fs"; import { COLUMN_X, COLUMN_Z, columnBox } from "../../world/stage/core/plan";
 const R = JSON.parse(readFileSync("build/st/rec.json", "utf8")), B = COLUMN_X.flatMap((_, i) => COLUMN_Z.map((z) => { const c = columnBox(i, z); return c.bare ?? c; }));

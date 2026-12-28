@@ -58,7 +58,7 @@ export class YearSim {
       progress(t / warm);
     }
     await this.client.setEvents({ enabled: true, types: STAGE_EVENTS });
-    this.director = new Director(this.year, r.layout, params as never);
+    this.params = params; this.director = new Director(this.year, r.layout, params as never);
     const v = await this.client.view();
     this.t = this.viewT = this.origin = v.t;
     this.director.setView(v, []);
@@ -84,6 +84,10 @@ export class YearSim {
     if (!this.busy) { const far = () => this.viewT < this.t + 120 + 120 * speed && this.beat === b; if (far()) { this.busy = true; void (async () => { while (far()) await this.ahead(b); this.busy = false; })(); } }
     return this.onBeats(b, speed, paused, dtWall);
   }
+
+  private params: ParamTable[] = [];
+  /** Everybody forgets where he went before; for a seek after which the men must walk as they always do. */
+  renew(): void { this.beats = null; this.director = new Director(this.year, this.layout, this.params as never); }
 
   /** Live clock: moves time on and asks the worker for the state just ahead of it. */
   tick(dtWall: number, speed: number, paused: boolean): StageFrame {

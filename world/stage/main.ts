@@ -342,7 +342,7 @@ const LEAD: [number, number] = [30, 0.1];
 /** Brings the plants to the beginnings of their first scenes, so that nothing is waited for on the way. */
 async function readyStory(): Promise<void> {
   for (const y of yearsOf(SCENES)) { LOOKS_OF[y] = { [numberOf(HERO[y])]: HERO.looks }; sims[y].director.guest = null; }
-  await Promise.all(yearsOf(SCENES).map(async (y) => { const s = sims[y], { from, lead } = SCENES.find((q) => q.year === y)!.plant as { from: number; lead?: [number, number] }; if (!s.ready || s.t > s.origin + from * 1000 + 1) await s.load(() => undefined); s.director.finest = FINEST; return capture ? s.seek(from, ...(lead ?? LEAD)) : s.seekAway(from, ...(lead ?? LEAD)); }));
+  await Promise.all(yearsOf(SCENES).map(async (y) => { const s = sims[y], { from, lead } = SCENES.find((q) => q.year === y)!.plant as { from: number; lead?: [number, number] }; if (!s.ready || s.t > s.origin + from * 1000 + 1) await s.load(() => undefined); s.renew(); s.director.finest = FINEST; return capture ? s.seek(from, ...(lead ?? LEAD)) : s.seekAway(from, ...(lead ?? LEAD)); }));
   applyYear(SCENES[0].year);
 }
 function tellStory(): void {
