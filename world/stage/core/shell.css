@@ -132,3 +132,4 @@ body.coarse #map-open kbd, body.coarse #map-close kbd { display: none; }
 
 /* the magneto room: what belongs to the cars of the hall is not offered there */
 body.in-room :is(#car, #marks, #trace, #trace-note, #tour) { display: none; }
+body:not(.in-room) #wheel { display: none; } #wheel kbd { margin-left: 5px; } #wheel[aria-pressed="true"] { opacity: 0.45; } body.coarse #wheel kbd { display: none; }

@@ -16,6 +16,7 @@ import { PLAN, UPPER, type State } from "./plan";
 import { ends, FEED, OUT } from "./stations";
 import { CHAIN, Stuff } from "./stuff";
 import { unpack } from "./tracks";
+import { halo } from "./wheel";
 
 export const STATE: Record<Year, State> = { "1913": "A", "1914": "B" };
 /** The room in the frame of the hall (m): layout.py. */
@@ -28,7 +29,7 @@ const DOOR: Record<Year, { man: number; at: [number, number]; look: [number, num
 /** Surfaces of the library as they read in this light: magnets, chain and wood are oiled and handled, not black and not new (colour factor, share of metal; estimates, D409). */
 const TONE: Record<string, [number, number, number, number?]> = { "mat.magnet_steel_bright": [2.1, 2.1, 2.05, 0.5], "mat.cast_iron": [2.6, 2.5, 2.3, 0.5], "mat.wood_oiled": [0.44, 0.65, 1.12], "mat.mach.oiled_wood": [0.44, 0.65, 1.12], "mat.wood_raw": [0.52, 0.62, 0.78], "mat.sheet_steel": [1.7, 1.65, 1.55], "mat.steel_rolled": [1.9, 1.85, 1.75, 0.5] };
 const toned = new Set<THREE.Material>();
-interface Line { clatter: Clatter; /** Sprockets, and how far one turns on with a metre of chain (rad). */ wheels: { o: THREE.Object3D; k: number }[]; shop: Shop; crew: Crew; stuff: Stuff; place: Place; group: THREE.Group; box: WalkBlocker[]; /** Ends of the line (m along it). */ from: number; to: number }
+interface Line { clatter: Clatter; /** The light round the wheel that is followed (wheel.ts). */ mark: THREE.Mesh; /** Sprockets, and how far one turns on with a metre of chain (rad). */ wheels: { o: THREE.Object3D; k: number }[]; shop: Shop; crew: Crew; stuff: Stuff; place: Place; group: THREE.Group; box: WalkBlocker[]; /** Ends of the line (m along it). */ from: number; to: number }
 /** Two crates as high as the rails, open above (boards 1 in, estimate). */
 async function crates(url: (p: string) => string, group: THREE.Group, xs: number[], rail: number): Promise<void> {
   const wood = await material(url, "mat.wood_raw"), h = rail - 0.012, w = 0.4, b = 0.025, g: [number, number, number, number, number, number][] = [];
@@ -75,9 +76,9 @@ export class Room {
     const back = state === "A" ? 1.75 : 1.9, tray: [number, number, number, number][] = []; for (let i = 0; i < 4; i++) for (let j = 0; j < 7; j++) tray.push([shop.x[1] + i * 0.52 - 0.6, 0.864 + j * 0.052, -back - 0.05, 0]);
     await Promise.all([put("prop/prop.bench.work.glb", [[shop.x[1] + 0.2, 0, -back, 0]]), put("prop/prop.board.magnets16.glb", tray), put("prop/prop.skid.flywheel.glb", [0, 1, 2].map((i) => [from - 0.6 + i * 0.1, 0, -1.4 - i * 0.62, 0])), put("part/part.flywheel.bare.glb", [0, 1, 2].flatMap((i) => [-0.199, 0.199].flatMap((d) => Array.from({ length: 14 - 3 * i }, (_, j): [number, number, number, number] => [from - 0.6 + i * 0.1 + d, 0.102 + j * 0.034, -1.4 - i * 0.62, i + j * 0.7])))), put("prop/prop.box.tote.glb", [3, 8, 14].filter((k) => k < n).map((k) => [shop.x[k] + 0.3, 0, -1.55, 0.2 * k]))]);
     const box = (x0: number, x1: number, z0: number, z1: number): WalkBlocker => { const a = toWorld(place, x0, z0), b = toWorld(place, x1, z1); return { minX: Math.min(a[0], b[0]), maxX: Math.max(a[0], b[0]), minZ: Math.min(a[1], b[1]), maxZ: Math.max(a[1], b[1]) }; };
-    const out: Line = { clatter: new Clatter(shop, place, [from + 0.3, to - 0.3]), wheels, shop, crew, stuff, place, group, from, to, box: [box(from - 0.75, to + 2.3, -0.35, 0.6), box(shop.x[1] - 1.05, shop.x[1] + 1.45, -back - 0.4, -back + 0.4), box(from - 1.1, from + 0.1, -2.9, -1.15)] };
+    const mark = halo(), out: Line = { mark, clatter: new Clatter(shop, place, [from + 0.3, to - 0.3]), wheels, shop, crew, stuff, place, group, from, to, box: [box(from - 0.75, to + 2.3, -0.35, 0.6), box(shop.x[1] - 1.05, shop.x[1] + 1.45, -back - 0.4, -back + 0.4), box(from - 1.1, from + 0.1, -2.9, -1.15)] };
     group.traverse((o) => { const m = (o as THREE.Mesh).material as THREE.Material | undefined; if (!m || toned.has(m)) return; toned.add(m); m.shadowSide = THREE.DoubleSide; skin(m); const c = TONE[m.name], x = m as THREE.MeshStandardNodeMaterial; if (m.name === CHAIN) { x.map = x.roughnessMap = x.metalnessMap = null; x.color.setRGB(0.42, 0.4, 0.36); x.roughness = 0.42; x.metalness = 0.55; return; } if (c) { x.color.multiply(new THREE.Color().setRGB(c[0], c[1], c[2])); if (c[3] !== undefined) x.metalness = c[3]; } });
-    group.visible = false; this.scene.add(group); this.now[y] = out; return out;
+    group.add(mark); group.visible = false; this.scene.add(group); this.now[y] = out; return out;
   }
   /** Both years are there: nothing has to be waited for any more. */
   async ready(): Promise<void> { await this.line("1913"); await this.line("1914"); }

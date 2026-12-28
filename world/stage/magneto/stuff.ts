@@ -1,10 +1,10 @@
 // Wheels, small parts and tools of the picture. A part that is in a hand is drawn where that hand really is after its arm has been worked out, so it can never float.
 import * as THREE from "three/webgpu";
-import { Many, pieces, type Piece } from "./assets";
+import { Many, material, pieces, type Piece } from "./assets";
 import type { Solved } from "./body";
 import { acrossOf, add, WHEEL, type M, type V } from "./hand";
-import type { Shop } from "./jobs";
-import { BOLT, BRACE, DRIVER, PLAN, RAISE, SHORTER, STEP, type State } from "./plan";
+import { LAYER, SHOWN, type Shop } from "./jobs";
+import { BOLT, BRACE, DRIVER, PLAN, type Plan, RAISE, SHORTER, STEP, type State } from "./plan";
 import { CLAMP } from "./stations";
 
 /** Where a clamp and the foot of its brass screw lie on the finished wheel (m from its middle, above its underside), read off part.flywheel.clamps16. */
@@ -18,8 +18,13 @@ const DOG = 0.195;
 const near = (a: number): number => Math.atan2(Math.sin(a), Math.cos(a));
 /** Middle of a magnet from its own origin. */
 const MAG = { x: -0.004, y: 0.009, r: 0.1254 };
-/** Is place s of his tray empty? When all sixteen are taken a full tray lies there, once he turns to the next piece of work (who brings it is not shown: known gap). */
-const gone = (j: Shop["jobs"][number], s: number, t: number): boolean => { let n = 0, last = -1; for (const x of j.taken) { if (x.t > t) break; n++; if (x.slot === s) last = n; } if (last < 0) return false; const all = j.gone + n, tray = Math.floor((all - 1) / 16), mine = Math.floor((j.gone + last - 1) / 16); if (mine < tray) return false; return !(all % 16 === 0 && t > j.taken[n - 1].t + 1.2); };
+/** Boxes of magnets are so many layers deep that none empties while the room is shown (D440). */
+export const layers = (shop: Shop): number => Math.max(1, ...shop.jobs.map((j) => Math.ceil(j.taken.filter((q) => q.t < SHOWN[shop.state][1]).length / 16) - j.first));
+/** A box of boards (m, estimate): six pieces, its rim a little over the top layer, its floor under the last. From the underside of the top layer's magnets less 12.7 mm, as PLAN.tray. */
+function box(P: Plan, deep: number, mat: THREE.Material): Piece[] {
+  const L = 7 * P.each + 0.034 + 0.01, W = 2 * P.row + 0.1 + 0.008, b = 0.012, top = 0.036, low = 0.0127 - deep * LAYER + LAYER, h = top - low + b, y = (top + low - b) / 2;
+  return ([[L + 2 * b, h, b, 0, y, (W + b) / 2], [L + 2 * b, h, b, 0, y, -(W + b) / 2], [b, h, W, (L + b) / 2, y, 0], [b, h, W, -(L + b) / 2, y, 0], [L, b, W, 0, low - b / 2, 0]] as const).map(([x, v, z, px, py, pz]) => { const geo = new THREE.BoxGeometry(x, v, z).translate(px, py, pz), uv = geo.getAttribute("uv"), p = geo.getAttribute("position"), n = geo.getAttribute("normal"); for (let i = 0; i < uv.count; i++) { const along = Math.abs(n.getX(i)) > 0.5 ? p.getZ(i) : p.getX(i); uv.setXY(i, Math.abs(n.getY(i)) > 0.5 ? p.getZ(i) : p.getY(i), along); } return { name: "box", geo, mat }; });
+}
 /** Where the spare parts of a handful lie, from the point of the pinch (m; to the little finger, along the fingers, out of the palm), and further ones beside them. */
 const PALM = { k: 0.034, f: 0.02, n: -0.032, each: 0.009 };
 export class Stuff {
@@ -27,14 +32,19 @@ export class Stuff {
   private constructor(private readonly state: State, private readonly shop: Shop, private readonly many: Record<"wheel" | "magnet" | "washer" | "bolt" | "spool" | "tray" | "trough" | "heap" | "clamp" | "screw", Many>, private readonly chain: Many | null, private readonly back: Many | null) {}
   static async load(scene: THREE.Object3D, url: (p: string) => string, state: State, shop: Shop): Promise<Stuff> {
     const part = (n: string, most: number): Promise<Many> => pieces(url, n).then((l) => new Many(scene, l, most));
+    // 1913 box and trough share the 31 in of one man (plan.ts), so his trough is a little shorter than the asset
+    const bin = pieces(url, "prop/prop.bin.trough.short.glb").then((l) => { if (state === "A") for (const p of l) p.geo.scale(0.965, 1, 1); return l; });
     const men = shop.jobs.length, all = men > 7, wheels = all ? 74 : 30, small = all ? 16 * wheels : 500;
-    const [wheel, magnet, washer, bolt, spool, tray, trough, heap, clamp, screw] = await Promise.all([part("part/part.flywheel.bare.glb", wheels), pieces(url, "part/part.magnet.v.glb").then((l) => new Many(scene, l, all ? small + 100 : 700)), part("part/part.washer.magnet.glb", small), part("part/part.bolt.magnet.glb", small), part("part/part.spool.support.glb", all ? small : 300), pieces(url, "prop/prop.board.magnets16.glb", /\/magnets|magnets16magnets/).then((l) => new Many(scene, l, men + 5)), pieces(url, "prop/prop.bin.trough.short.glb", /fill/).then((l) => new Many(scene, l, men + 5)), pieces(url, "prop/prop.bin.trough.short.glb").then((l) => new Many(scene, l.filter((p) => /fill/.test(p.name)), men + 5)), part("part/part.clamp.magnet.glb", all ? small : 20), part("part/part.screw.clamp_brass.glb", all ? small : 20)]);
+    const [wheel, magnet, washer, bolt, spool, tray, trough, heap, clamp, screw] = await Promise.all([part("part/part.flywheel.bare.glb", wheels), pieces(url, "part/part.magnet.v.glb").then((l) => new Many(scene, l, all ? small + 300 : 900)), part("part/part.washer.magnet.glb", small), part("part/part.bolt.magnet.glb", small), part("part/part.spool.support.glb", all ? small : 300), material(url, "mat.wood_raw").then((m) => new Many(scene, box(PLAN[state], layers(shop), m), men + 5)), bin.then((l) => new Many(scene, l.filter((p) => !/fill/.test(p.name)), men + 5)), bin.then((l) => new Many(scene, l.filter((p) => /fill/.test(p.name)), men + 5)), part("part/part.clamp.magnet.glb", all ? small : 20), part("part/part.screw.clamp_brass.glb", all ? small : 20)]);
     /** The upper run, and the lower one that comes back below the wheels with its dogs hanging down. */
     const strands = async (): Promise<[Many, Many]> => { const l = await pieces(url, "mach/mach.magneto.chain.segment.glb"); for (const p of l) { p.mat = p.mat.clone(); p.mat.name = CHAIN; } return [new Many(scene, l, 60), new Many(scene, l.map((p) => ({ ...p, geo: p.geo.clone().rotateX(Math.PI) })), 60)]; };
     for (const m of [washer, bolt, clamp, screw, heap]) for (const i of m.meshes) i.castShadow = false; // too small to be seen in a shadow
     const [upper, lower] = state === "B" ? await strands() : [null, null];
     const s = new Stuff(state, shop, { wheel, magnet, washer, bolt, spool, tray, trough, heap, clamp, screw }, upper, lower);
-    s.span = [shop.x[0] - 2.5, shop.x[men - 1] + 2.5];
+    if (state === "A") { // a board on two irons beyond the slide, where the brace lies (estimate, D438)
+      const [wood, iron] = await Promise.all([material(url, "mat.wood_raw"), material(url, "mat.steel_rolled")]), P = PLAN.A, y = P.rest[1] - 0.032; shop.jobs.forEach((j, k) => { if (!j.tool) return; for (const [w, h, d, x, up, z, m] of [[0.43, 0.018, 0.16, P.rest[0] + 0.1, y - 0.009, P.rest[2] + 0.02, wood], [0.025, 0.006, 0.23, P.rest[0] - 0.06, y - 0.021, P.rest[2] - 0.015, iron], [0.025, 0.006, 0.23, P.rest[0] + 0.23, y - 0.021, P.rest[2] - 0.015, iron]] as const) { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(...s.world(k, [x, up, z])); o.castShadow = o.receiveShadow = true; scene.add(o); } });
+    }
+    s.deep = layers(shop); s.span = [shop.x[0] - 2.5, shop.x[men - 1] + 2.5];
     const list = state === "A" ? await pieces(url, "prop/prop.tool.brace.glb", /screwdriver/) : await pieces(url, "prop/prop.tool.geared_driver.glb");
     const still: Piece[] = [], turning: Piece[] = []; for (const p of list) { if (state === "A") { (/bit_/.test(p.name) ? still : turning).push(p); continue; } const [a, b] = cut(p.geo); still.push({ ...p, geo: a }); turning.push({ ...p, geo: b }); }
     shop.jobs.forEach((j) => { if (!j.tool) { s.tools.push(null); s.cranks.push(null); return; } const g = new THREE.Group(), c = new THREE.Group(), mesh = (p: Piece, to: THREE.Object3D, y = 0) => { if (!p.geo.index?.count && !p.geo.getAttribute("position").count) return; const m = new THREE.Mesh(p.geo, p.mat); m.position.y = y; m.castShadow = m.receiveShadow = true; m.frustumCulled = false; to.add(m); }; still.forEach((p) => mesh(p, g)); turning.forEach((p) => mesh(p, c, state === "A" ? 0 : -DRIVER.at)); if (state === "B") c.position.y = DRIVER.at; g.add(c); scene.add(g); s.tools.push(g); s.cranks.push(c); });
@@ -42,6 +52,7 @@ export class Stuff {
   }
   /** From a man's own axes to the shop: at the moment t, or, without one, for what lies at his place. */
   world(k: number, p: V, t?: number): V { const f = this.shop.facing(k); return [(t === undefined ? this.shop.x[k] : this.shop.place(k, t)) - f * p[0], p[1], f * (PLAN[this.state].stand - p[2])]; }
+  /** Layers of magnets in every box. */ private deep = 1;
   /** Wheels are drawn from here to here along the line (m). */
   span: [number, number] = [0, 0];
   /** Where the parts are now: also what the tests look at. */
@@ -58,8 +69,8 @@ export class Stuff {
   show(t: number, men: Solved[]): void {
     const { shop, many } = this, P = PLAN[this.state]; for (const m of Object.values(many)) m.begin(); this.seen.length = 0; const inHand = new Set<string>();
     shop.jobs.forEach((j, k) => {
-      const south = shop.facing(k) > 0 ? Math.PI : 0, task = j.taken.length > 0; if (task) { const c = this.world(k, P.tray); many.tray.add(c[0], c[1], c[2], south); for (let s = j.gone; s < 16; s++) { if (gone(j, s, t)) continue; const p = this.world(k, [P.tray[0] + (3.5 - (s % 8)) * 0.0495, P.tray[1] + 0.0127, P.tray[2] + (s >= 8 ? 0.062 : -0.062) + MAG.x]); many.magnet.add(p[0], p[1], p[2], Math.PI / 2 + south); } }
-      { const c = this.world(k, P.trough); many.trough.add(c[0], c[1], c[2], south); many.heap.add(c[0], c[1] + RAISE, c[2], south); }
+      const south = shop.facing(k) > 0 ? Math.PI : 0, task = j.taken.length > 0; if (task) { const c = this.world(k, P.tray); many.tray.add(c[0], c[1], c[2], south); let n = 0; while (n < j.taken.length && j.taken[n].t <= t) n++; const on = Math.floor(n / 16), deep = this.deep; for (let l = on; l < Math.min(on + 2, j.first + deep); l++) for (let s = l === on ? n % 16 : 0; s < 16; s++) { const p = this.world(k, [P.tray[0] + (3.5 - (s % 8)) * P.each, P.tray[1] + 0.0127 - LAYER * Math.max(0, l - j.first), P.tray[2] + (s >= 8 ? P.row : -P.row) + MAG.x]); many.magnet.add(p[0], p[1], p[2], Math.PI / 2 + south); } }
+      { const c = this.world(k, P.trough); many.trough.add(c[0], c[1], c[2], south); many.heap.add(c[0], c[1] + RAISE[this.state], c[2], south); }
       for (const h of j.held) if (t >= h.t0 && t < h.t1) {
         inHand.add(`${h.unit}:${h.kind}:${h.i}`); const A = men[k][h.side]; let c = A.tcp; if (h.spare && t < h.spare.ready) { const e = Math.max(0, Math.min(1, (h.spare.ready - t) / 0.22)), w = e * e * (3 - 2 * e); c = h.kind === "magnet" ? add(c, [0, 1, 0], 0.0185 * w) : add(add(add(c, acrossOf(h.side, A.f, A.n), w * (PALM.k + PALM.each * (h.spare.n % 2))), A.f, w * PALM.f), A.n, w * (PALM.n - 0.007 * h.spare.n)); } const u = (t - h.t0) / (h.t1 - h.t0), s = u * u * (3 - 2 * u), a = h.yaw0 + near(h.yaw1(t) - h.yaw0) * s + south; let p = this.world(k, c, t);
         if (h.kind === "magnet") { p = [p[0] - MAG.x * Math.cos(a), p[1] - MAG.y, p[2] + MAG.x * Math.sin(a)]; many.magnet.add(p[0], p[1], p[2], a); }
