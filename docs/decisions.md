@@ -10828,3 +10828,36 @@ Whoever waits breathes, changes his leg every 7 to 9 s with a small shift of the
 ### D437: a change of size must not lose shaders made ahead (2026-12-28)
 
 **Cause of "Async render pipeline creation failed" (hall_glass):** the room's shaders are made between the pictures (D433). When the governor or the window changes the picture's size after a picture, the depth texture is gone until the next one; a shader made in that gap fails, and three.js then never draws that surface again. Provoked on purpose: 18 of 18 lost. **Cure:** while shaders are made ahead, the targets are made anew at once: 0 of 18 lost with 355 changes. Test: `core/test/ahead.ui.ts`.
+### D434: one flywheel is followed, in both years (2026-12-28)
+
+First-time viewers never saw a wheel go on (F193): the camera showed men. Now one wheel is the subject, from man to man (`world/stage/magneto/wheel.ts`; C or the button in the room, Space keeps the wheel in the other year, a step leaves it). 1913: wheel 1510, stations 4 to 6; 1914: wheel 1105, stations 3 to 5. These are the same three pieces of work (magnets 9 to 12, magnets 13 to 16, do they lie true). Wheel and moments were chosen by looking through the record; men, order and times are the simulation's.
+
+
+### D435: the two years are a pair by the same rule (2026-12-28)
+
+Same side, distance, height over the rails, angle and length at every second. While hands are seen the eye stands still and time runs at the pace of life, so that one sees whether the wheel moves and what moves it. Waiting and long work are shortened with the story's sign "time runs faster"; then the eye glides on with the wheel. An eye fixed to the wheel of 1914 was tried first: at 44 in/min nobody can see then that the wheel moves. The shortening differs between the years, for the wheel of 1914 has a longer way to the next man; no time is shown.
+
+
+### D436: a line of light round the wheel (2026-12-28)
+
+The wheels all look alike. A thin line of light lies round the one that is followed; it is in the room, so that hands cover it. It is a mark for the visitor, like "your car" in the hall, and not a thing of 1913 or 1914 (`estimate` in every measure). A start is worked out in pieces behind the held picture (`WheelWalk.begin`): all men in one made a picture of half a second. The same happens at every change of pace (`Crew.step` changes for all men at once), which is for the crew's builder to spread.
+
+### D438: the men of 1913 stand up to the slide and reach with an arm (2026-12-28)
+
+**Cause of the stoop (F194), measured on the chest bone, seconds 40 to 60, whole line:** the trough was only half of it. The clip `line_low` with our own `STOOP` of 0.13 rad bent the men who set magnets, supports and hands on the rim by about 60 degrees all the time (half of the time 50 to 68); for the trough both arms went out together, to 0.8 m ahead and 0.56 m high, and that took up to 87.
+**What is sourced and stays:** rails 27 in high (S001 p.111), men on one side, open troughs under the rail across from them (S107, photo R001). **What was our estimate and changed:** back in the calm work 30 degrees less; man 0.40 m from the middle of the slide (was 0.41: in R001 the aprons touch the rail; nearer, his hands on the rim would lie in his coat); trough 0.34 m from the middle (was 0.393; D015 reads 0.33 to 0.45), its height unchanged, filled nearer to the rim as in R001; box of magnets on the edge of the slide, 4 cm higher; the brace lies on a board beside the slide. R001 shows how the first man reaches the trough: down with one arm, the other hand at a wheel. So one hand goes after the other, fingers steeply down; he steps up with the left foot, hips 6.5 cm ahead and 9 cm down in his knees. The reach gets a larger share of the operation's own time, so that he comes up without a jerk.
+Now half of the time about 30 degrees, supports 40 to 50; at the reach 45 to 60. No time, order or crew changed.
+
+### D439: a tool is never without its hands (2026-12-28)
+
+**Causes of the free handle (F191).** (1) The man let go of the crank to carry the driver by its spindle, to fetch it, and to turn the wheel: the wooden handle then stood alone before his sleeve. (2) Beyond 3.2 m a man's posture was only solved 5 or 10 times a second and evened out in between, while the crank turned in every picture: hand and handle were up to 69 mm apart at 5 m and 144 mm at 12 m (22 s, two men). (3) The brace of 1913 was carried and laid down by one hand on its crank.
+**New method:** both hands take the tool where it lies, head and crank, and neither lets go before it lies there again. The driver turns the wheel on by itself, standing on the bolt just run down. In every picture, from any distance, the hands are put back on their work after the evening out (`grasp`), the shoulder goes with them when the back lags, and such a man is solved first: worst 14 mm at 7 m, mostly under 1. As the driver tips over to be laid down, the right fist turns with its shaft: the first version turned it half round the handle and bent the wrist by up to 122 degrees, now at most 66. With the brace the right hand still leaves the crank to turn the wheel at the station with four and more bolts; the left holds the brace. **Test changed openly:** in `hands.test.ts` a wheel may also be turned by the driver standing on its bolt, with both hands on it.
+
+### D440: no box of magnets fills by itself; whoever waits looks up (2026-12-28)
+
+**Cause of the refill:** `gone()` in `stuff.ts` laid a full tray there 1.2 s after the sixteenth magnet was taken. Who brought magnets, and how, is not known, and no work is invented for it. Now each man has a box with the magnets of several motors in layers, sixteen in each (S144: one motor's set together); 7 layers in 1913, 4 in 1914, as many as he takes while the room is shown. What lies in it only gets less, and the hand goes down with it (`estimate`: the sources speak of trays). When the shown stretch begins anew, all begins anew. The bolts in the troughs do not visibly get less.
+**Cause of the bowed heads of 1914:** all three things a waiting man looked at lay 0.9 to 1.2 m high. He now looks for two seconds at the coming wheel, then for nearly four at the face of the man nearest to him or up the line, turns his chest a little with it, and changes his leg every 5 to 7 s. Arms hang straighter. No work is added (D253).
+
+### D441: a change of pace is spread over the pictures (2026-12-28)
+
+**Cause of the hitch:** with the pace of time the step between two postures changed, and with it the grid of all men at once: each needed two new postures in the same picture. Now every man goes from the posture he is shown in to the next one, at most 7 men a picture get a new one (14 when time runs fast, where one costs a quarter), those who have waited longest first. Who has to wait stands a moment longer; his hands stay at their work (D439).
