@@ -10551,3 +10551,23 @@ Over the empty floor of 1914 the lines of 1913 return for 3 s, labelled by year,
 ### D381: films show no keys (2026-12-28)
 
 `?keys=0` hides all key hints; `tools/stage_shot.ts --story` sets it, `--keys` brings them back. The live page keeps them.
+
+### D392: magneto test, what is shown (2026-12-28)
+
+Seven neighbouring stations per state on a page of its own (`world/stage/magneto/`, `/magneto/index.html?state=A|B`): 1913 stations 3 to 9, 1914 stations 2 to 8. All timing is read off the magneto simulation. It moves a row of wheels in no time, so the visible slide of 0.75 s is taken from the following operation; operation times are untouched.
+
+### D393: 31 in between the men of 1913 (2026-12-28)
+
+`magneto.A.station.spacing` is 21.2 in (S107, low confidence). At that distance the figures' elbows pass through each other. The picture uses 31 in (`estimate`); the simulation keeps its value.
+
+### D394: hands lead, the body follows (2026-12-28)
+
+A part moves only while a solved grip holds it: fingers close on its real size, the wrist follows from the grip, then elbow, shoulder and back are solved so that both wrists reach. Own postures, not those of `core/record.ts`. Tests: a working hand within 3 mm of its work, no wheel moves without a hand or the chain, hands at most 3.5 m/s, a back changes by at most 30 degrees.
+
+### D395: cuts instead of a gliding camera (2026-12-28)
+
+Two rounds with a moving camera from the front did not convince: caps, and in 1914 the backs of the near men, hid the hands. The method was changed: three fixed shots per state, from three quarters, on the jobs that read best (setting a magnet and its bolt; the brace; the geared driver).
+
+### D396: with the brace he works across the wheel (2026-12-28)
+
+On the bolts nearest to him the crank hand passed through his coat. Standing further off bent him 43 degrees to lay the tool down. He now works the four bolts on the far side of the wheel (`estimate`).

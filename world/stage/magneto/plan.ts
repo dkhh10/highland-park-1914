@@ -3,10 +3,10 @@ import { WHEEL } from "./hand";
 export type State = "A" | "B";
 const IN = 0.0254;
 export interface Plan { /** Underside of the wheels: top of the rails. */ rail: number; /** From one man to the next on the slide (estimate). */ gap: number; /** A man's distance from the middle of the line. */ stand: number;
-  /** In a man's own axes (to his left, up, ahead): middle of the tray of magnets and of his trough, rims. */ tray: [number, number, number]; trough: [number, number, number]; /** Top of the parts lying in it. */ heap: number; /** Where he lays his tool. */ rest: [number, number, number]; body: string; reach: number }
+  /** In a man's own axes (to his left, up, ahead): middle of the tray of magnets and of his trough, rims. */ tray: [number, number, number]; trough: [number, number, number]; /** Top of the parts lying in it. */ heap: number; /** Where he lays his tool. */ rest: [number, number, number]; body: string }
 export const PLAN: Record<State, Plan> = {
-  A: { rail: 27 * IN, gap: 31 * IN, stand: 0.457, tray: [-0.2, 0.6, 0.835], trough: [0.215, 0.593, 0.85], heap: 0.555, rest: [0.1, 0.632, 0.915], body: "line_low", reach: 0.56 },
-  B: { rail: 35 * IN, gap: 0, stand: 0.61, tray: [-0.226, 0.8128, 0.272], trough: [0.226, 0.8154, 0.272], heap: 0.777, rest: [-0.02, 0.84, 0.27], body: "line_fit", reach: 0.46 },
+  A: { rail: 27 * IN, gap: 31 * IN, stand: 0.41, tray: [-0.2, 0.6, 0.768], trough: [0.215, 0.593, 0.803], heap: 0.555, rest: [0.08, 0.59, 0.75], body: "line_low" },
+  B: { rail: 35 * IN, gap: 0, stand: 0.61, tray: [-0.226, 0.8128, 0.272], trough: [0.226, 0.8154, 0.272], heap: 0.777, rest: [-0.2, 0.84, 0.3], body: "line_fit" },
 };
 /** Sixteen magnets round the wheel; the four next to him are worked, then he turns it on by a quarter. */
 export const STEP = Math.PI / 8, QUARTER = Math.PI / 2;
@@ -19,3 +19,7 @@ export const TOP = WHEEL.magnets;
 export const RAISE = 0.055;
 /** The stretch shown: first station (from 0), men, seconds of the simulation written down. */
 export const FIRST: Record<State, number> = { A: 2, B: 1 }, MEN = 7, SECONDS = 48;
+/** With the brace a man works the bolts across the middle of the wheel from him: there the crank clears his coat (places on from the nearest, estimate). */
+export const ACROSS: Record<State, number> = { A: 8, B: 0 };
+/** How far the back is bent beyond the clip's own posture while nothing asks for more (rad, estimates): setting parts, cranking a tool. */
+export const STOOP: Record<State, { set: number; tool: number }> = { A: { set: 0.13, tool: 0.1 }, B: { set: 0.12, tool: 0 } };

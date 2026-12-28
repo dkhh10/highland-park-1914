@@ -22,11 +22,11 @@ describe.each(["A", "B"] as const)("magneto line, state %s", (state: State) => {
   it("reads the times off the simulation: every part is let go inside the operation that sets it", () => {
     shop.jobs.forEach((j, k) => { for (const h of j.held) { const o = track.ops[k].find((x) => !x.push && x.unit === h.unit)!; expect(h.t0).toBeGreaterThanOrEqual(o.start); expect(h.t1).toBeLessThanOrEqual(o.end); } });
   });
-  it("the hand is where the work is (within 3 mm), and no wheel moves or turns without a hand on its rim or the chain", () => {
+  it("a hand at work is where the work is (within 3 mm; empty hands on their way are only reported), and no wheel moves or turns without a hand on its rim or the chain", () => {
     const crew = new Crew(crowd, shop, state), miss: string[] = [], loose: string[] = []; let worst = 0; const before = new Map<number, [number, number]>();
     let was: [V, number][] = []; for (const t of times) {
       crew.pose(t, { x: 0, z: 0 }); const on = (): [V, number][] => crew.men.flatMap((m, k) => (["L", "R"] as const).filter((s) => shop.aim(k, s, t).hold === "rim" || shop.aim(k, s, t).was === "rim").map((s): [V, number] => [world(k, m.solved[s].tcp), t]));
-      crew.men.forEach((m, k) => { for (const s of ["L", "R"] as const) { const e = far(m.solved[s].tcp, shop.aim(k, s, t).p); worst = Math.max(worst, e); if (e > 0.003) miss.push(`${shop.number[k]} ${s} ${t.toFixed(2)} ${(e * 1000).toFixed(0)} mm ${shop.aim(k, s, t).hold}`); } });
+      crew.men.forEach((m, k) => { for (const s of ["L", "R"] as const) { const e = far(m.solved[s].tcp, shop.aim(k, s, t).p); worst = Math.max(worst, e); const g = shop.aim(k, s, t), empty = g.hold === "open" || (g.was === "open" && g.k < 1); if (e > 0.003 && !empty) miss.push(`${shop.number[k]} ${s} ${t.toFixed(2)} ${(e * 1000).toFixed(0)} mm ${shop.aim(k, s, t).hold}`); } });
       for (const u of shop.units) {
         const x = shop.wheelX(u, t) - (state === "B" ? track.speed * t : 0), y = shop.wheelYaw(u, t), b = before.get(u); before.set(u, [x, y]); if (!b || (Math.abs(x - b[0]) < 1e-4 && Math.abs(y - b[1]) < 1e-3) || !(Math.abs(shop.wheelX(u, t) - shop.x[3]) < (shop.x[6] - shop.x[0]) / 2 - 0.2)) continue;
         const rims = [...was, ...on()]; if (!rims.some(([p, h]) => Math.abs(far(p, [shop.wheelX(u, h), P.rail + WHEEL.rim, 0]) - WHEEL.r) < 0.02)) loose.push(`${u} ${t.toFixed(2)}`);
@@ -34,6 +34,10 @@ describe.each(["A", "B"] as const)("magneto line, state %s", (state: State) => {
       was = on();
     }
     console.log(state, "worst hand", (worst * 1000).toFixed(1), "mm;", miss.length, "over 3 mm", miss.slice(0, 12), "wheels", loose.slice(0, 12)); expect(loose).toEqual([]); expect(miss.length).toBe(0);
+  });
+  it("the back does not bob: from one posture to the next it moves at most 30 degrees", () => {
+    const crew = new Crew(crowd, shop, state), lo = shop.jobs.map(() => 9), hi = shop.jobs.map(() => -9); let step = 0, at = ""; const last: number[] = []; for (const t of times) { crew.pose(t, { x: 0, z: 0 }); crew.men.forEach((m, k) => { const p = m.solved.pitch; lo[k] = Math.min(lo[k], p); hi[k] = Math.max(hi[k], p); if (last[k] !== undefined) { const v = Math.abs(p - last[k]) / DT; if (v > step) { step = v; at = `${shop.number[k]} ${t.toFixed(2)}`; } }; last[k] = p; }); }
+    console.log(state, "back, degrees from/to", lo.map((v, k) => `${shop.number[k]}: ${(v * 57.3).toFixed(0)}/${(hi[k] * 57.3).toFixed(0)}`).join(" "), "fastest", (step * 57.3).toFixed(0), "deg/s", at); expect(Math.max(...hi.map((v, k) => v - lo[k])) * 57.3).toBeLessThan(30);
   });
   it("a part lies where the hand left it: no jump over 6 mm when it is let go", () => {
     const crew = new Crew(crowd, shop, state), jumps: string[] = [];

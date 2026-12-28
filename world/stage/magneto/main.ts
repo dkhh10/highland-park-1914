@@ -9,7 +9,7 @@ import { loadCrowd } from "../men/index";
 import { Crew } from "./crew";
 import { FIRST, MEN, SECONDS } from "./plan";
 import { Shop } from "./jobs";
-import { mix, type V } from "./hand";
+import { type V } from "./hand";
 import { type State } from "./plan";
 import { room } from "./room";
 import { Stuff } from "./stuff";
@@ -18,7 +18,7 @@ import { record } from "./timeline";
 const q = new URLSearchParams(location.search), state = (q.get("state") ?? "A") as State, W = Number(q.get("w") ?? innerWidth), H = Number(q.get("h") ?? innerHeight), url = (p: string): string => `/files/${p}`;
 const scenarios = import.meta.glob("../../../sim/scenarios/magneto_[AB].json", { import: "default" }), tables = import.meta.glob("../../../sim/params/*.json", { import: "default" });
 const scenario = (await scenarios[`../../../sim/scenarios/magneto_${state}.json`]()) as { paramTables: string[] }, params = await Promise.all(scenario.paramTables.map(async (f) => ({ ...((await tables[`../../../sim/params/${f}`]()) as ParamTable), file: f })));
-const FROM = { A: 6, B: 27.6 }, LONG = 14;
+const FROM = { A: 7.4, B: 27.6 }, LONG = { A: 10.6, B: 14 }[state];
 const shop = new Shop(state, record(state, scenario, params, FIRST[state], MEN, SECONDS));
 
 const renderer = new THREE.WebGPURenderer({ antialias: false }); renderer.setPixelRatio(Number(q.get("ss") ?? Math.min(2, devicePixelRatio))); renderer.setSize(W, H); renderer.toneMapping = THREE.AgXToneMapping; renderer.toneMappingExposure = Number(q.get("exp") ?? 1.1); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; document.body.appendChild(renderer.domElement); await renderer.init();
@@ -31,9 +31,14 @@ const pose = (t: number): void => { crew.pose(t, cam.position); stuff.show(t, me
 // the picture: colour with shade in the corners (between fingers and parts)
 const post = new THREE.RenderPipeline(renderer), beauty = pass(scene, cam, { samples: 4 }); beauty.setMRT(mrt({ output, normal: normalView })); const shade = ao(beauty.getTextureNode("depth"), beauty.getTextureNode("normal"), cam); shade.radius.value = 0.09; shade.thickness.value = 0.4; shade.distanceExponent.value = 1.4; const plain = q.get("ao") === "0"; const lit: any = plain ? beauty.getTextureNode() : (beauty.getTextureNode() as any).mul(vec4(shade.getTextureNode().r.mul(0.75).add(0.25).xxx, 1)); post.outputNode = lit.add(bloom(lit, 0.03, 0.2, 1.0));
 
-/** Way of the camera: moment (s), eye, what it looks at, field of view. */
-const WAY: Record<State, [number, V, V][]> = { A: [[6, [-0.62, 1.36, 1.72], [-0.6, 0.84, -0.12]], [11.5, [-0.62, 1.34, 1.6], [-0.6, 0.84, -0.12]], [17.5, [0.95, 1.34, 1.6], [0.95, 0.88, -0.12]], [20, [0.95, 1.34, 1.6], [0.95, 0.88, -0.12]]], B: [[27.6, [4.95, 1.62, 1.75], [5.05, 1.02, -0.1]], [33, [5.05, 1.6, 1.65], [5.2, 1.02, -0.1]], [40, [5.75, 1.62, 1.85], [6.45, 1.08, -0.05]], [41.6, [5.75, 1.62, 1.85], [6.45, 1.08, -0.05]]] }, FOV = 40;
-const LOOK = { at: (t: number): { eye: V; at: V; fov: number } => { const l = WAY[state]; let i = 0; while (i < l.length - 2 && l[i + 1][0] <= t) i++; const a = l[i], b = l[i + 1], u = Math.max(0, Math.min(1, (t - a[0]) / (b[0] - a[0]))), s = u * u * (3 - 2 * u); return { eye: mix(a[1], b[1], s), at: mix(a[2], b[2], s), fov: FOV }; } };
+/** The shots: from this moment (s) on, beside man k (from 0; along the line from his place, height, across), eye, target, field of view. Fixed cameras and cuts: a man on the visitor's side of the
+ *  line hides the work from the front, a cap hides it from above, so each job is seen from three quarters (D395). */
+interface Shot { t: number; k: number; eye: V; at: V; fov: number }
+const SHOTS: Record<State, Shot[]> = {
+  A: [{ t: 7.4, k: 2, eye: [1.0, 1.45, 1.75], at: [-0.2, 0.85, -0.1], fov: 44 }, { t: 9.3, k: 1, eye: [0.6, 1.2, 1.0], at: [0, 0.86, 0.08], fov: 40 }, { t: 13.4, k: 4, eye: [0.62, 1.12, 0.95], at: [0, 0.9, 0.1], fov: 38 }],
+  B: [{ t: 27.6, k: 2, eye: [-1.6, 1.8, 0.85], at: [0.4, 0.95, -0.35], fov: 50 }, { t: 29.8, k: 2, eye: [0.6, 1.38, 0.85], at: [0, 1.1, 0.03], fov: 42 }, { t: 34.2, k: 4, eye: [-0.7, 1.4, 0.9], at: [0, 1.15, 0.1], fov: 38 }],
+};
+const LOOK = { at: (t: number): { eye: V; at: V; fov: number } => { const l = SHOTS[state], s = [...l].reverse().find((x) => x.t <= t + 1e-6) ?? l[0], x = shop.x[s.k]; return { eye: [x + s.eye[0], s.eye[1], s.eye[2]], at: [x + s.at[0], s.at[1], s.at[2]], fov: s.fov }; } };
 const look = (e: V, a: V, fov: number): void => { cam.position.set(...e); cam.lookAt(...a); cam.fov = fov; cam.updateProjectionMatrix(); cam.updateMatrixWorld(); };
 const api: any = { state, shop, stuff, crowd, scene, renderer, men, cam, from: FROM[state], long: LONG, memory: () => renderer.info.memory, ready: false };
 api.shot = async (t: number, eye?: V, to?: V, fov?: number) => { const way = LOOK.at(t); look(eye ?? way.eye, to ?? way.at, fov ?? way.fov); pose(t); post.render(); await (renderer.backend as any).device?.queue.onSubmittedWorkDone(); };

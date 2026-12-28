@@ -28,7 +28,7 @@ export class Stuff {
   show(t: number, men: Solved[]): void {
     const { shop, many } = this, P = PLAN[this.state]; for (const m of Object.values(many)) m.begin(); this.seen.length = 0; const inHand = new Set<string>();
     shop.jobs.forEach((j, k) => {
-      const south = shop.facing(k) > 0 ? Math.PI : 0, task = j.taken.length > 0; if (task) { const c = this.world(k, P.tray); many.tray.add(c[0], c[1], c[2], south); for (let s = j.gone; s < 16; s++) { const got = j.taken.find((x) => x.slot === s); if (got && t >= got.t) continue; const p = this.world(k, [P.tray[0] + ((s % 8) - 3.5) * 0.0495, P.tray[1] + 0.0127, P.tray[2] + (s >= 8 ? 0.062 : -0.062) + MAG.x]); many.magnet.add(p[0], p[1], p[2], Math.PI / 2 + south); } }
+      const south = shop.facing(k) > 0 ? Math.PI : 0, task = j.taken.length > 0; if (task) { const c = this.world(k, P.tray); many.tray.add(c[0], c[1], c[2], south); for (let s = j.gone; s < 16; s++) { const got = j.taken.find((x) => x.slot === s); if (got && t >= got.t) continue; const p = this.world(k, [P.tray[0] + (3.5 - (s % 8)) * 0.0495, P.tray[1] + 0.0127, P.tray[2] + (s >= 8 ? 0.062 : -0.062) + MAG.x]); many.magnet.add(p[0], p[1], p[2], Math.PI / 2 + south); } }
       { const c = this.world(k, P.trough); many.trough.add(c[0], c[1], c[2], south); many.heap.add(c[0], c[1] + RAISE, c[2], south); }
       for (const h of j.held) if (t >= h.t0 && t < h.t1) {
         inHand.add(`${h.unit}:${h.kind}:${h.i}`); const c = men[k][h.side].tcp, u = (t - h.t0) / (h.t1 - h.t0), s = u * u * (3 - 2 * u), a = h.yaw0 + near(h.yaw1(t) - h.yaw0) * s + south; let p = this.world(k, c);

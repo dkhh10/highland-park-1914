@@ -60,22 +60,22 @@ const below = (x: number, lo: number, hi: number): number => (x < lo ? lo - x : 
 
 /** How a hand holds: bends, the point of the hand that lies on the part (in the hand's own axes), what is left over (m). */
 export interface Hold { b: Bends; at: V; miss: number }
-export type HoldName = "open" | "bolt" | "boltL" | "boltR" | "loose" | "washer" | "magnet" | "magnetOpen" | "press" | "bar" | "knob" | "rim" | "tee";
+export type HoldName = "open" | "bolt" | "boltL" | "boltR" | "loose" | "washer" | "magnet" | "magnetOpen" | "press" | "bar" | "knob" | "rim";
 
-/** Thumb against index and middle finger, `gap` metres between the pads. `down`: the way the held part points out of the hand (across, along, out). `roll`: the pads shifted against each other (m), as when a bolt is twirled. */
-function pinch(r: Rest, gap: number, down: V, roll: number, bent: [number, number]): Hold {
+/** Thumb against index and middle finger, `gap` metres between the pads. `down`: the way the held part points out of the hand (across, along, out). `deep`: how far the thumb reaches down past the fingers (m). `roll`: the pads shifted against each other (m), as when a bolt is twirled. */
+function pinch(r: Rest, gap: number, down: V, roll: number, bent: [number, number], deep = 0): Hold {
   const D = unit(down), u: V = unit([0, D[2], -D[1]]);   // from the thumb to the fingers, square to the part
   const make = (x: number[]): Bends => { const b = new Array(N).fill(0); b[0] = x[0]; b[1] = x[1]; b[2] = x[1] * 0.55; b[3] = x[2]; b[4] = x[3]; b[5] = x[3] * 0.55; b[6] = x[2] + 13; b[7] = x[3] + 10; b[8] = x[3] * 0.55 + 6; b[9] = x[2] + 20; b[10] = x[3] + 14; b[11] = x[3] * 0.55 + 8; for (let i = 0; i < 4; i++) b[12 + i] = x[4 + i]; b[16] = x[8]; b[17] = x[9]; b[18] = x[9] * 0.6; b[19] = 0; return b; };
   const pads = (b: Bends) => [0, 1, 2].map((i) => { const c = chain(r, i, b); return { p: own(r, c.pad), f: dirOwn(r, c.face), t: dirOwn(r, c.tip) }; });
   const cost = (x: number[]): number => {
     const [t, i, m] = pads(make(x)), mid = mix(i.p, m.p, 0.5), g = sub(mid, t.p), s = sub(m.p, i.p); let c = 0;
-    c += ((dot(g, u) - gap) / 0.0015) ** 2 + (dot(g, D) / 0.002) ** 2 + ((g[0] - 2 * roll) / 0.002) ** 2 + (dot(s, u) / 0.002) ** 2 + (dot(s, D) / 0.003) ** 2 + ((s[0] - 0.0175) / 0.002) ** 2;
+    c += ((dot(g, u) - gap) / 0.0015) ** 2 + ((dot(g, D) + deep) / 0.002) ** 2 + ((g[0] - 2 * roll) / 0.002) ** 2 + (dot(s, u) / 0.002) ** 2 + (dot(s, D) / 0.003) ** 2 + ((s[0] - 0.0175) / 0.002) ** 2;
     c += (1 - dot(i.f, mul(u, -1))) * 5 + (1 - dot(m.f, mul(u, -1))) * 5 + (1 - dot(t.f, u)) * 6;
     c += ((x[0] - bent[0]) / 25) ** 2 + ((x[1] - bent[1]) / 25) ** 2 + ((x[2] - bent[0]) / 25) ** 2 + ((x[3] - bent[1]) / 25) ** 2 + (x[4] / 45) ** 2 + ((x[5] - 15) / 30) ** 2 + ((x[6] - 20) / 30) ** 2 + ((x[7] - 20) / 40) ** 2 + (x[8] / 10) ** 2 + (x[9] / 10) ** 2;
     c += (below(x[1], 5, 95) ** 2 + below(x[3], 5, 95) ** 2 + below(x[0], -10, 85) ** 2 + below(x[2], -10, 85) ** 2 + below(x[5], -8, 50) ** 2 + below(x[6], -12, 60) ** 2 + below(x[4], -45, 50) ** 2 + below(x[7], -30, 60) ** 2) / 4; return c;
   };
   const tries = [[bent[0], bent[1], bent[0], bent[1], 0, 15, 20, 20, 0, 0], [bent[0], bent[1], bent[0], bent[1], 25, 25, 25, 45, 0, 0], [bent[0], bent[1], bent[0], bent[1], -25, 25, 30, 0, 0, 0]].map((x) => least(cost, least(cost, x, 9), 4)), x = tries.sort((a, b) => cost(a) - cost(b))[0], b = make(x), [t, i, m] = pads(b), mid = mix(i.p, m.p, 0.5), g = sub(mid, t.p);
-  return { b, at: mix(t.p, mid, 0.5), miss: Math.hypot(dot(g, u) - gap, dot(g, D), g[0] - 2 * roll) };
+  return { b, at: mix(t.p, mid, 0.5), miss: Math.hypot(dot(g, u) - gap, dot(g, D) + deep, g[0] - 2 * roll) };
 }
 
 /** Distance (m) of a point in the hand's own axes from the surface of what is held; below 0 inside. */
@@ -103,7 +103,7 @@ export const SIZE = { bolt: 0.0152, washer: 0.0222, magnet: 0.096, crank: 0.014,
 /** How steeply the fingers fall towards a small part (rad), the hand being level at 0. */
 export const FALL = 0.62;
 /** The same for the wide grip along a magnet. */
-export const FLAT = 0.2;
+export const FLAT = 0.42;
 const holds = new Map<string, Hold>();
 export function hold(body: string, side: Side, name: HoldName): Hold {
   const id = body + side + name, have = holds.get(id); if (have) return have; const r = rest(body, side), slant: V = [0, Math.sin(FALL), Math.cos(FALL)], wide: V = [0, Math.sin(FLAT), Math.cos(FLAT)]; let h: Hold;
@@ -117,25 +117,22 @@ export function hold(body: string, side: Side, name: HoldName): Hold {
     case "magnet": h = pinch(r, SIZE.magnet, wide, 0, [18, 26]); break;
     case "magnetOpen": h = pinch(r, SIZE.magnet + 0.016, wide, 0, [14, 22]); break;
     case "press": { h = pinch(r, 0.034, slant, 0, [30, 30]); const i = own(r, chain(r, 1, h.b).pad), m = own(r, chain(r, 2, h.b).pad); h = { ...h, at: mix(i, m, 0.5) }; break; }
-    case "bar": case "tee": { const c: V = [0, 0.001, 0.0025 + SIZE.crank]; h = close(r, rod(c, [1, 0, 0], SIZE.crank), c, [10, 12, 6], [90, 100, 66], { to: add(c, unit([0, 0.75, 0.65]), SIZE.crank + 0.001) as V }); h.at = c; const p = own(r, chain(r, 1, h.b).p[1]); h = close(r, rod(c, [1, 0, 0], SIZE.crank), c, [10, 12, 6], [90, 100, 66], { to: [p[0] + 0.004, c[1] + SIZE.crank * 0.55, c[2] + SIZE.crank * 0.9], face: unit([0, -0.55, -0.8]) }); break; }
+    case "bar": { const c: V = [0, 0.001, 0.0025 + SIZE.crank]; h = close(r, rod(c, [1, 0, 0], SIZE.crank), c, [10, 12, 6], [90, 100, 66], { to: add(c, unit([0, 0.75, 0.65]), SIZE.crank + 0.001) as V }); h.at = c; const p = own(r, chain(r, 1, h.b).p[1]); h = close(r, rod(c, [1, 0, 0], SIZE.crank), c, [10, 12, 6], [90, 100, 66], { to: [p[0] + 0.004, c[1] + SIZE.crank * 0.55, c[2] + SIZE.crank * 0.9], face: unit([0, -0.55, -0.8]) }); break; }
     case "knob": { const top: V = [0, -0.016, 0.003], s: Solid = (p) => { const q = sub(p, top), a = Math.hypot(q[0], q[1]) - SIZE.knob, z = Math.max(-q[2], q[2] - SIZE.knobTall); return Math.hypot(Math.max(a, 0), Math.max(z, 0)) + Math.min(0, Math.max(a, z)); }; h = close(r, s, top, [4, 8, 4], [80, 80, 50], { to: [top[0] - SIZE.knob * 0.8, top[1] + SIZE.knob * 0.45, top[2] + 0.012] }); break; }
-    case "rim": { // the palm over the edge of the wheel, fingers inward over the magnets, thumb down outside; the hand's own axes stand in the wheel as `RIM` says
-      const s: Solid = (p) => { const w = toWheel(p), q = Math.hypot(w[0], w[2]), box = (a: number, z: number): number => Math.hypot(Math.max(a, 0), Math.max(z, 0)) + Math.min(0, Math.max(a, z)); return Math.min(box(Math.max(0.172 - q, q - WHEEL.r), w[1] - WHEEL.rim), box(q - 0.168, w[1] - WHEEL.magnets)); };
-      h = close(r, s, [0, 0, 0.003], [-6, 2, 2], [70, 70, 50], { to: fromWheel([-0.045, 0.012, -Math.sqrt(WHEEL.r ** 2 - 0.045 ** 2) - 0.001]) }); break; }
+    case "rim": h = pinch(r, RIM.inner - RIM.outer, slant, 0, small, RIM.top - RIM.side); break;   // fingers on the ends of the magnets, thumb outside against the edge
     default: h = { b: [14, 20, 11, 18, 25, 14, 23, 30, 16, 28, 34, 18, 4, 12, 14, 18, 0, 0, 0, 0], at: [0, 0.06, 0.03], miss: 0 };
   }
   holds.set(id, h); return h;
 }
 /** Flywheel (m): radius, top of the rim, top of the magnets above its underside (build_magneto.py: S311 diameter and rim, the rest read off R001, estimates). */
 export const WHEEL = { r: 0.1858, rim: 0.0269, magnets: 0.0427, seat: 0.0268, bolt: 0.09402, apex: 0.08241, hole: 0.1778 };
-/** The hand on the rim: middle of the palm over the edge, the hand falling outward by this much (rad). */
-export const RIM = { tilt: 0.5, out: 0.004, up: 0.005 };
-/** Wheel axes here: x along the rim (index to little finger), y up, z towards its middle, origin at its middle, underside. */
-const toWheel = (p: V): V => { const c = Math.cos(RIM.tilt), s = Math.sin(RIM.tilt), z = -(WHEEL.r + RIM.out); return [p[0], WHEEL.rim + RIM.up + p[1] * s - (p[2] - 0.003) * c, z + p[1] * c + (p[2] - 0.003) * s]; };
-const fromWheel = (w: V): V => { const c = Math.cos(RIM.tilt), s = Math.sin(RIM.tilt), y = w[1] - WHEEL.rim - RIM.up, z = w[2] + WHEEL.r + RIM.out; return [w[0], y * s + z * c, 0.003 - y * c + z * s]; };
+/** The hand on the rim: fingertips inside on the magnets, thumb outside against the edge (m inward from the edge, m above the underside), and how steeply the fingers fall. */
+export const RIM = { outer: 0, inner: 0.032, top: 0.0427, side: 0.016, fall: 0.8 };
 
 /** The point of the hand in its rest pose, for the rows of the hand bone. */
 export const restPoint = (body: string, side: Side, at: V): V => place(rest(body, side), at);
+/** The wrist in the hand's own axes. */
+export const wristAt = (body: string, side: Side): V => own(rest(body, side), [...ARMS[body][side].wrist] as V);
 export const palmPoint = (body: string, side: Side): V => [...ARMS[body][side].palm] as V;
 /** Where the palm lies when the point `at` of a hand facing `f`, `n` is at `p`. */
 export function palmFor(side: Side, at: V, p: V, f: V, n: V): V { const k = mul(cross(n, f), side === "L" ? handed.L : handed.R); return add(add(add(p, k, -at[0]), f, -at[1]), n, -at[2]); }
