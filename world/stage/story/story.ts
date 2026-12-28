@@ -19,6 +19,8 @@ export interface StoryHand {
 }
 /** Faster than this the sign is shown and the shutter opens; how long it is open at most (s), and from which pace on. Choices. */
 const FAST = 1.6, OPEN = 0.3, FULL = 18;
+/** Whoever passes the resting eye nearer than this (m) while time runs fast is left out: for half a second he would be a wall of cloth. */
+const NEAR = 1.15;
 /** How bright the lines of all others are beside the hero's. The same in both years. */
 export const OTHERS = 0.5;
 const soft = (x: number) => { const q = Math.max(0, Math.min(1, x)); return q * q * (3 - 2 * q); };
@@ -109,7 +111,7 @@ export class Story {
   }
   /** What of the plant is shown. */
   view(f: StageFrame): StageFrame {
-    const slack = this.slack, g = slack === undefined ? f : { ...f, slack }; if (!this.gone) return g;
+    const slack = this.slack, g = slack === undefined ? f : { ...f, slack }, e = this.last?.at; if (!this.gone) return e && this.scene.camera && this.rate > FAST && !this.unseen ? { ...g, men: g.men.filter((m) => Math.hypot(m.x - e[0], m.z - e[2]) > NEAR || e[1] > 2.2) } : g;
     return { ...g, men: [], cars: [], trucks: [], piles: [], events: [] };
   }
 }

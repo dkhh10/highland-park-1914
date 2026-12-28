@@ -10511,7 +10511,7 @@ It is drawn only after the visitor has walked with his own keys, and then the pa
 
 ### D379: one wheel, seen whole (2026-12-28)
 
-**Cause.** The wheel seemed to appear on the car: the old eye looked along the wheel's movement with the man before the axle, and time sped up as soon as it was on. The motion itself was right. **Decision.** The eye stands beside the line and looks along it: hands on the tyre, the lift, the axle end, and the car goes on with the wheel. No choreography was touched.
+**Cause.** The wheel seemed to appear on the car: the old eye looked along the wheel's movement with the man before the axle, and time sped up as soon as it was on. The motion itself was right. **Decision.** The eye stands beside the line and looks along it: hands on the tyre, the lift, the axle end, and the car goes on with the wheel. No choreography was touched. While time runs fast, whoever passes the resting eye nearer than 1.15 m is not drawn (he fetches the second wheel right there and filled the picture for half a second).
 
 ### D380: the tangle comes back for a moment (2026-12-28)
 
