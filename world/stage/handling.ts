@@ -252,7 +252,7 @@ const ROAD = stand();
 function pushing(phase: HandlingPhase, u: number, slot: number, man: Spot, car: Pick<CarPose, "x" | "y" | "z" | "heading"> | null): Held {
   const c = car ?? { x: man.x, y: 0, z: man.z, heading: man.heading }, h: Held = { x: c.x, y: c.y, z: c.z, yaw: c.heading, on: "car", left: null, right: null }, g = PUSH[slot], w = phase === "reach" ? ease(u) : phase === "release" ? 1 - ease(u) : 1;
   // the sill and the street lie lower than the floor and each axle stands on its own ground: the grips go with the car as it is drawn
-  const e = car ? standOn(car as CarPose, "1913", true, ROAD).m.elements : null, palm = (_: Held, q: Grip, k: number): Palm => ({ p: [0, 1, 2].map((i) => e![i] * q.p[0] + e![4 + i] * q.p[1] + e![8 + i] * q.p[2] + e![12 + i]) as V3, out: turned(h, q.out), fingers: turned(h, q.fingers), thick: q.thick, w: k });
+  const e = car ? standOn(car as CarPose, (car as CarPose).stage === "started" ? "1914" : "1913", true, ROAD).m.elements : null, palm = (_: Held, q: Grip, k: number): Palm => ({ p: [0, 1, 2].map((i) => e![i] * q.p[0] + e![4 + i] * q.p[1] + e![8 + i] * q.p[2] + e![12 + i]) as V3, out: turned(h, q.out), fingers: turned(h, q.fingers), thick: q.thick, w: k });
   if (car && g) { const s = steerOf(car); h.left = g.left && palm(h, g.on.left === "steering" ? onRim(g.left, s) : g.left, w); h.right = palm(h, g.on.right === "steering" ? onRim(g.right, s) : g.right, w); }
   return h;
 }

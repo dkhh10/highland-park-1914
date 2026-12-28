@@ -1,6 +1,6 @@
 // Plays the scenes of the guided story one after the other (scene.ts, scenes.ts). It moves with the time of whoever looks, before each picture is made; the page
 // (main.ts) asks it where the plant's clock stands, where the eye is and what of the picture is shown.
-import type { StageFrame, Year } from "../contract";
+import type { ManPose, StageFrame, Year } from "../contract";
 import { overlay } from "../core/overlay";
 import { FINEST } from "../core/ride";
 import { Clock, along, towards, type Pose, type Scene } from "./scene";
@@ -15,12 +15,16 @@ export interface StoryHand {
   cut(): void;
   /** The plant's time runs faster than life, or no longer. */
   fast(on: boolean): void;
+  /** How dark the picture is, 0 to 1. */
+  dark(amount: number): void;
   over(finished: boolean): void;
 }
 /** Faster than this the sign is shown and the shutter opens; how long it is open at most (s), and from which pace on. Choices. */
 const FAST = 1.6, OPEN = 0.3, FULL = 18;
 /** Whoever passes the resting eye nearer than this (m) while time runs fast is left out: for half a second he would be a wall of cloth. */
 const NEAR = 1.15;
+/** So far below the floor (m) lies the man who keeps the crowd ready on the graphics chip. */
+const DEEP = 4;
 /** How bright the lines of all others are beside the hero's. The same in both years. */
 export const OTHERS = 0.5;
 const soft = (x: number) => { const q = Math.max(0, Math.min(1, x)); return q * q * (3 - 2 * q); };
@@ -52,7 +56,7 @@ export class Story {
   /** Longest step of the choreography (s of the plant): the faster time runs, the longer, so that a picture takes one or two of them and never ten. */
   get finest(): number { return Math.max(FINEST, this.rate * 0.02); }
   /** Seconds the shutter is open: while time runs fast whoever moves leaves a soft trail instead of blinking from place to place. */
-  get shutter(): number { return this.running && !this.unseen ? OPEN * soft((this.rate - 1.2) / (FULL - 1.2)) : 0; }
+  get shutter(): number { return this.running && !this.unseen ? (this.scene.open ?? OPEN) * soft((this.rate - 1.2) / (FULL - 1.2)) : 0; }
   /** Seconds by which hands, which always keep the pace of life, are behind the plant's clock; below nought while the plant is at rest. */
   get behind(): number { return this.plant - this.seen.from - this.seen.s; }
   /** For the sound: seconds until the chains take hold, nought from then on (contract.ts). */
@@ -66,7 +70,7 @@ export class Story {
   stop(finished = false): void {
     if (!this.running) return;
     this.i = -1; Object.assign(overlay, { on: false, shown: 0, window: 600, cars: true, builders: false, kept: null, you: null }); overlay.uShown.value = overlay.uDusk.value = overlay.uOne.value = 0; overlay.uBold.value = 1; overlay.back = 0;
-    this.hand.release(); this.hand.fast(false); this.hand.over(finished);
+    this.hand.release(); this.hand.dark(0); this.hand.fast(false); this.hand.over(finished);
   }
   private go(i: number): void {
     const was = this.running ? this.scene : null; this.i = i; this.s = 0; this.said = 0; this.emptied = this.filled = this.recorded = false; const q = this.scene, from = this.plant; this.gone = !!q.fill && !q.empty; this.entry = this.last;
@@ -84,7 +88,7 @@ export class Story {
     if (q.fill && !this.filled && this.s >= q.fill.at) { this.filled = true; this.gone = false; this.hand.hold(); this.through = { from: this.s, over: q.fill.over }; }
     if (this.through) { const a = (this.s - this.through.from) / this.through.over; if (a >= 1) { this.through = null; this.hand.release(); } else this.hand.reveal(soft(a)); }
     const w = q.words?.[this.said]; if (w && this.s >= w.at) { this.said++; this.hand.words(w.big, w.small, w.secs, this.own ? w.own : undefined); }
-    this.light(dt);
+    this.light(dt); if (q.dark) this.hand.dark(soft((this.s - q.dark.at) / q.dark.over));
     this.hand.fast(this.rate > FAST && !this.unseen);
   }
   private light(dt: number): void {
@@ -108,6 +112,12 @@ export class Story {
     const v = typeof c === "function" ? null : along(c, this.s), to = v ? { at: towards(v.slice(0, 3), v.slice(3, 6)), fov: v[6] } : (c as (s: number, f: StageFrame) => { at: Pose; fov: number })(this.s, f), j = this.scene.join, e = this.entry;
     if (j && e && this.s < j) { const k = soft(this.s / j), m = (a: number, b: number) => a + (b - a) * k, turn = (a: number, b: number) => a + (((((b - a + Math.PI) % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI)) - Math.PI) * k; return (this.last = { at: [m(e.at[0], to.at[0]), m(e.at[1], to.at[1]), m(e.at[2], to.at[2]), turn(e.at[3], to.at[3]), m(e.at[4], to.at[4])], fov: m(e.fov, to.fov) }); }
     return (this.last = to);
+  }
+  /** While the hall is empty one man lies far below its floor, in the middle of the picture, where nobody can see him: for the men only. When nothing of theirs had been drawn for five seconds the picture in
+   *  which all of them came back stood for 80 ms and more in 16 of 42 cases, with him in 1 of 26 (D429). `f`: before view(). */
+  below(f: StageFrame): ManPose | null {
+    const e = this.last?.at, m = f.men[0]; if (!this.running || !this.gone || !e || !m || e[4] > -0.05) return null;
+    const far = (e[1] + DEEP) / Math.tan(-e[4]); return { id: "w9999", x: e[0] - Math.sin(e[3]) * far, y: -DEEP, z: e[2] - Math.cos(e[3]) * far, heading: 0, speed: 0, action: "wait", reach: "waist", op: null, progress: -1, target: null, carrying: null };
   }
   /** What of the plant is shown. */
   view(f: StageFrame): StageFrame {

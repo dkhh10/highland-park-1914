@@ -11,6 +11,7 @@ import { faceOf } from "./face";
 import { looksFor } from "./looks";
 import { feet, plant, sink, standing, type Feet } from "./feet";
 import { ARM_BONES } from "./palm";
+import { heftShift } from "../heft";
 import { lean, reach, reachUp, type Aim, type Done } from "./reach";
 import { FREE, holding, pushedTruck, type Palm } from "../handling";
 import { plankAt, underFoot } from "../hoist";
@@ -54,6 +55,11 @@ function aimAt(a: Aim | null, p: Palm | null, m: Pick<Placed, "x" | "y" | "z" | 
   if (!p) { if (!a) return null; a.w -= dt / FADE; return a.w > 0 && dt > 0 ? a : null; }
   const w = now ? p.w : Math.min(p.w, (a?.w ?? 0) + dt / FADE);
   return { p: own(p.p[0] - m.x, p.p[1] - m.y, p.p[2] - m.z), out: own(...p.out), fingers: own(...p.fingers), w, shift: p.shift && own(...p.shift) };
+}
+/** Hands on a part that one man takes from the floor: the clip's own, moved out to its edges. */
+function onHeft(q: NonNullable<ManPose["heft"]>, a: Placed): { left: Palm; right: Palm } {
+  const [x, y, z] = heftShift(q.part, q.u, a.scale), c = Math.cos(a.heading), s = Math.sin(a.heading), hand = (k: 1 | -1): Palm => ({ p: [a.x, a.y, a.z], out: [0, 1, 0], fingers: [s, 0, c], thick: 0, w: 1, shift: [c * x * k + s * z, y, c * z - s * x * k] });
+  return { left: hand(1), right: hand(-1) };
 }
 const world = (a: Aim, h: number): Aim => { const c = Math.cos(h), s = Math.sin(h), out = (v: readonly [number, number, number]): [number, number, number] => [c * v[0] + s * v[2], v[1], c * v[2] - s * v[0]]; return { p: out(a.p), out: out(a.out), fingers: out(a.fingers), w: a.w, shift: a.shift && out(a.shift) }; };
 
@@ -120,7 +126,7 @@ export function createModule(load: (c: StageContext) => Promise<Crowd> = (c) => 
           } else if (plants) { m.legs.on = false; m.feet.drop += m.low; let top = m.plays[0]; for (const q of m.plays) if (q.w > top.w) top = q; const b = crowd.bodies.get(part.body)!, st = standing(b, part.body, crowd.h.bones, top.clip); plant(crowd.data, slot * crowd.stride * 4, part.body, m.feet, a.x, a.z, st[Math.floor(top.phase * st.length) % st.length], since, gap, s.stands ? { rows: b, bones: crowd.h.bones, clip, phase: m.ch.phase, broad: m.cast.scale * (m.cast.wide ?? 1), s } : null, f.year === "1914" && underFoot(p.x, p.z, 1) > 0 ? { y: p.y, at: underFoot } : null); m.feet.drop -= m.low; m.feet.air = 0; } else { m.feet.on = m.legs.on = false; m.feet.drop = m.feet.air = 0; }
           follow(m.gaze, way?.gaze ?? null, a.x, a.z, a.y + (name === "wait_squat" ? 1 : 1.6) * a.scale, a.heading, since, gap); if (lod < 4 || dev.all) turnHead(crowd.data, slot * crowd.stride * 4, part.body, m.gaze, a.heading);
           // his palms on the part: from the one table (handling.ts), after everything else is in his bones
-          const q = p.handling, held = q ? holding(q, FREE.has(q.phase) ? a : p, q.carId === null ? null : f.cars.find((c) => c.id === q.carId) ?? null) : name === "push" || name === "push_stand" ? pushedTruck(a, f.trucks) : null;
+          const q = p.handling, held = q ? holding(q, FREE.has(q.phase) ? a : p, q.carId === null ? null : f.cars.find((c) => c.id === q.carId) ?? null) : name === "push" || name === "push_stand" ? pushedTruck(a, f.trucks) : p.heft && name === "crew_floor" ? onHeft(p.heft, a) : null;
           // at the nut his hand, and the tool in it, goes from the nut of the clip to the nut on the axle
           if (held?.right?.shift && CLIPS[name].hand) { const c = Math.cos(a.heading), z = Math.sin(a.heading), [hx, hy, hz] = s.hand, n = held.right.p; held.right.shift = [n[0] - a.x - (c * hx + z * hz) - (a.lx ?? 0) * hy, n[1] - a.y - hy, n[2] - a.z - (c * hz - z * hx) - (a.lz ?? 0) * hy]; }
           m.aim.L = aimAt(m.aim.L, held?.left ?? null, a, since, gap); m.aim.R = aimAt(m.aim.R, held?.right ?? null, a, since, gap); m.held = a.y;

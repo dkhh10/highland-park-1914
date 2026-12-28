@@ -74,6 +74,8 @@ export class YearSim {
   private flush(): void { this.feed(Infinity); }
   /** Hands on the states fetched beforehand, up to the first one that is not before t: none comes sooner than its time, also when the beats are left early. */
   private feed(t: number): void { while (this.states.length && this.stood < t) { const s = this.states.shift()!; this.stood = s.v.t; this.director.setView(s.v, s.e); } }
+  /** The same off the beats, where time may run sixty times as fast as life: only the last of the states that are due, with what happened up to it. One by one a picture had to take up to twelve of them, and the longer that took, the more the next one had. */
+  private skip(t: number): void { let v: ViewState | null = null; const e: SimEvent[] = []; while (this.states.length && this.stood < t) { const s = this.states.shift()!; this.stood = s.v.t; v = s.v; for (const x of s.e) e.push(x); } if (v) this.director.setView(v, e); }
   /** The state after the last one known. */
   private async ahead(b: Beats): Promise<void> {
     const r = await this.client.step(Math.round(b.after(this.viewT, "state")), { view: true }); this.states.push({ v: r.view!, e: this.events }); this.events = []; this.viewT = r.view!.t;
@@ -82,11 +84,17 @@ export class YearSim {
     return this.director.onBeats(this.t, b, (t) => this.feed(t - 0.6), speed, paused, dtWall);
   }
   private stood = -1; private turn = 0;
+  /** What one step of the choreography costs here (ms, running mean), and what the steps of one picture may cost. Behind a held picture many seconds of the plant pass in a moment: all of them in the next picture, and it stood for 150 ms; the longer it stood, the more the one after it had to do. */
+  private cost = 4; private static readonly SHARE = 14;
+  private reach(b: Beats): number { let t = this.t; for (let n = Math.max(3, Math.floor(YearSim.SHARE / this.cost)); n > 0; n--) t = b.after(t, "step"); return t; }
+  /** The plant goes on behind a picture that stands: off the beats too it does so in portions then, and the picture waits until it is there (main.ts, lags). */
+  hidden = false;
   private tickOnBeats(b: Beats, dtWall: number, speed: number, paused: boolean): StageFrame {
-    if (!paused) this.t = Math.min(this.t + Math.min(dtWall, 0.1) * speed * 1000, this.viewT);
+    const was = this.t; if (!paused) this.t = Math.min(this.t + Math.min(dtWall, 0.1) * speed * 1000, this.viewT, this.reach(b));
     if (this.newest) this.take(); // asked for before the beats began
     if (!this.busy) { const far = () => this.viewT < this.t + 120 + 120 * speed && this.beat === b; if (far()) { this.busy = true; void (async () => { while (far()) await this.ahead(b); this.busy = false; })(); } else if (++this.turn % 4 === 0 && this.viewT < Math.min(this.t + AHEAD, b.end - 1)) { this.busy = true; void this.ahead(b).then(() => { this.busy = false; }); } }
-    return this.onBeats(b, speed, paused, dtWall);
+    let n = 0; for (let t = was; (t = b.after(t, "step")) <= this.t + 0.01;) n++;
+    const t0 = performance.now(), f = this.onBeats(b, speed, paused, dtWall); if (n > 1) this.cost += ((performance.now() - t0) / n - this.cost) * 0.3; return f;
   }
 
   private params: ParamTable[] = [];
@@ -98,9 +106,12 @@ export class YearSim {
     this.take(); // first, or a request made after a drop in speed would ask for the past
     if (this.beat && this.t >= this.beat.end - 1) this.beats = null;
     if (this.beat) return this.tickOnBeats(this.beat, dtWall, speed, paused);
+    let steps = 1;
     if (!paused) {
-      this.t = Math.min(this.t + Math.min(dtWall, 0.1) * speed * 1000, this.viewT + 250 * speed);
-      const lead = Math.max(60, 40 * speed); this.feed(this.t + lead);
+      const was = this.t, step = this.director.finest * 1000; this.t = Math.min(this.t + Math.min(dtWall, 0.1) * speed * 1000, this.viewT + 250 * speed);
+      if (this.hidden && step > 0) this.t = Math.min(this.t, was + step * Math.max(3, Math.floor(YearSim.SHARE / this.cost)));
+      steps = step > 0 ? Math.ceil((this.t - was) / step - 1e-6) : 1;
+      const lead = Math.max(60, 40 * speed); this.skip(this.t + lead);
       if (!this.busy && (this.viewT - this.t < lead * 0.5)) {
         this.busy = true;
         void this.client.step(Math.round(Math.max(this.t + lead, this.viewT + 1)), { view: true }).then((r) => {
@@ -109,7 +120,7 @@ export class YearSim {
         });
       }
     }
-    return this.director.frame(this.t, speed, paused, dtWall);
+    const t0 = performance.now(), f = this.director.frame(this.t, speed, paused, dtWall); if (steps > 1) this.cost += ((performance.now() - t0) / steps - this.cost) * 0.3; return f;
   }
   private take(): void {
     if (!this.newest) return;

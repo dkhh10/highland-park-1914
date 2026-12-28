@@ -22,6 +22,7 @@ export interface Goal {
   /** Key of the place the posture comes from (places.ts). */
   place?: string;
   carrying: string | null;
+  heft?: ManPose["heft"];
   /** Simulated ms at which he should be there. */
   by?: number;
   /** Fixed way to the goal instead of the router. */
@@ -278,6 +279,7 @@ export class Agent {
     p.posture = this.moving || !this.here ? undefined : g.posture;
     p.place = p.posture ? g.place : undefined;
     p.carrying = g.carrying;
+    p.heft = this.moving || !this.here ? undefined : g.heft;
     p.handling = g.handling ?? null;
     return p;
   }

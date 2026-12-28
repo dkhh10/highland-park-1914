@@ -10672,3 +10672,74 @@ The two lines are not equally long. The row of 1913 is seen exactly one bay of t
 ### D437: a change of size must not lose shaders made ahead (2026-12-28)
 
 **Cause of "Async render pipeline creation failed" (hall_glass):** the room's shaders are made between the pictures (D433). When the governor or the window changes the picture's size after a picture, the depth texture is gone until the next one; a shader made in that gap fails, and three.js then never draws that surface again. Provoked on purpose: 18 of 18 lost. **Cure:** while shaders are made ahead, the targets are made anew at once: 0 of 18 lost with 355 changes. Test: `core/test/ahead.ui.ts`.
+### D387: the story ends with a car that leaves (2026-12-28)
+
+After "The cars come to the men" the hero is seen waiting for the chain, then a man walks a finished car off the chain, then he drives it out through the door. The car is the simulation's own: nobody was added, and no time or order was changed. Seen from inside, against the light: the hall is dark, the door is bright, and the yard, of which little is known, stays in the haze. The page's sources name what is reconstructed.
+
+### D388: one sentence says what it meant for the men (2026-12-28)
+
+"Now the chain sets the pace. It hurries the slow men and holds back the quick ones." After S001 p.95. No number, no judgement, and nothing about what the men felt: we have no source for that at this place.
+
+### D389: the choreography catches up in portions (2026-12-28)
+
+**Cause.** Behind the held picture of a dissolve up to 43 s of the plant pass in 0.4 s. All the steps that had come due were done in the next picture; it took long, so the one after it had even more to do. **Decision.** One picture does as many steps as fit into about 14 ms, measured while it runs, and at least three. The dissolve already waits until the plant has arrived (`lags`). The steps themselves are the same, so everybody walks the same ways.
+
+### D390: his face, once in each year (2026-12-28)
+
+In 1913 the eye is before him when he comes up with the wheel, in 1914 before him while he waits. That the two are one man stays our telling, as the page says.
+
+### D391: shorter from above, and one fast run less (2026-12-28)
+
+The view from above in 1913 stands about 13 s instead of 17 s; the emptying hall and the bare paths stay. The second fast run of 1914 on the floor is gone, the first is shorter. The ways of both years still cover the same length of time (test).
+
+### D402: the opening leaves out the mate at the stack (2026-12-28)
+
+**Cause.** The man's gang mate (w37) steps up to the same wheel stack 3 s after him: at 711.3 to 712.8 s of the plant they stand 0.55 m apart, their heads 0.24 m. The other wheel stack of the errand is worse (0.15 m). **Decision.** The first picture ends at 711.3 s, the next begins at 715.4 s, when he carries the wheel. The choreography itself is unchanged.
+
+### D403: the walk begins at the car (2026-12-28)
+
+**Cause.** The old walk began among his gang; three of them were within 0.6 m of him. **Decision.** It begins as he tightens the last nut, gets up and leaves the car, so one picture shows who it is and that he goes. The visitor takes a few steps and looks after him; nearer, the backs of the gang hide him. The picture of his arrival begins close, before his face, and only then goes up. Hidden: 0 s on the chosen way (tools/story_way). Words: "He walks to the next car.", so that 1914 can answer "He stays. The next car comes to him."
+
+### D404: the wheel job of 1914 is shown once (2026-12-28)
+
+He has finished a car and stands; the chain takes it away and brings the next one while he does not go a step; then he puts one wheel on. Before, the job was shown on both sides of the fast run and nobody saw why. The shutter stays open for a shorter time here (`open`), so that the next car is seen coming.
+
+### D405: the picture of the wheel ends before the hand swings back (2026-12-28)
+
+**Cause.** For a wheel on the car's left the clip `wheel_lift_l` is the mirror image of `wheel_lift_r`, which ends with one hand at the hip pocket for the nut. Mirrored it is the left hand; the next clips (`wheel_fetch`, `wheel_nut`) exist only right-handed, so within 0.35 s the left hand goes from tyre to hip and back. **Decision.** The cause lies in the clips and is not touched here; the picture ends at 336.2 s of the plant, just before.
+
+### D406: what the chain does to two men, and an end in the dark (2026-12-28)
+
+"It hurries the slow men and holds back the quick ones" stands over one picture of two neighbours: one works on a car that does not stop for him, our man is done and waits. Nobody is shown in haste, for the simulation has nobody on the chain who runs late. The last picture goes dark over 2.1 s as the second car reaches the light (`dark`); then the hall comes back and is the visitor's. The driver before it is shown from 854.9 s of the plant on: he takes hold of the car at 852 to 854 s, depending on the picture rate, and until then only stands beside it.
+
+### D428: what is not needed for a picture is not done in it (2026-12-28)
+
+**Causes, measured in the live story (processor time, so load does not count).** Behind the held picture of a cut in 1914 all steps of the plant came due in one picture: 184 ms. When a finished car of 1913 was let go, its way out was searched just then: up to 58 ms. In the fast run states of the simulation were handed on one by one: up to 60 ms. Every 20th picture the governor read the timers of the GPU, and the third picture after it stood on average 16 to 41 ms longer than the others. No shader, buffer or texture is made during the story.
+**Decision.** The plant catches up in portions behind every held picture, not only on the beats (D389). The ways out are found while the page loads. Off the beats only the last due state is handed on, with all events up to it. During the story the timers run only just before a cut with a held picture and are read behind it; the governor therefore judges seldom there. The sound of the first pictures is worked out before the click.
+**Tried and left out.** Portions while time runs fast in plain view: no gain. Garbage collection (about 160 MB a second, mostly in men/) still costs up to 75 ms in a picture now and then.
+
+### D429: the hall is drawn behind the title too (2026-12-28)
+
+**Cause.** While the title stood nothing was drawn, and the graphics chip was not ready when the visitor clicked: after 20 s of reading the second picture stood for 433, 450 and 467 ms. We think the driver had put the textures away; that part is not proven. **Decision.** The standing picture is settled in the dark and then drawn twice a second behind the title: 100, 117 and 100 ms at the same load (40 to 55). Drawing whole frames with all modules was no better. For the same reason one man lies 4 m below the floor while the hall stands empty: when the men came back, a picture of 80 ms or more followed in 16 of 42 cases without him and in 1 of 26 with him (runs of one day at very different loads, not a clean trial). Nobody sees him, no number counts him.
+
+## D371 Finished frames of 1914 wait on their side line and go to the chain in men's hands (F180, F181, F182)
+**Cause.** The buffer between the side lines and the chains was drawn as a stack 11 m away. No man of the simulation carries frames to it, so they glided through the air; the line was chosen anew in every picture, so a waiting frame shot across to another line; the carried frame was drawn once by the car and once more by each carrier.
+**Decision.** There is no stack. The side lines are drawn longer at their south ends and the finished frames queue there on the rails (the length is an estimate; the sketch does not show the end). The three men of operation 3, who take the frame over in the simulation, fetch the first one, carry it to the rails of their line, wait beside it and push it to the chain when its place comes. The line is chosen once. The frame is drawn once.
+**Left.** On the side line itself the frames still move with the pace of the simulation; there is no man for that. Times, crews and order are untouched.
+
+## D372 The driver of 1914 walks his car down the rollers (F183)
+**Cause.** Behind the chain the finished car rolled on alone until it met its driver.
+**Decision.** The man of operation 45, who drives it out in the simulation, meets it at the end of the chain, takes hold, walks beside it down the rollers and boards at the end. The car waits for his hand there. No man was added.
+
+## D373 Stands and tall horse of 1913 go and come only unseen (F184, F177)
+**Cause.** All four stands were put behind the car in one picture when the wheels were on; the tall horse never moved. Both then lay in the way of the car and of the men who push it out.
+**Decision.** The simulation has no lifting and no man for the stands. Each piece disappears once the wheels are on and comes back for the next car, one at a time, while the visitor does not see it; at the latest when the car leaves and when the next axles come. Beside a car the visitor never looks away from, that last moment can still be seen.
+
+## D374 Small parts do not jump onto the car (F185)
+**Cause.** Hoses, feed pipe, pans, irons, brackets and muffler were in nobody's hands and showed on the car at a fixed share of the operation.
+**Decision.** Hoses hang on their radiator from the stock on, in the hands and on the car. The feed pipe of the tank does so only in 1914: in 1913 it is 0.9 m long and would lie in the kit of the next stand, so it shows when the tank leaves the hands. The other parts of 1914 show when their place is out of sight or under the hands of a man who works there, after two simulated minutes in any case (estimate). Irons and pans of 1913 lie beside the car until the visitor does not look, as before. Each of them in a hand would need grips for four more parts.
+**A radiator or a tank from the floor, 1913 (F187).** Cause: the part rose on a clock of its own (0.9 s), while the man's clip changed to the upright `hold_load` as soon as it was his; and it was tied to the car that was nearest just then, so it leapt to another kit when he walked past one. Now one number (`heft.ts`) drives the clip in which he bends down, the part and his palms, and he keeps the car whose kit he took it from. He stands before the broad side of the radiator, its front to his chest. Only these two parts were lifted so; all others have their own grips.
+
+## D375 The benches between lines 2 and 3 stand clear of the men (F176)
+**Cause.** Benches and racks stood on the row of columns, where the men of line 3 wait and step aside for the visitor: two of them stood in the same bench.
+**Decision.** They stand 0.4 m further east, in the free strip between both lines. Their place was an estimate before and is one now.
