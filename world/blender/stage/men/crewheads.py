@@ -10,7 +10,7 @@ from core import _f
 
 T = lambda r, g, b: (r, g, b)
 # weather and shop: every tone a little less orange than fresh scan skin; nobody had shaved this morning (once or twice a week was usual, estimate)
-L0 = lambda tone, old, mid, wr, stub, stubc, hairc, brow, grime, red, seed: dict(tone=(tone[0] * .90, tone[1] * .93, tone[2] * .97), old=old, mid=mid, wr=wr, stub=min(1., .22 + .95 * stub), stubc=stubc, hair=hairc, brow=brow, grime=grime, red=red, seed=seed, relief=.85, scalp=.72, vivid=1.6)
+L0 = lambda tone, old, mid, wr, stub, stubc, hairc, brow, grime, red, seed: dict(tone=(tone[0] * .90, tone[1] * .93, tone[2] * 1.02), old=old, mid=mid, wr=wr, stub=min(1., .22 + .95 * stub), stubc=stubc, hair=hairc, brow=brow, grime=grime, red=red, seed=seed, relief=.85, scalp=.72, vivid=1.6)
 FAIR, DARKB, BLACK, BLOND, GREY = (.092, .062, .038), (.042, .028, .019), (.020, .016, .013), (.17, .122, .072), (.20, .18, .16)
 # name: face of sheet 41, age, body, look, headwear, hair on top and at the sides (m), moustache, resting expression
 HEADS = {
@@ -20,19 +20,19 @@ HEADS = {
     "3": dict(face=(41, 29, 1), age=24, hat="cap", top=.035, side=.007, look=L0(T(.43, .255, .175), .0, .35, .3, .40, DARKB, BLACK, 1.2, .9, .9, 24)),
     "4": dict(face=(41, 26, 1), age=19, hat=None, top=.050, side=.011, look=L0(T(.48, .30, .215), .0, .10, .15, .04, DARKB, DARKB, .9, .6, 1.2, 25)),
     "5": dict(face=(41, 17, 1), age=33, hat="cap", top=.035, side=.009, look=L0(T(.42, .245, .165), .10, .65, .6, .6, BLACK, BLACK, 1.25, 1., .9, 26)),
-    "6": dict(face=(41, 19, 1), age=36, hat="cap", top=.040, side=.010, mous=dict(n=320, len=.015), look=L0(T(.44, .27, .19), .10, .7, .65, .45, FAIR, FAIR, 1., .9, 1.2, 27)),
+    "6": dict(face=(41, 19, 1), age=36, hat="cap", top=.040, side=.010, mous=dict(n=800, len=.015), look=L0(T(.44, .27, .19), .10, .7, .65, .45, FAIR, FAIR, 1., .9, 1.2, 27)),
     "7": dict(face=(41, 27, 1), age=29, hat=None, top=.048, side=.009, look=L0(T(.46, .285, .205), .0, .5, .4, .35, DARKB, FAIR, 1., .8, 1., 28)),
     "8": dict(face=(41, 5, 1), age=41, hat="cap", top=.030, side=.009, look=L0(T(.43, .26, .18), .25, .65, .8, .55, GREY, DARKB, 1.05, 1., 1.15, 29)),
-    "9": dict(face=(41, 13, 1), age=39, body="C", hat="cap", top=.030, side=.009, mous=dict(n=360, len=.017), look=L0(T(.41, .24, .165), .2, .7, .75, .6, BLACK, BLACK, 1.2, 1., 1., 30)),
+    "9": dict(face=(41, 13, 1), age=39, body="C", hat="cap", top=.030, side=.009, mous=dict(n=800, len=.017), look=L0(T(.41, .24, .165), .2, .7, .75, .6, BLACK, BLACK, 1.2, 1., 1., 30)),
     "x": dict(face=(41, 6, 1), age=50, body="C", hat="felt", specs=True, top=.028, side=.010, look=L0(T(.44, .27, .19), .75, .2, 1., .5, GREY, GREY, .9, .9, 1.3, 31)),
-    "y": dict(face=(41, 18, 1), age=54, body="C", hat=None, top=.030, side=.010, mous=dict(n=340, len=.016), look=L0(T(.42, .255, .18), .85, .1, 1.1, .5, GREY, GREY, 1., .9, 1.3, 32)),
+    "y": dict(face=(41, 18, 1), age=54, body="C", hat=None, top=.030, side=.010, mous=dict(n=800, len=.016), look=L0(T(.42, .255, .18), .85, .1, 1.1, .5, GREY, GREY, 1., .9, 1.3, 32)),
 }
-# the face each man has when he thinks of nothing (D424): young ones open and a little slack, others tired round the eyes or stern; right and left are never the same. Weights of the ICT movements, invented
+# the face each man has when he thinks of nothing (D424): others tired round the eyes or stern, all with the mouth shut and the eyes open enough to be read at 1.5 m (D446); right and left are never the same. Weights of the ICT movements, invented
 REST = {
-    "0": dict(eyeBlink_L=.08, eyeBlink_R=.10, jawOpen=.045, browDown_L=.04), "1": dict(eyeBlink_L=.05, eyeBlink_R=.06, jawOpen=.055), "2": dict(eyeBlink_L=.10, eyeBlink_R=.08, browDown_L=.22, browDown_R=.12, mouthPress_L=.30, mouthPress_R=.15),
-    "3": dict(eyeBlink_L=.10, eyeBlink_R=.12, browDown_L=.45, browDown_R=.38, eyeSquint_L=.30, eyeSquint_R=.25, mouthPress_R=.25), "4": dict(eyeBlink_L=.05, eyeBlink_R=.05, jawOpen=.06, mouthFrown_L=.10), "5": dict(eyeBlink_L=.12, eyeBlink_R=.10, browDown_L=.60, browDown_R=.48, noseSneer_R=.10, mouthPress_L=.45, mouthPress_R=.35, eyeSquint_L=.2, eyeSquint_R=.25),
-    "6": dict(eyeBlink_L=.17, eyeBlink_R=.13, mouthFrown_L=.32, mouthFrown_R=.24, browDown_R=.10), "7": dict(eyeBlink_L=.10, eyeBlink_R=.12, eyeSquint_L=.30, eyeSquint_R=.38, mouthPress_L=.15, mouthPress_R=.35, browDown_L=.20, browDown_R=.28), "8": dict(eyeBlink_L=.18, eyeBlink_R=.15, mouthFrown_L=.35, mouthFrown_R=.45, cheekSquint_L=.15, cheekSquint_R=.20, browDown_L=.15),
-    "9": dict(eyeBlink_L=.14, eyeBlink_R=.16, browDown_L=.38, browDown_R=.30, mouthShrugLower=.35, eyeSquint_L=.2, eyeSquint_R=.15), "x": dict(eyeBlink_L=.14, eyeBlink_R=.12, eyeSquint_L=.35, eyeSquint_R=.40, cheekSquint_L=.25, cheekSquint_R=.25, mouthFrown_L=.20, mouthFrown_R=.12, browDown_R=.15), "y": dict(eyeBlink_L=.15, eyeBlink_R=.17, browDown_L=.30, browDown_R=.38, mouthFrown_L=.40, mouthFrown_R=.32),
+    "0": dict(eyeBlink_L=.03, eyeBlink_R=.04, browDown_L=.04), "1": dict(eyeBlink_L=.02, eyeBlink_R=.02), "2": dict(eyeBlink_L=.04, eyeBlink_R=.03, browDown_L=.22, browDown_R=.12, mouthPress_L=.30, mouthPress_R=.15),
+    "3": dict(eyeBlink_L=.04, eyeBlink_R=.05, browDown_L=.45, browDown_R=.38, eyeSquint_L=.15, eyeSquint_R=.12, mouthPress_R=.25), "4": dict(eyeBlink_L=.02, eyeBlink_R=.02, mouthFrown_L=.10), "5": dict(eyeBlink_L=.05, eyeBlink_R=.04, browDown_L=.60, browDown_R=.48, noseSneer_R=.10, mouthPress_L=.45, mouthPress_R=.35, eyeSquint_L=.10, eyeSquint_R=.12),
+    "6": dict(eyeBlink_L=.07, eyeBlink_R=.05, mouthFrown_L=.32, mouthFrown_R=.24, browDown_R=.10), "7": dict(eyeBlink_L=.04, eyeBlink_R=.05, eyeSquint_L=.15, eyeSquint_R=.19, mouthPress_L=.15, mouthPress_R=.35, browDown_L=.20, browDown_R=.28), "8": dict(eyeBlink_L=.07, eyeBlink_R=.06, mouthFrown_L=.35, mouthFrown_R=.45, cheekSquint_L=.15, cheekSquint_R=.20, browDown_L=.15),
+    "9": dict(eyeBlink_L=.06, eyeBlink_R=.06, browDown_L=.38, browDown_R=.30, mouthShrugLower=.35, eyeSquint_L=.10, eyeSquint_R=.07), "x": dict(eyeBlink_L=.06, eyeBlink_R=.05, eyeSquint_L=.17, eyeSquint_R=.20, cheekSquint_L=.25, cheekSquint_R=.25, mouthFrown_L=.20, mouthFrown_R=.12, browDown_R=.15), "y": dict(eyeBlink_L=.06, eyeBlink_R=.07, browDown_L=.30, browDown_R=.38, mouthFrown_L=.40, mouthFrown_R=.32),
 }
 for k, d in HEADS.items():
     b = men.MEN[d.get("body", "A")]; men.MEN[k] = dict(age=d["age"], height=b["height"], face=d["face"], body=b["body"], expr=REST[k], ears=.86, clip="walk", outfit={}); heads.LOOK[k] = d["look"]
@@ -126,15 +126,15 @@ def head_parts(m):
     for h in hair.strands_for(m, f) + (hair.cap_for(m, f) if HEADS[m]["hat"] == "cap" else felt(m, f) if HEADS[m]["hat"] == "felt" else []):
         q = h["name"]; k = 1; V, F, N, u = h["V"], h["F"], h.get("N"), h["uv"]; u2 = h.get("uv2")
         if q in ("hair", "brow", "lash", "mous"):   # fewer, wider locks; across the lock the shader draws its hairs
-            c = {"hair": 1, "brow": 2, "lash": 3, "mous": 1}[q]; wide = {"hair": 2.0, "brow": 2.4, "lash": 1.8, "mous": 4.5}[q]; s = {"hair": 4 if S["cap"] else 5, "brow": 4, "lash": 4, "mous": 5}[q]; P = V.reshape(-1, s, 2, 3)[::c]; md = P.mean(2, keepdims=True); P = md + (P - md) * wide; un = u.reshape(-1, s, 2, 2)[::c]; Nn = N.reshape(-1, s, 2, 3)[::c]; r = len(P); V, N, u = P.reshape(-1, 3), Nn.reshape(-1, 3), un.reshape(-1, 2); i = (np.arange(r)[:, None] * 2 * s + np.arange(s - 1)[None] * 2).ravel(); F = np.concatenate([np.stack([i, i + 1, i + 2], 1), np.stack([i + 1, i + 3, i + 2], 1)]); u2 = np.stack([np.full(len(V), -1.), np.tile([0., 1.], len(V) // 2)], 1); root = np.repeat(P[:, 0].mean(1), 2 * s, 0)
+            c = {"hair": 1, "brow": 2, "lash": 3, "mous": 1}[q]; wide = {"hair": 1.1, "brow": 2.4, "lash": 1.8, "mous": 1.7}[q]; s = {"hair": 4 if S["cap"] else 5, "brow": 4, "lash": 4, "mous": 5}[q]; P = V.reshape(-1, s, 2, 3)[::c]; md = P.mean(2, keepdims=True); P = md + (P - md) * wide; un = u.reshape(-1, s, 2, 2)[::c]; Nn = N.reshape(-1, s, 2, 3)[::c]; r = len(P); V, N, u = P.reshape(-1, 3), Nn.reshape(-1, 3), un.reshape(-1, 2); i = (np.arange(r)[:, None] * 2 * s + np.arange(s - 1)[None] * 2).ravel(); F = np.concatenate([np.stack([i, i + 1, i + 2], 1), np.stack([i + 1, i + 3, i + 2], 1)]); u2 = np.stack([np.full(len(V), -1.), np.tile([0., 1.], len(V) // 2)], 1); root = np.repeat(P[:, 0].mean(1), 2 * s, 0)
             mv = None if q == "hair" else near_moves(root, hx, sF, B[:, :n])
             if q == "lash": mv = np.repeat(near_moves(P[:, 0].mean(1), hx, sF, B[:, :n]), 2 * s, 1)
             if q == "hair" and S["cap"]:   # under a cap only the locks that show, none through its cloth
                 H_ = hair.head_frame(f); ok = (V[:, 1] < hair.cap_line(H_, S, V) - .002).reshape(-1, 2 * s).all(1); V, N, u, u2 = (x.reshape(r, 2 * s, -1)[ok].reshape(int(ok.sum()) * 2 * s, -1) for x in (V, N, u, u2)); h1 = len(F) // 2; r = int(ok.sum()); F = np.concatenate([F[:r * (s - 1)], F[h1:h1 + r * (s - 1)]])
             if q == "hair":   # a bare head without locks looks like a tight cap: they stay, but lie in the light as the mass beneath them does, not each in its own; that is what made the flecks
                 bv = BVH(f["X"][:14062], f["skinF"]); q0, tk, w_, _ = bv.closest(V)
-                if not S["cap"]:   # they stood off the head like bristles: none lies higher over the mass than a millimetre or two (D425)
-                    fn = np.einsum("nk,nkj->nj", w_, vnormals(f["X"][:14062], f["skinF"])[f["skinF"][tk]]); fn /= np.linalg.norm(fn, axis=1, keepdims=True); hi = ((V - q0) * fn).sum(1); top_ = np.einsum("nk,nk->n", w_, sh["full"][f["skinF"][tk]]); V = V - fn * np.maximum(0, hi - top_ - .0004 - .0016 * np.repeat(rng.uniform(size=len(V) // (2 * s)), 2 * s) ** 2)[:, None]
+                if not S["cap"]:   # they stood off the head like bristles: none lies higher over the mass than a millimetre (D425, D445)
+                    fn = np.einsum("nk,nkj->nj", w_, vnormals(f["X"][:14062], f["skinF"])[f["skinF"][tk]]); fn /= np.linalg.norm(fn, axis=1, keepdims=True); hi = ((V - q0) * fn).sum(1); top_ = np.einsum("nk,nk->n", w_, sh["full"][f["skinF"][tk]]); V = V - fn * np.maximum(0, hi - top_ - .0003 - .0008 * np.repeat(rng.uniform(size=len(V) // (2 * s)), 2 * s) ** 2)[:, None]
                 sm = np.einsum("nk,nkj->nj", w_, vnormals(f["X"][:14062], f["skinF"])[f["skinF"][tk]]); N = sm + .15 * N / np.maximum(np.linalg.norm(N, axis=1, keepdims=True), 1e-9); N /= np.linalg.norm(N, axis=1, keepdims=True); u = np.stack([np.ones(len(u)), .22 + .25 * u[:, 1]], 1); u2 = hair.flow(f, V)[0]
         else: mv = None
         add(q, V, F, u, h["mat"], uv2=u2, N=N, mv=mv)

@@ -11,7 +11,7 @@ const frac = (x: number) => x - Math.floor(x), noise = (n: number, k: number) =>
 export const DOWN: Partial<Record<ClipName, number>> = { line_fit: .55, line_wrench: .6, line_low: .5, line_hammer: .5, frame_low: .5, bend_low: .5, kneel: .45, stand_wipe: .7, wait_wipe: .3, stand_hold: .2, carry: .15, push: .1, walk: .12, walk_fast: .12, rail_fit: .55, low_fit: .5, frame_fit: .5, line_tap: .55, frame_tap: .5, line_brace: .55, hold_load: .2, carry_side: .3, sit: .1 };
 
 /** Lids at rest: a man under a peak in window light, not one who stares. What each man's own face does at rest is in his mesh. */
-const REST = 0.02;
+const REST = 0;
 const clamp = (x: number, a = 0, b = 1): number => Math.max(a, Math.min(b, x)), smooth = (a: number, b: number, x: number): number => { const u = clamp((x - a) / (b - a)); return u * u * (3 - 2 * u); };
 /** Shut in 70 ms, open again in 190 ms. */
 const lid = (u: number): number => (u <= 0 || u >= 0.26 ? 0 : u < 0.07 ? smooth(0, 0.07, u) : 1 - smooth(0.07, 0.26, u));
@@ -37,18 +37,19 @@ export function faceOf(n: number, t: number, clip: ClipName, out: Float32Array, 
   const span = 3 + 4 * spread(n, 3), m = Math.floor(t / span), mood = noise(n, m + 20) + (noise(n, m + 21) - noise(n, m + 20)) * smooth(0, 0.5 / span, frac(t / span)), stern = spread(n, 1), tired = spread(n, 5), habit = Math.floor(4 * spread(n, 8));
   const pull = PULLS.has(clip) ? 0.35 + 0.45 * smooth(-0.2, 0.7, Math.sin(t * 2.1 + 3 * n)) : 0, load = Math.max(g?.load ?? 0, pull), puff = clamp((g?.spent ?? 0) - load - 0.15), light = g?.light ?? 0, lift = g ? smooth(0.12, 0.4, Math.abs(g.eye)) : 0;
   const busy = works * (0.6 + 0.4 * mood) * (1 - 0.6 * lift), way = busy * (1 - load) * smooth(0.15, 0.5, mood + 0.2);
-  // now and then something passes over the face of a man who waits: he presses his lips, raises his brows, screws up his eyes, works his jaw, sighs
+  // now and then something passes over the face of a man who waits: he presses his lips, raises his brows, screws up his eyes, pulls a corner of his mouth, sighs through his nose. His lips stay shut (D446)
   const q = 4 + 5 * spread(n, 6), i = Math.floor(t / q), v = frac(t / q) * q - 0.6, act = 1 - works > 0 && load < 0.2 ? smooth(0, 0.3, v) * (1 - smooth(1.1, 1.9, v)) : 0, what = Math.floor(5 * noise(n, i + 90)), does = (x: number) => (what === x ? act : 0);
-  out[3] = clamp(0.72 * busy + 0.95 * load + (1 - works) * 0.35 * stern * mood + 0.35 * light + 0.45 * does(2) - 0.4 * lift - 0.3 * puff, 0, 1.25);
+  const grit = stern > 0.5 ? 0 : smooth(0.35, 0.9, load);
+  out[3] = clamp(0.72 * busy + 0.95 * load + (1 - works) * 0.35 * stern * mood + 0.25 * light + 0.45 * does(2) - 0.4 * lift - 0.3 * puff, 0, 1.15);
   out[4] = clamp(0.75 * lift + 0.85 * does(1) + 0.4 * puff - 0.5 * busy - 0.6 * load, 0, 1);
-  out[5] = clamp(0.06 + 0.38 * busy + 0.55 * load + 0.6 * light + 0.75 * does(2), 0, 1.1);
-  out[6] = (habit === 3 ? 0.35 * way : 0) + 0.28 * puff + does(3) * (0.25 + 0.25 * Math.sin(9 * v)) + 0.2 * does(4);
-  out[7] = clamp((habit === 0 ? 0.9 * way : 0) + (stern > 0.5 ? 0.9 : 0.25) * load + 0.95 * does(0), 0, 1.1);
+  out[5] = clamp(0.2 * busy + 0.15 * load + 0.3 * light + 0.6 * does(2), 0, 0.9);
+  out[6] = 0.3 * puff + 0.1 * grit;   // only a load opens the mouth, over shut teeth, and the breath after it
+  out[7] = clamp((habit === 0 ? 0.9 * way : 0) + (stern > 0.5 ? 1.25 : 0.95) * load + 0.95 * does(0), 0, 1.3);
   out[8] = clamp((1 - works) * 0.5 * tired * (1 - mood) + 0.45 * load + 0.7 * does(4) + 0.4 * puff, 0, 1);
-  out[9] = clamp((stern > 0.5 ? 0.4 : 0.95) * smooth(0.35, 0.9, load), 0, 1); out[10] = habit === 1 ? 0.95 * way : 0; out[11] = (habit === 2 ? 0.9 * way : 0) + 0.35 * does(0);
+  out[9] = clamp((stern > 0.5 ? 0.3 : 0.55) * smooth(0.3, 0.8, load), 0, 1); out[10] = (habit === 1 ? 0.95 * way : 0) + 0.45 * does(3); out[11] = (habit === 2 ? 0.9 * way : 0) + 0.35 * does(0);
   // who talks moves his mouth: syllables of about a fifth of a second, in phrases with rests between; his brows go with the stress
   if (clip === "wait_talk") { const say = smooth(-0.15, 0.25, Math.sin(t * 1.3 + n) + 0.6 * Math.sin(t * 0.57 + 2 * n)), syl = 0.5 + 0.5 * Math.sin(t * 27 + 2.2 * Math.sin(t * 7.3 + n)), loud = 0.55 + 0.45 * noise(n, Math.floor(t * 4.3)); out[6] = say * (0.15 + 1.15 * syl * loud); out[7] = say * 0.3 * (1 - syl); out[9] = say * 0.3 * noise(n, Math.floor(t * 3.1)); out[4] = clamp(out[4] + 0.6 * say * smooth(0.5, 0.8, noise(n, Math.floor(t * 0.9)))); out[8] *= 0.5; out[10] = out[11] = 0; }
   // lids follow the look down and close a little against light and effort, but his eyes stay to be seen
-  out[0] = Math.min(REST + 0.10 * tired * (1 - busy) * (1 - lift) + 0.25 * does(4), 0.40 - 0.42 * Math.max(0, out[2]) - 0.25 * out[5]); out[0] += (Math.max(out[0], 1.02 - 0.35 * Math.max(0, out[2]) - 0.15 * out[5]) - out[0]) * shut;
+  out[0] = Math.min(REST + 0.04 * tired * (1 - busy) * (1 - lift) + 0.15 * does(4), 0.34 - 0.42 * Math.max(0, out[2]) - 0.25 * out[5] - 0.15 * load); out[0] += (Math.max(out[0], 1.02 - 0.35 * Math.max(0, out[2]) - 0.15 * out[5]) - out[0]) * shut;
   return out;
 }

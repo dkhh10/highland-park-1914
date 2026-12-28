@@ -10591,3 +10591,11 @@ The lowest neck joint took too much of the turn and carried the collar with it. 
 ### D427: less dirt and softer creases on light cloth (2026-12-28)
 
 Grease and dirt had been set on dark cloth; on light cloth the same strength looked like scorch marks and camouflage. They are now weaker the lighter the cloth is, and creases are half as strong in colour. The smooth shape of the sleeves is in the mesh and stays an open fault.
+
+### D445: skin of round 1, hair of round 2 (2026-12-28)
+
+The blind critic preferred the skin of round 1: D423 had removed the patches, and with them stubble, age and every difference; it is withdrawn. The skin maps are those of ac686212 again. One thing is calmed: colour differences between about 3 and 20 mm keep 45 percent of their strength (red and orange blotches on cheek and ear); light and dark, pores, stubble and lines are untouched. The hair stays that of D425, its single locks half as wide and flatter on the mass; the moustache has more than twice as many hairs, each about a third as wide.
+
+### D446: mouth shut, eyes to be read, effort in brows and lips (2026-12-28)
+
+No face opens its mouth at rest: the open jaw is gone from the resting faces, and a waiting or working man no longer moves his jaw. Only speech, a load (barely, over shut teeth) and the breath after it open it. Lids at rest are 60 percent less closed, light and work screw the eyes up half as much. Under a load brows and pressed lips work, not the lids: a wide mouth with narrowed eyes was tried and read as a grin. Sizes are estimates.
