@@ -32,6 +32,6 @@ describe("where a man looks", () => {
   it("shows a load in the face, lets go after it, and keeps every weight in bounds", () => {
     const g = gaze(), f = new Float32Array(12), top = new Float32Array(12); strain(g, 9, 0, 0, true);
     const run = (load: number, secs: number, t0: number): void => { for (let t = 0; t < secs; t += 0.02) { strain(g, 9, load, 0.02, false); faceOf(9, t0 + t, "wheel_lift_l" as ClipName, f, g); f.forEach((x, i) => { top[i] = Math.max(top[i], x); expect(x).toBeGreaterThanOrEqual(-0.6001); expect(x).toBeLessThanOrEqual(1.45); }); } };
-    run(0, 3, 0); top.fill(0); run(1, 1.3, 3); expect(top[3]).toBeGreaterThan(0.9); expect(top[7] + top[9]).toBeGreaterThan(0.9); top.fill(0); run(0, 1, 4.3); expect(top[6]).toBeGreaterThan(0.2);
+    run(0, 3, 0); top.fill(0); run(1, 1.3, 3); expect(top[3]).toBeGreaterThan(0.9); expect(top[7] + top[9]).toBeGreaterThan(0.9); top.fill(0); run(0, 1, 4.3); expect(top[6]).toBeGreaterThan(0.1); expect(top[6]).toBeLessThan(0.5); expect(f[9]).toBeLessThan(0.1);   // a short breath out, no gaping mouth
   });
 });

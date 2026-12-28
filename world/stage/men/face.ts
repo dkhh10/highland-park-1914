@@ -31,7 +31,8 @@ export function faceOf(n: number, t: number, clip: ClipName, out: Float32Array, 
   let side = ((g?.eye ?? 0) * (1 - sees) + (g?.sx ?? 0) * sees) / 0.35 + wide * jump(1), down = (1 - sees) * ((DOWN[clip] ?? 0.05) * (g ? 1 - smooth(0.1, 0.5, Math.abs(g.eye)) : 1) + (g?.dip ?? 0) / 0.35) + (sees * (g?.sy ?? 0)) / 0.35 + 0.4 * wide * jump(2);
   // no man looks at the visitor: where his eyes would meet him, they drop
   if (g && g.far < 6) { const near = smooth(0.42, 0.14, Math.abs(side * 0.35 - g.to)); side *= 1 - 0.5 * near; down = Math.max(down, 0.75 * near); }
-  out[1] = clamp(side, -1.4, 1.4); out[2] = clamp(down, -0.6, 1.4);
+  // 20 degrees and no more: further round the iris goes under the corner of the eye and only the white shows; that far a man turns his head
+  out[1] = clamp(side, -1, 1); out[2] = clamp(down, -0.6, 1.4);
   // his mood goes from one level to another every 3 to 7 s, within half a second: a face that slides without end looks like rubber, one that never moves like wood
   const span = 3 + 4 * spread(n, 3), m = Math.floor(t / span), mood = noise(n, m + 20) + (noise(n, m + 21) - noise(n, m + 20)) * smooth(0, 0.5 / span, frac(t / span)), stern = spread(n, 1), tired = spread(n, 5), habit = Math.floor(4 * spread(n, 8));
   const pull = PULLS.has(clip) ? 0.35 + 0.45 * smooth(-0.2, 0.7, Math.sin(t * 2.1 + 3 * n)) : 0, load = Math.max(g?.load ?? 0, pull), puff = clamp((g?.spent ?? 0) - load - 0.15), light = g?.light ?? 0, lift = g ? smooth(0.12, 0.4, Math.abs(g.eye)) : 0;
