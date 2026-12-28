@@ -72,6 +72,8 @@ const FIX = 0.6;
 /** A walking man keeps out of the way of others: how far ahead he sees them (m, s), room from middle to middle where they pass, and how fast he steps aside (m/s). He reckons with where both will be: until 26 December he
  * only gave way to who stood in his way just then, and two who met at 2.7 m/s had half a second for it: they went through each other (F122). Estimates. */
 const AVOID = { see: 3, soon: 2.2, room: 0.64, close: 0.6, pace: 0.7 } as const;
+/** Who comes to a man who lifts a part from the floor waits for him: from so far to so far before him, and so far beside his way (m). Nearer he goes on. Estimates. */
+const LETS = [0.75, 1.75, 0.6] as const;
 /** Room from the eye of a visitor to the middle of a man who walks past (m, estimate). */
 const PASS = 0.85;
 /** Who waits makes room for one who comes past: seen so far ahead (s at his pace, m at the least), room between the two, pace, how far from his own place, and how long he stays there after (m, m/s, s). Estimates. */
@@ -162,6 +164,8 @@ export class Agent {
     if (Math.hypot(this.x - this.mark[0], this.z - this.mark[1]) > 0.25) { this.mark = [this.x, this.z]; this.idle = 0; } else this.idle += dt;
     if (this.idle < 1) return false; this.idle = 0; return true;
   }
+  /** He lets another finish what he is just doing: that is no way that is blocked. */
+  lets(): void { this.cap = 0; this.stood = this.idle = 0; }
   /** How often in a row, a second apart, there was no way: shut in between a car and men who stand at their work (29 s at stand 21). Then he squeezes past one of them; at once would be too early, the crews came later with their axles (crews.test.ts). */
   private shut = 0;
   /** Takes a new way as far as the first point of the old one that can be reached, or to his place. */
@@ -402,6 +406,8 @@ export function separate(men: Agent[], boxes: Box[], dt: number, guest: { x: num
           { const d = Math.hypot(m.x - o.x, m.z - o.z); if (!o.moving && d < near) { near = d; by = o; } }
           if (!o.moving && m.stood > (urgent(m) ? HASTE : SQUEEZE)) continue;
           const dx = m.x - o.x, dz = m.z - o.z, on = -(dx * hx + dz * hz); if (on < -0.7 || on > AVOID.see) continue;
+          // the ways round a car lead over the kits: nobody walks through one who just takes a radiator or a tank from the floor there, nor through the part (F187)
+          if (o.goal?.heft && !o.moving && m.left > on && on > LETS[0] && on < LETS[1] && Math.abs(dx * hz - dz * hx) < LETS[2]) m.lets();
           { const d = Math.hypot(dx, dz), free = o.moving && !o.goal?.led && !o.goal?.fixed; // shoulder to shoulder already: apart, whichever way; men of one gang take the same way round the same corner
             if (d < AVOID.close && d > 0.01) { const k = Math.min(1, (AVOID.close - d) / 0.15) * (free ? 0.8 : 1); const back = o.moving ? 0 : Math.max(0, on) / d; px += (dx / d + hx * back) * k; pz += (dz / d + hz * back) * k; } } // who stands turns him aside, never back: he hung before a waiting man for 25 s
           if (on < -0.3) continue;

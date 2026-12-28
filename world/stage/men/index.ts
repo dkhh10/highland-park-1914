@@ -11,7 +11,7 @@ import { faceOf } from "./face";
 import { looksFor } from "./looks";
 import { feet, plant, sink, standing, type Feet } from "./feet";
 import { ARM_BONES } from "./palm";
-import { heftShift } from "../heft";
+import { heftPalm, isHefted, type Hefted } from "../heft";
 import { lean, reach, reachUp, type Aim, type Done } from "./reach";
 import { FREE, holding, pushedTruck, type Palm } from "../handling";
 import { plankAt, underFoot } from "../hoist";
@@ -56,10 +56,22 @@ function aimAt(a: Aim | null, p: Palm | null, m: Pick<Placed, "x" | "y" | "z" | 
   const w = now ? p.w : Math.min(p.w, (a?.w ?? 0) + dt / FADE);
   return { p: own(p.p[0] - m.x, p.p[1] - m.y, p.p[2] - m.z), out: own(...p.out), fingers: own(...p.fingers), w, shift: p.shift && own(...p.shift) };
 }
-/** Hands on a part that one man takes from the floor: the clip's own, moved out to its edges. */
-function onHeft(q: NonNullable<ManPose["heft"]>, a: Placed): { left: Palm; right: Palm } {
-  const [x, y, z] = heftShift(q.part, q.u, a.scale), c = Math.cos(a.heading), s = Math.sin(a.heading), hand = (k: 1 | -1): Palm => ({ p: [a.x, a.y, a.z], out: [0, 1, 0], fingers: [s, 0, c], thick: 0, w: 1, shift: [c * x * k + s * z, y, c * z - s * x * k] });
+/** Hands on a radiator or a tank of 1913 that one man takes from the floor and brings. */
+function onHeft(part: Hefted, u: number, m: Pick<ManPose, "x" | "z" | "heading">, size: number): { left: Palm; right: Palm } {
+  const h = heftPalm(part, u, size), c = Math.cos(m.heading), s = Math.sin(m.heading), turned = (v: readonly [number, number, number], k: 1 | -1): [number, number, number] => [c * v[0] * k + s * v[2], v[1], c * v[2] - s * v[0] * k];
+  const hand = (k: 1 | -1): Palm => { const p = turned(h.p, k); return { p: [m.x + p[0], p[1], m.z + p[2]], out: turned(h.out, k), fingers: turned(h.fingers, k), thick: 0, w: h.w }; };
   return { left: hand(1), right: hand(-1) };
+}
+/** A bare frame of 1914 carried or pushed by three men (core/choreoB.ts): the side member beside each of them, seen from the middle of the car (m, as drawn), and how far apart along it his hands lie (estimate). */
+const MEMBER = { side: 0.273, low: 0.559, long: 1.2 } as const, SPREAD = 0.3;
+/** Both his hands under the side member next to him: the inner one beside his hip, the outer one before him. Who goes ahead of a frame that lies across his way has it behind his back: his arms stay with the clip. */
+function onFrame(m: Pick<ManPose, "x" | "z" | "heading">, cars: StageFrame["cars"]): { left: Palm; right: Palm } | null {
+  let c: StageFrame["cars"][number] | null = null, d = 1.9; for (const q of cars) { const e = Math.hypot(q.x - m.x, q.z - m.z); if (e < d && (!q.fitted || !q.fitted.length)) { d = e; c = q; } } if (!c) return null;
+  const s = Math.sin(c.heading), k = Math.cos(c.heading), dx = m.x - c.x, dz = m.z - c.z, a = dx * s + dz * k, l = dx * k - dz * s, side = Math.sign(l) * MEMBER.side, f = [Math.sin(m.heading), Math.cos(m.heading)], along = Math.sign(f[0] * s + f[1] * k) || 1, y = c.y + MEMBER.low;
+  const at = (q: number): [number, number, number] => { const A = Math.max(-MEMBER.long, Math.min(MEMBER.long, a + along * q)); return [c.x + A * s + side * k, y, c.z + A * k - side * s]; }, ahead = (p: readonly number[]): number => (p[0] - m.x) * f[0] + (p[2] - m.z) * f[1], left = (p: readonly number[]): number => (p[0] - m.x) * f[1] - (p[2] - m.z) * f[0];
+  const near = at(-0.02), far = at(SPREAD); if (Math.min(ahead(near), ahead(far)) < -0.15) return null;
+  const inner = left(near) > 0 ? "left" : "right", palm = (p: [number, number, number]): Palm => { const F = Math.max(0.05, ahead(p)), q = left(p) * 0.6, n = Math.hypot(F, q); return { p, out: [0, 1, 0], fingers: [(f[0] * F + f[1] * q) / n, 0, (f[1] * F - f[0] * q) / n], thick: 0, w: 1 }; }, swap = Math.abs(f[0] * s + f[1] * k) < 0.5; // facing it, a hand at each side of him
+  const [L, R] = swap ? (left(near) > left(far) ? [near, far] : [far, near]) : inner === "left" ? [near, far] : [far, near]; return { left: palm(L), right: palm(R) };
 }
 const world = (a: Aim, h: number): Aim => { const c = Math.cos(h), s = Math.sin(h), out = (v: readonly [number, number, number]): [number, number, number] => [c * v[0] + s * v[2], v[1], c * v[2] - s * v[0]]; return { p: out(a.p), out: out(a.out), fingers: out(a.fingers), w: a.w, shift: a.shift && out(a.shift) }; };
 
@@ -126,7 +138,7 @@ export function createModule(load: (c: StageContext) => Promise<Crowd> = (c) => 
           } else if (plants) { m.legs.on = false; m.feet.drop += m.low; let top = m.plays[0]; for (const q of m.plays) if (q.w > top.w) top = q; const b = crowd.bodies.get(part.body)!, st = standing(b, part.body, crowd.h.bones, top.clip); plant(crowd.data, slot * crowd.stride * 4, part.body, m.feet, a.x, a.z, st[Math.floor(top.phase * st.length) % st.length], since, gap, s.stands ? { rows: b, bones: crowd.h.bones, clip, phase: m.ch.phase, broad: m.cast.scale * (m.cast.wide ?? 1), s } : null, f.year === "1914" && underFoot(p.x, p.z, 1) > 0 ? { y: p.y, at: underFoot } : null); m.feet.drop -= m.low; m.feet.air = 0; } else { m.feet.on = m.legs.on = false; m.feet.drop = m.feet.air = 0; }
           follow(m.gaze, way?.gaze ?? null, a.x, a.z, a.y + (name === "wait_squat" ? 1 : 1.6) * a.scale, a.heading, since, gap); if (lod < 4 || dev.all) turnHead(crowd.data, slot * crowd.stride * 4, part.body, m.gaze, a.heading);
           // his palms on the part: from the one table (handling.ts), after everything else is in his bones
-          const q = p.handling, held = q ? holding(q, FREE.has(q.phase) ? a : p, q.carId === null ? null : f.cars.find((c) => c.id === q.carId) ?? null) : name === "push" || name === "push_stand" ? pushedTruck(a, f.trucks) : p.heft && name === "crew_floor" ? onHeft(p.heft, a) : null;
+          const q = p.handling, held = q ? holding(q, FREE.has(q.phase) ? a : p, q.carId === null ? null : f.cars.find((c) => c.id === q.carId) ?? null) : name === "push" || name === "push_stand" ? pushedTruck(a, f.trucks) : p.heft ? onHeft(p.heft.part, p.heft.u, p, a.scale) : f.year === "1914" && p.carrying === "frame" ? onFrame(p, f.cars) : f.year === "1913" && isHefted(p.carrying) && p.action !== "push_truck" && p.op?.includes(".op") ? onHeft(p.carrying, 1, p, a.scale) : null;
           // at the nut his hand, and the tool in it, goes from the nut of the clip to the nut on the axle
           if (held?.right?.shift && CLIPS[name].hand) { const c = Math.cos(a.heading), z = Math.sin(a.heading), [hx, hy, hz] = s.hand, n = held.right.p; held.right.shift = [n[0] - a.x - (c * hx + z * hz) - (a.lx ?? 0) * hy, n[1] - a.y - hy, n[2] - a.z - (c * hz - z * hx) - (a.lz ?? 0) * hy]; }
           m.aim.L = aimAt(m.aim.L, held?.left ?? null, a, since, gap); m.aim.R = aimAt(m.aim.R, held?.right ?? null, a, since, gap); m.held = a.y;

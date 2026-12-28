@@ -10494,9 +10494,19 @@ After the last part of 1914, up to 50 times life while nobody works on the car (
 
 ## D374 Small parts do not jump onto the car (F185)
 **Cause.** Hoses, feed pipe, pans, irons, brackets and muffler were in nobody's hands and showed on the car at a fixed share of the operation.
-**Decision.** Hoses hang on their radiator from the stock on, in the hands and on the car. The feed pipe of the tank does so only in 1914: in 1913 it is 0.9 m long and would lie in the kit of the next stand, so it shows when the tank leaves the hands. The other parts of 1914 show when their place is out of sight or under the hands of a man who works there, after two simulated minutes in any case (estimate). Irons and pans of 1913 lie beside the car until the visitor does not look, as before. Each of them in a hand would need grips for four more parts.
-**A radiator or a tank from the floor, 1913 (F187).** Cause: the part rose on a clock of its own (0.9 s), while the man's clip changed to the upright `hold_load` as soon as it was his; and it was tied to the car that was nearest just then, so it leapt to another kit when he walked past one. Now one number (`heft.ts`) drives the clip in which he bends down, the part and his palms, and he keeps the car whose kit he took it from. He stands before the broad side of the radiator, its front to his chest. Only these two parts were lifted so; all others have their own grips.
+**Decision.** In 1914 the hoses hang on their radiator and the feed pipe on its tank, from the stock to the car. In 1913 neither does: both stick out 0.7 to 0.9 m, through whoever passes the kit (D383). They and the other parts of 1914 show when their place is out of sight or under the hands of a man who works there, after two simulated minutes in any case (estimate). Irons and pans of 1913 lie beside the car until the visitor does not look, as before. Each of them in a hand would need grips for four more parts.
+The radiator and the tank of 1913: D383.
 
 ## D375 The benches between lines 2 and 3 stand clear of the men (F176)
 **Cause.** Benches and racks stood on the row of columns, where the men of line 3 wait and step aside for the visitor: two of them stood in the same bench.
 **Decision.** They stand 0.4 m further east, in the free strip between both lines. Their place was an estimate before and is one now.
+
+## D382 The last scene of the ride shows the driver walk the car in; two sentences of 1913
+**Ride.** Since D372 the driver no longer walks up to a car that stands; he comes with it, his hand on it, lets go and gets on. That is what a visitor should see, so the scene of 1914 begins while the car still rolls down (5234.4 s), and the test asks for the man on foot with his hand on this car, in the picture, for more than a second. The scene before ends 0.8 s sooner, so that 1914 stays no longer than 1913.
+**"No men have been sent to it yet" for 0.1 s.** Cause: while no truck is spoken of because its part is there, every second line could be replaced at once. Now only a line about a truck can.
+**"Next: the dash" while a dash is in hands.** It was the visitor's own: the men of the truck laid it down beside his car. "Next" is not said while the part is being laid down there, and again when it lies.
+
+## D383 Radiator and tank of 1913: another way to lift, second attempt (F187)
+**Causes, measured.** The bend to the floor took the lifter's head to 0.58 m over it, 0.5 m ahead: his chin lay on the radiator and his face on the tank. The hoses stood 0.7 m out of the kit, on the way of everybody who goes round the stands; that way also led through the lifter.
+**Decision.** He squats with an upright back (clip `crew_lift`) and keeps both palms under or at the part from the grip to the car; where he stands and how he holds it is one table (`heft.ts`, estimates). No hoses in the kit. Who comes along waits until the part is up; there is no free way round. No time of the simulation changes.
+**Frames of 1914.** Both hands of each of the three men are under the side member next to him, the inner one at his hip and the outer one before him.

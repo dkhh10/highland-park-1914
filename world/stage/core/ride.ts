@@ -39,9 +39,9 @@ export const RIDE: Record<Year, { car: number; scenes: Scene[]; /** Men who must
       // the line is there with its men, the chain takes the bare frame along; the motor is led over on its hoist, guided down by two men
       { from: 2324, to: [2326.5, 2425.5, 2430.2] },
       { from: 2955, to: [2960.2] }, // dash and steering wheel: lifted, brought, set on
-      { from: 3823, to: [3823.05, 3955.4, 3964.1] }, // the way with most work beside this car, without a cut into the front wheels: rolled up, lifted, put on by one man on each side, nuts started
-      // Off the chain: its driver has walked it down the rollers, gets on, and out under its own power. The choreography knows this car only while it is on the line, so it is set up there and runs on unseen.
-      { from: 5235.9, to: [5238.3], lead: [301.3, 0.4] },
+      { from: 3823, to: [3823.05, 3955.4, 3963.3] }, // the way with most work beside this car, without a cut into the front wheels: rolled up, lifted, put on by one man on each side, nuts started
+      // Off the chain: its driver walks it down the last of the rollers with his hand on it, lets go, gets on, and out under its own power (D382). The choreography knows this car only while it is on the line, so it is set up there and runs on unseen.
+      { from: 5234.4, to: [5238.3], lead: [299.8, 0.4] },
     ],
   },
 };
@@ -103,10 +103,11 @@ export const STANDS: readonly { mark: readonly [x: number, z: number]; way: read
     { s: 13, eye: [245.85, 2.48, -131.5], at: [247.55, 0.75, -131.65], go: [1, 1] }, { s: 14.4, eye: [246.25, 2.42, -132.85], at: [247.75, 0.7, -131.6], go: [1, 1] }, off(15.7, -130.4), off(30, -130.4), // round him, until both are seen from ahead
   ] },
   { mark: [L1, -176.33], way: [ // where the driver has left it
-    { ...off(0, -176.33, 0.27), go: [0, 1] }, { ...off(0.4, -176.33, 0.27), go: [0, 1] }, { s: 3.4, eye: [246.8, 1.95, -180.35], at: [L1 - 0.1, 0.95, -176.9], go: [0, 1] }, // back, until it is whole with the man who gets on
-    { s: 5.4, eye: [246.6, 1.9, -180.35], at: [L1 - 0.05, 0.95, -176.8], go: [0, 1] }, { s: 8, eye: [245.6, 1.7, -180.1], at: [L1, 0.9, -176.8], go: [0, 1] }, // aside, to let it by
-    { s: 11, eye: [246, EYE, -181.7], at: [L1, 0.85, -176.48], go: [0, 1] }, { s: 14, eye: [247.2, EYE, -183.7], at: [L1, 0.85, -176.48], go: [0, 1] }, { s: 17.6, eye: [249.8, EYE, -186], at: [L1, 0.85, -176.48], go: [0, 1] }, // after it, out of the door
-    { s: 20.5, eye: [252.1, EYE, -185.2], at: [L1, 0.85, -176.48], go: [0, 1] }, { s: 30, eye: [252.1, EYE, -185.2], at: [L1, 0.85, -176.48], go: [0, 1] },
+    off(0, -176.33, 0.27), off(0.8, -176.33, 0.27), // on with it, while he walks it down
+    { s: 4.9, eye: [246.8, 1.95, -180.35], at: [L1 - 0.1, 0.95, -176.9], go: [0, 1] }, // back, until it is whole with the man who gets on
+    { s: 6.9, eye: [246.6, 1.9, -180.35], at: [L1 - 0.05, 0.95, -176.8], go: [0, 1] }, { s: 9.5, eye: [245.6, 1.7, -180.1], at: [L1, 0.9, -176.8], go: [0, 1] }, // aside, to let it by
+    { s: 12.5, eye: [246, EYE, -181.7], at: [L1, 0.85, -176.48], go: [0, 1] }, { s: 15.5, eye: [247.2, EYE, -183.7], at: [L1, 0.85, -176.48], go: [0, 1] }, { s: 19.1, eye: [249.8, EYE, -186], at: [L1, 0.85, -176.48], go: [0, 1] }, // after it, out of the door
+    { s: 22, eye: [252.1, EYE, -185.2], at: [L1, 0.85, -176.48], go: [0, 1] }, { s: 31.5, eye: [252.1, EYE, -185.2], at: [L1, 0.85, -176.48], go: [0, 1] },
   ] },
 ];
 export function stands(scene: number, sec: number, car: { x: number; z: number } | null): Pose {

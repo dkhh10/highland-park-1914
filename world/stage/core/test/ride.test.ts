@@ -43,7 +43,7 @@ describe("the ride with one car", () => {
   let from: CarPose | null = null, turned14 = 0; const paces = new Set<number>();
   let last: { at: Pose; year: Year; plant: number; car: CarPose | null; scene: number; f: StageFrame } | null = null;
   const motor = { "1913": 0, "1914": 0 }, dash = { "1913": 0, "1914": 0 }, brought: Record<Year, Set<string>> = { "1913": new Set(), "1914": new Set() }, seated: Record<Year, Set<string>> = { "1913": new Set(), "1914": new Set() }, long: Record<Year, number> = { "1913": 0, "1914": 0 };
-  /** 1913: longest time (s) for which the car stands there and nobody has a hand on it. Frames of the last scene since the driver sits, and those of them without him; seconds for which he is seen to walk up. */
+  /** 1913: longest time (s) for which the car stands there and nobody has a hand on it. Frames of the last scene since the driver sits, and those of them without him; seconds for which he is seen, in the picture, to walk it down with his hand on it. */
   let bare = 0, barest = 0, driven = 0, driverless = 0, walked = 0;
   const r = ridden((s) => {
     const c = s.f.cars.find((q) => q.id === carOf(s.year, s.ride.scene));
@@ -80,7 +80,7 @@ describe("the ride with one car", () => {
       if (s.rate === 1 && !s.ride.dissolving) for (const m of s.f.men) if (m.handling?.carId === c.id && m.handling.phase !== "reach" && m.handling.part !== "driver" && m.target) { by.hands++; const far = Math.max(inPicture(s.at, ...m.target), inPicture(s.at, m.x, m.y + 1.5, m.z)); if (far > 1) by.unseen.push(`${s.t.toFixed(1)} ${m.id} ${m.handling.part} ${m.handling.phase} ${far.toFixed(2)}`); }
       for (const q of s.f.cars) if (q.id !== c.id) { const o = q.x > HALL.maxX, was = outside.get(q.id); if (o && was === false && Math.hypot(q.x - s.at[0], q.z - s.at[2]) < 40 && inPicture(s.at, q.x, 0.8, q.z) < 1) by.leave.add(`${q.id} at ${s.t.toFixed(1)}`); outside.set(q.id, o); }
       if (last14) { const on = s.f.men.some((m) => m.op === "stage.drive" && m.action === "rest" && Math.hypot(m.x - c.x, m.z - c.z) < 1.2); if (on || driven) driven++; if (driven && !on) driverless++; }
-      if (!driven && s.rate === 1 && !s.ride.dissolving && s.f.men.some((m) => m.op === "stage.drive" && m.action === "walk" && !m.handling && Math.hypot(m.x - c.x, m.z - c.z) < 5)) walked += 1 / 60;
+      if (!driven && s.rate === 1 && !s.ride.dissolving && s.f.men.some((m) => m.op === "stage.drive" && m.speed > 0.3 && m.y < 0.05 && m.handling?.part === "car" && m.handling.carId === c.id && Math.hypot(m.x - c.x, m.z - c.z) < 1.5 && inPicture(s.at, m.x, 1.6, m.z) < 1)) walked += 1 / 60;
       if (c.x > HALL.maxX) out = true;
     }
     top[s.year] = Math.max(top[s.year], s.rate);
@@ -151,7 +151,7 @@ describe("the ride with one car", () => {
     expect(wrong).toEqual([]);
   });
   it("shows motor, dash and front wheels of both years, in the men's hands, at the speed of life", () => { for (const y of ["1913", "1914"] as const) { expect(motor[y]).toBeGreaterThan(4); expect(dash[y]).toBeGreaterThan(1.5); expect([...seated[y]].sort()).toEqual(["fl", "fr"]); } });
-  it("shows the driver walk up to his car, and has him on it from when he sits to the last picture", () => { expect(walked).toBeGreaterThan(1); expect(driven).toBeGreaterThan(300); expect(driverless).toBe(0); });
+  it("shows the driver on foot beside his car, his hand on it as it rolls down to the floor (D372, D382), and has him on it from when he sits to the last picture", () => { expect(walked).toBeGreaterThan(1); expect(driven).toBeGreaterThan(300); expect(driverless).toBe(0); });
   it("never leaves the car of 1913 alone for more than three seconds", () => { expect(barest).toBeLessThanOrEqual(3); });
   it("is no longer in 1914 than in 1913", () => { expect(long["1914"]).toBeLessThanOrEqual(long["1913"]); });
   it("ends 1913 with the car pushed out, and 1914 outside the door", () => { expect(r.finished).toBe(true); expect(pushed).toBeGreaterThan(3); expect(out).toBe(true); expect(r.end).toBeLessThanOrEqual(120); });

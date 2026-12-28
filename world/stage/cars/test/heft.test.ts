@@ -13,7 +13,7 @@ import { parts } from "./parts";
 
 describe("a radiator or a tank from the floor", () => {
   it("starts on the floor and ends in his hold, without going back", () => {
-    for (const part of ["radiator", "tank"] as const) { expect(hefted(part, -DOWN)).toBe(0); expect(hefted(part, 1)).toBeCloseTo(1, 6); for (let u = 0; u < 1; u += 0.05) expect(hefted(part, u + 0.05)).toBeGreaterThanOrEqual(hefted(part, u)); }
+    expect(hefted(-DOWN)).toBe(0); expect(hefted(1)).toBeCloseTo(1, 6); for (let u = 0; u < 1; u += 0.05) expect(hefted(u + 0.05)).toBeGreaterThanOrEqual(hefted(u));
   });
   it("rises with the hands of a man who is bent down to it, and never leaps from his hands", async () => {
     const { men, crowd } = await module_(), dt = 1 / 12, plant = new Plant("1913"), v = new THREE.Vector3(); men.setYear!("1913"); plant.seek(OPENING["1913"]);
