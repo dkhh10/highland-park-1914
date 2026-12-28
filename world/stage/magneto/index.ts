@@ -10,6 +10,8 @@ import { skin } from "../core/pipeline";
 import { Many, pieces } from "./assets";
 import { Crew, toWorld, type Place } from "./crew";
 import { Shop } from "./jobs";
+import { Clatter } from "./sound";
+import type { ScoreOut } from "../audio/score";
 import { PLAN, type State } from "./plan";
 import { ends, FEED, OUT } from "./stations";
 import { Stuff } from "./stuff";
@@ -23,13 +25,16 @@ export const OPENS: Record<Year, number> = { "1913": 24, "1914": 31 };
 /** Where a visitor comes in, beside the men who take and set magnets, and what he looks at: along the line from the man named, across it, height (m). */
 const DOOR: Record<Year, { man: number; at: [number, number]; look: [number, number, number] }> = { "1913": { man: 3, at: [-2.6, 2.1], look: [0.5, 0, 0.95] }, "1914": { man: 3, at: [-2.4, 2.1], look: [0.6, 0, 1.05] } };
 
-interface Line { shop: Shop; crew: Crew; stuff: Stuff; place: Place; group: THREE.Group; box: WalkBlocker[]; /** Ends of the line (m along it). */ from: number; to: number }
+/** Surfaces of the library as they read in this light: magnets, chain and wood are oiled and handled, not black and not new (colour factor, share of metal; estimates, D409). */
+const TONE: Record<string, [number, number, number, number?]> = { "mat.magnet_steel_bright": [2.1, 2.1, 2.05, 0.5], "mat.cast_iron": [2.6, 2.5, 2.3, 0.5], "mat.wood_oiled": [0.55, 0.6, 0.68], "mat.wood_raw": [0.62, 0.62, 0.62], "mat.sheet_steel": [1.7, 1.65, 1.55], "mat.steel_rolled": [1.9, 1.85, 1.75, 0.5] };
+const toned = new Set<THREE.Material>();
+interface Line { clatter: Clatter; /** Sprockets, and how far one turns on with a metre of chain (rad). */ wheels: { o: THREE.Object3D; k: number }[]; shop: Shop; crew: Crew; stuff: Stuff; place: Place; group: THREE.Group; box: WalkBlocker[]; /** Ends of the line (m along it). */ from: number; to: number }
 export interface Body { id: string; x: number; z: number; of?: string }
 
 export class Room {
   readonly scene = new THREE.Scene(); year: Year = "1913"; /** Seconds of the plant, in each year. */ readonly t: Record<Year, number> = { ...OPENS };
   /** The record of the plant ended and began again: the picture has jumped. */
-  jumped = false;
+  jumped = false; private before = 0; private soft = false;
   private readonly hall = createHall(); private readonly lines: Partial<Record<Year, Promise<Line>>> = {}; private readonly now: Partial<Record<Year, Line>> = {};
   private constructor(private readonly c: StageContext, private readonly crowd: Crowd) {}
 
@@ -47,20 +52,23 @@ export class Room {
     const place: Place = { x: LINE, z: MIDDLE + mid, yaw: Math.PI / 2 }, group = new THREE.Group(); group.name = `magneto line ${y}`; group.position.set(place.x, 0, place.z); group.rotation.y = place.yaw;
     const crew = new Crew(this.crowd, shop, state, place), stuff = await Stuff.load(group, url, state, shop); stuff.span = state === "A" ? [from + 0.1, to] : [0.12, to - 0.12];
     const put = async (path: string, at: [number, number, number, number][], skip?: RegExp): Promise<void> => { const l = await pieces(url, path, skip); if (!at.length) return; const m = new Many(group, l, at.length); m.begin(); for (const a of at) m.add(...a); m.end(); };
-    const P = Math.PI, H = P / 2;
+    const P = Math.PI, H = P / 2, wheels: Line["wheels"] = [], turning = async (path: string, x: number): Promise<void> => { // the sprockets turn with the chain
+      const l = await pieces(url, path, /^(?!.*sprocket)/), b = new THREE.Box3(); for (const p of l) { p.geo.computeBoundingBox(); b.union(p.geo.boundingBox!); } const c = b.getCenter(new THREE.Vector3()), g = new THREE.Group(), o = new THREE.Group(); g.rotation.y = Math.PI; g.position.x = x; o.position.copy(c);
+      for (const p of l) { const m = new THREE.Mesh(p.geo, p.mat); m.position.copy(c).negate(); m.castShadow = m.receiveShadow = true; o.add(m); } g.add(o); group.add(g); wheels.push({ o, k: 2 / (b.max.y - b.min.y) });
+    };
     if (state === "A") {
       const bay = 1.115, k = Math.ceil((to - from) / bay), x0 = mid - (k * bay) / 2;
       await Promise.all([put("mach/mach.magneto.slide_a.bay.glb", Array.from({ length: k }, (_, i) => [x0 + (i + 0.5) * bay, 0, 0, P])), put("mach/mach.magneto.slide_a.end.glb", [[x0, 0, 0, P], [x0 + k * bay, 0, 0, 0]]), put("prop/prop.bg.rack_flywheel.glb", [[from - 0.3, 0, 0, H], [from - 0.95, 0, 0.1, H]]), put("prop/prop.rack.magneto_finished.glb", [[to + 0.45, 0, 0, H], [to + 1.2, 0, -0.1, H]])]);
     } else {
       const L = to, bay = 1.524, a = 0.46, k = Math.floor((L - 0.9 - a) / bay);
-      await Promise.all([put("mach/mach.magneto.line_b.tail.glb", [[0, 0, 0, P]]), put("mach/mach.magneto.line_b.pipe_bay.glb", [0, 1].map((i) => [a + (i + 0.5) * bay * 0.78, 0, 0, P])), put("mach/mach.magneto.line_b.bay.glb", Array.from({ length: k - 1 }, (_, i) => [L - 0.86 - (i + 0.5) * bay, 0, 0, P])), put("mach/mach.magneto.line_b.drive.glb", [[L, 0, 0, P]]), put("mach/mach.magneto.line_b.ledge.glb", shop.x.map((x, i) => [x, 0, 0, shop.facing(i) > 0 ? 0 : P])), put("prop/prop.bg.rack_flywheel.glb", [[-1.0, 0, 0.35, H], [-1.65, 0, 0.35, H]]), put("prop/prop.rack.magneto_finished.glb", [[L + 1.5, 0, -0.2, H], [L + 2.2, 0, -0.2, H]])]);
+      await Promise.all([put("mach/mach.magneto.line_b.tail.glb", [[0, 0, 0, P]], /sprocket/), turning("mach/mach.magneto.line_b.tail.glb", 0), turning("mach/mach.magneto.line_b.drive.glb", L), put("mach/mach.magneto.line_b.pipe_bay.glb", [0, 1].map((i) => [a + (i + 0.5) * bay * 0.78, 0, 0, P])), put("mach/mach.magneto.line_b.bay.glb", Array.from({ length: k - 1 }, (_, i) => [L - 0.86 - (i + 0.5) * bay, 0, 0, P])), put("mach/mach.magneto.line_b.drive.glb", [[L, 0, 0, P]], /sprocket/), put("mach/mach.magneto.line_b.ledge.glb", shop.x.map((x, i) => [x, 0, 0, shop.facing(i) > 0 ? 0 : P])), put("prop/prop.bg.rack_flywheel.glb", [[-1.0, 0, 0.35, H], [-1.65, 0, 0.35, H]]), put("prop/prop.rack.magneto_finished.glb", [[L + 1.5, 0, -0.2, H], [L + 2.2, 0, -0.2, H]])]);
     }
     // stock within reach of the line: trays of magnets for its first men, skids of wheels
     const back = state === "A" ? 1.75 : 1.9, tray: [number, number, number, number][] = []; for (let i = 0; i < 4; i++) for (let j = 0; j < 7; j++) tray.push([shop.x[1] + i * 0.52 - 0.6, 0.864 + j * 0.052, -back - 0.05, 0]);
     await Promise.all([put("prop/prop.bench.work.glb", [[shop.x[1] + 0.2, 0, -back, 0]]), put("prop/prop.board.magnets16.glb", tray), put("prop/prop.skid.flywheel.glb", [0, 1, 2].map((i) => [from - 0.6 + i * 0.1, 0, -1.4 - i * 0.62, 0])), put("prop/prop.bg.flywheel_stock.glb", [0, 1, 2].flatMap((i) => [-0.199, 0.199].flatMap((d) => Array.from({ length: 5 - i }, (_, j): [number, number, number, number] => [from - 0.6 + i * 0.1 + d, 0.102 + j * 0.058, -1.4 - i * 0.62, i + j * 0.7])))), put("prop/prop.box.tote.glb", [3, 8, 14].filter((k) => k < n).map((k) => [shop.x[k] + 0.3, 0, -1.55, 0.2 * k]))]);
     const box = (x0: number, x1: number, z0: number, z1: number): WalkBlocker => { const a = toWorld(place, x0, z0), b = toWorld(place, x1, z1); return { minX: Math.min(a[0], b[0]), maxX: Math.max(a[0], b[0]), minZ: Math.min(a[1], b[1]), maxZ: Math.max(a[1], b[1]) }; };
-    const out: Line = { shop, crew, stuff, place, group, from, to, box: [box(from - 1.3, to + 1.5, -0.35, 0.6), box(shop.x[1] - 1.05, shop.x[1] + 1.45, -back - 0.4, -back + 0.4), box(from - 1.1, from + 0.1, -2.9, -1.15)] };
-    group.traverse((o) => { const m = (o as THREE.Mesh).material as THREE.Material | undefined; if (m) { m.shadowSide = THREE.DoubleSide; skin(m); } });
+    const out: Line = { clatter: new Clatter(shop, place, [from + 0.3, to - 0.3]), wheels, shop, crew, stuff, place, group, from, to, box: [box(from - 1.3, to + 1.5, -0.35, 0.6), box(shop.x[1] - 1.05, shop.x[1] + 1.45, -back - 0.4, -back + 0.4), box(from - 1.1, from + 0.1, -2.9, -1.15)] };
+    group.traverse((o) => { const m = (o as THREE.Mesh).material as THREE.Material | undefined; if (!m || toned.has(m)) return; toned.add(m); m.shadowSide = THREE.DoubleSide; skin(m); const c = TONE[m.name], x = m as THREE.MeshStandardNodeMaterial; if (c) { x.color.multiply(new THREE.Color().setRGB(c[0], c[1], c[2])); if (c[3] !== undefined) x.metalness = c[3]; } });
     group.visible = false; this.scene.add(group); this.now[y] = out; return out;
   }
   /** Both years are there: nothing has to be waited for any more. */
@@ -71,10 +79,12 @@ export class Room {
 
   /** `rate`: seconds of the plant to one of the visitor, 0 while it is paused. */
   update(dt: number, rate: number): void {
-    const l = this.now[this.year]!, e = this.c.camera.position; let t = this.t[this.year] + dt * rate; this.jumped = false; if (t > LONG - 3) { t = OPENS[this.year]; this.jumped = true; l.crew.cut(); } this.t[this.year] = t;
-    const f = this.heads(); l.crew.hidden = (k) => Math.hypot(f[k][0] - e.x, f[k][1] - e.z) < 0.42 && e.y < 2; l.crew.pose(t, e); l.stuff.show(t, l.crew.men.map((m) => m.solved));
+    const l = this.now[this.year]!, e = this.c.camera.position; let t = this.t[this.year] + dt * rate; this.jumped = false; if (t > LONG - 3) { t = OPENS[this.year]; this.jumped = true; l.crew.cut(); } this.before = this.jumped ? t : this.t[this.year]; this.soft = rate > 1.5; this.t[this.year] = t;
+    const f = this.heads(); l.crew.hidden = (k) => Math.hypot(f[k][0] - e.x, f[k][1] - e.z) < 0.42 && e.y < 2; l.crew.pose(t, e); l.stuff.show(t, l.crew.men.map((m) => m.solved)); for (const w of l.wheels) w.o.rotation.z = (l.shop.track.speed * t * w.k) % (2 * Math.PI);
     this.hall.update({ year: this.year } as never);
   }
+  /** The sounds of this picture, for the engine of the page. */
+  sound(out: ScoreOut, ear: { x: number; z: number }): void { out.empty = false; this.now[this.year]!.clatter.add(this.before, this.t[this.year], out, ear, this.soft); }
   /** Middle of every man's head as he bends over his work (world x, z; good to about 0.1 m). */
   private heads(): [number, number][] { const l = this.now[this.year]!; return l.shop.x.map((x, k) => toWorld(l.place, x, l.shop.facing(k) * (PLAN[STATE[this.year]].stand - 0.24))); }
   /** What the visitor walks round: the men and their heads. */

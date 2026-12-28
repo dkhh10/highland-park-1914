@@ -9,6 +9,8 @@ import { CLAMP } from "./stations";
 
 /** Where a clamp and the foot of its brass screw lie on the finished wheel (m from its middle, above its underside), read off part.flywheel.clamps16. */
 export const CLAMPS = { r: 0.1778, y: 0.0435, screw: 0.0339 };
+/** A dog of the chain is so far behind the middle of its wheel (m): socket `unit` of the asset. */
+const DOG = 0.195;
 const near = (a: number): number => Math.atan2(Math.sin(a), Math.cos(a));
 /** Middle of a magnet from its own origin. */
 const MAG = { x: -0.004, y: 0.009, r: 0.1254 };
@@ -59,7 +61,10 @@ export class Stuff {
       }
     }
     for (const m of Object.values(many)) m.end();
-    if (this.chain) { this.chain.begin(); const v = shop.track.speed, p = 0.4224, x0 = (shop.track.chain.get(shop.units[0]) ?? 0) + v * t; for (let i = Math.ceil((lo - x0) / p); x0 + i * p < hi; i++) this.chain.add(x0 + i * p, 0.87, 0); this.chain.end(); }
+    if (this.chain) { // each wheel lies before a dog of the chain, which pushes it: from every dog the chain runs back to under the wheel behind (its links are out of step only there, out of sight)
+      this.chain.begin(); const p = 0.4224, xs = shop.units.map((u) => shop.wheelX(u, t)).filter((x) => x > lo - 1 && x < hi + 2).sort((x, y) => x - y);
+      xs.forEach((x, i) => { const end = Math.max(lo, i ? xs[i - 1] - 0.14 : lo); for (let q = x - DOG; q > end && this.chain!.n < this.chain!.most; q -= p) if (q < hi + p) this.chain!.add(Math.min(q, hi), 0.87, 0); }); this.chain.end();
+    }
   }
 }
 /** The geared driver is one mesh: what lies beyond its gear case turns with the crank. */

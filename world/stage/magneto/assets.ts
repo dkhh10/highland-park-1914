@@ -12,9 +12,9 @@ function texture(url: string, srgb: boolean, u: number, v: number): Promise<THRE
 export function material(url: (p: string) => string, name: string): Promise<THREE.Material> {
   let m = materials.get(name); if (m) return m; m = (async () => {
     const r = resolveMaterial(lib, name); if (!r) { console.warn("no material", name); return new THREE.MeshStandardNodeMaterial({ color: 0x777777 }); }
-    if (r.kind === "factor") return new THREE.MeshStandardNodeMaterial(standardMaterialOptions(r) as never);
+    if (r.kind === "factor") { const x = new THREE.MeshStandardNodeMaterial(standardMaterialOptions(r) as never); x.name = name; return x; }
     const s = r.slot.id, [albedo, normal, orm] = await Promise.all([texture(url(`tex/${s}.albedo.webp`), true, r.uvScale, r.uvScaleV), texture(url(`tex/${s}.normal.webp`), false, r.uvScale, r.uvScaleV), texture(url(`tex/${s}.orm.webp`), false, r.uvScale, r.uvScaleV)]);
-    const { color, ...o } = standardMaterialOptions(r, { albedo, normal, orm }) as { color: number[] }, x = new THREE.MeshStandardNodeMaterial(o as never); x.color.setRGB(color[0], color[1], color[2]); x.aoMap = null; return x;
+    const { color, ...o } = standardMaterialOptions(r, { albedo, normal, orm }) as { color: number[] }, x = new THREE.MeshStandardNodeMaterial(o as never); x.color.setRGB(color[0], color[1], color[2]); x.aoMap = null; x.name = name; return x;
   })(); materials.set(name, m); return m;
 }
 export interface Piece { name: string; geo: THREE.BufferGeometry; mat: THREE.Material }

@@ -33,6 +33,7 @@ import { Yield } from "./core/yield";
 import { landing, onSheet, PlantMap } from "./core/map";
 import { called, same, spoken, stepIn, stepOf, type PartId } from "./core/need";
 import { Door } from "./magneto/door";
+import type { ScoreOut } from "./audio/score";
 import type { Crowd } from "./men/crowd";
 import borrowed from "virtual:stage-from";
 import { standInCars, standInHall, standInMen } from "./core/standins";
@@ -299,7 +300,7 @@ function toRoom(y: Year = year): boolean { if (door.inside || door.moves || take
 function showRoom(dt: number, still = false): void {
   if (!still) visitor.update(dt, camera, blockers(), entered ? door.room!.bodies() : []);
   door.update(dt, paused ? 0 : SPEEDS[speedI]);
-  for (const m of modules) if (m.id === "audio") m.update({ year, t: door.room!.t[year] * 1000, speed: door.pace, paused, dt, men: [], cars: [], trucks: [], piles: [], chains: [], events: [], finished: 0 });
+  for (const m of modules) if (m.id === "audio") { (m as unknown as { extra: unknown }).extra = (o: ScoreOut, ear: { x: number; z: number }) => door.inside && door.room!.sound(o, ear); m.update({ year, t: door.room!.t[year] * 1000, speed: door.pace, paused, dt, men: [], cars: [], trucks: [], piles: [], chains: [], events: [], finished: 0 }); }
   map.tick(dt); pipe.render(dt, paused); frameNo++;
 }
 // ------------------------------------------------------------------ the ride with one car (core/ride.ts)
