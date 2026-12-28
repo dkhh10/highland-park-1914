@@ -10467,7 +10467,7 @@ After the tangle men, cars and parts fade; the lines stay on the bare floor; rai
 ### D365: his errand and the visitor's walk are one piece of the simulation (2026-12-28)
 
 **1913, w38.** From second 706 he takes a wheel, carries it round to the front of car 2115 and sets it on; then its fellow; then he walks some 40 m down the aisle to his next car, 2122, near which the later scenes stand. Nothing is invented and no second is left out: while he does the second wheel time runs faster. So the story goes from his face to the ceiling without a cut.
-**The visitor** walks with his own keys, half as fast again as usual, for the man is in a hurry. Who presses nothing for 1.2 s is taken along, a metre behind the man and a metre to his left, gives way to heads that come and goes round columns (`story/walk.ts`; place and yielding were chosen by reckoning how long other men hide the hero and how near a head comes to the eye). Walking keys do not end the story in this scene or the next. His own way is written down only while he walks.
+**The visitor** walks with his own keys, half as fast again as usual, for the man is in a hurry. Who presses nothing for 1.2 s is taken along (`story/walk.ts`) on a way found by a search over all ways (`story/way.ts`, `tools/story_way/`): the plant is always the same, so it can be chosen beforehand where the man is hidden as seldom and as shortly as can be, no column or head comes near, and the two stay together. He still gives way to heads and goes round columns, for a visitor may join from anywhere. Walking keys do not end the story in this scene or the next. His own way is written down only while he walks.
 
 ### D366: time run fast is a long exposure (2026-12-28)
 
@@ -10480,7 +10480,18 @@ The man's line is pale gold, the visitor's blue, both 1.7 times as wide and, whe
 
 ### D368: the picture from above is the same measurement in both years (2026-12-28)
 
-Same place of the eye, all men, no cars' lines, and the same length of the plant's time (`SPAN`, reckoned from the scenes, held by a test). In 1913 it begins with the first step of the walk and ends when the hall empties; in 1914 it ends when the lines go again. The stretch of 1914 is thus given by the scene, not picked for its look. The contrast is clear and nothing was thinned. **Limit:** men fetching stock are not simulated for 1914, so that picture is somewhat too calm; the note behind "?" says so. The visitor's own line exists only in 1913.
+Same place of the eye, no cars' lines, the same length of the plant's time (`SPAN`, 467.4 s, reckoned from the scenes, held by a test) **and the same kinds of men**. In 1913 it begins with the first step of the walk and ends when the hall empties; in 1914 it ends when the lines go again. The stretch of 1914 is thus given by the scene, not picked for its look.
+
+**Correction.** The first version drew all men. Who there is in the simulation, and what each kind walks in that time (all, and in the part of the hall that is seen; reckoned from the choreography, whose ways are estimates):
+
+| | men | walks (m) | of it in the picture (m) | drawn |
+|---|---|---|---|---|
+| 1913, gangs that build (348 of 500 at work or walking) | 500 | 50,743 | 14,275 | yes |
+| 1913, crew with hand trucks, stock to the cars (`chassis.A.carriers`) | 100 | 49,690 | 5,507 | **no longer** |
+| 1914, men of the 45 operations | 210 | 6,913 | 2,000 | yes |
+
+The crew with hand trucks is left out, for 1914 has nobody of its kind in the simulation (parts are simply there); men mark it by `brings`. **What stays in:** men of a gang fetch parts of their car from the kit beside it and take finished cars out, and some of 1914 fetch tank, dash, radiator and muffler from the table at their back: both build and fetch, and that is the point of history. So 28 % of the ways in the picture of 1913 are gone; the tangle is thinner and still a tangle. The words say whose paths they are, and in 1914 that others bring the parts and are not shown. The crew is still seen in the hall of 1913, without lines. Only the story does so; the button "paths of light" in the free walk still shows everybody.
+Before and after: `renders/dev/story/d368_1913_before.jpg`, `d368_1913_after.jpg`, `d368_1914_before.jpg`, `d368_1914_after.jpg`. The visitor's own line exists only in 1913.
 
 ### D369: the rhythm of the line (2026-12-28)
 

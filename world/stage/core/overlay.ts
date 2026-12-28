@@ -48,7 +48,7 @@ export const overlay = {
   /** What is shown of the one, of his gang, of all others. */
   uPart: [uniform(1), uniform(0), uniform(0)] as { value: number }[],
   /** The story (story/): no lines of cars; the lines of this year stay as they are while the other one is shown; how much paler, and so brighter, than the others the line of the one is. */
-  cars: true, kept: null as Year | null, uOne: uniform(0) as { value: number }, /** So many times as wide are all lines. */ uBold: uniform(1) as { value: number },
+  cars: true, /** Only the men who build the cars: not the crew that only brings stock, which 1914 does not have in the simulation (D368). */ builders: false, kept: null as Year | null, uOne: uniform(0) as { value: number }, /** So many times as wide are all lines. */ uBold: uniform(1) as { value: number },
   /** Depth of the scene, render size, for hiding lines behind things; null when there is no pipeline (WebGL2). */
   depth: null as any,
   uDepthSize: uniform(new THREE.Vector2(1, 1)),

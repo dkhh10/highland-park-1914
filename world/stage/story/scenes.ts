@@ -1,6 +1,7 @@
 // The scenes of the story, in their order. What a scene may hold: scene.ts. Second of the plant, men and cars were found by looking through both years of the simulation
 // (seed 1); story.test.ts holds that they are still there. All ways of the eye are choices. Within a year no second is left out: where nothing is to be seen, time runs faster.
 import { stretches, type Mark, type Pace, type Scene } from "./scene";
+import type { Stretch } from "../core/beat";
 import { clocksOf } from "./story";
 
 /** One man for both years: his number in the plant of 1913 and in that of 1914, and whose looks (number and year) he has, chosen so that he is known again from the ceiling: light shirt, light braces, dark trousers, cap. Both numbers put wheels on, within three metres of the same spot. That they are one man is told, not known. */
@@ -38,7 +39,7 @@ const tangle: Scene = {
   camera: [[0, 243.6, 2.6, -124.6, 242.6, 0.6, -131, 60], [4, ...ABOVE], [17.4, ...ABOVE]] as Mark[],
   lines: { show: [-1, 1], others: [6.4, 3.5], dusk: 1 },
   empty: { at: 14.4, over: 1.1 },
-  words: { at: 1.2, big: "", small: "The cars stand. The men walk.", secs: 5.5 },
+  words: { at: 1.2, big: "", small: "The cars stand. These are the paths of the men who build them.", secs: 8.5 },
 };
 const REST: Pace[] = [[0, 0], [8, 0], [8.04, 6], [8.14, 6], [8.2, 0.4], [8.5, 1]];
 /** 1914: the same floor. The line is at rest; the eye comes down to him; the chain takes hold. From then on the eye does not move. One wheel at the pace of life, then the next car, and the next, faster and faster. */
@@ -62,9 +63,14 @@ const answer: Scene = {
   plant: { pace: stretches([4.2, [3, 130]]) }, join: 3.6,
   camera: [[0, ...ABOVE], [11, ...ABOVE], [15.2, 245.7, 1.65, -127.2, 246.4, 1.3, -131.5, 58]],
   lines: { show: [1, 2.6], others: [1.6, 2.6], dusk: 1 }, linesFade: { at: 11, over: 1.6 },
-  words: { at: 4, big: "", small: "The same floor, for as long. The cars come to the men.", secs: 6.5 },
+  words: { at: 2.6, big: "", small: "The same floor, the same length of time. The cars come to the men.", secs: 8.2, aside: "Others bring the parts; they are not shown." },
 };
 export const SCENES: readonly Scene[] = [man, walk, tangle, floor, answer];
+/** From his errand to the end of the walk everybody is moved on fixed beats, or the way chosen for the visitor (way.ts) would hold on one machine and not on the next. */
+export const BEATS: readonly Stretch[] = ((c) => {
+  const out: Stretch[] = []; for (const i of [0, 1]) for (let s = 0; s < SCENES[i].seconds; s += 0.05) { const fast = c[i].at(s).rate > 3, l = out[out.length - 1]; if (!l || (l.step > 0.1) !== fast) { const from = +c[i].at(s).plant.toFixed(2); if (l) l.to = from; out.push({ from, to: Infinity, ...(fast ? { step: 0.2, state: 0.4 } : { step: 1 / 30, state: 0.1 }) }); } }
+  out[out.length - 1].to = c[1].at(SCENES[1].seconds).plant; return out;
+})(clocksOf(SCENES));
 
 /** The ways are taken down for the same length of the plant's time in both years: in 1913 from the first step of the walk until the hall empties, in 1914 for as long before the lines go again. */
 export const SPAN = ((c) => { const from = c[1].at(0).plant; walk.lines!.record = from; return c[2].at(tangle.empty!.at).plant - from; })(clocksOf(SCENES));

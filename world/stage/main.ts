@@ -13,6 +13,8 @@ import { setDetail } from "./core/detail";
 import { Visitor } from "./core/controls";
 import { Pipeline, makeSun, sunDirection, skin } from "./core/pipeline";
 import { clockAt, overlay } from "./core/overlay";
+import { Beats } from "./core/beat";
+import { WAY } from "./story/way";
 import { COLUMN_X, COLUMN_Z, columnBox, HALL, START, START_LOOK as LOOK, WAIT_NOTE, ZONE_NOTE } from "./core/plan";
 import { SPEEDS, YearSim } from "./core/simhost";
 import { Guide, type Hint } from "./core/guide";
@@ -21,7 +23,7 @@ import { FINEST, LAPSE, RIDE, Ride, Warp, type Scene } from "./core/ride";
 import { calm, numberOf } from "./men/timing";
 import { LOOKS_OF } from "./men/cast";
 import { Story, yearsOf } from "./story/story";
-import { HERO, SCENES } from "./story/scenes";
+import { BEATS, HERO, SCENES } from "./story/scenes";
 import { Walk } from "./story/walk";
 import { Ahead } from "./core/ahead";
 import { Follow, Marks } from "./core/follow";
@@ -119,10 +121,11 @@ const CAPTIONS: Record<Year, string> = {
 };
 /** The few words over the picture. Their fading follows the frames, so that a capture shows them as a visitor sees them. */
 const said = { t: 1, until: 0 };
-function words(big: string, small: string, seconds: number): void {
+function words(big: string, small: string, seconds: number, aside = ""): void {
   const c = $("caption"), b = document.createElement("b"), t = document.createElement("span");
   b.textContent = big; t.textContent = small;
-  c.replaceChildren(...(big ? [b] : []), t);
+  const a = document.createElement("small"); a.textContent = aside;
+  c.replaceChildren(...(big ? [b] : []), t, ...(aside ? [a] : []));
   said.t = 0; said.until = seconds;
 }
 function wordsTick(dt: number): void {
@@ -324,9 +327,9 @@ const story = new Story(SCENES, {
     const c = sims[s.year], at = c.origin + from * 1000; pipe.cut(); if (Math.abs(c.t - at) < 500) return;
     skipping = (async () => { if (c.t > at) await c.load(() => undefined); await (capture ? c.seek(from, ...(s.plant.lead ?? LEAD)) : c.seekAway(from, ...(s.plant.lead ?? LEAD))); })().catch(() => undefined).then(() => { skipping = null; pipe.cut(); });
   },
-  words: (big, small, seconds) => { if (q.get("words") !== "0") words(big, small, seconds); },
+  words: (big, small, seconds, aside) => { if (q.get("words") !== "0") words(big, small, seconds, aside); },
   fast: (on) => { if (on !== hurried) { hurried = on; sign(on ? "time runs faster" : "", true); } },
-  over: (finished) => { visitor.led(null); visitor.steady = false; visitor.brisk = 1; stroll = null; pipe.shutter = 0; walked = visitor.moved; for (const y of ["1913", "1914"] as const) sims[y].director.finest = 0; for (const y of ["1913", "1914"] as const) delete LOOKS_OF[y]; document.body.classList.remove("led", "story", "strolls"); hintOff(); resize(); pipe.release(); if (finished) guide = new Guide(); /* the walk is his only now */ if (finished && capture) entered = true; if (finished && q.get("words") !== "0") words("", "The hall is yours now.", 6); },
+  over: (finished) => { visitor.led(null); visitor.steady = false; visitor.brisk = 1; stroll = null; pipe.shutter = 0; walked = visitor.moved; for (const y of ["1913", "1914"] as const) { sims[y].director.finest = 0; sims[y].beats = null; } for (const y of ["1913", "1914"] as const) delete LOOKS_OF[y]; document.body.classList.remove("led", "story", "strolls"); hintOff(); resize(); pipe.release(); if (finished) guide = new Guide(); /* the walk is his only now */ if (finished && capture) entered = true; if (finished && q.get("words") !== "0") words("", "The hall is yours now.", 6); },
 });
 story.heroes = { "1913": HERO["1913"], "1914": HERO["1914"] };
 let stroll: Walk | null = null, hurried = false, walked = 0;
@@ -334,7 +337,7 @@ let stroll: Walk | null = null, hurried = false, walked = 0;
 const strolling = () => story.walks || (story.i > 0 && story.scenes[story.i - 1].camera === null);
 const hintOff = () => { $("hints").classList.remove("on"); hinted = null; };
 /** What the pictures of the story do not say themselves; behind "?". */
-const STORY_NOTE = "About the opening: the lines on the floor are where the men walk in the simulation, drawn as light after the Gilbreths' motion photographs of 1913; ways between the work are estimates. Both pictures from above cover the same length of time; men fetching stock are not simulated for 1914, so that one is somewhat too calm. That the man of 1913 and the man of 1914 are the same is our telling.";
+const STORY_NOTE = "About the opening: the lines on the floor are where the men walk in the simulation, drawn as light after the Gilbreths' motion photographs of 1913; ways between the work are estimates. Both pictures from above cover the same length of time and show only the men who build the cars. The men of 1913 who bring the parts with hand trucks are in the hall but have no line, for in 1914 the simulation has no such men; what the builders of either year fetch themselves is drawn. That the man of 1913 and the man of 1914 are the same is our telling.";
 const LEAD: [number, number] = [30, 0.1];
 /** Brings the plants to the beginnings of their first scenes, so that nothing is waited for on the way. */
 async function readyStory(): Promise<void> {
@@ -349,12 +352,12 @@ function tellStory(): void {
 /** The visitor's own walk within the story: begins and ends with its scene. */
 function strolls(): void {
   const on = story.walks; if (on && story.s > 9) $("hints").classList.remove("on"); if (on === (stroll !== null)) return;
-  stroll = on ? new Walk(START.eye, COLUMN_X.flatMap((_, i) => COLUMN_Z.map((z) => columnBox(i, z).bare ?? columnBox(i, z)))) : null; visitor.steady = !on; visitor.brisk = on ? 1.5 : 1; overlay.you = null; document.body.classList.toggle("strolls", on);
+  stroll = on ? new Walk(START.eye, COLUMN_X.flatMap((_, i) => COLUMN_Z.map((z) => columnBox(i, z).bare ?? columnBox(i, z))), WAY) : null; visitor.steady = !on; visitor.brisk = on ? 1.5 : 1; overlay.you = null; document.body.classList.toggle("strolls", on);
   if (on) { $("hints").innerHTML = HINTS.walk; $("hints").classList.add("on"); } else hintOff();
 }
 /** Everything that goes on beside the plant's clock; before the frame is made. */
 function beside(dt: number): void {
-  if (story.running) { change.advance(dt); story.advance(dt); wordsTick(dt); strolls(); pipe.shutter = story.shutter; for (const y of ["1913", "1914"] as const) if (sims[y].ready) { sims[y].director.guest = story.walks && y === year ? visitor : null; sims[y].director.finest = story.running ? story.finest : 0; } if (story.running) return; }
+  if (story.running) { change.advance(dt); story.advance(dt); wordsTick(dt); strolls(); pipe.shutter = story.shutter; for (const y of ["1913", "1914"] as const) if (sims[y].ready) { sims[y].director.guest = story.walks && y === year && stroll?.met ? visitor : null; if (y === "1913" && story.running && story.i < 2 && !skipping && !sims[y].beats && sims[y].t < sims[y].origin + BEATS[BEATS.length - 1].to * 1000 - 50) sims[y].beats = new Beats(BEATS, sims[y].origin); sims[y].director.finest = story.running ? story.finest : 0; } if (story.running) return; }
   if (tour.running) visitor.led(tour.advance(dt, lastFrame));
   change.advance(dt);
   if (ride.running && !capture) next.prepare(year, ride.next && { ...ride.next, at: ride.foothold(ride.next.from) }, FINEST);

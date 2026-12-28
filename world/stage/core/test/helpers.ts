@@ -1,3 +1,4 @@
+import type { Beats } from "../beat";
 import { join } from "node:path";
 import { createSim, warmupMs, type SimEvent } from "../../../../sim/src/index";
 import { loadScenarioFiles, SCENARIO_DIR } from "../../../../sim/node/files";
@@ -63,6 +64,14 @@ export class Plant {
     this.t += d;
     if (this.t > this.viewT) { this.viewT = this.t; this.sim.step(Math.round(this.t0 + this.viewT * 1000)); this.director.setView(this.sim.view(), this.evs); this.evs = []; }
     return this.director.frame(this.t0 + this.t * 1000, 1, false, d);
+  }
+  get origin(): number { return this.t0; }
+  private beat: Beats | null = null;
+  /** From now on everybody moves on fixed beats (beat.ts), as in YearSim. */
+  beats(b: Beats): void { this.beat = b; }
+  toBeat(t: number): StageFrame {
+    const b = this.beat!, d = Math.max(1e-5, t - this.t); this.t = t;
+    return this.director.onBeats(this.t0 + t * 1000, b, (n) => { while (this.t0 + this.viewT * 1000 < n - 0.6) { const v = b.after(this.t0 + this.viewT * 1000, "state"); this.viewT = (v - this.t0) / 1000; this.sim.step(Math.round(v)); this.director.setView(this.sim.view(), this.evs); this.evs = []; } }, 1, false, d);
   }
   /** A pushed car of 1913 on to the door, as YearSim.leave does it in its worker. */
   leave(unit: number): ReturnType<typeof outside> {

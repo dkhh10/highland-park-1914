@@ -1,7 +1,8 @@
 // One year as the visitor sees it: simulation view in, StageFrame out (contract.ts). Both years
 // keep their own director, so a year change is only a change of which one is asked.
 
-import type { StageEvent, StageFrame, Year } from "../contract";
+import type { ManPose, StageEvent, StageFrame, Year } from "../contract";
+import type { Beats } from "./beat";
 import type { Layout, SimEvent, ViewState } from "../../../sim/src/index";
 import { ChoreoA, type ParamLike } from "./choreoA";
 import { ChoreoB } from "./choreoB";
@@ -15,6 +16,7 @@ export const STAGE_EVENTS = ["op.start", "op.end", "kit.delivered", "truck.round
 
 /** ms */
 const AFTER_JUMP = 33;
+interface Place { x: number; z: number; heading: number; op?: string | null; progress?: number; handling?: ManPose["handling"] }
 export class Director {
   readonly choreo: ChoreoA | ChoreoB;
   private pending: SimEvent[] = [];
@@ -35,7 +37,26 @@ export class Director {
       if (this.pending.length < 400 && STAGE_EVENTS.includes(e.type)) this.pending.push(e);
     }
   }
+  /** On beats (beat.ts) up to t: `state` brings the simulation up to a step before it is made. The picture lies between the last two steps. */
+  onBeats(t: number, b: Beats, state: (t: number) => void, speed: number, paused: boolean, dtWall: number): StageFrame {
+    const c = this.choreo; if (this.last < 0) { this.last = t; c.frame(t, 0); this.was = null; }
+    const steps: number[] = []; for (let n = b.after(this.last, "step"); n <= t + 0.01; n = b.after(n, "step")) steps.push(n);
+    steps.forEach((n, i) => { state(n); if (i === steps.length - 1) this.was = this.still(); c.frame(n, (n - this.last) / 1000, i >= steps.length - 2); this.last = n; });
+    const f = this.picture(speed, paused, dtWall, this.heard(speed)), w = this.was; f.t = t; if (!w) return f;
+    const next = b.after(this.last, "step"), k = Math.max(0, Math.min(1, (t - this.last) / (next - this.last))), mix = (p: number, q: number) => p + (q - p) * k, turn = (p: number, q: number) => p + Math.atan2(Math.sin(q - p), Math.cos(q - p)) * k;
+    const go = <T extends { x: number; z: number; heading: number }>(m: T, o: Place | undefined): T => (!o || Math.hypot(m.x - o.x, m.z - o.z) > 0.9 ? { ...m } : { ...m, x: mix(o.x, m.x), z: mix(o.z, m.z), heading: turn(o.heading, m.heading) });
+    f.men = f.men.map((m) => { const o = w.get(m.id), r: ManPose = go(m, o), h = m.handling, g = o?.handling; if (h && g && h.phase === g.phase && h.part === g.part && h.at === g.at && h.u >= g.u) r.handling = { ...h, u: mix(g.u, h.u) }; if (o && m.op === o.op && m.progress >= (o.progress ?? 0) && (o.progress ?? -1) >= 0) r.progress = mix(o.progress!, m.progress); return r; });
+    f.trucks = f.trucks.map((m) => go(m, w.get(`truck ${m.id}`))); f.cars = f.cars.map((m) => go(m, w.get(`car ${m.id}`)));
+    return f;
+  }
+  private was: Map<string, Place> | null = null;
+  private still(): Map<string, Place> {
+    const c = this.choreo, out = new Map<string, Place>(); for (const { pose: m } of c.men) out.set(m.id, { x: m.x, z: m.z, heading: m.heading, op: m.op, progress: m.progress, handling: m.handling && { ...m.handling } });
+    for (const q of c.cars) out.set(`car ${q.id}`, { x: q.x, z: q.z, heading: q.heading }); if (c instanceof ChoreoA) for (const q of c.trucks) out.set(`truck ${q.id}`, { x: q.x, z: q.z, heading: q.heading });
+    return out;
+  }
   reset(): void {
+    this.was = null;
     this.choreo.reset();
     this.pending = [];
     this.last = -1;
@@ -85,13 +106,16 @@ export class Director {
       for (let i = 1; i <= n; i++) c.frame(t - (dt * 1000 * (n - i)) / n, dt / n, i === n);
     }
     this.last = t;
+    return this.picture(speed, paused, dtWall, this.heard(speed));
+  }
+  private heard(speed: number): StageEvent[] {
     const events: StageEvent[] = [];
     if (speed <= 20) for (const e of this.pending) {
       const p = this.locate(e);
       if (p) events.push({ t: e.t, type: e.type, op: (e.op as string) ?? null, part: (e.part as string) ?? (e.component as string) ?? null, x: p[0], y: p[1], z: p[2] });
     }
     this.pending = [];
-    return this.picture(speed, paused, dtWall, events);
+    return events;
   }
   /** As everything stands since the last frame, without moving on. */
   picture(speed = 1, paused = false, dtWall = 0, events: StageEvent[] = []): StageFrame {

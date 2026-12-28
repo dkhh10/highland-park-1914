@@ -5,6 +5,7 @@ import { warmupMs, type Layout, type ParamTable, type SimEvent, type ViewState }
 import { SimClient, type WorkerLike } from "../../../sim/worker/client";
 import type { StageFrame, Year } from "../contract";
 import { freeze, thaw, type SeekAway, type Sought, type Wanted } from "./away";
+import type { Beats } from "./beat";
 import { Director, STAGE_EVENTS } from "./director";
 import { ofRecord } from "./record";
 
@@ -64,9 +65,31 @@ export class YearSim {
     this.ready = true;
   }
 
+  /** While this is set, and until its end, men move on fixed beats (beat.ts), in live running and in captures alike. */
+  get beats(): Beats | null { return this.beat; }
+  set beats(b: Beats | null) { if (b === this.beat) return; this.beat = b; this.stood = this.viewT; if (!b) this.flush(); }
+  private beat: Beats | null = null; private states: { v: ViewState; e: SimEvent[] }[] = [];
+  private flush(): void { for (const s of this.states) this.director.setView(s.v, s.e); this.states = []; }
+  /** The state after the last one known. */
+  private async ahead(b: Beats): Promise<void> {
+    const r = await this.client.step(Math.round(b.after(this.viewT, "state")), { view: true }); this.states.push({ v: r.view!, e: this.events }); this.events = []; this.viewT = r.view!.t;
+  }
+  private onBeats(b: Beats, speed: number, paused: boolean, dtWall: number): StageFrame {
+    return this.director.onBeats(this.t, b, (t) => { while (this.states.length && (this.stood < t - 0.6)) { const s = this.states.shift()!; this.stood = s.v.t; this.director.setView(s.v, s.e); } }, speed, paused, dtWall);
+  }
+  private stood = -1;
+  private tickOnBeats(b: Beats, dtWall: number, speed: number, paused: boolean): StageFrame {
+    if (!paused) this.t = Math.min(this.t + Math.min(dtWall, 0.1) * speed * 1000, this.viewT);
+    if (this.newest) this.take(); // asked for before the beats began
+    if (!this.busy) { const far = () => this.viewT < this.t + 120 + 120 * speed && this.beat === b; if (far()) { this.busy = true; void (async () => { while (far()) await this.ahead(b); this.busy = false; })(); } }
+    return this.onBeats(b, speed, paused, dtWall);
+  }
+
   /** Live clock: moves time on and asks the worker for the state just ahead of it. */
   tick(dtWall: number, speed: number, paused: boolean): StageFrame {
     this.take(); // first, or a request made after a drop in speed would ask for the past
+    if (this.beat && this.t >= this.beat.end - 1) this.beats = null;
+    if (this.beat) return this.tickOnBeats(this.beat, dtWall, speed, paused);
     if (!paused) {
       this.t = Math.min(this.t + Math.min(dtWall, 0.1) * speed * 1000, this.viewT + 250 * speed);
       const lead = Math.max(60, 40 * speed);
@@ -91,6 +114,8 @@ export class YearSim {
 
   /** Captures: exact time steps, independent of the wall clock. */
   async stepTo(t: number, speed = 1, dtWall = 0): Promise<StageFrame> {
+    if (this.beat && t >= this.beat.end - 1) this.beats = null;
+    if (this.beat) { while (this.viewT < t) await this.ahead(this.beat); this.t = t; return this.onBeats(this.beat, speed, false, dtWall); }
     if (t > this.viewT || this.viewT === this.origin) {
       const r = await this.client.step(Math.round(Math.max(t, this.viewT)), { view: true });
       this.newest = r.view!;

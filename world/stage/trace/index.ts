@@ -179,6 +179,7 @@ export function createModule(): StageModule {
       let n = 0, k = 0;
       const tail = (l: Lamp, x: number, y: number, z: number) => { if (n < LIVE && Math.hypot(x - l.x, y - l.y, z - l.z) > 0.01) write(liveData, n++, l.x, l.y, l.z, x, y, z, (t - w.first) / 1000, l); };
       for (const m of f.men) {
+        if (overlay.builders && m.brings) continue;
         if (m.y > 0.4) continue; // up in a car: that one's line goes on for him
         const p: Part = !F ? 2 : m.id === F.one ? 0 : F.gang.includes(m.id) || (one && Math.hypot(m.x - one.x, m.z - one.z) < 2) ? 1 : 2, l = follow(w, m.id, m.x, FLOOR, m.z, t, p, false);
         tail(l, m.x, FLOOR, m.z);

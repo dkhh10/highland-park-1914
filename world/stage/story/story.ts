@@ -10,7 +10,7 @@ export interface StoryHand {
   hold(): void; reveal(amount: number): void; release(): void;
   /** Shows the year of this scene, with its plant at this second. No picture is made until it is there. */
   place(s: Scene, plant: number): void;
-  words(big: string, small: string, seconds: number): void;
+  words(big: string, small: string, seconds: number, aside?: string): void;
   /** The plant's time runs faster than life, or no longer. */
   fast(on: boolean): void;
   over(finished: boolean): void;
@@ -50,10 +50,10 @@ export class Story {
   /** For the sound: seconds until the chains take hold, nought from then on (contract.ts). */
   get slack(): number | undefined { const j = this.scene.jolt; return j === undefined ? (this.scenes.slice(0, this.i).some((q) => q.year === this.scene.year && q.jolt !== undefined) ? 0 : undefined) : Math.max(0, j - this.s); }
 
-  start(at = 0): void { this.t = 0; overlay.window = 3600; overlay.cars = false; this.last = null; this.go(at); }
+  start(at = 0): void { this.t = 0; overlay.window = 3600; overlay.cars = false; overlay.builders = true; this.last = null; this.go(at); }
   stop(finished = false): void {
     if (!this.running) return;
-    this.i = -1; Object.assign(overlay, { on: false, shown: 0, window: 600, cars: true, kept: null, you: null }); overlay.uShown.value = overlay.uDusk.value = overlay.uOne.value = 0; overlay.uBold.value = 1;
+    this.i = -1; Object.assign(overlay, { on: false, shown: 0, window: 600, cars: true, builders: false, kept: null, you: null }); overlay.uShown.value = overlay.uDusk.value = overlay.uOne.value = 0; overlay.uBold.value = 1;
     this.hand.release(); this.hand.fast(false); this.hand.over(finished);
   }
   private go(i: number): void {
@@ -71,7 +71,7 @@ export class Story {
     if (q.empty && !this.emptied && this.s >= q.empty.at) { this.emptied = true; this.hand.hold(); this.through = { from: this.s, over: q.empty.over }; }
     if (q.fill && !this.filled && this.s >= q.fill.at) { this.filled = true; this.hand.hold(); this.through = { from: this.s, over: q.fill.over }; }
     if (this.through) { const a = (this.s - this.through.from) / this.through.over; if (a >= 1) { this.through = null; this.hand.release(); } else this.hand.reveal(soft(a)); }
-    if (q.words && !this.said && this.s >= q.words.at) { this.said = true; this.hand.words(q.words.big, q.words.small, q.words.secs); }
+    if (q.words && !this.said && this.s >= q.words.at) { this.said = true; this.hand.words(q.words.big, q.words.small, q.words.secs, q.words.aside); }
     this.light(dt);
     this.hand.fast(this.rate > FAST);
   }

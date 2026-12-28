@@ -31,7 +31,7 @@ export interface Scene {
   /** When they go again. Those of the year before stay until then on the floor of the next. */
   linesFade?: { at: number; over: number };
   /** One short sentence at most. */
-  words?: { at: number; big: string; small: string; secs: number };
+  words?: { at: number; big: string; small: string; secs: number; /** Smaller, below: what the picture leaves out. */ aside?: string };
   /** 1914: when the chains take hold (s); until then the line is at rest, and so is its sound. */
   jolt?: number;
 }
