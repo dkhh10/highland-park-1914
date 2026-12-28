@@ -23,7 +23,7 @@ A test of hands on small parts, not yet the room. Source ids: `docs/sources.md`;
 | What each man does (four magnets, lay true, two bolts, supports) | the historian's reconstruction in the simulation tables. S107 with S144 suggests that one man may have laid all 16 magnets |
 | Order of the hand movements in an operation | motion elements (MTM) stretched to the operation time of the simulation; that time is never changed |
 | The slide or push of 0.75 s | the simulation moves a row in no time; the seconds are taken from the operation that follows |
-| Men 31 in apart in 1913 | the table reads 21.2 in from a photo, low confidence; at that distance these figures' elbows overlap |
+| Men 31 in apart in 1913 | the table has 21.2 in (estimate from a photo, low confidence); widened to give these figures room for their elbows, 21.2 in was not tried (D393) |
 | Sides of the men in 1914 | `magneto.B.stations.side_14`, low confidence |
 | Place of the magnet tray, of the laid-down tool, how full a trough is | within reach of the man |
 | 1914: tray and trough on his own side of the line | carried over from 1913 |

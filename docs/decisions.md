@@ -10558,7 +10558,7 @@ Seven neighbouring stations per state on a page of its own (`world/stage/magneto
 
 ### D393: 31 in between the men of 1913 (2026-12-28)
 
-`magneto.A.station.spacing` is 21.2 in (S107, low confidence). At that distance the figures' elbows pass through each other. The picture uses 31 in (`estimate`); the simulation keeps its value.
+`magneto.A.station.spacing` is 21.2 in (estimate from S107, low confidence). The picture uses 31 in (`estimate`) to give these figures room for their elbows; 21.2 in was not tried. The simulation keeps its value, so picture and table disagree here until the room is built.
 
 ### D394: hands lead, the body follows (2026-12-28)
 
