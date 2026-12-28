@@ -19,7 +19,7 @@ export interface BodyHeader { name: string; clips: Record<string, ClipRange>; /*
 export interface CrowdHeader { version: number; bones: number; /** Bones of both arms, and the tool. */ arms: number[]; /** Bones that stay when he bends his back. */ legs: number[]; nv: number; ni: number; nb: number; bodies: BodyHeader[]; parts: PartHeader[]; blocks: [string, number, number, number, number, string][] }
 
 /** Cloth and face components the palette has room for. */
-export const KC = 32, KF = 8;
+export const KC = 32, KF = 12;
 /** vec4 rows after bones and weights: place, head offset, four tints. */
 const TAIL = 6;
 export const rowsPerMan = (bones: number): number => bones * 3 + KC / 4 + KF / 4 + TAIL;
@@ -33,7 +33,7 @@ const lines = (data: Float32Array | Uint32Array, size: number): { data: Float32A
   const tex = new THREE.DataTexture(all as Float32Array, TEXELS, h, size === 1 ? THREE.RedIntegerFormat : THREE.RGBAFormat, size === 1 ? THREE.UnsignedIntType : THREE.FloatType); if (size === 1) tex.internalFormat = "R32UI"; tex.needsUpdate = true; return { data: all, tex };
 };
 /** Residual components evaluated per LOD: cloth, face. */
-export const LOD_K = [32, 20, 8, 0, 0], LOD_F = [8, 8, 0, 0, 0];
+export const LOD_K = [32, 20, 8, 0, 0], LOD_F = [12, 12, 0, 0, 0];
 export const lodAt = (d: number): number => { let l = 0; while (d > LOD_DIST[l]) l++; return l; };
 
 export interface Play { clip: string; phase: number; /** Share of this clip; all shares of a man add up to 1. */ w: number }
@@ -150,7 +150,7 @@ export class Crowd {
     const last = c.frames - 1, f = c.once ? Math.max(0, Math.min(last, phase * c.frames)) : (((phase % 1) + 1) % 1) * c.frames, a = Math.floor(f) % c.frames, u = fine ? f - Math.floor(f) : 0;   // a movement done once ends in its last frame: between that and its first lies no movement (the driver on the tank was mixed with himself on the floor)
     if (u > 0.01) { this.blend.push({ r: R, o: (c.at + a) * st, w: w * (1 - u) }, { r: R, o: (c.at + ((a + 1) % c.frames)) * st, w: w * u }); } else this.blend.push({ r: R, o: (c.at + a) * st, w });
   }
-  /** Writes a man's rows for this frame: `plays` is what he does and what is left of what he did; `face` the eight weights of his face. Returns the slot for draw(), good until KEEP frames later. */
+  /** Writes a man's rows for this frame: `plays` is what he does and what is left of what he did; `face` the twelve weights of his face. Returns the slot for draw(), good until KEEP frames later. */
   put(body: string, outfit: number, m: Placed, plays: readonly Play[], face: ArrayLike<number> | null, tints: Tints, fine: boolean): number {
     const B = this.bodies.get(body)!, nb = this.h.bones, D = this.data, slot = this.at + this.n++, o = slot * this.stride * 4, ca = Math.cos(m.heading), sa = Math.sin(m.heading), wd = m.scale * (m.wide ?? 1), c = ca * wd, s = sa * wd, st = nb * 12, L = this.blend;
     L.length = 0; for (const p of plays) this.frames(B.rows, st, B.h.clips[p.clip], p.phase, p.w, fine);

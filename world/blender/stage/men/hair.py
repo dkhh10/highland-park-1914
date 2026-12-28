@@ -3,6 +3,7 @@ panels and draped over the skull."""
 from sim import *
 from core import _f
 import scipy.sparse as sp
+from scipy.ndimage import gaussian_filter1d
 
 STYLE = {  # hair (length mm on top, sides), colour jitter; moustache; the shares are census estimates
     "A": dict(cap=True, top=.030, side=.0085, n=9000, mous=None, tilt=0.),
@@ -30,7 +31,7 @@ def hair_density(m, f):
     """Per head vertex: signed height over the hairline (m) and strand density 0..1."""
     V = f["X"][:14062]; H = head_frame(f); ear, brow = H["ear"], H["brow"]; ph = np.degrees(np.arctan2(np.abs(V[:, 0]), V[:, 2] - H["c"][2]))
     # above the hairline in front, temples cut square before the ear, tapered nape
-    line = np.interp(ph, [0, 28, 42, 58, 78, 90, 100, 120, 150, 180], [brow[1] + .056, brow[1] + .060, brow[1] + .045, brow[1] + .012, ear[1] - .004, ear[1] + .004, ear[1] + .012, ear[1] - .022, ear[1] - .040, ear[1] - .044]); d = V[:, 1] - line; dens = np.clip(d / .010 + .35, 0, 1) ** 1.3
+    at_ = np.arange(-40, 221.); line = np.interp(ph, at_, gaussian_filter1d(np.interp(np.where(at_ > 180, 360 - at_, np.abs(at_)), [0, 28, 42, 58, 78, 90, 100, 120, 150, 180], [brow[1] + .056, brow[1] + .060, brow[1] + .045, brow[1] + .012, ear[1] - .004, ear[1] + .004, ear[1] + .012, ear[1] - .022, ear[1] - .040, ear[1] - .044]), 4)); d = V[:, 1] - line; dens = np.clip(d / .010 + .35, 0, 1) ** 1.3
     from heads import uvs; uv = uvs()[:14062]; earz = ((uv[:, 0] < .115) | ((uv[:, 0] > .885) & (uv[:, 0] <= 1))) & (uv[:, 1] > .38) & (uv[:, 1] < .70); dens[earz] = 0; return d, dens
 
 

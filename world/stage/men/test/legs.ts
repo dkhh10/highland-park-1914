@@ -15,7 +15,7 @@ export function legsInWheel(year: Year, seconds: number, men_: Awaited<ReturnTyp
     if (i * dt < from) return; const some = f.men.filter((p) => /^wheel/.test(p.handling?.part ?? "")); men.update({ ...f, men: some, dt } as StageFrame);
     for (const p of some) {
       const h = p.handling!; if (!h.both || !/^(lift|move|seat)$/.test(h.phase)) continue; const m = men.dev.slotOf(p.id) as { slot: number; body: string; clip: string } | null, car = f.cars.find((c) => c.id === h.carId); if (!m || !car) continue;
-      const r = m.slot * crowd.stride * 4, o = r + crowd.h.bones * 12 + 40, D = crowd.data, P = { body: () => m.body, bone: (_: string, b: number, q: readonly number[], out: THREE.Vector3) => { const v = at(D, r + b * 12, q as [number, number, number]); return out.set(v[0] + D[o], v[1] + D[o + 1], v[2] + D[o + 2]); } } as unknown as Picture;
+      const r = m.slot * crowd.stride * 4, o = r + crowd.h.bones * 12 + 44, D = crowd.data, P = { body: () => m.body, bone: (_: string, b: number, q: readonly number[], out: THREE.Vector3) => { const v = at(D, r + b * 12, q as [number, number, number]); return out.set(v[0] + D[o], v[1] + D[o + 1], v[2] + D[o + 2]); } } as unknown as Picture;
       const q = holding(h, p, car), M = new THREE.Matrix4().makeRotationY(q.yaw).setPosition(q.x, q.y, q.z); all++; ids.add(p.id);
       const e = [...limbsIn(limbs(P, p.id)!.filter((l) => /thigh|shin|foot/.test(l.name)), { part: "wheel_f", key: "", m: M, c: new THREE.Vector3() } as Seen, M.clone().invert())].sort((a, b) => b[1] - a[1])[0]; if (e) deep.push({ id: p.id, t: i * dt, phase: h.phase, u: h.u, clip: m.clip, limb: e[0], deep: e[1] });
     }

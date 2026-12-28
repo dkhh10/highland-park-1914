@@ -14,7 +14,7 @@ const [year = "1914", seconds = "120", part = ".", trace] = process.argv.slice(2
 const T = () => new THREE.DataArrayTexture(new Uint8Array(4), 1, 1, 1), men = createModule(async () => Crowd.load("crowd.bin", { head: T(), headN: T(), arm: T(), armN: T(), mac: T(), mac2: T(), fabrics: T() } as never, looksFor, 620, 1));
 await men.init({ camera: new THREE.PerspectiveCamera(55, 1.6, 0.05, 400), scene: new THREE.Scene(), sun: { direction: new THREE.Vector3(0.5, 0.6, -0.6).normalize() }, renderer: { backend: { isWebGPUBackend: true } }, assetUrl: (p: string) => p, gap() {} } as never); globalThis.fetch = real; men.dev.all = true; men.setYear(year as "1913");
 
-const FPS = 30, JUMP = 20, FAST = 245, Y = men.dev.crowd, st = Y.stride * 4, P = Y.h.bones * 12 + 40, last = new Map<string, { hip: number; own: number; x: number; z: number; clip: string; q: number[] }>(), out = new Map<string, { n: number; most: number; core: number; s: string }>();
+const FPS = 30, JUMP = 20, FAST = 245, Y = men.dev.crowd, st = Y.stride * 4, P = Y.h.bones * 12 + 44, last = new Map<string, { hip: number; own: number; x: number; z: number; clip: string; q: number[] }>(), out = new Map<string, { n: number; most: number; core: number; s: string }>();
 const turn = (a: number, b: number): number => { const d = (a - b) * 57.29578; return d - 360 * Math.round(d / 360); }; let t0 = -1, was = 0, jumps = 0, fast = 0, leaps = 0, seen = 0;
 run(year as "1913", Number(seconds), (f: StageFrame) => {
   if (t0 < 0) { t0 = f.t; was = f.t - 1000 / FPS; } const dt = (f.t - was) / 1000; was = f.t; const clock = (f.t - t0) / 1000; men.update({ ...f, dt, speed: 1 }); const D = Y.data;

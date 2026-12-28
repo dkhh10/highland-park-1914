@@ -43,7 +43,7 @@ describe.skipIf(!existsSync(FILE))("feet on the floor", async () => {
       const s = i / 60, v = 1.25 * Math.max(0, Math.min(1, (s - 1) / 0.4, (5 - s) / 0.4)); h += (v / 1.6) * dt; x += Math.sin(h) * v * dt; z += Math.cos(h) * v * dt;
       const p: ManPose = { id, x, y: 0, z, heading: h, action: v > 0 ? "walk" : "wait", reach: "waist", op: null, progress: 0, speed: v, target: null, carrying: null } as ManPose;
       men.update({ year: "1914", t: 5e6 + s * 1000, speed, paused: false, dt, men: [p], cars: [], trucks: [], piles: [], chains: [], events: [], finished: 0 } as StageFrame);
-      const m = men.dev.slotOf(id)!, D = crowd.data, o = m.slot * crowd.stride * 4, w = o + crowd.h.bones * 12 + 40, l: number[][] = [];
+      const m = men.dev.slotOf(id)!, D = crowd.data, o = m.slot * crowd.stride * 4, w = o + crowd.h.bones * 12 + 44, l: number[][] = [];
       for (const side of ["L", "R"] as const) { const B = LEG_BONES[side], G = LEGS[m.body][side], d = (a: readonly number[], b: readonly number[]) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]); for (const [b, k] of [["foot", "heel"], ["toe", "ball"]] as const) { const q = at(D, o + B[b] * 12, G[k]); l.push([q[0] + D[w], q[1], q[2] + D[w + 2]]); } thigh.push(d(at(D, o + B.thigh * 12, G.knee), at(D, o + B.shin * 12, G.knee))); shin.push(d(at(D, o + B.shin * 12, G.ankle), at(D, o + B.foot * 12, G.ankle))); }
       if (old.length) { let q = Infinity; l.forEach((a, k) => { if (a[1] < 0.045 && old[k][1] < 0.045) q = Math.min(q, Math.hypot(a[0] - old[k][0], a[2] - old[k][2]) / dt); }); if (q < Infinity) slow.push(q); } old = l;
     }
@@ -61,7 +61,7 @@ describe.skipIf(!existsSync(FILE))("feet on the floor", async () => {
       while (dir > 0 ? x < edge + 0.9 : x > edge - 0.25) {
         x += dir * v * dt; i++; const p = { id, x, y: plankAt(x, zc), z: zc, heading: h, action: "walk", reach: "waist", op: null, progress: 0, speed: v, target: null, carrying: null } as ManPose;
         men.update({ year: "1914", t: 9e6 + i * 1000 * dt, speed: 1, paused: false, dt, men: [p], cars: [], trucks: [], piles: [], chains: [], events: [], finished: 0 } as StageFrame);
-        const m = men.dev.slotOf(id)!, D = crowd.data, o = m.slot * crowd.stride * 4, w = o + crowd.h.bones * 12 + 40; let low = Infinity;
+        const m = men.dev.slotOf(id)!, D = crowd.data, o = m.slot * crowd.stride * 4, w = o + crowd.h.bones * 12 + 44; let low = Infinity;
         for (const s of ["L", "R"] as const) for (const [b, k] of [["foot", "heel"], ["toe", "ball"]] as const) { const q = at(D, o + LEG_BONES[s][b] * 12, LEGS[m.body][s][k]), X = q[0] + D[w], Y = q[1] + D[w + 1], Z = q[2] + D[w + 2]; if (underFoot(X, Z, -0.02) && Y > 0.02 && PLANK.top - Y > deep) { deep = PLANK.top - Y; when = `${s} ${k} ${(X - edge).toFixed(2)}`; } low = Math.min(low, Y - underFoot(X, Z)); }
         if (process.env.TELL) console.log((x - edge).toFixed(2), "body", p.y.toFixed(3), ...(["L", "R"] as const).flatMap((s) => (["heel", "ball"] as const).map((k) => { const q = at(D, o + LEG_BONES[s][k === "heel" ? "foot" : "toe"] * 12, LEGS[m.body][s][k]); return `${s}${k} ${(q[0] + D[w] - edge).toFixed(2)}/${(q[1] + D[w + 1]).toFixed(3)}`; })));
         over = Math.max(over, low);
@@ -72,7 +72,7 @@ describe.skipIf(!existsSync(FILE))("feet on the floor", async () => {
   it("forgets a step he broke off: at the next stop his foot starts from where it is, not from the last stop", () => {
     const dt = 1 / 30, id = "w58"; let z = 0, most = 0, old: number[][] = [], i = 0; const put = (action: string, v: number, heading: number): void => { z += v * dt; i++;
       const p = { id, x: 0, y: 0, z, heading, action, reach: "waist", op: null, progress: 0, speed: v, target: null, carrying: null } as ManPose; men.update({ year: "1914", t: 7e6 + i * 1000 * dt, speed: 1, paused: false, dt, men: [p], cars: [], trucks: [], piles: [], chains: [], events: [], finished: 0 } as StageFrame);
-      const m = men.dev.slotOf(id)!, D = crowd.data, o = m.slot * crowd.stride * 4, w = o + crowd.h.bones * 12 + 40, l = (["L", "R"] as const).map((k) => { const q = at(D, o + LEG_BONES[k].foot * 12, LEGS[m.body][k].ankle); return [q[0] + D[w], q[1], q[2] + D[w + 2]]; });
+      const m = men.dev.slotOf(id)!, D = crowd.data, o = m.slot * crowd.stride * 4, w = o + crowd.h.bones * 12 + 44, l = (["L", "R"] as const).map((k) => { const q = at(D, o + LEG_BONES[k].foot * 12, LEGS[m.body][k].ankle); return [q[0] + D[w], q[1], q[2] + D[w + 2]]; });
       if (old.length) l.forEach((q, k) => (most = Math.max(most, Math.hypot(q[0] - old[k][0], q[1] - old[k][1], q[2] - old[k][2])))); old = l; };
     men.setYear("1914"); for (const stop of [6, 9, 12, 40]) { for (let k = 0; k < 45; k++) put("walk", 1.2, 0); for (let k = 0; k < stop; k++) put("wait", 0, 0.5); }
     expect(most).toBeLessThan(0.3);

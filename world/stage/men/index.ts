@@ -7,7 +7,7 @@ import { SHADOW_LAYER } from "../core/pool";
 import { castOf, type Cast, type Wardrobe } from "./cast";
 import { CLIPS } from "./clipdata";
 import { Crowd, KEEP, lodAt, type Placed, type Play } from "./crowd";
-import { faceOf } from "./face";
+import { DOWN, faceOf, LOAD } from "./face";
 import { looksFor } from "./looks";
 import { feet, plant, sink, standing, type Feet } from "./feet";
 import { ARM_BONES } from "./palm";
@@ -18,7 +18,7 @@ import { stride, strideOf, type Stride } from "./stride";
 import { loadCrowdTextures } from "./textures";
 import { change, left, shares, turn, type Change } from "./change";
 import { climb, pivotOf, stance, stand, stepping, type Spot, type Stance } from "./stance";
-import { face as turnHead, follow, gaze, glance, visitor, type Gaze } from "./gaze";
+import { breathe, eyes, face as turnHead, follow, gaze, glance, strain, visitor, type Gaze } from "./gaze";
 import { IDLE, phaseOf, Waits } from "./waits";
 import { aside, keepStep, settle, settled, shuffles, steps, numberOf, playOf, STILL, walk, type ClipName, type Gait, type Settle, type Shuffle, type Side } from "./timing";
 
@@ -67,7 +67,7 @@ export const isCut = (before: number, f: Pick<StageFrame, "t" | "dt" | "speed">)
 export function createModule(load: (c: StageContext) => Promise<Crowd> = (c) => loadCrowd(c.assetUrl, SHADOW_LAYER, !(c.renderer.backend as any).isWebGPUBackend)): StageModule & { stats(): Record<string, number>; dev: { all: boolean; /** Off only to measure what they cost. */ feet: boolean; hands: boolean; done: ((p: ManPose, side: "L" | "R", w: number, d: Done) => void) | null; readonly crowd: Crowd; slotOf(id: string): { slot: number; body: string; clip: string; st: { h: number } } | null } } {
   const dev = { all: false, feet: true, hands: true, done: null as ((p: ManPose, side: "L" | "R", w: number, d: Done) => void) | null, get crowd() { return crowd; }, slotOf: (id: string) => { const m = men.get(id); return m && m.frame === crowd.frame ? { slot: m.slot, body: crowd.parts[outfits[m.cast.outfit]].body, clip: m.ch.clip, plays: m.plays, st: m.st, feet: m.feet } : null; } };
   const waits = new Waits(), men = new Map<string, Man>(), fr = new THREE.Frustum(), pv = new THREE.Matrix4(), ball = new THREE.Sphere();
-  let ctx: StageContext, crowd: Crowd, outfits: number[] = [], heads: number[] = [], drawn = 0, casters = 0, wall = 0, clock = NaN; let wardrobe: Wardrobe; const face = new Float32Array(8), tools = new Map<string, number>();
+  let ctx: StageContext, crowd: Crowd, outfits: number[] = [], heads: number[] = [], drawn = 0, casters = 0, wall = 0, clock = NaN; let wardrobe: Wardrobe; const face = new Float32Array(12), tools = new Map<string, number>();
   /** Can the sun through the window wall reach this man, near enough to the visitor that his shadow is seen? */
   const lit = (p: ManPose): boolean => { const s = ctx.sun.direction, d = Math.max(0, WALL - p.x - 0.5) / s.x; return p.x > WALL ? false : d * s.y < WINDOW_TOP; };
   /** A clip the file does not hold yet falls back to the nearest one it has. */
@@ -113,18 +113,20 @@ export function createModule(load: (c: StageContext) => Promise<Crowd> = (c) => 
           m.low = !plants ? 0 : now - m.frame > 6 ? deep : m.low + (deep - m.low) * (1 - Math.exp(-since / KNEES)); if (m.low < 5e-4) m.low = 0; a.y -= m.low;
           shares(m.ch, own, m.plays); if (step) m.plays.push({ clip: have(part.body, "walk"), phase: step.phase, w: step.w });
           slot = crowd.put(part.body, outfits[m.cast.outfit], a, m.plays, lod < 2 ? faceOf(m.n, wall, name, face, m.gaze) : null, m.cast.tints, lod < 3 || dev.all); before = now - m.frame <= every ? m.slot : slot; m.slot = slot; const gap = now - m.frame > 6; m.frame = now;
+          strain(m.gaze, m.n, p.handling ? (LOAD[p.handling.phase] ?? 0) : 0, since, gap); if (lod < 2) breathe(crowd.data, slot * crowd.stride * 4, crowd.h.bones, m.gaze);
           // the foot that bears him stays where it stands; a man who climbs or sits is left to his clip
           if (plants && walks) {
             const o = slot * crowd.stride * 4, had = (g: Aim | null): Aim | null => { if (!g || gap) return null; const e = world(g, a.heading); return { ...e, p: [e.p[0], e.p[1] + m.held - a.y, e.p[2]] }; }, top = dev.hands && (m.aim.L || m.aim.R) ? reachUp(crowd.data, o, part.body, { L: had(m.aim.L), R: had(m.aim.R) }) : Infinity;
-            a.y += stride(crowd.data, o, o + crowd.h.bones * 12 + 40, part.body, m.legs, m.feet, { x: a.x, y: a.y, z: a.z, heading: a.heading, vx: s.walked && !s.tied ? s.ux : s.vx, vz: s.walked && !s.tied ? s.uz : s.vz, v: p.speed, u: m.gait.u ?? 0, step: m.gait.step ?? 0.7, size: a.scale, broad: a.scale * (a.wide ?? 1), clip, dt: since, top, way: p.way, keeps: s.tied, px: p.x, pz: p.z }, gap, f.year === "1914" && underFoot(p.x, p.z, 1) > 0 ? { y: p.y, at: underFoot } : null); m.gait.quick = m.legs.quick;
+            a.y += stride(crowd.data, o, o + crowd.h.bones * 12 + 44, part.body, m.legs, m.feet, { x: a.x, y: a.y, z: a.z, heading: a.heading, vx: s.walked && !s.tied ? s.ux : s.vx, vz: s.walked && !s.tied ? s.uz : s.vz, v: p.speed, u: m.gait.u ?? 0, step: m.gait.step ?? 0.7, size: a.scale, broad: a.scale * (a.wide ?? 1), clip, dt: since, top, way: p.way, keeps: s.tied, px: p.x, pz: p.z }, gap, f.year === "1914" && underFoot(p.x, p.z, 1) > 0 ? { y: p.y, at: underFoot } : null); m.gait.quick = m.legs.quick;
           } else if (plants) { m.legs.on = false; m.feet.drop += m.low; let top = m.plays[0]; for (const q of m.plays) if (q.w > top.w) top = q; const b = crowd.bodies.get(part.body)!, st = standing(b, part.body, crowd.h.bones, top.clip); plant(crowd.data, slot * crowd.stride * 4, part.body, m.feet, a.x, a.z, st[Math.floor(top.phase * st.length) % st.length], since, gap, s.stands ? { rows: b, bones: crowd.h.bones, clip, phase: m.ch.phase, broad: m.cast.scale * (m.cast.wide ?? 1), s } : null, f.year === "1914" && underFoot(p.x, p.z, 1) > 0 ? { y: p.y, at: underFoot } : null); m.feet.drop -= m.low; m.feet.air = 0; } else { m.feet.on = m.legs.on = false; m.feet.drop = m.feet.air = 0; }
-          follow(m.gaze, way?.gaze ?? (lod < 2 && !p.handling && p.speed <= STILL && !IDLE.has(name) ? glance(m.n, wall, p, f.men, f.cars, e) : null), a.x, a.z, a.y + (name === "wait_squat" ? 1 : 1.6) * a.scale, a.heading, since, gap); if (lod < 4 || dev.all) { turnHead(crowd.data, slot * crowd.stride * 4, part.body, m.gaze, a.heading); if (lod < 2) visitor(crowd.data, slot * crowd.stride * 4, m.gaze, e.x - a.x, e.z - a.z, d); }
+          const sees = way?.gaze ?? (lod < 2 && !p.handling && p.speed <= STILL && !IDLE.has(name) ? glance(m.n, wall, p, f.men, f.cars, e) : null); follow(m.gaze, sees, a.x, a.z, a.y + (name === "wait_squat" ? 1 : 1.6) * a.scale, a.heading, since, gap); if (lod < 4 || dev.all) { turnHead(crowd.data, slot * crowd.stride * 4, part.body, m.gaze, a.heading); if (lod < 2) visitor(crowd.data, slot * crowd.stride * 4, m.gaze, e.x - a.x, e.z - a.z, d); }
           // his palms on the part: from the one table (handling.ts), after everything else is in his bones
           const q = p.handling, held = q ? holding(q, FREE.has(q.phase) ? a : p, q.carId === null ? null : f.cars.find((c) => c.id === q.carId) ?? null) : name === "push" || name === "push_stand" ? pushedTruck(a, f.trucks) : null;
           // at the nut his hand, and the tool in it, goes from the nut of the clip to the nut on the axle
           if (held?.right?.shift && CLIPS[name].hand) { const c = Math.cos(a.heading), z = Math.sin(a.heading), [hx, hy, hz] = s.hand, n = held.right.p; held.right.shift = [n[0] - a.x - (c * hx + z * hz) - (a.lx ?? 0) * hy, n[1] - a.y - hy, n[2] - a.z - (c * hz - z * hx) - (a.lz ?? 0) * hy]; }
           m.aim.L = aimAt(m.aim.L, held?.left ?? null, a, since, gap); m.aim.R = aimAt(m.aim.R, held?.right ?? null, a, since, gap); m.held = a.y;
           if (dev.hands && (lod < 3 || dev.all)) { const o = slot * crowd.stride * 4, g = { L: m.aim.L && world(m.aim.L, a.heading), R: m.aim.R && world(m.aim.R, a.heading) }; if (g.L || g.R) lean(crowd.data, o, crowd.h.bones, part.body, g); for (const side of ["L", "R"] as const) { const e = g[side]; if (!e) continue; const done = reach(crowd.data, o, part.body, side, e, side === "R" ? crowd.h.bones - 1 : -1); dev.done?.(p, side, e.w, done); } }
+          if (lod < 2) { m.gaze.light = Math.max(0, Math.sin(a.heading + m.gaze.yaw)) * Math.max(0, 1 - Math.max(0, WALL - a.x - 4) / 14); eyes(crowd.data, slot * crowd.stride * 4, part.body, m.gaze, a, sees ?? (p.handling || (name in DOWN && CLIPS[name].speed <= 0) ? "hands" : null), since, gap); }
         }
         const held = TOOLS[m.ch.clip as ClipName], tool = held && lod < 3 ? tools.get(held) : undefined; if (tool !== undefined && held === "rag") hang(crowd.data, slot * crowd.stride * 4, crowd.h.bones, part.body, m.at.heading, m.at.scale); if (tool !== undefined && seen) crowd.draw(tool, lod, slot, before);
         for (const q of [outfits[m.cast.outfit], heads[m.cast.head]]) { if (seen) crowd.draw(q, lod, slot, before); if (cast) crowd.draw(q, d < NEAR ? 2 : 3, slot, before, true); }

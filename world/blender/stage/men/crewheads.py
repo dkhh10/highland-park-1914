@@ -10,7 +10,7 @@ from core import _f
 
 T = lambda r, g, b: (r, g, b)
 # weather and shop: every tone a little less orange than fresh scan skin; nobody had shaved this morning (once or twice a week was usual, estimate)
-L0 = lambda tone, old, mid, wr, stub, stubc, hairc, brow, grime, red, seed: dict(tone=(tone[0] * .90, tone[1] * .93, tone[2] * 1.02), old=old, mid=mid, wr=wr, stub=min(1., .22 + .95 * stub), stubc=stubc, hair=hairc, brow=brow, grime=grime, red=red, seed=seed, relief=.85, scalp=.72, vivid=1.6)
+L0 = lambda tone, old, mid, wr, stub, stubc, hairc, brow, grime, red, seed: dict(tone=(tone[0] * .90, tone[1] * .93, tone[2] * .97), old=old, mid=mid, wr=wr, stub=min(1., .22 + .95 * stub), stubc=stubc, hair=hairc, brow=brow, grime=grime, red=red, seed=seed, relief=.85, scalp=.72, vivid=1.6)
 FAIR, DARKB, BLACK, BLOND, GREY = (.092, .062, .038), (.042, .028, .019), (.020, .016, .013), (.17, .122, .072), (.20, .18, .16)
 # name: face of sheet 41, age, body, look, headwear, hair on top and at the sides (m), moustache, resting expression
 HEADS = {
@@ -27,17 +27,28 @@ HEADS = {
     "x": dict(face=(41, 6, 1), age=50, body="C", hat="felt", specs=True, top=.028, side=.010, look=L0(T(.44, .27, .19), .75, .2, 1., .5, GREY, GREY, .9, .9, 1.3, 31)),
     "y": dict(face=(41, 18, 1), age=54, body="C", hat=None, top=.030, side=.010, mous=dict(n=340, len=.016), look=L0(T(.42, .255, .18), .85, .1, 1.1, .5, GREY, GREY, 1., .9, 1.3, 32)),
 }
+# the face each man has when he thinks of nothing (D424): young ones open and a little slack, others tired round the eyes or stern; right and left are never the same. Weights of the ICT movements, invented
+REST = {
+    "0": dict(eyeBlink_L=.08, eyeBlink_R=.10, jawOpen=.045, browDown_L=.04), "1": dict(eyeBlink_L=.05, eyeBlink_R=.06, jawOpen=.055), "2": dict(eyeBlink_L=.10, eyeBlink_R=.08, browDown_L=.22, browDown_R=.12, mouthPress_L=.30, mouthPress_R=.15),
+    "3": dict(eyeBlink_L=.10, eyeBlink_R=.12, browDown_L=.45, browDown_R=.38, eyeSquint_L=.30, eyeSquint_R=.25, mouthPress_R=.25), "4": dict(eyeBlink_L=.05, eyeBlink_R=.05, jawOpen=.06, mouthFrown_L=.10), "5": dict(eyeBlink_L=.12, eyeBlink_R=.10, browDown_L=.60, browDown_R=.48, noseSneer_R=.10, mouthPress_L=.45, mouthPress_R=.35, eyeSquint_L=.2, eyeSquint_R=.25),
+    "6": dict(eyeBlink_L=.17, eyeBlink_R=.13, mouthFrown_L=.32, mouthFrown_R=.24, browDown_R=.10), "7": dict(eyeBlink_L=.10, eyeBlink_R=.12, eyeSquint_L=.30, eyeSquint_R=.38, mouthPress_L=.15, mouthPress_R=.35, browDown_L=.20, browDown_R=.28), "8": dict(eyeBlink_L=.18, eyeBlink_R=.15, mouthFrown_L=.35, mouthFrown_R=.45, cheekSquint_L=.15, cheekSquint_R=.20, browDown_L=.15),
+    "9": dict(eyeBlink_L=.14, eyeBlink_R=.16, browDown_L=.38, browDown_R=.30, mouthShrugLower=.35, eyeSquint_L=.2, eyeSquint_R=.15), "x": dict(eyeBlink_L=.14, eyeBlink_R=.12, eyeSquint_L=.35, eyeSquint_R=.40, cheekSquint_L=.25, cheekSquint_R=.25, mouthFrown_L=.20, mouthFrown_R=.12, browDown_R=.15), "y": dict(eyeBlink_L=.15, eyeBlink_R=.17, browDown_L=.30, browDown_R=.38, mouthFrown_L=.40, mouthFrown_R=.32),
+}
 for k, d in HEADS.items():
-    b = men.MEN[d.get("body", "A")]; men.MEN[k] = dict(age=d["age"], height=b["height"], face=d["face"], body=b["body"], expr={"eyeBlink_L": .10, "eyeBlink_R": .10, "browDown_L": .1, "browDown_R": .05}, ears=.86, clip="walk", outfit={}); heads.LOOK[k] = d["look"]
+    b = men.MEN[d.get("body", "A")]; men.MEN[k] = dict(age=d["age"], height=b["height"], face=d["face"], body=b["body"], expr=REST[k], ears=.86, clip="walk", outfit={}); heads.LOOK[k] = d["look"]
     hair.STYLE[k] = dict(cap=d["hat"] is not None, top=d["top"], side=d["side"], n=1500, mous=d.get("mous"), tilt=0.)
 
-MOVES = ["blink", "gazeX", "gazeY", "browDown", "browUp", "squint", "jaw", "mouth"]
+MOVES = ["blink", "gazeX", "gazeY", "browDown", "browUp", "squint", "jaw", "mouth", "worry", "strain", "aside", "pout"]
 
 
 def moves(f, m):
-    """Displacement (8, 26719, 3) of the whole ICT mesh at weight 1. Gaze: 0.35 rad to his left, 0.35 rad down (lids follow)."""
-    D = ict(); ex = list(map(str, D["ex"])); E = lambda *q: sum(w * D["E"][ex.index(n + s)].astype(float) for n, w in q for s in ("_L", "_R") if n + s in ex) / 100 + sum(w * D["E"][ex.index(n)].astype(float) for n, w in q if n in ex) / 100; X = f["X"]; B = np.zeros((8, len(X), 3))
-    B[0] = E(("eyeBlink", .90)); B[2] = E(("eyeBlink", .42)); B[3] = E(("browDown", .9)); B[4] = E(("browDown", -.75)); B[5] = E(("eyeSquint", .8), ("cheekSquint", .5)); B[6] = E(("jawOpen", .22)); B[7] = E(("mouthPress", .6), ("mouthFrown", .35))
+    """Displacement (12, 26719, 3) of the whole ICT mesh at weight 1. Gaze: 0.35 rad to his left, 0.35 rad down (lids follow). What the ICT set at hand lacks (inner brows up, brows drawn together, corners of the mouth pulled wide) is made here from soft pulls at the landmarks."""
+    D = ict(); ex = list(map(str, D["ex"])); E = lambda *q: sum(w * D["E"][ex.index(n + s)].astype(float) for n, w in q for s in ("_L", "_R") if n + s in ex) / 100 + sum(w * D["E"][ex.index(n)].astype(float) for n, w in q if n in ex) / 100; X = f["X"]; B = np.zeros((12, len(X), 3)); L_ = X[D["lm"]]; S_ = X[:14062]
+    def pull(k, ids, r, to):   # `to`: outward from the middle, up, ahead (m)
+        for i in ids: o = np.sign(L_[i][0]) if abs(L_[i][0]) > .003 else 0.; B[k, :14062] += np.exp(-(((S_ - L_[i]) / r) ** 2).sum(1))[:, None] * np.array([to[0] * o, to[1], to[2]])
+    B[0] = E(("eyeBlink", .90)); B[2] = E(("eyeBlink", .42)); B[3] = E(("browDown", 1.05), ("noseSneer", .22)); B[4] = E(("browDown", -.85)); B[5] = E(("eyeSquint", .8), ("cheekSquint", .5)); B[6] = E(("jawOpen", .22)); B[7] = E(("mouthPress", .9), ("mouthFrown", .40), ("mouthRollLower", .25))
+    B[9] = E(("jawOpen", .13), ("cheekSquint", .8), ("noseSneer", .45), ("eyeSquint", .3)); B[10] = E(("mouthPress_L", 1.), ("mouthFrown_L", .45), ("cheekSquint_L", .6), ("jawLeft", .18), ("mouthPress_R", .3)); B[11] = E(("mouthShrugLower", .75), ("mouthShrugUpper", .45), ("mouthFrown", .2))
+    pull(3, (21, 22), .012, (-.0030, -.0012, .0014)); pull(4, (18, 19, 24, 25), .016, (0, .0024, 0)); pull(8, (21, 22), .015, (-.0008, .0046, 0)); pull(8, (17, 26), .015, (0, -.0014, 0)); pull(9, (48, 54), .014, (.0036, .0006, -.0016)); pull(10, (48,) if L_[48][0] > 0 else (54,), .013, (.0024, .0008, -.0012))
     for a, b in ((21451, 22221), (23021, 23791)):
         q = X[a:b] - X[a:b].mean(0); g = .35; B[1, a:b] = np.stack([q[:, 2], 0 * q[:, 0], -q[:, 0]], 1) * g; B[2, a:b] = np.stack([0 * q[:, 0], -q[:, 2], q[:, 1]], 1) * g
     return B
@@ -53,7 +64,7 @@ def shell(m, f, rng):
     V, F = f["X"][:14062], f["skinF"]; N = vnormals(V, F); H = hair.head_frame(f); S = hair.STYLE[m]; d, dens = hair.hair_density(m, f); F = F[d[F].min(1) > .004]; u = np.unique(F); mp = np.full(len(V), -1); mp[u] = np.arange(len(u)); V, N, dn, d = V[u], N[u], dens[u], d[u]; F = mp[F]
     h = np.clip((V[:, 1] - (H["ear"][1] + .035)) / .045, 0, 1); h = h * h * (3 - 2 * h); k = rng.normal(size=(24, 3)) * 90; ph = rng.uniform(0, 6.28, 24); no = np.cos(V @ k.T + ph).sum(1) * np.sqrt(2 / 24); out = (.0016 + (S["top"] * (.12 if not S["cap"] else .30) - .0016) * h) * (1 + (.10 if not S["cap"] else .22) * no) * np.clip((d - .009) / .022, 0, 1) ** .7 - .0012 * (1 - np.clip((d - .009) / .006, 0, 1))
     if S["cap"]: rim = hair.cap_line(H, S, V); out = np.minimum(out, .0035); keep = (V[:, 1] < rim + .012)[F].all(1); F = F[keep]
-    X = V + N * out[:, None]; comb = comb_of(X, hair.head_frame(f)["ear"][1] + .05); assert comb.min() > 0; return dict(name="shell", out=out, uv2=comb, mat="hair", V=X, F=F, N=vnormals(X, F) * .6 + N * .4, uv=np.stack([.25 + .5 * rng.uniform(size=len(X)), np.clip(.25 + .2 * no, .1, .6)], 1))
+    near = 1 - np.clip((d - .010) / .022, 0, 1); near = (near * near * (3 - 2 * near))[:, None]; X = V + N * out[:, None]; full = np.zeros(14062); full[u] = np.maximum(out, 0); comb = comb_of(X, hair.head_frame(f)["ear"][1] + .05); assert comb.min() > 0; return dict(name="shell", out=out, uv2=comb, mat="hair", V=X, F=F, full=full, N=vnormals(X, F) * .6 * (1 - near) + N * (.4 + .6 * near), uv=np.stack([np.clip((d - .008) / .022, 0, 1), np.clip(.25 + .2 * no, .1, .6)], 1))   # uv.x: how deep in the hair; at 0 the shader draws it as the fringe on the skin, so that no edge shows
 
 
 def comb_of(P, mid):
@@ -116,17 +127,20 @@ def head_parts(m):
         t = tri[((tri >= a) & (tri < b)).all(1)] - a; V = X[a:b]; c = np.array([(V[:, 0].max() + V[:, 0].min()) / 2, (V[:, 1].max() + V[:, 1].min()) / 2, V[:, 2].min() + .0118]); e = (V - c)[:, :2] / .012; e[V[:, 2] < c[2]] = 3; add("eye" + s, V, t, e, "eye", mv=B[:, a:b])
     if HEADS[m].get("specs"):
         for V, F, N in spectacles(m, f): add("specs", V, F, np.zeros((len(V), 2)), "metal", N=N)
-    S = hair.STYLE[m]; sh = shell(m, f, rng); add("shell", sh["V"], sh["F"], sh["uv"], "hair", uv2=sh["uv2"], N=sh["N"])
+    S = hair.STYLE[m]; sh = shell(m, f, rng); add("shell", sh["V"], sh["F"], sh["uv"], "hair", uv2=sh["uv2"], N=sh["N"], mv=near_moves(sh["V"], hx, sF, B[:, :n]))
     for h in hair.strands_for(m, f) + (hair.cap_for(m, f) if HEADS[m]["hat"] == "cap" else felt(m, f) if HEADS[m]["hat"] == "felt" else []):
         q = h["name"]; k = 1; V, F, N, u = h["V"], h["F"], h.get("N"), h["uv"]; u2 = h.get("uv2")
         if q in ("hair", "brow", "lash", "mous"):   # fewer, wider locks; across the lock the shader draws its hairs
-            c = {"hair": 1, "brow": 2, "lash": 3, "mous": 1}[q]; wide = {"hair": 3.6, "brow": 2.4, "lash": 1.8, "mous": 4.5}[q]; s = {"hair": 4 if S["cap"] else 5, "brow": 4, "lash": 4, "mous": 5}[q]; P = V.reshape(-1, s, 2, 3)[::c]; md = P.mean(2, keepdims=True); P = md + (P - md) * wide; un = u.reshape(-1, s, 2, 2)[::c]; Nn = N.reshape(-1, s, 2, 3)[::c]; r = len(P); V, N, u = P.reshape(-1, 3), Nn.reshape(-1, 3), un.reshape(-1, 2); i = (np.arange(r)[:, None] * 2 * s + np.arange(s - 1)[None] * 2).ravel(); F = np.concatenate([np.stack([i, i + 1, i + 2], 1), np.stack([i + 1, i + 3, i + 2], 1)]); u2 = np.stack([np.full(len(V), -1.), np.tile([0., 1.], len(V) // 2)], 1); root = np.repeat(P[:, 0].mean(1), 2 * s, 0)
+            c = {"hair": 1, "brow": 2, "lash": 3, "mous": 1}[q]; wide = {"hair": 2.0, "brow": 2.4, "lash": 1.8, "mous": 4.5}[q]; s = {"hair": 4 if S["cap"] else 5, "brow": 4, "lash": 4, "mous": 5}[q]; P = V.reshape(-1, s, 2, 3)[::c]; md = P.mean(2, keepdims=True); P = md + (P - md) * wide; un = u.reshape(-1, s, 2, 2)[::c]; Nn = N.reshape(-1, s, 2, 3)[::c]; r = len(P); V, N, u = P.reshape(-1, 3), Nn.reshape(-1, 3), un.reshape(-1, 2); i = (np.arange(r)[:, None] * 2 * s + np.arange(s - 1)[None] * 2).ravel(); F = np.concatenate([np.stack([i, i + 1, i + 2], 1), np.stack([i + 1, i + 3, i + 2], 1)]); u2 = np.stack([np.full(len(V), -1.), np.tile([0., 1.], len(V) // 2)], 1); root = np.repeat(P[:, 0].mean(1), 2 * s, 0)
             mv = None if q == "hair" else near_moves(root, hx, sF, B[:, :n])
             if q == "lash": mv = np.repeat(near_moves(P[:, 0].mean(1), hx, sF, B[:, :n]), 2 * s, 1)
             if q == "hair" and S["cap"]:   # under a cap only the locks that show, none through its cloth
                 H_ = hair.head_frame(f); ok = (V[:, 1] < hair.cap_line(H_, S, V) - .002).reshape(-1, 2 * s).all(1); V, N, u, u2 = (x.reshape(r, 2 * s, -1)[ok].reshape(int(ok.sum()) * 2 * s, -1) for x in (V, N, u, u2)); h1 = len(F) // 2; r = int(ok.sum()); F = np.concatenate([F[:r * (s - 1)], F[h1:h1 + r * (s - 1)]])
             if q == "hair":   # a bare head without locks looks like a tight cap: they stay, but lie in the light as the mass beneath them does, not each in its own; that is what made the flecks
-                bv = BVH(f["X"][:14062], f["skinF"]); _, tk, w_, _ = bv.closest(V); sm = np.einsum("nk,nkj->nj", w_, vnormals(f["X"][:14062], f["skinF"])[f["skinF"][tk]]); N = sm + .15 * N / np.maximum(np.linalg.norm(N, axis=1, keepdims=True), 1e-9); N /= np.linalg.norm(N, axis=1, keepdims=True); u = np.stack([.4 + .2 * u[:, 0], .22 + .25 * u[:, 1]], 1); u2 = comb_of(V, hair.head_frame(f)["ear"][1] + .05)
+                bv = BVH(f["X"][:14062], f["skinF"]); q0, tk, w_, _ = bv.closest(V)
+                if not S["cap"]:   # they stood off the head like bristles: none lies higher over the mass than a millimetre or two (D425)
+                    fn = np.einsum("nk,nkj->nj", w_, vnormals(f["X"][:14062], f["skinF"])[f["skinF"][tk]]); fn /= np.linalg.norm(fn, axis=1, keepdims=True); hi = ((V - q0) * fn).sum(1); top_ = np.einsum("nk,nk->n", w_, sh["full"][f["skinF"][tk]]); V = V - fn * np.maximum(0, hi - top_ - .0004 - .0016 * np.repeat(rng.uniform(size=len(V) // (2 * s)), 2 * s) ** 2)[:, None]
+                sm = np.einsum("nk,nkj->nj", w_, vnormals(f["X"][:14062], f["skinF"])[f["skinF"][tk]]); N = sm + .15 * N / np.maximum(np.linalg.norm(N, axis=1, keepdims=True), 1e-9); N /= np.linalg.norm(N, axis=1, keepdims=True); u = np.stack([np.ones(len(u)), .22 + .25 * u[:, 1]], 1); u2 = comb_of(V, hair.head_frame(f)["ear"][1] + .05)
         else: mv = None
         add(q, V, F, u, h["mat"], uv2=u2, N=N, mv=mv)
     return f, out
@@ -150,10 +164,10 @@ def sight(V, N, occ, n=196):
 def write(m):
     from bake import top4, MAT
     f, P = head_parts(m); dy = np.concatenate([np.full(len(p["mat"]), p["B"] is not None) for p in P]); cat = lambda q: np.concatenate([p[q] for p in P]); off = np.cumsum([0] + [len(p["mat"]) for p in P]); F = np.concatenate([p["F"] + o for p, o in zip(P, off)]); V, N = cat("V"), cat("N"); N = N / np.maximum(np.linalg.norm(N, axis=1, keepdims=True), 1e-9)
-    hd = [k for k, p in enumerate(P) if p["name"] not in ("hair", "brow", "lash", "mous")]; occ = np.concatenate([P[k]["F"] + off[k] for k in hd]); ao = BVH(V, occ).ao(V, N, 64, .25, .002); ny = f["J"][BI["neck"]][1]; ao = np.where((cat("mat") == MAT["head"]) & (V[:, 1] < ny + .05), ao * np.interp(V[:, 1], [ny - .11, ny + .05], [.5, 1.]), ao); _, wi, ww = top4(cat("W")); order = np.r_[np.where(dy)[0], np.where(~dy)[0]]; back = np.empty(len(V), int); back[order] = np.arange(len(V)); nd = int(dy.sum()); pid = np.concatenate([np.full(len(p["mat"]), i) for i, p in enumerate(P)])
-    Bp = np.concatenate([p["B"] for p in P if p["B"] is not None], 1); Bn = np.concatenate([p["BN"] for p in P if p["B"] is not None], 1); vis = sight(V, N, occ)[order][:nd]; d = os.path.join(BUILD, "raw"); os.makedirs(d, exist_ok=True); name = "head_" + m; man = dict(name=name, nv=len(V), nd=nd, k=8, parts=[p["name"] for p in P], files={})
+    hd = [k for k, p in enumerate(P) if p["name"] not in ("hair", "brow", "lash", "mous")]; occ = np.concatenate([P[k]["F"] + off[k] for k in hd]); bare = np.concatenate([P[k]["F"] + off[k] for k in hd if P[k]["name"] != "shell"]); ao = BVH(V, bare).ao(V, N, 64, .25, .004); ny = f["J"][BI["neck"]][1]; ao = np.where((cat("mat") == MAT["head"]) & (V[:, 1] < ny + .05), ao * np.interp(V[:, 1], [ny - .11, ny + .05], [.5, 1.]), ao); _, wi, ww = top4(cat("W")); order = np.r_[np.where(dy)[0], np.where(~dy)[0]]; back = np.empty(len(V), int); back[order] = np.arange(len(V)); nd = int(dy.sum()); pid = np.concatenate([np.full(len(p["mat"]), i) for i, p in enumerate(P)])
+    Bp = np.concatenate([p["B"] for p in P if p["B"] is not None], 1); Bn = np.concatenate([p["BN"] for p in P if p["B"] is not None], 1); vis = sight(V, N, bare)[order][:nd]; d = os.path.join(BUILD, "raw"); os.makedirs(d, exist_ok=True); name = "head_" + m; man = dict(name=name, nv=len(V), nd=nd, k=12, parts=[p["name"] for p in P], files={})
     with open(os.path.join(d, "part_%s.bin" % name), "wb") as fh:
-        for n, a, ty in (("pos", V[order], "f4"), ("nrm", N[order], "f4"), ("uv", cat("uv")[order], "f4"), ("uv2", cat("uv2")[order], "f4"), ("mat", cat("mat")[order], "u2"), ("part", pid[order], "u2"), ("ao", ao[order], "f4"), ("wi", wi[order], "u2"), ("ww", ww[order], "f4"), ("idx", back[F], "u4"), ("bp", Bp, "f4"), ("bn", Bn, "f4"), ("ba", np.zeros((8, nd)), "f4"), ("w", np.zeros((0, 8)), "f4"), ("vis", vis, "f4")): a = np.ascontiguousarray(a, "<" + ty); man["files"][n] = [fh.tell(), ty, list(a.shape)]; fh.write(a.tobytes())
+        for n, a, ty in (("pos", V[order], "f4"), ("nrm", N[order], "f4"), ("uv", cat("uv")[order], "f4"), ("uv2", cat("uv2")[order], "f4"), ("mat", cat("mat")[order], "u2"), ("part", pid[order], "u2"), ("ao", ao[order], "f4"), ("wi", wi[order], "u2"), ("ww", ww[order], "f4"), ("idx", back[F], "u4"), ("bp", Bp, "f4"), ("bn", Bn, "f4"), ("ba", np.zeros((12, nd)), "f4"), ("w", np.zeros((0, 12)), "f4"), ("vis", vis, "f4")): a = np.ascontiguousarray(a, "<" + ty); man["files"][n] = [fh.tell(), ty, list(a.shape)]; fh.write(a.tobytes())
     json.dump(man, open(os.path.join(d, "part_%s.json" % name), "w")); print(name, "verts", len(V), "moving", nd, {p["name"]: len(p["F"]) for p in P}, flush=True)
 
 
