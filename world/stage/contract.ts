@@ -44,6 +44,8 @@ export interface Handling {
 /** Standing with the hands high, at the rail, low before the knees, at the frame, on one knee, bent down. */
 export type Posture = "high" | "line" | "low" | "frame" | "kneel" | "bend_low";
 export interface ManPose {
+  /** Of the crew that only brings stock to the cars (1913: the simulation's carriers with their hand trucks). 1914 has no such men in the simulation. */
+  brings?: true;
   /** Stable simulation worker id: appearance is a hash of it, the same in every run. */
   id: string;
   x: number; y: number; z: number;

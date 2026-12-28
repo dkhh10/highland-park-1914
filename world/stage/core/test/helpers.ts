@@ -1,3 +1,4 @@
+import type { Beats } from "../beat";
 import { join } from "node:path";
 import { createSim, warmupMs, type SimEvent } from "../../../../sim/src/index";
 import { loadScenarioFiles, SCENARIO_DIR } from "../../../../sim/node/files";
@@ -64,12 +65,27 @@ export class Plant {
     if (this.t > this.viewT) { this.viewT = this.t; this.sim.step(Math.round(this.t0 + this.viewT * 1000)); this.director.setView(this.sim.view(), this.evs); this.evs = []; }
     return this.director.frame(this.t0 + this.t * 1000, 1, false, d);
   }
+  get origin(): number { return this.t0; }
+  private beat: Beats | null = null;
+  /** From now on everybody moves on fixed beats (beat.ts), as in YearSim. */
+  beats(b: Beats): void { this.beat = b; }
+  toBeat(t: number): StageFrame {
+    const b = this.beat!, d = Math.max(1e-5, t - this.t); this.t = t;
+    return this.director.onBeats(this.t0 + t * 1000, b, (n) => { while (this.t0 + this.viewT * 1000 < n - 0.6) { const v = b.after(this.t0 + this.viewT * 1000, "state"); this.viewT = (v - this.t0) / 1000; this.sim.step(Math.round(v)); this.director.setView(this.sim.view(), this.evs); this.evs = []; } }, 1, false, d);
+  }
   /** A pushed car of 1913 on to the door, as YearSim.leave does it in its worker. */
   leave(unit: number): ReturnType<typeof outside> {
     const r = outside(thaw(structuredClone(freeze(this.director))), this.t0 + this.t * 1000, unit, 900, { go: (t) => { if (t > this.sim.now) this.sim.step(Math.round(t)); const events = this.evs; this.evs = []; return { view: this.sim.view(), events }; }, keep: () => { const s = this.sim.snapshot(); return () => { this.sim.restore(s); this.evs = []; }; } });
     r.d.finest = this.director.finest; this.director = r.d; this.t = (r.t - this.t0) / 1000; this.viewT = (this.sim.now - this.t0) / 1000; return r;
   }
-  /** As the page does it: on to 20 s before, then in small steps; or on to `lead` seconds before, then in steps of `every` seconds. */
+  /** Exactly as YearSim.seek does it, to the millisecond: a hair's difference in one step, and a minute later some men walk elsewhere. */
+  seekPage(seconds: number, lead: number, every: number): void {
+    const end = this.t0 + seconds * 1000, from = end - lead * 1000, d = this.director, fine = d.finest, look = (t: number): void => { this.sim.step(Math.round(t)); const v = this.sim.view(); d.setView(v, this.evs); this.evs = []; this.viewT = (v.t - this.t0) / 1000; };
+    this.sim.step(Math.round(from)); this.evs = []; d.reset(); look(from); d.finest = 0; d.frame(from, 1, false, 0);
+    for (let t = from; t < end - 1;) { t = Math.min(end, t + every * 1000); if (t > this.t0 + this.viewT * 1000) look(t); d.frame(t, 1, false, 0); }
+    d.finest = fine; this.t = seconds;
+  }
+  /** On to 20 s before, then in small steps; or on to `lead` seconds before, then in steps of `every` seconds. */
   seek(t: number, lead = 20, every = 0): StageFrame {
     if (t - lead > this.t) { this.t = this.viewT = t - lead; this.sim.step(Math.round(this.t0 + this.t * 1000)); this.director.reset(); this.director.setView(this.sim.view(), []); this.evs = []; }
     if (!every) return this.step(t - this.t);

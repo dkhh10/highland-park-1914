@@ -18,6 +18,8 @@ export class Visitor {
   enabled = false;
   /** Feet still, head free: while the year changes. */
   rooted = false;
+  /** So many times as fast he walks (the story: to keep up with a man in a hurry). */
+  brisk = 1;
   /** On a mount: no motion of the head. */
   steady = false;
   /** On his car: where he has turned his head it stays for a while before it goes back. */
@@ -111,7 +113,7 @@ export class Visitor {
       if (this.stick) { f -= this.stick.y; r += this.stick.x; }
     }
     const L = Math.max(1, Math.hypot(f, r));
-    const v = (this.keys.has("ShiftLeft") || this.keys.has("ShiftRight") ? FAST : WALK) * (this.fly ? 2.6 : 1);
+    const v = (this.keys.has("ShiftLeft") || this.keys.has("ShiftRight") ? FAST : WALK * this.brisk) * (this.fly ? 2.6 : 1);
     const cy = Math.cos(this.yaw), sy = Math.sin(this.yaw), cp = this.fly ? Math.cos(this.pitch) : 1;
     const wx = ((-sy * f * cp + cy * r) / L) * v, wz = ((-cy * f * cp - sy * r) / L) * v, wy = this.fly ? (Math.sin(this.pitch) * f + u) * v : 0;
     const a = 1 - Math.exp(-dt * (f || r || u ? 7 : 10));

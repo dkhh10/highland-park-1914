@@ -28,3 +28,18 @@ unprompted what changed and why it mattered.
 - **One viewer:** not clear who "him" is; stacks of wheels look like one white tube.
 
 They are agents who see stills, not people who see a film: a real friend may judge otherwise.
+
+## Third showing: shorter story, 78 s (film `story_312d5e20.mp4`, 28 Dec, 05:30)
+
+- **Two fresh viewers:** both understood it, both would send it on. In all three showings 9 of 9 understood.
+- **Blind comparison with the 109 s version:** the new one, clearly. It ends on its point (few paths, tangle, few paths), is tighter, opens on hands and wheel.
+- **Old one better at:** showing his face in both years; the wheel carried towards the camera; the 1914 side view with man, wheel, chain and car together.
+- **Weak:** "drawn" for lines and "draws" for the chain confused all three (reworded the same morning, not yet shown again); wheel job and blur in 1914 still long; fast time turns people into smears; two men at the wheel stack merge at 3 to 5 s; his lower hand holds no tool while he fastens; one fixed view for 17 s.
+
+## Fourth showing: with ending, 93 s, sound (film `story_e8412d6b.mp4`, 28 Dec, 09:15)
+
+- **Two fresh viewers:** both understood it, both would send it on (11 of 11 in all). Of the ending: "the cars get to leave, the men stay"; calm, a little uneasy, slightly empty; the drive-out is a little long and just stops.
+- **Blind comparison with the 78 s version:** with the ending, clearly; its opening and its plainer sentences are better too.
+- **Weak:** "the chain sets the pace" stands over a man who only stands and stares; he and his neighbour merge at 3 to 5 s; his arm swings behind his back with a lump of a hand while he fits the wheel; 40 to 58 s still repeats; he is lost in the crowd at 12 to 24 s.
+- **In every showing, by nearly every viewer:** faces like dolls, blank stares; bodies like rubber. The most frequent flaw by far.
+- **Live:** longest picture 84 ms, none over 100 (one run, load 10).

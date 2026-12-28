@@ -37,11 +37,14 @@ export function deal(count: number, w: Wardrobe, year: Year): [number, number][]
 }
 /** How dirty a man's clothes are, 0..1: about three in ten nearly clean, few filthy (estimate). */
 export const soiled = (n: number): number => { const u = spread(n, 5); return u < 0.3 ? 0.08 + 0.5 * u : 0.25 + 0.75 * ((u - 0.3) / 0.7) ** 1.4; };
+/** The story (story/scenes.ts): a man who has the looks of another number and year, so that one is known again in both years. His size stays his own: his hands and feet are reckoned from it. */
+export const LOOKS_OF: Partial<Record<Year, Record<number, readonly [n: number, year: Year]>>> = {};
 const dealt = new WeakMap<Wardrobe, Partial<Record<Year, [number, number][]>>>();
 /** The simulation numbers its men up to 600; higher numbers repeat the deal. */
 const DEAL = 1200;
 
 export function castOf(n: number, w: Wardrobe, year: Year = "1914"): Cast {
+  const as = LOOKS_OF[year]?.[n]; if (as && (as[0] !== n || as[1] !== year)) return { ...castOf(as[0], w, as[1]), scale: sizeOf(n), wide: widthOf(n) };
   let y_ = dealt.get(w); if (!y_) dealt.set(w, (y_ = {})); const d_ = (y_[year] ??= deal(DEAL, w, year)); const [outfit, head] = d_[n % DEAL];
   const pick = (t: RGB[], q: number) => t[Math.floor(spread(n, q) * t.length) % t.length].map((x) => x * (0.9 + 0.2 * spread(n, q + 4))), d = w.outfits[outfit].dyes, dirt = w.outfits[outfit].foreman ? 0.12 : soiled(n);
   const trousers = pick(d.trousers, 1), tone = w.heads[head].tone;

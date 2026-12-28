@@ -1,23 +1,29 @@
 # Status
 
-## HANDOVER FOR A RESTART (2026-12-28, 00:45). Read this first; it replaces all older "next steps"
+## HANDOVER FOR A RESTART (2026-12-28, 06:15, laptop closed; all agents ended). Read this first; it replaces all older "next steps"
 
-**Course (Dennis, 27 Dec):** small improvements are not enough; build a story one wants to show to friends, close to the real change. Decision D360. Plan "The Walk": `~/.claude/plans/dffc27af-d727-4d61-9f90-cc943bd38662-drafts/plan-for-review.md` (Dennis may comment there; changes go in that file). Also read `docs/showpiece/brief.md` 5 and 6, D259, D260, `docs/research/story_of_the_change.md`, `docs/showpiece/critics/overall-2026-12-27.md`.
+**Course (Dennis, 27 Dec):** small improvements are not enough; build a story one wants to show to friends, close to the real change. Decision D360. Plan "The Walk": `~/.claude/plans/dffc27af-d727-4d61-9f90-cc943bd38662-drafts/plan-for-review.md` (Dennis may comment there; changes go in that file). Also read `docs/showpiece/brief.md` 5 and 6, D259, D260, `docs/research/story_of_the_change.md`, `docs/showpiece/critics/story-viewers-2026-12-28.md`, `docs/showpiece/flaws.md` F172 to F187.
 
-**Measure now:** fresh viewers see the story once and say unasked what changed and why it mattered; four of five. No more small version comparisons.
+**Measure:** fresh viewers see the story once and say unasked what changed and why it mattered; four of five. Reached on 28 Dec: 9 of 9 agents (stills, not people). The 78 s version beat the 109 s one clearly in a blind comparison.
 
-**Where we are.** `origin/showpiece` 629cc98b; each further push needs Dennis's word.
+**Where we are.** Pushed to `origin/showpiece` on 28 Dec: ffdf0b42; each further push needs Dennis's word. In showpiece now: map (key L), free walk 9, story (`?story=1`, film `build/clips/story_312d5e20.mp4`).
 
 | Branch | State | Next |
 |---|---|---|
-| stage-story 4715b4ac | tangle and moving floor (scenes 3 and 5) run, `?story=1`; first film `build/clips/story_AB_987aca8e.mp4` (rough), better one rendering | look, then scenes 1 and 2, first story test; then 6, 7, 4 |
-| stage-map 2ec48902 (on stage-hall 3111dc4e) | free walk 9, 1913 sentence, map (key L); own tests green; full suite running (stage-men folder, detached) | suite, then merge |
-| stage-cars d4e098b0 | trucks; final comparison and films `delivery4_*` running | look, blind critic, merge or leave out |
-| stage-pops b26fe827 | diagnosis of what glides or pops up | repair the main causes, with F176 to F179 |
+| stage-pops 275ba791 (WIP, types clean, showpiece merged in) | gliding and popping parts repaired; radiator and tank lifted by squatting, seen in film. Unconfirmed: `ride` (retuned in `core/ride.ts`), 0.1 s sentence (`core/follow.ts`), grip of the 1914 frame carriers (`men/index.ts`, not filmed) | 1. `npx vitest run world/stage/core/test/ride.test.ts world/stage/core/test/spoken.test.ts world/stage/cars/test/heft.test.ts --maxWorkers=1` 2. film the 1914 frame (`build/handover/film.sh take7 after 1914 776,200,8,-28,-12 241 8 12`) 3. blind critic for the radiator 4. merge to showpiece 5. `git merge stage-cars` (conflicts: plant.ts, away.ts, choreoA.ts), brooms out of the trucks' lane (D336, D376), full suite |
+| stage-cars 71b35bc2 | parts trucks; blind critic prefers them in 4 of 5 clips | goes in through stage-pops |
+| stage-end e8412d6b (stage-pops 3808adc2 merged in) | ending built, 69 to 93 s; plant now catches up in portions, slowest picture about 101 ms (limit 100, busy Mac); story 15 of 15, tour 10 of 10. Film `build/clips/story_e8412d6b.mp4`, 93 s, still silent, not yet seen by the lead. Open: he and his neighbour overlap at 3 to 4 s | `sh build/handover/ending_next.sh` (sound, page test, live run); lead looks at the film; fresh viewers; merge after stage-pops |
+| stage-magneto 7083b9c2 (WIP) | hands test runs in both states at `/magneto/index.html?state=A or B`; pinch grips look convincing in stills, not judged in motion; arms fall short up to 39 cm (`body.ts`), some hands too fast (`jobs.ts`); 3 of 9 tests red | bend and turn the trunk so both wrists reach; `npx vitest run --maxWorkers=1 world/stage/magneto`; `tools/gpu_lock.sh magneto npx tsx tools/magneto_shot.ts --state A --out build/magneto/s3 --dense 6`; judge dense frames, then films, `facts_magneto.md`, D392 to D396 |
+
+Dennis's local page: `node build/handover/serve.mjs dist/stage` (after `npx vite build -c world/stage/vite.config.ts` in the main checkout), then http://127.0.0.1:5210/?story=1.
+
+For the record: the stage-end agent's search in `docs/` showed it one line of the closed `chassis.md` (it says: the known p.95 quote). Exclude that file in searches; Dennis's judge session should know.
+
+New worktrees: `git sparse-checkout set --no-cone '/*' '!/renders/'` at once, or 5.5 GB of pictures are copied.
 
 **Known red tests on showpiece:** 14 (clash 1, contact 1, free 3, cars/ride 2, stock 2, bodies 2, idle 1, hall clear 2) and one shin 0.7 cm over its limit, accepted. Type check: `npx tsc --noEmit -p world/stage`.
 
-**After that:** engineer's view (one key: operation, time, source; chassis output stays hidden); magneto line as its own room (hands test first; never the chassis worker values); scorer check on the new page, then an official round (none since 19 Dec); M1 to M8 by fresh critics; WebGL2 (F94), hair (F118), yard (F133). Then slices 3 to 5.
+**After that:** scene 6 (your own place on the line); engineer's view (one key: operation, time, source; chassis output stays hidden); magneto line as its own room (hands test first; never the chassis worker values); scorer check on the new page, then an official round (none since 19 Dec); M1 to M8 by fresh critics; WebGL2 (F94), hair (F118), yard (F133). Then slices 3 to 5.
 
 **Easy to forget.** Old agents cannot be resumed after a restart. No holdout files, not even `docs/research/chassis.md` (use `chassis_open.md`); no counts, rates or total times of chassis anywhere. `sim/`, `scorer/`, crews, times frozen. Keep `stage-men/build/men/raw` and `cache`, `stage-core/build/stage/vA`, `vB`. `CLAUDE.md` has a change by Dennis: leave it. One GPU job at a time. Disk: 37 GB free on 28 Dec, stop below 6.
 

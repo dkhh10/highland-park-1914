@@ -1,0 +1,69 @@
+// What a scene of the guided story is (D360, D361). A scene is data: where the eye goes, which moment of the plant is seen and how fast its clock runs,
+// where paths of light grow, what little is said, and what the visitor may do. The player (story.ts) puts scenes one after the other. The plant is the
+// simulation's: a scene chooses a moment and a pace, never a time, a crew, an order or a place.
+import type { StageFrame, Year } from "../contract";
+
+export type Pose = [x: number, y: number, z: number, yaw: number, pitch: number];
+/** Seconds into the scene; where the eye is and what it looks at (m, in the room); height of the picture (degrees). Between marks it goes without a jump in speed, and rests where two are the same. */
+export type Mark = readonly [s: number, x: number, y: number, z: number, toX: number, toY: number, toZ: number, fov: number];
+/** Seconds into the scene, and how many times as fast as life the plant runs there; in between it gathers and loses speed evenly. 0: the plant is at rest. */
+export type Pace = readonly [s: number, rate: number];
+
+export interface Words { at: number; big: string; small: string; secs: number; own?: string }
+export interface Scene {
+  id: string;
+  year: Year;
+  /** Length (s). */
+  seconds: number;
+  /** From which second of the plant on (after its opening state; without: from where the scene before has left it, so that nothing is left out), and how fast. `lead`: how the choreography gets there (simhost.ts, seek). */
+  plant: { from?: number; pace: readonly Pace[]; lead?: [secs: number, step: number] };
+  /** The way of the eye; or a function of the picture, to go along with somebody; or null: the visitor walks, from where he is, by himself or led along with the hero (walk.ts). He may always turn his head. */
+  camera: readonly Mark[] | ((s: number, f: StageFrame) => { at: Pose; fov: number }) | null;
+  /** The first so many seconds the eye goes over from where it was into its way. */
+  join?: number;
+  /** Seconds in which this scene comes through the one before; without: a cut. */
+  dissolve?: number;
+  /** So long (s) at its beginning the picture before stands still while the plant goes on unseen: a way is cut short, but nobody jumps and every line on the floor is walked. Then the dissolve begins (D377). */
+  unseen?: number;
+  /** Men, cars and parts go, and only the hall and the paths of light stay: when, and in how long. */
+  empty?: { at: number; over: number };
+  /** Men, cars and parts come: when, and in how long. Until then the hall is empty, from the beginning of the scene or from `empty` on. */
+  fill?: { at: number; over: number };
+  /** Paths of light, always of everybody. `record`: from this second of the plant on they are taken down, seen or not. When they come (from `show[0]` on, in `show[1]` seconds); when those of the others join the hero's and the visitor's own; how dim the hall goes (0..1). */
+  lines?: { record?: number; show: readonly [at: number, over: number]; others?: readonly [at: number, over: number]; dusk: number };
+  /** When they go again. Those of the year before stay until then on the floor of the next. */
+  linesFade?: { at: number; over: number };
+  /** While the hall is empty the lines of the other year come back over the same floor: in and out, each in `over` seconds (D380). */
+  back?: { at: number; until: number; over: number };
+  /** One short sentence at a time. `own`: added when the visitor has walked by himself, in the colour of his line. */
+  words?: readonly Words[];
+  /** 1914: when the chains take hold (s); until then the line is at rest, and so is its sound. */
+  jolt?: number;
+}
+
+/** The plant's time as a function of the scene's. */
+export class Clock {
+  private readonly at0: number[] = [];
+  constructor(private readonly from: number, private readonly keys: readonly Pace[]) { let p = from; keys.forEach(([s, r], i) => { this.at0.push(p); const n = keys[i + 1]; if (n) p += (n[0] - s) * (r + n[1]) / 2; }); }
+  at(s: number): { plant: number; rate: number } {
+    const K = this.keys; let i = 0; while (i < K.length - 1 && K[i + 1][0] <= s) i++;
+    const [a, r] = K[i], n = K[i + 1], t = Math.max(0, s - a); if (!n) return { plant: this.at0[i] + r * t, rate: r };
+    const now = r + ((n[1] - r) * t) / (n[0] - a); return { plant: this.at0[i] + (t * (r + now)) / 2, rate: now };
+  }
+}
+
+/** Values at `s` between marks, without a jump in speed and never past a mark (Fritsch and Carlson). */
+export function along(K: readonly (readonly number[])[], s: number): number[] {
+  if (K.length === 1) return K[0].slice(1);
+  const t = Math.max(K[0][0], Math.min(K[K.length - 1][0], s)); let i = 0; while (i < K.length - 2 && K[i + 1][0] <= t) i++;
+  const h = K[i + 1][0] - K[i][0], u = (t - K[i][0]) / h, d = (m: number, c: number) => (K[m + 1][c] - K[m][c]) / (K[m + 1][0] - K[m][0]);
+  const slope = (j: number, c: number) => { if (j === 0 || j === K.length - 1) return 0; const a = d(j - 1, c), b = d(j, c); return a * b <= 0 ? 0 : (2 * a * b) / (a + b); };
+  return K[i].slice(1).map((p, n) => { const c = n + 1; return (2 * u ** 3 - 3 * u * u + 1) * p + (u ** 3 - 2 * u * u + u) * h * slope(i, c) + (3 * u * u - 2 * u ** 3) * K[i + 1][c] + (u ** 3 - u * u) * h * slope(i + 1, c); });
+}
+export const towards = (e: readonly number[], a: readonly number[]): Pose => [e[0], e[1], e[2], Math.atan2(-(a[0] - e[0]), -(a[2] - e[2])), Math.atan2(a[1] - e[1], Math.hypot(a[0] - e[0], a[2] - e[2]))];
+/** A pace made of stretches: so many seconds as in life, or so many seconds in which the plant goes on by so much (s), gathering and losing speed at both ends. `at`: seconds into the scene and pace at which it begins. */
+export function stretches(list: readonly (number | readonly [seconds: number, on: number])[], at = 0, ramp = 0.5): Pace[] {
+  const out: Pace[] = [[at, 1]]; let s = at;
+  for (const q of list) { if (typeof q === "number") { s += q; out.push([s, 1]); continue; } const [T, D] = q, R = (D - ramp) / (T - ramp); out.push([s + ramp, R], [s + T - ramp, R], [s + T, 1]); s += T; }
+  return out;
+}

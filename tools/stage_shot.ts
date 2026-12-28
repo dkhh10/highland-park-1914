@@ -83,6 +83,7 @@ try {
   page.on("pageerror", (e) => console.log("[page error]", e.message));
   const u = new URLSearchParams({ capture: "1", year: years[0] });
   for (const k of ["off", "standin", "tier", "renderer", "post", "set", "lapse", "words", "hud"]) if (arg(k, "")) u.set(k, arg(k, ""));
+  if (has("story") && !has("keys")) u.set("keys", "0"); // a film shows no keys
   await page.goto(`${base}?${u}`);
   await page.waitForFunction(() => window.__stage || window.__stageError, undefined, { timeout: 420_000 });
   const err = await page.evaluate(() => window.__stageError);
@@ -148,6 +149,18 @@ try {
     if (ff) { await ff.end(); console.log(`${name}, ${(n / fps).toFixed(1)} s`); await sound(page, name.replace(/\.\w+$/, ".mp4")); }
     years.length = 0;
   }
+  if (has("story")) {
+    // the guided story (world/stage/story), a film with its sound; --scene 1 begins with that scene, --until s, --from-s s, --log
+    const name = extname(out) ? out : resolve(out, "story.mp4"), ff = film(name), sub = Number(arg("sub", String(Math.max(1, Math.round(60 / fps))))), until = Number(arg("until", "400")), begin = Number(arg("from-s", "0")); mkdirSync(dirname(name), { recursive: true });
+    await page.evaluate((n) => (window.__stage as any).story(true, n), Number(arg("scene", "0"))); await listen(page);
+    let n = 0; for (let on = true; on && n / fps < until; n++) {
+      const r = await page.evaluate(async ({ sub, fps }) => { const s = window.__stage! as any; let r = await s.story(); for (let k = 0; k < sub && r; k++) { await s.step(1000 / fps / sub); r = await s.story(); } await s.wait(); return r; }, { sub, fps }); on = !!r;
+      if (r && n % fps === 0 && has("log")) console.log(`${(n / fps).toFixed(0)} s: ${r.scene} ${r.s.toFixed(1)}, plant ${r.plant.toFixed(1)} x${r.rate.toFixed(1)}  ${await page.evaluate(() => { const l = (window as any).__stageLive(); return `at ${l.x.toFixed(1)},${l.z.toFixed(1)}, hero ${l.hero}`; })}`);
+      if (r && n / fps >= begin) await ff.add(await page.screenshot({ type: "jpeg", quality: 95 }));
+    }
+    for (let k = 0; k < Number(arg("after", "0")) * fps; k++, n++) { await page.evaluate(async ({ sub, fps }) => { const s = window.__stage!; for (let k = 0; k < sub; k++) await s.step(1000 / fps / sub); await s.wait(); }, { sub, fps }); await ff.add(await page.screenshot({ type: "jpeg", quality: 95 })); } // the free walk that follows
+    await ff.end(); console.log(`${name}, ${(n / fps).toFixed(1)} s`); await sound(page, name.replace(/\.\w+$/, ".mp4"), begin); years.length = 0;
+  }
   if (has("ride")) {
     // the ride with one car (core/ride.ts). --stills 1914@921,1913@1085 pictures at these seconds of the plant; else the film, --until s, --from-s s; --lapse 10 other times as fast; --words 0 without text, --both writes a second film _notext beside it
     await page.evaluate(() => window.__stage!.ride(true));
@@ -177,7 +190,7 @@ try {
       for (let on = true; on && n / fps < until; n++) {
         const r = await page.evaluate(async ({ sub, fps }) => { const s = window.__stage!; let r = await s.ride(); for (let k = 0; k < sub && r; k++) { await s.step(1000 / fps / sub); r = await s.ride(); } await s.wait(); return r; }, { sub, fps });
         on = !!r;
-        if (r && n % fps === 0 && has("log")) console.log(`${(n / fps).toFixed(0)} s: ${r.year} ${r.plant.toFixed(1)} x${r.rate.toFixed(1)}`);
+        if (r && n % fps === 0 && has("log")) console.log(`${(n / fps).toFixed(0)} s: ${r.year} ${r.plant.toFixed(1)} x${r.rate.toFixed(1)}  ${await page.evaluate(() => { const l = (window as any).__stageLive(); return `at ${l.x.toFixed(1)},${l.z.toFixed(1)}, hero ${l.hero}`; })}`);
         if (n / fps >= begin) { await ff.add(await jpeg()); if (bare) { await hud(false); await bare.add(await jpeg()); await hud(true); } }
       }
       await ff.end(); await bare?.end();
