@@ -4,6 +4,7 @@ import { resolve } from "node:path";
 import * as THREE from "three/webgpu";
 import type { ManPose, StageFrame, Year } from "../../contract";
 import { run } from "../../core/test/helpers";
+import { carried } from "../../deliver";
 import { holding } from "../../handling";
 import { Crowd } from "../crowd";
 import { underFoot } from "../../hoist";
@@ -88,7 +89,7 @@ export async function balance(year: Year, seconds: number, who: (p: ManPose) => 
       const hip = mix(S[0].hip, S[1].hip, 0.5), sh = mix(S[0].shoulder, S[1].shoulder, 0.5), parts: [M, number][] = [[mix(hip, sh, 0.5), 0.5], [P(NECK_BONES[2], NECK[m.body][2]), 0.08], ...S.flatMap((s): [M, number][] => [[s.elbow, 0.05], [mix(s.hip, s.knee, 0.433), 0.1], [mix(s.knee, s.ankle, 0.5), 0.06]])], com = [0, 2].map((k) => parts.reduce((a, [q, n]) => a + q[k] * n, 0)), ground: M[] = [];
       /* on the floor or, one foot up, on the platform of 1914 */ const over = (q: M): number => q[1] + D[w + 1] - (year === "1914" ? underFoot(q[0] + D[w], q[2] + D[w + 2], 0.02) : 0), low = (q: M): boolean => q[1] < 0.06 || Math.abs(over(q)) < 0.06;
       for (const s of S) if (low(s.ball)) { const tip = mix(s.heel, s.ball, 1.36); ground.push([s.ball[0], s.ball[2]], [tip[0], tip[2]]); if (low(s.heel)) ground.push([s.heel[0], s.heel[2]]); }
-      const h = p.handling, c = h && f.cars.find((q) => q.id === h.carId), held = h && c ? holding(h, p, c) : null, grip = ([held?.left, held?.right] as const).map((g, k) => (!g || g.w < 1 || g.shift ? null : Math.hypot(S[k].palm[0] + D[w] - g.p[0], S[k].palm[1] + D[w + 1] - g.p[1], S[k].palm[2] + D[w + 2] - g.p[2]))) as [number | null, number | null];
+      const h = p.handling, c = h && f.cars.find((q) => q.id === h.carId), held = h?.load ? carried(h, p) : h && c ? holding(h, p, c) : null /* the men of the trucks have no car yet: what they hold is their load (deliver.ts) */, grip = ([held?.left, held?.right] as const).map((g, k) => (!g || g.w < 1 || g.shift ? null : Math.hypot(S[k].palm[0] + D[w] - g.p[0], S[k].palm[1] + D[w + 1] - g.p[1], S[k].palm[2] + D[w + 2] - g.p[2]))) as [number | null, number | null];
       if (ground.length > 1) out.push({ id: p.id, t: s0 + i * dt, clip: m.clip, phase: h?.phase ?? p.action, out: beyond(com, ground), apart: Math.hypot(S[0].ankle[0] - S[1].ankle[0], S[0].ankle[2] - S[1].ankle[2]), lean: Math.atan2(Math.hypot(sh[0] - hip[0], sh[2] - hip[2]), sh[1] - hip[1]) * deg, grip });
     }
   }, { start: s0 });

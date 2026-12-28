@@ -224,3 +224,11 @@ def dress(S, A, year, D, KIT):
         if free(y - 3, y + 3): S.put("scrap_bin", x, y); S.block(x + .1, x + 2., y, y + 2.2)
     # fire buckets and coat rails on the open wall
     for y in (384., 584., 736.): S.put("buckets", W0, y - 4)
+    # 1913: men who come home with their truck to the first dock, carry small parts or wait at a car need this ground (clear.test.ts): these are left out. Part, X, Y (ft).
+    if year == "1913":
+        for part, x, y in AWAY_1913:
+            S.a[part] = [r for r in S.a[part] if abs(r[0] / FT - x) > .1 or abs(r[1] / FT - y) > .1]
+            if part.startswith("rack"): S.b = [b for b in S.b if abs(b[0] / FT - x) > .1 or abs(-b[3] / FT - y) > .1]
+
+
+AWAY_1913 = (("rack_bins1", 742.6, 116.), ("coat5", 793.04, 484.17), ("pail", 793.22, 304.41), ("pail", 792.67, 304.41))

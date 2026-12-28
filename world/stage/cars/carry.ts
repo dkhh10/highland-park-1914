@@ -14,6 +14,7 @@ import { isFetched } from "../fetch";
 import { inKit } from "../kit";
 import { isMuffler } from "../muffle";
 import { holding } from "../handling";
+import { carried, LOADS, mineOf, onTruck } from "../deliver";
 import { hash, pose, standNear, type Plant, type Put } from "./plant";
 import { Supply } from "./supply";
 
@@ -85,8 +86,13 @@ export class Carry {
   hands(f: StageFrame): void {
     this.n++;
     // tank and radiator of 1914: the table of the grips says where they are, phase by phase (fetch.ts)
+    // what the truck gangs of 1913 have in their hands, from the deck to the floor and from the stock to the deck: the first man at each piece draws it (deliver.ts)
     for (const m of f.men) {
-      const q = m.handling; if (!q || !isFetched(q.part) || q.phase === "reach" || q.phase === "grip" || q.phase === "release") { this.mine.delete(m.id); continue; }
+      const q = m.handling; if (!q?.load || (q.load.down && (q.phase === "reach" || q.phase === "grip")) || !mineOf(LOADS[q.load.comp], q.slot).first) continue;
+      const h = carried(q, m), names = onTruck(q.load.comp, q.load.unit, q.load.from.nose); h.items.forEach((w, k) => { const g = names[h.mine[k]][0]; this.put(g, `h/${q.load!.comp}/${m.id}/${g}${k}`, w, hash(q.load!.unit + k * 3.3)); });
+    }
+    for (const m of f.men) {
+      const q = m.handling; if (!q || q.load || !isFetched(q.part) || q.phase === "reach" || q.phase === "grip" || q.phase === "release") { this.mine.delete(m.id); continue; }
       if (inKit(q)) this.led.set(`${q.part}/${q.carId}`, this.n); else if (!this.mine.has(m.id)) { this.mine.add(m.id); if (q.phase === "lift" && !this.fresh) this.plant.supply.take(q.part, m.x); }
       const h = holding(q, m, q.carId === null ? null : f.cars.find((c) => c.id === q.carId) ?? null);
       FITTED[q.part].forEach((g) => this.put(g, `h/${q.part}/${m.id}/${g}`, h.m!, hash(numberOf(m.id) + 0.3)));
@@ -100,7 +106,7 @@ export class Carry {
     // heavy parts of 1913: several men, one part; the first of them who has hold of it says where it is (crew.ts)
     const led = new Set<string>();
     for (const m of f.men) {
-      const q = m.handling, key = q ? `${q.part}/${q.carId}` : ""; if (!q || !isCrewed(q.part) || q.carId === null || led.has(key) || CREWED[q.part].men[q.slot].ready) continue;
+      const q = m.handling?.load ? null : m.handling, key = q ? `${q.part}/${q.carId}` : ""; if (!q || !isCrewed(q.part) || q.carId === null || led.has(key) || CREWED[q.part].men[q.slot].ready) continue;
       led.add(key); if (q.phase === "reach" || q.phase === "grip" || q.phase === "release") continue;
       const h = holding(q, m, f.cars.find((c) => c.id === q.carId) ?? null);
       if (h.m) FITTED[q.part].forEach((g, i) => this.put(g, `h/${key}/${i}`, h.m!, (q.carId! % 97) / 97));
@@ -170,7 +176,8 @@ export class Carry {
     const i = standNear(c.x, c.z);
     const base = this.plant.kitAt.get(`kit.${i}.${comp}`), it = this.plant.loads.unit(comp, 0, "kit").find((q) => q[0] === g);
     // on the floor the guard irons lie as single pieces ("irons"); on their way to the car they are the car's own part
-    if (base && g === "front_guards") return base.clone().multiply(pose(-46, 2, 6, 0, 0, 78)).multiply(this.plant.loads.rest(["front_guards"]).m);
+    const irons = this.plant.loads.unit(comp, 0, "kit").find((q) => q[0] === "irons");
+    if (base && irons && g === "front_guards") return base.clone().multiply(irons[1]).multiply(pose(0, 0, 6)).multiply(this.plant.loads.rest(["front_guards"]).m);
     return base && it ? new THREE.Matrix4().multiplyMatrices(base, it[1]) : null;
   }
 

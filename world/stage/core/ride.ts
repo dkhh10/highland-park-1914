@@ -13,6 +13,8 @@ import { B, EAST, HALL, local, wx, wz } from "./plan";
 export type Pose = [x: number, y: number, z: number, yaw: number, pitch: number];
 type V3 = readonly [number, number, number];
 /** A scene without a cut: from this moment of the plant (s after the opening state) on, in real time to the first of `to`, fast to the second, real to the third and so on. */
+/** Where the visitor stands on the floor; `guided`: the opening leads him, and the car before him leaves its stand on time. */
+export interface Guest { x: number; z: number; guided?: boolean }
 export interface Scene { from: number; to: number[]; /** How the choreography gets to its beginning: set up so long before (s), then on in such steps (s). When the men take hold depends on it by a second or two. */ lead?: [secs: number, step: number]; /** The car, if not the one of the year. */ car?: number }
 /** Times as fast as life between the moments of work: one value for both years. */
 export const LAPSE = 20;
@@ -27,9 +29,9 @@ export const RIDE: Record<Year, { car: number; scenes: Scene[]; /** Men who must
   "1913": {
     car: 2219, there: 2, gone: (c) => c.z < AWAY_Z,
     scenes: [
-      { from: 2100, to: [2114.7, 2140.5] }, // the hall; three men bring the frame, bolt it on
+      { from: 2100, to: [2114.8, 2140.5] }, // the hall; three men bring the frame, bolt it on
       { from: 2358.7, to: [2367.2, 2375.5], lead: [26.4, 0.1] }, // two men bring the front wheels, put them on and run the nuts down
-      { from: 2697.2, to: [2704.7, 2803.6, 2811.5, 2826], lead: [9, 0.1] }, // the motor; the gang at work all round the car; dash and steering wheel: lifted, brought, set, held till it stands; and on
+      { from: 2697.2, to: [2704.7, 2803.6, 2811.5, 2821], lead: [9, 0.1] }, // the motor; the gang at work all round the car; dash and steering wheel: lifted, brought, set, held till it stands; and on, until a truck stops where he stands
       { from: 3234, to: [3234.05, 3262.2, 3263.9], lead: [20, 0.1] }, // the last work; two men take it out
     ],
   },
@@ -62,7 +64,7 @@ const BOB = 0.012, STRIDE = 0.68;
 export const WALK: readonly (readonly Step[])[] = [
   [[0, 2.5, -5.8, 0.2, 1.6, 0.85], [2.5, 2.5, -5.35, 0.15, 1.4, 0.83], [7.4, 2.45, -4.05, 0.05, 0.8, 0.72], [10.2, 2.4, -3.2, 0.05, 0.5, 0.65], [12.7, 2.4, -2.75, 0.1, 0.4, 0.6], [14.4, 2.5, -2.6, 0.3, 0.3, 0.62], [16.3, 2.75, -2.4, 0.5, 0.2, 0.65], [18, 2.75, -2.4, 0.5, 0.2, 0.65]],
   [[0, 2.75, -2.4, 0.5, 0.2, 0.65], [0.3, 2.75, -2.4, 0.5, 0.2, 0.65], [2.7, 2.98, -1.4, 0.5, 0.1, 0.65], [5.6, 3.1, -0.25, 0.5, 0, 0.62], [6.4, 3.1, -0.25, 0.5, 0, 0.62], [9.6, 2.9, -1.2, 0.4, 0.3, 0.65], [11, 2.9, -1.2, 0.4, 0.3, 0.65]],
-  [[0, 2.9, -1.2, 0.4, 0.3, 0.65], [0.8, 2.87, -1.23, 0.45, 0.4, 0.65], [5.2, 2.4, -1.95, 0.6, 0.2, 0.7], [7.4, 2.4, -1.95, 0.6, 0.1, 0.7], [10.4, 2.8, -1.1, 0.5, -0.1, 0.7], [13, 2.95, -0.55, 0.4, -0.5, 0.7], [18.4, 2.95, -0.62, 0.4, -0.45, 0.7], [20.4, 2.93, -1.5, 0.45, -0.2, 0.7], [22.5, 2.9, -2.6, 0.5, 0, 0.7], [23.5, 2.9, -2.6, 0.5, 0, 0.7]],
+  [[0, 2.9, -1.2, 0.4, 0.3, 0.65], [0.8, 2.87, -1.23, 0.45, 0.4, 0.65], [5.2, 2.4, -1.95, 0.6, 0.2, 0.7], [7.4, 2.4, -1.95, 0.6, 0.1, 0.7], [10.4, 2.8, -1.1, 0.5, -0.1, 0.7], [13, 2.95, -0.55, 0.4, -0.5, 0.7], [18.4, 2.95, -0.62, 0.4, -0.45, 0.7], [20.3, 2.93, -1.65, 0.45, -0.2, 0.7], [22.2, 2.9, -2.6, 0.5, 0, 0.7], [23.2, 2.9, -2.6, 0.5, 0, 0.7]],
   [[0, 2.9, -2.6, 0.5, 0, 0.7], [3.2, 2.9, -2.6, 0.4, 0, 0.7], [5.2, 2.95, -2.35, 0.2, 0.2, 0.7], [7, 3.15, -1.75, 0, 0.4, 0.7], [8.8, 3.4, -0.95, 0, 0.2, 0.75], [10.8, 3.56, -0.5, 0, 0, 0.8], [15, 3.56, -0.5, 0, 0, 0.8]],
 ];
 /** The values at `sec` between marks [second, ...values]: without a jump in speed, never past a mark (Fritsch and Carlson), and at rest where two marks are the same. */
@@ -187,11 +189,11 @@ export class Ride {
   constructor(private readonly hand: RideHand, readonly lapse = LAPSE) { this.warp = { "1913": new Warp(RIDE["1913"].scenes, lapse), "1914": new Warp(RIDE["1914"].scenes, lapse) }; }
   get running(): boolean { return this.w >= 0; }
   get scene(): number { return this.warp[this.year].at(this.w).scene; }
-  /** 1913 he goes on foot among the men, and they keep clear of him as of any visitor (main.ts: `guest`): where he stands now; null in 1914 and when he rises. */
-  get walker(): { x: number; z: number } | null { return this.year === "1913" && this.running && this.done < 0 ? { x: this.foot[0], z: this.foot[1] } : null; }
-  /** Where he stands at the beginning of the scene of 1913 that starts at that second of the plant: the men are there already when it is set up. */
-  foothold(sec: number): { x: number; z: number } | null { const i = this.year === "1913" ? RIDE["1913"].scenes.findIndex((s) => s.from === sec) : -1; if (i < 0) return null; const p = onFoot(i, 0); return { x: p[0], z: p[2] }; }
   /** The scene after this one, null in the last. */
+  /** 1913 he goes on foot among the men, and they keep clear of him as of any visitor (main.ts: `guest`): where he stands now; null in 1914 and when he rises. */
+  get walker(): Guest | null { return this.year === "1913" && this.running && this.done < 0 ? { x: this.foot[0], z: this.foot[1], guided: true } : null; }
+  /** Where he stands at the beginning of the scene of 1913 that starts at that second of the plant: the men are there already when it is set up. */
+  foothold(sec: number): Guest | null { const i = this.year === "1913" ? RIDE["1913"].scenes.findIndex((s) => s.from === sec) : -1; if (i < 0) return null; const p = onFoot(i, 0); return { x: p[0], z: p[2], guided: true }; }
   get next(): Scene | null { return RIDE[this.year].scenes[this.cut + 1] ?? null; }
   get plant(): number { return this.warp[this.year].at(this.w).p + this.more; }
   get rate(): number { return this.w < this.warp[this.year].end ? this.warp[this.year].at(this.w).rate : this.tail; }

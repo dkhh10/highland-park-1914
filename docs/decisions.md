@@ -10320,6 +10320,54 @@ After that the 1914 half of the ride gets another camera, because riding on the 
 **Kept in mind.** The critic misses from ride 9 the motor coming in large and close, and the longer 20x stretch past many crews.
 **Looser than before.** The test "the eye stands while the chain moves the car" now holds for the first scene only (it was three), because the visitor rides from then on.
 
+### D280: 1913, how the truck gangs' work is shown where the simulation leaves it open (2026-12-26)
+
+**Context.** Carries out D277. The simulation gives each round its men, part, stands, loading seconds and the moment each part is down (`dropT`). It has no way back to the truck, no stock, no trucks as objects, and does not say when its men are home. All choices below are estimates of the picture; crews, times and order are untouched (D108).
+**Cause of F124 (measured, ten minutes, 429 deliveries).** 72 had no truck round yet, at 223 the truck was more than 1 m from its stop, mostly held up by other trucks: the timetable had no slack for traffic.
+**Decisions.**
+1. **Timetable** (`world/stage/core/rounds.ts`): each round is planned backwards from its last stand, clear of the trucks planned before it.
+2. **The way back to the truck is not in the simulated time.** A part is therefore set down at `dropT`, or some seconds earlier when the gang could not be at the next stand in time otherwise. Where the simulation starts a gang's next round before its men can be home, the part comes later; nobody lifts what he does not stand at, and no truck rolls without its man. Numbers: `facts_cars.md`. The simulation counts the part at `dropT` in every case.
+3. **One-man parts** (tank, dash, radiator, muffler, cans): the two men take turns, one pushes, the other carries.
+4. **Rear axle:** stays where it lies. The men draw it off the truck and carry it through the empty stand; the truck leaves late.
+5. **Docks:** a fixed set of 49 trucks, 8 with a wheel rack. As many pieces as the time allows are loaded by hand, about a quarter to a third. The rest is on the truck from the moment its round begins: whoever looks at that dock just then sees it appear (F124 at the docks is smaller, not gone). Showing it only when nobody looks would leave the hand-loaded pieces lying on nothing.
+6. **Waiting crews** stand behind the car, no longer in front of it, where the trucks unload.
+**Rejected.** Moving `dropT` or adding men (simulation frozen); laying the axle nearer (it would lie in the finished cars' way, F70).
+
+- Men who walk ahead of a truck over more than 9 m keep to a free strip of the aisle beside the lanes (`walk` in plan.ts, estimate), not where the trucks stop: there they walked through the lens of the ride. At 48.2 to 48.4 s of the ride the camera stood where the truck with the fluids stops for stand 12 at its simulated time: that scene now ends at plant second 2821 instead of 2826, and the visitor walks to his place a little earlier. All limits of the ride test are unchanged and hold.
+
+### D281: 1913, trucks search their way in place and time (2026-12-27)
+
+**Cause of F141 (proven).** The timetable of a truck was made clear of the others once; when a round then began late or was held up, its times were moved and nobody looked again. Trucks went at different paces in one lane, the way home could wait only at its start, and the men behind a truck were not counted.
+**Decision.** Every way is a search over place, moment and speed (`world/stage/core/pace.ts`, `settling`, `tune`, `search` in `rounds.ts`), repeated after each hold-up, one search in a picture. In a lane who is ahead goes first; trucks with motors, frames, small parts and wheels go before others, for their operation begins seconds after the part comes. Crews, times and order of the simulation are untouched (D108).
+**Price.** Trucks wait for one another, so about twice as many parts come late as before (measured in `facts_cars.md`). The limit of the test (12 % more than 3 s late) is therefore not met; it was not loosened. Unlimited waiting was tried and dropped: after ten minutes all rounds were minutes late.
+
+### D282: parked trucks, loads in hands and the visitor are ground that men respect (2026-12-27)
+
+**Causes of F140 and F142 (proven).** Trucks, loads and the men's own kits were not obstacles; men left the file of their truck 7 m before its stop and cut through the gang that was lifting there; the motor was taken off so close to the car that its right man stood in the front wheel; gangs waited in file across the only passage behind the docks.
+**Decision.** One rule for all: the ground that a part and its carriers will need is known 5 s ahead and waiting men step off it; trucks, loads and the visitor are boxes in the way of whoever walks freely; men go ahead of their truck only over free ground; gangs that wait at the docks stand along the stock.
+
+### D283: finished cars of 1913 and the trucks in the window aisle: tried four ways, not solved (2026-12-27)
+
+**Cause of F149 (proven).** The way out at X 812.8 ft lies in the stopping place of the trucks (X 810.8), and the trucks knew nothing of the cars. What a car had waited at its stand was counted against its patience in the aisle, so it was pushed on through whatever stood there. In the turn it looked for trucks along its nose, stopped with the nose in the lane of those who go home, and they went through it.
+**Kept.** The car looks along its way; it goes over to X 814.6 where the aisle is long enough; trucks under way pull over into the stopping lane by steering (`pullOver`). The car of the opening goes first: trucks wait for it as long as it takes, and it leaves on time, because the opening may last 120 s at most and has little to spare.
+**Measured.** A visitor who goes along with one car after the other sees a truck in it for about as long as before (`facts_cars.md`). Only the deep cases, counted over the whole hall, became fewer.
+**Rejected.** Loaded trucks wait for every car: almost a third of all parts came late. Trucks wait for any car beside the visitor: they stood in its way, twice as long as before.
+**Open.** The aisle holds a car and one lane, not a car and two. In the west aisle (7.1 ft) not even that. A real cure has to keep trucks out of a stretch of aisle while a car is in it, which moves the times of the rounds.
+
+### D284: the men of the trucks bend as long as the part moves (2026-12-27)
+
+**Cause (proven).** In the clips the hips go all their way in the middle third of a phase, at 2.3 to 3.5 m/s (limit of the test 1.3), while the part rises or sinks all the time: the palms came 10 to 17 cm off it.
+**Decision.** For the men of the trucks the bend is spread over the phase (`bent`, men/timing.ts), going down to a low part and up again lasts 1.1 s, and what is missing to the grip they go down in their knees (`stoop`, men/reach.ts).
+
+### D288: the opening's visitor is a visitor (2026-12-27)
+
+In the opening of 1913 the eye walks among the men, but the choreography did not know it was there; the walking lanes only happened to miss it. Now men and trucks keep clear of it as of anybody who walks about (`Ride.walker`, `Ride.foothold`), also in the second plant that sets up the next scene.
+
+### D289: a man is never thrown out of a thing (2026-12-27)
+
+**Cause (proven).** Pushed out of a box that lay 0.27 m from the next, a man went to and fro between the two, up to 11 m/s in one picture. Now he leaves by a side that is free, and his pace, a step aside and the push together are 3.1 m/s at most (estimate). A gang read the state of its truck even when the truck was already on its next round with other men: it now reads its own round; before, the page could stop with an error there.
+
+
 ### D285: the legs of a walking man are computed, print by print (2026-12-27)
 
 **Question.** Walking was the worst flaw of the men (F144): deep knees, crossed legs, body one way and feet another.
@@ -10583,3 +10631,80 @@ Over the empty floor of 1914 the lines of 1913 return for 3 s, labelled by year,
 ### D381: films show no keys (2026-12-28)
 
 `?keys=0` hides all key hints; `tools/stage_shot.ts --story` sets it, `--keys` brings them back. The live page keeps them.
+
+### D310: 1913, a timetable for the trucks was planned ahead; on this ground it is not feasible with the finished cars (2026-12-27)
+
+**What was tried.** `core/timetable.ts` plans all rounds ahead, as a railway does: lanes in cells of 0.55 m, a quarter of a second a step, a place belongs to one truck with its gang or one pushed car. Cars are entered first, then each round whole (all stops, the way home, a dock), by the moment its first part is due. It was **never connected to the drawing** and is taken out again; it lies in commit 7ee59f95 (`core/timetable.ts`, `tools/timetable_proof.mts`). ten simulated minutes, seed 1. "Late" is more than 3 s after `dropT`; the limit of deliver.test is 12 %.
+
+| Case | Parts late | Overlap over 10 cm in 600 s |
+|---|---|---|
+| everything respected | 75.6 % | truck/truck 1.3 s, truck/car 27 s |
+| the same, no cars of the west row | 73.9 % | 1.0 s, 17 s |
+| the same, no cars at all | 23.3 % | 5.5 s |
+| no cars, any number of trucks at any dock | 10.5 % | 0.5 s |
+| trucks pass through one another, gangs always punctual, cars respected | 25.9 % | not counted |
+
+**What is short.** Not the men, not the stands: with one truck at a stand and an empty floor a workable order leaves 7.8 % late. It is the width of the aisle while a car is on its way. South of stand 35 the car goes by the wall and the pocket beside the stands stays free; from stand 36 to 49 it takes pocket and lane, and the streams from south and north meet at door D. If only trucks are planned and the cars go as they do now, a car is in a truck in 428 of 600 s.
+
+**Limits.** This is no proof for every possible plan. Rounds are planned one after the other and not changed again; a truck passes its stops once, northward, at 2.2 m/s or stands still; a car leaves as soon as its men hold it. The row with 25.9 % depends least on the order of planning. The truck/car seconds that remain in the first row are a fault of the planner, cause not looked for. Three rounds of the first row found no way at all and are missing from its share. Cost: 0.2 to 0.5 s a round, too slow for the picture loop. Speeds, work and margins in `MARKS` are `estimate`.
+
+### D311: 1913, the visitor's own car gets a way in time, and the trucks go round it (2026-12-27)
+
+**Context.** F149, F169. D310 found no plan that keeps all trucks clear of all cars. The visitor stands on one car, and its end is known a minute ahead.
+**Decision.** `core/passage.ts` looks for its way in place and time past the trucks as planned; the trucks see it as a thing with a timetable, wait, or steer over into the lane beside the stands (`aside` in `rounds.ts`). It goes first at the door once it rolls, not before. After 20 s of waiting other cars let it out. From the stand of the opening it takes the far lane.
+**Causes found on the way.** The timetable began before the men had hold of the car and took it for rolling at full pace at once; after a halt it was planned from where the car should have been; at a stand beside the door it kept another car waiting that it waited for itself.
+**Measured** (`core/test/mine.cli.ts`), seconds with a truck, load or man in it, before and after: stand 12 28.2/4.2, 16 48.0/6.8, 22 26.2/2.1, 23 38.7/6.6, 33 4.3/0.2, 40 8.7/6.6, 45 10.2/2.8; stand 4 48.3/47.0; west row, stand 85 33.0/18.6, stand 77 32.8/34.9. Not solved: the stands beside the stock, and the west row, where it also takes one to two minutes longer. All values in the code are `estimate`.
+
+### D312: 1913, the trucks are planned in steps of the plant, by a fixed amount of work (2026-12-27)
+
+The searches ran inside the picture, up to 415 ms of it. They now stop after a fixed number of places looked at (`work`, `MUCH`) at every 50 ms of plant time, so that the plant does not depend on the rate of the pictures or on the machine. A truck on its way keeps its old way for one second while a new one is looked for.
+
+### D313: 1913, trucks slow down in bends (2026-12-27)
+
+**Cause of F172.** They took bends of 90 to 180 degrees at 2.1 to 2.5 m/s in under a second. The bar is 1.65 m behind the middle and swung out faster than a man runs; the second man then stood in his way. In 100 s, 325.7 of 2719 truck seconds went by with nobody at the bar.
+**Decision.** A bend counts for as much more way as the bar goes farther there than the truck (`bend` in `rounds.ts`, factor 1.1, `estimate`). The man is given the pace of the bar and goes with it, and brings his truck home before his next round if there is time. After: 12.9 of 2725 s.
+**Price and remedy.** Parts more than 3 s late rose from 24.1 to 28.1 % in 600 s; with 8 s in hand on the first way (`IN_HAND`, `estimate`) 24.6 %. The limit of deliver.test (12 %) was missed before and is missed now.
+
+### D314: 1913, who pushed takes the nearest place at the part (2026-12-27)
+
+His mates go ahead to the next stand while he stays at the bar, but the order of F142 gave him the farthest grip: he went through two men who stood ready. From the second stand of a round on he takes the nearest place; at the first they still come behind him in file. Pairs of a truck gang nearer than 30 cm before a lift: 3.6 s to under 1.1 s in the minute from 84 s (`next` with `next`).
+
+### D315: 1913, the longer the visitor's own car stands, the less it waits for trucks (2026-12-27)
+
+Measured after D312: from some starts it never left (stand 40, 45) or stood for minutes. Trucks that waited for it stood in its way, and it put off its going again and again, because what it had waited was forgotten after half a metre and a later start always cost the same. Now the time it stood is kept, and with it overlap counts for less and delay for more. Ten cars measured from one start each arrive; it is not solved. How it goes depends on the second at which the visitor takes the car: car 2043 (stand 85) arrives when taken at 430 s and not within 220 s when taken at 515 s; car 2035 (stand 22) has something in it for 2.7 s when taken at 40 s and 13.3 s when taken at 90 s. Stand 12, taken at 290 s: 54.8 s, 14.8 s without the dearer delay, 36.2 s before D311. Two attempts; stopped.
+
+### D330: 1913, the last round of the truck work is taken out in part (2026-12-27)
+
+Taken out: planning in steps of the plant by a fixed amount of work (D312), the timetable of the visitor's own car (D311, D315) and the counting tool that tested it. The own car was helped at some stands and stopped for good at others, and pictures got slower. Kept: slower bends and the man who keeps up with the bar (D313), and the nearest place for him who pushed (D314): without them trucks rolled 238 of 2862 s with nobody at the bar in the hundred seconds from 60 s on, with them 17 of 2934 s.
+
+### D331: 1913, the search for a way costs less (2026-12-27)
+
+Trucks were the largest cost that this branch adds to a picture of 1913 in time lapse. In the search, what depends on the cell or the pace alone is worked out once; others are asked for by a plain loop; where a man stands when the part is down is remembered; kept ground is laid down in cells once. The choreography is the same: every man and truck in 1140 pictures has the same place before and after.
+
+### D332: 1913, nobody stoops faster than a man gets down (2026-12-27)
+
+Gangs who loaded in a hurry (0.76 of the usual time) had their hands 26 cm above a front axle when they should have had it. For parts that lie low the least is now 0.92 of the usual time; fewer are then loaded by hand, the rest go up unseen as before.
+
+### D333: 1913, the trucks still depend on the picture rate; the test sees it only by chance (2026-12-27)
+
+`same.test.ts` compares two moments. Compared over seven spans of 20 s, between 17 and 25 % of the truck gangs' lifts begin more than 0.4 s earlier or later at 10 or 60 pictures a second than at 30, in every variant without D312; with D312 it was 12 %, and there the test was red. So the test's green for 1913 says little about trucks. Cause: a hold lasts until the men are there, looked for once a picture, and later plans follow from it. A visitor cannot see it, for he sees one run only. Not repaired: it needs the trucks in fixed steps of the plant. Tried once: asking for the men at fixed moments, 0.1 s apart, instead of in every picture. It did not help (95 of 302 lifts apart, against 80 of 335) and is taken out.
+
+### D334: At most four steps of the choreography in one picture while time runs fast (2026-12-27)
+
+At twenty times life the choreography goes in steps of 0.1 s, so a slow picture asked for more steps in the next one, which was slower still: pictures of up to 133 ms in the time lapses of 1913, though the plant's own work is 17 ms at 60 pictures a second. Now at most four steps, or steps of 0.5 s if that is more; a slow picture takes longer steps instead of more of them.
+
+### D335: Who looks for a car of 1913 plans no trucks (2026-12-27)
+
+The way back to 1913 took 650 to 875 pictures, on `showpiece` 380 to 400. The search looks at the plant every ten seconds of its time and planned all trucks anew each time: 635 ms a look, 38 ms without trucks. About 786 cars it says the same either way. A finished car now waits at its stand at most 39 s for trucks, not 40: its men stood ready longer than `back.test.ts` allows (40 s from the search until it rolls).
+
+### D336: 1913, trucks on the way home brush what stands at the window wall: open (2026-12-28)
+
+`clear.test.ts` for 1913 is red here and green on `showpiece`: 12 rows of trucks up to 21 cm through brooms and window boards, 6 rows of men at the outermost docks. Cause of the truck rows, proven: d7580e30 moved the way home from X 815.1 to 816.1 ft, one foot nearer to the wall. With 815.4 all truck rows are gone, but other plans follow from it, and `same.test.ts` turned red (0.43 s, limit 0.4; see D333). Not taken over. With 49 trucks and 27 usable docks the outermost docks cannot be left empty either. **Corrected and closed by D384.**
+
+### D384: stage-cars joined; the trucks went into the window wall itself (2026-12-28)
+
+**Correction of D336.** The "window boards" (`backing`) are no dressing but the core of the outer wall (inner face X 818.0 ft). Turning into the way home at X 816.1 a truck's corners went up to 28 cm into the wall, its man at the docks also. Nothing could be moved out of the way. **Built.** The lane stays. Beside the wall a truck turns 0.46 m farther in and goes over to the lane on a slant (0.88 m at the turn to the docks, where the man swings out at the bar); it steers back from pulling over no harder than its corner has room; the docks end at X 815.0, not 815.5 (estimate); nobody who steps aside goes into a wall. Left out of the dressing of 1913: one bin rack at the first dock, a coat, two pails (`AWAY_1913` in `layout_dressing.py`, and by hand in `layout.json`, for the generator's inputs are not in this worktree; the baked light keeps their soft shadows). **Measured.** `clear` 1913: 19 rows before, none now. The brooms at the wall did not have to move. **Kept from both sides.** Stands and lifts of stage-pops, truck timetable of stage-cars. A man who comes late to a radiator or tank goes down first and lifts then, within the unchanged operation. **Price.** `same.test` 1913 is red with the other plans of the trucks: at 60 pictures a second three men of one truck gang are at another part of their work than at 30, place and facing equal. Presumably D333 (trucks depend on the picture rate, the test meets it by chance); not proven for this case.
+
+### D385: a man walks through the camera (2026-12-28)
+
+**Cause proven** for the fixed film camera of view 2 (X 772.5, Y 297): it stands 15 cm from the place of a man at the bar of a truck that stops there. Men with a truck in their hands are led and do not step aside; the head passed the lens at 0.19 m. The rule that hides a head nearer than 0.25 m (D296) held only for a visitor on foot. It now holds for every camera but the ride. In the guided walk no head comes nearer than 0.53 m (30 pictures a second, both years), so the fault is not proven there.

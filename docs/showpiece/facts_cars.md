@@ -174,8 +174,19 @@ The place of the part depends on the car and the phase only, so all men of a gro
 At 20 of the 50 stands of the east row the rear axle would lie in a column (12 ft pitch of the cars, 20 ft of the columns, D248); there it lies
 0.35 m farther from the car or 0.65 m nearer (E). Step 1 (both axles) lasts only 3 to 8 s in the simulation, too short for two axles by
 hand: the hands are quicker there, and the part can be on the car a little after the operation has ended. Times are not changed (D108).
-**Not shown honestly:** nobody lays a part of a kit down from the truck, because the simulation has no such work. It lies there as soon as the
-visitor does not look at the place or men stand before it (all of it nearer than 12 m, three quarters farther off, judged by points of the part itself; the test asks for 90 %), at the latest when somebody takes hold of it. A part for which the hands
+**From the truck to the stand, 1913** (`world/stage/deliver.ts`, `core/rounds.ts`; D277, D280). That truck gangs left the parts stand by stand is
+sourced (S142 p.761, S143 p.443, `facts_delivery_1913.md`); the men, the stands and the moment each part is down come from the simulation. Estimates:
+all the rest. One man carries a tank, dash, radiator, muffler or two cans, and the two of the round take turns with the truck; two an axle, a frame,
+the wheels (two each, one after the other) and the small parts (box, and pans with the irons on them); four a motor on its cradle. Pace 1.15 m/s; reach,
+grip, lift, set down and let go 0.6, 0.25, 1.1 to 2.6, 1.3 and 0.5 s, down to 0.7 of that in a hurry. Truck 1.0 to 2.5 m/s. 49 trucks, 8 with a rack.
+Not shown honestly: the simulation does not count the way back to the truck. Measured over ten minutes (423 deliveries): 153 down more than
+1 s early (at most 53 s), 59 more than 0.3 s late, 25 of these by more than 3 s, at most 31 s; the other 211 in between. About a quarter to a third of the pieces are loaded by hand; the
+rest is on the truck from the moment its round begins, also when somebody looks at that dock (D280).
+**Hands (E).** No clip exists for lifting from a deck 0.45 m high. The nearest are played: taking up from the kit (`kit_lift`), from the floor
+(`crew_floor`), a wheel from the rack as a radiator from its table (`fetch_lift_r`); arms go to the grips of `deliver.ts`. Drawn palms, 90 s of 1913:
+about 4 % more than 5 cm from their grip, at most 0.17 to 0.25 m (before the grips were set: 35 %, 0.7 m); `deliver.test.ts` holds under 5 % and 0.25 m.
+Wanted from the men's clips: one man lifting tank, dash or radiator from a low deck; two men bending to an axle; four men at a cradle.
+**Not shown honestly:** A part for which the hands
 of the gang had no time (the operation was too short, D108) does not fly to the car: it lies beside it until the same holds for both places, at most until the car gets its next part or 2 minutes have gone (E). This is a trick, flaw F47;
 `contact.cli.ts` counts it ("ON THE CAR WITHOUT HANDS"). On 23 December, with the hall's 154c5232 merged: none in 1913, none in
 1914 within 15 m of the guided walk. When the film lets the plant run on behind a dark picture (400, 78 and 95 s) nothing of what was fitted meanwhile is
@@ -242,3 +253,39 @@ unless a source is named.
 | 1913 stock at the docks | constant | none |
 
 `world/stage/cars/test/free.test.ts` watches these stocks with eleven visitors in 1914 and six in 1913 who do not look away. It is red where the last column says so.
+
+## Truck traffic and keep-clear values of 1913 (D281 to D284)
+
+All `estimate`; none is a time, crew or operation of the simulation.
+
+| What | Value | Reason |
+|---|---|---|
+| Pace of a truck out / home | 2.1 / 2.4 m/s | one pace for all in a lane; 1.3 m/s for those with time let the others run into them |
+| Truck to truck, middles side by side | 0.66 m | deck 0.58 m (plant.py) and a hand's breadth |
+| Man behind a truck to another truck | 0.48 m | half a deck and most of a man |
+| Longest wait on one way: urgent parts / others / home | 2 / 4 / 15 s | longer waits added up from round to round |
+| Extra wait of a truck for a pushed car: going home in the west aisle, or for the opening's car | 15 s | no room side by side |
+| Trucks pull over for a car from / sideways per metre ahead | 14 m / 0.22 | by steering, not on the spot |
+| Part down before its moment, if there is time | 5 s | makes good what a truck is held up |
+| Lines before and behind the docks, apart from the middle | 0.41 / 0.40 m | trucks east and west do not meet |
+| Ground kept free before a part is taken | 5 s, 0.55 m round each carrier | time to step aside at walking pace |
+| Room round the visitor for men / for trucks | 0.66 m / 0.35 m more than for another man | the man at the bar passed the eye at 0.74 m |
+| Lane of a finished car in the window aisle | X 814.6 ft | nose clear of the wall, side clear of a parked truck |
+| Patience of the men with a finished car | 40 s at the stand, 12 s in the aisle | a car that stands in the aisle blocks it |
+| Motor level with the car's side | 1.83 m from its middle | its four men fit between the wheels of two neighbours |
+| Fourth motor man waits beside his place | 0.5 m | he stood 0.26 m from the next man |
+| Going down to and up from a low part | 1.1 s | with the bend spread over it, hips under about 1.3 m/s when hurried by 0.7 |
+| Letting go of other parts | 0.65 s | the same |
+| Going down in the knees to a grip | 0.8 m/s, 0.35 m at most; up again 0.4 m/s | |
+
+Measured (before = 37098389, now = 41798bc5, the car row cc3935cf; positions and boxes of the plan, not the drawn bodies; one run each, and small changes of any value move these numbers by up to a third):
+
+| What | Before | Now |
+|---|---|---|
+| Parts more than 3 s / 10 s late, ten minutes | 45 / 17 of 477 | 94 / 52 of 481 |
+| Visitor beside one finished car after the other: truck in the car | 39 s of 381 s | 43 s of 396 s |
+| Palms of truck men more than 3 cm off the part, 90 s | not measured; 12 % before D284 | 0.6 % (d7580e30) |
+| Fastest man in one picture (s 0 to 40) | under 3.6 m/s | 3.1 m/s |
+| Truck in truck, ten minutes: aisles / docks | 480 / 70 s | 400 / 169 s |
+| One step of the choreography of 1913, median | 2.9 ms | 4.2 to 5.5 ms |
+| Longest picture of the opening, live (tools/stage_live.ts, limit 100 ms) | 67 ms (55a680ae) | 217 to 250 ms, in quick motion, on a busy Mac (e97b4244) |
