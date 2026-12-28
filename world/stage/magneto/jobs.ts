@@ -7,15 +7,15 @@ import type { Op, Track } from "./timeline";
 
 export interface Aim { p: V; f: V; n: V; hold: HoldName; /** Hold it comes from and how far it has changed. */ was: HoldName; k: number;
   /** A grip leaves this much play (rad, either way) about this axis: a hand rolls round a handle, or stands a little askew at a small part. The arm takes what bends the wrist least. */ turn: V; free: number;
-  /** Top of the wheels (m): no forearm goes lower where they lie. */ low: number; /** How far the back is bent against the clip (rad), and how much he only waits (0..1), what he looks at then, which leg bears him (-1 right .. 1 left). */ back: number; wait: number; look: V; leg: number; /** Hips to his left (m) and trunk leaning there (rad), as when he puts his weight into a push. */ hip: number; roll: number; /** Where his soles are while he steps aside: to the left of where they stand under him, and how high (m), left foot and right. */ feet: { L: [number, number]; R: [number, number] } }
-/** How he stands from this moment on. */ interface Stand { t: number; back: number; wait: number }
+  /** Top of the wheels (m): no forearm goes lower where they lie. */ low: number; /** How far the back is bent against the clip (rad), and how much he only waits (0..1), what he looks at then, which leg bears him (-1 right .. 1 left). */ back: number; wait: number; look: V; leg: number; /** Hips to his left (m) and trunk leaning there (rad), as when he puts his weight into a push. */ hip: number; roll: number; fore: number; /** Where his soles are while he steps: to the left of where they stand under him, how high and how far ahead (m), left foot and right. */ feet: { L: V; R: V } }
+/** How he stands from this moment on; `fore`: hips so far ahead (m), as when he steps up to the slide to reach over it. */ interface Stand { t: number; back: number; wait: number; fore: number }
 interface Key { t: number; turn: (t: number) => V; free: number; p: (t: number) => V; f: (t: number) => V; n: (t: number) => V; hold: HoldName; /** How high the hand rises on the way here (m). */ arch: number }
 export type Kind = "magnet" | "washer" | "bolt" | "spool";
 /** A part in a hand, from the moment it is taken to the moment it is let go; `yaw`: how it is turned (rad about the vertical) at both ends. */
 export interface Held { kind: Kind; unit: number; i: number; side: Side; t0: number; t1: number; yaw0: number; yaw1: (t: number) => number; /** One of a few taken at once: its place in the palm until `ready`, when thumb and fingers have it. */ spare?: { n: number; ready: number } }
 /** Tray of magnets: taken one after the other. */
 export interface Tool { kind: "brace" | "driver"; p: V; q: M; /** Turn of the crank, and of the whole tool about its own upright axis (rad). */ crank: number; yaw: number }
-export interface Job { L: Key[]; R: Key[]; stand: Stand[]; held: Held[]; taken: { slot: number; t: number }[]; /** Magnets gone from his tray before the picture begins. */ gone: number; tool: ((t: number) => Tool) | null }
+export interface Job { L: Key[]; R: Key[]; stand: Stand[]; held: Held[]; taken: { slot: number; t: number }[]; /** Layer of his box that lies on top when the room is first shown; each holds one motor's sixteen. */ first: number; tool: ((t: number) => Tool) | null }
 
 const ease = (x: number): number => { const k = Math.max(0, Math.min(1, x)); return k * k * k * (10 - 15 * k + 6 * k * k); }, soft = (x: number): number => { const k = Math.max(0, Math.min(1, x)); return k * k * (3 - 2 * k); };
 /** Hand over a small part: `dir` the level way its fingers point, falling by `fall`. */
@@ -25,11 +25,15 @@ export const yaw = (a: number): M => about([0, 1, 0], a);
 const MID = 0.1214;
 const UP: V = [0, 1, 0];
 /** The back against the clip (rad, estimates): line_low bends a man 60 degrees, too low to turn a crank before him; with the tool he stands over it, waiting he stands up. */
-const OVER: Record<State, { tool: number; lay: number; wait: number; /** Fingers at the near side of the wheel, before his belt. */ near: number }> = { A: { tool: -0.5, lay: -0.12, wait: -0.88, near: -0.1 }, B: { tool: -0.12, lay: -0.08, wait: -0.3, near: 0 } };
+const OVER: Record<State, { tool: number; lay: number; wait: number; /** Fingers at the near side of the wheel, before his belt. */ near: number }> = { A: { tool: -0.5, lay: -0.5, wait: -0.88, near: -0.5 }, B: { tool: -0.12, lay: -0.08, wait: -0.3, near: 0 } };
 /** The geared driver is turned so that its crank stands before his right shoulder and its T-handle lies across his left hand (rad, estimate). */
 const ASKEW = 0.62;
+/** 1913: to reach over the slide he steps up to it: hips so far ahead (m), the left foot this many times as far; how steeply the fingers go down into the trough there (rad). Estimates; in R001 the man at the first trough reaches down with one arm, the other hand on a wheel (D438). */
+const LUNGE = { hips: 0.065, foot: 2.4, fall: 1.15, /** Seconds more than the way of the hand alone takes: his back goes along. */ slow: 0.4, /** So much of the bend is planned, that he comes up at his own pace and not with a jerk when the arm needs it no more (rad). */ lean: 0.15 };
+/** Magnets lie on each other in the box (m): their thickness. */
+export const LAYER = 0.0185;
 /** How high the finger tips hang (m, estimate). */
-const HANG: Record<State, number> = { A: 0.73, B: 0.77 };
+const HANG: Record<State, number> = { A: 0.7, B: 0.73 };
 /** Where the tool stands best: to his left, ahead (m, estimate). In 1913 beyond the middle of the wheel (D396), in 1914 a little to his right, for the crank stands out that way. */
 const SPOT: Record<State, [number, number]> = { A: [0, 0.5], B: [0.02, 0.5] };
 /** So far to either side a hand goes along with a wheel (m, estimate): one that is further off he lets go, or waits for with the hand held out. */
@@ -180,14 +184,14 @@ export class Shop {
   angle(k: number, unit: number, i: number, t: number): number { return i * STEP + this.wheelYaw(unit, t) + (this.facing(k) > 0 ? Math.PI : 0); }
 
   private man(k: number): Job {
-    const { track, plan, state } = this, job: Job = { L: [], R: [], stand: [], held: [], taken: [], gone: 0, tool: null }, ops = track.ops[k], task = TASK[state][this.number[k]], south = this.facing(k) > 0, both = ["L", "R"] as const;
+    const { track, plan, state } = this, job: Job = { L: [], R: [], stand: [], held: [], taken: [], first: 0, tool: null }, ops = track.ops[k], task = TASK[state][this.number[k]], south = this.facing(k) > 0, both = ["L", "R"] as const;
     type Dir = (t: number) => { f: V; n: V };
     interface Goal { side: Side; p: (t: number) => V; dir: Dir; hold: HoldName; arch?: number; turn?: (t: number) => V; free?: number }
     const put = (g: Goal, t: number, arch = g.arch ?? 0): void => { job[g.side].push({ t, p: g.p, f: (u) => g.dir(u).f, n: (u) => g.dir(u).n, hold: g.hold, arch, turn: g.turn ?? (() => UP), free: g.free ?? (/magnet/.test(g.hold) ? 0 : 0.5) }); };
     const last = (side: Side): Key => job[side][job[side].length - 1];
     /** The hand stays where it is until t. */
     const stay = (side: Side, t: number): void => { const l = last(side); if (l && t > l.t + 1e-3) job[side].push({ ...l, t, arch: 0 }); };
-    const stand = (t: number, back: number, wait = 0): void => { const l = job.stand[job.stand.length - 1]; if (l && t < l.t + 1e-3) { l.back = back; l.wait = wait; } else job.stand.push({ t, back, wait }); }, keep = (t: number): void => { const l = job.stand[job.stand.length - 1]; if (l && t > l.t + 1e-3) job.stand.push({ ...l, t }); };
+    const stand = (t: number, back: number, wait = 0, fore = 0): void => { const l = job.stand[job.stand.length - 1]; if (l && t < l.t + 1e-3) { l.back = back; l.wait = wait; l.fore = fore; } else job.stand.push({ t, back, wait, fore }); }, keep = (t: number): void => { const l = job.stand[job.stand.length - 1]; if (l && t > l.t + 1e-3) job.stand.push({ ...l, t }); };
 
     // ---- movements one after the other, and how they share the time
     /** Where the hands are and what time it is while an operation is planned. */
@@ -211,8 +215,8 @@ export class Shop {
     };
     const calm = task.kind === "bolts" || task.kind === "both" ? OVER[state].tool : STOOP[state].set, first = task.kind === "both" ? STOOP[state].set : calm;
     /** Arms hanging; they go with his weight and his breath. */
-    const hang = (side: Side): Goal => { const s = side === "L" ? 1 : -1; return { side, hold: "open", p: (t) => { const g = this.legs(k, t).leg, b = this.breath(k, t); return [s * 0.255 + 0.035 * g, HANG[state] + 0.004 * b, 0.13 + 0.01 * Math.sin(t * 0.9 + k + s)]; }, dir: () => ({ f: unit([-s * 0.05, -1, 0.22]), n: [-s, 0, 0] }) }; };
-    const ready = (side: Side): Goal => { const s = side === "L" ? 1 : -1; return { side, hold: "open", p: () => [s * 0.21, plan.rail + 0.07, 0.36], dir: () => over([-s * 0.2, 0, 1], 0.35) }; };
+    const hang = (side: Side): Goal => { const s = side === "L" ? 1 : -1; return { side, hold: "open", p: (t) => { const g = this.legs(k, t).leg, b = this.breath(k, t); return [s * 0.24 + 0.045 * g, HANG[state] + 0.004 * b, 0.13 + 0.01 * Math.sin(t * 0.9 + k + s)]; }, dir: () => ({ f: unit([-s * 0.05, -1, 0.22]), n: [-s, 0, 0] }) }; };
+    const ready = (side: Side): Goal => { const s = side === "L" ? 1 : -1; return { side, hold: "open", p: () => [s * (state === "B" && job.tool ? 0.31 : 0.21) /* round the crank of the driver that lies there */, plan.rail + 0.07, 0.36], dir: () => over([-s * 0.2, 0, 1], 0.35) }; };
     /** Nothing to do from a to b: he straightens up and lets his arms hang until shortly before the next piece of work. */
     const pause = (a: number, b: number): void => {
       if (b - a < PAUSE) return; const T = b - a, down = Math.min(1.4, T * 0.42), up = Math.min(1.3, T * 0.3), deep = Math.min(1, T / 3.6), w = calm + (OVER[state].wait - calm) * deep; keep(a); stand(a + down + 0.05, w, 1); stand(b - up - 0.05, first + (OVER[state].wait - first) * deep, 1); stand(b + 0.05, first);
@@ -220,21 +224,21 @@ export class Shop {
     };
     const turnBy = (unit: number, t0: number, t1: number, q: number): void => { const l = this.turns.get(unit) ?? [], a = l.length ? l[l.length - 1].b : 0; l.push({ t0, t1, a, b: a - q }); this.turns.set(unit, l); };
     /** A quarter turn with both hands on the rim; `dir` -1: the other way round. */
-    const quarter = (unit: number, dir: (t: number) => number = () => 1): Beat[] => {
+    const quarter = (unit: number, dir: (t: number) => number = () => 1, far = 0.2): Beat[] => {
       const at: Record<Side, number> = { L: 0, R: 0 }; let d = 1, since = 0;
-      return [go([], { d: 0.2, also: (_, b) => { d = dir(b); since = b; const lean = Math.max(-0.5, Math.min(0.5, -2 * this.hub(k, unit, b)[0])); at.L = lean + (d > 0 ? 0.15 : 1.75); at.R = lean + (d > 0 ? -1.75 : -0.15); for (const s of both) put(rim(s, unit, at[s], 0.035, b), b); } }),
+      return [go([], { d: far, also: (_, b) => { d = dir(b); since = b; const lean = Math.max(-0.5, Math.min(0.5, -2 * this.hub(k, unit, b)[0])); at.L = lean + (d > 0 ? 0.15 : 1.75); at.R = lean + (d > 0 ? -1.75 : -0.15); for (const s of both) put(rim(s, unit, at[s], 0.035, b), b); } }),
         act(0.5, (a, b) => { turnBy(unit, a, b, d * QUARTER); for (const s of both) { put(rim(s, unit, at[s], 0, since), b); plan0[s] = last(s).p(b); } })];
     };
     const settle = (unit: number): void => { for (const s of both) plan0[s] = rim(s, unit, s === "L" ? 0.9 : -0.9).p(plan0.t); };   // where a quarter turn leaves his hands, for the planning
     const dirAt = (p: V): V => unit([p[0] * 0.35, 0, p[2]]);
-    const step = state === "B" ? (unit: number): Beat => ({ n: 0, go: true, f: (a) => { const l = this.steps[k], at = l?.length ? l[l.length - 1] : { b: 0, t1: -1e9 }, to = this.beside(k, unit, a + 1.5); if (a > at.t1 + 0.4 && Math.abs(to - at.b) > STEPS.go) this.stepTo(k, a, a + STEPS.long, at.b + Math.sign(to - at.b) * Math.min(STEPS.stride, Math.abs(to - at.b))); } }) : (): Beat => ({ n: 0, go: true, f: () => undefined });
+    const step = state === "B" ? (unit: number): Beat => ({ n: 0, go: true, f: (a) => { const l = this.steps[k], at = l?.length ? l[l.length - 1] : { b: 0, t1: -1e9 }, to = this.beside(k, unit, a + 1.5); if (a > at.t1 + 0.4 && Math.abs(to - at.b) > (Math.abs(this.wheelX(unit, a + 1.5) - this.x[k] - at.b) > 0.4 ? 0.02 : STEPS.go)) this.stepTo(k, a, a + STEPS.long, at.b + Math.sign(to - at.b) * Math.min(STEPS.stride, Math.abs(to - at.b))); } }) : (): Beat => ({ n: 0, go: true, f: () => undefined });
 
     /** Four magnets, one after the other from the tray; then one handful of bolts and washers from the trough for all four: washer on its hole, bolt through it and turned in by hand. */
     const magnets = (unit: number, list: number[], two = false): Beat[] => {
       const out: Beat[] = [], ahead: Dir = () => over([0, 0, 1], FLAT), n = list.length; let t0 = 0, a1 = 0, tray2 = (_: number): V => [0, 0, 0];
       const poles = (i: number): Goal => ({ side: "L", p: (u) => this.spot(k, unit, i, 0.157, WHEEL.magnets, u), dir: () => over([-0.7, 0, 1], 0.5), hold: "press", arch: 0.03 });
       list.forEach((i, j) => {
-        const s = slot++ % 16, tray: V = [plan.tray[0] + (7 - (s % 8) - 3.5) * 0.0505 * 0.98, plan.tray[1] + 0.0127 + 0.009, plan.tray[2] + (s >= 8 ? 0.062 : -0.062)], at = (u: number): V => this.kit(k, tray, u), laid = (u: number): V => this.spot(k, unit, i, MID, WHEEL.seat + 0.009, u), inward: Dir = (u) => { const a = this.angle(k, unit, i, u); return over([-Math.cos(a), 0, Math.sin(a)], FLAT); }; const second = two && j % 2 === 1, first2 = two && j % 2 === 0; if (!second) tray2 = at; const tray1 = tray2;
+        const no = slot++, s = no % 16, layer = Math.floor(no / 16), tray: V = [plan.tray[0] + (3.5 - (s % 8)) * plan.each, plan.tray[1] + 0.0127 + 0.009, plan.tray[2] + (s >= 8 ? plan.row : -plan.row)], at = (u: number): V => this.kit(k, add(tray, UP, -LAYER * Math.max(0, layer - job.first)), u), laid = (u: number): V => this.spot(k, unit, i, MID, WHEEL.seat + 0.009, u), inward: Dir = (u) => { const a = this.angle(k, unit, i, u); return over([-Math.cos(a), 0, Math.sin(a)], FLAT); }; const second = two && j % 2 === 1, first2 = two && j % 2 === 0; if (!second) tray2 = at; const tray1 = tray2;
         const R = (p: (u: number) => V, dir: Dir, hold: HoldName, arch = 0): Goal => ({ side: "R", p, dir, hold, arch });
         if (j) out.push(step(unit));
         // from the tray, one or, when time is short, two lying on each other
@@ -243,21 +247,25 @@ export class Shop {
           act(0.32, (_, b) => { put(R(laid, inward, "magnet"), b); job.held.push({ kind: "magnet", unit, i, side: "R", t0, t1: b, yaw0: Math.PI / 2, yaw1: (u) => this.angle(k, unit, i, u), spare: second ? { n: 0, ready: a1 + 0.25 } : undefined }); this.on.set(`${unit}:magnet:${i}`, b); }), act(0.1, (_, b) => put(R(laid, inward, "magnetOpen"), b)));
       });
       out.push(step(unit));
-      const box = (x: number): V => [plan.trough[0] + x, plan.heap + 0.012, plan.trough[2] + (state === "B" ? 0.03 : -0.04) + (((list[0] * 7) % 5) - 2) * 0.01], bolts = box(-0.1), washers = box(0.06), far: Dir = () => over([0.12, 0, 1], FALL + 0.12), T0 = { t: 0 };
+      const one = state === "A", box = (x: number): V => [plan.trough[0] + x, plan.heap + 0.012, plan.trough[2] + (state === "B" ? 0.03 : -0.04) + (((list[0] * 7) % 5) - 2) * 0.01], bolts = box(-0.1), washers = box(0.06), far: Dir = () => over([0.12, 0, 1], one ? LUNGE.fall : FALL + 0.12), T0 = { L: 0, R: 0 };
       const dip = (hold: Record<Side, HoldName>, y = 0): Goal[] => [{ side: "R", p: (u) => this.kit(k, add(bolts, UP, y), u), dir: far, hold: hold.R, arch: 0.05 }, { side: "L", p: (u) => this.kit(k, add(washers, UP, y), u), dir: far, hold: hold.L, arch: 0.05 }];
-      out.push(go(dip({ R: "looseF", L: "looseF" })), act(0.4, (_, b) => { T0.t = b; for (const g of dip({ R: "boltF", L: "washerF" })) put(g, b, 0); keep(b); stand(b + 0.7, OVER[state].near); }));
+      if (!one) out.push(go(dip({ R: "looseF", L: "looseF" })), act(0.4, (_, b) => { T0.L = T0.R = b; for (const g of dip({ R: "boltF", L: "washerF" })) put(g, b, 0); keep(b); stand(b + 0.7, OVER[state].near); }));
+      else { // over the slide with one arm and a shoulder after the other, the other hand at the wheel
+        const [bR, wL] = dip({ R: "boltF", L: "washerF" }), back1: Goal = { side: "R", p: (u) => add(this.spot(k, unit, list[0], WHEEL.bolt, WHEEL.magnets + 0.07, u), [-0.075, 0, -0.02]), dir: ahead, hold: "boltF", arch: 0.05 };
+        out.push(go([{ ...bR, hold: "looseF" }, rim("L", unit, 0.75)], { more: LUNGE.slow, also: (a, b) => { keep(a); stand(b, STOOP[state].set + LUNGE.lean, 0, LUNGE.hips); } }), act(0.3, (_, b) => { T0.R = b; put(bR, b, 0); }),
+          go([{ ...wL, hold: "looseF" }, back1], { more: LUNGE.slow }), act(0.3, (_, b) => { T0.L = b; put(wL, b, 0); keep(b); stand(b + 1, OVER[state].near); })); }
       list.forEach((i, j) => {
         const more = j < n - 1, F = more ? "F" : "", to: Dir = () => over(dirAt(this.spot(k, unit, i, WHEEL.bolt, 0, plan0.t))), spare = (b: number) => (j ? { n: j - 1, ready: b } : undefined);
         const hole = (y: number) => (u: number): V => this.spot(k, unit, i, WHEEL.bolt, WHEEL.magnets + BOLT.washer + y + BOLT.grip - BOLT.shank, u), seat = (y: number) => (u: number): V => this.spot(k, unit, i, WHEEL.bolt, WHEEL.magnets + y, u), fromLeft: Dir = () => over([-0.55, 0, 1], FALL);
         const wash = (y: number, hold: HoldName, arch = 0): Goal => ({ side: "L", p: seat(y), dir: fromLeft, hold, arch }), bolt = (y: number, hold: string, twist = 0, arch = 0): Goal => ({ side: "R", p: hole(y), dir: (u) => { const d = to(u); return { f: mv(yaw(twist), d.f), n: mv(yaw(twist), d.n) }; }, hold: hold as HoldName, arch });
         const waits: Goal = { side: "R", p: (u) => add(hole(0.06)(u), [-0.075, 0, -0.02]), dir: to, hold: `bolt${F}` as HoldName, arch: 0.03 }; let a0 = 0;
-        out.push(go([wash(0.02, `washer${F}` as HoldName, 0.04), waits], { also: (a) => { a0 = a; } }), act(0.22, (_, b) => { put(wash(0.001, `washer${F}` as HoldName), b); this.on.set(`${unit}:washer:${i}`, b); job.held.push({ kind: "washer", unit, i, side: "L", t0: T0.t, t1: b, yaw0: 0, yaw1: () => 0, spare: spare(a0 + 0.2) }); }));
+        out.push(go([wash(0.02, `washer${F}` as HoldName, 0.04), waits], { more: one && !j ? LUNGE.slow : 0, also: (a) => { a0 = a; } }), act(0.22, (_, b) => { put(wash(0.001, `washer${F}` as HoldName), b); this.on.set(`${unit}:washer:${i}`, b); job.held.push({ kind: "washer", unit, i, side: "L", t0: T0.L, t1: b, yaw0: 0, yaw1: () => 0, spare: spare(a0 + 0.2) }); }));
         const deep = { v: BOLT.started + 2 * BOLT.turn }; out.push(go([bolt(BOLT.started + 0.04, `bolt${F}`, 0, 0.01), { ...poles(i), hold: more ? "looseF" : "press" }]));
         out.push(act(0.6, (a, b) => { // through the washer, then half turn after half turn between thumb and fingers
           const s = a + (b - a) * 0.22, m = Math.max(3, Math.min(8, Math.round((b - s) / 0.34))), w = (b - s) / m, high = (deep.v = BOLT.started + (m / 2) * BOLT.turn), y = (j2: number): number => high - (j2 * (high - BOLT.started)) / m; put(bolt(high, `boltL${F}`, 0.3), s);
           for (let q = 0; q < m; q++) { const c = s + w * q; if (q) put(bolt(y(q), `boltL${F}`, 0.3), c); put(bolt(y(q + 1), `boltR${F}`, -0.3), c + w * 0.6); if (q < m - 1) put(bolt(y(q + 1) + 0.002, `loose${F}`), c + w * 0.78); } put(bolt(BOLT.started + 0.004, `loose${F}`), b);
           const turn = (u: number): number => { let r = 0; for (let q = 0; q < m; q++) r += soft((u - s - w * q) / (w * 0.6)); return -r * Math.PI; }; this.twirl.set(`${unit}:${i}`, { t0: s, t1: b - w * 0.39, turn, high, all: m * Math.PI }); this.on.set(`${unit}:bolt:${i}`, s);
-          job.held.push({ kind: "bolt", unit, i, side: "R", t0: T0.t, t1: s, yaw0: 0, yaw1: () => 0, spare: spare(a0 + 0.25) });
+          job.held.push({ kind: "bolt", unit, i, side: "R", t0: T0.R, t1: s, yaw0: 0, yaw1: () => 0, spare: spare(a0 + 0.25) });
         }));
       });
       return out;
@@ -278,49 +286,47 @@ export class Shop {
     /** Fingers round a bar that points along `bar`, as near as can be ahead of him and to `to`. */
     const round = (p: V, bar: V, to: V): Grip => { const f = unit(add(to, bar, -dot(to, bar))); return { p, f, n: [bar[1] * f[2] - bar[2] * f[1], bar[2] * f[0] - bar[0] * f[2], bar[0] * f[1] - bar[1] * f[0]], turn: bar }; };
     // the left hand on the head: over the knob of the brace, or round the T-handle, palm down
-    const headAim = (t: number): Grip => { const o = toolAt(t), up = mv(o.q, UP); return by ? { p: add(o.p, up, DRIVER.tee), f: [-Math.cos(o.yaw), 0, Math.sin(o.yaw)], n: [0, -1, 0], turn: [Math.sin(o.yaw), 0, Math.cos(o.yaw)] } : { p: add(o.p, up, BRACE.knob), f: mv(o.q, unit([-0.55, 0, 1])), n: mul(up, -1), turn: up }; };
-    const crankAim = (t: number): Grip => { const o = toolAt(t), c = Math.cos(o.crank), s = Math.sin(o.crank); return by ? round(add(o.p, mv(o.q, [-DRIVER.out, DRIVER.at + DRIVER.crank * s, -DRIVER.crank * c])), mv(o.q, [1, 0, 0]), [0, -0.25, 1]) : round(add(o.p, mv(o.q, [BRACE.crank * c, BRACE.at, -BRACE.crank * s])), mv(o.q, UP), [0.68, 0, 0.73]); };
-    /** To lift the driver and lay it down he takes it by the spindle, below the gears. */
-    const shankAim = (t: number): Grip => { const o = toolAt(t), up = mv(o.q, UP); return round(add(o.p, up, DRIVER.shank), up, [0.3, -0.5, 1]); };
+    const headAim = (t: number): Grip => { const o = toolAt(t), up = mv(o.q, UP); if (!by) return { p: add(o.p, up, BRACE.knob), f: mv(o.q, unit([-0.55, 0, 1])), n: mul(up, -1), turn: up };
+      const e = Math.max(0, Math.min(1, 1 - up[1])), g = round(add(o.p, up, DRIVER.tee), mv(o.q, [0, 0, 1]), [-Math.cos(o.yaw), 0, Math.sin(o.yaw) + 0.9 * e]); return { ...g, f: unit(add(g.f, UP, -0.35 * e)) }; };   // where it lies the T-handle stands up: the fist goes round it a little aslant, ahead and down, as the forearm comes
+    const crankAim = (t: number): Grip => { const o = toolAt(t), c = Math.cos(o.crank), s = Math.sin(o.crank), up = mv(o.q, UP), e = Math.max(0, Math.min(1, 1 - up[1])); return by ? round(add(o.p, mv(o.q, [-DRIVER.out, DRIVER.at + DRIVER.crank * s, -DRIVER.crank * c])), mv(o.q, [1, 0, 0]), /* fingers ahead over it; as the driver tips over they turn up along its shaft */ add(mul([0, -0.25, 1], 1 - e), up, e)) : round(add(o.p, mv(o.q, [BRACE.crank * c, BRACE.at, -BRACE.crank * s])), mv(o.q, UP), [0.68, 0, 0.73]); };
     const on = (side: Side, g: (t: number) => Grip, hold: HoldName, arch = 0): Goal => ({ side, p: (u) => g(u).p, dir: (u) => g(u), hold, arch, turn: (u) => g(u).turn, free: 0.9 });
-    const HEAD = on("L", headAim, by ? "bar" : "knob"), CRANK = on("R", crankAim, by ? "crank" : "bar"), TAKE = by ? on("R", shankAim, "spindle") : CRANK;
-    /** Off the end of the crank's handle, the way it points: so hand and sleeve do not go through it. */
-    const OFF: Goal = { ...on("R", crankAim, "open"), p: (u) => add(crankAim(u).p, crankAim(u).turn, -0.11) };
-    /** Bolts run down one after the other; between two groups of four the wheel is turned on with the free hand. The right hand fetches the tool and lays it down; the left is on its head only while it stands upright. */
+    const HEAD = on("L", headAim, by ? "bar" : "knob"), CRANK = on("R", crankAim, by ? "crank" : "bar");
+    /** Bolts run down one after the other; between two groups of four the wheel is turned on with the free hand. Both hands take the tool where it lies, the left by its head and the right by the handle of its crank, and neither lets go before it lies there again: no tool is ever in the air by itself, and no handle turns without its fist (D439). */
     const bolts = (unit: number, count: number, turns: number): Beat[] => {
       const out: Beat[] = [], rest = (u: number): V => this.kit(k, plan.rest, u), tip = (i: number, y: number) => (u: number): V => this.spot(k, unit, i, WHEEL.bolt, WHEEL.magnets + BOLT.washer + BOLT.head + this.bolt(unit, i, u).rise - 0.0058 + spec.tip + y, u);
       /** Straight above where it lies, higher than the wheels. */
       const above = (u: number): V => { const r = rest(u); return [r[0] + 0.02, plan.rail + WHEEL.magnets + LIFT[state], r[2] + (by ? 0.14 : -0.03)]; }, tool = (t: number, p: (t: number) => V, flat = 0, arch = 0): void => { tk.push({ t, p, flat, yaw: flat ? 0 : askew, arch }); };
-      const free: Goal = by ? { side: "L", p: () => [0.37, plan.rail + 0.05, 0.4], dir: () => over([-0.2, 0, 1], 0.45), hold: "open", arch: 0.03 } : rim("L", unit, 0.8), mine = new Set<number>(); let i = 0, lead = 0;
-      out.push(step(unit), go([{ ...TAKE, hold: "open", p: (u) => { const r = rest(u); return by ? [r[0] + DRIVER.shank, r[1], r[2]] : [r[0] + BRACE.at, r[1], r[2] - BRACE.crank]; }, arch: 0.05 }, free], { also: (a, b) => { job.R.pop(); put({ ...TAKE, hold: "open", arch: 0.05 }, b); tool(a, rest, 1); tool(b, rest, 1); keep(a); stand(b, back.lay); } }), act(0.15, (_, b) => put(TAKE, b)));
-      out.push(go([], { d: 0.45, more: 0.45, also: (a, b) => { const w = b - a; lead = this.lie(k, unit, Math.min(4, count), b, b + 4, 0, mine).first; i = lead; tool(a, rest, 1); tool(a + w * 0.3, above, 1); tool(a + w * 0.78, tip(i, by ? 0.035 : 0.07)); tool(b, tip(i, 0.012)); put(TAKE, b); stay("L", a + w * 0.45); put({ ...HEAD, arch: 0.05 }, b); keep(a); stand(b, back.tool); } }));
-      const grasp = (): void => { // the handle of the crank, taken from its end
-        if (by) out.push(go([], { d: 0.22, also: (a, b) => { put({ ...OFF, arch: 0.02 }, a + (b - a) * 0.6); put(CRANK, b); put(HEAD, b); tool(b, tip(i, 0.012)); } })); };
-      grasp();
+      const mine = new Set<number>(), flat = lay(0, 1), lying = (p: V) => (u: number): V => add(rest(u), mv(flat, p)), both2 = (b: number, open = false, arch = 0): void => { for (const g of [HEAD, CRANK]) put(open ? { ...g, hold: "open", arch } : g, b); }, c0 = Math.cos(start), s0 = Math.sin(start); let i = 0, lead = 0;
+      out.push(step(unit), go([{ ...HEAD, hold: "open", p: lying([0, by ? DRIVER.tee : BRACE.knob, 0]) }, { ...CRANK, hold: "open", p: lying(by ? [-DRIVER.out, DRIVER.at + DRIVER.crank * s0, -DRIVER.crank * c0] : [BRACE.crank * c0, BRACE.at, -BRACE.crank * s0]) }], { also: (a, b) => { job.L.pop(); job.R.pop(); both2(b, true, 0.05); tool(a, rest, 1); tool(b, rest, 1); keep(a); stand(b, back.lay); } }), act(0.18, (_, b) => both2(b)));
+      out.push(go([], { d: 0.45, more: by ? 0.45 : 0.85, also: (a, b) => { const w = b - a; lead = this.lie(k, unit, Math.min(4, count), b, b + 4, 0, mine).first; i = lead; tool(a, rest, 1); tool(a + w * (by ? 0.3 : 0.42), above, 1); tool(a + w * 0.78, tip(i, by ? 0.035 : 0.07)); tool(b, tip(i, 0.012)); both2(b); keep(a); stand(b, back.tool); } }));
       for (let j = 0; j < count; j++) {
-        if (j && j % 4 === 0) { let dir = 1, best = 0, psi = 0, since = 0; const n = Math.min(4, count - j), high = (u: number): V => add(this.hold0(k, unit, u), UP, tip(i, 0.035)(u)[1]);
-          out.push(step(unit), go([], { d: 0.38, also: (a, b) => { // off the crank by its end, then down to the rim
-            const [p, q] = [1, -1].map((d) => this.lie(k, unit, n, b + 1, b + 4, -d * QUARTER, mine)); dir = q.cost < p.cost - 1e-6 ? -1 : 1; best = (dir > 0 ? p : q).first; const w = b - a; since = b; psi = this.near(k, unit, b, dir); put({ ...OFF, hold: "open" }, a + w * 0.35); put(rim("R", unit, psi, 0, b), b); tool(a + w * 0.6, high); tool(b, high); put(HEAD, b); } }),
+        if (by && j && j % 4 === 0) { // the wheel goes on by a quarter with the tool, which stands on the bolt just run down: both hands stay on it
+          const n = Math.min(4, count - j); out.push(step(unit), act(0.55, (a, b) => { const [p, q] = [1, -1].map((d) => this.lie(k, unit, n, b + 1, b + 4, -d * QUARTER, mine)), h = this.hub(k, unit, b), a0 = this.angle(k, unit, i, a), away = (d: number): number => Math.max(...[0.25, 0.5, 0.75, 1].map((s) => Math.max(0, h[2] - WHEEL.bolt * Math.sin(a0 - d * QUARTER * s) - 0.66))), /* not round the far side, where his arm would be up */ dir = q.cost + 3 * away(-1) < p.cost + 3 * away(1) - 1e-6 ? -1 : 1; lead = (dir > 0 ? p : q).first; turnBy(unit, a, b, dir * QUARTER); this.led.push({ unit, t0: a, t1: b, k }); tool(b, tip(i, 0)); both2(b); })); }
+        else if (j && j % 4 === 0) { let dir = 1, best = 0, psi = 0, since = 0; const n = Math.min(4, count - j), high = (u: number): V => add(this.hold0(k, unit, u), UP, tip(i, 0.035)(u)[1]);
+          out.push(step(unit), go([], { d: 0.38, also: (a, b) => { // off the crank and down to the rim; the left hand keeps the brace, which is one stiff piece
+            const [p, q] = [1, -1].map((d) => this.lie(k, unit, n, b + 1, b + 4, -d * QUARTER, mine)); dir = q.cost < p.cost - 1e-6 ? -1 : 1; best = (dir > 0 ? p : q).first; const w = b - a; since = b; psi = this.near(k, unit, b, dir); put(rim("R", unit, psi, 0, b), b); tool(a + w * 0.6, high); tool(b, high); put(HEAD, b); } }),
             act(0.5, (a, b) => { turnBy(unit, a, b, dir * QUARTER); put(rim("R", unit, psi, 0, since), b); put(HEAD, b); tool(b, high); }),
-            go([], { d: 0.38, also: (a, b) => { const w = b - a; lead = best; i = lead % 16; put(OFF, a + w * 0.68); put(CRANK, b); put(HEAD, b); tool(a + w * 0.2, high); tool(b, tip(i, 0.012)); } })); }
+            go([], { d: 0.38, also: (a, b) => { const w = b - a; lead = best; i = lead % 16; put(CRANK, b); put(HEAD, b); tool(a + w * 0.2, high); tool(b, tip(i, 0.012)); } })); }
         else if (j) out.push(step(unit));
-        out.push(act(j % 4 ? 0.3 : 0.12, (a, b) => { i = (lead + (j % 4)) % 16; mine.add(i); tool(b, tip(i, 0), 0, j % 4 ? 0.02 : 0); put(CRANK, b); put(HEAD, b); }),
+        out.push(act(j % 4 || (by && j) ? 0.3 : 0.12, (a, b) => { i = (lead + (j % 4)) % 16; mine.add(i); tool(b, tip(i, 0), 0, j % 4 || (by && j) ? 0.02 : 0); put(CRANK, b); put(HEAD, b); }),
           act(by ? 0.62 : 1.35, (a, b) => { const most = by ? 3 : 8, revs = Math.max(2, Math.min(most, Math.floor((b - a) * RATE[kind]))); this.down.set(`${unit}:${i}`, [a, b]); cranks.push({ t0: a, t1: b, revs }); tool(b, tip(i, 0)); put(CRANK, b); put(HEAD, b); }));
       }
-      if (by) out.push(go([], { d: 0.25, also: (a, b) => { put(OFF, a + (b - a) * 0.4); put(TAKE, b); put(HEAD, b); tool(b, tip(i, 0)); } }));
-      out.push(go([], { d: 0.45, more: 0.45, also: (a, b) => { const w = b - a; mine.forEach((q) => this.worked(unit).add(q)); tool(a + w * 0.24, tip(i, by ? 0.035 : 0.07)); tool(a + w * 0.72, above, 1); tool(b, rest, 1); put(TAKE, b); put(HEAD, a + w * 0.12); put({ ...free, arch: 0.04 }, a + w * 0.7); keep(a); stand(b, back.lay); } }), act(0.12, (_, b) => put({ ...TAKE, hold: "open" }, b)));
-      for (let q = 0; q < turns; q++) { out.push(...quarter(unit, (t) => this.onward(k, unit, t))); settle(unit); }
+      out.push(go([], { d: 0.45, more: by ? 0.45 : 1.1, also: (a, b) => { const w = b - a; mine.forEach((q) => this.worked(unit).add(q)); tool(a + w * (by ? 0.24 : 0.16), tip(i, by ? 0.035 : 0.07)); tool(a + w * (by ? 0.72 : 0.58), above, 1); tool(b, rest, 1); both2(b); keep(a); stand(b, back.lay); } }), act(0.06, (_, b) => both2(b, true)));
+      out.push(go([], { d: 0, also: (_, b) => { for (const s of both) plan0[s] = last(s).p(b); } }));
+      for (let q = 0; q < turns; q++) { out.push(...quarter(unit, (t) => this.onward(k, unit, t), by || q ? 0.2 : 0.9)); settle(unit); }
       out.push({ n: 0, go: true, f: (a) => { keep(a); stand(a + 0.6, back.tool); } }); return out;
     };
     /** Supports of the magnets: small brass spools set on the holes of the rim, two at a time in each hand. */
     const spools = (unit: number, first0: number, count: number, turns: number): Beat[] => {
       const out: Beat[] = [], each = 2, trips = Math.max(0, Math.ceil(count / (2 * each)));
       for (let j = 0; j < trips; j++) {
-        if (j) { out.push(...quarter(unit)); settle(unit); } out.push(step(unit)); const T0 = { t: 0 };
-        const src = (s: Side, y: number): Goal => { const g = s === "L" ? 1 : -1, p: V = [plan.trough[0] - 0.05 + g * 0.055 + ((j * 3) % 4) * 0.01, plan.heap + 0.012 + y, plan.trough[2] + (state === "B" ? 0.03 : 0) + (j % 3) * 0.01]; return { side: s, p: (u) => this.kit(k, p, u), dir: () => over([-g * 0.15, 0, 1], FALL + 0.1), hold: "looseF", arch: 0.05 }; };
-        out.push(go(both.map((s) => src(s, 0))), act(0.35, (_, b) => { T0.t = b; both.forEach((s) => put({ ...src(s, 0), hold: "boltF" }, b, 0)); }));
+        if (j) { out.push(...quarter(unit)); settle(unit); } out.push(step(unit)); const T0 = { L: 0, R: 0 };
+        const src = (s: Side, y: number): Goal => { const g = s === "L" ? 1 : -1, p: V = [plan.trough[0] - 0.05 + g * 0.055 + ((j * 3) % 4) * 0.01, plan.heap + 0.012 + y, plan.trough[2] + (state === "B" ? 0.03 : 0) + (j % 3) * 0.01]; return { side: s, p: (u) => this.kit(k, p, u), dir: () => over([-g * 0.15, 0, 1], state === "A" ? LUNGE.fall : FALL + 0.1), hold: "looseF", arch: 0.05 }; };
+        if (state === "B") out.push(go(both.map((s) => src(s, 0))), act(0.35, (_, b) => { T0.L = T0.R = b; both.forEach((s) => put({ ...src(s, 0), hold: "boltF" }, b, 0)); }));
+        else { const g1 = rim("R", unit, -0.7), back1: Goal = { side: "L", p: (u) => add(this.hub(k, unit, u), [0.1, WHEEL.magnets + 0.08, -0.06]), dir: () => over([-0.3, 0, 1]), hold: "boltF", arch: 0.05 };
+          out.push(go([src("L", 0), g1], { more: LUNGE.slow, also: (a, b) => { keep(a); stand(b, STOOP[state].set + LUNGE.lean, 0, LUNGE.hips); } }), act(0.3, (_, b) => { T0.L = b; put({ ...src("L", 0), hold: "boltF" }, b, 0); }), go([src("R", 0), back1], { more: LUNGE.slow }), act(0.3, (_, b) => { T0.R = b; put({ ...src("R", 0), hold: "boltF" }, b, 0); keep(b); stand(b + 1.5, STOOP[state].set); })); }
         for (let e = 0; e < each; e++) { if (e) out.push(step(unit)); const F = e ? "" : "F", put1 = (s: Side, y: number, hold: string, arch = 0): Goal => { const g = s === "L" ? 1 : -1, i = first0 + j * 2 * each + (s === "L" ? e : 2 + e); return { side: s, p: (u) => this.spot(k, unit, i + 0.5, WHEEL.hole, WHEEL.rim + 0.009 + y, u), dir: () => over([-g * 0.45, 0, 1]), hold: hold as HoldName, arch }; }; let a0 = 0;
-          out.push(go(both.map((s) => put1(s, 0.025, `bolt${F}`, 0.03)), { also: (a) => { a0 = a; } }), act(0.32, (_, b) => { both.forEach((s) => { put(put1(s, 0, `bolt${F}`), b); const i = first0 + j * 2 * each + (s === "L" ? e : 2 + e); job.held.push({ kind: "spool", unit, i, side: s, t0: T0.t, t1: b, yaw0: 0, yaw1: () => 0, spare: e ? { n: e - 1, ready: a0 + 0.2 } : undefined }); this.on.set(`${unit}:spool:${i}`, b); }); }), act(0.12, (_, b) => both.forEach((s) => put(put1(s, 0.02, `loose${F}`), b)))); }
+          out.push(go(both.map((s) => put1(s, 0.025, `bolt${F}`, 0.03)), { more: state === "A" && !e ? 2 * LUNGE.slow : 0, also: (a) => { a0 = a; } }), act(0.32, (_, b) => { both.forEach((s) => { put(put1(s, 0, `bolt${F}`), b); const i = first0 + j * 2 * each + (s === "L" ? e : 2 + e); job.held.push({ kind: "spool", unit, i, side: s, t0: T0[s], t1: b, yaw0: 0, yaw1: () => 0, spare: e ? { n: e - 1, ready: a0 + 0.2 } : undefined }); this.on.set(`${unit}:spool:${i}`, b); }); }), act(0.12, (_, b) => both.forEach((s) => put(put1(s, 0.02, `loose${F}`), b)))); }
       }
       for (let q = 0; q < turns; q++) { out.push(...quarter(unit, (t) => this.onward(k, unit, t))); settle(unit); }
       if (!count) out.push(...feel(unit)); return out;
@@ -335,8 +341,8 @@ export class Shop {
       else if (task.kind === "both") play([...align(o.unit, T * 0.3), ...bolts(o.unit, task.count, task.turns)], t0, t1);
       else play([step(o.unit), ...spools(o.unit, task.from, task.count, task.turns)], t0, t1);
     };
-    let slot = k % 3; job.gone = slot; const tooled = task.kind === "bolts" || task.kind === "both"; if (tooled) { tk.push({ t: -1e6, p: (u) => this.kit(k, plan.rest, u), flat: 1, yaw: 0, arch: 0 }); job.tool = toolAt; }
-    job.stand.push({ t: -1e6, back: back.wait, wait: 1 }); for (const s of both) put(hang(s), -1e6);
+    let slot = 0; const tooled = task.kind === "bolts" || task.kind === "both"; if (tooled) { tk.push({ t: -1e6, p: (u) => this.kit(k, plan.rest, u), flat: 1, yaw: 0, arch: 0 }); job.tool = toolAt; }
+    job.stand.push({ t: -1e6, back: back.wait, wait: 1, fore: 0 }); for (const s of both) put(hang(s), -1e6);
     if (state === "B" && ops.length) { this.steps[k] = [{ t0: -1e9, t1: -1e9 + 1, a: 0, b: this.beside(k, ops[0].unit, ops[0].start + 2) }]; }
 
     // ---- the day, one piece after the other. `free`: he has nothing to do since then
@@ -355,36 +361,39 @@ export class Shop {
         keep(free); stand(s.t0, Math.max(first, PUSH.bent)); keep(s.t1); if (!job.tool && l[n + 1] && l[n + 1].t0 - s.t1 < PAUSE) stand(s.t1 + 0.6, first); this.stepTo(k, s.t0, s.t1, -this.facing(k) * PUSH.step); this.stepTo(k, s.t1 + 0.05, s.t1 + PUSH.back, 0); free = s.t1;
       });
     }
-    pause(free, 1e6); return job;
+    pause(free, 1e6); job.first = Math.floor(job.taken.filter((q) => q.t < SHOWN[state][0]).length / 16); return job;
   }
   /** That quarter of the rim which stays nearest to where the right hand works easily, a little to his right before him. */
   private near(k: number, unit: number, t: number, dir: number): number { const [x, , z] = this.hub(k, unit, t); let best = 0, low = Infinity; for (let p = -2.6; p < 1; p += 0.05) { let c = 0; for (let j = 0; j <= 4; j++) { const w = p + (dir * QUARTER * j) / 4; c += (x + WHEEL.r * Math.sin(w) + 0.14) ** 2 + (z - WHEEL.r * Math.cos(w) - 0.42) ** 2; } if (c < low) { low = c; best = p; } } return best; }
+  /** Wheels turned with the driver: it stands on a bolt, both hands on it. */
+  readonly led: { unit: number; t0: number; t1: number; k: number }[] = [];
   /** Bolts still between thumb and fingers: turned in by hand. */
   readonly twirl = new Map<string, { t0: number; t1: number; turn: (t: number) => number; high: number; /** How far he turns it in all (rad). */ all: number }>();
   /** Where the tool is held while the wheel is turned under it. */
   private hold0(k: number, unit: number, t: number): V { const h = this.hub(k, unit, t); return [Math.max(0.05, Math.min(0.2, h[0] + 0.1)), 0, h[2] - 0.02]; }
 
-  /** Which leg bears him (-1 right .. 1 left): he changes over every five to nine seconds, in about a second. `lift`: how far the change has come, for the foot that eases off. */
-  private legs(k: number, t: number): { leg: number; u: number; to: number } { const c = 7 + 2 * hash(k, 3), x = t / c + hash(k, 1), i = Math.floor(x), start = 0.5 * hash(k, i), u = Math.max(0, Math.min(1, ((x - i - start) * c) / 1.1)), to = i % 2 ? 1 : -1; return { leg: to * (2 * ease(u) - 1), u, to }; }
-  /** What he looks at while he waits: mostly the next wheel, now and then the man before him, or the work ahead of him; every two to three seconds something else. In his own axes. */
+  /** Which leg bears him (-1 right .. 1 left): he changes over every five to seven seconds, in about a second. `lift`: how far the change has come, for the foot that eases off. */
+  private legs(k: number, t: number): { leg: number; u: number; to: number } { const c = 5 + 2 * hash(k, 3), x = t / c + hash(k, 1), i = Math.floor(x), start = 0.5 * hash(k, i), u = Math.max(0, Math.min(1, ((x - i - start) * c) / 1.1)), to = i % 2 ? 1 : -1; return { leg: to * (2 * ease(u) - 1), u, to }; }
+  /** What he looks at while he waits: the wheel that comes next, the face of the man nearest to him, or up the line to where the wheels come from; up for three to four seconds, and in between two seconds at the wheel, so that he never looks at one thing twice running. In his own axes. */
   private glance(k: number, t: number): V {
-    const c = 2.6, x = t / c + hash(k, 5), i = Math.floor(x), f = this.facing(k), next = (): number => { if (this.state === "A") return this.x[k] - this.plan.gap / 2; const o = this.track.ops[k].find((q) => q.start > t); return o ? Math.max(this.x[k] - 1.3, Math.min(this.x[k] + 1.3, this.wheelX(o.unit, t))) : this.x[k] - 0.8; };
-    const at = (j: number): V => { const h = hash(k + 7, j), X = h < 0.55 ? next() : h < 0.8 ? this.x[Math.max(0, k - 1)] : this.x[k] + 0.25; return [(X - this.place(k, t)) * -f, this.plan.rail + (h < 0.55 ? 0.03 : h < 0.8 ? 0.3 : 0.0), this.plan.stand - (h >= 0.55 && h < 0.8 && this.state === "A" ? 0.3 : 0)]; };
-    return mix(at(i - 1), at(i), ease(((x - i) * c) / 0.55));
+    const c = 5.6, low = 1.9, y = t / c + hash(k, 5), m0 = Math.floor(y), v = (y - m0) * c, i = 2 * m0 + (v < low ? 0 : 1), since = v < low ? v : v - low, f = this.facing(k), Z = this.plan.stand, mate = this.x.reduce((m, X, j) => (j !== k && (m < 0 || Math.abs(X - this.x[k]) < Math.abs(this.x[m] - this.x[k])) ? j : m), -1), next = (): number => { if (this.state === "A") return this.x[k] - this.plan.gap / 2; const o = this.track.ops[k].find((q) => q.start > t); return o ? Math.max(this.x[k] - 1.3, Math.min(this.x[k] + 1.3, this.wheelX(o.unit, t))) : this.x[k] - 0.8; };
+    const at = (j: number): V => { const n = (((j + (k & 1 ? 0 : 2)) % 4) + 4) % 4, own = (X: number, y: number, z: number): V => { const l = (X - this.place(k, t)) * -f; return [l, y, Math.max(z, 0.75 * Math.abs(l))]; }; return n % 2 === 0 ? own(next(), this.plan.rail + 0.03, Z) : n === 1 ? own(this.x[mate], 1.52, this.facing(mate) === f ? 0.05 : 2 * Z) : own(this.x[k] - 3.2, this.plan.rail + 0.35, Z); };
+    return mix(at(i - 1), at(i), ease(since / (0.55 + 0.35 * hash(k, i))));
   }
   /** His breath (-1..1). */
   breath(k: number, t: number): number { return Math.sin((2 * Math.PI * t) / (3.6 + 0.6 * hash(k, 9)) + 6 * hash(k, 2)); }
   /** How much of his weight is in a push now (-0.4: he sets himself for it .. 1). */
   private weight(k: number, t: number): number { for (const s of this.shoves[k] ?? []) { if (s.t0 - 0.35 > t) break; if (t > s.t1 + PUSH.back) continue; const d = s.t1 - s.t0; return t < s.t0 ? -0.4 * ease((t - s.t0 + 0.35) / 0.35) : t < s.t0 + 0.55 * d ? -0.4 + 1.4 * ease((t - s.t0) / (0.55 * d)) : 1 - ease((t - s.t0 - 0.55 * d) / (0.45 * d + PUSH.back)); } return 0; }
   /** His back, and whether he only waits. Then he shifts his weight from leg to leg, breathes, and looks along the line to where the next wheel comes from. */
-  standing(k: number, t: number): Pick<Aim, "back" | "wait" | "look" | "leg" | "feet" | "hip" | "roll"> {
+  standing(k: number, t: number): Pick<Aim, "back" | "wait" | "look" | "leg" | "feet" | "hip" | "roll" | "fore"> {
     const l = this.jobs[k].stand; let a = 0, b = l.length - 1; while (a < b) { const m = (a + b + 1) >> 1; if (l[m].t <= t) a = m; else b = m - 1; } const K = l[a], N = l[Math.min(l.length - 1, a + 1)], s = N.t > K.t ? ease((t - K.t) / (N.t - K.t)) : 0, wait = K.wait + (N.wait - K.wait) * s;
-    const { leg, u, to } = this.legs(k, t), feet: Aim["feet"] = { L: [0, 0], R: [0, 0] }, free = to > 0 ? "R" : "L", out = to > 0 ? -1 : 1;
+    const { leg, u, to } = this.legs(k, t), feet: Aim["feet"] = { L: [0, 0, 0], R: [0, 0, 0] }, free = to > 0 ? "R" : "L", out = to > 0 ? -1 : 1;
     // the leg that eases off is set a little further out, the other comes back under him
-    if (wait > 0) { const e = ease(u); feet[free] = [0.045 * out * e * wait, 0.018 * Math.sin(Math.PI * u) * wait]; feet[to > 0 ? "L" : "R"] = [-0.045 * out * (1 - e) * wait, 0]; }
+    if (wait > 0) { const e = ease(u); feet[free] = [0.045 * out * e * wait, 0.018 * Math.sin(Math.PI * u) * wait, 0]; feet[to > 0 ? "L" : "R"] = [-0.045 * out * (1 - e) * wait, 0, 0]; }
     const q = this.stepOf(k, t); if (q && t < q.t1 && t > q.t0) { // first the foot on the side he goes to, then the other
-      const v0 = (t - q.t0) / (q.t1 - q.t0), way = (q.b - q.a) * -this.facing(k); (["L", "R"] as const).forEach((s) => { const v = Math.max(0, Math.min(1, 2 * v0 - ((s === "L") === way > 0 ? 0 : 1))); feet[s] = [feet[s][0] + way * (ease(v) - ease(v0)), feet[s][1] + 0.035 * Math.sin(Math.PI * v)]; }); }
-    const w = this.weight(k, t); return { feet, back: K.back + (N.back - K.back) * s - (0.006 + 0.012 * wait) * this.breath(k, t) + 0.08 * Math.max(0, w), wait, leg, hip: 0.04 * w, roll: 0.13 * w, look: wait > 0 ? this.glance(k, t) : [0, this.plan.rail, this.plan.stand] };
+      const v0 = (t - q.t0) / (q.t1 - q.t0), way = (q.b - q.a) * -this.facing(k); (["L", "R"] as const).forEach((s) => { const v = Math.max(0, Math.min(1, 2 * v0 - ((s === "L") === way > 0 ? 0 : 1))); feet[s] = [feet[s][0] + way * (ease(v) - ease(v0)), feet[s][1] + 0.035 * Math.sin(Math.PI * v), 0]; }); }
+    const fore = K.fore + (N.fore - K.fore) * s; if (fore) feet.L = [feet.L[0], feet.L[1] + (K.fore === N.fore ? 0 : 0.03 * Math.sin(Math.PI * s)), LUNGE.foot * fore];   // the left foot goes ahead under the slide
+    const w = this.weight(k, t); return { feet, fore, back: K.back + (N.back - K.back) * s - (0.006 + 0.012 * wait) * this.breath(k, t) + 0.08 * Math.max(0, w), wait, leg, hip: 0.04 * w, roll: 0.13 * w, look: wait > 0 ? this.glance(k, t) : [0, this.plan.rail, this.plan.stand] };
   }
   aim(k: number, side: Side, t: number): Aim {
     const l = this.jobs[k][side]; let a = 0, b = l.length - 1; while (a < b) { const m = (a + b + 1) >> 1; if (l[m].t <= t) a = m; else b = m - 1; } const K = l[a], N = l[Math.min(l.length - 1, a + 1)], u = N.t > K.t ? (t - K.t) / (N.t - K.t) : 0, s = soft(u);
