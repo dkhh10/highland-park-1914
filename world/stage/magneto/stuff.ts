@@ -36,8 +36,8 @@ export class Stuff {
     shop.jobs.forEach((j) => { if (!j.tool) { s.tools.push(null); s.cranks.push(null); return; } const g = new THREE.Group(), c = new THREE.Group(), mesh = (p: Piece, to: THREE.Object3D, y = 0) => { if (!p.geo.index?.count && !p.geo.getAttribute("position").count) return; const m = new THREE.Mesh(p.geo, p.mat); m.position.y = y; m.castShadow = m.receiveShadow = true; m.frustumCulled = false; to.add(m); }; still.forEach((p) => mesh(p, g)); turning.forEach((p) => mesh(p, c, state === "A" ? 0 : -DRIVER.at)); if (state === "B") c.position.y = DRIVER.at; g.add(c); scene.add(g); s.tools.push(g); s.cranks.push(c); });
     return s;
   }
-  /** From a man's own axes to the shop. */
-  world(k: number, p: V): V { const f = this.shop.facing(k); return [this.shop.x[k] - f * p[0], p[1], f * (PLAN[this.state].stand - p[2])]; }
+  /** From a man's own axes to the shop: at the moment t, or, without one, for what lies at his place. */
+  world(k: number, p: V, t?: number): V { const f = this.shop.facing(k); return [(t === undefined ? this.shop.x[k] : this.shop.place(k, t)) - f * p[0], p[1], f * (PLAN[this.state].stand - p[2])]; }
   /** Wheels are drawn from here to here along the line (m). */
   span: [number, number] = [0, 0];
   /** Where the parts are now: also what the tests look at. */
@@ -57,14 +57,14 @@ export class Stuff {
       const south = shop.facing(k) > 0 ? Math.PI : 0, task = j.taken.length > 0; if (task) { const c = this.world(k, P.tray); many.tray.add(c[0], c[1], c[2], south); for (let s = j.gone; s < 16; s++) { const got = j.taken.find((x) => x.slot === s); if (got && t >= got.t) continue; const p = this.world(k, [P.tray[0] + (3.5 - (s % 8)) * 0.0495, P.tray[1] + 0.0127, P.tray[2] + (s >= 8 ? 0.062 : -0.062) + MAG.x]); many.magnet.add(p[0], p[1], p[2], Math.PI / 2 + south); } }
       { const c = this.world(k, P.trough); many.trough.add(c[0], c[1], c[2], south); many.heap.add(c[0], c[1] + RAISE, c[2], south); }
       for (const h of j.held) if (t >= h.t0 && t < h.t1) {
-        inHand.add(`${h.unit}:${h.kind}:${h.i}`); const c = men[k][h.side].tcp, u = (t - h.t0) / (h.t1 - h.t0), s = u * u * (3 - 2 * u), a = h.yaw0 + near(h.yaw1(t) - h.yaw0) * s + south; let p = this.world(k, c);
+        inHand.add(`${h.unit}:${h.kind}:${h.i}`); const c = men[k][h.side].tcp, u = (t - h.t0) / (h.t1 - h.t0), s = u * u * (3 - 2 * u), a = h.yaw0 + near(h.yaw1(t) - h.yaw0) * s + south; let p = this.world(k, c, t);
         if (h.kind === "magnet") { p = [p[0] - MAG.x * Math.cos(a), p[1] - MAG.y, p[2] + MAG.x * Math.sin(a)]; many.magnet.add(p[0], p[1], p[2], a); }
         else if (h.kind === "bolt") { p = [p[0], p[1] - BOLT.grip, p[2]]; many.bolt.add(p[0], p[1], p[2], a); }
         else if (h.kind === "washer") { if (h.side === "R") p = [p[0], p[1] - 0.0055, p[2]]; many.washer.add(p[0], p[1] - 0.0008, p[2], a); }
         else if (h.i < CLAMP) many.spool.add(p[0], p[1] - 0.008, p[2], a); else { many.clamp.add(p[0], p[1] - 0.003, p[2], a); many.screw.add(p[0], p[1] - 0.0126, p[2], a); }
         this.seen.push({ kind: h.kind, unit: h.unit, i: h.i, p, held: k });
       }
-      const g = this.tools[k]; if (g && j.tool) { const o = j.tool(t), p = this.world(k, o.p), m = o.q as M; g.position.set(...p); g.quaternion.setFromRotationMatrix(new THREE.Matrix4().set(m[0], m[1], m[2], 0, m[3], m[4], m[5], 0, m[6], m[7], m[8], 0, 0, 0, 0, 1)); g.quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), south)); if (this.state === "A") this.cranks[k]!.rotation.y = o.crank; else { g.quaternion.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI / 2)); this.cranks[k]!.rotation.z = o.crank; } }
+      const g = this.tools[k]; if (g && j.tool) { const o = j.tool(t), p = this.world(k, o.p, t), m = o.q as M; g.position.set(...p); g.quaternion.setFromRotationMatrix(new THREE.Matrix4().set(m[0], m[1], m[2], 0, m[3], m[4], m[5], 0, m[6], m[7], m[8], 0, 0, 0, 0, 1)); g.quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), south)); if (this.state === "A") this.cranks[k]!.rotation.y = o.crank; else { g.quaternion.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI / 2)); this.cranks[k]!.rotation.z = o.crank; } }
     });
     const [lo, hi] = this.span, piles = this.piles ? this.piled(t) : null;
     for (const u of shop.units) {

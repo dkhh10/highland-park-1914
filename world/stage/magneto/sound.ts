@@ -25,7 +25,7 @@ export class Clatter {
     if (!(t1 > t0) || t1 - t0 > 3) return; const { shop, place } = this;
     const say = (h: Omit<Hit, "t">, y: number, reach: number): void => { const [x, z] = toWorld(place, h.x, h.z); if (Math.hypot(x - ear.x, z - ear.z) < reach) out.sounds.push({ delay: 0, shot: h.shot, level: SHOTS[h.shot].level + h.gain + (((h.who * 37 + h.x * 91) % 1) - 0.5) * SHOTS[h.shot].spread, x, y, z, soft, who: h.who }); };
     let a = 0, b = this.hits.length; while (a < b) { const m = (a + b) >> 1; if (this.hits[m].t <= t0) a = m + 1; else b = m; } for (; a < this.hits.length && this.hits[a].t <= t1; a++) say(this.hits[a], shop.plan.rail, 22);
-    shop.jobs.forEach((j, k) => { if (!j.tool) return; const u = j.tool(t0).crank / Math.PI, v = j.tool(t1).crank / Math.PI; if (Math.floor(u) !== Math.floor(v)) say({ shot: "brace", gain: GAIN.crank, x: shop.x[k], z: shop.facing(k) * 0.1, who: k }, shop.plan.rail + 0.2, 16); });
+    shop.jobs.forEach((j, k) => { if (!j.tool) return; const u = j.tool(t0).crank / Math.PI, v = j.tool(t1).crank / Math.PI; if (Math.floor(u) !== Math.floor(v)) say({ shot: "brace", gain: GAIN.crank, x: shop.place(k, t1), z: shop.facing(k) * 0.1, who: k }, shop.plan.rail + 0.2, 16); });
     if (shop.state === "B") { const v = shop.track.speed; if (Math.floor((v * t0) / PITCH) !== Math.floor((v * t1) / PITCH)) for (const x of this.ends) { say({ shot: "link", gain: GAIN.chain, x, z: 0, who: 900 }, 0.8, 40); say({ shot: "linkdrop", gain: GAIN.chain, x, z: 0, who: 900 }, 0.8, 40); } }
   }
 }

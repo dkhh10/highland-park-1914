@@ -4,7 +4,7 @@
 import type { Track } from "./timeline";
 import type { State } from "./plan";
 
-/** Seconds of the plant in the files; then the visitor's time begins again with a short darkening. */
+/** Seconds of the plant in the files; the visitor sees SHOWN of them (jobs.ts), then his time begins again with a short darkening. */
 export const LONG = 600;
 interface Packed { state: State; seconds: number; stations: string[]; side: number[]; speed: number; ops: number[][]; steps: number[]; chain: number[] }
 const ms = (v: number): number => Math.round(v * 1000);

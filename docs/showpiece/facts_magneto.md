@@ -27,8 +27,12 @@ All 29 stations of 1913 and 14 of 1914. Source ids: `docs/sources.md`; `magneto.
 | Sides of the men in 1914 | `magneto.B.stations.side_14`, low confidence |
 | Place of the magnet tray, of the laid-down tool, how full a trough is | within reach of the man |
 | 1914: tray and trough on his own side of the line | carried over from 1913 |
-| In 1913 the braced bolts are those across the wheel from the man | there the crank clears his coat |
-| Postures, how far a back bends, where the head turns | solved so that both wrists reach the work |
+| Which bolts a man takes, and which way he turns the wheel | so that the tool stands clear of his coat and face; the next to those already down (D417) |
+| Crank of the geared driver: circle 6 in wide | MTM crank table by diameter (D416) |
+| One hand fetches the tool and lays it down; where it lies | no source; clear of the wheels (D417) |
+| Waiting: hands down, weight on one leg | after about 1.7 s without work (D418) |
+| 1914: men step up to 0.25 m along between two wheels | follows where the simulation has them work (D418) |
+| Postures, how far a back bends, where the head turns | solved from the joints of trunk and arms, outside the own body, clear of tool and wheels (D415) |
 | Place of the room, end walls, racks, benches, stock, distance of the line from the windows (12 ft) | six bays of the same building as the hall (20 ft bays, 12 ft clear); where the line stood is not known (D407) |
 | Crates with a pile of wheels at both ends | how wheels came to the line and left it is not known; so none appears or is gone (D412) |
 | Clamps set like supports, brass screws with them, loading and inspecting as hands on the rim | no movement of their own yet (D410) |
@@ -39,4 +43,4 @@ All 29 stations of 1913 and 14 of 1914. Source ids: `docs/sources.md`; `magneto.
 
 ## 3. Known gaps
 
-The arms of the men at the cranks and of the geared drivers (F188 to F190) are repaired elsewhere. The record lasts 600 s, then the picture cuts back. The men look at nothing but their work. No output or labour figure is shown.
+The arms at cranks and drivers (F188 to F190) are rebuilt (D415); an independent critic has not yet confirmed it. The room shows 600 s of 1913 and seconds 120 to 475 of 1914, then the picture cuts back. The feet of a man at work stand still while the chain carries his wheel past him. The men look at nothing but their work. No output or labour figure is shown.

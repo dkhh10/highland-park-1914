@@ -9,19 +9,19 @@ import { createHall } from "../hall/index";
 import { skin } from "../core/pipeline";
 import { Many, material, pieces } from "./assets";
 import { Crew, toWorld, type Place } from "./crew";
-import { Shop } from "./jobs";
+import { SHOWN, Shop } from "./jobs";
 import { Clatter } from "./sound";
 import type { ScoreOut } from "../audio/score";
 import { PLAN, type State } from "./plan";
 import { ends, FEED, OUT } from "./stations";
 import { CHAIN, Stuff } from "./stuff";
-import { LONG, unpack } from "./tracks";
+import { unpack } from "./tracks";
 
 export const STATE: Record<Year, State> = { "1913": "A", "1914": "B" };
 /** The room in the frame of the hall (m): layout.py. */
 const FT = 0.3048, LINE = 806 * FT, SOUTH = -223.3 * FT, NORTH = -343.3 * FT, MIDDLE = (SOUTH + NORTH) / 2;
 /** Moment (s of the plant) at which a visitor finds the line. */
-export const OPENS: Record<Year, number> = { "1913": 24, "1914": 31 };
+export const OPENS: Record<Year, number> = { "1913": 24, "1914": 131 };
 /** Where a visitor comes in, with the whole line before him and the men who set magnets nearest, and what he looks at: along the line from the man named, across it, height (m). */
 const DOOR: Record<Year, { man: number; at: [number, number]; look: [number, number, number] }> = { "1913": { man: 3, at: [-2.6, 2.1], look: [0.5, 0, 0.95] }, "1914": { man: 3, at: [-0.9, 1.75], look: [0.9, -0.2, 0.95] } };
 
@@ -85,20 +85,20 @@ export class Room {
   async warm(draw: () => Promise<unknown>): Promise<void> { const y = this.year; await this.ready(); for (const q of [y === "1913" ? "1914" : "1913", y] as const) { await this.turn(q); for (let i = 0; i < 2; i++) { this.update(0, 0); await draw(); } } }
   async turn(y: Year): Promise<void> { const l = await this.line(y); this.year = y; for (const q of ["1913", "1914"] as const) if (this.now[q]) this.now[q]!.group.visible = q === y; this.hall.setYear(y); l.crew.cut(); }
   /** Year and moment, given from outside. */
-  async show(y: Year, seconds: number): Promise<void> { await this.turn(y); this.t[y] = Math.max(0, Math.min(LONG - 1, seconds)); }
+  async show(y: Year, seconds: number): Promise<void> { await this.turn(y); this.t[y] = Math.max(SHOWN[STATE[y]][0], Math.min(SHOWN[STATE[y]][1] - 1, seconds)); }
 
   /** `rate`: seconds of the plant to one of the visitor, 0 while it is paused. */
   update(dt: number, rate: number): void {
-    const l = this.now[this.year]!, e = this.c.camera.position; let t = this.t[this.year] + dt * rate; this.jumped = false; if (t > LONG - 3) { t = OPENS[this.year]; this.jumped = true; l.crew.cut(); } this.before = this.jumped ? t : this.t[this.year]; this.soft = rate > 1.5; this.t[this.year] = t;
+    const l = this.now[this.year]!, e = this.c.camera.position; let t = this.t[this.year] + dt * rate; this.jumped = false; if (t > SHOWN[STATE[this.year]][1] - 3) { t = OPENS[this.year]; this.jumped = true; l.crew.cut(); } this.before = this.jumped ? t : this.t[this.year]; this.soft = rate > 1.5; this.t[this.year] = t;
     const f = this.heads(); l.crew.hidden = (k) => Math.hypot(f[k][0] - e.x, f[k][1] - e.z) < 0.42 && e.y < 2; l.crew.pose(t, e); l.stuff.show(t, l.crew.men.map((m) => m.solved)); for (const w of l.wheels) w.o.rotation.z = (l.shop.track.speed * t * w.k) % (2 * Math.PI);
     this.hall.update({ year: this.year } as never);
   }
   /** The sounds of this picture, for the engine of the page. */
   sound(out: ScoreOut, ear: { x: number; z: number }): void { out.empty = false; this.now[this.year]!.clatter.add(this.before, this.t[this.year], out, ear, this.soft); }
   /** Middle of every man's head as he bends over his work (world x, z; good to about 0.1 m). */
-  private heads(): [number, number][] { const l = this.now[this.year]!; return l.shop.x.map((x, k) => toWorld(l.place, x, l.shop.facing(k) * (PLAN[STATE[this.year]].stand - 0.24))); }
+  private heads(): [number, number][] { const l = this.now[this.year]!; const t = this.t[this.year]; return l.shop.x.map((_, k) => toWorld(l.place, l.shop.place(k, t), l.shop.facing(k) * (PLAN[STATE[this.year]].stand - 0.24))); }
   /** What the visitor walks round: the men and their heads. */
-  bodies(): Body[] { const l = this.now[this.year]!, h = this.heads(), z = PLAN[STATE[this.year]].stand; return l.shop.x.flatMap((x, k): Body[] => { const [X, Z] = toWorld(l.place, x, l.shop.facing(k) * (z + 0.12)); return [{ id: `m${k}`, x: X, z: Z }, { id: `m${k}/head`, x: h[k][0], z: h[k][1], of: `m${k}` }]; }); }
+  bodies(): Body[] { const l = this.now[this.year]!, h = this.heads(), z = PLAN[STATE[this.year]].stand; const t = this.t[this.year]; return l.shop.x.flatMap((_, k): Body[] => { const [X, Z] = toWorld(l.place, l.shop.place(k, t), l.shop.facing(k) * (z + 0.12)); return [{ id: `m${k}`, x: X, z: Z }, { id: `m${k}/head`, x: h[k][0], z: h[k][1], of: `m${k}` }]; }); }
   blockers(): WalkBlocker[] { return [...this.hall.blockers!(), ...this.now[this.year]!.box]; }
   /** Place and look of who comes in (world m, rad). */
   entry(y: Year = this.year): { x: number; z: number; yaw: number; pitch: number } { const d = DOOR[y]; return this.beside(d.man, d.at[0], d.at[1], d.look); }

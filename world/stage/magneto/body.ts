@@ -46,7 +46,7 @@ function trunk(F: Frame, joints: V[], wrists: Record<Side, V>, hands: V[], long:
   const most = long * 0.95 + 0.045, least = long * 0.56, over = (e: number): number => (e > 0.03 ? e : e < -0.03 ? 0 : ((e + 0.03) ** 2) / 0.12), beyond = (x: number, m: number): number => Math.max(0, Math.abs(x) - m);
   const rest = (v: Stand): number[] => {
     const f = moved(F, joints, v), l = len(sub(f.s.L, wrists.L)), r = len(sub(f.s.R, wrists.R));
-    return [6 * over(l - most), 6 * over(r - most), 5 * over(least - l), 5 * over(least - r), ...hands.map((h) => 4 * over(0.3 - len(sub(f.head, h)))), 0.25 * (v[0] - stoop), 0.12 * (v[1] - calm[0] * 0.7), 0.3 * v[2], 1.5 * Math.max(0, v[0] - limits[1]), 1.5 * Math.min(0, v[0] - limits[0]), 1.5 * beyond(v[1], 0.5), 1.5 * beyond(v[2], 0.25), 1.1 * (v[3] - sway), 1.6 * v[4], 6 * beyond(v[3], 0.07), 6 * beyond(v[4], 0.05)];
+    return [6 * over(l - most), 6 * over(r - most), 5 * over(least - l), 5 * over(least - r), ...hands.map((h) => 4 * over(0.32 - len(sub(f.head, h)))), 0.25 * (v[0] - stoop), 0.12 * (v[1] - calm[0] * 0.7), 0.3 * v[2], 1.5 * Math.max(0, v[0] - limits[1]), 1.5 * Math.min(0, v[0] - limits[0]), 1.5 * beyond(v[1], 0.5), 1.5 * beyond(v[2], 0.25), 1.1 * (v[3] - sway), 1.6 * v[4], 6 * beyond(v[3], 0.07), 6 * beyond(v[4], 0.05)];
   };
   const v: Stand = [stoop, 0, 0, sway, 0]; for (let n = 0; n < 9; n++) {
     const r = rest(v), J = v.map((_, i) => { const w = [...v]; w[i] += 1e-3; return rest(w).map((x, q) => (x - r[q]) / 1e-3); }), d = hinge(5, (i, j) => J[i].reduce((z, q, m) => z + q * J[j][m], 0) + (i === j ? 2e-3 : 0), J.map((x) => x.reduce((z, q, m) => z + q * r[m], 0)));
@@ -66,7 +66,7 @@ function way(F: Frame, s: Side, a: Aim, off: V, bones: [number, number]): Way {
   const cost = (g: { f: V; w: V }, E: V, r: number, q: number): number => {
     const fore = unit(sub(g.w, E)), bend = Math.acos(Math.max(-1, Math.min(1, dot(fore, g.f)))), e = inChest(F, E), m = inChest(F, mix(S, E, 0.65)), h = inChest(F, mix(E, g.w, 0.5)), half = mix(E, g.w, 0.4);
     const lying = (p: V): number => soft((a.low + 0.05 - p[1]) / 0.03) * Math.max(0, Math.min(1, (p[2] - 0.12) / 0.1));
-    return soft((bend - 0.45) / 0.3) + (r / 1.1) ** 2 + 0.35 * q * q + soft((ARM + 0.015 - outside(e)) / 0.018) + soft((ARM - outside(m)) / 0.022) + soft((ARM + 0.01 - outside(h)) / 0.018) + soft((E[1] - S[1] + 0.09) / 0.065) + soft((0.02 - sg * e[0] + 0.1) / 0.05) + soft((0.19 - len(sub(half, F.head))) / 0.03) + lying(E) + lying(half) + lying(add(mix(E, g.w, 0.8), [0, 1, 0], 0.02));
+    return soft((bend - 0.45) / 0.3) + (r / 1.1) ** 2 + 0.35 * q * q + soft((ARM + 0.015 - outside(e)) / 0.018) + soft((ARM + 0.018 - outside(m)) / 0.018) + soft((ARM + 0.015 - outside(h)) / 0.018) + soft((E[1] - S[1] + 0.09) / 0.065) + soft((0.02 - sg * e[0] + 0.1) / 0.05) + soft((0.19 - len(sub(half, F.head))) / 0.03) + lying(E) + lying(half) + lying(add(mix(E, g.w, 0.8), [0, 1, 0], 0.02));
   };
   let sum = 1e-300, R = 0, Q = 0; const rolls = a.free > 0.02 ? 6 : 0, all: [number, number, number][] = []; let low = Infinity;
   for (let i = -rolls; i <= rolls; i++) { const r = rolls ? (a.free * i) / rolls : 0, g = at(r), E = ring(g.w); for (let q = -1.8; q <= 1.81; q += 0.2) { const c = cost(g, E(q), r, q); all.push([c, r, q]); low = Math.min(low, c); } }
@@ -96,6 +96,7 @@ export function work(D: Float32Array, rows: number, body: string, aims: Record<S
   let v: Stand = [stoop, 0, 0, sway, 0]; for (let n = 0; n < 3; n++) { const G = n ? moved(F, joints, v) : null, w = {} as Record<Side, V>; for (const s of sides) w[s] = G ? way(G, s, aims[s], off[s], bones).w : palmFor(s, off[s], aims[s].p, aims[s].f, unit(add(aims[s].n, aims[s].f, -dot(aims[s].n, aims[s].f)))); v = trunk(F, joints, w, hands, long, mix(calm, [0, 0, 0], wait), stoop, sway, limits); }
   const pitch = v[0]; if (wait) v[2] -= 0.05 * wait * leg;   // over the leg that bears him, the trunk leans back to the other side
   // hips to the side and ahead: the legs lean from their soles, all above goes along
+  for (const [s, hip] of [["L", 13], ["R", 37]] as const) { const [x, y] = aims.L.feet[s]; if (x || y) for (const b of under(hip)) for (let e = row(b); e < row(b) + 4; e++) { const one = e === row(b) + 3 ? 1 : 0, h = one - D[e + 4] / hips[1]; D[e] += x * h; D[e + 4] += y * h; } }   // a step: the sole goes, the hip stays
   for (const b of LEGS) for (let e = row(b); e < row(b) + 4; e++) { D[e] += (v[3] / hips[1]) * D[e + 4]; D[e + 8] += (v[4] / hips[1]) * D[e + 4]; } for (const b of HIPS) { D[row(b) + 3] += v[3]; D[row(b) + 11] += v[4]; }
   TRUNK.forEach((l, i) => rotate(D, rows, l, turnOf(v, i), i ? at(D, row(i), J[i]) : add(hips, [v[3], 0, v[4]])));
   // he looks at his hands, and along the line while he waits

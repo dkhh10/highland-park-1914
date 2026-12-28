@@ -10603,3 +10603,22 @@ The table's 21.2 in was tried with the men turned by 26 degrees. The bodies almo
 ### D414: entry for the story and films (2026-12-28)
 
 `room.show(year, seconds)` sets year and moment, `room.beside(man, along, across, look)` gives a place and a look by the line itself, `room.update(dt, rate)` moves time on; the camera belongs to whoever draws. The story is not changed.
+
+### D415: a man's joints decide how he works at a tool (2026-12-28)
+
+**Cause, measured on the old state.** 1913: the clip bent the man 60 degrees, his face 6 cm over the brace; for an arm of 0.49 m only 0.12 to 0.20 m were left between shoulder and wrist, so the elbow folded up to 176 degrees and lay 14 cm inside his trunk. 1914: crank at mouth height, wrist bent up to 175 degrees. The old solver kept elbows off a fixed line, not off the bent trunk, and gave wrists no limit.
+**Decision.** The trunk (bend, turn, side bend, hips) is solved first, so that both shoulders stand where an arm is neither too short nor folded; then the elbow and the play of the hand in its grip, against joints, trunk, head and wheels. The turn of the upper arm beyond 0.8 rad is mostly left to the elbow, or the sleeve is wrung at the shoulder. `arms.test.ts` holds thirteen limits (elbow 130, wrist 72 degrees and so on, `estimate` from common ranges of motion). The old state failed 24 of its first 30 cases.
+
+### D416: the driver's crank turns in a circle 6 in wide (2026-12-28)
+
+MTM's crank table goes by diameter; the asset had taken 6 in as the radius. The arm of the mesh is shortened when it is loaded (`SHORTER`), the asset file is unchanged.
+
+### D417: the tool is fetched with one hand, and the next bolts join those that are down (2026-12-28)
+
+The right hand fetches the tool and lays it down, the left is on its head only while it stands upright; tools lie where no wheel waits (`estimate`). Which open bolts a man takes, and which way he turns the wheel for the next man, is chosen so that the tool stands before him; always next to bolts that are down, so none is left out. Replaces the fixed numbers of D396; how many bolts, by whom and in what time stays with the simulation.
+
+### D418: waiting with hands down; the men of 1914 step along; what the room shows (2026-12-28)
+
+Whoever has nothing to do for about 1.7 s lets his hands down, straightens up and stands on one leg. **Test changed openly:** the back's range of 30 degrees now holds only while he works, 45 with a tool; new is a limit of 160 degrees a second.
+In the simulation of 1914 the men take up their wheels ever further down the chain: 0.85 m before the middle of their places at the start of the 600 s record, 0.85 m behind it at the end. Men with one fixed place reached beside themselves. The room now shows seconds 120 to 475, where this drift is small; places are the middle of that stretch, and between two wheels a man steps up to 0.25 m along (a man with a tool to his left only). Tray, trough and tool stay. An earlier moment asked for in 1914 becomes second 120. The simulation is unchanged.
+The film paths are in `tools/magneto_film.sh`; at the hands, head and hands are in the picture together.

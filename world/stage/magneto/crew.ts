@@ -34,7 +34,7 @@ export class Crew {
   pose(t: number, eye: { x: number; z: number }): void {
     const { crowd, shop, state, place } = this, plan = PLAN[state]; if (t !== this.last) this.pace = Math.min(1, Math.max(0, t - this.last)); this.last = t; crowd.begin();
     shop.jobs.forEach((_, k) => {
-      const { n, c } = this.cast[k], out = this.outs[c.outfit], body = out[0].body, clip = plan.body as "line_low", ph = t / CLIPS[clip].seconds + n * 0.137, z = shop.facing(k) * plan.stand, [X, Z] = place ? toWorld(place, shop.x[k], z) : [shop.x[k], z], d = Math.hypot(X - eye.x, Z - eye.z), turn = (shop.facing(k) > 0 ? Math.PI : 0) + (place?.yaw ?? 0);
+      const { n, c } = this.cast[k], out = this.outs[c.outfit], body = out[0].body, clip = plan.body as "line_low", ph = t / CLIPS[clip].seconds + n * 0.137, z = shop.facing(k) * plan.stand, [X, Z] = place ? toWorld(place, shop.place(k, t), z) : [shop.place(k, t), z], d = Math.hypot(X - eye.x, Z - eye.z), turn = (shop.facing(k) > 0 ? Math.PI : 0) + (place?.yaw ?? 0);
       const slot = crowd.put(body, out[1], { x: X, y: 0, z: Z, heading: 0, scale: 1, lx: 0, lz: 0 }, [{ clip, phase: ph, w: 1 }], faceOf(n, t, clip, this.face), c.tints, d < 14), rows = slot * crowd.stride * 4;
       const step = this.step(d), pose = (at: number): Solved => {
         let calm: V = [0, 0, 0]; for (let j = -4; j <= 4; j++) for (const s of ["L", "R"] as const) { const p = shop.aim(k, s, at + j * 0.16).p; calm = [calm[0] + p[0] / 18, calm[1] + p[1] / 18, calm[2] + p[2] / 18]; }

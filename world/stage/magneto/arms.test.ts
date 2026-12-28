@@ -10,7 +10,7 @@ import { looksFor } from "../men/looks";
 import { ARM_BONES, ARMS } from "../men/palm";
 import { Crew } from "./crew";
 import { add, cross, dot, len, mix, mul, mv, sub, unit, WHEEL, type Side, type V } from "./hand";
-import { Shop } from "./jobs";
+import { SHOWN, Shop } from "./jobs";
 import { JOINTS } from "./joints";
 import { BRACE, DRIVER, FIRST, MEN, PLAN, SECONDS, type State } from "./plan";
 import { ends } from "./stations";
@@ -32,8 +32,7 @@ const LIMITS = {
 } as const;
 type Name = keyof typeof LIMITS;
 
-// 1914, whole line: before about 100 s the simulation brings the wheels up to 0.85 m beside the men, who have one fixed place each; not measured here, an open fault (D418)
-describe.each([["A", "seven men", 7.6, 31.4], ["B", "seven men", 23, 45], ["A", "whole line", 24, 34], ["B", "whole line", 122, 140]] as const)("arms at the tool, state %s, %s", (state: State, which, from, to) => {
+describe.each([["A", "seven men", 7.6, 31.4], ["B", "seven men", 23, 45], ["A", "whole line", 24, 34], ["B", "whole line", 121, 146]] as const)("arms at the tool, state %s, %s", (state: State, which, from, to) => {
   const q = loadScenarioFiles(`magneto_${state}`), all = which === "whole line", track = all ? ends(unpack(JSON.parse(readFileSync(resolve(import.meta.dirname, `../../../assets/stage/magneto/track_${state}.json`), "utf8")))) : record(state, q.scenario, q.tables, FIRST[state], MEN, SECONDS), shop = new Shop(state, track), P = PLAN[state], men = shop.jobs.map((j, k) => (j.tool ? k : -1)).filter((k) => k >= 0);
   const worst: Record<number, Partial<Record<Name, [number, number, string]>>> = {}, still: string[] = [];
   it("is measured", () => {
@@ -54,7 +53,7 @@ describe.each([["A", "seven men", 7.6, 31.4], ["B", "seven men", 23, 45], ["A", 
           // turn of the upper arm about its own length against the chest, from the rest pose: what wrings the sleeve at the shoulder
           { const a0 = unit(sub([...A.elbow] as V, [...A.shoulder] as V)), side0 = unit(cross(a0, [0, 1, 0])), ob = at(B.upper, [0, 0, 0]), s2 = sub(at(B.upper, side0), ob), a1 = d, s3: V = [dot(s2, X[0]), dot(s2, X[1]), dot(s2, X[2])], ax = cross(a0, a1), l = len(ax), an = Math.atan2(l, dot(a0, a1)), n = l > 1e-6 ? mul(ax, 1 / l) : [1, 0, 0] as V, c1 = Math.cos(an), s4 = Math.sin(an), r = add(add(mul(side0, c1), cross(n, side0), s4), n, dot(n, side0) * (1 - c1)); note("twist", Math.abs(Math.atan2(dot(cross(r, s3), a1), dot(r, s3))) * DEG, s); }
           note("elbow to trunk", outside(e), s); note("upper arm to trunk", outside(chest(mix(S, E, 0.7))), s); note("forearm to trunk", Math.min(outside(chest(mix(E, W, 0.35))), outside(chest(mix(E, W, 0.7))), outside(chest(W))), s); note("hand to head", len(sub(solved[s].tcp, head)), s);
-          for (const j of [0, 0.25, 0.5, 0.75]) { const p = mix(E, W, j); for (const unitId of shop.units) { const x = (shop.wheelX(unitId, t) - shop.x[k]) * -f; if (!(Math.abs(x - p[0]) < 0.3)) continue; const r = Math.max(0, Math.hypot(p[0] - x, p[2] - P.stand) - WHEEL.r), y = Math.max(0, p[1] - P.rail - WHEEL.magnets); if (p[1] > P.rail - 0.02) note("forearm over wheels", Math.hypot(r, y), s); } }
+          for (const j of [0, 0.25, 0.5, 0.75]) { const p = mix(E, W, j); for (const unitId of shop.units) { const x = (shop.wheelX(unitId, t) - shop.place(k, t)) * -f; if (!(Math.abs(x - p[0]) < 0.3)) continue; const r = Math.max(0, Math.hypot(p[0] - x, p[2] - P.stand) - WHEEL.r), y = Math.max(0, p[1] - P.rail - WHEEL.magnets); if (p[1] > P.rail - 0.02) note("forearm over wheels", Math.hypot(r, y), s); } }
           const free = mix(E, W, 0.92); [Math.min(apart(E, free, foot, state === "A" ? o.p : end), apart(E, free, state === "A" ? add(o.p, up, 0.2) : foot, end)), apart(E, free, handle[0], handle[1]), apart(E, free, tee[0], tee[1])].forEach((v, i) => note("tool to forearm", v, s + " " + ["shaft", "crank", "head"][i]));
         }
       }
@@ -67,8 +66,12 @@ describe.each([["A", "seven men", 7.6, 31.4], ["B", "seven men", 23, 45], ["A", 
     for (const o of track.ops[at13]) if (!o.push && o.start > 0) for (let i = 0; i < 16; i++) { const r = shop.bolt(o.unit, i, o.end + 0.1).rise; if (r > 1e-4) left.push(`wheel ${o.unit} bolt ${i}`); }
     expect(left).toEqual([]);
   });
+  it("the wheel in work is before its man all the time the room shows", () => {
+    const [a, b] = all ? SHOWN[state] : [from, to], off: string[] = []; track.ops.forEach((l, k) => l.forEach((o) => { if (!o.push) for (let t = Math.max(a, o.start + 1); t < Math.min(b, o.end); t += 0.5) { const d = Math.abs(shop.wheelX(o.unit, t) - shop.place(k, t)); if (d > 0.45) { off.push(`station ${shop.number[k]} ${t.toFixed(0)} s ${d.toFixed(2)} m`); break; } } }));
+    expect(off).toEqual([]);
+  });
   it("whoever has nothing to do for two seconds lets his hands down", () => {
-    track.ops.forEach((l, k) => l.forEach((o, i) => { const next = l[i + 1]; if (!next || next.push || next.start - o.end < 2 || next.start > SECONDS) return; const t = (o.end + next.start) / 2 + 0.1; for (const s of ["L", "R"] as Side[]) { const p = shop.aim(k, s, t).p; if (p[1] > 0.88 || p[2] > 0.2) still.push(`station ${shop.number[k]} ${s} at ${t.toFixed(1)} s, ${p[1].toFixed(2)} m high`); } }));
+    track.ops.forEach((l, k) => l.forEach((o, i) => { const next = l[i + 1]; if (!next || next.push || next.start - o.end < 2 || next.start > (all ? 160 : SECONDS) || o.end < SHOWN[state][0] * +all) return; const t = (o.end + next.start) / 2 + 0.1; for (const s of ["L", "R"] as Side[]) { const p = shop.aim(k, s, t).p; if (p[1] > 0.88 || p[2] > 0.2) still.push(`station ${shop.number[k]} ${s} at ${t.toFixed(1)} s, ${p[1].toFixed(2)} m high`); } }));
     if (process.env.ARMS_LOG && still.length) appendFileSync(process.env.ARMS_LOG, `${state} ${which} idle: ${still.join("; ")}\n`); expect(still).toEqual([]);
   });
 });
