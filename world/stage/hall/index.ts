@@ -80,6 +80,7 @@ export function createHall(): StageModule & { stats(): { draws: number; tris: nu
       glb.updateMatrixWorld(true);
       glb.traverse((o) => { if ((o as THREE.Mesh).isMesh) { const m = o as THREE.Mesh; m.matrix.copy(m.matrixWorld); m.matrixAutoUpdate = false; node.set(m.name.replace(/[._]?L(\d)$/, ".L$1"), m); } });
       for (const y of ["1913", "1914"] as Year[]) {
+        await new Promise((r) => setTimeout(r)); // a page that already shows another place draws in between (magneto/door.ts)
         const f = new PartField(`hall_${y}`);
         for (const [name, rowsOf] of Object.entries(lay.sets[y])) {
           const meta = parts[name]; if (!meta) { c.gap(`hall: no kit part ${name}`); continue; }

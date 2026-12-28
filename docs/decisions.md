@@ -10603,3 +10603,97 @@ No face opens its mouth at rest: the open jaw is gone from the resting faces, an
 ### D451: brows of round 1, neck in one colour (2026-12-28)
 
 Two blind critics found the brows heavy and mournful. Proved by switching the brow weights off in the same picture: hair and colour are the same as in round 1, the weights at rest made the look (tired men raised the inner ends, every working or walking man drew his brows down). Rest and common work now follow the formula of round 1, with its resting pose and its two brow movements; only a load and the breath after it add to them. The step behind the ear came from two separately made halves of the skin map, 12 to 34 percent apart; the back half now takes the colour the front half ends with. The dark blots at the eyes in a turn were not pursued.
+
+### D392: magneto test, what is shown (2026-12-28)
+
+Seven neighbouring stations per state on a page of its own (`world/stage/magneto/`, `/magneto/index.html?state=A|B`): 1913 stations 3 to 9, 1914 stations 2 to 8. All timing is read off the magneto simulation. It moves a row of wheels in no time, so the visible slide of 0.75 s is taken from the following operation; operation times are untouched.
+
+### D393: 31 in between the men of 1913 (2026-12-28)
+
+`magneto.A.station.spacing` is 21.2 in (estimate from S107, low confidence). The picture uses 31 in (`estimate`) to give these figures room for their elbows; 21.2 in was not tried. The simulation keeps its value, so picture and table disagree here until the room is built.
+
+### D394: hands lead, the body follows (2026-12-28)
+
+A part moves only while a solved grip holds it: fingers close on its real size, the wrist follows from the grip, then elbow, shoulder and back are solved so that both wrists reach. Own postures, not those of `core/record.ts`. Tests: a working hand within 3 mm of its work, no wheel moves without a hand or the chain, hands at most 3.5 m/s, a back changes by at most 30 degrees.
+
+### D395: cuts instead of a gliding camera (2026-12-28)
+
+Two rounds with a moving camera from the front did not convince: caps, and in 1914 the backs of the near men, hid the hands. The method was changed: three fixed shots per state, from three quarters, on the jobs that read best (setting a magnet and its bolt; the brace; the geared driver).
+
+### D396: with the brace he works across the wheel (2026-12-28)
+
+On the bolts nearest to him the crank hand passed through his coat. Standing further off bent him 43 degrees to lay the tool down. He now works the four bolts on the far side of the wheel (`estimate`).
+
+### D407: the magneto room lies in the hall's own bays (2026-12-28)
+
+Where the flywheel magneto line stood is not known; its department on the plan is probable. The room is six bays of the same building (20 ft bays, 12 ft clear, windows on the east side), long enough for all 29 stations of 1913 and 14 of 1914. Line 12 ft from the windows, end walls, racks, benches and stock: `estimate`. The page says so.
+
+### D408: a place of its own, loaded when somebody goes there (2026-12-28)
+
+Own scene with its own light map and probes, made by the hall's unchanged scripts; kit, surfaces, sun, men, picture and keys are the hall's. The hall loads nothing of it. The simulation of the hall stands still meanwhile. The line shows 600 s written down from the magneto simulation (a test compares the file with the simulation), then the picture cuts back to the beginning.
+
+### D409: surfaces as they read in this light (2026-12-28)
+
+Magnets were near black and could not be told from the bolts between the fingers. Bare magnet steel is now mid grey, chain worn bright, wood as brown as the hall's planks. `estimate`, set by eye and by the hall's own wood colour, not by a photo.
+
+### D410: stand-ins and bounced light (2026-12-28)
+
+Operations for which no movement exists yet are shown by one that does: clamps are set like supports, their brass screws come with the clamp, loading and inspecting are hands on the rim. The dark west half gets up to 1.9 times the traced light where next to nothing arrives, none by the windows: the tracer ends after a few bounces. Both `estimate`.
+
+### D411: what is heard in the room (2026-12-28)
+
+Every sound is an event of the line at that moment: a part let go or taken, a turn of a crank, a wheel pushed on, a link on the sprocket. The blows are the hall's; loudness is an `estimate`. No sound is added for atmosphere.
+
+### D412: the chain is seen to pull (2026-12-28)
+
+A dog of the chain stands behind every wheel; the run that comes back below is shown too, and the sprockets at both ends turn with it. Chain and dogs remain estimates (D010).
+
+### D413: the men of 1913 stay 31 in apart (2026-12-28)
+
+The table's 21.2 in was tried with the men turned by 26 degrees. The bodies almost fit, but the wheels do not: one in work and one waiting for each man need twice the wheel's 14.63 in, so at least 29.3 in. At 21.2 in the wheels cut into each other and two hats met. The picture keeps 31 in (`estimate`); the simulation is unchanged. Either the photo reading or the wheel waiting between two men is wrong; no source at hand decides it.
+
+### D414: entry for the story and films (2026-12-28)
+
+`room.show(year, seconds)` sets year and moment, `room.beside(man, along, across, look)` gives a place and a look by the line itself, `room.update(dt, rate)` moves time on; the camera belongs to whoever draws. The story is not changed.
+
+### D415: a man's joints decide how he works at a tool (2026-12-28)
+
+**Cause, measured on the old state.** 1913: the clip bent the man 60 degrees, his face 6 cm over the brace; for an arm of 0.49 m only 0.12 to 0.20 m were left between shoulder and wrist, so the elbow folded up to 176 degrees and lay 14 cm inside his trunk. 1914: crank at mouth height, wrist bent up to 175 degrees. The old solver kept elbows off a fixed line, not off the bent trunk, and gave wrists no limit.
+**Decision.** The trunk (bend, turn, side bend, hips) is solved first, so that both shoulders stand where an arm is neither too short nor folded; then the elbow and the play of the hand in its grip, against joints, trunk, head and wheels. The turn of the upper arm beyond 0.8 rad is mostly left to the elbow, or the sleeve is wrung at the shoulder. `arms.test.ts` holds thirteen limits (elbow 130, wrist 72 degrees and so on, `estimate` from common ranges of motion). The old state failed 24 of its first 30 cases.
+
+### D416: the driver's crank turns in a circle 6 in wide (2026-12-28)
+
+MTM's crank table goes by diameter; the asset had taken 6 in as the radius. The arm of the mesh is shortened when it is loaded (`SHORTER`), the asset file is unchanged.
+
+### D417: the tool is fetched with one hand, and the next bolts join those that are down (2026-12-28)
+
+The right hand fetches the tool and lays it down, the left is on its head only while it stands upright; tools lie where no wheel waits (`estimate`). Which open bolts a man takes, and which way he turns the wheel for the next man, is chosen so that the tool stands before him; always next to bolts that are down, so none is left out. Replaces the fixed numbers of D396; how many bolts, by whom and in what time stays with the simulation.
+
+### D418: waiting with hands down; the men of 1914 step along; what the room shows (2026-12-28)
+
+Whoever has nothing to do for about 1.7 s lets his hands down, straightens up and stands on one leg. **Test changed openly:** the back's range of 30 degrees now holds only while he works, 45 with a tool; new is a limit of 160 degrees a second.
+In the simulation of 1914 the men take up their wheels ever further down the chain: 0.85 m before the middle of their places at the start of the 600 s record, 0.85 m behind it at the end. Men with one fixed place reached beside themselves. The room now shows seconds 120 to 475, where this drift is small; places are the middle of that stretch, and between two wheels a man steps up to 0.25 m along (a man with a tool to his left only). Tray, trough and tool stay. An earlier moment asked for in 1914 becomes second 120. The simulation is unchanged.
+The film paths are in `tools/magneto_film.sh`; at the hands, head and hands are in the picture together.
+
+### D430: a movement gets the time its way needs (2026-12-28)
+
+**Cause of the lunge of 1914:** every movement had a fixed share of its operation, whatever its length: 0.4 m to the box in 0.44 s, back in 0.35 s, eight times per operation. Between two operations hands jumped up to 0.5 m in one picture; over the whole line up to 14 m/s in 1914 and 24 m/s in 1913. The old test of pace looked at seven men for 14 s.
+A reach now takes the time of the MTM-1 reach table (about 0.2 s + 0.95 s per metre), at most 1.45 times that when there is time; the work itself gets the rest. Bolts and washers for all four magnets come in one handful, supports two in each hand; with less than 15 s he takes magnets two at a time. The operation keeps the time of the simulation; where even that is too short, all is pressed together evenly (`Shop.pressed`). Ledge, tray and trough of 1914 hang 62 mm higher than the asset has them (`estimate`): their rim is level with the rails. The trunk is evened out over a third of a second. A man of 1914 steps along with his wheel while he works.
+**Not solved:** in 1913 the trough hangs 0.6 m high and 0.8 m before the man; to reach it he bends by up to 87 degrees at the chest.
+
+### D431: the fist and the way of the tool (2026-12-28)
+
+**Cause of the open hand:** the handle lay right under the roots of the fingers, so their first bones could not bend; the little finger ended 11 mm off it. It now lies 11 to 19 mm further back in the palm; every pad is within 1 mm (4 mm on the spindle). **Cause of the free crank at the sleeve and of the brace in the rim:** the crank stopped at any angle, and the tool turned upright while it was still beside the wheel. Now it makes whole turns, at most 2.6 (brace) or 3.2 (driver) a second (`estimate`), stops with its handle up and away, is lifted straight above the wheels before it travels, and lies on the ledge with its handle low. The hand leaves the handle off its end.
+
+### D432: the push of 1913 is one movement (2026-12-28)
+
+**Cause:** the finished wheel slid, then the waiting one in a second slide without cause, while the hands jumped. Now the left hand pushes the finished wheel on while the right draws the waiting one in, both on the rim from start to stop; the man goes 0.18 m along with his weight in it and steps back (`estimate`). The push lies in the last 58 % of the simulated push; where the simulation has none, the time still comes from the work after it (D392). The first man draws his wheel out of the crate himself; before, two wheels moved up to him alone. Behind the last man the wheels touch and his push moves the row.
+
+### D433: who waits lives; the room is made ready while the map is open; the films (2026-12-28)
+
+Whoever waits breathes, changes his leg every 7 to 9 s with a small shift of the foot, and looks at the next wheel, his neighbour or the work before him. No work is invented (D253). **Cause of the dark way in:** shaders, and how each hand closes round each thing (1.4 s), were worked out in the first picture. Now the room is loaded, its shaders and hands are made ready between the pictures as soon as the map is opened, and the picture goes dark only when that is done; until then the hall goes on. Measured the same headless way on the busy Mac: black for 0.5 to 0.9 s, before 6.1 s; from the click to the room 12 to 25 s, before 8 s, now with the hall in sight. With N the trunks are not evened out, which keeps fast time at 100 ms a picture. The film of 1914 goes along the whole chain, from the first sprocket to the last; the film of 1913 shows two pushes.
+**Tests changed openly:** in `hands.test.ts` a hand's place counts from where the man stands now, not from the middle of his place, and a bolt from the height at which this one was let go. In `room.test.ts` the end of the row follows its new length. New limits: `near.test.ts`; the state before breaks them (hands 24 m/s, bending 183 degrees a second, wheels in each other, little finger bent by 28 degrees).
+
+### D437: a change of size must not lose shaders made ahead (2026-12-28)
+
+**Cause of "Async render pipeline creation failed" (hall_glass):** the room's shaders are made between the pictures (D433). When the governor or the window changes the picture's size after a picture, the depth texture is gone until the next one; a shader made in that gap fails, and three.js then never draws that surface again. Provoked on purpose: 18 of 18 lost. **Cure:** while shaders are made ahead, the targets are made anew at once: 0 of 18 lost with 355 changes. Test: `core/test/ahead.ui.ts`.
