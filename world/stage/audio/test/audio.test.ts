@@ -184,7 +184,7 @@ describe.skipIf(!existsSync(CROWD))("feet", async () => {
   it.each(["1913", "1914"] as const)("sets a heel down in %s when the walk of the picture does, also when the sound starts later", (year) => {
     men.setYear(year);
     const score = new Score(year), feet = new Feet(), last = new Map<string, { clip: string; phase: number }>();
-    let due = 0, got = 0, heard = 0, wrong = 0, busy = 0, k = 0;
+    let due = 0, got = 0, heard = 0, wrong = 0, busy = 0, turned = 0, k = 0;
     run(year, 12, (f) => {
       const late = k++ > 300, heels = new Map<string, number>();
       men.update(f);
@@ -193,6 +193,7 @@ describe.skipIf(!existsSync(CROWD))("feet", async () => {
         last.set(p.id, { clip, phase });
         if (!was || was.clip !== clip || CLIPS[clip].speed === 0) continue;
         const way = phase - was.phase - Math.round(phase - was.phase);
+        if (Math.abs(way) > 0.25) { turned++; continue; } // nobody goes a quarter of a round of steps in one picture (0.08 at the quickest): he has turned from going backwards to going ahead, and the clip runs the other way from its mirrored place (walk() in men/timing.ts); no foot comes down
         for (const h of (marks.clips as Clips)[clip].hits) { const d = h.phase - was.phase - Math.round(h.phase - was.phase); if (way > 0 ? d > 0 && d <= way : d <= 0 && d > way) heels.set(p.id, (heels.get(p.id) ?? 0) + 1); }
       }
       feet.follow(f);
@@ -211,7 +212,8 @@ describe.skipIf(!existsSync(CROWD))("feet", async () => {
         heard += out.length;
       }
     });
-    console.log(year, "heels", due, got, "heard", heard, "wrong", wrong, "moving without walking", busy);
+    console.log(year, "heels", due, got, "heard", heard, "wrong", wrong, "moving without walking", busy, "turned round, left out", turned);
+    expect(turned).toBeLessThanOrEqual(5); // measured on 28 December: 3 in 1913, 0 in 1914
     expect(wrong).toBe(0);
     expect(got).toBe(due);
     if (year === "1913") { expect(due).toBeGreaterThan(200); expect(heard).toBeGreaterThan(20); }

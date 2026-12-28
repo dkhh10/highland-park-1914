@@ -41,7 +41,7 @@ export const RIDE: Record<Year, { car: number; scenes: Scene[]; /** Men who must
       // the line is there with its men, the chain takes the bare frame along; the motor is led over on its hoist, guided down by two men
       { from: 2324, to: [2326.5, 2425.5, 2430.2] },
       { from: 2955, to: [2960.2] }, // dash and steering wheel: lifted, brought, set on
-      { from: 3823, to: [3823.05, 3955.4, 3963.3] }, // the way with most work beside this car, without a cut into the front wheels: rolled up, lifted, put on by one man on each side, nuts started
+      { from: 3823, to: [3823.05, 3955.4, 3963.1] }, // the way with most work beside this car, without a cut into the front wheels: rolled up, lifted, put on by one man on each side, nuts started
       // Off the chain: its driver walks it down the last of the rollers with his hand on it, lets go, gets on, and out under its own power (D382). The choreography knows this car only while it is on the line, so it is set up there and runs on unseen.
       { from: 5234.4, to: [5238.3], lead: [299.8, 0.4] },
     ],
@@ -63,7 +63,7 @@ const UP = 1.1;
 const BOB = 0.012, STRIDE = 0.68;
 export const WALK: readonly (readonly Step[])[] = [
   [[0, 2.5, -5.8, 0.2, 1.6, 0.85], [2.5, 2.5, -5.35, 0.15, 1.4, 0.83], [7.4, 2.45, -4.05, 0.05, 0.8, 0.72], [10.2, 2.4, -3.2, 0.05, 0.5, 0.65], [12.7, 2.4, -2.75, 0.1, 0.4, 0.6], [14.4, 2.5, -2.6, 0.3, 0.3, 0.62], [16.3, 2.75, -2.4, 0.5, 0.2, 0.65], [18, 2.75, -2.4, 0.5, 0.2, 0.65]],
-  [[0, 2.75, -2.4, 0.5, 0.2, 0.65], [0.3, 2.75, -2.4, 0.5, 0.2, 0.65], [2.7, 2.98, -1.4, 0.5, 0.1, 0.65], [5.6, 3.1, -0.25, 0.5, 0, 0.62], [6.4, 3.1, -0.25, 0.5, 0, 0.62], [9.6, 2.9, -1.2, 0.4, 0.3, 0.65], [11, 2.9, -1.2, 0.4, 0.3, 0.65]],
+  [[0, 2.75, -2.4, 0.5, 0.2, 0.65], [0.3, 2.75, -2.4, 0.5, 0.2, 0.65], [2.7, 2.98, -1.4, 0.5, 0.1, 0.65], [5.6, 2.99, -0.25, 0.5, 0, 0.62], [6.4, 2.99, -0.25, 0.5, 0, 0.62], [9.6, 2.9, -1.2, 0.4, 0.3, 0.65], [11, 2.9, -1.2, 0.4, 0.3, 0.65]],
   [[0, 2.9, -1.2, 0.4, 0.3, 0.65], [0.8, 2.87, -1.23, 0.45, 0.4, 0.65], [5.2, 2.4, -1.95, 0.6, 0.2, 0.7], [7.4, 2.4, -1.95, 0.6, 0.1, 0.7], [10.4, 2.8, -1.1, 0.5, -0.1, 0.7], [13, 2.95, -0.55, 0.4, -0.5, 0.7], [18.4, 2.95, -0.62, 0.4, -0.45, 0.7], [20.3, 2.93, -1.65, 0.45, -0.2, 0.7], [22.2, 2.9, -2.6, 0.5, 0, 0.7], [23.2, 2.9, -2.6, 0.5, 0, 0.7]],
   [[0, 2.9, -2.6, 0.5, 0, 0.7], [3.2, 2.9, -2.6, 0.4, 0, 0.7], [5.2, 2.95, -2.35, 0.2, 0.2, 0.7], [7, 3.15, -1.75, 0, 0.4, 0.7], [8.8, 3.4, -0.95, 0, 0.2, 0.75], [10.8, 3.56, -0.5, 0, 0, 0.8], [15, 3.56, -0.5, 0, 0, 0.8]],
 ];

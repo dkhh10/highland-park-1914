@@ -353,7 +353,7 @@ export class ChoreoB {
       if (o.phase === "chain") {
         if (along < B.chainEndM) want = chain.running ? chain.v : 0;
         else want = o.driver && this.drive.get(o.driver)?.phase === "walk" ? 0.55 : 0; // off the chain, over the rollers: its driver walks it down (F183)
-        if (room < CAR.front + CAR.rear + 0.35) want = 0;
+        if (room < CAR.front + CAR.rear + (along < B.chainEndM ? 0.2 : 0.35)) want = 0; // the chain carries a car on for the second in which the driver of the one before takes hold of it: it stood for that second on a running chain (spoken.test.ts)
         if (along >= B.starterM) o.phase = "ready";
       } else if (o.phase === "drive") {
         want = o.x > HALL.door.x + 2 ? 1.8 : o.x > HALL.door.x - 4 ? 1.5 : 1.7;

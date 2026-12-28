@@ -794,7 +794,9 @@ export class ChoreoA {
     // water and gasoline are counted as in soon after the last operation has begun, but its men go on to its end: only then is the car finished (F125)
     if (!next && r) return { ...here, crew: "works", size: r.men, part: "fluids", at: this.kitAt(stand, "fluids"), place: "floor", fit: [], going: true, finish: true, soon: (r.endT - t) / 1000 };
     if (!next) return { ...here, crew: "none", size: 0, part: "out", out: [...this.pushers.values()].some((p) => p.unit === unit) ? "comes" : "waits", at: [car.x, 0.7, car.z], place: "floor", fit: who([...this.pushers].filter(([, p]) => p.unit === unit).map(([m]) => m)), going: false, soon: (() => { const l = who([...this.pushers].filter(([, p]) => p.unit === unit).map(([m]) => m)); return l.length ? Math.max(...l.map((m) => comesIn(this.agents.get(m)!, car))) : null; })() };
-    const have = this.kits.get(stand), gang = now ? g : undefined, waits = !!gang && gang.state === "waiting_part", lack = waits ? list.find((c) => !have?.has(c.id)) : undefined, part = lack ?? next;
+    // the gang of the truck may set a part down a little before the simulation counts it: then it lies there to be seen, and is not missing
+    const laid = (id: string): boolean => this.fleet.plans.some((q) => q.round.component === id && q.jobs.some((j) => j.stop >= 0 && j.carried.to === stand && t >= j.down - (id === "wheels" ? ahead(LOADS.wheels, 0) * j.f /* the first two of them */ : 0) && t < q.round.dropT[j.stop]));
+    const have = this.kits.get(stand), gang = now ? g : undefined, waits = !!gang && gang.state === "waiting_part", lack = waits ? list.find((c) => !have?.has(c.id) && !laid(c.id)) : undefined, part = lack ?? next;
     const crew: Need["crew"] = r ? "works" : !gang ? "none" : gang.state === "walking" ? "coming" : "here", men = gang ? gang.men.filter((m) => !this.pushers.has(m)) : [];
     let fit: string[] = [], soon: number | null = null, going = false, hold: string[] = [];
     if (gang) {
@@ -812,7 +814,7 @@ export class ChoreoA {
     if (hold.length) return { ...base2, at: mid(hold), place: "hands", bring: hold };
     // on a truck for this stand, or asked for by one that is not under way yet. It lies there when the gang has set it down, which may be a little before or after the simulation counts it
     const run = this.fleet.plans.find((q) => q.round.component === part.id && q.jobs.some((j) => j.carried.to === stand && t < j.down)), round = F.rounds.find((q) => q.component === part.id && q.locations.includes(stand) && q.dropT[q.locations.indexOf(stand)] > t);
-    if (!run && (have?.has(part.id) || this.fleet.plans.some((q) => q.round.component === part.id && q.jobs.some((j) => j.stop >= 0 && j.carried.to === stand && t >= j.down && t < q.round.dropT[j.stop])))) return { ...base2, at: this.kitAt(stand, part.id), place: "floor" };
+    if (!run && (have?.has(part.id) || laid(part.id))) return { ...base2, at: this.kitAt(stand, part.id), place: "floor" };
     if (run) {
       const q = this.rolling.find((e) => e.id === run.truck)!, j = run.jobs.find((e) => e.carried.to === stand)!, by = t >= j.t ? who(j.men) : [], off = t >= run.legs[0].t0;
       return { ...base2, at: by.length ? mid(by) : [q.x, 0.8, q.z], place: off ? "truck" : "loading", bring: by.length ? by : who(run.round.men) };

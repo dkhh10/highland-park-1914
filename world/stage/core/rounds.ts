@@ -40,7 +40,9 @@ const TICK = 500, FASTEST = 2.5, EMPTY = 2.5, /** One pace for all, out and home
 /** Seconds between the last hand on a part and the first push, and what the walk back to the bar takes besides the way. */
 const TURN = 0.5, STEP = 1.6;
 /** How far men may hurry: share of the usual seconds. */
-const BRISK = 0.75, HURRY = 0.7, /** Down to a part near the ground nobody gets in less: their hands were a quarter of a metre above it when they should have had it (deliver.test.ts). */ STOOP = 0.92, /** From coming home to setting off with a loaded truck (ms). */ SETOFF = 2500;
+const BRISK = 0.75, HURRY = 0.7, /** Down to a part near the ground nobody gets in less: their hands were a quarter of a metre above it when they should have had it (deliver.test.ts). */ STOOP = 0.92, /** The muffler lies on the floor too: in 0.7 of its time his hips went down at 1.45 m/s (quick.test.ts; men who lift: 1.3). */ MUFFLER = 0.82, /** From coming home to setting off with a loaded truck (ms). */ SETOFF = 2500;
+/** The least share of its time in which a gang does a job that it hurries. */
+const soonest = (comp: string, f = HURRY): number => (comp === "muffler" ? Math.max(f, MUFFLER) : f);
 
 export function dockAt(k: number): P2 {
   const cols = A.dockCols, X = A.dockX[0] + ((k % cols) + 0.5) * ((A.dockX[1] - A.dockX[0]) / cols);
@@ -155,7 +157,7 @@ function* planning(key: string, r: Round, truck: Truck, from: number, stock: Dec
       const z = nominal + o, known = new Map<number, number>(), c: Carried = { comp, unit: slot[n - 1 - j], from: deckOf({ x: P, z, heading: NORTH }, r.row), to: r.locations[j] }, K = course(c), foot = spot({ load: { ...c, down: true }, phase: "release", u: 1, slot: 0 }), bar = Math.hypot(foot.x - P, foot.z - (z + 1.65));
       for (const lane of (j < n - 1 ? ["P", "L"] : ["P"]) as ("P" | "L")[]) {
         const track = j < n - 1 ? between(r.row, z, zs[j + 1], lane) : null; if (j < n - 1 && !track) continue;
-        for (const g of hurry ? [1, 0.8, HURRY] : wide ? [1, BRISK] : [1, 0.86, BRISK]) for (const w of wide ? [0, 1, 2, 3.5, 5, 7, 10, 14, 19] : hurry ? [0] : [0, 2.5, SPARE]) for (const late of j < n - 1 ? (wide ? [0, 1, 2, 3, 4.5, 6, 8, 11] : [0, 1.5, 3.5]) : [0]) {
+        for (const g of hurry ? [1, soonest(comp, 0.8), soonest(comp)] : wide ? [1, soonest(comp, BRISK)] : [1, 0.86, soonest(comp, BRISK)]) for (const w of wide ? [0, 1, 2, 3.5, 5, 7, 10, 14, 19] : hurry ? [0] : [0, 2.5, SPARE]) for (const late of j < n - 1 ? (wide ? [0, 1, 2, 3, 4.5, 6, 8, 11] : [0, 1.5, 3.5]) : [0]) {
           // when must this piece be down, so that the truck and the man are at the next one in time?
           let d = r.dropT[j], t1 = 0, t0 = 0; const own = K.ms.release * g;
           if (track) {
@@ -193,7 +195,7 @@ d = one ? Math.min(d, t0 - clearMs(K, g) + jobMs(K, g), j + 2 < n ? legs[j + 2].
   const [xd, zd] = dockAt(truck.dock), go = plan.legs[0].t0, dk = deckOf({ x: xd, z: zd, heading: NORTH }, r.row), T0 = Math.max(from + 2600, ...others.filter((o) => o.key !== key && o.round.component === comp).flatMap((o) => o.jobs.filter((q) => q.stop < 0).map((q) => q.down + 2500))), /* one gang at a stock at a time */ one2 = one && r.men.length > 1 ? 2 : 1, list: Job[] = [];
   const course_ = (i: number, unit: number): Carried => ({ comp, unit, from: stock, to: dk, to2: slot[i], over: over(stock, dk) }), each = slot.map((_, i) => { const c = course(course_(i, 0)); return lasts(c) + c.ms.release + c.ms.move; }), room = go - 1800 - T0;
   // as many as they can do if they hurry; the lowest lay there before
-  let hand = 0, need = one2 > 1 ? each[n - 1] / 2 : 0; const least = LOADS[comp].low ? STOOP : BRISK; while (hand < n && (need + each[n - 1 - hand] / one2) * least < room) need += each[n - 1 - hand++] / one2;
+  let hand = 0, need = one2 > 1 ? each[n - 1] / 2 : 0; const least = LOADS[comp].low ? STOOP : soonest(comp, BRISK); while (hand < n && (need + each[n - 1 - hand] / one2) * least < room) need += each[n - 1 - hand++] / one2;
   const g = Math.min(1, room / Math.max(1, need)); let t = T0; plan.rest = n - hand;
   for (let i = n - hand; i < n; i++) { const c = course_(i, stocked[stocked.length - 1 - (taken++ % stocked.length)]); list.push({ t, f: g, down: t + jobMs(course(c), g), carried: c, stop: -1, men: one ? [r.men[one2 > 1 ? 1 - (i % 2) : 0]] : inOrder(c).map((k) => r.men[k % r.men.length]) }); t += (each[i] * g) / one2; }
   plan.jobs = [...list, ...plan.jobs]; plan.leave = leaves(plan); plan.seen = from;
@@ -212,7 +214,7 @@ function delay(l: Leg, t0: number, v: number): void { if (t0 <= l.t0) return; de
 function follow(p: Plan, now = 0): void {
   // what has not begun goes back to its own time first: a gang that was held up makes use of every pause and hurries until it has caught up
   if (now) {
-    for (const j of p.jobs) if (j.stop >= 0 && j.t > p.seen) { const c = course(j.carried); j.own ??= [j.t, j.f]; const behind = j.down - p.round.dropT[j.stop] > 3000; j.f = behind ? Math.min(HURRY, j.own[1]) : j.f; j.t = Math.max(now, j.own[0]); j.down = j.t + jobMs(c, j.f); }
+    for (const j of p.jobs) if (j.stop >= 0 && j.t > p.seen) { const c = course(j.carried); j.own ??= [j.t, j.f]; const behind = j.down - p.round.dropT[j.stop] > 3000; j.f = behind ? Math.min(soonest(p.round.component), j.own[1]) : j.f; j.t = Math.max(now, j.own[0]); j.down = j.t + jobMs(c, j.f); }
     for (const l of p.legs) if (l.t0 > p.seen && !l.home) { l.own ??= [l.t0, l.t1]; delete l.gait; l.t0 = Math.max(now, l.own[0]); l.t1 = Math.max(l.own[1], l.t0 + takes(counted(l.track), FASTEST) * 1000); }
   }
   const pre = single(p.round.component) ? 500 : 1500, load = p.jobs.filter((j) => j.stop < 0), last = load[load.length - 1];
