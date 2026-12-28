@@ -23,7 +23,7 @@ async function pixels(url: string, w: number, h: number): Promise<Uint8ClampedAr
   return g.getImageData(0, 0, w, h).data;
 }
 
-export async function loadLayers(files: string[], layers: LayerInfo[], srcPx: number, px: number, anisotropy: number): Promise<LayerTextures> {
+async function layersOf(files: string[], layers: LayerInfo[], srcPx: number, px: number, anisotropy: number): Promise<LayerTextures> {
   const n = files.length, S = px * px * 4;
   const A = new Uint8Array(S * n), N = new Uint8Array(S * n);
   await Promise.all(files.map(async (f, i) => {
@@ -50,7 +50,7 @@ export async function loadLayers(files: string[], layers: LayerInfo[], srcPx: nu
   return { albedo: mk(A, true), normal: mk(N, false), layers };
 }
 
-export async function loadPlain(url: string, opts: { srgb?: boolean; repeat?: boolean; aniso?: number; flipY?: boolean }): Promise<THREE.Texture> {
+async function plainOf(url: string, opts: { srgb?: boolean; repeat?: boolean; aniso?: number; flipY?: boolean }): Promise<THREE.Texture> {
   const res = await fetch(url);
   if (!res.ok) throw new Error(`${url}: ${res.status}`);
   const bmp = await createImageBitmap(await res.blob(), { premultiplyAlpha: "none", colorSpaceConversion: "none", imageOrientation: opts.flipY ? "flipY" : "none" });
@@ -63,3 +63,8 @@ export async function loadPlain(url: string, opts: { srgb?: boolean; repeat?: bo
   t.needsUpdate = true;
   return t;
 }
+
+/** Two places have the same surfaces (hall, magneto room): each file is loaded and kept once. */
+const layered = new Map<string, Promise<LayerTextures>>(), plain = new Map<string, Promise<THREE.Texture>>();
+export function loadLayers(files: string[], layers: LayerInfo[], srcPx: number, px: number, anisotropy: number): Promise<LayerTextures> { const k = `${files[0]} ${files.length} ${px}`; let t = layered.get(k); if (!t) layered.set(k, (t = layersOf(files, layers, srcPx, px, anisotropy))); return t; }
+export function loadPlain(url: string, opts: { srgb?: boolean; repeat?: boolean; aniso?: number; flipY?: boolean }): Promise<THREE.Texture> { const k = `${url} ${JSON.stringify(opts)}`; let t = plain.get(k); if (!t) plain.set(k, (t = plainOf(url, opts))); return t; }

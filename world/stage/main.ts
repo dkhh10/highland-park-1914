@@ -30,8 +30,10 @@ import { Follow, Marks } from "./core/follow";
 import { later, takenSoon } from "./core/away";
 import { points, tooNear } from "./core/near";
 import { Yield } from "./core/yield";
-import { landing, PlantMap } from "./core/map";
+import { landing, onSheet, PlantMap } from "./core/map";
 import { called, same, spoken, stepIn, stepOf, type PartId } from "./core/need";
+import { Door } from "./magneto/door";
+import type { Crowd } from "./men/crowd";
 import borrowed from "virtual:stage-from";
 import { standInCars, standInHall, standInMen } from "./core/standins";
 
@@ -70,12 +72,13 @@ let frameNo = 0;
 const assetUrl = (p: string) => new URL(`files/${p.replace(/^\/?(assets\/)?/, "")}`, document.baseURI).href;
 const found = import.meta.glob(["./hall/index.ts", "./men/index.ts", "./cars/index.ts", "./audio/index.ts", "./trace/index.ts"]) as Record<string, () => Promise<{ createModule(): StageModule }>>;
 
+let ctxOf: StageContext;
 async function loadModules(): Promise<void> {
   const gltf = new GLTFLoader();
   gltf.setMeshoptDecoder(MeshoptDecoder);
   gltf.setKTX2Loader(new KTX2Loader().setTranscoderPath(assetUrl("basis/")).detectSupport(pipe.renderer as never));
   const cache = new Map<string, Promise<THREE.Group>>();
-  const ctx: StageContext = {
+  const ctx: StageContext = (ctxOf = {
     renderer: pipe.renderer, scene, camera, tier, sun, assetUrl,
     loadGlb: (p) => {
       let g = cache.get(p);
@@ -83,7 +86,7 @@ async function loadModules(): Promise<void> {
       return g;
     },
     gap: (m) => void (gaps.includes(m) || gaps.push(m)),
-  };
+  });
   const stand: Record<string, () => StageModule> = { hall: standInHall, men: standInMen, cars: standInCars };
   await Promise.all(["hall", "men", "cars", "audio", "trace"].map(async (id) => {
     if (off.has(id)) return;
@@ -112,7 +115,7 @@ async function loadModules(): Promise<void> {
     for (const k of Array.isArray(mat) ? mat : mat ? [mat] : []) { k.shadowSide ??= THREE.DoubleSide; if (pipe.full) skin(k); }
   });
 }
-const blockers = (): WalkBlocker[] => modules.flatMap((m) => (m.blockers ? [...m.blockers()] : []));
+const blockers = (): readonly WalkBlocker[] => door.inside ? door.blockers() : modules.flatMap((m) => (m.blockers ? [...m.blockers()] : []));
 
 // ------------------------------------------------------------------ year, time
 
@@ -160,6 +163,7 @@ const brief = matchMedia("(prefers-reduced-motion: reduce)").matches;
 let wantYear: Year | null = null;
 /** The key again while it changes: straight to the end. */
 function setYear(y: Year): void {
+  if (door.inside) return door.turn(y);
   if (change.running) change.start(y);
   else if (y !== year) { if (!keepStep(y)) wantYear = y; }
 }
@@ -171,7 +175,7 @@ function applyYear(y: Year): void {
   for (const m of modules) m.setYear(y);
   pipe.cut();
   document.querySelectorAll<HTMLButtonElement>("#years button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.year === y)));
-  if (entered && !tour.running && !ride.running) caption();
+  if (entered && !tour.running && !ride.running && !door.inside) caption();
   if (overlay.on && !story.running) { overlay.on = false; setTrace(true); }
 }
 
@@ -277,11 +281,27 @@ function carPanel(dt: number): void {
 
 /** Something else has the camera, or the other year is on its way. */
 const taken = (): boolean => ride.running || tour.running || change.running || skipping !== null;
-const map = new PlantMap($("map"), () => ({ year, x: visitor.x, z: visitor.z, yaw: visitor.yaw, car: follow.need && follow.need.out !== "parked" ? follow.need : null, cars: lastFrame?.cars ?? [] }), (x, z) => {
+const map = new PlantMap($("map"), () => ({ year, ...(door.inside ? onSheet(visitor.x, visitor.z) : { x: visitor.x, z: visitor.z }), there: door.inside, yaw: visitor.yaw, car: follow.need && follow.need.out !== "parked" ? follow.need : null, cars: lastFrame?.cars ?? [] }), (x, z) => {
+  if (door.inside) { if (door.moves) return false; door.leave(() => { const to = lastFrame && landing(x, z, lastFrame, blockers(), visitor.yaw); if (to) visitor.set(to.x, START.eye, to.z, to.yaw, to.pitch); }); return true; }
   const to = lastFrame && !taken() ? landing(x, z, lastFrame, blockers(), visitor.yaw) : null; if (!to) return false;
   follow.stop(); visitor.fly = false; visitor.set(to.x, START.eye, to.z, to.yaw, to.pitch); pipe.cut(); return true; // his car stays his
-}, (open) => { $("map-open").setAttribute("aria-expanded", String(open)); document.body.classList.toggle("mapped", open); if (coarse) return; if (open) document.exitPointerLock(); else void ($("view").requestPointerLock() as unknown as Promise<void> | undefined)?.catch?.(() => undefined); });
+}, (open) => { $("map-open").setAttribute("aria-expanded", String(open)); document.body.classList.toggle("mapped", open); if (coarse) return; if (open) document.exitPointerLock(); else void ($("view").requestPointerLock() as unknown as Promise<void> | undefined)?.catch?.(() => undefined); }, (id) => id === "magneto" && toRoom());
 function showMap(on = !map.open): void { if (!on || !taken()) map.toggle(on); }
+// ------------------------------------------------------------------ the magneto room (magneto/door.ts), ?room=magneto
+
+const door = new Door({
+  pipe, scene, ctx: () => ctxOf, crowd: () => (modules.find((m) => m.id === "men") as unknown as { dev: { crowd: Crowd } }).dev.crowd, visitor,
+  dark: (v) => { pipe.renderer.domElement.style.opacity = v ? String(1 - v) : ""; }, wait: (w) => inDark(() => w),
+  year: (y) => { if (y !== year) applyYear(y); else for (const m of modules) if (!door.inside) m.setYear(y); }, words, sign: (text) => sign(text, text !== ""),
+});
+function toRoom(y: Year = year): boolean { if (door.inside || door.moves || taken()) return false; follow.stop(); setTrace(false); setSpeed(0); visitor.fly = false; door.go(y); return true; }
+/** The room in place of the hall, with the visitor's own walk, clock, map and sound. */
+function showRoom(dt: number, still = false): void {
+  if (!still) visitor.update(dt, camera, blockers(), entered ? door.room!.bodies() : []);
+  door.update(dt, paused ? 0 : SPEEDS[speedI]);
+  for (const m of modules) if (m.id === "audio") m.update({ year, t: door.room!.t[year] * 1000, speed: door.pace, paused, dt, men: [], cars: [], trucks: [], piles: [], chains: [], events: [], finished: 0 });
+  map.tick(dt); pipe.render(dt, paused); frameNo++;
+}
 // ------------------------------------------------------------------ the ride with one car (core/ride.ts)
 
 /** The sign for time that runs faster than life, or is left out. */
@@ -473,6 +493,8 @@ function loop(now: number): void {
   if (!running || skipping || (telling && !entered && ready)) return;
   const t0 = performance.now();
   if (wantYear && sims[wantYear].ready) { change.plain(wantYear, brief); wantYear = null; }
+  door.advance(dt); if (skipping) return;
+  if (door.inside) { wordsTick(dt); showRoom(dt); cpu.push(performance.now() - t0); if (cpu.length > 120) cpu.shift(); return steady(dt); }
   beside(dt);
   if (skipping) return;
   hints(dt);
@@ -564,6 +586,7 @@ async function boot(): Promise<void> {
   await s2;
   if (!telling) await sims[second].seekAway(OPENING[second]);
   rehearse(first, second);
+  if (q.get("room") === "magneto") await door.enter(first);
   ready = true;
   document.body.classList.add("ready"); // the hall comes out of the dark, with nothing in front of it
   $("enter").textContent = coarse ? "Tap to walk in" : "Click to walk in";
@@ -592,13 +615,14 @@ function enter(round = false): void {
   $("start").classList.add("gone");
   $("hud").hidden = false;
   if (!coarse) void ($("view").requestPointerLock() as unknown as Promise<void> | undefined)?.catch?.(() => undefined);
-  if (telling && !round) tellStory(); else if (round) showRound(); else caption();
+  if (telling && !round) tellStory(); else if (round) showRound(); else if (door.inside) words(year, "Flywheel magnetos. The place of this line in the plant is an estimate.", 8); else caption();
   dispatchEvent(new CustomEvent("stage:enter")); // sound may start only after a gesture
 }
 visitor.onKey = (code, e) => {
   if (!entered) { if (/^(Key[WASD]|Arrow\w+)$/.test(code)) enter(); return; }
   if (tour.running && /^(Space|KeyT|KeyF)$/.test(code)) tour.stop();
   if (ride.running && /^(Space|KeyT|KeyF|KeyG)$/.test(code)) ride.stop();
+  if (door.inside && /^Key[CFGRT]$/.test(code)) return; // these belong to the hall
   if (story.running && /^(Space|KeyT|KeyF|KeyG|KeyR|KeyC|KeyN|KeyL|Escape)$/.test(code)) { story.stop(); if (code === "Space") return; }
   if (code === "KeyH" || e.key === "?") $("keys").classList.toggle("on");
   else if (code === "KeyL") showMap();
@@ -618,6 +642,7 @@ document.querySelectorAll<HTMLButtonElement>("#years button").forEach((b) => (b.
 /** The two keys of his car; the same as the buttons in its panel. */
 function act(code: string): void {
   if (ride.running || tour.running || change.turning || skipping) return;
+  if (door.inside) { if (code === "KeyN") door.fast(); return; }
   if (code === "KeyC") follow.car(); else { if (paused) setPaused(false); setSpeed(0); if (overlay.on) setTrace(false); follow.hurry(); }
 }
 /** Where the finger or the mouse went down. A tap on a car brings up its panel, and the click that the browser sends after the same tap then fell on the button that had just come up there: time ran without anybody asking for it. Such a click is not one on the button; one by key (detail 0) is. */
@@ -663,7 +688,9 @@ function captureApi(): void {
     move(x: number, y: number, z: number, yaw: number, pitch: number) { visitor.set(x, y, z, yaw, pitch); visitor.update(0, camera, []); },
     /** One frame, dt ms of simulated time later. */
     async step(dtMs: number, speed = 1) {
+      door.advance(dtMs / 1000);
       await skipping; await readying; await finding;
+      if (door.inside) { (pipe.renderer as unknown as { _nodes: { nodeFrame: { update(): void } } })._nodes.nodeFrame.update(); wordsTick(dtMs / 1000); return showRoom(dtMs / 1000, !entered); }
       beside(dtMs / 1000);
       await skipping;
       if (ride.running || story.running) {
@@ -711,14 +738,16 @@ function captureApi(): void {
       for (let i = 0; i < sec * 2; i++) { lastFrame = await s.stepTo(s.t + 500, 30, 1 / 60); T?.update(lastFrame); }
       overlay.ease(0.8, year); overlay.ease(0.8, year);
     },
-    pipe, scene, camera, modules, sims, visitor, THREE,
+    /** The magneto room at once, at a moment of its plant (s). */
+    async room(y: Year, sec?: number) { await door.enter(y); if (sec !== undefined) await door.room!.show(y, sec); pipe.cut(); return door.room!.year; },
+    door, pipe, scene, camera, modules, sims, visitor, THREE,
   };
   (window as unknown as Record<string, unknown>).__stage = api;
 }
 
 /** Read-only state for the shell test (world/stage/core/test/shell.ui.ts). */
 (window as unknown as Record<string, unknown>).__stageLive = () => ({
-  year, entered, paused, speed: SPEEDS[speedI] * ahead, t: sims[year].ready ? sims[year].t - sims[year].origin : 0, now: performance.now(), frame: frameNo, fly: visitor.fly, tour: tour.t, ride: ride.running ? { t: ride.t, plant: ride.plant, rate: ride.rate } : null, story: story.running ? { t: story.t, s: story.s, scene: story.scene.id, plant: story.plant, rate: story.rate, change: change.running } : null, hint: hinted, map: map.open ? { sheet: map.sheet } : null, trace: { on: overlay.on, shown: overlay.shown, drawn: overlay.drawn },
+  room: door.inside ? { t: door.room!.t[year], moves: door.moves, pace: door.pace } : null, year, entered, paused, speed: SPEEDS[speedI] * ahead, t: sims[year].ready ? sims[year].t - sims[year].origin : 0, now: performance.now(), frame: frameNo, fly: visitor.fly, tour: tour.t, ride: ride.running ? { t: ride.t, plant: ride.plant, rate: ride.rate } : null, story: story.running ? { t: story.t, s: story.s, scene: story.scene.id, plant: story.plant, rate: story.rate, change: change.running } : null, hint: hinted, map: map.open ? { sheet: map.sheet } : null, trace: { on: overlay.on, shown: overlay.shown, drawn: overlay.drawn },
   hero: story.running ? lastFrame?.men.filter((m) => m.id === story.hero).map((m) => [m.x.toFixed(1), m.z.toFixed(1), m.y.toFixed(1)].join(" "))[0] : undefined,
   x: visitor.x, y: visitor.y, z: visitor.z, yaw: visitor.yaw, cpu: cpu.length ? cpu.reduce((a, b) => a + b, 0) / cpu.length : 0,
   men: lastFrame?.men.slice(0, 40).map((m) => [m.x, m.z]) ?? [], backend: pipe.backend, gaps, info: pipe.info, governor: { level: governor.level - START_LEVEL, note: governor.note, scale: pipe.scale, settled: pipe.settled }, change: change.time, ahead: next.log,

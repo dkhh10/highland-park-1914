@@ -1,0 +1,90 @@
+// The magneto room: the whole flywheel magneto line of both years in six bays of the same building as the chassis hall, with a light of its own that was baked like
+// the hall's (world/blender/stage/magneto). It is a scene of its own, loaded when somebody goes there. Where the line really stood is not known: D407.
+//
+// For the story, the map and films alike: `room.show(year, seconds)` sets year and moment, the camera belongs to whoever draws, `update` moves the time on.
+import * as THREE from "three/webgpu";
+import type { StageContext, WalkBlocker, Year } from "../contract";
+import type { Crowd } from "../men/crowd";
+import { createHall } from "../hall/index";
+import { skin } from "../core/pipeline";
+import { Many, pieces } from "./assets";
+import { Crew, toWorld, type Place } from "./crew";
+import { Shop } from "./jobs";
+import { PLAN, type State } from "./plan";
+import { ends, FEED, OUT } from "./stations";
+import { Stuff } from "./stuff";
+import { LONG, unpack } from "./tracks";
+
+export const STATE: Record<Year, State> = { "1913": "A", "1914": "B" };
+/** The room in the frame of the hall (m): layout.py. */
+const FT = 0.3048, LINE = 806 * FT, SOUTH = -223.3 * FT, NORTH = -343.3 * FT, MIDDLE = (SOUTH + NORTH) / 2;
+/** Moment (s of the plant) at which a visitor finds the line. */
+export const OPENS: Record<Year, number> = { "1913": 24, "1914": 31 };
+/** Where a visitor comes in, beside the men who take and set magnets, and what he looks at: along the line from the man named, across it, height (m). */
+const DOOR: Record<Year, { man: number; at: [number, number]; look: [number, number, number] }> = { "1913": { man: 3, at: [-2.6, 2.1], look: [0.5, 0, 0.95] }, "1914": { man: 3, at: [-2.4, 2.1], look: [0.6, 0, 1.05] } };
+
+interface Line { shop: Shop; crew: Crew; stuff: Stuff; place: Place; group: THREE.Group; box: WalkBlocker[]; /** Ends of the line (m along it). */ from: number; to: number }
+export interface Body { id: string; x: number; z: number; of?: string }
+
+export class Room {
+  readonly scene = new THREE.Scene(); year: Year = "1913"; /** Seconds of the plant, in each year. */ readonly t: Record<Year, number> = { ...OPENS };
+  /** The record of the plant ended and began again: the picture has jumped. */
+  jumped = false;
+  private readonly hall = createHall(); private readonly lines: Partial<Record<Year, Promise<Line>>> = {}; private readonly now: Partial<Record<Year, Line>> = {};
+  private constructor(private readonly c: StageContext, private readonly crowd: Crowd) {}
+
+  /** `sun`: the one sun of the page with its shadow maps, `crowd`: the men of the hall; both are borrowed, for the two places are never drawn together. */
+  static async open(ctx: StageContext, sun: THREE.DirectionalLight, crowd: Crowd, year: Year): Promise<Room> {
+    const r = new Room({ ...ctx }, crowd), s = r.scene; s.background = ctx.scene.background;
+    for (const o of [sun, sun.target, crowd.group] as THREE.Object3D[]) s.children.push(o); // not add(): each stays the child of its own scene
+    r.c.scene = s; r.c.assetUrl = (p) => ctx.assetUrl(p.replace(/^stage\/hall\/(layout\.json|light\/|splat_)/, "stage/magneto/$1"));
+    await Promise.all([r.hall.init(r.c), r.line(year)]); await r.turn(year); return r;
+  }
+  private line(y: Year): Promise<Line> { return (this.lines[y] ??= this.build(y)); }
+  private async build(y: Year): Promise<Line> {
+    const state = STATE[y], url = (p: string): string => this.c.assetUrl(`stage/magneto/${p}`), shop = new Shop(state, ends(unpack(await (await fetch(url(`track_${state}.json`))).json())));
+    const n = shop.x.length, step = PLAN[state].gap / 2, [from, to] = state === "A" ? [shop.x[0] - (FEED + 0.1) * step, shop.x[n - 1] + (OUT + 0.4) * step] : [0, 60 * FT], mid = (from + to) / 2;
+    const place: Place = { x: LINE, z: MIDDLE + mid, yaw: Math.PI / 2 }, group = new THREE.Group(); group.name = `magneto line ${y}`; group.position.set(place.x, 0, place.z); group.rotation.y = place.yaw;
+    const crew = new Crew(this.crowd, shop, state, place), stuff = await Stuff.load(group, url, state, shop); stuff.span = state === "A" ? [from + 0.1, to] : [0.12, to - 0.12];
+    const put = async (path: string, at: [number, number, number, number][], skip?: RegExp): Promise<void> => { const l = await pieces(url, path, skip); if (!at.length) return; const m = new Many(group, l, at.length); m.begin(); for (const a of at) m.add(...a); m.end(); };
+    const P = Math.PI, H = P / 2;
+    if (state === "A") {
+      const bay = 1.115, k = Math.ceil((to - from) / bay), x0 = mid - (k * bay) / 2;
+      await Promise.all([put("mach/mach.magneto.slide_a.bay.glb", Array.from({ length: k }, (_, i) => [x0 + (i + 0.5) * bay, 0, 0, P])), put("mach/mach.magneto.slide_a.end.glb", [[x0, 0, 0, P], [x0 + k * bay, 0, 0, 0]]), put("prop/prop.bg.rack_flywheel.glb", [[from - 0.3, 0, 0, H], [from - 0.95, 0, 0.1, H]]), put("prop/prop.rack.magneto_finished.glb", [[to + 0.45, 0, 0, H], [to + 1.2, 0, -0.1, H]])]);
+    } else {
+      const L = to, bay = 1.524, a = 0.46, k = Math.floor((L - 0.9 - a) / bay);
+      await Promise.all([put("mach/mach.magneto.line_b.tail.glb", [[0, 0, 0, P]]), put("mach/mach.magneto.line_b.pipe_bay.glb", [0, 1].map((i) => [a + (i + 0.5) * bay * 0.78, 0, 0, P])), put("mach/mach.magneto.line_b.bay.glb", Array.from({ length: k - 1 }, (_, i) => [L - 0.86 - (i + 0.5) * bay, 0, 0, P])), put("mach/mach.magneto.line_b.drive.glb", [[L, 0, 0, P]]), put("mach/mach.magneto.line_b.ledge.glb", shop.x.map((x, i) => [x, 0, 0, shop.facing(i) > 0 ? 0 : P])), put("prop/prop.bg.rack_flywheel.glb", [[-1.0, 0, 0.35, H], [-1.65, 0, 0.35, H]]), put("prop/prop.rack.magneto_finished.glb", [[L + 1.5, 0, -0.2, H], [L + 2.2, 0, -0.2, H]])]);
+    }
+    // stock within reach of the line: trays of magnets for its first men, skids of wheels
+    const back = state === "A" ? 1.75 : 1.9, tray: [number, number, number, number][] = []; for (let i = 0; i < 4; i++) for (let j = 0; j < 7; j++) tray.push([shop.x[1] + i * 0.52 - 0.6, 0.864 + j * 0.052, -back - 0.05, 0]);
+    await Promise.all([put("prop/prop.bench.work.glb", [[shop.x[1] + 0.2, 0, -back, 0]]), put("prop/prop.board.magnets16.glb", tray), put("prop/prop.skid.flywheel.glb", [0, 1, 2].map((i) => [from - 0.6 + i * 0.1, 0, -1.4 - i * 0.62, 0])), put("prop/prop.bg.flywheel_stock.glb", [0, 1, 2].flatMap((i) => [-0.199, 0.199].flatMap((d) => Array.from({ length: 5 - i }, (_, j): [number, number, number, number] => [from - 0.6 + i * 0.1 + d, 0.102 + j * 0.058, -1.4 - i * 0.62, i + j * 0.7])))), put("prop/prop.box.tote.glb", [3, 8, 14].filter((k) => k < n).map((k) => [shop.x[k] + 0.3, 0, -1.55, 0.2 * k]))]);
+    const box = (x0: number, x1: number, z0: number, z1: number): WalkBlocker => { const a = toWorld(place, x0, z0), b = toWorld(place, x1, z1); return { minX: Math.min(a[0], b[0]), maxX: Math.max(a[0], b[0]), minZ: Math.min(a[1], b[1]), maxZ: Math.max(a[1], b[1]) }; };
+    const out: Line = { shop, crew, stuff, place, group, from, to, box: [box(from - 1.3, to + 1.5, -0.35, 0.6), box(shop.x[1] - 1.05, shop.x[1] + 1.45, -back - 0.4, -back + 0.4), box(from - 1.1, from + 0.1, -2.9, -1.15)] };
+    group.traverse((o) => { const m = (o as THREE.Mesh).material as THREE.Material | undefined; if (m) { m.shadowSide = THREE.DoubleSide; skin(m); } });
+    group.visible = false; this.scene.add(group); this.now[y] = out; return out;
+  }
+  /** Both years are there: nothing has to be waited for any more. */
+  async ready(): Promise<void> { await this.line("1913"); await this.line("1914"); }
+  async turn(y: Year): Promise<void> { const l = await this.line(y); this.year = y; for (const q of ["1913", "1914"] as const) if (this.now[q]) this.now[q]!.group.visible = q === y; this.hall.setYear(y); l.crew.cut(); }
+  /** Year and moment, given from outside. */
+  async show(y: Year, seconds: number): Promise<void> { await this.turn(y); this.t[y] = Math.max(0, Math.min(LONG - 1, seconds)); }
+
+  /** `rate`: seconds of the plant to one of the visitor, 0 while it is paused. */
+  update(dt: number, rate: number): void {
+    const l = this.now[this.year]!, e = this.c.camera.position; let t = this.t[this.year] + dt * rate; this.jumped = false; if (t > LONG - 3) { t = OPENS[this.year]; this.jumped = true; l.crew.cut(); } this.t[this.year] = t;
+    const f = this.heads(); l.crew.hidden = (k) => Math.hypot(f[k][0] - e.x, f[k][1] - e.z) < 0.42 && e.y < 2; l.crew.pose(t, e); l.stuff.show(t, l.crew.men.map((m) => m.solved));
+    this.hall.update({ year: this.year } as never);
+  }
+  /** Middle of every man's head as he bends over his work (world x, z; good to about 0.1 m). */
+  private heads(): [number, number][] { const l = this.now[this.year]!; return l.shop.x.map((x, k) => toWorld(l.place, x, l.shop.facing(k) * (PLAN[STATE[this.year]].stand - 0.24))); }
+  /** What the visitor walks round: the men and their heads. */
+  bodies(): Body[] { const l = this.now[this.year]!, h = this.heads(), z = PLAN[STATE[this.year]].stand; return l.shop.x.flatMap((x, k): Body[] => { const [X, Z] = toWorld(l.place, x, l.shop.facing(k) * (z + 0.12)); return [{ id: `m${k}`, x: X, z: Z }, { id: `m${k}/head`, x: h[k][0], z: h[k][1], of: `m${k}` }]; }); }
+  blockers(): WalkBlocker[] { return [...this.hall.blockers!(), ...this.now[this.year]!.box]; }
+  /** Place and look of who comes in (world m, rad). */
+  entry(y: Year = this.year): { x: number; z: number; yaw: number; pitch: number } { const d = DOOR[y]; return this.beside(d.man, d.at[0], d.at[1], d.look); }
+  /** A place `along` and `across` the line (m) from man k and the look at a point there: for films and the story. */
+  beside(k: number, along: number, across: number, look: [number, number, number], eye = 1.66): { x: number; z: number; yaw: number; pitch: number } {
+    const l = this.now[this.year]!, [x, z] = toWorld(l.place, l.shop.x[k] + along, across), [X, Z] = toWorld(l.place, l.shop.x[k] + look[0], look[1]); return { x, z, yaw: Math.atan2(x - X, z - Z), pitch: Math.atan2(look[2] - eye, Math.hypot(X - x, Z - z)) };
+  }
+  get line_(): Line { return this.now[this.year]!; }
+}
