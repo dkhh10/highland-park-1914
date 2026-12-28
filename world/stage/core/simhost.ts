@@ -82,11 +82,15 @@ export class YearSim {
     return this.director.onBeats(this.t, b, (t) => this.feed(t - 0.6), speed, paused, dtWall);
   }
   private stood = -1; private turn = 0;
+  /** What one step of the choreography costs here (ms, running mean), and what the steps of one picture may cost. Behind a held picture many seconds of the plant pass in a moment: all of them in the next picture, and it stood for 150 ms; the longer it stood, the more the one after it had to do. */
+  private cost = 4; private static readonly SHARE = 14;
+  private reach(b: Beats): number { let t = this.t; for (let n = Math.max(3, Math.floor(YearSim.SHARE / this.cost)); n > 0; n--) t = b.after(t, "step"); return t; }
   private tickOnBeats(b: Beats, dtWall: number, speed: number, paused: boolean): StageFrame {
-    if (!paused) this.t = Math.min(this.t + Math.min(dtWall, 0.1) * speed * 1000, this.viewT);
+    const was = this.t; if (!paused) this.t = Math.min(this.t + Math.min(dtWall, 0.1) * speed * 1000, this.viewT, this.reach(b));
     if (this.newest) this.take(); // asked for before the beats began
     if (!this.busy) { const far = () => this.viewT < this.t + 120 + 120 * speed && this.beat === b; if (far()) { this.busy = true; void (async () => { while (far()) await this.ahead(b); this.busy = false; })(); } else if (++this.turn % 4 === 0 && this.viewT < Math.min(this.t + AHEAD, b.end - 1)) { this.busy = true; void this.ahead(b).then(() => { this.busy = false; }); } }
-    return this.onBeats(b, speed, paused, dtWall);
+    let n = 0; for (let t = was; (t = b.after(t, "step")) <= this.t + 0.01;) n++;
+    const t0 = performance.now(), f = this.onBeats(b, speed, paused, dtWall); if (n > 1) this.cost += ((performance.now() - t0) / n - this.cost) * 0.3; return f;
   }
 
   private params: ParamTable[] = [];

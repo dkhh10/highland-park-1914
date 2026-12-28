@@ -10551,6 +10551,27 @@ Over the empty floor of 1914 the lines of 1913 return for 3 s, labelled by year,
 ### D381: films show no keys (2026-12-28)
 
 `?keys=0` hides all key hints; `tools/stage_shot.ts --story` sets it, `--keys` brings them back. The live page keeps them.
+
+### D387: the story ends with a car that leaves (2026-12-28)
+
+After "The cars come to the men" the hero is seen waiting for the chain, then a man walks a finished car off the chain, then he drives it out through the door. The car is the simulation's own: nobody was added, and no time or order was changed. Seen from inside, against the light: the hall is dark, the door is bright, and the yard, of which little is known, stays in the haze. The page's sources name what is reconstructed.
+
+### D388: one sentence says what it meant for the men (2026-12-28)
+
+"Now the chain sets the pace. It hurries the slow men and holds back the quick ones." After S001 p.95. No number, no judgement, and nothing about what the men felt: we have no source for that at this place.
+
+### D389: the choreography catches up in portions (2026-12-28)
+
+**Cause.** Behind the held picture of a dissolve up to 43 s of the plant pass in 0.4 s. All the steps that had come due were done in the next picture; it took long, so the one after it had even more to do. **Decision.** One picture does as many steps as fit into about 14 ms, measured while it runs, and at least three. The dissolve already waits until the plant has arrived (`lags`). The steps themselves are the same, so everybody walks the same ways.
+
+### D390: his face, once in each year (2026-12-28)
+
+In 1913 the eye is before him when he comes up with the wheel, in 1914 before him while he waits. That the two are one man stays our telling, as the page says.
+
+### D391: shorter from above, and one fast run less (2026-12-28)
+
+The view from above in 1913 stands about 13 s instead of 17 s; the emptying hall and the bare paths stay. The second fast run of 1914 on the floor is gone, the first is shorter. The ways of both years still cover the same length of time (test).
+
 ## D371 Finished frames of 1914 wait on their side line and go to the chain in men's hands (F180, F181, F182)
 **Cause.** The buffer between the side lines and the chains was drawn as a stack 11 m away. No man of the simulation carries frames to it, so they glided through the air; the line was chosen anew in every picture, so a waiting frame shot across to another line; the carried frame was drawn once by the car and once more by each carrier.
 **Decision.** There is no stack. The side lines are drawn longer at their south ends and the finished frames queue there on the rails (the length is an estimate; the sketch does not show the end). The three men of operation 3, who take the frame over in the simulation, fetch the first one, carry it to the rails of their line, wait beside it and push it to the chain when its place comes. The line is chosen once. The frame is drawn once.

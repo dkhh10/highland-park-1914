@@ -30,7 +30,7 @@ describe("the clock of a scene", () => {
     SCENES.forEach((s, i) => { if (!Array.isArray(s.camera)) return; for (let t = 0; t < s.seconds - 0.1; t += 0.05) if (C[i].at(t).rate > 1.6 && !(s.jolt && t < s.jolt + 0.3) && t >= (s.unseen ?? 0)) { expect(t).toBeGreaterThanOrEqual(s.join ?? 0); along(s.camera, t + 0.05).forEach((v, k) => expect(Math.abs(v - along(s.camera as never, t)[k])).toBeLessThan(0.02)); } });
   });
   it("the ways of both years are seen from the same place and taken down for the same length of time", () => {
-    const top = ends("tangle", 17); expect(ends("hall", 0)).toEqual(top); expect(ends("answer", 10)).toEqual(top);
+    const top = ends("tangle", scene("tangle").seconds); expect(ends("hall", 0)).toEqual(top); expect(ends("answer", 10)).toEqual(top);
     const w = scene("walk").lines!.record!, t = C[no("tangle")].at(scene("tangle").empty!.at).plant, a = scene("floor").lines!.record!, b = C[no("answer")].at(scene("answer").empty!.at).plant;
     expect(w).toBeGreaterThan(C[no("walk")].at(0).plant); expect(w).toBeLessThan(C[no("walk")].at(scene("walk").unseen!).plant); expect(t - w).toBeCloseTo(SPAN, 6); expect(b - a).toBeCloseTo(SPAN, 6); expect(a).toBeGreaterThan(scene("hall").plant.from!);
   });
@@ -41,8 +41,8 @@ describe("the story", () => {
   it("plays through, shows an empty hall between the years, and leaves nothing switched on", () => {
     const s = story(), f = { men: [1], cars: [1], trucks: [1], piles: [1], events: [1] } as never; s.start(); let empty = 0, t = 0; const lit = new Set<string>();
     for (let i = 0; i < 9000 && s.running; i++) { s.advance(1 / 60); t += 1 / 60; if (s.running && s.view(f).men.length === 0) empty++; if (s.running && overlay.shown > 0.5) lit.add(`${s.scene.id} ${overlay.focus?.one}`); }
-    expect(calls).toEqual(["man 708", "1913: Ford factory, Highland Park, Michigan", "hold", "Walk with him to the next car.", "hold", "The cars stand, the men walk. Every line is a man who builds the cars.", "hold", "hold", "hall 205", "hold", "1914: After months of trying, a chain pulls the cars.", "hold", "hold", "1914: The same floor, over the same length of time. Every line is a man who builds the cars.", "hold", "1913: The men go to the cars.", "1914: The cars come to the men.", "hold", "over true"]);
-    expect([...lit]).toEqual(["walk w38", "tangle w38", "hall w38", "answer w66"]); expect(t).toBeGreaterThan(75); expect(t).toBeLessThan(85);
+    expect(calls).toEqual(["man 708", "1913: Ford factory, Highland Park, Michigan", "hold", "Walk with him to the next car.", "hold", "The cars stand, the men walk. Every line is a man who builds the cars.", "hold", "hold", "hall 205", "hold", "1914: After months of trying, a chain pulls the cars.", "hold", "hold", "1914: The same floor, over the same length of time. Every line is a man who builds the cars.", "hold", "1913: The men go to the cars.", "1914: The cars come to the men.", "hold", "hold", "Now the chain sets the pace. It hurries the slow men and holds back the quick ones.", "hold", "hold", "over true"]);
+    expect([...lit]).toEqual(["walk w38", "tangle w38", "hall w38", "answer w66"]); expect(t).toBeGreaterThan(85); expect(t).toBeLessThan(95);
     expect(empty / 60).toBeGreaterThan(9); expect(empty / 60).toBeLessThan(14);
     expect([overlay.on, overlay.kept, overlay.cars, overlay.shown, overlay.window, overlay.you, overlay.uDusk.value, overlay.builders]).toEqual([false, null, true, 0, 600, null, 0, false]);
   });
