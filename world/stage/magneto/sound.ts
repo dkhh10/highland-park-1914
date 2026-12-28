@@ -7,7 +7,7 @@ import type { Shop } from "./jobs";
 
 interface Hit { t: number; shot: ShotId; gain: number; /** Place along the line and across it (m). */ x: number; z: number; who: number }
 /** Loudness against the hall's same kind of blow (dB), estimates: a magnet snaps on to iron, a bolt drops into its hole. */
-const GAIN = { magnet: 6, washer: -10, bolt: -3, spool: 1, take: -12, push: 3, crank: 0, chain: -13 };
+const GAIN = { magnet: 13, washer: -3, bolt: 4, spool: 8, take: -5, push: 10, crank: 7, chain: -4 };
 const PITCH = 0.4224 / 8; // links of the chain as modelled (m): mach.magneto.chain.segment, estimate D010 b
 export class Clatter {
   private readonly hits: Hit[] = [];

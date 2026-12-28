@@ -16,7 +16,7 @@ export interface DoorHost {
 const DIM = 0.45, FADE = 1.1, FAST = 8, HURRY = 75;
 const SAYS: Record<Year, [string, string]> = {
   "1913": ["1913", "Flywheel magnetos. Each man does a little and pushes the wheel to the next. The place of this line in the plant is an estimate."],
-  "1914": ["1914", "The same work on a moving chain, at a better height. The place of this line in the plant is an estimate."],
+  "1914": ["1914", "The same work on a moving chain, eight inches higher. The place of this line in the plant is an estimate."],
 };
 export class Door {
   room: Room | null = null; inside = false; rate = 1;

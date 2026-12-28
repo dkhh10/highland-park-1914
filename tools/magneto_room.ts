@@ -29,7 +29,7 @@ try {
   }
   if (film) {
     const l = film.split(">").map((s) => s.trim()), head = l[0].split(":"), year = head[0], keys = l.map((s, j) => { const p = s.split(":"); return j ? { t: Number(p[0]), a: at(p.slice(1)) } : { t: 0, a: at(p.slice(2)) }; }), fps = Number(arg("fps", "30")), n = Math.round(keys[keys.length - 1].t * fps), name = `${out}/${arg("name", `film_${year}`)}.mp4`;
-    await set(year, Number(head[1]), keys[0].a); if (process.argv.includes("--sound")) await page.evaluate("window.__stageTape = []"); await page.evaluate(async () => { const S = (window as any).__stage; for (let k = 0; k < 24; k++) await S.step(1); });
+    await set(year, Number(head[1]), keys[0].a); await page.evaluate(async () => { const S = (window as any).__stage; for (let k = 0; k < 24; k++) await S.step(1); }); if (process.argv.includes("--sound")) await page.evaluate("window.__stageTape = []");
     const ff = spawn("ffmpeg", ["-y", "-loglevel", "error", "-f", "image2pipe", "-framerate", String(fps), "-c:v", "mjpeg", "-i", "-", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "18", "-movflags", "+faststart", name], { stdio: ["pipe", "inherit", "inherit"] });
     let was = 0; for (let f = 0; f < n; f++) {
       const s = f / fps; let j = 0; while (j < keys.length - 2 && keys[j + 1].t <= s) j++; const A = keys[j], B = keys[j + 1], x = Math.max(0, Math.min(1, (s - A.t) / (B.t - A.t))), u = x * x * (3 - 2 * x); if (j !== was && keys[was + 1].t === A.t && j > was + 1) await page.evaluate("window.__stage.pipe.cut()"); was = j; // two places at one time: a cut
