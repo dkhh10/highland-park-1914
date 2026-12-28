@@ -1,23 +1,25 @@
 # Status
 
-## HANDOVER FOR A RESTART (2026-12-28, 00:45). Read this first; it replaces all older "next steps"
+## HANDOVER FOR A RESTART (2026-12-28, 05:45). Read this first; it replaces all older "next steps"
 
-**Course (Dennis, 27 Dec):** small improvements are not enough; build a story one wants to show to friends, close to the real change. Decision D360. Plan "The Walk": `~/.claude/plans/dffc27af-d727-4d61-9f90-cc943bd38662-drafts/plan-for-review.md` (Dennis may comment there; changes go in that file). Also read `docs/showpiece/brief.md` 5 and 6, D259, D260, `docs/research/story_of_the_change.md`, `docs/showpiece/critics/overall-2026-12-27.md`.
+**Course (Dennis, 27 Dec):** small improvements are not enough; build a story one wants to show to friends, close to the real change. Decision D360. Plan "The Walk": `~/.claude/plans/dffc27af-d727-4d61-9f90-cc943bd38662-drafts/plan-for-review.md` (Dennis may comment there; changes go in that file). Also read `docs/showpiece/brief.md` 5 and 6, D259, D260, `docs/research/story_of_the_change.md`, `docs/showpiece/critics/story-viewers-2026-12-28.md`, `docs/showpiece/flaws.md` F172 to F187.
 
-**Measure now:** fresh viewers see the story once and say unasked what changed and why it mattered; four of five. No more small version comparisons.
+**Measure:** fresh viewers see the story once and say unasked what changed and why it mattered; four of five. Reached on 28 Dec: 9 of 9 agents (stills, not people). The 78 s version beat the 109 s one clearly in a blind comparison.
 
-**Where we are.** `origin/showpiece` 629cc98b; each further push needs Dennis's word.
+**Where we are.** `origin/showpiece` 629cc98b; each further push needs Dennis's word. In showpiece now: map (key L), free walk 9, story (`?story=1`, film `build/clips/story_312d5e20.mp4`).
 
 | Branch | State | Next |
 |---|---|---|
-| stage-story 4715b4ac | tangle and moving floor (scenes 3 and 5) run, `?story=1`; first film `build/clips/story_AB_987aca8e.mp4` (rough), better one rendering | look, then scenes 1 and 2, first story test; then 6, 7, 4 |
-| stage-map 2ec48902 (on stage-hall 3111dc4e) | free walk 9, 1913 sentence, map (key L); own tests green; full suite running (stage-men folder, detached) | suite, then merge |
-| stage-cars d4e098b0 | trucks; final comparison and films `delivery4_*` running | look, blind critic, merge or leave out |
-| stage-pops b26fe827 | diagnosis of what glides or pops up | repair the main causes, with F176 to F179 |
+| stage-pops | gliding and popping parts repaired, blind critic: better in 6 of 8, radiator not | builder cures three red tests and the radiator, then merges stage-cars into it (D376), moves brooms out of the trucks' lane |
+| stage-cars 71b35bc2 | parts trucks; blind critic prefers them in 4 of 5 clips | goes in through stage-pops |
+| stage-end | new: ending of the story (finished car, street, one sourced sentence), smoothness in the dissolve (150 ms, limit 100) | film, viewers, merge after stage-pops |
+| stage-magneto | new: hands test for the magneto line, own page | look at dense frames; only then the room |
+
+New worktrees: `git sparse-checkout set --no-cone '/*' '!/renders/'` at once, or 5.5 GB of pictures are copied.
 
 **Known red tests on showpiece:** 14 (clash 1, contact 1, free 3, cars/ride 2, stock 2, bodies 2, idle 1, hall clear 2) and one shin 0.7 cm over its limit, accepted. Type check: `npx tsc --noEmit -p world/stage`.
 
-**After that:** engineer's view (one key: operation, time, source; chassis output stays hidden); magneto line as its own room (hands test first; never the chassis worker values); scorer check on the new page, then an official round (none since 19 Dec); M1 to M8 by fresh critics; WebGL2 (F94), hair (F118), yard (F133). Then slices 3 to 5.
+**After that:** scene 6 (your own place on the line); engineer's view (one key: operation, time, source; chassis output stays hidden); magneto line as its own room (hands test first; never the chassis worker values); scorer check on the new page, then an official round (none since 19 Dec); M1 to M8 by fresh critics; WebGL2 (F94), hair (F118), yard (F133). Then slices 3 to 5.
 
 **Easy to forget.** Old agents cannot be resumed after a restart. No holdout files, not even `docs/research/chassis.md` (use `chassis_open.md`); no counts, rates or total times of chassis anywhere. `sim/`, `scorer/`, crews, times frozen. Keep `stage-men/build/men/raw` and `cache`, `stage-core/build/stage/vA`, `vB`. `CLAUDE.md` has a change by Dennis: leave it. One GPU job at a time. Disk: 37 GB free on 28 Dec, stop below 6.
 
