@@ -10,7 +10,7 @@ const DOWN: Partial<Record<ClipName, number>> = { line_fit: .55, line_wrench: .6
 export function faceOf(n: number, t: number, clip: ClipName, out: Float32Array): Float32Array {
   // blink: 0.16 s, every 2.2 to 6 s, sometimes twice
   const every = 2.2 + 3.8 * spread(n, 0), k = Math.floor(t / every), at = noise(n, k) * (every - 1), b = (x: number) => { const u = (t - k * every - x) / 0.16; return u > 0 && u < 1 ? Math.min(1, 2.6 * Math.sin(Math.PI * u) ** 2) : 0; };
-  out[0] = Math.max(b(at), noise(n, k + 50) > 0.8 ? b(at + 0.32) : 0) - 0.14;   // lids at rest a little wider than in the scan
+  out[0] = Math.max(b(at), noise(n, k + 50) > 0.8 ? b(at + 0.32) : 0) + 0.10;   // lids at rest: a man under a peak in window light, not one who stares
   // gaze: held for 0.6 to 2 s, then a jump of about 40 ms
   const hold = 0.6 + 1.4 * spread(n, 2), g = Math.floor(t / hold), u = Math.min(1, frac(t / hold) * hold / 0.04), pt = (j: number, q: number) => noise(n + 0.37 * q, j) * 2 - 1, wide = clip in DOWN ? 0.35 : 0.8;
   out[1] = wide * (pt(g - 1, 1) * (1 - u) + pt(g, 1) * u); out[2] = (DOWN[clip] ?? 0.05) + 0.25 * wide * (pt(g - 1, 2) * (1 - u) + pt(g, 2) * u);

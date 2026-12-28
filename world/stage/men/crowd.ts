@@ -5,7 +5,7 @@
 import * as THREE from "three/webgpu";
 import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
 import { CLIPS } from "./clipdata";
-import { CrowdMaterial, MATS, TABLE, TEXELS, type CrowdTextures, type MatLook } from "./crowdMaterial";
+import { CrowdMaterial, MATS, TABLE, TEXELS, type CrowdTextures, type MatLook, type Room } from "./crowdMaterial";
 
 export interface ClipRange { at: number; frames: number; fps: number; /** Done once, not a round: it does not go over from its last frame into its first. */ once?: boolean }
 /** The movements of one piece of work, from its first moment to its last, and the hand's way to the pocket. */
@@ -90,14 +90,14 @@ export class Crowd {
     for (const shadow of [false, true]) {
       const g = new THREE.InstancedBufferGeometry(); for (const [n, a] of Object.entries(geo.attributes)) g.setAttribute(n, a as THREE.BufferAttribute); g.setIndex(geo.index); g.setAttribute("inst", this.inst); g.instanceCount = 1; g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1e5);
       g.setIndirect(this.args, this.offsets[shadow ? 1 : 0] as unknown as number);
-      const m = new THREE.Mesh(g, new CrowdMaterial(bufs, tex, shadow)); m.name = shadow ? "men.shadow" : "men"; m.frustumCulled = false; m.matrixAutoUpdate = false; m.castShadow = shadow; m.receiveShadow = !shadow; if (shadow) m.layers.set(shadowLayer); this.geo.push(g); this.group.add(m);
+      const m = new THREE.Mesh(g, this.dress(new CrowdMaterial(bufs, tex, shadow))); m.name = shadow ? "men.shadow" : "men"; m.frustumCulled = false; m.matrixAutoUpdate = false; m.castShadow = shadow; m.receiveShadow = !shadow; if (shadow) m.layers.set(shadowLayer); this.geo.push(g); this.group.add(m);
     }
   }
 
   /** WebGL2 has no draw that begins at an instance of its choice: one mesh per part and level, each with its own short list. */
   private singles(geo: THREE.BufferGeometry, bufs: ConstructorParameters<typeof CrowdMaterial>[0], tex: CrowdTextures, shadowLayer: number): void {
     for (const s of [0, 1]) {
-      const mat = new CrowdMaterial(bufs, tex, s === 1);
+      const mat = this.dress(new CrowdMaterial(bufs, tex, s === 1));
       this.parts.forEach((p) => p.lods.forEach(([first, count]) => {
         const g = new THREE.InstancedBufferGeometry(); for (const [n, a] of Object.entries(geo.attributes)) g.setAttribute(n, a as THREE.BufferAttribute); g.setIndex(geo.index); g.setDrawRange(first, count);
         const inst = new THREE.InstancedBufferAttribute(new Uint32Array(this.capacity * 4), 4); inst.setUsage(THREE.DynamicDrawUsage); g.setAttribute("inst", inst); g.instanceCount = 0; g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1e5);
@@ -105,6 +105,11 @@ export class Crowd {
       }));
     }
   }
+
+  private readonly mats: CrowdMaterial[] = [];
+  private dress(m: CrowdMaterial): CrowdMaterial { this.mats.push(m); return m; }
+  /** The hall's light, before the first picture: men tell the light of the windows apart from the rest. */
+  set room(r: Room | null) { for (const m of this.mats) m.room = r; }
 
   private static readonly files = new Map<string, Promise<ArrayBuffer>>();
   private static file(url: string): Promise<ArrayBuffer> { let f = Crowd.files.get(url); if (!f) Crowd.files.set(url, (f = Crowd.packed(url))); return f; }
@@ -126,6 +131,7 @@ export class Crowd {
       for (let i = 0; i < p.nv; i++) { const d = a + i; for (let q = 0; q < 4; q++) { pos[d * 4 + q] = q < 3 ? s16[i * 16 + q] : 0; nrm[d * 4 + q] = s8[i * 32 + 8 + q]; wi[d * 4 + q] = v[i * 32 + 20 + q]; ww[d * 4 + q] = v[i * 32 + 24 + q]; mat[d * 4 + q] = v[i * 32 + 28 + q]; } for (let q = 0; q < 2; q++) { uv[d * 2 + q] = u16[i * 16 + 6 + q]; uv2[d * 2 + q] = u16[i * 16 + 8 + q]; } }
       p.lods.forEach(([first, count], l) => { if (!count) return; const b = block(`${p.name}.lod${l}`), I = dir.get(`${p.name}.lod${l}`)![4] === 4 ? new Uint32Array(b.buffer) : new Uint16Array(b.buffer); for (let i = 0; i < count; i++) idx[first + i] = I[i] + a; });
       for (let k = 0; k < p.k; k++) { const c = new Uint32Array(block(`${p.name}.basis${k}`).buffer); for (let i = 0; i < p.nd; i++) { const o = p.at.b + (i * p.k + k) * 2; basis[o] = c[i * 2]; basis[o + 1] = c[i * 2 + 1]; } }
+      if (dir.has(p.name + ".vis")) basis.set(new Uint32Array(block(p.name + ".vis").buffer), p.at.b + p.nd * p.k * 2);
     }
     const g = new THREE.BufferGeometry(); g.setAttribute("aPos", new THREE.BufferAttribute(pos, 4, true)); g.setAttribute("position", g.getAttribute("aPos")); g.setAttribute("aNrm", new THREE.BufferAttribute(nrm, 4, true)); g.setAttribute("normal", g.getAttribute("aNrm")); g.setAttribute("aUv", new THREE.BufferAttribute(uv, 2, true)); g.setAttribute("aUv2", new THREE.BufferAttribute(uv2, 2, true)); g.setAttribute("aWi", new THREE.BufferAttribute(wi, 4)); g.setAttribute("aWw", new THREE.BufferAttribute(ww, 4, true)); g.setAttribute("aMat", new THREE.BufferAttribute(mat, 4)); g.setIndex(new THREE.BufferAttribute(idx, 1));
     const c = new Crowd(h, g, new THREE.StorageBufferAttribute(basis, 1), tex, looks, capacity, shadowLayer, gl);

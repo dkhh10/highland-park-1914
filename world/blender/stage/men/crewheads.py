@@ -9,7 +9,8 @@ import men, heads, hair
 from core import _f
 
 T = lambda r, g, b: (r, g, b)
-L0 = lambda tone, old, mid, wr, stub, stubc, hairc, brow, grime, red, seed: dict(tone=tone, old=old, mid=mid, wr=wr, stub=stub, stubc=stubc, hair=hairc, brow=brow, grime=grime, red=red, seed=seed, relief=.62, scalp=.72)
+# weather and shop: every tone a little less orange than fresh scan skin; nobody had shaved this morning (once or twice a week was usual, estimate)
+L0 = lambda tone, old, mid, wr, stub, stubc, hairc, brow, grime, red, seed: dict(tone=(tone[0] * .90, tone[1] * .93, tone[2] * 1.02), old=old, mid=mid, wr=wr, stub=min(1., .22 + .95 * stub), stubc=stubc, hair=hairc, brow=brow, grime=grime, red=red, seed=seed, relief=.85, scalp=.72, vivid=1.6)
 FAIR, DARKB, BLACK, BLOND, GREY = (.092, .062, .038), (.042, .028, .019), (.020, .016, .013), (.17, .122, .072), (.20, .18, .16)
 # name: face of sheet 41, age, body, look, headwear, hair on top and at the sides (m), moustache, resting expression
 HEADS = {
@@ -131,13 +132,28 @@ def head_parts(m):
     return f, out
 
 
+def sh3(d):
+    """The 16 real spherical harmonics up to the third order, in the order in which crowdMaterial.ts adds them up."""
+    x, y, z = d[..., 0], d[..., 1], d[..., 2]; o = np.ones_like(x)
+    return np.stack([.282095 * o, .488603 * y, .488603 * z, .488603 * x, 1.092548 * x * y, 1.092548 * y * z, .315392 * (3 * z * z - 1), 1.092548 * x * z, .546274 * (x * x - y * y), .590044 * y * (3 * x * x - y * y), 2.890611 * x * y * z, .457071 * y * (5 * z * z - 1), .373176 * z * (5 * z * z - 3), .457071 * x * (5 * z * z - 1), 1.445306 * z * (x * x - y * y), .590044 * x * (x * x - 3 * y * y)], -1)
+
+
+def sight(V, N, occ, n=196):
+    """What each point of the face sees of its surroundings past peak, nose, brows and chin: per direction free or not (rays of 0.35 m), as spherical harmonics.
+    Directions below the surface take what their mirror image above it sees, or the sum would swing at the horizon. A window is no point: the sharpest order is damped."""
+    i = np.arange(n) + .5; ph = np.pi * (1 + 5 ** .5) * i; z = 1 - 2 * i / n; r = np.sqrt(1 - z * z); D_ = np.stack([r * np.cos(ph), r * np.sin(ph), z], 1); Y = sh3(D_); b = BVH(V, occ); out = np.zeros((len(V), 16))
+    for k in range(n):
+        d = np.tile(D_[k], (len(V), 1)); c = (d * N).sum(1); e = d - 2 * np.minimum(c, 0)[:, None] * N; free = b.rays(V + N * .0015, e, .35)[1] < 0; out += free[:, None] * Y[k][None] * 4 * np.pi / n
+    return np.clip(out * ([1.] * 9 + [.85] * 7), -3.6, 3.6)
+
+
 def write(m):
     from bake import top4, MAT
     f, P = head_parts(m); dy = np.concatenate([np.full(len(p["mat"]), p["B"] is not None) for p in P]); cat = lambda q: np.concatenate([p[q] for p in P]); off = np.cumsum([0] + [len(p["mat"]) for p in P]); F = np.concatenate([p["F"] + o for p, o in zip(P, off)]); V, N = cat("V"), cat("N"); N = N / np.maximum(np.linalg.norm(N, axis=1, keepdims=True), 1e-9)
     hd = [k for k, p in enumerate(P) if p["name"] not in ("hair", "brow", "lash", "mous")]; occ = np.concatenate([P[k]["F"] + off[k] for k in hd]); ao = BVH(V, occ).ao(V, N, 64, .25, .002); ny = f["J"][BI["neck"]][1]; ao = np.where((cat("mat") == MAT["head"]) & (V[:, 1] < ny + .05), ao * np.interp(V[:, 1], [ny - .11, ny + .05], [.5, 1.]), ao); _, wi, ww = top4(cat("W")); order = np.r_[np.where(dy)[0], np.where(~dy)[0]]; back = np.empty(len(V), int); back[order] = np.arange(len(V)); nd = int(dy.sum()); pid = np.concatenate([np.full(len(p["mat"]), i) for i, p in enumerate(P)])
-    Bp = np.concatenate([p["B"] for p in P if p["B"] is not None], 1); Bn = np.concatenate([p["BN"] for p in P if p["B"] is not None], 1); d = os.path.join(BUILD, "raw"); os.makedirs(d, exist_ok=True); name = "head_" + m; man = dict(name=name, nv=len(V), nd=nd, k=8, parts=[p["name"] for p in P], files={})
+    Bp = np.concatenate([p["B"] for p in P if p["B"] is not None], 1); Bn = np.concatenate([p["BN"] for p in P if p["B"] is not None], 1); vis = sight(V, N, occ)[order][:nd]; d = os.path.join(BUILD, "raw"); os.makedirs(d, exist_ok=True); name = "head_" + m; man = dict(name=name, nv=len(V), nd=nd, k=8, parts=[p["name"] for p in P], files={})
     with open(os.path.join(d, "part_%s.bin" % name), "wb") as fh:
-        for n, a, ty in (("pos", V[order], "f4"), ("nrm", N[order], "f4"), ("uv", cat("uv")[order], "f4"), ("uv2", cat("uv2")[order], "f4"), ("mat", cat("mat")[order], "u2"), ("part", pid[order], "u2"), ("ao", ao[order], "f4"), ("wi", wi[order], "u2"), ("ww", ww[order], "f4"), ("idx", back[F], "u4"), ("bp", Bp, "f4"), ("bn", Bn, "f4"), ("ba", np.zeros((8, nd)), "f4"), ("w", np.zeros((0, 8)), "f4")): a = np.ascontiguousarray(a, "<" + ty); man["files"][n] = [fh.tell(), ty, list(a.shape)]; fh.write(a.tobytes())
+        for n, a, ty in (("pos", V[order], "f4"), ("nrm", N[order], "f4"), ("uv", cat("uv")[order], "f4"), ("uv2", cat("uv2")[order], "f4"), ("mat", cat("mat")[order], "u2"), ("part", pid[order], "u2"), ("ao", ao[order], "f4"), ("wi", wi[order], "u2"), ("ww", ww[order], "f4"), ("idx", back[F], "u4"), ("bp", Bp, "f4"), ("bn", Bn, "f4"), ("ba", np.zeros((8, nd)), "f4"), ("w", np.zeros((0, 8)), "f4"), ("vis", vis, "f4")): a = np.ascontiguousarray(a, "<" + ty); man["files"][n] = [fh.tell(), ty, list(a.shape)]; fh.write(a.tobytes())
     json.dump(man, open(os.path.join(d, "part_%s.json" % name), "w")); print(name, "verts", len(V), "moving", nd, {p["name"]: len(p["F"]) for p in P}, flush=True)
 
 

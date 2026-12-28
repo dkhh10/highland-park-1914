@@ -79,7 +79,7 @@ export function createModule(load: (c: StageContext) => Promise<Crowd> = (c) => 
       ctx = c; crowd = await load(c);
       crowd.parts.forEach((p, i) => (p.kind === "tool" ? tools.set(p.name, i) : (p.kind === "head" ? heads : outfits).push(i))); wardrobe = wardrobeOf(crowd); c.scene.add(crowd.group);
     },
-    setYear() { men.clear(); waits.clear(); },
+    setYear() { men.clear(); waits.clear(); ctx.scene.traverse((o) => { if ((o as any).isHallAmbientLight) crowd.room = (o as any).hall; }); },
     update(f: StageFrame) {
       drawn = casters = 0; if (isCut(clock, f)) { men.clear(); waits.clear(); } clock = f.t; if (!f.paused) wall += f.dt; const cam = ctx.camera, e = cam.position, dt = f.paused ? 0 : f.dt;
       cam.updateMatrixWorld(); fr.setFromProjectionMatrix(pv.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse), cam.coordinateSystem); crowd.begin(); const now = crowd.frame;
