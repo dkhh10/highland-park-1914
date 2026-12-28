@@ -28,7 +28,7 @@ const MIDDLE = 15.7, BAY = 6.096, FULL = 60 * 0.3048;
 /** The eye: along the building from the middle of the picture from above, height over the floor, across from the line to the side of the windows; then what it looks at; height of the picture (degrees). */
 const ROW = [0, 3.12, 0.95, 0, 0.8, 0.02, 49] as const;
 /** Near: where it looks along the line, from the middle of the picture from above (m), chosen so that the wheel lies in the same corner of the frame when the hand leaves it and when the chain has it; the eye along from there, over the rails (those of 1914 are eight inches higher), across; height of the picture. In 1914 the eye is closer, or the back of the man behind the wheel would fill the edge of the picture. */
-const NEAR: Record<Year, readonly [look: number, along: number, over: number, across: number, fov: number]> = { "1913": [1.1, 0.06, 0.8, 1.02, 42], "1914": [-1.04, 0, 0.9, 0.78, 40] };
+const NEAR: Record<Year, readonly [look: number, along: number, over: number, across: number, fov: number]> = { "1913": [1.075, 0.06, 0.8, 1.02, 42], "1914": [-1.04, 0, 0.9, 0.78, 40] };
 const near = (y: Year): [number, number, number, number, number, number, number] => { const r = PLAN[y === "1913" ? "A" : "B"].rail, [x, d, h, z, fov] = NEAR[y]; return [x + d, r + h, z, x, r + 0.03, -0.03, fov]; };
 /** How many times as fast as life 1914 runs, near and from above alike: at the pace of life the chain goes 7 cm in 4 s, and nobody saw it. Choice. */
 export const PACE = 5;
@@ -71,8 +71,9 @@ function unseen(crowd: Crowd): Crowd & { live: boolean } {
 export class Cast {
   private readonly crews = new Map<ShotId, Crew>(); done = false;
   async prepare(room: Room, rest: () => Promise<void>): Promise<void> {
-    for (const k of ORDER) { const l = room.lineOf(SHOTS[k].year), men = unseen(room.men), c = new Crew(men, l.shop, l.shop.state, l.place); await rest(); await ready(room, followWheel(room, k, 0, l), rest, c); men.live = true; c.cut(); this.crews.set(k, c); } this.done = true;
+    for (const k of ORDER) { const l = room.lineOf(SHOTS[k].year), men = unseen(room.men), c = new Crew(men, l.shop, l.shop.state, l.place); await rest(); await ready(room, followWheel(room, k, 0, l), rest, c); men.live = true; c.anew(); this.crews.set(k, c); } this.done = true;
   }
+  enter(k: ShotId): void { this.crews.get(k)?.anew(); }
   /** He stays in the room: the men of this picture are those of the line from now on, for they stand where they are; new ones would have to be worked out all at once. */
   stay(room: Room, k: ShotId): void { const c = this.crews.get(k); if (c) room.line_.crew = c; }
   /** The room at second s of a picture, before room.update(); `was`: second of the picture before. Gives how many times as fast as life the plant runs from there. */

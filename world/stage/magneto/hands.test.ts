@@ -6,9 +6,9 @@ import { loadScenarioFiles } from "../../../sim/node/files";
 import { Crowd } from "../men/crowd";
 import { looksFor } from "../men/looks";
 import { Crew } from "./crew";
-import { hold, pads, WHEEL, type HoldName, type Side, type V } from "./hand";
+import { add, hold, mv, pads, WHEEL, type HoldName, type Side, type V } from "./hand";
 import { Shop } from "./jobs";
-import { BOLT, FIRST, MEN, PLAN, SECONDS, type State } from "./plan";
+import { BOLT, BRACE, DRIVER, FIRST, MEN, PLAN, SECONDS, type State } from "./plan";
 import { record, type Track } from "./timeline";
 
 const say = (...a: unknown[]): void => { if (process.env.ARMS_LOG) appendFileSync(process.env.ARMS_LOG, a.join(" ") + "\n"); };
@@ -21,16 +21,19 @@ describe.each(["A", "B"] as const)("magneto line, state %s", (state: State) => {
   const q = loadScenarioFiles(`magneto_${state}`), track: Track = record(state, q.scenario, q.tables, FIRST[state], MEN, SECONDS), shop = new Shop(state, track), P = PLAN[state], times = Array.from({ length: Math.round(LONG / DT) }, (_, i) => FROM[state] + i * DT);
   /** From a man's own axes: he stands at his place, a step from its middle now and then (D430, D432). */
   const world = (k: number, p: V, t: number): V => { const f = shop.facing(k); return [shop.place(k, t) - f * p[0], p[1], f * (P.stand - p[2])]; };
+  /** Point of his tool, in his own axes. */
+  const onBolt = (k: number, t: number): V => { const o = shop.jobs[k].tool!(t); return add(o.p, mv(o.q, [0, state === "A" ? -BRACE.tip : -DRIVER.tip, 0])); };
   it("reads the times off the simulation: every part is let go inside the operation that sets it", () => {
     shop.jobs.forEach((j, k) => { for (const h of j.held) { const o = track.ops[k].find((x) => !x.push && x.unit === h.unit)!; expect(h.t0).toBeGreaterThanOrEqual(o.start); expect(h.t1).toBeLessThanOrEqual(o.end); } });
   });
-  it("a hand at work is where the work is (within 3 mm; empty hands on their way are only reported), and no wheel moves or turns without a hand on its rim or the chain", () => {
+  it("a hand at work is where the work is (within 3 mm; empty hands on their way are only reported), and no wheel moves or turns without a hand on its rim, the chain, or the driver that stands on one of its bolts with both hands on it", () => {
     const crew = new Crew(crowd, shop, state), miss: string[] = [], loose: string[] = []; let worst = 0; const before = new Map<number, [number, number]>();
     let was: [V, number][] = []; for (const t of times) {
       crew.pose(t, { x: 0, z: 0 }); const on = (): [V, number][] => crew.men.flatMap((m, k) => (["L", "R"] as const).filter((s) => shop.aim(k, s, t).hold === "rim" || shop.aim(k, s, t).was === "rim").map((s): [V, number] => [world(k, m.solved[s].tcp, t), t]));
       crew.men.forEach((m, k) => { for (const s of ["L", "R"] as const) { const e = far(m.solved[s].tcp, shop.aim(k, s, t).p); worst = Math.max(worst, e); const g = shop.aim(k, s, t), empty = g.hold === "open" || (g.was === "open" && g.k < 1); if (e > 0.003 && !empty) miss.push(`${shop.number[k]} ${s} ${t.toFixed(2)} ${(e * 1000).toFixed(0)} mm ${shop.aim(k, s, t).hold}`); } });
       for (const u of shop.units) {
         const x = shop.wheelX(u, t) - (state === "B" ? track.speed * t : 0), y = shop.wheelYaw(u, t), b = before.get(u); before.set(u, [x, y]); if (!b || (Math.abs(x - b[0]) < 1e-4 && Math.abs(y - b[1]) < 1e-3) || !(Math.abs(shop.wheelX(u, t) - shop.x[3]) < (shop.x[6] - shop.x[0]) / 2 - 0.2)) continue;
+        if (shop.led.some((l) => l.unit === u && t > l.t0 && t - DT < l.t1 && far(world(l.k, onBolt(l.k, t), t), [shop.wheelX(u, t), P.rail + WHEEL.magnets, 0]) < WHEEL.bolt + 0.02 && (["L", "R"] as const).every((s) => /^(bar|crank)$/.test(shop.aim(l.k, s, t).hold)))) continue;
         const rims = [...was, ...on()]; if (!rims.some(([p, h]) => Math.abs(far(p, [shop.wheelX(u, h), P.rail + WHEEL.rim, 0]) - WHEEL.r) < 0.02)) loose.push(`${u} ${t.toFixed(2)}`);
       }
       was = on();

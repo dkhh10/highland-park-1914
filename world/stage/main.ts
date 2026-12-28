@@ -376,7 +376,7 @@ const story = new Story(SCENES, {
     skipping = (async () => { if (c.t > at) await c.load(() => undefined); await (capture ? c.seek(from, ...(s.plant.lead ?? LEAD)) : c.seekAway(from, ...(s.plant.lead ?? LEAD))); })().catch(() => undefined).then(() => { skipping = null; pipe.cut(); });
   },
   ready: () => door.told_,
-  room: (s) => { const r = door.room!; mark(r, false); leadRoom(r, null); door.tell(s && s.year); roomAt.i = -1; if (s) { if (s.year !== year) applyYear(s.year); } else applyYear(story.scene.year); },
+  room: (s) => { const r = door.room!; mark(r, false); leadRoom(r, null); door.tell(s && s.year); roomAt.i = -1; if (s) { door.cast.enter(s.room!); if (s.year !== year) applyYear(s.year); } else applyYear(story.scene.year); },
   words: (big, small, seconds, own) => { if (q.get("words") !== "0") words(big, small, seconds, own); }, cut: () => pipe.cut(),
   fast: (on) => { if (on !== hurried) { hurried = on; sign(on ? "time runs faster" : "", true); } },
   dark: (a) => { const c = pipe.renderer.domElement.style; c.transition = a ? "" : "opacity 1.6s"; c.opacity = a ? String(1 - a) : ""; },
