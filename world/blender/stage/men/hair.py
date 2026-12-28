@@ -3,6 +3,7 @@ panels and draped over the skull."""
 from sim import *
 from core import _f
 import scipy.sparse as sp
+from scipy.ndimage import gaussian_filter1d
 
 STYLE = {  # hair (length mm on top, sides), colour jitter; moustache; the shares are census estimates
     "A": dict(cap=True, top=.030, side=.0085, n=9000, mous=None, tilt=0.),
@@ -26,11 +27,16 @@ def head_frame(f):
     X = f["X"]; lm = ict()["lm"]; ear = (X[lm[0]] + X[lm[16]]) / 2; sk = X[np.unique(f["skinF"])]; sk = sk[sk[:, 1] > ear[1]]; return dict(ear=ear, brow=X[lm[19:25]].mean(0), c=np.array([0, ear[1] + .035, (sk[:, 2].min() + sk[:, 2].max()) / 2]), top=sk[:, 1].max(), lm=X[lm], back=sk[:, 2].min(), front=sk[:, 2].max())
 
 
+def flow(f, P):
+    """How the hair is combed: from the forehead over the crown and past the ears to the nape, round one line through the head that leaves it below the hairline in front and at the back, so that no whorl and no turn lies in the hair (D425). Metres across and along the hairs, the angle round the line, its direction."""
+    H = head_frame(f); a = np.array([0, H["brow"][1] + .030, H["front"]]); b = np.array([0, H["ear"][1] - .060, H["back"] + .015]); ax = (b - a) / np.linalg.norm(b - a); up = np.array([0, -ax[2], ax[1]]); up *= np.sign(up[1]); q = P - (a + b) / 2; an = np.arctan2(q[:, 0], q @ up); return np.stack([.5 + .085 * an, .3 + .085 * np.arccos(np.clip(-(q @ ax) / np.linalg.norm(q, axis=1), -1, 1))], 1), an, ax
+
+
 def hair_density(m, f):
     """Per head vertex: signed height over the hairline (m) and strand density 0..1."""
-    V = f["X"][:14062]; H = head_frame(f); ear, brow = H["ear"], H["brow"]; ph = np.degrees(np.arctan2(np.abs(V[:, 0]), V[:, 2] - H["c"][2]))
+    V = f["X"][:14062]; H = head_frame(f); ear, brow = H["ear"], H["brow"]; ph = np.degrees(np.arctan2(np.abs(V[:, 0]), V[:, 2] - H["c"][2])); sp_ = np.radians(ph) * np.sign(V[:, 0]); r_ = np.random.default_rng(900 + ord(m)); wob = sum(r_.uniform(.5, 1) * w * np.sin(k * sp_ + r_.uniform(0, 6.28)) for k, w in ((5, .0022), (11, .0016), (23, .0011))) * np.clip((62 - ph) / 20, 0, 1)   # nobody's hairline is drawn with a ruler
     # above the hairline in front, temples cut square before the ear, tapered nape
-    line = np.interp(ph, [0, 28, 42, 58, 78, 90, 100, 120, 150, 180], [brow[1] + .056, brow[1] + .060, brow[1] + .045, brow[1] + .012, ear[1] - .004, ear[1] + .004, ear[1] + .012, ear[1] - .022, ear[1] - .040, ear[1] - .044]); d = V[:, 1] - line; dens = np.clip(d / .010 + .35, 0, 1) ** 1.3
+    at_ = np.arange(-40, 221.); line = np.interp(ph, at_, gaussian_filter1d(np.interp(np.where(at_ > 180, 360 - at_, np.abs(at_)), [0, 28, 42, 58, 78, 90, 100, 120, 150, 180], [brow[1] + .056, brow[1] + .060, brow[1] + .045, brow[1] + .012, ear[1] - .004, ear[1] + .004, ear[1] + .012, ear[1] - .022, ear[1] - .040, ear[1] - .044]), 4)); d = V[:, 1] - line + wob; dens = np.clip(d / .010 + .35, 0, 1) ** 1.3
     from heads import uvs; uv = uvs()[:14062]; earz = ((uv[:, 0] < .115) | ((uv[:, 0] > .885) & (uv[:, 0] <= 1))) & (uv[:, 1] > .38) & (uv[:, 1] < .70); dens[earz] = 0; return d, dens
 
 
@@ -39,8 +45,8 @@ def strands_for(m, f):
     if S["cap"]: rim = cap_line(H, S, V); dens = dens * (V[:, 1] < rim + .008)
     n = S["n"] if not S["cap"] else int(S["n"] * .5); hv = np.clip((V[:, 1] - (ear[1] + .035)) / .045, 0, 1); P, t, w = sample(V, F, (d > .010) * (dens + 1e-9) * (.3 + .7 * hv if not S["cap"] else 1.) + 1e-12, n, rng); nn = np.einsum("nk,nkj->nj", w, N[F[t]]); nn /= np.linalg.norm(nn, axis=1)[:, None]; hgt = np.clip((P[:, 1] - (ear[1] + .035)) / .045, 0, 1); hgt = hgt * hgt * (3 - 2 * hgt); ed = np.einsum("nk,nk->n", w, d[F[t]]); ln = (S["side"] + (S["top"] - S["side"]) * hgt) * rng.uniform(.7, 1.15, n) * np.clip(ed / .02 + .35, .35, 1)
     if S["cap"]: ln = np.minimum(ln, .014)
-    # combed: parted on the left, top hair to the right and back; sides down and back
-    part = .030 + .004 * np.sin(P[:, 2] * 60); sg = np.where(P[:, 0] > part, 1., -1.); comb = np.stack([sg * .8, np.zeros(n), np.full(n, -.65)], 1) * hgt[:, None] + np.array([0, -.75, -.55]) * (1 - hgt)[:, None]; cl = rng.normal(size=(60, 3)); ci = np.argmin(((P[:, None] - P[rng.integers(0, n, 60)][None]) ** 2).sum(2), 1); comb = comb + cl[ci] * .14 + rng.normal(size=(n, 3)) * .11; s = 5 if not S["cap"] else 4; Q = np.zeros((n, s, 3)); Q[:, 0] = P - nn * .001; lift = np.where(hgt > .3, .34, .24) * rng.uniform(.6, 1.3, n); dr = comb - nn * (comb * nn).sum(1, keepdims=True); dr /= np.linalg.norm(dr, axis=1)[:, None]; dr = dr + nn * lift[:, None]; dr /= np.linalg.norm(dr, axis=1)[:, None]
+    # combed back, sides down and back
+    comb = np.tile(flow(f, P)[2], (n, 1)); cl = rng.normal(size=(60, 3)); ci = np.argmin(((P[:, None] - P[rng.integers(0, n, 60)][None]) ** 2).sum(2), 1); comb = comb + cl[ci] * .14 + rng.normal(size=(n, 3)) * .11; s = 5 if not S["cap"] else 4; Q = np.zeros((n, s, 3)); Q[:, 0] = P - nn * .001; lift = np.where(hgt > .3, .34, .24) * rng.uniform(.6, 1.3, n); dr = comb - nn * (comb * nn).sum(1, keepdims=True); dr /= np.linalg.norm(dr, axis=1)[:, None]; dr = dr + nn * lift[:, None]; dr /= np.linalg.norm(dr, axis=1)[:, None]
     for i in range(1, s):
         q = Q[:, i - 1] + dr * (ln / (s - 1))[:, None]; c, tr, ww, dd = bv.closest(q); fn = np.einsum("nk,nkj->nj", ww, N[F[tr]]); h = ((q - c) * fn).sum(1); mn = .0012 + .0085 * hgt * np.clip(ln / .05, 0, 1) * rng.uniform(.25, 1., n); q = q + fn * np.maximum(0, mn * min(1, i / 2) - h)[:, None]; Q[:, i] = q; dr = q - Q[:, i - 1]; dr /= np.maximum(np.linalg.norm(dr, axis=1), 1e-6)[:, None]; dr = dr - fn * .20 * hgt[:, None] + np.array([0, -.05, 0]) + rng.normal(size=(n, 3)) * .035; dr /= np.linalg.norm(dr, axis=1)[:, None]
     side = np.cross(dr, nn); out.append(dict(name="hair", mat="hair", **ribbons(Q, np.where(hgt > .4, .00042, .00030) * rng.uniform(.8, 1.4, n) * (1.7 if not S["cap"] else 1.25), side, rng.uniform(size=n), .35, nn + side / np.linalg.norm(side, axis=1)[:, None] * rng.normal(size=(n, 1)) * .55)))

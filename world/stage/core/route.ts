@@ -86,7 +86,7 @@ export function routeA(p: P2, q: P2, lateral = 0): P2[] {
   const gp = gapFor(p, q, sp), gq = gapFor(q, p, sq);
   let best: P2[] = [], bestL = Infinity;
   for (const lx of [LANES.C, LANES.E, LANES.W]) {
-    const x = lx + lateral * (lx === LANES.C ? 0.22 : 0.3);
+    const x = lx + lateral * (lx === LANES.C ? 0.22 : 0.12);
     const path: P2[] = [];
     let at: P2 = p;
     const leave = sp >= 0 ? exitPoints(p, sp, gp) : [];

@@ -133,8 +133,11 @@ const END = (clip: ClipName): number => 1 - 1 / Math.round(CLIPS[clip].seconds *
 const POCKET = 0.5;
 /** Seconds of one round of `wheel_hold`: from one foot to the other, a look along the line. As `idle` he stood quite still for 3 to 9 s, bent and on one hand (F44). Estimate. */
 const WAIT = 8;
+/** In these clips the hips go all their way in the middle of a phase (from, to: shares of it, read off the clips) and the man is still before and after: with a part that rises all the time his hips went at 2.3 m/s and his palms came 10 to 17 cm off it. The men of the trucks bend all the time the phase lasts. */
+const BEND: Partial<Record<ClipName, Partial<Record<string, readonly [number, number]>>>> = { kit_lift: { lift: [0.33, 0.86], reach: [0.08, 0.64] }, crew_floor: { lift: [0.42, 0.92], reach: [0.1, 0.72] } };
+const bent = (clip: ClipName, h: Handling): number => { const u = Math.max(0, Math.min(1, h.u)), w = h.load ? BEND[clip]?.[h.phase] : undefined; if (!w) return u; const [p, q] = [0.08, 0.95], v = Math.max(0, Math.min(1, (u - p) / (q - p))), even = 0.5 * v + 0.5 * (0.5 - Math.sin(Math.asin(1 - 2 * v) / 3)) /* the clip's own way is slow, quick, slow: half of that is taken out */; return u < p ? (w[0] * u) / p : u > q ? w[1] + ((1 - w[1]) * (u - q)) / (1 - q) : w[0] + (w[1] - w[0]) * even; };
 /** One pass through a clip that has the phases of the table in it. */
-function once(clip: ClipName, h: Handling): Playing { const p = CLIPS[clip].phases?.[h.phase]; if (!p) return { clip, phase: 0 }; return { clip, phase: (p[0] + (p[1] - p[0]) * Math.max(0, Math.min(1, h.u))) * END(clip) }; }
+function once(clip: ClipName, h: Handling): Playing { const p = CLIPS[clip].phases?.[h.phase]; if (!p) return { clip, phase: 0 }; return { clip, phase: (p[0] + (p[1] - p[0]) * bent(clip, h)) * END(clip) }; }
 function handles(h: Handling, n: number, t: number, moving: boolean): Playing | null {
   // the finished car of 1913: one at its left side, the others behind it; before it rolls they stand with their weight against it
   if (h.part === "car") { const who: ClipName = h.slot === 0 ? "push_car_side" : "push_car_rear"; return moving && h.phase === "move" ? steady(who, n, 0) : idle(`${who}_stand`, n, t); }
@@ -170,7 +173,7 @@ function handles(h: Handling, n: number, t: number, moving: boolean): Playing | 
 function play(p: TimedPose, year: Year, t: number): Playing {
   if (p.carrying && !SHOWN.has(p.carrying)) p = { ...p, carrying: null, action: p.action === "carry" ? "walk" : p.action };
   const own = p.handling && handles(p.handling, numberOf(p.id), t, p.speed > STILL); if (own) return own;
-  if (p.heft && p.speed <= STILL) return { clip: "crew_floor", phase: p.heft.phase };
+  if (p.heft && p.speed <= STILL) return { clip: "crew_lift", phase: p.heft.phase };
   const n = numberOf(p.id), moving = p.speed > STILL, calm = () => idle(waiting(n, t), n, t);
   switch (p.action) {
     case "push_truck": return moving ? steady("push", n, t) : n % 2 ? idle("push_stand", n, t) : calm();

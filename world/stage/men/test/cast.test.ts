@@ -27,8 +27,8 @@ describe("who a man is", () => {
 
 describe("faces", () => {
   it("keeps every weight in range, blinks now and then, and is pure", () => {
-    const a = new Float32Array(8), b = new Float32Array(8);
+    const a = new Float32Array(12), b = new Float32Array(12);
     for (const n of [0, 7, 211]) { let blinks = 0, was = 0; for (let t = 0; t < 60; t += 1 / 60) { faceOf(n, t, "stand_rest" as ClipName, a); for (let k = 0; k < 8; k++) if (!(a[k] >= -1.3 && a[k] <= 1.3)) throw new Error(`weight ${k} = ${a[k]}`); if (a[0] > .5 && was <= .5) blinks++; was = a[0]; } expect(blinks).toBeGreaterThan(8); expect(blinks).toBeLessThan(45); expect([...faceOf(n, 12.3, "walk", a)]).toEqual([...faceOf(n, 12.3, "walk", b)]); }
   });
-  it("knows every clip", () => { for (const c of Object.keys(CLIPS) as ClipName[]) expect(faceOf(3, 1, c, new Float32Array(8)).every(Number.isFinite)).toBe(true); });
+  it("knows every clip", () => { for (const c of Object.keys(CLIPS) as ClipName[]) expect(faceOf(3, 1, c, new Float32Array(12)).every(Number.isFinite)).toBe(true); });
 });

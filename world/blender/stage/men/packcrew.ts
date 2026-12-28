@@ -58,7 +58,7 @@ const wide = (n: string, a: Uint8Array, count: number, stride: number) => { for 
 
 let V = 0, I_ = 0, B = 0;
 function part(raw: Raw, h: { name: string; kind: string; body: string; layer: number; arm: number; looks: any; clips: any }) {
-  const { get, man } = raw, pos = get("pos"), nrm = get("nrm"), uv = get("uv"), uv2 = get("uv2"), mat = get("mat"), pid = get("part"), ao = get("ao"), wi = get("wi"), ww = get("ww"), { nv, nd, k: KR } = man, lit = !!man.files.lm, order: { m?: number; l?: number }[] = lit ? ORDER : Array.from({ length: Math.min(KR, MOVES) }, (_, m) => ({ m })), K = order.length, names: string[] = man.parts;
+  const man = raw.man, mended = new Map<string, any>(), get = (n: string): any => mended.get(n) ?? raw.get(n), pos = get("pos"), nrm = get("nrm"), uv = get("uv"), uv2 = get("uv2"), mat = get("mat"), pid = get("part"), ao = get("ao"), wi = get("wi"), ww = get("ww"), { nv, nd, k: KR } = man, lit = !!man.files.lm, order: { m?: number; l?: number }[] = lit ? ORDER : Array.from({ length: Math.min(KR, MOVES) }, (_, m) => ({ m })), K = order.length, names: string[] = man.parts;
   // the head brings the neck with it: the body's own neck beneath showed beside it inside the collar, in another tone and with a torn edge
   const own = names.indexOf("arm"), neck = (i: number): boolean => { let s = 0; for (let q = 0; q < 4; q++) if (wi[i * 4 + q] === 5 || wi[i * 4 + q] === 6) s += ww[i * 4 + q]; return s > 0.25; };
   // the two fronts of a coat lie 2 to 10 mm apart where they lap, and the rim of each stood out through the other: they crossed along a saw-tooth down the breast. The front that lies lower in the middle is set back as a whole near its rim
@@ -74,6 +74,14 @@ function part(raw: Raw, h: { name: string; kind: string; body: string; layer: nu
     if (B && B.length > A.length / 3) { const low = mid(A) < mid(B) ? A : B, side = Math.sign(low.reduce((x, v) => x + pos[v * 3], 0)); for (const v of low) under[v] = Math.max(0, Math.min(1, (0.05 - side * pos[v * 3]) / 0.025)); }
   }
   const idx: Uint32Array = (get("idx") as Uint32Array).filter((_, k, I) => { const t = k - (k % 3); return pid[I[t]] !== own || !(neck(I[t]) || neck(I[t + 1]) || neck(I[t + 2])); });
+  // the badge lies on the cloth and took its light: on the wide triangles beneath it a black dent of a hand's breadth. Cloth near it takes the light of the cloth around
+  if (names.includes("badge")) {
+    const own = names.indexOf("badge"), c = [0, 0, 0]; let m = 0; for (let i = 0; i < nv; i++) if (pid[i] === own) { m++; for (let q = 0; q < 3; q++) c[q] += pos[i * 3 + q]; } for (let q = 0; q < 3; q++) c[q] /= m;
+    const far = (i: number) => Math.hypot(pos[i * 3] - c[0], pos[i * 3 + 1] - c[1], pos[i * 3 + 2] - c[2]), is = (i: number) => pid[i] !== own && cls(names[pid[i]]) === "cloth", ring: number[] = [], hurt: number[] = []; for (let i = 0; i < nd; i++) if (is(i)) { const d = far(i); if (d < 0.05) hurt.push(i); else if (d < 0.085) ring.push(i); }
+    const ba = get("ba"), lm = man.files.lm ? get("lm") : null, lb = man.files.lm ? get("lb") : null, maps: [Float32Array, number][] = [[ao, 0], ...Array.from({ length: KR }, (_, k) => [ba, k * nd] as [Float32Array, number])]; if (lm) maps.push([lm, 0]); if (lb) for (let k = 0; k < lb.length / nd; k++) maps.push([lb, k * nd]);
+    if (ring.length) for (const i of hurt) { let W = 0; const s = new Float64Array(maps.length); for (const j of ring) { const w = 1 / (1e-6 + ((pos[i * 3] - pos[j * 3]) ** 2 + (pos[i * 3 + 1] - pos[j * 3 + 1]) ** 2 + (pos[i * 3 + 2] - pos[j * 3 + 2]) ** 2)); W += w; maps.forEach(([a, o], k) => { s[k] += w * a[o + j]; }); } maps.forEach(([a, o], k) => { a[o + i] = s[k] / W; }); }
+    mended.set("ba", ba); if (lm) mended.set("lm", lm); if (lb) mended.set("lb", lb); console.log(`  ${h.name}: light under the badge from ${ring.length} points around, ${hurt.length} mended`);
+  }
   const at = new Float32Array(nv * 6); for (let i = 0; i < nv; i++) { for (let q = 0; q < 3; q++) at[i * 6 + q] = nrm[i * 3 + q]; at[i * 6 + 3] = uv2[i * 2]; at[i * 6 + 4] = uv2[i * 2 + 1]; at[i * 6 + 5] = mat[i]; }
   const by = new Map<string, number[]>(), strands: { p: number; tri: number[] }[] = names.map((_, p) => ({ p, tri: [] }));
   for (let i = 0; i < idx.length; i += 3) { const p = pid[idx[i]], c = cls(names[p]); if (c === "strand") strands[p].tri.push(idx[i], idx[i + 1], idx[i + 2]); else { let l = by.get(c); if (!l) by.set(c, (l = [])); l.push(idx[i], idx[i + 1], idx[i + 2]); } }
@@ -120,9 +128,11 @@ function part(raw: Raw, h: { name: string; kind: string; body: string; layer: nu
       blocks.push({ n: `${h.name}.basis${k}`, b: E.encodeVertexBuffer(bytes(bb), d, 8), count: d, stride: 8, kind: "ATTRIBUTES" });
     }
   }
+  // what each point of the face sees of its surroundings, 16 numbers of a byte each (crewheads.py `sight`), behind the movements of the part
+  const see = !!man.files.vis; if (see) { const a = get("vis") as Float32Array, q = new Int8Array(d * 16); for (let i = 0; i < d; i++) for (let k = 0; k < 16; k++) q[i * 16 + k] = c8(a[keep[i] * 16 + k] / 3.6); blocks.push({ n: h.name + ".vis", b: E.encodeVertexBuffer(bytes(q), d, 16), count: d, stride: 16, kind: "ATTRIBUTES" }); }
   const ranges = lods.map((l, i) => { const I = l.map((x) => map[x]), big = n > 65535, r = [I_, I.length]; if (I.length) blocks.push({ n: `${h.name}.lod${i}`, b: E.encodeIndexBuffer(bytes(big ? I : Uint16Array.from(I)), I.length, big ? 4 : 2), count: I.length, stride: big ? 4 : 2, kind: "TRIANGLES" }); I_ += I.length; return r; });
   const all = K ? (get("w") as Float32Array) : null, lw = lit ? (get("lw") as Float32Array) : null, w = all ? Float32Array.from({ length: (all.length / KR) * K }, (_, i) => { const f = Math.floor(i / K), { m, l } = order[i % K]; return m === undefined ? lw![f * (K - MOVES) + l!] : all[f * KR + m]; }) : null; /* sorted by how much they move: the first ones count */ if (w) { const q = Int16Array.from(w, (x) => Math.round(Math.max(-1, Math.min(1, x)) * 32767)), T = w.length / K; blocks.push({ n: h.name + ".w", b: E.encodeVertexBuffer(bytes(q), T, K * 2), count: T, stride: K * 2, kind: "ATTRIBUTES" }); }
-  const p = { ...h, nv: n, nd: K ? d : 0, k: K, posR: R, uvR: ru, uv2R: ru2, basis: sc, lods: ranges, at: { v: V, b: B } }; V += n; B += (K ? d : 0) * K * 2; console.log(h.name.padEnd(12), `verts ${n} (moving ${K ? d : 0}) tris ${lods.map((l) => l.length / 3).join(" ")}`); return p;
+  const p = { ...h, nv: n, nd: K ? d : 0, k: K, posR: R, uvR: ru, uv2R: ru2, basis: sc, lods: ranges, at: { v: V, b: B } }; V += n; B += (K ? d : 0) * K * 2 + (see ? d * 4 : 0); console.log(h.name.padEnd(12), `verts ${n} (moving ${K ? d : 0}) tris ${lods.map((l) => l.length / 3).join(" ")}`); return p;
 }
 /** Bone rows as a turn (quaternion) and a shift of 16 bits each; the viewer turns them back into matrices. */
 function body(name: string, rows: Float32Array, frames: number, bones: number, clips: any, head: number[]) {

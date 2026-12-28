@@ -9,6 +9,7 @@
 // row beside the line, a man keeps two upright with a hand on each. S143: front wheels first. No source describes the way a wheel
 // was taken up, so every grip, path and share below is an `estimate` (hand work on a part of this size and weight).
 import type { Matrix4 } from "three/webgpu";
+import { carried } from "./deliver";
 import { stand, standOn } from "./cars/car";
 import { onRim, steerOf } from "./steer";
 import { isBoarding, onBoard } from "./board";
@@ -184,7 +185,8 @@ const palm = (h: Held, g: Grip, w: number): Palm => ({ p: world(h, g.p), out: tu
  * The part and the palms in this phase, for the man where he stands. The wheel goes with him while it rolls, stands while he takes hold of both
  * sides, comes up with a short stop where the weight is taken, and slides on. After `release` it belongs to the car.
  */
-export function holding(q: Pick<Handling, "phase" | "u" | "at"> & Partial<Pick<Handling, "part" | "slot" | "fore" | "both" | "ms">>, man: Spot, car: Pick<CarPose, "x" | "y" | "z" | "heading"> | null): Held {
+export function holding(q: Pick<Handling, "phase" | "u" | "at"> & Partial<Pick<Handling, "part" | "slot" | "fore" | "both" | "ms" | "load">>, man: Spot, car: Pick<CarPose, "x" | "y" | "z" | "heading"> | null): Held {
+  if (q.load) return carried(q, man);
   if (inKit(q) && car) return fromKit(q, man, car);
   if (isMuffler(q.part)) return muffled(q, man, car);
   if (isFetched(q.part)) return fetched(q, man, car);

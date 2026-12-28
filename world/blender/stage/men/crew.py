@@ -589,7 +589,7 @@ def pictures():
         n = p["name"]
         if not os.path.exists(os.path.join(RAW, "part_%s.json" % n)) or not os.path.exists(os.path.join(CACHE, ("outfit_%s_mac2.png" if p["kind"] == "outfit" else "%s_nrm.png") % n)): continue
         if p["kind"] == "outfit": put("outfit_%s_mac" % n, "outfit_%s_mac" % n, (1024, 1024), 80); put("outfit_%s_mac2" % n, "outfit_%s_mac2" % n, (512, 512), 80)
-        else: put(n + "_col", n + "_col", (1024, 512), 84); put(n + "_nrm", n + "_nrm", (1024, 512), 82)
+        else: put(n + "_col", n + "_col", (1024, 512), 84); put(n + "_nrm", n + "_nrm", (1024, 512), 78)
     put("arm_neutral_col", "arm_neutral_col", (512, 512), 84); put("arm_neutral_nrm", "arm_neutral_nrm", (512, 512), 82); print("maps %.2f MB" % (tot / 1e6))
 
 

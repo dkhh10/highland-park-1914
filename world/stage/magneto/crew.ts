@@ -1,7 +1,7 @@
 // The men of the line: who they are, and their bodies in every picture.
 import { castOf } from "../men/cast";
 import { CLIPS } from "../men/clipdata";
-import { lodAt, type Crowd } from "../men/crowd";
+import { KF, lodAt, type Crowd } from "../men/crowd";
 import { faceOf } from "../men/face";
 import { wardrobeOf } from "../men/index";
 import { grasp, heading, posture, work, type Solved, type Stand } from "./body";
@@ -23,7 +23,7 @@ interface Between { ta: number; tb: number; a: Kept; b: Kept }
 /** So many men get a new posture in one picture, at most; whoever has to wait stands a moment longer as he is, his hands stay at their work (estimate, D441). With fast time a posture costs a quarter. */
 const MOST = { life: 7, fast: 14 };
 export class Crew {
-  readonly men: Man[] = []; private readonly cast: { n: number; c: ReturnType<typeof castOf> }[] = []; private readonly slots: number[] = []; private readonly face = new Float32Array(8); private readonly outs; private readonly heads;
+  readonly men: Man[] = []; private readonly cast: { n: number; c: ReturnType<typeof castOf> }[] = []; private readonly slots: number[] = []; private readonly face = new Float32Array(KF); private readonly outs; private readonly heads;
   /** Where the middle of the line lies in the world and how its axes are turned there; not given: the test page, where they are the world's own. */
   constructor(private readonly crowd: Crowd, private readonly shop: Shop, private readonly state: State, private readonly place: Place | null = null) {
     const w = wardrobeOf(crowd); this.outs = crowd.parts.map((p, i) => [p, i] as const).filter(([p]) => p.kind === "outfit"); this.heads = crowd.parts.map((p, i) => [p, i] as const).filter(([p]) => p.kind === "head");

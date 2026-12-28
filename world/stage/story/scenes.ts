@@ -15,21 +15,22 @@ const ABOVE = [244.6, 3.4, -118.6, 243.1, 0.3, -128.6, 60] as const;
 /** So long a held picture hides the plant's time that is passed over (s). */
 const HID = 0.4;
 const passed = (on: number, hid = HID): Pace[] => stretches([[hid, on]], 0, 0.1);
-/** 1913: hands and a wheel; he rises with it, and it is he. It ends before his mate steps up to the same stack for the next wheel: then the two stand in one another for two seconds (D402). */
+/** 1913: hands and a wheel; he rises with it, and it is he. He lifts it whole and turns with it. His mate waits a step back until he goes (D420), so the picture need no longer end in the middle of the lift (D402). */
 const man: Scene = {
-  id: "man", year: "1913", seconds: 3.1,
+  id: "man", year: "1913", seconds: 4.2,
   plant: { from: 708.2, pace: [[0, 1]] },
   camera: [
     [0, 245.7, 1.0, -93.9, 244.4, 0.72, -95.05, 32],
     [1.3, 245.7, 1.0, -93.9, 244.4, 0.72, -95.05, 33],
-    [3.1, 246.0, 1.25, -94.3, 244.5, 1.05, -95.15, 34],
+    [3.1, 246.0, 1.28, -94.25, 244.5, 1.1, -95.1, 36],
+    [4.2, 246.15, 1.4, -94.05, 244.6, 1.24, -95.0, 43],
   ],
   words: [{ at: 0.5, big: "1913", small: "Ford factory, Highland Park, Michigan", secs: 5.5 }],
 };
 /** He carries it to the front of a car and sets it on. */
 const carry: Scene = {
   id: "carry", year: "1913", seconds: 6.25,
-  plant: { pace: passed(4.1, 0.25) }, unseen: 0.25, dissolve: 0.5,
+  plant: { pace: passed(3, 0.25) }, unseen: 0.25, dissolve: 0.5,
   camera: [
     [0, 246.95, 1.55, -95.7, 246.45, 1.15, -93.2, 50],
     [2, 246.8, 1.4, -94.5, 245.55, 0.95, -92.2, 48],

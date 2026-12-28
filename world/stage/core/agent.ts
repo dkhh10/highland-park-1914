@@ -72,6 +72,8 @@ const FIX = 0.6;
 /** A walking man keeps out of the way of others: how far ahead he sees them (m, s), room from middle to middle where they pass, and how fast he steps aside (m/s). He reckons with where both will be: until 26 December he
  * only gave way to who stood in his way just then, and two who met at 2.7 m/s had half a second for it: they went through each other (F122). Estimates. */
 const AVOID = { see: 3, soon: 2.2, room: 0.64, close: 0.6, pace: 0.7 } as const;
+/** Who comes to a man who lifts a part from the floor waits for him: from so far to so far before him, and so far beside his way (m). Nearer he goes on. Estimates. */
+const LETS = [0.75, 1.75, 0.6] as const;
 /** Room from the eye of a visitor to the middle of a man who walks past (m, estimate). */
 const PASS = 0.85;
 /** Who waits makes room for one who comes past: seen so far ahead (s at his pace, m at the least), room between the two, pace, how far from his own place, and how long he stays there after (m, m/s, s). Estimates. */
@@ -79,7 +81,7 @@ const YIELD = { see: 1.1, room: 0.62, pace: 0.6, far: 0.4, stay: 0.5 } as const;
 /** He goes to a heavy part that his gang lifts together, or to a wheel of 1913, which is lifted at its moment whether he is there or not: the others let him through, and he slows only for who is right before him. */
 const urgent = (m: Agent): boolean => !!m.goal && /^(lift|wheels):/.test(m.goal.key);
 /** He only waits, at no part: with `out:` or `push:` he stands where he will take hold in a moment, and from half a metre beside it he slid there. */
-const idles = (g: Goal): boolean => g.action === "wait" && !/^(lift|wheels|out|push|off|load|grab|put):/.test(g.key);
+const idles = (g: Goal): boolean => g.action === "wait" && !/^(lift|wheels|out|push|off|load|grab|put|next|come):/.test(g.key);
 /** On a bend sharper than ROUND he goes no faster than this (m/s). What is left of his pace when his way turns off he loses at this rate (m/s2): he was sent back at 2 m/s the moment he had let go of a part. Estimates (F144). */
 const BEND = 0.8, STOP = 6;
 /** Goes he to a thing that still stands there, farther off than this (m)? Then he walks to it like anybody else, briskly (m/s), and takes hold when he is there. Estimate. */
@@ -162,6 +164,8 @@ export class Agent {
     if (Math.hypot(this.x - this.mark[0], this.z - this.mark[1]) > 0.25) { this.mark = [this.x, this.z]; this.idle = 0; } else this.idle += dt;
     if (this.idle < 1) return false; this.idle = 0; return true;
   }
+  /** He lets another finish what he is just doing: that is no way that is blocked. */
+  lets(): void { this.cap = 0; this.stood = this.idle = 0; }
   /** How often in a row, a second apart, there was no way: shut in between a car and men who stand at their work (29 s at stand 21). Then he squeezes past one of them; at once would be too early, the crews came later with their axles (crews.test.ts). */
   private shut = 0;
   /** Takes a new way as far as the first point of the old one that can be reached, or to his place. */
@@ -310,7 +314,9 @@ export function turnTo(from: number, to: number, max: number): number {
 export const faceTo = (x: number, z: number, tx: number, tz: number): number => Math.atan2(tx - x, tz - z);
 
 /** Obstacle rectangle in world axes. */
-export interface Box { x0: number; x1: number; z0: number; z1: number; /** The thing itself, without what stands against it: for a man whose place is beside it. */ bare?: Box }
+export interface Box { x0: number; x1: number; z0: number; z1: number; /** The thing itself, without what stands against it: for a man whose place is beside it. */ bare?: Box; /** A hand truck: its own men, who follow it, are not kept off it. */ cart?: true }
+/** Ground that a part and its carriers need in a moment: who only waits stands clear of it. */
+export interface Keep { x: number; z: number; r: number }
 const R = 0.2, holds = (b: Box, x: number, z: number): boolean => x > b.x0 - R && x < b.x1 + R && z > b.z0 - R && z < b.z1 + R;
 /** Is he at a place inside an outline? Later he walks out of it, he is not thrown out; on his way there he goes round it. */
 function enters(m: Agent, l: Box[]): void { const g = m.goal; if (g && l.some((b) => holds(b, g.x, g.z) && holds(b, m.x, m.z) && (b.bare || Math.hypot(m.x - g.x, m.z - g.z) < 0.3))) m.inside = true; }
@@ -358,20 +364,23 @@ function goRound(m: Agent, l: Box[], x: number, z: number, dt: number): void {
 const PLACES = { room: 0.66, far: 1 } as const;
 /** Two gangs may wait at the same spot, and a man who is to be fetched for a part was sent to where another already waited: they stood in one another (F122). Who only waits gets the free spot nearest to his place; he keeps
  *  it until his goal changes. `kept` is the memory of the choreography. */
-export function apart(men: readonly Agent[], goals: Map<string, Goal>, boxes: readonly Box[], kept: Map<string, { key: string; x: number; z: number; dx: number; dz: number }>): void {
+export function apart(men: readonly Agent[], goals: Map<string, Goal>, boxes: readonly Box[], kept: Map<string, { key: string; x: number; z: number; dx: number; dz: number }>, keep: readonly Keep[] = [], /** Who waits for a part that is still on its way stands clear of its carriers too. */ also: (g: Goal) => boolean = () => false): void {
   const C = 1.7, grid = new Map<number, { x: number; z: number; id: string }[]>(), key = (x: number, z: number): number => Math.floor(x / C) * 4096 + Math.floor(z / C), put = (id: string, x: number, z: number): void => { const k = key(x, z), l = grid.get(k); if (l) l.push({ x, z, id }); else grid.set(k, [{ x, z, id }]); };
-  const only = (g: Goal): boolean => idles(g) && !g.fixed && !g.led && !g.track && !g.handling && !g.carrying && !g.target && g.y === undefined, late: Agent[] = [];
+  const only = (g: Goal): boolean => (idles(g) || also(g)) && !g.fixed && !g.led && !g.track && !g.handling && !g.carrying && !g.target && g.y === undefined, late: Agent[] = [];
   for (const m of men) { const g = goals.get(m.id); if (!g) continue; if (only(g)) late.push(m); else put(m.id, g.x, g.z); }
   const free = (x: number, z: number, room: number): boolean => { for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (const q of grid.get(key(x + i * C, z + j * C)) ?? []) if (Math.hypot(q.x - x, q.z - z) < room) return false; return true; };
+  const ground = new Map<number, Keep[]>(); for (const q of keep) for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) { const k = key(q.x, q.z) + i * 4096 + j, l = ground.get(k); if (l) l.push(q); else ground.set(k, [q]); } // laid down in the cells around it as well: it is asked for far oftener than laid
+  const clear = (x: number, z: number): boolean => { const l = ground.get(key(x, z)); if (l) for (const q of l) { const a = q.x - x, b = q.z - z; if (a * a + b * b < q.r * q.r) return false; } return true; };
+  const carts = boxes.filter((b) => b.cart), off = (x: number, z: number): boolean => clear(x, z) && !carts.some((b) => holds(b, x, z));
   // who already has a spot of his own keeps it before others choose
   late.sort((a, b) => (kept.has(b.id) ? 1 : 0) - (kept.has(a.id) ? 1 : 0) || (a.id < b.id ? -1 : 1));
   for (const m of late) {
     const g = goals.get(m.id)!, k = kept.get(m.id); let dx = 0, dz = 0;
-    if (k && k.key === g.key && Math.hypot(g.x - k.x, g.z - k.z) < 0.02 && free(g.x + k.dx, g.z + k.dz, PLACES.room - 0.1)) { dx = k.dx; dz = k.dz; }
-    else if (free(g.x, g.z, 0.5)) kept.delete(m.id); // places drawn close together on purpose stay as they are (0.56 and 0.62 m)
+    if (k && k.key === g.key && Math.hypot(g.x - k.x, g.z - k.z) < 0.02 && free(g.x + k.dx, g.z + k.dz, PLACES.room - 0.1) && off(g.x + k.dx, g.z + k.dz)) { dx = k.dx; dz = k.dz; }
+    else if (free(g.x, g.z, 0.5) && off(g.x, g.z)) kept.delete(m.id); // places drawn close together on purpose stay as they are (0.56 and 0.62 m)
     else {
       kept.delete(m.id); const c = Math.cos(g.heading), s = Math.sin(g.heading);
-      out: for (const r of [0.35, 0.5, 0.68, 0.85, PLACES.far]) for (const [b, l] of [[0, 1], [0, -1], [-0.7, 0.7], [-0.7, -0.7], [-1, 0]]) { const X = r * (l * c + b * s), Z = r * (-l * s + b * c); if (free(g.x + X, g.z + Z, PLACES.room) && !boxes.some((q) => holds(q, g.x + X, g.z + Z))) { dx = X; dz = Z; kept.set(m.id, { key: g.key, x: g.x, z: g.z, dx, dz }); break out; } }
+      out: for (const r of off(g.x, g.z) ? [0.35, 0.5, 0.68, 0.85, PLACES.far] : [0.35, 0.5, 0.68, 0.85, PLACES.far, 1.25, 1.5, 1.8, 2.2]) for (const [b, l] of [[0, 1], [0, -1], [-0.7, 0.7], [-0.7, -0.7], [-1, 0], [0.7, 0.7], [0.7, -0.7], [1, 0]]) { const X = r * (l * c + b * s), Z = r * (-l * s + b * c); if (free(g.x + X, g.z + Z, PLACES.room) && clear(g.x + X, g.z + Z) && !boxes.some((q) => holds(q, g.x + X, g.z + Z))) { dx = X; dz = Z; kept.set(m.id, { key: g.key, x: g.x, z: g.z, dx, dz }); break out; } }
     }
     if (dx || dz) goals.set(m.id, { ...g, x: g.x + dx, z: g.z + dz });
     put(m.id, g.x + dx, g.z + dz);
@@ -402,6 +411,8 @@ export function separate(men: Agent[], boxes: Box[], dt: number, guest: { x: num
           { const d = Math.hypot(m.x - o.x, m.z - o.z); if (!o.moving && d < near) { near = d; by = o; } }
           if (!o.moving && m.stood > (urgent(m) ? HASTE : SQUEEZE)) continue;
           const dx = m.x - o.x, dz = m.z - o.z, on = -(dx * hx + dz * hz); if (on < -0.7 || on > AVOID.see) continue;
+          // the ways round a car lead over the kits: nobody walks through one who just takes a radiator or a tank from the floor there, nor through the part (F187)
+          if (o.goal?.heft && !o.moving && m.left > on && on > LETS[0] && on < LETS[1] && Math.abs(dx * hz - dz * hx) < LETS[2]) m.lets();
           { const d = Math.hypot(dx, dz), free = o.moving && !o.goal?.led && !o.goal?.fixed; // shoulder to shoulder already: apart, whichever way; men of one gang take the same way round the same corner
             if (d < AVOID.close && d > 0.01) { const k = Math.min(1, (AVOID.close - d) / 0.15) * (free ? 0.8 : 1); const back = o.moving ? 0 : Math.max(0, on) / d; px += (dx / d + hx * back) * k; pz += (dz / d + hz * back) * k; } } // who stands turns him aside, never back: he hung before a waiting man for 25 s
           if (on < -0.3) continue;
@@ -464,27 +475,30 @@ export function separate(men: Agent[], boxes: Box[], dt: number, guest: { x: num
     if (l) l.push(b);
     else strip.set(k, [b]);
   }
-  for (const m of men) if (!m.goal?.led && !m.goal?.fixed) { const near = strip.get(Math.floor(m.z / STRIP)); if (!near) continue; enters(m, near); if (!m.moving) continue; const l = boxesFor(m, near);
+  for (const m of men) if (!m.goal?.led && !m.goal?.fixed) { const near = strip.get(Math.floor(m.z / STRIP)); if (!near) continue; enters(m, near); if (!m.moving) continue; const l = boxesFor(m, m.goal?.track ? near.filter((b) => !b.cart) : near);
     const x = m.x, z = m.z; pushOut(m, l, 0.2);
-    { const d = Math.hypot(m.x - x, m.z - z), most = 2 * dt; if (d > most && d < 0.15) { m.x = x + ((m.x - x) / d) * most; m.z = z + ((m.z - z) / d) * most; } } // round a corner in two steps, not in one leap on top of his pace
+    { const d = Math.hypot(m.x - x, m.z - z), most = 2 * dt; if (d > most) { m.x = x + ((m.x - x) / d) * most; m.z = z + ((m.z - z) / d) * most; }
+      if (d > 0) { const bx = x - Math.sin(m.heading) * m.v * dt, bz = z - Math.cos(m.heading) * m.v * dt, all = Math.hypot(m.x - bx, m.z - bz), top = SHOVED * dt; if (all > top) { m.x = bx + ((m.x - bx) / all) * top; m.z = bz + ((m.z - bz) / all) * top; } } } // round a corner, or out from between two things, in steps: never in one leap on top of his pace
     // a corner of his way that lies in an outline cannot be reached: he goes on to the next, or he would press against it for good
     if (m.path.length > 1 && (m.x !== x || m.z !== z) && Math.hypot(m.path[0][0] - m.x, m.path[0][1] - m.z) < 0.35 && l.some((b) => m.path[0][0] > b.x0 - 0.2 && m.path[0][0] < b.x1 + 0.2 && m.path[0][1] > b.z0 - 0.2 && m.path[0][1] < b.z1 + 0.2)) m.path.shift();
     if (!m.inside && !m.free) goRound(m, l, x, z, dt);
-    if (m.path.length && m.left > 0.4 && m.marksTime(dt)) m.goFree(boxesFor(m, boxes), men);
+    if (m.path.length && m.left > 0.4 && m.marksTime(dt)) m.goFree(boxesFor(m, m.goal?.track ? boxes.filter((b) => !b.cart) : boxes), men);
     if (!m.inside) continue;
     // not thrown out at once
     const d = Math.hypot(m.x - x, m.z - z), most = 1.2 * dt;
     if (d === 0) m.own = m.inside = false; else if (m.own) { m.x = x; m.z = z; } else if (d > most) { m.x = x + ((m.x - x) / d) * most; m.z = z + ((m.z - z) / d) * most; }
   }
 }
-const STRIP = 2;
+const STRIP = 2, /** His own pace and the push out of a thing together (m/s, estimate): a man who hurries. */ SHOVED = 3.1;
 /** Time constant in which he begins and ends to step aside (s, estimate): without it his way bent by up to 90 degrees from one picture to the next, and his feet could not follow. */
 const SWERVE = 0.15;
 export function pushOut(m: { x: number; z: number }, boxes: Box[], r: number): void {
   for (const b of boxes) {
     if (m.x <= b.x0 - r || m.x >= b.x1 + r || m.z <= b.z0 - r || m.z >= b.z1 + r) continue;
     const d = [m.x - (b.x0 - r), b.x1 + r - m.x, m.z - (b.z0 - r), b.z1 + r - m.z];
-    const i = d.indexOf(Math.min(...d));
+    // not into the next thing, when the gap between the two is too small for him: he was thrown to and fro
+    const ends = [[b.x0 - r, m.z], [b.x1 + r, m.z], [m.x, b.z0 - r], [m.x, b.z1 + r]], open = ends.map(([x, z]) => !boxes.some((q) => q !== b && x > q.x0 - r && x < q.x1 + r && z > q.z0 - r && z < q.z1 + r)), some = open.includes(true);
+    const i = d.reduce((k, v, j) => ((open[j] || !some) && (k < 0 || v < d[k]) ? j : k), -1);
     if (i === 0) m.x = b.x0 - r;
     else if (i === 1) m.x = b.x1 + r;
     else if (i === 2) m.z = b.z0 - r;

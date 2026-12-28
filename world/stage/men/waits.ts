@@ -67,8 +67,11 @@ export class Waits {
           else { const l: readonly ClipName[] = long ? LONG : SHORT[year], has = new Set(about(p, REACH.same).slice(0, 5).map((o) => this.minds.get(o.q.id)!.clip)), i = Math.floor(hash(n, k, 2) * l.length); m.clip = l[i]; for (let j = 0; j < l.length; j++) { const c = l[(i + j) % l.length]; if (!has.has(c) && !(tight && BROAD.has(c))) { m.clip = c; break; } } }
         }
       }
+      // his hands are free for a few seconds in the middle of his operation (the second man at the wheels of 1913, D420): hands down, his eyes on the stack, no leaning, no talk
+      const next = year === "1913" && p.action === "wait" && p.reach === "low" && p.op !== null; if (next) m.at = null;
       if (m.at) taken.push(m.at);
-      if (pal && !m.at && m.clip !== "wait_squat" && !this.minds.get(q!.id)!.at && this.minds.get(q!.id)!.clip !== "wait_squat") { w.clip = pal.speaks ? "wait_talk" : "wait_hear"; w.at = null; w.h = pal.h; w.gaze = [q!.x, p.y + 1.55, q!.z]; }
+      if (next) { w.clip = "wait_shift"; w.at = null; w.h = null; w.gaze = [p.x + 1.7 * Math.sin(p.heading), p.y + 0.5, p.z + 1.7 * Math.cos(p.heading)]; }
+      else if (pal && !m.at && m.clip !== "wait_squat" && !this.minds.get(q!.id)!.at && this.minds.get(q!.id)!.clip !== "wait_squat") { w.clip = pal.speaks ? "wait_talk" : "wait_hear"; w.at = null; w.h = pal.h; w.gaze = [q!.x, p.y + 1.55, q!.z]; }
       else { w.clip = m.clip; w.at = m.at; w.h = m.h; w.gaze = look(p, n, t, f, q); }
       w.off = own ? own.off : null; if (tight && !w.at && BROAD.has(w.clip)) w.clip = w.clip === "wait_talk" ? "wait_hear" : "wait_shift";
       w.phase = phaseOf(w.clip, n, t);

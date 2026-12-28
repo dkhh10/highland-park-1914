@@ -7,7 +7,7 @@ import type { ManPose, StageFrame, Year } from "../../contract";
 import { groupsOf } from "../../cars/car";
 import { holding } from "../../handling";
 import { CLIPS } from "../../men/clipdata";
-import { playOf } from "../../men/timing";
+import { playOf, SHOWN } from "../../men/timing";
 import { headOf } from "../near";
 import { opNumber } from "../ops";
 import { Guest } from "./own";
@@ -37,7 +37,7 @@ export class Judge {
   hands(m: ManPose, f: StageFrame): { part: string; phase: string; op: number } | null {
     const car = f.cars.find((c) => c.id === this.unit)!, h = m.handling; if (Math.hypot(m.x - car.x, m.z - car.z) > 6 || !inPicture(headOf(m, f.year, f.t, f.speed), this.camera)) return null;
     if (h) { if (h.carId !== this.unit || /^(reach|release)$/.test(h.phase)) return null; const p = holding(h, m, car); return framed([p.x, p.y, p.z], this.camera) ? { part: h.part.replace("hoist_", ""), phase: h.phase, op: 0 } : null; }
-    if (m.carrying) return !f.cars.some((c) => c !== car && Math.hypot(m.x - c.x, m.z - c.z) < Math.hypot(m.x - car.x, m.z - car.z)) /* else it is for that one */ && framed([m.x + 0.45 * Math.sin(m.heading), m.y + 1.05, m.z + 0.45 * Math.cos(m.heading)], this.camera) ? { part: m.carrying, phase: "any", op: 0 } : null;
+    if (m.carrying) return SHOWN.has(m.carrying) /* small parts in a hand are not drawn: he is seen to walk with empty hands */ && !f.cars.some((c) => c !== car && Math.hypot(m.x - c.x, m.z - c.z) < Math.hypot(m.x - car.x, m.z - car.z)) /* else it is for that one */ && framed([m.x + 0.45 * Math.sin(m.heading), m.y + 1.05, m.z + 0.45 * Math.cos(m.heading)], this.camera) ? { part: m.carrying, phase: "any", op: 0 } : null;
     if (m.action !== "work" || !m.target || m.speed > 0.22 || Math.hypot(m.target[0] - car.x, m.target[2] - car.z) > 2 || Math.hypot(m.target[0] - m.x, m.target[2] - m.z) > 1.3 || !CLIPS[playOf(m, f.year, f.t, f.speed).clip].hand || !framed(m.target, this.camera)) return null; return { part: "", phase: "work", op: opNumber(m.op) };
   }
   look(t: number, plant: number, rate: number, words: { now: string; next: string; run: string }, f: StageFrame, dt: number): void {

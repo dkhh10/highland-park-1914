@@ -8,23 +8,20 @@ import type { Goal } from "./agent";
 import { COLUMN_X, COLUMN_Z, columnBox, KIT_AT, local, toLocal } from "./plan";
 import { BACK, BACK_MAX, onSpot, type Piece, timetable, turned, turning } from "./wheels";
 
+import { AT_CAR, wheelInKit, type Corner } from "./wheelkit";
+export { AT_CAR, wheelInKit, type Corner };
+
 type Car = Pick<CarPose, "x" | "y" | "z" | "heading">;
-export const AT_CAR = ["fl", "fr", "rl", "rr"] as const;
-export type Corner = (typeof AT_CAR)[number];
-/** The wheels stand one beside the other, treads along the car, the last to go nearest to it (m from the middle of the kit to the left). */
-const ROW: Record<Corner, number> = { rr: -0.2175, rl: -0.0725, fl: 0.0725, fr: 0.2175 };
-/** Where each stands beside its car (chassis-local, ahead and left), and a little turned as men set them down (rad). */
-export const wheelInKit = (at: Corner, seed = 0): { a: number; l: number; turn: number } => ({ a: KIT_AT.wheels[0] + 0.05 * Math.sin(seed * 7.3 + ROW[at] * 40), l: KIT_AT.wheels[1] + ROW[at], turn: 0.06 * Math.sin(seed * 3.1 + ROW[at] * 90) });
 /** The man who carries a wheel round the front or the back of the car (m ahead of its middle), the wheel clear of the ends of the frame; and beside it on the far side (m). */
 const FRONT = 2.3, REAR = -2.2, FAR = 1.62, /** Metres in which he turns from the row into his way. */ SWING = 0.6;
 /** The man behind it needs the floor from here on (chassis-local, m): a column in it, and he takes the way round the front. */
 const ROOM = { a0: -2.6, a1: -1.6, l0: -1.42, l1: 1.9 };
-/** The near man lets the other go first, who takes the outer wheel: he comes to the row so long after that one has set off with it (s); meanwhile he waits here, chassis-local and turned from the car's heading. At the second wheels it is the other way round. */
-const AFTER = 0.3, /** So much earlier the near man goes for his second wheel (s). */ EARLIER = -1.5, WAIT: readonly [number, number, number] = [-1, 1.32, -0.5];
+/** The near man lets the other go first, who takes the outer wheel: he sets out for the row only so long after that one has gone off with it (s). Before, he came up while the other still lifted, their heads 0.24 m apart. Meanwhile he waits here, chassis-local and turned from the car's heading. At the second wheels it is the other way round. */
+const AFTER = 0.3, /** So much earlier the near man goes for his second wheel (s). */ EARLIER = -2.7, WAIT: readonly [number, number, number] = [-1, 1.32, 0.72] /* he faces the stack */;
 
 type P = [number, number];
 /** A way through these points with round corners, in steps of a few cm. */
-function rounded(p: readonly P[], r = 0.85): P[] {
+export function rounded(p: readonly P[], r = 0.85): P[] {
   const out: P[] = [p[0]], add = (q: P): void => { const o = out[out.length - 1], n = Math.ceil(Math.hypot(q[0] - o[0], q[1] - o[1]) / 0.06); for (let i = 1; i <= n; i++) out.push([o[0] + ((q[0] - o[0]) * i) / n, o[1] + ((q[1] - o[1]) * i) / n]); };
   for (let i = 1; i < p.length - 1; i++) {
     const [a, b, c] = [p[i - 1], p[i], p[i + 1]], la = Math.hypot(a[0] - b[0], a[1] - b[1]), lc = Math.hypot(c[0] - b[0], c[1] - b[1]), q = Math.min(r, la * 0.5, lc * 0.5);
@@ -74,7 +71,7 @@ export class WheelCrewA {
     // back to the kit: the near man along the car, the other round its front as he came, and past the kit when his next wheel goes that way again
     const back = wayThrough(world(i ? rounded(round ? [[ea, el], [FRONT, el], [FRONT, nl + 0.45], [na, nl + 0.45], [na - 0.02, nl]] : [[ea, el], [FRONT, el], [FRONT, nl], [na, nl]]) : rounded([[ea, el], [na, nl]]))), walk = back[back.length - 1].d, turn = onSpot(end.heading, back[0].heading) + onSpot(back[back.length - 1].heading, next.heading);
     const first = footing(jobs[0], "reach", 0), wait: Spot = i ? first : spot(c, ...WAIT), far = Math.hypot(first.x - wait.x, first.z - wait.z), off = (q: Plan, w: 0 | 1): number => q.pieces.find((e) => e.wheel === w && e.phase === "move")!.t0 + AFTER;
-    const there = i ? 0 : Math.max(far / BACK + 0.5, off(this.plan(stand, unit, c, 1, secs, true), 0)), table = (late: number) => timetable(secs, walk, rollWay(jobs[1]), false, late, there, turn, rollWay(jobs[0])); let T = table(i ? 0 : EARLIER);
+    const there = i ? 0 : far / BACK + 0.5 + off(this.plan(stand, unit, c, 1, secs, true), 0), table = (late: number) => timetable(secs, walk, rollWay(jobs[1]), false, late, there, turn, rollWay(jobs[0])); let T = table(i ? 0 : EARLIER);
     if (i && !free) { const wait_ = off(this.plan(stand, unit, c, 0, secs), 1) - T.pieces.find((e) => e.wheel === 1 && e.phase === "reach")!.t0; if (wait_ > 0) T = table(wait_); }
     if (T.short > 0.01) this.tooShort.add(key);
     if (this.plans.size > 400) this.plans.clear();

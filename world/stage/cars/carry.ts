@@ -1,7 +1,7 @@
 // Parts in men's hands: from the kit or the stock, on the way, and onto the car. The choreography says who holds
 // what (ManPose.carrying) and when a part is on (CarPose.fitted); here the part follows the hands in between.
 // All shapes are modelled in the frame of the car, so a carried part is the car's own part, moved.
-import { hefted, isHefted } from "../heft";
+import { HEFT, hefted, isHefted } from "../heft";
 import * as THREE from "three/webgpu";
 import { CARRY, HAUL } from "../core/ops";
 import { KIT_AT, local } from "../core/plan";
@@ -14,6 +14,7 @@ import { isFetched } from "../fetch";
 import { inKit } from "../kit";
 import { isMuffler } from "../muffle";
 import { holding } from "../handling";
+import { carried, LOADS, mineOf, onTruck } from "../deliver";
 import { hash, pose, standNear, type Plant, type Put } from "./plant";
 import { Supply } from "./supply";
 
@@ -28,8 +29,8 @@ const put3 = (x: number, y: number, z: number) => new THREE.Matrix4().makeTransl
 const HOLD: Record<string, (p: Part, size: number) => THREE.Matrix4> = {
   // the steering column lies level across both fists between the board and the wheel, the board at his left, edge-on to him
   dash: (_, k) => put3(0.33, HANDS.up * k, HANDS.ahead * k).multiply(new THREE.Matrix4().makeRotationY(Math.PI / 2)).multiply(new THREE.Matrix4().makeRotationX(-(40 * Math.PI) / 180)).multiply(put3(-0.211, -0.894, -0.559)),
-  tank: (_, k) => put3(0, HANDS.up * k + 0.17, HANDS.ahead * k + 0.02).multiply(put3(0, -0.795, 0.229)),
-  radiator: (p, k) => { const b = boxOf(p); return put3(0, HANDS.up * k - 0.17, HANDS.ahead * k).multiply(new THREE.Matrix4().makeRotationY(Math.PI)).multiply(put3(0, -b.min.y, -(b.min.z + b.max.z) / 2)); },
+  tank: (p, k) => { const b = boxOf(p); return put3(0, HEFT.tank.up * k, HEFT.tank.ahead * k).multiply(put3(0, -(b.min.y + b.max.y) / 2, -(b.min.z + b.max.z) / 2)); },
+  radiator: (p, k) => { const b = boxOf(p); return put3(0, HEFT.radiator.up * k, HEFT.radiator.ahead * k).multiply(new THREE.Matrix4().makeRotationY(Math.PI)).multiply(put3(0, -(b.min.y + b.max.y) / 2, -(b.min.z + b.max.z) / 2)); },
 };
 const boxes = new Map<string, THREE.Box3>();
 const boxOf = (p: Part): THREE.Box3 => { let b = boxes.get(p.name); if (!b) { const g = p.lods[0]; g.computeBoundingBox(); boxes.set(p.name, (b = g.boundingBox!)); } return b; };
@@ -39,7 +40,7 @@ const LIFT = CARRY.up, FIT = 1300;
 const LIFTS: Record<string, number> = { dash: 1700 };
 /** A dash comes with its wheel to the rear, so the man on the right of the car turns it half round: more time (ms). */
 const FITS: Record<string, number> = { dash: 2200 };
-/** They hang on their part (radiator, tank) and go its way. */
+/** They hang on their part (radiator, tank) and go its way in 1914. In 1913 the hoses with the water pipe (0.7 m) and the feed pipe (0.9 m) would stand out from it into the men beside it: they show later, as SMALL does. */
 const EXTRA = new Set(["hoses", "tank_fit"]);
 /** 1914: small pieces that no table of grips has in a man's hands: each shows when the visitor does not see its place, or under the hands of a man who works there (F185); after so long (simulated ms, estimate) it is there all the same. */
 const SMALL = new Set(["front_guards", "pans", "muffler", "brackets"]), WAITS = 120000, /** m from his work point to the piece */ UNDER = 0.25;
@@ -85,8 +86,13 @@ export class Carry {
   hands(f: StageFrame): void {
     this.n++;
     // tank and radiator of 1914: the table of the grips says where they are, phase by phase (fetch.ts)
+    // what the truck gangs of 1913 have in their hands, from the deck to the floor and from the stock to the deck: the first man at each piece draws it (deliver.ts)
     for (const m of f.men) {
-      const q = m.handling; if (!q || !isFetched(q.part) || q.phase === "reach" || q.phase === "grip" || q.phase === "release") { this.mine.delete(m.id); continue; }
+      const q = m.handling; if (!q?.load || (q.load.down && (q.phase === "reach" || q.phase === "grip")) || !mineOf(LOADS[q.load.comp], q.slot).first) continue;
+      const h = carried(q, m), names = onTruck(q.load.comp, q.load.unit, q.load.from.nose); h.items.forEach((w, k) => { const g = names[h.mine[k]][0]; this.put(g, `h/${q.load!.comp}/${m.id}/${g}${k}`, w, hash(q.load!.unit + k * 3.3)); });
+    }
+    for (const m of f.men) {
+      const q = m.handling; if (!q || q.load || !isFetched(q.part) || q.phase === "reach" || q.phase === "grip" || q.phase === "release") { this.mine.delete(m.id); continue; }
       if (inKit(q)) this.led.set(`${q.part}/${q.carId}`, this.n); else if (!this.mine.has(m.id)) { this.mine.add(m.id); if (q.phase === "lift" && !this.fresh) this.plant.supply.take(q.part, m.x); }
       const h = holding(q, m, q.carId === null ? null : f.cars.find((c) => c.id === q.carId) ?? null);
       FITTED[q.part].forEach((g) => this.put(g, `h/${q.part}/${m.id}/${g}`, h.m!, hash(numberOf(m.id) + 0.3)));
@@ -100,7 +106,7 @@ export class Carry {
     // heavy parts of 1913: several men, one part; the first of them who has hold of it says where it is (crew.ts)
     const led = new Set<string>();
     for (const m of f.men) {
-      const q = m.handling, key = q ? `${q.part}/${q.carId}` : ""; if (!q || !isCrewed(q.part) || q.carId === null || led.has(key) || CREWED[q.part].men[q.slot].ready) continue;
+      const q = m.handling?.load ? null : m.handling, key = q ? `${q.part}/${q.carId}` : ""; if (!q || !isCrewed(q.part) || q.carId === null || led.has(key) || CREWED[q.part].men[q.slot].ready) continue;
       led.add(key); if (q.phase === "reach" || q.phase === "grip" || q.phase === "release") continue;
       const h = holding(q, m, f.cars.find((c) => c.id === q.carId) ?? null);
       if (h.m) FITTED[q.part].forEach((g, i) => this.put(g, `h/${key}/${i}`, h.m!, (q.carId! % 97) / 97));
@@ -120,7 +126,7 @@ export class Carry {
       if (!car) for (const c of f.cars) { const q = Math.hypot(c.x - ax, (c.z - az) * (f.year === "1913" ? 1.6 : 0.4)); if (q < d) [d, car] = [q, c]; }
       if (!car) continue; if (isHefted(comp)) this.whose.set(m.id, { comp, car: car.id, n: this.n });
       const key = f.year === "1913" ? `${comp}/${car.id}` : `${comp}/${m.id}`, k = crews.get(key);
-      if (k) { k.x += m.x; k.z += m.z; k.n++; } else crews.set(key, { comp, car, x: m.x, z: m.z, n: 1, h: m.heading, size: sizeOf(numberOf(m.id)), heft: m.heft && hefted(m.heft.part, m.heft.u) });
+      if (k) { k.x += m.x; k.z += m.z; k.n++; } else crews.set(key, { comp, car, x: m.x, z: m.z, n: 1, h: m.heading, size: sizeOf(numberOf(m.id)), heft: m.heft && hefted(m.heft.u) });
     }
     for (const [key, c] of crews) {
       const groups = FITTED[c.comp], mid = this.parts.get(groups[0])!.centre, alone = c.n === 1;
@@ -136,7 +142,7 @@ export class Carry {
       const e = c.heft ?? ease((f.t - H.t0) / (LIFTS[c.comp] ?? LIFT));
       const to = this.group(f, c) ?? this.pose(c.comp, c.x / c.n, c.z / c.n, c.h, c.car, mid, alone, H.hx, H.hz, c.size);
       H.m.copy(this.between(H.from, to, e, mid));
-      groups.forEach((g, i) => { if (g !== "tank_fit" || f.year !== "1913") this.put(g, `h/${key}/${i}`, H!.m, (c.car.id % 97) / 97); });
+      groups.forEach((g, i) => { if (f.year !== "1913" || !EXTRA.has(g)) this.put(g, `h/${key}/${i}`, H!.m, (c.car.id % 97) / 97); });
     }
     for (const [k, q] of this.whose) if (q.n !== this.n) this.whose.delete(k);
     this.fresh = false;
@@ -170,7 +176,8 @@ export class Carry {
     const i = standNear(c.x, c.z);
     const base = this.plant.kitAt.get(`kit.${i}.${comp}`), it = this.plant.loads.unit(comp, 0, "kit").find((q) => q[0] === g);
     // on the floor the guard irons lie as single pieces ("irons"); on their way to the car they are the car's own part
-    if (base && g === "front_guards") return base.clone().multiply(pose(-46, 2, 6, 0, 0, 78)).multiply(this.plant.loads.rest(["front_guards"]).m);
+    const irons = this.plant.loads.unit(comp, 0, "kit").find((q) => q[0] === "irons");
+    if (base && irons && g === "front_guards") return base.clone().multiply(irons[1]).multiply(pose(0, 0, 6)).multiply(this.plant.loads.rest(["front_guards"]).m);
     return base && it ? new THREE.Matrix4().multiplyMatrices(base, it[1]) : null;
   }
 
@@ -180,12 +187,12 @@ export class Carry {
     if (f.year === "1914" && isFetched(comp)) return home; // from hand to car without a gap
     if (this.led.has(`${comp}/${c.id}`)) return home;
     if (before && !before.has(g) && comp && !this.going.has(key) && f.dt * f.speed < 1) {
-      const src = this.lastHeld(f, comp, c, home);
+      const src = f.year === "1913" && EXTRA.has(g) ? null : this.lastHeld(f, comp, c, home);
       if (src) this.going.set(key, { from: src, t0: f.t, arc: 0, ms: FITS[comp] ?? FIT });
       // the operation was too short for his hands (D108: its time stays): nothing flies. It lies at the car until nobody sees the two places or men stand before them (D259)
       else if (f.year === "1913" && !EXTRA.has(g)) { if (g === FITTED[comp][0]) this.missed.push({ car: c.id, comp, x: c.x, z: c.z }); const k = this.kit(comp, c, g); if (k) this.lies.set(key, { at: k, t0: f.t }); }
     }
-    if (f.year === "1914" && this.waits(f, c, g, home, !!before && !before.has(g) && !this.lies.has(key) && !this.going.has(key))) return null;
+    if ((f.year === "1914" || EXTRA.has(g)) && this.waits(f, c, g, home, !!before && !before.has(g) && !this.lies.has(key) && !this.going.has(key))) return null;
     // the first piece of a component decides for the others (the frame for its brackets and springs): GROUPS has it first
     const lead = comp ? `${c.id}/${FITTED[comp][0]}` : key, l = this.lies.get(lead);
     if (l && lead === key) {
@@ -204,7 +211,7 @@ export class Carry {
   private readonly small = new Map<string, number>();
   /** Has this small piece still to wait? `comes`: it is new on this car in this picture. */
   waits(f: StageFrame, c: CarPose, g: string, at: THREE.Matrix4, comes: boolean): boolean {
-    if (!SMALL.has(g) || f.dt * f.speed >= 1) return false; const key = `${c.id}/${g}`;
+    if (!(SMALL.has(g) || (f.year === "1913" && EXTRA.has(g))) || f.dt * f.speed >= 1) return false; const key = `${c.id}/${g}`;
     if (comes && !this.small.has(key)) this.small.set(key, f.t); const t = this.small.get(key); if (t === undefined || t < 0) return false;
     if (f.t - t < WAITS && !this.plant.hidden([[g, at]]) && !this.touched(f, g, at)) return true;
     this.small.set(key, -1); return false;
