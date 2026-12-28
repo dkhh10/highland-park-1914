@@ -211,3 +211,5 @@ export const carYOnRail = (line: number): number => B.railTop[line] + 0.03 - CAR
  * at the edge of the sun. Chosen by measurement: few men stand close in front of him in either year.
  */
 export const START = { x: wx(806.5), z: wz(287), eye: 1.66 } as const;
+/** Up the row or the line, windows on the right (rad). */
+export const START_LOOK = { yaw: -0.24, pitch: -0.1 } as const;

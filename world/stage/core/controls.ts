@@ -6,6 +6,8 @@ import type { WalkBlocker } from "../contract";
 import { HALL, START } from "./plan";
 
 const R = 0.28; // visitor's radius (m)
+/** He walks round men, not through them: so near his eye comes to the middle of one, or of a head (m). Estimate. */
+const BODY = 0.52;
 const WALKING = /^(Key[WASDEQ]|Arrow\w+)$/;
 const WALK = 1.5, FAST = 3.6, /** s, estimate */ LINGER = 4;
 
@@ -88,7 +90,7 @@ export class Visitor {
     Object.assign(this, { x, y, z, yaw, pitch, dYaw: 0, dPitch: 0, vx: 0, vz: 0, vy: 0, bob: 0 });
   }
 
-  update(dt: number, camera: THREE.PerspectiveCamera, blockers: readonly WalkBlocker[]): void {
+  update(dt: number, camera: THREE.PerspectiveCamera, blockers: readonly WalkBlocker[], men: readonly { x: number; z: number }[] = []): void {
     // a trace of smoothing takes the steps out of the mouse without a feeling of lag
     const k = 1 - Math.exp(-dt * 38); this.idle += dt; for (const c of this.keys) if (WALKING.test(c)) this.idle = 0; if (this.stick || this.look) this.idle = 0;
     if (this.lead) {
@@ -119,7 +121,7 @@ export class Visitor {
     for (let i = 0; i < steps; i++) {
       this.x += (this.vx * dt) / steps;
       this.z += (this.vz * dt) / steps;
-      if (!this.fly && (f || r || Math.hypot(this.vx, this.vz) > 0.05)) this.collide(blockers);
+      if (!this.fly && (f || r || Math.hypot(this.vx, this.vz) > 0.05)) { this.round(men); this.collide(blockers); }
     }
     if (this.fly) this.y = Math.max(0.3, this.y + this.vy * dt);
     else this.y += (START.eye - this.y) * (1 - Math.exp(-dt * 6));
@@ -139,6 +141,10 @@ export class Visitor {
     camera.updateMatrixWorld();
   }
 
+  /** Pushed out of whoever he walks into (F162: until 27 December he went through men, and stood with his eyes in a head). */
+  private round(men: readonly { x: number; z: number }[]): void {
+    for (let k = 0; k < 3; k++) for (const m of men) { const dx = this.x - m.x, dz = this.z - m.z, d = Math.hypot(dx, dz); if (d < BODY && d > 1e-4) { this.x = m.x + (dx / d) * BODY; this.z = m.z + (dz / d) * BODY; } }
+  }
   private collide(blockers: readonly WalkBlocker[]): void {
     for (let it = 0; it < 2; it++) for (const b of blockers) {
       if (this.x <= b.minX - R || this.x >= b.maxX + R || this.z <= b.minZ - R || this.z >= b.maxZ + R) continue;

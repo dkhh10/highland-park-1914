@@ -32,7 +32,7 @@ const UNDER: readonly (readonly [z: number, before: number, after: number])[] = 
 /** Height of his eye there (m), and in how many metres he bends and rises. */
 const LOW = 1.68, COMES = 1.1, SLOPE = 0.45;
 /** How far he is bent at this place of the line, 0 to 1. A function of the place alone, so that he is never late, however fast time runs. */
-export const bent = (year: string, x: number, z: number): number => (year !== "1914" || x > HALL.maxX - 3 ? 0 : Math.max(...UNDER.map(([m, b, a]) => 1 - ease(z > m ? (z - m - b) / COMES : (m - z - a) / SLOPE))));
+export const bent = (year: string, x: number, z: number): number => (year !== "1914" || x > HALL.maxX ? 0 : Math.max(...UNDER.map(([m, b, a]) => 1 - ease(z > m ? (z - m - b) / COMES : (m - z - a) / SLOPE))));
 
 /** 1913: a car can stand with its rear end beside a column; while he waits behind it for the men who push it he stands so far to the other side (m). Estimate. */
 const ASIDE = 0.9;

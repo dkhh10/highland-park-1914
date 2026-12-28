@@ -10382,3 +10382,99 @@ and window boards, D336), about a quarter of deliveries late, speed at low load 
 (two men lift an axle, four carry a motor) where little happened before. Order: stage-map, stage-pops, stage-story, then stage-cars, which conflicts
 with stage-pops in `choreoA.ts`, `plant.ts`, `away.ts`. Before it counts as merged: brooms and boards out of the trucks' lane, speed and
 `shell` on a quiet Mac.
+
+### D294: he bends under the platforms on all three lines (2026-12-27)
+
+**Cause proven (F161).** `mount.ts bent()` was switched off within 3 m of the east wall, but line 1 runs 1.5 m from it: there he never bent and stood on the boards. Replayed over the full length of the line in 2 s steps: line 1 had boards under the eye at 81 of 412 places and the car hidden at 111; lines 2 and 3 none.
+**Decision.** The bend holds up to the wall. `sight.test.ts` follows a car on every line from its first men to the street, at life speed, at fast time and for a car taken in the middle, and fails when the eye is over boards or more than 2 of 6 points of the car are hidden.
+
+### D295: long waits are left out in pieces under a dissolve (2026-12-27; WITHDRAWN by D299)
+
+**Withdrawn.** A blind critic found the ride with pieces left out worse than the one that ran through. The coarse steps behind the held picture also drove finished cars into one another (F167).
+
+**Question (F165).** At 20 times life men snapped from pose to pose and the sentences outlasted them. Two ways were filmed on the same car of 1914 for 45 s: (a) one steady run at 6 times life; (b) pieces left out under a dissolve, with short looks between them. In (a) the men still hurry and the car had not reached the radiator after 45 s; in (b) it was finished and at the end of the line.
+**Decision: (b).** While a picture is shown time runs at 4 times life at most, 2 times while a part goes on. A long wait is cut into pieces of about two minutes of the plant, at most four when its length is known; the last picture is held, with the sign "later", while the plant runs on unseen, and dissolves into a look of about 2.4 s (1914 at twice life, so that the chain is seen to move). A sentence belongs to the picture that is shown and changes with it. Nothing in the plant is skipped: every step is computed.
+**Limits.** A way that takes long shows as a held picture. The feeling of one unbroken ride on the chain is weaker than in (a).
+
+### D296: nobody is seen from inside; whoever stands is left to stand (2026-12-27)
+
+**Causes proven.** F162: a walking visitor collided with walls, never with men, and stepping aside was off while he walked. F164: he set off 1.25 s before anybody who would pass within 0.75 m, and went back afterwards; standing at three places of 1913 he was moved 2.5 to 8.5 m in two minutes though nobody would have touched him.
+**Decision.** The heads of all clips are measured (`tools/men_heads.ts`, `core/heads.ts`). A walker goes round bodies and heads (0.52 m). A standing visitor steps aside late and little, and stays where he then is. A man whose head is still nearer than 0.25 m to the eye is not drawn. Along the lines no head comes nearer than 0.58 m to a visitor on his car.
+
+### D297: a sentence counts the men in the picture (2026-12-27; the count is replaced by D300)
+
+**Cause proven (F163).** The number was the size of the crew or of the operation, not of the men at work. **Decision.** The number is that of the men who have their hands on his car, when it has been so for 0.6 s; whoever of them is not in the picture is said to be so ("Three men lay the frame on the axles, two of them out of your view."; "Out of your view, two men ..."); and when nobody of the crew works on it, that is said.
+
+### D298: from the street the change of year goes through dark (2026-12-27)
+
+**F166.** Inside the hall both pictures show the same car from the same place, and a dissolve reads. From the street, or to it, nothing coincides: there the picture darkens and comes up as the other one.
+**Dash through the side board: cause proven, not repaired.** The man stands 0.71 m from the middle of the slide and holds the dash 0.62 m before him, so his carrying pose itself lies in the side board (measured: edges of the dash cut the slide from half of the lift until he walks off). It needs another standing place, which the choreography reads, or a shorter side board in the model.
+
+### D299: time runs on in one ride, under a long exposure (2026-12-27; the long exposure is withdrawn by D302)
+
+**Decision.** With N time runs through until the next part goes on; nothing is held, dissolved or left out. The rate rises and falls smoothly: up to 20 times life while nobody works on his car, 12 while men work, life pace while hands bring or set a named part. (All estimates, chosen from pictures.)
+**The picture.** What goes faster than 8 m/s against the hall leaves its light behind for 0.3 s; everything else is the picture of the moment. Men are judged as a whole, by the way their body has gone since the last picture (`men/crowd.ts`), not limb by limb. Where nothing fast has been, no older picture is taken at all.
+**Tried and rejected on film.** (a) Every picture laid over those before it, slow surfaces followed: combs above bent heads, things behind a man pasted on his cap. (b) Speed judged per pixel: men fell into shards. (c) Speed judged per square of the picture: men cut into blocks.
+Up to 5 times life nothing leaves light: a man or truck stays below the 8 m/s there, and only the rims of rolling wheels passed it; the pushed car of 1913 drew combs of wheels on the floor.
+On a phone a tap on a car could start time by itself: the browser's late click of the same tap fell on the button that had come up under the finger. A button of the car now takes only a click that went down on it.
+**Limits.** Shadows of fast men step from picture to picture. WebGL2 has no trails: same ride, same rates, sharp pictures. The pipeline is only type-checked by `tsc -p world/stage`; the root `tsconfig` does not cover it.
+**F167, cause proven.** The two cars standing in one another at the end of the line were real positions, not a dissolve: with the 12 s steps of D295 finished cars of one line came as near as 0.15 m (13 of 100 looks); with steps of 3 s or less never nearer than 3.8 m. The coarse steps are gone with D295.
+
+### D300: a sentence says what the hands in the picture do (2026-12-27; F163, F168, F171; replaced by D303)
+
+**Causes proven** (words and hands written out side by side over both years): the sentence of an operation stood 2 to 2.5 s after the hands were off; "sets on" went by the distance to the car, so it was said while the part was still being carried; 1913 had one sentence "brings ... and sets it on" for the whole job; "puts on the radiator" belonged to an operation that begins when it is on; the numbers were debounced and lagged.
+**Decision.** Every sentence is made from the phases of the hands that are in the picture. No numbers. When nobody is at work the page only says where the car is. The small parts of 1913 are not announced, for they cannot be shown one by one (F171).
+In 1913 tank and radiator are only "carried", without phases of the hand. The distance to the middle of the car decided there, and the film showed the words the wrong way round (the radiator "put on" from the floor, "picked up" at the nose). Now it counts how far he has gone since he got the part.
+
+### D301: a car that is chosen for him lies on the window side (2026-12-27)
+
+**Cause.** The start in 1913 gave a stand facing the windows, but the change to 1914 then gave the line by the pillars, and a new car later was often a dark stand (1913) or on the line at the wall (1914). Only distance and time counted.
+**Decision.** Three choices now prefer the light, 1914 the middle line beside the window aisle, 1913 the stands whose cars face the window wall: the car near him when he aims at none, a new one by the key, and the first car of the other year. The last was not asked for, but without it every first change of year led to the dark line. A car he looks at, clicks or taps is still that one, and his own car stays his in both years. The look with which he comes in is ours and counts as no choice until he moves or turns.
+**Limits (estimates).** For the other year up to 120 s more of the plant are looked through for a car in the light; then any other is taken.
+
+### D302: one unbroken ride with sharp men (2026-12-27; replaces the picture of D299)
+
+**Decision.** The long exposure is out, code and all: a blind critic read it as a picture fault in 1913 and as a curtain of hoist chains in 1914. The one unbroken run stays, in both years: up to 20 times life, 12 while men are seen at work on his car, about 2 for the first seconds in which hands bring or set a part, 6 for the rest of a long job (all estimates, chosen from films). Slow is now what is *seen* in hands, not what the plan calls so: that is what had dragged at motor and dash.
+In 1913 long empty waits were allowed to be passed over. It is not done: at 20 times life the longest in the film is about 12 s, and the version whose film was liked had skipped nothing there either.
+**Fewer stops.** In 1913 one press of the key now leads to the next part that is on, no longer to "sent", "here" and "hands" in between.
+
+### D303: one source for every sentence, the picture (2026-12-27; replaces D297 and D300)
+
+**Cause.** Five rounds put the sentences right one by one, yet each was still made from the plan (who is sent, where a part is, which operation runs) and only checked against hands. So it named men out of the picture, jobs behind the motor, and stood on after the hands were gone.
+**Decision.** `core/seen.ts` is the only source of what is said to be done: a man counts when his hands are at a part for this car or at a place of it, when hands (or the upper part of what they hold) and head are inside the picture and clear of the words, and when nobody stands before them. While that is so the sentence stands; after it as long as it takes to read at the pace of life (1.6 s), and 0.25 s while time runs fast. Otherwise the page says only what is always true: the chain carries his car on; it stands in its place, or waits, or waits for the motor; what comes next. Also these are held back by the picture.
+**Dropped.** Numbers; "None has been sent", "on its way", "is here", "wait up the line", "still at another car", stocks and trucks, "lies ready"; grease, cups, plugs, pins, clips, pedals, pans, pipes, filling and starting. Where hands are seen at one of these, "A man works on your car."
+**Test.** `spoken.test.ts` judges every sentence of one car per year from its first part to the door, in fast time and with long looks at the pace of life. It shares no rule with the code and reads only the drawn frame. It does not judge whether one man hides another. Measured in four rides (car 2115 and car 691): on edcf2d0b 120 of 232 sentences untrue at some moment, now 0 of 189.
+
+### D304: no mark on the floor of 1913 (2026-12-27)
+
+**Cause proven.** The simulation has the motor of car 2124 on the floor from plant second 1098; `cars/plant.ts` draws it only when hands reach for it, second 1129, because nobody in the simulation unloads the truck. In between the mark pointed at bare floor, then the motor stood there at once.
+**Decision.** Only what comes on its truck (1913) or lies on its table (1914) has a mark. The popping itself belongs to the unloading of the trucks and is not touched here.
+
+### D305: the words name the work again, say why the car waits, and stand until read (2026-12-27; changes D303)
+
+**Cause.** D303 cured untrue sentences by saying less: neutral words stood while hands were seen on the car (a man counted only when the very place under his hands was free to be seen), one man was named where several worked, and each step of a wheel had its own sentence.
+**Decision.** A man is told of when his hands are in the picture and his head is clear of the words, even if tank or motor hide the place. Named again in 1914: spark plugs, plate, pipes, clips, connections, starting; the smallest only when the place itself is clear. The wheel job is one sentence. A sentence stands at least 1.55 s at any rate (estimate); hands replace neutral words after 0.3 s.
+1913 says why the car waits, from the simulation's state at that moment: no men sent, its men on their way, no truck sent, a truck will bring it, the part is still on a truck. Nothing of a truck when one with that part stands at the car. "Lies ready" stays out.
+1914 says before dash and radiator that men and part are there before the car comes.
+After the last part of 1914, up to 50 times life while nobody works on the car (12 while somebody does). Still one ride.
+**Test.** `spoken.test.ts` now also fails on neutral words over visible hands for more than 1.2 s, on "a man" where several do it, and on a sentence shorter than 1.5 s; a sentence that has just come may stand until read.
+
+### D306: 1913, the way out leaves out the aisle (2026-12-27)
+
+**Cause.** The aisle at the windows is too narrow for the simulated rounds: trucks and men go through the finished car. Three rounds on the traffic did not cure it.
+**Decision.** Only when he lets time run: the two men take hold and push the car out at about twice life, for up to 4 s of his time, or less when something comes near; the aisle is left out under the sign "later"; the picture comes back within 6 m before the door. `core/clean.ts` measures on the drawn frame what is inside the car or its men; the worker plays the way out once, picks the moment after which least is inside, puts the simulation back and plays to it. At the pace of life nothing changes, and the traffic itself is as before.
+**Test.** `exit.test.ts`, eight cars at different stands: something inside for 86.3 s of what was shown before, 2.7 s now; no clean moment at the door for five of them (0.2 to 0.7 s each). The picture stands for 0.9 to 2.1 s while the worker plays the way (measured headless on the busy Mac); its steps are 1 s in the aisle and 0.2 s at the door.
+
+### D340: 1913, the men wait and cannot begin (2026-12-27; changes D305)
+
+**Cause.** D303 took out "It begins when all its parts are" with everything else that came from the plan, and left "Your car stands in its place", which tells nothing, and "Your car waits for the motor", which leaves out the idle men who stand there. Two blind critics preferred the older words.
+**Checked in the simulation.** `gangTry` (`sim/src/model/sim.ts`) keeps a gang in `wait_part` until every part of its step lies at the stand; only then does the operation begin. So the sentence is true for every step.
+**Decision.** Gang in that state and at least two of its men standing at the car as drawn: "The men wait for the wheels. They cannot begin without them.", with the second line of D305 (where the truck is). "Stands in its place" is dropped; "Next: ..." stands alone. While hands already have the part but no sentence tells how yet: "The motor goes on now." Before the small parts: "Its big parts are all on."
+**Test.** `spoken.test.ts` got rules for the new sentences (idle men in the frame, part neither there nor in hands nor on) and a test that goes from waiting crew to waiting crew; no older rule was changed.
+
+### D341: a map in the page (2026-12-27)
+
+**Cause.** The owner walked through the hall and could not find his way; he looked for departments that this page does not have.
+**Decision.** The key L or the button "Map" lays a plan over the picture; M is the sound already. The hall to scale with the rows of 1913 or the lines of 1914 and the cars that are on them, the door, the visitor with the way he looks, his own car. Around it in grey the departments of `plant.json` by the names of the plan, not built yet; the flywheel magneto line stands under its own name in Transmission Assembly, its probable place. A click in the hall takes him to the nearest free floor that is joined to the door, looking at a car near by; his car stays his. Time runs on meanwhile.
+**Choices.** On a phone only the departments next to the hall are shown, so that the hall is wide enough for a finger. The departments are those of February 1914 in both years, and the page says so. Frames that wait beside the lines of 1914 are left out.
+**More places.** `PLACES` in `core/map.ts`: one row each, with the department it lies in. A place he can walk to outside this hall needs its own floor in `landing` as well.

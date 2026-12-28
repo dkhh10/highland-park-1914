@@ -30,6 +30,8 @@ const SET = 600;
 /** To the next heavy part he walks as fast as he must to be there when its operation begins, up to where walking turns into running (m/s, estimate): he need not run then. */
 const BRISK_WALK = 2.1;
 /** A truck stands until its man is back at the bar; after so many seconds it goes all the same, so that no aisle is blocked for good (the test counts that). */
+/** A man who waits for a part stands so near the middle of the car (m; WAIT_PLACES). */
+const AT_CAR = 3;
 const ALONE = 12, CALL = 5, EASE = 2; // the men are called to the bar CALL s before the way must begin, and it leaves EASE s early, because it waits for them at every stand (s, estimates)
 export const TRUCK = { half: 0.95, halfW: 0.375 } as const;
 
@@ -823,7 +825,7 @@ export class ChoreoA {
       } else if (!lack && (step < WHEELS || next.id === "fluids") && gang.endT && list.every((c) => have?.has(c.id))) soon = Math.max(0, (gang.endT - t) / 1000); // these begin with the operation
     }
     if (/axle/.test(next.id)) fit = who(list.flatMap((c) => this.places(c.id, gang?.men.length ?? 0, stand)).map((j) => gang?.men[j] ?? "")); // both axles come at the same time
-    const base2 = { ...here, crew, size: r?.men ?? gang?.men.length ?? 0, part: PART(next.id), missing: (lack?.id as PartId | undefined) ?? null, fit, going, soon };
+    const base2 = { ...here, crew, size: r?.men ?? gang?.men.length ?? 0, part: PART(next.id), missing: (lack?.id as PartId | undefined) ?? null, ...(lack && { there: men.filter((m) => { const a = this.agents.get(m); return !!a && !a.moving && Math.hypot(a.x - car.x, a.z - car.z) < AT_CAR; }).length }), fit, going, soon };
     if (hold.length) return { ...base2, at: mid(hold), place: "hands", bring: hold };
     if (have?.has(part.id)) return { ...base2, at: this.kitAt(stand, part.id), place: "floor" };
     // on a truck for this stand, or asked for by one that is not under way yet

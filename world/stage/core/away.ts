@@ -6,14 +6,16 @@
 
 import { SimHost } from "../../../sim/worker/host";
 import type { Outgoing, Request } from "../../../sim/worker/protocol";
-import type { Layout, SimEvent, ViewState } from "../../../sim/src/index";
+import type { Layout, SimEvent, Snapshot, ViewState } from "../../../sim/src/index";
 import type { Year } from "../contract";
 import { Agent } from "./agent";
 import { ChoreoA, type ParamLike } from "./choreoA";
 import { ChoreoB } from "./choreoB";
 import { Director } from "./director";
-import { stepOf, unseen, type Need, type StepKey } from "./need";
+import { SHADE, stepOf, sunny, unseen, type Need, type StepKey } from "./need";
 import { HALL } from "./plan";
+import { foul } from "./clean";
+import { COARSE, DEEP, FINE, LEFT, NEAR_DOOR, OUT, toDoor } from "./out";
 import { Track } from "./track";
 import { Way } from "./way";
 import { WheelCrew } from "./wheels";
@@ -56,10 +58,27 @@ export interface SeekAway { stage: "seek"; id: number; year: Year; origin: numbe
   /** Runs on until a car is `lead` seconds before hands are laid on the same step (need.ts), and not longer than `limit`; `seconds` is then not used. `own`: rather this car. (x, z): rather near here. */
   find?: Wanted;
   /** Goes on from the plant as it stands on the page, until somebody comes to this finished car to take it out, or until it is at the door when it is already pushed, and not longer than `limit` seconds. Set up anew, a car that has left the chain would be gone. */
-  on?: { state: Frozen; t: number; unit: number; limit: number } }
+  on?: { state: Frozen; t: number; unit: number; limit: number; /** 1913: a car that is pushed, to a moment near the door from which nothing is inside it or its men any more (D305). */ door?: true } }
 export interface Wanted { step: StepKey; ahead: number; limit: number; own: number | null; x: number; z: number; /** Only `own`, however long it takes (up to `limit`): he comes back to the car he left (F135). */ only?: boolean }
 export type Sought = { stage: "sought"; id: number; t: number; viewT: number; state: Frozen; /** The car that was looked for, null when none came. */ unit?: number | null } | { stage: "sought"; id: number; error: string };
 
+/** A state of the simulation, and what happened on the way to it. */
+export interface Past { view: ViewState; events: SimEvent[] }
+/** From a pushed car of 1913 on its way to the moment at which it is to be seen again: the way out is played to the street once, and the last NEAR_DOOR metres before the door are begun where nothing is inside the car or its two men from there on; when there is no such moment, where that is so for the
+ *  shortest time. `go`: the simulation on to a time. Until 27 December the picture showed all of the aisle, for minutes of the plant with trucks and men in the car (F149). */
+export interface Clock { /** The simulation on to a time (ms). */ go(t: number): Past; /** It as it stands now; calling the result puts it back to that. */ keep(): () => void }
+export function outside(d0: Director, from: number, unit: number, limit: number, sim: Clock): { d: Director; t: number; /** Seconds of the plant after it with something inside, and the depth of the deepest (m). */ foul: number; deep: number; what: string } {
+  let d = d0, t = from; const end = from + limit * 1000, on = (q: Director, step: number): void => { t += step * 1000; const p = sim.go(t); q.setView(p.view, p.events); q.frame(t, 1, false, 0); };
+  for (let n = d.about(unit); n && t < end && toDoor(n) > NEAR_DOOR; n = d.about(unit)) on(d, COARSE);
+  const copy = structuredClone(freeze(d)), back = sim.keep(), start = t, looks: { t: number; deep: number; what: string; left: number }[] = [];
+  for (let n = d.about(unit); n && t < end && n.x < HALL.door.x + OUT; n = d.about(unit)) { looks.push({ t, left: HALL.door.x - n.x, ...foul(d.picture(), unit) }); on(d, FINE); }
+  let best = 0, least = Infinity, sum = 0; for (let i = looks.length - 1; i >= 0; i--) { if (looks[i].deep > DEEP) sum++; if (looks[i].left >= LEFT && sum <= least) { least = sum; best = i; } }
+  back(); d = thaw(copy); t = start; const to = looks[best]?.t ?? start; while (t < to - 1) on(d, FINE);
+  const rest = looks.slice(best).reduce((a, q) => (q.deep > a.deep ? q : a), { t: 0, deep: -Infinity, what: "", left: 0 }); return { d, t, foul: least === Infinity ? 0 : least * FINE, deep: rest.deep, what: rest.what };
+}
+
+/** So many states of the plant, ten seconds apart, are looked through for a car in the light before another one is taken. Estimate. */
+const PASSES = 12;
 /** The steps in the order in which a car of each year gets them. */
 const ORDER: Record<Year, readonly StepKey[]> = { "1913": ["axles", "wheels", "motor", "dash", "tank", "muffler", "radiator", "small", "water", "out"], "1914": ["axles", "tank", "motor", "dash", "muffler", "wheels", "radiator", "water", "out"] };
 /** Has a car that stands before step `a` got step `b` already? */
@@ -99,16 +118,16 @@ export class PlantHost {
     const layout = this.ask<{ layout: Layout }>({ op: "layout" }).result.layout; let t = this.ask<{ view: ViewState }>({ op: "view" }).result.view.t, unit: number | null = null, last: Sought | null = null; const end = t + w.limit * 1000;
     for (let n = 0; t < end; t += 10_000, n++) {
       const d = new Director(m.year, layout, this.params); d.setView(this.ask<{ view: ViewState }>({ op: "step", untilMs: Math.round(t), view: true }).result.view, []); d.frame(t, 1, false, 0);
-      let least = Infinity; unit = null; let wait = 0;
+      let least = Infinity; unit = null; let wait = 0, lit = false;
       if (w.only) { const q = w.own === null ? null : d.about(w.own, true); if (!q || later(m.year, stepOf(q.part), w.step)) return this.asItIs(m, t, q ? w.own : null); } // farther than that already, or gone
       for (const c of d.choreo.cars) {
         if (w.only && c.id !== w.own) continue; const q = d.about(c.id, true); if (!q || stepOf(q.part) !== w.step) continue;
         if (w.only && q.finish) return { ...this.seek({ ...m, seconds: (t - m.origin) / 1000 + 1 }), unit: c.id } as Sought; /* his own car, and its last men are at it: until 27 December it was passed over, and ten seconds later it had left the stand (F135) */ if (q.finish) continue; const first = q.year === "1914" && q.part === "axles" && q.soon === 0; // the first men of the line of 1914 have their hands on a car as soon as it is there
         if (w.only && (q.going || q.soon === 0)) return { ...this.seek({ ...m, seconds: (t - m.origin) / 1000 + 1 }), unit: c.id } as Sought; // his own car, and hands are on the part
         if (!first && (q.going || q.soon === null || q.soon < w.ahead + (n || last ? 0 : 1))) continue;
-        const cost = q.soon! + 0.6 * Math.hypot(q.x - w.x, q.z - w.z) - (c.id === w.own ? 130 : 0) + (unseen(q) ? 60 : 0); if (cost < least) { least = cost; unit = c.id; wait = first ? w.ahead : q.soon!; }
+        const cost = q.soon! + 0.6 * Math.hypot(q.x - w.x, q.z - w.z) - (c.id === w.own ? 130 : 0) + (unseen(q) ? 60 : 0) + (sunny(m.year, q.x) ? 0 : SHADE); if (cost < least) { least = cost; unit = c.id; lit = sunny(m.year, q.x); wait = first ? w.ahead : q.soon!; }
       }
-      if (unit === null) continue;
+      if (unit === null || (!lit && !w.only && n < PASSES)) continue;
       last = this.seek({ ...m, seconds: (t - m.origin) / 1000 + wait - w.ahead, lead: 20 }); if ("error" in last) return last;
       const q = last.state.director.about(unit); if (q && stepOf(q.part) === w.step && (q.going || q.soon === 0 || (q.soon !== null && Math.abs(q.soon - w.ahead) < 4))) return { ...last, unit };
       t = last.t;
@@ -132,7 +151,7 @@ export class PlantHost {
     }
     return this.asItIs(m, this.now, w.only ? w.own : null);
   }
-  private goOn(m: SeekAway, o: NonNullable<SeekAway["on"]>): Sought { const d = thaw(o.state), at = this.untilTaken(d, o.t, o.unit, o.limit); return { stage: "sought", id: m.id, t: at.t, viewT: at.viewT, state: freeze(d), unit: d.about(o.unit) ? o.unit : null }; }
+  private goOn(m: SeekAway, o: NonNullable<SeekAway["on"]>): Sought { const d = thaw(o.state); if (o.door) { const r = outside(d, o.t, o.unit, o.limit, { go: (t) => { const q = this.ask<{ view: ViewState }>({ op: "step", untilMs: Math.round(Math.max(t, this.now)), view: true }); return { view: q.result.view, events: q.events }; }, keep: () => { const { snapshot } = this.ask<{ snapshot: Snapshot }>({ op: "snapshot" }).result; return () => void this.ask({ op: "restore", snapshot }); } }); return { stage: "sought", id: m.id, t: r.t, viewT: this.now, state: freeze(r.d), unit: r.d.about(o.unit) ? o.unit : null }; } const at = this.untilTaken(d, o.t, o.unit, o.limit); return { stage: "sought", id: m.id, t: at.t, viewT: at.viewT, state: freeze(d), unit: d.about(o.unit) ? o.unit : null }; }
   private get now(): number { return this.ask<{ view: ViewState }>({ op: "view" }).result.view.t; }
   private anew(m: SeekAway, layout: Layout, t: number): Director { const d = new Director(m.year, layout, this.params); d.guest = m.guest ?? null; if (d.choreo instanceof ChoreoA) d.choreo.truckNo = m.trucks; d.setView(this.ask<{ view: ViewState }>({ op: "step", untilMs: Math.round(t), view: true }).result.view, []); d.frame(t, 1, false, 0); return d; }
   /** Plays on until those who take the car out are nearly there; a car of 1913 that already rolls, until it is at the door. Coarse steps while it only rides on the chain. */

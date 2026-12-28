@@ -5,36 +5,48 @@
 import * as THREE from "three/webgpu";
 import type { CarPose, StageFrame, WalkBlocker, Year } from "../contract";
 import type { Visitor } from "./controls";
-import { reached, SUM, spoken, stepOf, tell, unseen, type Goal, type Need, type PartId, type StepKey, type Told } from "./need";
+import { price, reached, SUM, spoken, stepOf, sunny, tell, truths, WHEELS, type Goal, type Need, type StepKey, type Told } from "./need";
 import { beside, Down, Mount, type P2, type P3 } from "./mount";
-import { HALL, KIT_BOX, local } from "./plan";
-import type { Pose } from "./ride";
+import { Seen, type Deed } from "./seen";
+import { foul } from "./clean";
+import { toDoor } from "./out";
+import { HALL, local, START, START_LOOK } from "./plan";
+import { FINEST, type Pose } from "./ride";
 
 export interface FollowHand {
   visitor: Visitor; camera: THREE.PerspectiveCamera;
   about(unit: number): Need | null; blockers(): readonly WalkBlocker[];
   /** Another place of the camera under a dissolve: keeps the picture shown last, and its share of the new one. */
   hold(): void; reveal(a: number): void;
-  /** So many seconds of the plant left out, unseen. */
-  skip(seconds: number): void;
-  /** On, unseen, until somebody comes to his finished car to take it out, or, when it is already pushed, until it is at the door; absent where it cannot be done. */
-  toEnd?(unit: number): void;
   sign(text: string): void;
   /** To the other year. */
   other?(): void;
+  /** 1913: the plant on, unseen, until his pushed car nears the door (simhost.ts, leave). */
+  leave?(unit: number): void;
 }
 /** At the end, when his car is so far out of the door (m), he gets down, goes aside from the way of the next ones at an easy pace (m/s) and looks after it (F150). Estimates. */
 const OUTSIDE = 4.2, FAREWELL: P2 = [HALL.door.x + 2.9, HALL.door.z - 3.9], PACE = 1.4, /** from the car to the floor (s) */ STEP = 0.8;
-/** 1913: the words stay on a part for so long after it is on (s of the plant): its man still has his hands on it (F151). Estimate. */
-const LETS = 1.8;
-/** Times as fast as life while he lets it run (as on the ride); when it slows down again: so many seconds of the plant before the men's hands are on the part, and how gently (s). Estimates. */
-const FAST = 20, /** and while men have their hands on his car */ BRISK = 4, /** or while a part is put on, which he is to see */ HANDS = 2, /** for so long (s of his own time); a long job then runs on faster */ LOOK = 5, SOON = 2.5, SOFT = 0.34, UP = 0.5;
-/** Waiting longer than this (s of the plant) is left out, up to so long before, but only when he has seen it run for a while; and the longest run when the plant has not decided when. */
-const LONG = 150, SEEN = 160, BEFORE = 45, PATIENCE = 420, /** 1913: so long he goes along with the men who push his car through the hall (s of the plant); the rest of the way to the door is left out */ PUSHED = 14;
+/** Times as fast as life (F165, D302). One unbroken run: every second of the plant and every metre of the chain passes in the picture. Nobody seen at his car: WAIT; men seen at work on it: WORK; a part is seen in hands, brought or set on:
+ *  HANDS, for so long (LOOK, s of his own time), a long job then runs on faster (BRISK); his car is pushed or driven: MOVES. Seconds of the plant before the men's hands are on the part at which it is slow again (SOON); the shorter the time to it, the slower (SOFT). Chosen from films; estimates. */
+const WAIT = 20, WORK = 12, HANDS = 2, LOOK = 5, BRISK = 6, MOVES = 5, SOON = 2.5, SOFT = 0.4;
+/** 1914, everything is on the car and nobody is at it: it only rides on to its driver, and time runs faster than on the way before (D305). The steps of the choreography are longer then (s). Estimates. */
+const EMPTY = 50, LONGER = 0.25;
+/** 1913, his finished car is pushed out while he lets time run (D306): from the moment the two men have hold of it time is slow, the push is shown for so long (PUSHED, s of his own time), or until something comes so near to the car or its men (CLOSER, m), but at least so long (LEASTS); then the aisle is left out, unless he is so near the door already (m). The sign for it stands so long (s). Estimates. */
+const PUSHED = 4, CLOSER = 0.12, LEASTS = 1.3, TO_GO = 9, SIGN = 1.8;
+/** How soon time runs so many times faster, and slower (s of his own time for a factor of e); it ends within END (s). Estimates. */
+const FASTER = 0.55, SLOWER = 0.22, UP = 0.6;
+/** The longest run when the plant has not decided when (s of the plant). */
+const PATIENCE = 600;
 /** How far he may be from a car to make it his own (m), and how long the picture takes to be another one (s). */
 const REACH = 13, DISSOLVE = 0.45;
-/** 1914: between two small works of a few seconds the words of the first stay for so long (s), or they flicker. Estimate. */
-const HOLD = 2.6;
+/** What hands do is said when it has been seen for so long (SEEN), and goes when it has not been seen for so long (GONE); but it stands until it can be read (READ), however fast time runs, and the words that name no hands at least so long (LEAST; D305). All s of his own time. Estimates. */
+const SEEN = 0.3, GONE = 0.45, READ = 1.6, LEAST = 1.55;
+/** That no men are there is not said under a sentence of men who are at it. */
+const MEN = /^(No men have been sent to it yet|Its next men are on their way)\. ?/;
+/** That it goes on now is not said under a sentence that tells how. */
+const GOES = /^The [a-z ]+ goe?s? on now\.$/;
+/** So long his car has not moved before it is said to stand (s of his own time). */
+const RESTS = 0.8;
 const S = 0.5; // how long a mark takes to come and go (s)
 
 /** The car he looks at: the one whose frame lies nearest to the ray. Null when none is near it. */
@@ -48,10 +60,12 @@ export function looked(cars: readonly CarPose[], eye: P3, dir: P3, reach = REACH
   return best;
 }
 
-/** Whoever has none yet need not aim: the nearest car well in front of him. */
-export function nearest(cars: readonly CarPose[], eye: P3, dir: P3, reach = 9): CarPose | null {
+/** Has he moved or turned his head since he came in? The first look is ours, not his: in 1914 it lies by chance on a car of the line at the wall (D301). */
+export const aims = (v: { x: number; z: number; yaw: number; pitch: number }): boolean => Math.hypot(v.x - START.x, v.z - START.z) > 0.5 || Math.hypot(v.yaw - START_LOOK.yaw, v.pitch - START_LOOK.pitch) > 0.01;
+/** Whoever has none yet need not aim: the nearest car well in front of him, one in the light before all others (D301). */
+export function nearest(year: Year, cars: readonly CarPose[], eye: P3, dir: P3, reach = 9): CarPose | null {
   const l = Math.hypot(dir[0], dir[2]) || 1, at = cars.map((c) => ({ c, d: Math.hypot(c.x - eye[0], c.z - eye[2]) })).filter((q) => q.d < reach && ((q.c.x - eye[0]) * dir[0] + (q.c.z - eye[2]) * dir[2]) / l > 0.7 * q.d);
-  return at.sort((a, b) => a.d - b.d)[0]?.c ?? null;
+  return at.sort((a, b) => +sunny(year, b.c.x) - +sunny(year, a.c.x) || a.d - b.d)[0]?.c ?? null;
 }
 
 export class Follow {
@@ -65,16 +79,15 @@ export class Follow {
   private year: Year = "1913"; /** The last picture. */ frame: StageFrame | null = null;
   /** He has seen his car of this year finished and outside. */ readonly ended: Record<Year, boolean> = { "1913": false, "1914": false };
   private readonly mount = new Mount(); /** He is on it. */ private on = false; private down: Down | null = null; private shade = 1;
-  private run: { was: Need; goal: Goal; t: number; ran: number; end: number } | null = null; private signed = 0; private saw = 0; private rolled = 0; private skipped = false;
+  private run: { was: Need; goal: Goal; ran: number; end: number; /** Second of the plant in the last picture. */ at: number } | null = null; private saw = 0; private push = 0; private later = 0;
   private missingFor = 0;
-  /** 1914: the part and its men were there before his car came. */
-  private awaited: PartId | null = null;
-  constructor(private readonly h: FollowHand) {}
+  private readonly eyes: Seen; /** What the men in the picture do at his car. */ deeds: Deed[] = [];
+  constructor(private readonly h: FollowHand) { this.eyes = new Seen(h.camera); }
 
   get leading(): boolean { return this.on || this.down !== null; }
   get running(): boolean { return this.run !== null; }
   get mode(): string { return this.on ? "with the car" : this.down ? "down" : "free"; }
-  adopt(unit: number, year: Year = this.year): void { this.stop(); this.own[year] = unit; this.ended[year] = false; this.had = null; this.awaited = null; this.op = 0; this.missingFor = 0; if (year === this.year) this.need = this.h.about(unit); }
+  adopt(unit: number, year: Year = this.year): void { this.stop(); this.own[year] = unit; this.ended[year] = false; this.missingFor = 0; if (year === this.year) this.need = this.h.about(unit); }
   /** He wants to walk himself: down to the floor beside the car; what is his stays his. */
   free(): void { if (this.down?.stays) return this.stop(); if (!this.on) return; const n = this.need; this.on = false; if (!n) return this.stop(); const p = this.pose(), to = beside(n, p, this.frame?.men ?? [], this.h.blockers()); this.down = new Down(p, to, STEP); this.halt(); }
   /** At once, for something else takes the camera. */
@@ -82,35 +95,52 @@ export class Follow {
   /** The other year is being got ready: he stays with this car until it is there. */
   wait(): void { this.halt(); }
   /** To the car, under a dissolve: no way through the hall. */
-  private board(): void { if (this.on || !this.need) return; this.h.hold(); this.shade = 0; this.sit(this.need, 0); }
+  private board(): void { if (this.on || !this.need) return; this.lineOf = ""; /* from here he sees something else */ this.h.hold(); this.shade = 0; this.sit(this.need, 0); }
   private sit(n: Need, dt: number): void { const v = this.h.visitor; this.on = true; this.down = null; v.fly = false; v.steady = v.lingers = true; v.led(this.mount.pose(n, dt, this.rate, this.frame!)); }
-  private halt(): void { if (this.run) { this.run = null; this.h.sign(""); this.signed = 0; } this.rate = 1; }
+  private halt(): void { if (this.run) { this.run = null; this.h.sign(""); } this.later = 0; this.rate = 1; }
 
   /** The step the change of year keeps: the very part that the page names now (F128). */
   get step(): StepKey | null { const n = this.need; return !n ? (this.ended[this.year] ? "out" : null) : stepOf(spoken(n)); }
   private pose(): Pose { const v = this.h.visitor; return [v.x, v.y, v.z, v.yaw, v.pitch]; }
-  private get soon(): boolean { const n = this.need; return !!n && !n.missing && n.soon !== null && n.soon < SOON + 1; }
-  /** 1914: an operation whose man only shifts his hands is not over; what he does is said for so long after (s). */
-  private op = 0; private rests = 0; /** 1913: so long the car has stood still on its way out (s); a shorter halt is not told. */ private halted = 0;
-  /** 1913: the part that went on last, and how long ago (s of the plant). */
-  private had: { n: Need; t: number } | null = null; private last: Need | null = null;
-  private lets(n: Need, dt: number): void { const w = this.last; if (n.year === "1914") { if (n.part !== "out" || n.out !== "line") this.before = n; } else this.before = null; if (n.year === "1913" && w && w.unit === n.unit && w.going && !w.finish && w.part !== "out" && w.part !== n.part) this.had = { n: w, t: 0 }; else if (this.had && ((this.had.t += dt * Math.max(1, this.rate, this.frame?.speed ?? 1)) > LETS || n.going || this.had.n.unit !== n.unit)) this.had = null; this.last = n; }
-  /** 1914: what stood in front of it before it was finished, for as long as somebody still has his hands at it: the last men had not let go when the page called it finished (F156). */
-  private before: Need | null = null;
-  private busy(n: Need): boolean { return n.out === "line" && this.before?.unit === n.unit && !!this.frame?.men.some((m) => (m.action === "work" || m.handling) && Math.hypot(m.x - n.x, m.z - n.z) < 2.4 && (m.handling ? m.handling.carId === n.unit : !!m.target && Math.hypot(m.target[0] - n.x, m.target[2] - n.z) < 1.9)); }
-  private get told(): Told | null { if (this.had && this.had.n.unit === this.need?.unit) return tell(this.had.n); const m = this.need, n = m && this.rate > BRISK + 0.5 && m.busy ? { ...m, busy: false } : m; /* at twenty times life they are at another car and back every second */ if (n && this.busy(n)) return { ...tell(n), now: tell({ ...this.before!, op: this.before!.op || this.op }).now, next: "" }; return n && tell(n.year === "1914" && !n.op && !n.going && n.soon !== 0 && this.rests < HOLD ? { ...n, op: this.op } : n.halts && this.halted < HOLD / 3 ? { ...n, halts: undefined } : n, this.soon); }
+  /** So long his car has stood still in the picture (s of his own time), and where and when it was last drawn. */
+  private still = 0; private was = { x: 0, z: 0, t: 0 };
+  /** The sentence that stands: of which car, whether it tells of hands, how long it has stood and how long nothing like it is seen any more; and what hands do just now, and since when (s of his own time). */
+  private lineOf = ""; private age = 0; private line = { text: "", hands: false, t: 0, gone: 0 }; private true_ = { text: "", t: 0 };
+  /** The hands in the picture decide (D303): neither the operation that runs, nor its crew, nor the part that is next. One sentence stands at a time, and each long enough to be read (D305). */
+  private listen(n: Need, f: StageFrame, dt: number): void {
+    const of = `${n.year} ${n.unit}`; this.age += dt; if (of !== this.lineOf) { this.lineOf = of; this.age = 0; this.line = { text: "", hands: false, t: 0, gone: 0 }; this.true_ = { text: "", t: 0 }; }
+    this.deeds = this.eyes.at(n, f); const all = truths(n, this.deeds), now = all[0] ?? "", w = this.true_, else_ = this.told!.now; if (now !== w.text) this.true_ = { text: now, t: 0 }; else w.t += dt;
+    const l = this.line, holds = l.hands && (all.includes(l.text) || (l.text === WHEELS && n.part === "wheels" && n.going /* he goes for the next one */)), ripe = now !== "" && this.true_.t >= SEEN - 1e-6, put = (text: string, hands: boolean): void => { this.line = { text, hands, t: 0, gone: 0 }; };
+    l.t += dt; l.gone = holds ? 0 : l.gone + dt;
+    if (!l.text) put(ripe ? now : else_, ripe); else if (n.out === "rolls" || n.out === "parked") { if (l.text !== else_) put(else_, false); }
+    else if (l.hands) { if (l.t >= READ && now !== l.text && ripe && !(holds && l.text === WHEELS)) put(now, true); else if (l.t >= READ && l.gone > GONE && !now) put(else_, false); }
+    else if (now && (this.age < SEEN /* he has only just come: no word has been read yet */ || l.t >= LEAST && (ripe || else_ !== l.text))) put(now, true); else if (else_ !== l.text && (l.t >= LEAST || n.out) && !now) put(else_, false);
+  }
+  /** The second line: of what it is, how long it has stood, and how long nothing more is said of a truck because one with that part is there before his eyes (s). */
+  private second = { of: "", text: "", t: 0 }; private hush = 0;
+  /** Why his car waits is said for as long as it can be read, also when the plant has got further meanwhile; and nothing of a truck when it stands before him or men have the part already (D305). */
+  private because(n: Need, f: StageFrame, dt: number): void {
+    const t = this.told!, of = `${n.unit} ${n.part} ${n.going}`, s = this.second; if (f.trucks.some((k) => k.load && k.component === n.part && Math.hypot(k.x - n.x, k.z - n.z) < 5) || f.men.some((m) => m.carrying === n.part && Math.hypot(m.x - n.x, m.z - n.z) < 5)) this.hush = READ; else this.hush = Math.max(0, this.hush - dt);
+    const now = this.hush && /truck/.test(t.next) ? "" : this.line.hands ? t.next.replace(MEN, "").replace(GOES, "") : t.next; s.t += dt; if (now !== s.text && (of !== s.of || !now || !s.text || this.hush || (this.line.hands && MEN.test(s.text)) || s.t >= LEAST || !/ (truck|men) /.test(s.text))) this.second = { of, text: now, t: 0 };
+  }
+  /** What is always true of his car, put right by the picture: whether it moves, whether hands are on it, and whether the part that is spoken of is in hands already (D303). */
+  private get told(): Told | null {
+    const n = this.need; if (!n) return null; const out = n.out, moves = this.still === 0, hands = this.deeds.length > 0 || this.eyes.busy;
+    if (out) return tell({ ...n, out: out === "rolls" || out === "parked" ? out : out === "line" ? (this.still > RESTS ? "waits" : out) : moves ? (n.year === "1914" ? "line" : "rolls") : out, halts: out === "rolls" && this.still > RESTS ? true : undefined }, hands);
+    return tell(this.deeds.some((d) => d.part === spoken(n)) ? { ...n, part: spoken(n), missing: null, going: true } : n, hands);
+  }
   /** Lets the clock run until the next thing happens to his car; while hands are on it, until they are done. */
   hurry(): void {
     if (this.run) { this.halt(); return; }
     if (this.ended[this.year]) { if (this.onward) this.h.other?.(); return; }
     const n = this.need, t = this.told; if (!n || !t?.goal) return;
     this.board();
-    this.run = { was: n, goal: t.goal, t: 0, ran: 0, end: -1 }; this.skipped = false;
+    this.run = { was: n, goal: t.goal, ran: 0, end: -1, at: this.now }; this.saw = this.push = 0;
   }
   /** After the turn: he is with his car of this year at once, at the same place on it, while the picture dissolves. Until 27 December a place on the floor was looked for, and shifted by the metres that the chain of 1914 had
    *  carried the car while hands were on it: he stood 10 to 15 m away at a brick pier (F153). */
   arrive(year: Year, unit: number, f: StageFrame, need: Need): void {
-    this.stop(); this.year = year; this.frame = f; this.own[year] = unit; this.ended[year] = need.out === "parked"; this.had = this.last = this.before = null; this.op = 0; this.need = need; this.awaited = year === "1914" && !need.busy ? spoken(need) : null; this.missingFor = 0;
+    this.stop(); this.year = year; this.frame = f; this.own[year] = unit; this.ended[year] = need.out === "parked"; this.need = need; this.missingFor = 0;
     this.sit(need, 0);
   }
 
@@ -120,33 +150,39 @@ export class Follow {
     if (this.shade < 1) { this.shade = Math.min(1, this.shade + dt / DISSOLVE); this.h.reveal(this.shade); }
     if (this.down) { const n = this.need, v = this.h.visitor; v.led(this.down.advance(dt, n && [n.x, 0.75, n.z])); if (this.down.done) { this.down = null; v.led(null); v.steady = v.lingers = false; } }
     const r = this.run; if (r) {
-      const n = this.need, through = r.goal === "on" || r.goal === "outside", soon = r.goal === "on" || r.goal === "outside" || r.goal === "here" || (r.goal === "away" && n?.part !== "out") ? null : n?.soon ?? null; r.t += dt; r.ran += dt * this.rate; this.saw = n?.going ? this.saw + dt : 0;
-      this.rolled = n?.year === "1913" && n.out === "rolls" ? this.rolled + dt * this.rate : 0; const pushed = this.rolled > PUSHED && Math.hypot(n!.x - HALL.door.x, n!.z - HALL.door.z) > 12;
-      if (!this.skipped && this.shade >= 1 && this.h.toEnd && (pushed || (r.ran > SEEN / 2 && r.goal === "away" && n?.year === "1914" && n.part === "out" && n.out === "line" && (n.soon ?? 0) > BEFORE))) { this.skipped = true; this.h.hold(); this.shade = 0; this.h.sign("later"); this.signed = 1.6; this.h.toEnd(n!.unit); return; }
-      if (!this.skipped && this.shade >= 1 && r.ran > SEEN && soon !== null && soon > LONG && n!.part !== "out" /* a car that is off the chain is not in the simulation any more: after a jump it would be gone */) { this.skipped = true; this.h.hold(); this.shade = 0; this.h.sign("later"); this.signed = 1.6; this.h.skip(soon - BEFORE); return; }
-      if (r.end < 0 && (reached(r.goal, r.was, n) || (r.goal === "hands" && soon !== null && soon < SOON && !n?.busy) || r.ran > (n?.part === "out" ? 2 : 1) * PATIENCE)) r.end = 0;
+      const n = this.need, now = this.now, left = this.left; r.ran += Math.max(0, now - r.at); r.at = now;
+      if (r.end < 0 && (reached(r.goal, r.was, n) || (left === null && r.ran > (n?.part === "out" ? 2 : 1) * PATIENCE))) r.end = 0;
       if (r.end >= 0) r.end += dt;
-      const goal = r.end >= 0 ? Math.max(1, FAST * (1 - r.end / UP)) : this.shade < 1 ? 1 : soon !== null ? Math.max(1.5, Math.min(FAST, (soon - SOON + 1) / SOFT)) : through && n && n.going && !n.finish && n.part !== "out" && this.saw < LOOK ? HANDS : (r.goal === "away" && n?.going) || (through && n && (n.part === "out" || (n.going && !n.finish) || this.soon || n.soon === 0)) ? BRISK : FAST;
-      this.rate = paused ? 1 : r.end >= 0 ? Math.min(this.rate, goal) : Math.min(goal, this.rate + (FAST * dt) / UP);
-      if (this.signed > 0) this.signed -= dt; else this.h.sign(this.rate > 1.6 ? `${Math.max(2, Math.round(this.rate))}x` : "");
+      if (n?.year === "1913" && n.out === "rolls" && r.goal === "outside" && this.h.leave && this.shade >= 1 && !this.later) {
+        this.push += dt; if (toDoor(n) > TO_GO && (this.push > PUSHED || (this.push > LEASTS && foul(this.frame!, n.unit).deep > -CLOSER))) { this.h.hold(); this.shade = 0; this.later = SIGN; this.rate = 1; this.h.sign("later"); r.at = Infinity; /* what is left out is not time he has waited */ this.h.leave(n.unit); return; }
+      }
+      const moves = !!n && (n.out === "rolls" || n.out === "hands"), held = this.deeds.some((d) => d.part && d.does !== "fix") || !!n && n.going && n.place === "hands", job = held || !!n && !n.missing && n.soon !== null && n.soon < SOON + 1 && !n.busy; this.saw = held ? this.saw + dt : 0;
+      const goal = r.end >= 0 || this.shade < 1 ? 1 : moves ? (n.year === "1913" && this.h.leave ? HANDS : MOVES) : held && this.saw < LOOK ? HANDS : job ? BRISK : Math.min(this.deeds.length || this.eyes.busy ? WORK : n?.year === "1914" && (n.part === "water" || n.out === "line") ? EMPTY : WAIT, left === null ? EMPTY : Math.max(HANDS, (left - SOON + 1) / SOFT));
+      this.rate = paused ? 1 : goal < this.rate ? Math.max(goal, this.rate * Math.exp(-dt / SLOWER)) : Math.min(goal, this.rate * Math.exp(dt / FASTER));
+      this.later = Math.max(0, this.later - dt); this.h.sign(this.later ? "later" : this.rate > 1.6 ? `${Math.round(this.rate)}x` : "");
       if (r.end >= UP || (r.end >= 0 && this.rate <= 1.01)) this.halt();
     }
     if (!paused) this.behind += dt * (this.rate - 1);
   }
+  /** Second of the plant in the last picture. */
+  private get now(): number { return (this.frame?.t ?? 0) / 1000; }
+  /** Seconds of the plant until what he waits for, null when nobody knows. */
+  private get left(): number | null { const n = this.need, g = this.run?.goal; return !n || n.soon === null ? null : (g === "on" && (!n.going || n.finish)) || (g === "away" && n.part === "out") ? n.soon : null; }
+  /** Steps of the choreography while time runs fast (s, Director.finest); 0: one a picture. */
+  get finest(): number { return this.rate > WAIT + 1 ? LONGER : this.rate > 1 ? FINEST : 0; }
   /** With the frame that is about to be shown. */
   update(f: StageFrame, dt: number, still: boolean): void {
-    if (f.year !== this.year) { this.stop(); this.need = this.awaited = null; this.missingFor = 0; }
+    if (f.year !== this.year) { this.stop(); this.need = null; this.missingFor = 0; }
     this.year = f.year; this.frame = f;
     const u = this.own[f.year]; const q = u === null ? null : this.h.about(u); this.missingFor = u !== null && !q ? this.missingFor + dt : 0; if (q || u === null || this.missingFor > 1) this.need = q; // for a moment nobody has it: it changes from the chain's hands to the driver's
-    { const n = this.need; if (n && n.year === "1914" && !n.going && !(n.soon === 0) && n.part !== "out") this.awaited = n.busy ? null : n.part; }
-    const v = this.h.visitor, c = this.h.camera, d = c.getWorldDirection(new THREE.Vector3()); this.seen = still ? null : looked(f.cars, [v.x, v.y, v.z], [d.x, d.y, d.z]) ?? (u === null || this.lost ? nearest(f.cars, [v.x, v.y, v.z], [d.x, d.y, d.z]) : null);
-    const n = this.need; if (n) { this.halted = n.halts ? this.halted + dt : 0; this.lets(n, dt); } if (!n) { if (this.on) this.stop(); return; } if (still) { if (this.on) this.sit(n, dt); return; }
+    const v = this.h.visitor, c = this.h.camera, d = c.getWorldDirection(new THREE.Vector3()); this.seen = still ? null : (aims(v) ? looked(f.cars, [v.x, v.y, v.z], [d.x, d.y, d.z]) : null) ?? (u === null || this.lost ? nearest(f.year, f.cars, [v.x, v.y, v.z], [d.x, d.y, d.z]) : null);
+    const n = this.need; if (n && f.t !== this.was.t) { this.still = Math.hypot(n.x - this.was.x, n.z - this.was.z) > 1e-4 ? 0 : this.still + dt; this.was = { x: n.x, z: n.z, t: f.t }; } if (!n) { if (this.on) this.stop(); return; } if (still) { if (this.on) this.sit(n, dt); return; }
     if (n.out === "parked") this.ended[n.year] = true;
     if (this.on) {
       if (n.part === "out" && !this.ended[n.year] && n.x > HALL.door.x + OUTSIDE) { this.on = false; this.ended[n.year] = true; const p = this.pose(); this.down = new Down(p, FAREWELL, Math.hypot(p[0] - FAREWELL[0], p[2] - FAREWELL[1]) / PACE, true); this.halt(); /* at the pace of life, that he may look after it */ }
       else this.sit(n, dt);
     }
-    this.rests = n.op ? 0 : this.rests + dt; if (n.op) this.op = n.op;
+    this.listen(n, f, dt); this.because(n, f, dt);
   }
   /** His car has left the hall, or left the year's sight. */
   get lost(): boolean { return this.own[this.year] !== null && !this.need && this.missingFor > 1; }
@@ -159,10 +195,10 @@ export class Follow {
     return s && s.stage !== "driven_off" && Math.hypot(s.x - v.x, s.z - v.z) < REACH ? { do: "adopt", unit: s.id } : { do: "new" }; // none in sight: the key finds one
   }
   car(): void { const o = this.offer; if (!o) return; if (o.do === "go") this.board(); else if (o.do === "adopt") { this.adopt(o.unit); this.board(); } else this.anew(); }
-  /** A car at its beginning, the one that gets its next part soonest and lies nearest. */
+  /** A car at its beginning and in the light, the one that gets its next part soonest and lies nearest. */
   private anew(): void {
     const f = this.frame, v = this.h.visitor; if (!f) return; let best = -1, least = Infinity;
-    for (const c of f.cars) { const n = c.id === this.own[this.year] ? null : this.h.about(c.id), i = n ? ["axles", "wheels", "tank", "motor"].indexOf(stepOf(n.part)) : -1; if (!n || i < 0) continue; const cost = i * 200 + Math.min(300, n.soon ?? 300) * 0.4 + Math.hypot(n.x - v.x, n.z - v.z) + (unseen(n) ? 60 : 0); if (cost < least) { least = cost; best = c.id; } }
+    for (const c of f.cars) { const n = c.id === this.own[this.year] ? null : this.h.about(c.id), cost = n && price(n, v.x, v.z); if (cost !== null && cost < least) { least = cost; best = c.id; } }
     if (best >= 0) { this.adopt(best); this.board(); }
   }
   /** A click or a tap at a place of the picture (-1..1); true when a car is there. While he is with his own car a click is no choice: the next one of the line lies right before his eyes. */
@@ -180,20 +216,17 @@ export class Follow {
     if (this.ended[this.year]) return { now: `Your car of ${this.year} is finished.`, next: this.sum, car, run: this.onward, label: "", own: n ? "your car" : "" };
     if (!n) return { now: this.lost ? "Your car has left the hall." : this.own[this.year] === null && o ? "Pick one car and see what it waits for." : "", next: "", car, run: "", label: "", own: "" };
     const t = this.told!;
-    const next = n.going && this.awaited === n.part && n.year === "1914" && !t.next && n.part !== "water" && n.part !== "out" ? (n.size === 1 ? "Man and part were here before your car came." : "Men and part were here before your car came.") : t.next;
-    return { now: t.now, next, car, run: this.run ? "Stop here" : t.until ? `Let time run ${t.until}` : "", label: t.part, own: t.car };
+    return { now: (this.lineOf === `${n.year} ${n.unit}` && this.line.text) || t.now, next: this.lineOf === `${n.year} ${n.unit}` ? this.second.text : t.next, car, run: this.run ? "Stop here" : t.until ? `Let time run ${t.until}` : "", label: t.part, own: t.car };
   }
 }
 
-/** Where the thing itself is, for its mark: the middle of what lies there, not the point its place is reckoned from (F134: the mark hung over the tyre beside the cans). */
-export function pointOf(n: Need): P3 {
-  const b = n.year === "1913" && n.place === "floor" ? KIT_BOX[n.missing ?? n.part] : undefined; if (b) { const [x, z] = local(n.at[0], n.at[2], n.heading, (b[0] + b[1]) / 2, (b[2] + b[3]) / 2); return [x, b[4], z]; }
-  return n.place === "table" ? [n.at[0], n.at[1] + 0.35, n.at[2]] : n.at;
-}
+/** Where the thing itself is, for its mark: the middle of what lies there. */
+export const pointOf = (n: Need): P3 => (n.place === "table" ? [n.at[0], n.at[1] + 0.35, n.at[2]] : n.at);
 /** Farther off (m) a mark stands on posts and backs. Estimate. */
 const CLOSE = 5.5;
-/** Does the thing itself lie there to be seen? A mark on the place where a part will come from, or on the man who will bring it, pointed at bystanders and at other parts (F156): only what lies beside the car of 1913, comes on its truck, or lies on the table of 1914 has one. */
-export const lies = (n: Need): boolean => !n.going && !n.finish && n.part !== "out" && n.part !== "small_parts" /* irons and pans, strewn about */ && (n.place === "floor" || n.place === "truck" || n.place === "table");
+/** Does the thing itself lie there to be seen? A mark on the place where a part will come from, or on the man who will bring it, pointed at bystanders and at other parts (F156): only what comes on its truck in 1913 or lies on the table of 1914 has one. Not what lies on the
+ *  floor of 1913: as long as nobody unloads the trucks it is not drawn before hands reach for it (cars/plant.ts), and the mark pointed at the bare floor (D304). */
+export const lies = (n: Need): boolean => !n.going && !n.finish && n.part !== "out" && n.part !== "small_parts" /* irons and pans, strewn about */ && (n.place === "truck" || n.place === "table");
 /** Somebody stands between the eye and that point. Half a man's width and his height (m): estimates. */
 export function covered(e: P3, p: P3, men: StageFrame["men"]): boolean {
   const dx = p[0] - e[0], dz = p[2] - e[2], L = Math.hypot(dx, dz) || 1; return men.some((m) => { const t = ((m.x - e[0]) * dx + (m.z - e[2]) * dz) / (L * L); return t > 0 && t < 1 - 0.15 / L && Math.abs((m.x - e[0]) * dz - (m.z - e[2]) * dx) / L < 0.27 && e[1] + (p[1] - e[1]) * t < m.y + (m.posture === "kneel" || m.posture === "bend_low" ? 1.2 : 1.76); });

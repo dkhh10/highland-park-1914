@@ -4,6 +4,7 @@ import { loadScenarioFiles, SCENARIO_DIR } from "../../../../sim/node/files";
 import type { StageFrame, Year } from "../../contract";
 import { Director } from "../director";
 import { ofRecord } from "../record";
+import { freeze, outside, thaw } from "../away";
 
 export function run(year: Year, seconds: number, onFrame: (f: StageFrame, i: number, d: Director) => void, o: { dtMs?: number; viewMs?: number; warm?: number; /** Seconds after the opening state at which it begins. */ start?: number; fitted?: boolean } = {}): Director {
   const f = loadScenarioFiles(year === "1913" ? "chassis_A_sep1913" : "chassis_B", join(SCENARIO_DIR, "slice2"));
@@ -35,7 +36,7 @@ export class Plant {
   private viewT = -1;
   private evs: SimEvent[] = [];
   private readonly sim; private readonly t0: number;
-  readonly director: Director;
+  director: Director;
   constructor(year: Year) {
     const f = loadScenarioFiles(year === "1913" ? "chassis_A_sep1913" : "chassis_B", join(SCENARIO_DIR, "slice2")), tables = ofRecord(f.tables);
     this.sim = createSim(f.scenario, tables, { seed: 1 });
@@ -62,6 +63,11 @@ export class Plant {
     this.t += d;
     if (this.t > this.viewT) { this.viewT = this.t; this.sim.step(Math.round(this.t0 + this.viewT * 1000)); this.director.setView(this.sim.view(), this.evs); this.evs = []; }
     return this.director.frame(this.t0 + this.t * 1000, 1, false, d);
+  }
+  /** A pushed car of 1913 on to the door, as YearSim.leave does it in its worker. */
+  leave(unit: number): ReturnType<typeof outside> {
+    const r = outside(thaw(structuredClone(freeze(this.director))), this.t0 + this.t * 1000, unit, 900, { go: (t) => { if (t > this.sim.now) this.sim.step(Math.round(t)); const events = this.evs; this.evs = []; return { view: this.sim.view(), events }; }, keep: () => { const s = this.sim.snapshot(); return () => { this.sim.restore(s); this.evs = []; }; } });
+    r.d.finest = this.director.finest; this.director = r.d; this.t = (r.t - this.t0) / 1000; this.viewT = (this.sim.now - this.t0) / 1000; return r;
   }
   /** As the page does it: on to 20 s before, then in small steps; or on to `lead` seconds before, then in steps of `every` seconds. */
   seek(t: number, lead = 20, every = 0): StageFrame {

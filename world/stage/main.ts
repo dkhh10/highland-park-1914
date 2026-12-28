@@ -13,7 +13,7 @@ import { setDetail } from "./core/detail";
 import { Visitor } from "./core/controls";
 import { Pipeline, makeSun, sunDirection, skin } from "./core/pipeline";
 import { clockAt, overlay } from "./core/overlay";
-import { START, WAIT_NOTE, ZONE_NOTE } from "./core/plan";
+import { HALL, START, START_LOOK as LOOK, WAIT_NOTE, ZONE_NOTE } from "./core/plan";
 import { SPEEDS, YearSim } from "./core/simhost";
 import { Guide, type Hint } from "./core/guide";
 import { OPENING, Tour, untilDrop } from "./core/tour";
@@ -22,8 +22,10 @@ import { calm } from "./men/timing";
 import { Ahead } from "./core/ahead";
 import { Follow, Marks } from "./core/follow";
 import { later, takenSoon } from "./core/away";
+import { points, tooNear } from "./core/near";
 import { Yield } from "./core/yield";
-import { named, same, spoken, stepIn, stepOf, type PartId } from "./core/need";
+import { landing, PlantMap } from "./core/map";
+import { called, same, spoken, stepIn, stepOf, type PartId } from "./core/need";
 import borrowed from "virtual:stage-from";
 import { standInCars, standInHall, standInMen } from "./core/standins";
 
@@ -135,11 +137,16 @@ function holdPicture(): void {
   f.getContext("2d")!.drawImage(src, 0, 0);
   f.style.opacity = "1";
 }
+let dips = false;
 const stagehand: Stagehand = {
   hold: () => (pipe.full ? pipe.hold() : holdPicture()),
-  reveal: (a, far) => { if (pipe.full) pipe.reveal(a, far); else $("fade").style.opacity = String(1 - a * a * (3 - 2 * a)); },
-  release: () => { pipe.release(); $("fade").style.opacity = "0"; },
-  turn: (y) => { applyYear(y); follow1(y); },
+  reveal: (a, far) => {
+    // from the street into the hall, or back: two places that have nothing in common, seen through each other, are a muddle (F166). There the picture goes dark and comes up again as the other one
+    if (dips) { const lit = String(Math.min(1, Math.abs(a - 0.45) / 0.4)), old = a < 0.45; if (pipe.full) pipe.reveal(old ? 0 : 1, 0); else $("fade").style.opacity = old ? lit : "0"; pipe.renderer.domElement.style.opacity = old && !pipe.full ? "0" : lit; }
+    else if (pipe.full) pipe.reveal(a, far); else $("fade").style.opacity = String(1 - a * a * (3 - 2 * a));
+  },
+  release: () => { pipe.release(); $("fade").style.opacity = "0"; if (dips) { dips = false; pipe.renderer.domElement.style.opacity = ""; } },
+  turn: (y) => { const own = kept !== null, was = visitor.x; applyYear(y); follow1(y); dips = own && (was > HALL.maxX || visitor.x > HALL.maxX); },
 };
 const change = new Change(stagehand);
 const brief = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -198,7 +205,7 @@ function skipTo(test: (f: StageFrame) => boolean, limit: number): void {
 function showRound(): void {
   if (change.running || !sims["1913"].ready || !sims["1914"].ready) return;
   if (year !== "1913") applyYear("1913");
-  setPaused(false); setTrace(false); setSpeed(0);
+  map.toggle(false); setPaused(false); setTrace(false); setSpeed(0);
   visitor.fly = false;
   document.body.classList.add("led");
   $("hud").hidden = false;
@@ -211,10 +218,9 @@ const follow = new Follow({
   visitor, camera, about: (u) => sims[year].director.about(u), blockers: () => blockers(),
   hold: () => { stagehand.hold(); pipe.pinned = true; },
   reveal: (a) => (a < 1 ? stagehand.reveal(a, 0) : change.running || stagehand.release()),
-  skip: (sec) => { const s = sims[year]; skipping = s.seekAway((s.t - s.origin) / 1000 + sec).catch(() => undefined).then(() => { skipping = null; pipe.cut(); }); },
-  toEnd: (u) => { const s = sims[year]; skipping = s.onAway(u, 1200).then(() => undefined, () => undefined).then(() => { skipping = null; pipe.cut(); }); },
   sign: (text) => sign(text),
   other: () => setYear(year === "1913" ? "1914" : "1913"),
+  leave: (u) => { const s = sims[year]; inDark(() => s.leave(u, 900)); },
 });
 const marks = new Marks($("marks")), yields = new Yield();
 /** Seconds of the plant before the men lay hands on the part, when he comes to it in the other year; how long the other plant is searched for a car at the same step, and run on for the car he has there. Estimates. */
@@ -238,13 +244,13 @@ function keepStep(y: Year): boolean {
 function follow1(y: Year): void {
   const k = kept; kept = null; if (!k || k.y !== y) return;
   const s = sims[y], need = k.unit === null ? null : s.director.about(k.unit), then = y === "1914" ? "seven months later" : "seven months earlier"; pipe.pinned = true;
-  if (!need) { follow.stop(); words(y, `${named(k.part)[0].toUpperCase()}${named(k.part).slice(1)}: no car is at this step just now ${then}. Pick one with C.`, 9); follow.own[y] = null; return; }
+  if (!need) { follow.stop(); words(y, `${called(k.part)[0].toUpperCase()}${called(k.part).slice(1)}: no car is at this step just now ${then}. Pick one with C.`, 9); follow.own[y] = null; return; }
   follow.arrive(y, k.unit!, s.director.picture(), need);
   // no word of a same step where there is none (F128); one sentence on the step and one on whose car it is, for the panel says the rest (F151: up to six lines)
-  const to = spoken(need), is = same(k.part, to), mine = k.how === "left" || k.how === "run on", part = `${named(k.part)[0].toUpperCase()}${named(k.part).slice(1)}`, was = y === "1914" ? "1913" : "1914";
+  const to = spoken(need), is = same(k.part, to), mine = k.how === "left" || k.how === "run on", part = `${called(k.part)[0].toUpperCase()}${called(k.part).slice(1)}`, was = y === "1914" ? "1913" : "1914";
   const how = to === "out" ? (y === "1914" ? "Here its driver takes it out." : "Here men push it out.") : y === "1914" ? "Men and part stay in their place, and the car comes to them." : "Here the car stands, and men and parts come to it.";
   const says = follow.ended[y] ? `This is your car of ${y}, finished, as you left it.` : k.how === "begins" ? `Your car of ${was} is finished. This is another one, of ${y}. ${how}` : follow.ended[was] ? `This is your car of ${y}, as you left it.`
-    : is ? `The same step, ${then}: ${named(to)}. ${mine ? "It is your car." : how}` : mine ? `This is your car of ${y}. ${to === "out" ? "It is finished." : `It is at another step: ${named(to)}.`}` : `${part}: no such step ${then}. The nearest one: ${named(to)}.`;
+    : is ? `The same step, ${then}: ${called(to)}. ${mine ? "It is your car." : how}` : mine ? `This is your car of ${y}. ${to === "out" ? "It is finished." : `It is at another step: ${called(to)}.`}` : `${part}: no such step ${then}. The nearest one: ${called(to)}.`;
   words(y, k.how === "gone" ? `You saw your car of ${y} leave. This is another one. ${says}` : says, 9);
   if (s.t - k.from > 3000) { sign("later"); signFor = 2.2; }
 }
@@ -260,6 +266,15 @@ function carPanel(dt: number): void {
     if (letter) { const b = document.createElement("kbd"); b.textContent = letter; e.replaceChildren(b, ` ${w[k]}`); } else e.textContent = w[k];
   }
 }
+// ------------------------------------------------------------------ the map (core/map.ts)
+
+/** Something else has the camera, or the other year is on its way. */
+const taken = (): boolean => ride.running || tour.running || change.running || skipping !== null;
+const map = new PlantMap($("map"), () => ({ year, x: visitor.x, z: visitor.z, yaw: visitor.yaw, car: follow.need && follow.need.out !== "parked" ? follow.need : null, cars: lastFrame?.cars ?? [] }), (x, z) => {
+  const to = lastFrame && !taken() ? landing(x, z, lastFrame, blockers(), visitor.yaw) : null; if (!to) return false;
+  follow.stop(); visitor.fly = false; visitor.set(to.x, START.eye, to.z, to.yaw, to.pitch); pipe.cut(); return true; // his car stays his
+}, (open) => { $("map-open").setAttribute("aria-expanded", String(open)); document.body.classList.toggle("mapped", open); if (coarse) return; if (open) document.exitPointerLock(); else void ($("view").requestPointerLock() as unknown as Promise<void> | undefined)?.catch?.(() => undefined); });
+function showMap(on = !map.open): void { if (!on || !taken()) map.toggle(on); }
 // ------------------------------------------------------------------ the ride with one car (core/ride.ts)
 
 /** The sign for time that runs faster than life, or is left out. */
@@ -301,7 +316,7 @@ async function board(): Promise<void> {
 }
 async function boardLive(): Promise<void> {
   if (change.running || skipping || ride.running) return;
-  tour.stop(); follow.stop(); follow.own["1913"] = follow.own["1914"] = null;
+  map.toggle(false); tour.stop(); follow.stop(); follow.own["1913"] = follow.own["1914"] = null;
   if (q.get("spare") !== "0") next.load();
   skipping = board().catch(() => undefined).then(() => { skipping = null; });
 }
@@ -314,7 +329,7 @@ function beside(dt: number): void {
   ride.advance(dt, change.pace, year); // after it: from the frame of the turn on it is the other year's clock
   follow.advance(dt, ride.running || tour.running || change.turning, paused);
   if (waiting >= 0) { if (!change.gate) { waiting = -1; if (signFor <= 0) sign(""); } else if ((waiting += dt) > 0.35 && waiting - dt <= 0.35) sign(year === "1913" ? "to 1914" : "to 1913"); }
-  if (!ride.running) sims[year].director.finest = follow.rate > 1 ? FINEST : 0;
+  if (!ride.running) sims[year].director.finest = follow.finest;
   visitor.rooted = change.rooted;
   for (const y of ["1913", "1914"] as const) if (sims[y].ready) sims[y].director.guest = ride.running ? (y === "1913" ? ride.walker : null) : (entered || tour.running) && !follow.leading /* he stands on his car, not on the floor */ && !visitor.fly && visitor.y < 2.2 ? visitor : null;
   wordsTick(dt);
@@ -379,10 +394,11 @@ function show(f: StageFrame, dt: number, still = false): void {
   lastFrame = f;
   calm.behind = ride.running ? ride.behind * 1000 : follow.behind > 0 && SPEEDS[speedI] * ahead <= 1 ? follow.behind * 1000 : null;
   follow.update(f, dt, ride.running || tour.running || change.turning);
-  { const free = entered && !still && !ride.running && !tour.running && !change.turning && !follow.leading && !visitor.fly && !visitor.walks /* then he goes where he wants, and the men step round him */ && visitor.y < 2.2, d = yields.step(visitor, free ? f.men : [], dt, () => blockers()); if (d) { visitor.x += d[0]; visitor.z += d[1]; } }
+  { const free = entered && !still && !ride.running && !tour.running && !change.turning && !follow.leading && !visitor.fly && !visitor.walks /* then he goes where he wants, and the men step round him */ && visitor.y < 2.2, d = yields.step(visitor, free ? points(f, visitor) : [], dt, () => blockers()); if (d) { visitor.x += d[0]; visitor.z += d[1]; } }
   if (ride.running) visitor.led(ride.pose(f)); // from this very frame: the mount is on the car, not behind it
-  if (!still) visitor.update(dt, camera, blockers()); // first, or the modules choose what is in view for where he looked a frame ago
-  const slack = ride.slack, now = change.view(f, visitor.z, visitor.x), seen = slack === undefined ? now : { ...now, slack };
+  if (!still) visitor.update(dt, camera, blockers(), entered && !visitor.fly && !follow.leading && visitor.y < 2.2 ? points(f, visitor) : []); // first, or the modules choose what is in view for where he looked a frame ago
+  const eye = camera.position, bare = entered && !visitor.fly && !ride.running && f.men.some((m) => tooNear(m, f, eye)) ? { ...f, men: f.men.filter((m) => !tooNear(m, f, eye)) } : f; // nobody is seen from inside (F162)
+  const slack = ride.slack, now = change.view(bare, visitor.z, visitor.x), seen = slack === undefined ? now : { ...now, slack };
   for (const m of modules) {
     if (broken.has(m)) continue;
     try { m.update(m.id === "trace" ? f : seen); } catch (e) { // one module at fault must not freeze the walk; it stands still and is listed as a gap
@@ -392,6 +408,7 @@ function show(f: StageFrame, dt: number, still = false): void {
     }
   }
   if (entered) carPanel(dt);
+  map.tick(dt);
   pipe.render(dt, f.paused);
   frameNo++;
 }
@@ -476,7 +493,6 @@ function resize(): void {
 
 // ------------------------------------------------------------------ start
 
-const LOOK = { yaw: -0.24, pitch: -0.1 }; // up the row or the line, windows on the right
 async function boot(): Promise<void> {
   await pipe.init();
   $("view").append(pipe.renderer.domElement);
@@ -531,6 +547,8 @@ visitor.onKey = (code, e) => {
   if (tour.running && /^(Space|KeyT|KeyF)$/.test(code)) tour.stop();
   if (ride.running && /^(Space|KeyT|KeyF|KeyG)$/.test(code)) ride.stop();
   if (code === "KeyH" || e.key === "?") $("keys").classList.toggle("on");
+  else if (code === "KeyL") showMap();
+  else if (code === "Escape") showMap(false);
   else if (code === "KeyG") showRound();
   else if (code === "KeyR") void boardLive();
   else if (code === "Space") { e.preventDefault(); setYear((wantYear ?? year) === "1913" ? "1914" : "1913"); }
@@ -559,6 +577,8 @@ for (const [id, code] of [["car-c", "KeyC"], ["car-n", "KeyN"]] as const) $(id).
 }
 $("start").onclick = (e) => enter((e.target as HTMLElement).id === "round");
 $("help").onclick = () => { $("keys").classList.toggle("on"); $("help").blur(); };
+$("map-open").onclick = () => { showMap(); $("map-open").blur(); };
+$("map-close").onclick = () => showMap(false);
 $("tour").onclick = () => { showRound(); $("tour").blur(); };
 $("pause").onclick = () => { setPaused(!paused); $("pause").blur(); };
 $("trace").onclick = () => { setTrace(!overlay.on); $("trace").blur(); };
@@ -641,7 +661,7 @@ function captureApi(): void {
 
 /** Read-only state for the shell test (world/stage/core/test/shell.ui.ts). */
 (window as unknown as Record<string, unknown>).__stageLive = () => ({
-  year, entered, paused, speed: SPEEDS[speedI] * ahead, t: sims[year].ready ? sims[year].t - sims[year].origin : 0, now: performance.now(), frame: frameNo, fly: visitor.fly, tour: tour.t, ride: ride.running ? { t: ride.t, plant: ride.plant, rate: ride.rate } : null, hint: hinted, trace: { on: overlay.on, shown: overlay.shown, drawn: overlay.drawn },
+  year, entered, paused, speed: SPEEDS[speedI] * ahead, t: sims[year].ready ? sims[year].t - sims[year].origin : 0, now: performance.now(), frame: frameNo, fly: visitor.fly, tour: tour.t, ride: ride.running ? { t: ride.t, plant: ride.plant, rate: ride.rate } : null, hint: hinted, map: map.open ? { sheet: map.sheet } : null, trace: { on: overlay.on, shown: overlay.shown, drawn: overlay.drawn },
   x: visitor.x, y: visitor.y, z: visitor.z, yaw: visitor.yaw, cpu: cpu.length ? cpu.reduce((a, b) => a + b, 0) / cpu.length : 0,
   men: lastFrame?.men.slice(0, 40).map((m) => [m.x, m.z]) ?? [], backend: pipe.backend, gaps, info: pipe.info, governor: { level: governor.level - START_LEVEL, note: governor.note, scale: pipe.scale, settled: pipe.settled }, change: change.time, ahead: next.log,
   follow: { own: follow.own, unit: follow.own[year], need: follow.need, mode: follow.mode, rate: follow.rate, step: follow.step, offer: follow.offer, words: follow.words(), hands: lastFrame?.men.filter((m) => m.handling?.carId === follow.own[year]).map((m) => ({ part: m.handling!.part, phase: m.handling!.phase, u: m.handling!.u })) ?? [] },
