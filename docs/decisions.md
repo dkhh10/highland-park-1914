@@ -10578,7 +10578,7 @@ The ash, rash and burnt patches of round 1 came from the colour map: noise and s
 
 ### D424: what a face does (2026-12-28)
 
-Twelve face movements instead of eight; new are inner brows, strain, one corner of the mouth, pushed-up lip. Each head has its own face at rest (young, tired, stern; never the same on both sides). Work draws the brows down, a load strains them, bright windows make men squint, and eyes rest on the hand, the part or the man looked at. Chest and shoulders breathe, deeper after a load. A waiting man only moves his face, he gets no work (D253). All sizes and times are estimates.
+Twelve face movements instead of eight; new are inner brows, strain, one corner of the mouth, pushed-up lip. Each head has its own face at rest (young, tired, stern; never the same on both sides). Work draws the brows down, a load strains them, bright windows make men squint, and eyes rest on the hand, the part or the man looked at. Chest and shoulders breathe, hardly under a load and faster after it. A waiting man only moves his face, he gets no work (D253). All sizes and times are estimates.
 
 ### D425: hair lies in one direction (2026-12-28)
 

@@ -60,14 +60,14 @@ export function eyes(D: Float32Array, rows: number, body: string, g: Gaze, place
   }
   const k = fresh ? 1 : 1 - Math.exp(-dt / 0.03); g.sees += (ok - g.sees) * k; if (ok) { g.sx += (x - g.sx) * k; g.sy += (y - g.sy) * k; }
 }
-/** What he bears goes into the face within a fifth of a second and out of it over two; the breath is held under the load and deep after it. */
+/** What he bears goes into the face within a fifth of a second and out of it over two; the breath is held under the load and quick after it. */
 export function strain(g: Gaze, n: number, load: number, dt: number, fresh: boolean): void {
   if (fresh) { g.load = load; g.spent = load; g.breath = 7 * noise(n, 9); }
   g.load += (load - g.load) * (1 - Math.exp(-dt / 0.18)); g.spent = Math.max(g.load, g.spent * Math.exp(-dt / 1.6)); g.breath += (dt / (3.3 + 1.6 * noise(n, 8))) * (1 + 1.1 * g.spent) * (1 - 0.8 * g.load);
 }
 /** Breath: breast and belly go forward, the shoulders up. In over two fifths of the time, out over the rest. Sizes are estimates, larger than of a man at rest: these men work. */
 export function breathe(D: Float32Array, rows: number, bones: number, g: Gaze): void {
-  const u = frac(g.breath), x = (u < 0.4 ? 0.5 - 0.5 * Math.cos((Math.PI * u) / 0.4) : 0.5 + 0.5 * Math.cos((Math.PI * (u - 0.4)) / 0.6)) * (0.75 + 0.9 * g.spent) - 0.35;
+  const u = frac(g.breath), x = ((u < 0.4 ? 0.5 - 0.5 * Math.cos((Math.PI * u) / 0.4) : 0.5 + 0.5 * Math.cos((Math.PI * (u - 0.4)) / 0.6)) * (0.75 + 0.5 * g.spent) - 0.35) * (1 - 0.8 * Math.max(g.load, 0.7 * g.spent));   // small under a load and just after it: his chest is at the part then
   for (const [b, k] of [[2, 0.02], [3, 0.036], [4, 0.036]]) for (let c = 0; c < 3; c++) { const o = rows + b * 12 + c * 4, m = D[o + 2]; D[o + 3] += m * k * x * 0.1; D[o + 2] = m * (1 + k * x); }
   for (const s of [ARM_BONES.L, ARM_BONES.R]) for (const [a, b] of [[s.clav, s.hand], s.fingers]) for (let i = a; i <= b; i++) D[rows + i * 12 + 7] += 0.006 * x;
   D[rows + (bones - 1) * 12 + 7] += 0.006 * x; for (const b of NECK_BONES) D[rows + b * 12 + 7] += 0.0025 * x;
