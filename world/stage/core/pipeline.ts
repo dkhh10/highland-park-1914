@@ -149,7 +149,7 @@ export class Pipeline {
   private m!: Record<"ao" | "ssr" | "shafts" | "lit" | "down" | "down0" | "down0t" | "up" | "eye" | "final" | "finalt" | "taa" | "near" | "fit" | "fit2" | "keep" | "mixed" | "open", THREE.NodeMaterial>;
   private tHist: any; private tFromOld: any; private tMean: any; private tSpread: any; private tFrom: any; private tSsr: any; private tSsrOld: any; private tLit: any; private tOld: any; private tEye: any; private tDown: any; private tUpSmall: any; private tUpBig: any; private tFinal: any; private tEyeNow: any; private tMeter: any; private tFit: any; private tFit2: any; private tNear: any; private tTrace: any;
 
-  constructor(readonly scene: THREE.Scene, readonly camera: THREE.PerspectiveCamera, readonly sun: StageSun, readonly o: PipelineOptions, forceWebGL: boolean) {
+  constructor(public scene: THREE.Scene, readonly camera: THREE.PerspectiveCamera, readonly sun: StageSun, readonly o: PipelineOptions, forceWebGL: boolean) {
     this.T = TIERS[o.tier];
     this.scale = this.T.scale;
     this.renderer = new THREE.WebGPURenderer({ antialias: false, forceWebGL, trackTimestamp: true, powerPreference: "high-performance" });
@@ -618,15 +618,27 @@ export class Pipeline {
     ]);
     m.needsUpdate = true;
   }
-  /** Once, before the first picture: everything drawn from the pools gets the light vertices of light(), and men are marked in the record; a second mesh over their buffers draws their outlines. */
-  private meet(): void {
-    const done = new Set<THREE.Material>();
-    this.scene.traverse((o) => {
+  private readonly lit_ = new Set<THREE.Material>();
+  private lighten(scene: THREE.Scene): void {
+    scene.traverse((o) => {
       const g = (o as THREE.Mesh).geometry, m = (o as THREE.Mesh).material as THREE.NodeMaterial;
-      if (!g?.getAttribute("iM0") || Array.isArray(m) || done.has(m) || o.castShadow || (m as any).vertexNode) return;
-      done.add(m);
+      if (!g?.getAttribute("iM0") || Array.isArray(m) || this.lit_.has(m) || o.castShadow || (m as any).vertexNode) return;
+      this.lit_.add(m);
       if (Pipeline.lean) this.light(m, !!g.getAttribute("iP0"));
     });
+  }
+  /** Another place is drawn from now on, with the same sun, camera and eye (magneto/index.ts). The first place must have been drawn once. */
+  enter(scene: THREE.Scene): void { if (this.men !== undefined) this.lighten(scene); this.scene = scene; this.setSun(); this.cut(); }
+  /** Shaders are being made between the pictures. */
+  private ahead = false;
+  /** Makes the shaders of a place that is not shown yet, bit by bit between the pictures of this one (magneto/door.ts). `all` shows everything of it and gives back how to undo that. */
+  async prepare(scene: THREE.Scene, all: () => () => void): Promise<void> {
+    if (!this.full || this.men === undefined) return; this.lighten(scene); this.ahead = true; const r = this.renderer, undo = all(); let done: Promise<void>;
+    r.setMRT(this.mrt); r.setRenderTarget(this.sceneRT); try { done = r.compileAsync(scene, this.camera) as Promise<void>; } finally { r.setMRT(null); r.setRenderTarget(null); undo(); } try { await done; } finally { this.ahead = false; }
+  }
+  /** Once, before the first picture: everything drawn from the pools gets the light vertices of light(), and men are marked in the record; a second mesh over their buffers draws their outlines. */
+  private meet(): void {
+    this.lighten(this.scene);
     this.men = (this.scene.getObjectByName("men") as THREE.Mesh | undefined) ?? null;
     if (!this.men?.isMesh) { this.men = null; return; }
     const own = this.men.material as THREE.NodeMaterial, m = new THREE.NodeMaterial();
@@ -669,6 +681,7 @@ export class Pipeline {
     this.W = even(this.out.x * this.scale); this.H = even(this.out.y * this.scale);
     this.P = even(this.out.x * this.settled); this.Q = even(this.out.y * this.settled);
     this.sceneRT.setSize(this.W, this.H);
+    if (this.ahead) this.renderer.initRenderTarget(this.sceneRT); // a shader made before the next picture would find no depth texture and be lost for good (D437)
     for (const t of [this.aoRT, this.shaftRT]) t.setSize(this.W / 2, this.H / 2);
     overlay.uDepthSize.value.set(this.W, this.H);
     u.size.value.set(this.W, this.H); u.half.value.set(this.W / 2, this.H / 2); u.out.value.set(this.P, this.Q);

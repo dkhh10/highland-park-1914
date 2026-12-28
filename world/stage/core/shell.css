@@ -118,6 +118,7 @@ body.capture #start, body.capture #dev, body.capture #fade, body.capture:not(.wa
 #map-close { padding: 10px 18px; border-radius: 999px; background: var(--paper); color: #17110b; } #map-close kbd { background: none; border-color: rgba(23, 17, 11, 0.5); }
 #map .dept rect { fill: #26231e; stroke: #59534a; } #map .dept text { fill: #aaa294; font-size: 11.5px; text-anchor: middle; }
 #map .dept[data-id="bldg.shop.transmission_assembly"] rect { stroke: #aaa294; stroke-dasharray: 4 3; } #map .dept[data-id="bldg.shop.transmission_assembly"] text { fill: var(--paper); }
+#map .dept.open { cursor: pointer; } #map .dept.open rect { fill: #3a342a; } #map .dept.open:hover rect { fill: #4a4233; }
 #map .hall { cursor: pointer; } #map .hall rect { fill: #5b4a33; stroke: var(--paper); stroke-width: 1.5; } #map .hall text { fill: var(--paper); font-size: 16px; text-anchor: end; }
 #map .row { stroke: rgba(239, 230, 211, 0.2); stroke-width: 10; } #map .line line { stroke: #14100c; stroke-width: 2.5; } #map .line path { fill: #14100c; }
 #map .row, #map .line, #map .cars, #map .own, #map .you, #map .tags { pointer-events: none; }
@@ -128,3 +129,6 @@ body.capture #start, body.capture #dev, body.capture #fade, body.capture:not(.wa
 #map .own { fill: none; stroke: #fff; stroke-width: 2.5; } #map .you path { fill: rgba(255, 180, 90, 0.8); } #map .you circle { fill: #ffb45a; stroke: #17110b; stroke-width: 1.5; }
 body.coarse #map-open kbd, body.coarse #map-close kbd { display: none; }
 @media (max-width: 720px) { #caption { top: 70px; } #caption::before { top: -70px; } #map { flex-direction: column; gap: 8px; padding: 14px 10px max(12px, env(safe-area-inset-bottom)); } #map .sheet { flex: 1 1 auto; width: 100%; height: auto; min-height: 0; } #map .beside { flex: 0 0 auto; align-self: stretch; max-width: none; font-size: 14px; position: relative; padding: 0 6px; } #map h2 { display: none; } #map p { margin: 0 0 5px; } #map .how { padding-right: 90px; } #map .said { min-height: 1.4em; } #map-close { position: absolute; right: 4px; top: -4px; padding: 8px 16px; } }
+
+/* the magneto room: what belongs to the cars of the hall is not offered there */
+body.in-room :is(#car, #marks, #trace, #trace-note, #tour) { display: none; }
