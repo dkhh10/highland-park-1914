@@ -101,8 +101,8 @@ export const STANDS: readonly { mark: readonly [x: number, z: number]; way: read
   { mark: [L1, -83.45], way: [{ s: 0, eye: [L1, 2.2, -80.6], at: [L1, 0.8, -84.6] }, { s: 10, eye: [L1, 2.2, -80.6], at: [L1, 0.8, -84.6] }, on(12.6, -83.45), on(30, -83.45)] },
   { mark: [L1, -99.8], way: [on(0, -99.8)] },
   { mark: [L1, -130.4], way: [
-    on(0, -130.4), on(7.7, -130.4), { s: 9.8, eye: [246.3, 2.42, -129.9], at: [247.45, 0.8, -131.6], go: [1, 1] }, { s: 11.6, eye: [246.1, 2.45, -130.2], at: [247.4, 0.8, -131.65], go: [1, 1] }, // down on the left, behind the man at the wheel
-    { s: 13, eye: [245.85, 2.48, -131.5], at: [247.55, 0.75, -131.65], go: [1, 1] }, { s: 14.2, eye: [246.25, 2.42, -132.85], at: [247.75, 0.7, -131.6], go: [1, 1] }, off(15.5, -130.4), off(30, -130.4), // round him, until both are seen from ahead
+    on(0, -130.4), on(7.7, -130.4), { s: 9.8, eye: [246.3, 2.42, -129.9], at: [247.45, 0.8, -131.6], go: [1, 1] }, { s: 11.5, eye: [246.1, 2.45, -130.2], at: [247.4, 0.8, -131.65], go: [1, 1] }, // down on the left, behind the man at the wheel
+    { s: 12.85, eye: [245.85, 2.48, -131.5], at: [247.55, 0.75, -131.65], go: [1, 1] }, { s: 14.2, eye: [246.25, 2.42, -132.85], at: [247.75, 0.7, -131.6], go: [1, 1] }, off(15.5, -130.4), off(30, -130.4), // round him, until both are seen from ahead
   ] },
   { mark: [L1, -176.33], way: [ // where the driver has left it
     off(0, -176.33, 0.27), off(0.8, -176.33, 0.27), // on with it, while he walks it down
