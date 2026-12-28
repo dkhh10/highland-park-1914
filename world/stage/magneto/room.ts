@@ -2,7 +2,7 @@
 import * as THREE from "three/webgpu";
 import { Many, material, pieces } from "./assets";
 import type { Shop } from "./jobs";
-import type { State } from "./plan";
+import { UPPER, type State } from "./plan";
 
 export async function room(scene: THREE.Scene, renderer: THREE.WebGPURenderer, url: (p: string) => string, state: State, shop: Shop): Promise<void> {
   const mid = shop.x[3], add = (g: THREE.BufferGeometry, m: THREE.Material, x: number, y: number, z: number, rx = 0): THREE.Mesh => { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); o.rotation.x = rx; o.receiveShadow = true; o.castShadow = rx === 0; scene.add(o); return o; };
@@ -18,7 +18,7 @@ export async function room(scene: THREE.Scene, renderer: THREE.WebGPURenderer, u
   await put("env/env.shop.column.glb", [-1, 0, 1].map((i) => [mid + i * span + 0.9, 0, -2.9, 0])); await put("mach/mach.shafting.line_shaft.20ft.glb", [-2, -1, 0, 1].map((i) => [mid + i * span, 0.7, -3.2, 0]));
   await put("prop/prop.bench.work.glb", [-1.6, 0.5, 2.6, 4.7].map((d) => [mid + d - 1.2, 0, -2.5, 0]));
   if (state === "A") { const bay = 1.115; await put("mach/mach.magneto.slide_a.bay.glb", Array.from({ length: 11 }, (_, i) => [mid + (i - 5) * bay, 0, 0, Math.PI])); }
-  else { const from = Math.floor((mid - 7) / 1.524); await put("mach/mach.magneto.line_b.bay.glb", Array.from({ length: 11 }, (_, i) => [(from + i) * 1.524, 0, 0, 0])); await put("mach/mach.magneto.line_b.ledge.glb", shop.x.map((x, k) => [x, 0, 0, shop.facing(k) > 0 ? 0 : Math.PI])); }
+  else { const from = Math.floor((mid - 7) / 1.524); await put("mach/mach.magneto.line_b.bay.glb", Array.from({ length: 11 }, (_, i) => [(from + i) * 1.524, 0, 0, 0])); await put("mach/mach.magneto.line_b.ledge.glb", shop.x.map((x, k) => [x, UPPER, 0, shop.facing(k) > 0 ? 0 : Math.PI])); }
   // light: high windows on the visitor's left and overhead (north light of the saw-tooth roof), a low share of sun
   const box = new THREE.Scene(), slab = (sx: number, sy: number, sz: number, x: number, y: number, z: number, c: [number, number, number]): void => { const m = new THREE.MeshBasicNodeMaterial({ side: THREE.DoubleSide }); m.color.setRGB(...c); const o = new THREE.Mesh(new THREE.BoxGeometry(sx, sy, sz), m); o.position.set(x, y, z); box.add(o); };
   slab(24, 9, 16, 0, 3.6, 0, [0.16, 0.155, 0.145]); slab(23, 0.1, 15, 0, -0.85, 0, [0.12, 0.1, 0.08]); for (const z of [-5, -1, 3]) slab(20, 0.1, 1.3, 0, 7.6, z, [6, 6.2, 6.5]); slab(20, 2.4, 0.1, 0, 2, -7.6, [2.6, 2.75, 2.95]); slab(0.1, 3, 10, -11.6, 3, 0, [2.2, 2.3, 2.4]);

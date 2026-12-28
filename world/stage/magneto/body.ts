@@ -23,13 +23,14 @@ export const JOINT = { elbow: 128, wrist: 65 };
 export const CHEST = { x: 0.185, z: 0.145, mid: 0.045 }, ARM = 0.045;
 /** How far a point lies outside the trunk (m, below 0: inside), `c` being in the axes of the chest at rest. */
 export const outside = (c: V): number => (Math.hypot(c[0] / CHEST.x, (c[2] - CHEST.mid) / CHEST.z) - 1) * 0.165;
-export interface Solved { L: Done & { tcp: V }; R: Done & { tcp: V }; pitch: number }
+type Arm = Done & { tcp: V; /** The ways fingers and palm point. */ f: V; n: V };
+export interface Solved { L: Arm; R: Arm; pitch: number }
 
 /** Shoulders, head and chest of a man; the chest as its rest origin and three axes, so that all of it can be turned as points. */
 interface Frame { s: Record<Side, V>; head: V; o: V; e: V[] }
 const inChest = (F: Frame, p: V): V => { const d = sub(p, F.o); return [dot(d, sub(F.e[0], F.o)), dot(d, sub(F.e[1], F.o)), dot(d, sub(F.e[2], F.o))]; };
 /** Bend, turn and side bend (rad), and the hips to his left and ahead (m). */
-type Stand = number[];
+export type Stand = number[];
 const turnOf = (v: Stand, i: number): M => mm(about([0, 1, 0], v[1] * SHARE[i]), mm(about([0, 0, 1], v[2] * SHARE[i]), about([1, 0, 0], v[0] * SHARE[i])));
 const hinge = (n: number, x: (i: number, j: number) => number, g: number[]): number[] => {   // solves the small symmetric system x * d = g
   const A = Array.from({ length: n }, (_, i) => Array.from({ length: n + 1 }, (_, j) => (j < n ? x(i, j) : g[i]))); for (let i = 0; i < n; i++) for (let r = i + 1; r < n; r++) { const f = A[r][i] / A[i][i]; for (let j = i; j <= n; j++) A[r][j] -= f * A[i][j]; }
@@ -40,13 +41,13 @@ function moved(F: Frame, joints: V[], v: Stand): Frame {
   for (let i = 0; i < j.length; i++) { const R = turnOf(v, i), c = j[i], go = (p: V): V => add(mv(R, sub(p, c)), c); j = j.map((p, n) => (n > i ? go(p) : p)); s = s.map(go); }
   return { s: { L: s[0], R: s[1] }, head: s[2], o: s[3], e: s.slice(4) };
 }
-/** The trunk that brings both shoulders to where the arms are neither too short nor folded up, keeps the head away from hands and tool, and otherwise leaves the back at `stoop`, turned to the
+/** The trunk that brings both shoulders to where the arms are neither too short nor folded up (with the hands close to his belt he straightens up; leaning aside is dear, or he tips from one side to the other), keeps the head away from hands and tool, and otherwise leaves the back at `stoop`, turned to the
  *  calm middle of the hands. A fixed number of steps from one start, so that it changes as smoothly as the hands do. */
 function trunk(F: Frame, joints: V[], wrists: Record<Side, V>, hands: V[], long: number, calm: V, stoop: number, sway: number, limits: [number, number]): Stand {
   const most = long * 0.95 + 0.045, least = long * 0.56, over = (e: number): number => (e > 0.03 ? e : e < -0.03 ? 0 : ((e + 0.03) ** 2) / 0.12), beyond = (x: number, m: number): number => Math.max(0, Math.abs(x) - m);
   const rest = (v: Stand): number[] => {
     const f = moved(F, joints, v), l = len(sub(f.s.L, wrists.L)), r = len(sub(f.s.R, wrists.R));
-    return [6 * over(l - most), 6 * over(r - most), 5 * over(least - l), 5 * over(least - r), ...hands.map((h) => 4 * over(0.32 - len(sub(f.head, h)))), 0.25 * (v[0] - stoop), 0.12 * (v[1] - calm[0] * 0.7), 0.3 * v[2], 1.5 * Math.max(0, v[0] - limits[1]), 1.5 * Math.min(0, v[0] - limits[0]), 1.5 * beyond(v[1], 0.5), 1.5 * beyond(v[2], 0.25), 1.1 * (v[3] - sway), 1.6 * v[4], 6 * beyond(v[3], 0.07), 6 * beyond(v[4], 0.05)];
+    return [6 * over(l - most), 6 * over(r - most), 5 * over(least - l), 5 * over(least - r), ...hands.map((h) => 4 * over(0.32 - len(sub(f.head, h)))), 0.25 * (v[0] - stoop), 0.2 * (v[1] - calm[0] * 0.7), 0.9 * v[2], 1.5 * Math.max(0, v[0] - limits[1]), 1.5 * Math.min(0, v[0] - limits[0]), 1.5 * beyond(v[1], 0.5), 1.5 * beyond(v[2], 0.25), 1.1 * (v[3] - sway), 1.6 * v[4], 6 * beyond(v[3], 0.07), 6 * beyond(v[4], 0.05)];
   };
   const v: Stand = [stoop, 0, 0, sway, 0]; for (let n = 0; n < 9; n++) {
     const r = rest(v), J = v.map((_, i) => { const w = [...v]; w[i] += 1e-3; return rest(w).map((x, q) => (x - r[q]) / 1e-3); }), d = hinge(5, (i, j) => J[i].reduce((z, q, m) => z + q * J[j][m], 0) + (i === j ? 2e-3 : 0), J.map((x) => x.reduce((z, q, m) => z + q * r[m], 0)));
@@ -86,15 +87,25 @@ function unwring(D: Float32Array, rows: number, body: string, s: Side): void {
   const a0 = unit(sub([...A.elbow] as V, [...A.shoulder] as V)), side = unit(cross(a0, [0, 1, 0])), a1 = unit(dir(B.upper, a0)), was = unit(dir(4, a0)), ax = cross(was, a1), l = len(ax), from = dir(4, side), r = l > 1e-6 ? mv(about(mul(ax, 1 / l), Math.atan2(l, dot(was, a1))), from) : from, now = dir(B.upper, side), t = Math.atan2(dot(cross(r, now), a1), dot(r, now)), more = Math.abs(t) - EASY;
   if (more > 0) rotate(D, rows, [B.upper], about(a1, -Math.sign(t) * more * (1 - LEFT)), S);
 }
-/** `aims`: now; `calm`: the middle of both hands over the last and next half second, which the back follows. All in the man's own axes, heading 0. `stoop` and `limits` hold where the aims do not say how he stands. */
-export function work(D: Float32Array, rows: number, body: string, aims: Record<Side, Aim>, calm: V, stoop: number, limits: [number, number]): Solved {
-  const J = JOINTS[body], sides = ["L", "R"] as const, A = ARMS[body].L, bones: [number, number] = [len(sub([...A.elbow] as V, [...A.shoulder] as V)), len(sub([...A.wrist] as V, [...A.elbow] as V))], long = bones[0] + bones[1], { back, wait, look: there, leg } = aims.L; if (Number.isFinite(back)) { stoop = back; limits = [Math.min(limits[0], back - 0.15), limits[1]]; }
+/** What the clip gives before the trunk is bent: read once, for posture() and work(). */
+function base(D: Float32Array, rows: number, body: string, aims: Record<Side, Aim>, stoop: number, limits: [number, number]) {
+  const J = JOINTS[body], A = ARMS[body].L, bones: [number, number] = [len(sub([...A.elbow] as V, [...A.shoulder] as V)), len(sub([...A.wrist] as V, [...A.elbow] as V))], { back, wait, leg, hip } = aims.L; if (Number.isFinite(back)) { stoop = back; limits = [Math.min(limits[0], back - 0.45), limits[1]]; }
   const row = (b: number): number => rows + b * 12, holds = { L: bends(body, "L", aims.L), R: bends(body, "R", aims.R) }, off = { L: sub(holds.L.at, wristAt(body, "L")), R: sub(holds.R.at, wristAt(body, "R")) };
   const eye: V = [J[7][0], J[7][1] + 0.08, J[7][2] + 0.05], frame = (): Frame => ({ s: { L: at(D, row(ARM_BONES.L.upper), ARMS[body].L.shoulder), R: at(D, row(ARM_BONES.R.upper), ARMS[body].R.shoulder) }, head: at(D, row(7), eye), o: at(D, row(4), [0, 0, 0]), e: [at(D, row(4), [1, 0, 0]), at(D, row(4), [0, 1, 0]), at(D, row(4), [0, 0, 1])] });
-  const F = frame(), hips = mix([...at(D, row(13), J[13])] as V, at(D, row(37), J[37]), 0.5), joints = [hips, ...[1, 2, 3, 4].map((i) => at(D, row(i), J[i]))], hands = [aims.L.p, aims.R.p], sway = 0.045 * wait * leg;
+  const hips = mix([...at(D, row(13), J[13])] as V, at(D, row(37), J[37]), 0.5), joints = [hips, ...[1, 2, 3, 4].map((i) => at(D, row(i), J[i]))];
+  return { J, bones, long: bones[0] + bones[1], stoop, limits, wait, row, holds, off, frame, hips, joints, sway: (0.01 + 0.04 * wait) * leg + hip };
+}
+/** How the trunk would stand for these hands alone. `calm`: the middle of both hands over the last and next half second, which the back follows. `stoop` and `limits` hold where the aims do not say how he stands. */
+export function posture(D: Float32Array, rows: number, body: string, aims: Record<Side, Aim>, calm: V, stoop0: number, limits0: [number, number]): Stand {
+  const { bones, long, stoop, limits, wait, off, frame, joints, sway } = base(D, rows, body, aims, stoop0, limits0), F = frame(), hands = [aims.L.p, aims.R.p];
   // where the wrists are depends on how the hands lie in their grips, that on the shoulders, and those on the wrists: three rounds
-  let v: Stand = [stoop, 0, 0, sway, 0]; for (let n = 0; n < 3; n++) { const G = n ? moved(F, joints, v) : null, w = {} as Record<Side, V>; for (const s of sides) w[s] = G ? way(G, s, aims[s], off[s], bones).w : palmFor(s, off[s], aims[s].p, aims[s].f, unit(add(aims[s].n, aims[s].f, -dot(aims[s].n, aims[s].f)))); v = trunk(F, joints, w, hands, long, mix(calm, [0, 0, 0], wait), stoop, sway, limits); }
-  const pitch = v[0]; if (wait) v[2] -= 0.05 * wait * leg;   // over the leg that bears him, the trunk leans back to the other side
+  let v: Stand = [stoop, 0, 0, sway, 0]; for (let n = 0; n < 3; n++) { const G = n ? moved(F, joints, v) : null, w = {} as Record<Side, V>; for (const s of ["L", "R"] as const) w[s] = G ? way(G, s, aims[s], off[s], bones).w : palmFor(s, off[s], aims[s].p, aims[s].f, unit(add(aims[s].n, aims[s].f, -dot(aims[s].n, aims[s].f)))); v = trunk(F, joints, w, hands, long, mix(calm, [0, 0, 0], wait), stoop, sway, limits); }
+  return v;
+}
+/** Bends a man to his hands. `stand`: his trunk now, from posture(), but evened out over a third of a second (crew.ts): a back is heavy and sets out before the hand does. All in the man's own axes, heading 0. */
+export function work(D: Float32Array, rows: number, body: string, aims: Record<Side, Aim>, calm: V, stand: Stand): Solved {
+  const sides = ["L", "R"] as const, { J, bones, long, wait, row, holds, off, frame, hips } = base(D, rows, body, aims, 0, [0, 0]), { look: there, leg, roll } = aims.L, v = [...stand];
+  const pitch = v[0]; v[2] += roll - 0.055 * wait * leg;   // over the leg that bears him, the trunk leans back to the other side
   // hips to the side and ahead: the legs lean from their soles, all above goes along
   for (const [s, hip] of [["L", 13], ["R", 37]] as const) { const [x, y] = aims.L.feet[s]; if (x || y) for (const b of under(hip)) for (let e = row(b); e < row(b) + 4; e++) { const one = e === row(b) + 3 ? 1 : 0, h = one - D[e + 4] / hips[1]; D[e] += x * h; D[e + 4] += y * h; } }   // a step: the sole goes, the hip stays
   for (const b of LEGS) for (let e = row(b); e < row(b) + 4; e++) { D[e] += (v[3] / hips[1]) * D[e + 4]; D[e + 8] += (v[4] / hips[1]) * D[e + 4]; } for (const b of HIPS) { D[row(b) + 3] += v[3]; D[row(b) + 11] += v[4]; }
@@ -108,7 +119,7 @@ export function work(D: Float32Array, rows: number, body: string, aims: Record<S
     // shoulders go with a far hand
     if (far > max) { const by = mul(unit(sub(first.w, sh)), Math.min(0.07, far - max)), c = at(D, row(ARM_BONES[s].clav), J[ARM_BONES[s].clav]), was = sub(sh, c), now = sub(add(sh, by), c), x = cross(was, now), l = len(x); if (l > 1e-6) rotate(D, rows, under(ARM_BONES[s].clav), about(mul(x, 1 / l), Math.asin(Math.min(1, l / len(was) / len(now)))), c); go = way({ ...G, s: { ...G.s, [s]: at(D, row(ARM_BONES[s].upper), ARMS[body][s].shoulder) } }, s, aims[s], off[s], bones); }
     swing(D, rows, body, s, go.w, go.elbow);
-    const d = reach(D, rows, body, s, { p: palmFor(s, holds[s].at, aims[s].p, go.f, go.n), out: go.n, fingers: go.f, w: 1 }); unwring(D, rows, body, s); bendFingers(D, rows, body, s, holds[s].b); out[s] = { ...d, tcp: at(D, row(ARM_BONES[s].hand), restPoint(body, s, holds[s].at)) };
+    const d = reach(D, rows, body, s, { p: palmFor(s, holds[s].at, aims[s].p, go.f, go.n), out: go.n, fingers: go.f, w: 1 }); unwring(D, rows, body, s); bendFingers(D, rows, body, s, holds[s].b); out[s] = { ...d, tcp: at(D, row(ARM_BONES[s].hand), restPoint(body, s, holds[s].at)), f: go.f, n: go.n };
   }
   return out;
 }

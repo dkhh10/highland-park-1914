@@ -27,7 +27,7 @@ describe.each(["A", "B"] as const)("ends of the line, state %s", (state) => {
   it("no wheel comes from nowhere, is gone or jumps", async () => {
     const { Stuff } = await import("./stuff"), { PLAN } = await import("./plan"), { FEED, OUT } = await import("./stations");
     const shop = new Shop(state, ends(unpack(JSON.parse(readFileSync(resolve(import.meta.dirname, `../../../assets/stage/magneto/track_${state}.json`), "utf8"))))), n = shop.x.length, step = PLAN[state].gap / 2, rail = PLAN[state].rail;
-    const s = Object.assign(Object.create(Stuff.prototype), { shop, state, piles: state === "A" ? step : 0.4224, span: state === "A" ? [shop.x[0] - FEED * step, shop.x[n - 1] + OUT * step] : [-0.42, 18.73] }) as { piled(t: number): Map<number, [number, number]> };
+    const s = Object.assign(Object.create(Stuff.prototype), { shop, state, piles: state === "A" ? step : 0.4224, span: state === "A" ? [shop.x[0] - FEED * step, shop.at(2 * n - 2 + OUT)] : [-0.42, 18.73] }) as { piled(t: number): Map<number, [number, number]> };
     let last = s.piled(20); for (let t = 20.05; t < 90; t += 0.05) {
       const now = s.piled(t); for (const [u, [x, y]] of now) { const w = last.get(u); if (w) expect(Math.hypot(x - w[0], y - w[1]), `wheel ${u} at ${t.toFixed(2)} s`).toBeLessThan(0.2); else expect(rail - y, `wheel ${u} comes at ${t.toFixed(2)} s`).toBeGreaterThan(0.05); }
       for (const [u, [, y]] of last) if (!now.has(u)) expect(rail - y, `wheel ${u} gone at ${t.toFixed(2)} s`).toBeGreaterThan(0.05); last = now;

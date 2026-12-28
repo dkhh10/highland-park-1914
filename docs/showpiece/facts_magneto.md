@@ -22,7 +22,11 @@ All 29 stations of 1913 and 14 of 1914. Source ids: `docs/sources.md`; `magneto.
 |---|---|
 | What each man does (four magnets, lay true, two bolts, supports) | the historian's reconstruction in the simulation tables. S107 with S144 suggests that one man may have laid all 16 magnets |
 | Order of the hand movements in an operation | motion elements (MTM) stretched to the operation time of the simulation; that time is never changed |
-| The slide or push of 0.75 s | the simulation moves a row in no time; the seconds are taken from the operation that follows |
+| The push of 1913: one wheel out, the next in, in one movement; he goes 0.18 m along | the simulation times the push and moves the row in one moment at its end; where it has no push, 0.75 s are taken from the operation that follows (D392, D432) |
+| How long a reach takes; a handful of bolts and washers for four magnets, magnets two at a time when time is short | MTM-1 reach table; how much a man took at a time is not known (D430) |
+| 1914: ledge with tray and trough, rim level with the rails | 62 mm higher than the asset (D430) |
+| How fast a tool is cranked, and where its crank stops | at most 2.6 and 3.2 turns a second; clear of arm and wheels (D431) |
+| The first man of 1913 draws his wheels out of a crate beside him | how they came to him is not known (D432) |
 | Men 31 in apart in 1913 | the table has 21.2 in (estimate from a photo, low confidence); tried and not taken: a wheel in work and one waiting need 29.3 in (D413) |
 | Sides of the men in 1914 | `magneto.B.stations.side_14`, low confidence |
 | Place of the magnet tray, of the laid-down tool, how full a trough is | within reach of the man |
@@ -30,8 +34,8 @@ All 29 stations of 1913 and 14 of 1914. Source ids: `docs/sources.md`; `magneto.
 | Which bolts a man takes, and which way he turns the wheel | so that the tool stands clear of his coat and face; the next to those already down (D417) |
 | Crank of the geared driver: circle 6 in wide | MTM crank table by diameter (D416) |
 | One hand fetches the tool and lays it down; where it lies | no source; clear of the wheels (D417) |
-| Waiting: hands down, weight on one leg | after about 1.7 s without work (D418) |
-| 1914: men step up to 0.25 m along between two wheels | follows where the simulation has them work (D418) |
+| Waiting: hands down, weight on one leg | after about 1.7 s without work (D418); breath, change of leg, glances at the next wheel and the neighbour (D433) |
+| 1914: men step up to 0.25 m along, with their wheel and between two wheels | follows where the simulation has them work (D418, D430) |
 | Postures, how far a back bends, where the head turns | solved from the joints of trunk and arms, outside the own body, clear of tool and wheels (D415) |
 | Place of the room, end walls, racks, benches, stock, distance of the line from the windows (12 ft) | six bays of the same building as the hall (20 ft bays, 12 ft clear); where the line stood is not known (D407) |
 | Crates with a pile of wheels at both ends | how wheels came to the line and left it is not known; so none appears or is gone (D412) |
@@ -43,4 +47,4 @@ All 29 stations of 1913 and 14 of 1914. Source ids: `docs/sources.md`; `magneto.
 
 ## 3. Known gaps
 
-The arms at cranks and drivers (F188 to F190) are rebuilt (D415); an independent critic has not yet confirmed it. The room shows 600 s of 1913 and seconds 120 to 475 of 1914, then the picture cuts back. The feet of a man at work stand still while the chain carries his wheel past him. The men look at nothing but their work. No output or labour figure is shown.
+The room shows 600 s of 1913 and seconds 120 to 475 of 1914, then the picture cuts back. In 1913 men bend low to reach the trough beyond the slide. A tray of magnets is full again at once when its sixteen are taken. The screws of the tool turn fewer times than a real bolt of this length would need when time is short. Where the simulation leaves too little time, a few operations are up to a third faster than the reach table. No output or labour figure is shown.

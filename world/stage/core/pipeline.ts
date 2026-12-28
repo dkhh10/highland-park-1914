@@ -629,6 +629,11 @@ export class Pipeline {
   }
   /** Another place is drawn from now on, with the same sun, camera and eye (magneto/index.ts). The first place must have been drawn once. */
   enter(scene: THREE.Scene): void { if (this.men !== undefined) this.lighten(scene); this.scene = scene; this.setSun(); this.cut(); }
+  /** Makes the shaders of a place that is not shown yet, bit by bit between the pictures of this one (magneto/door.ts). `all` shows everything of it and gives back how to undo that. */
+  async prepare(scene: THREE.Scene, all: () => () => void): Promise<void> {
+    if (!this.full || this.men === undefined) return; this.lighten(scene); const r = this.renderer, undo = all(); let done: Promise<void>;
+    r.setMRT(this.mrt); r.setRenderTarget(this.sceneRT); try { done = r.compileAsync(scene, this.camera) as Promise<void>; } finally { r.setMRT(null); r.setRenderTarget(null); undo(); } await done;
+  }
   /** Once, before the first picture: everything drawn from the pools gets the light vertices of light(), and men are marked in the record; a second mesh over their buffers draws their outlines. */
   private meet(): void {
     this.lighten(this.scene);

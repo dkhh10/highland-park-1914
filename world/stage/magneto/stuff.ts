@@ -2,7 +2,7 @@
 import * as THREE from "three/webgpu";
 import { Many, pieces, type Piece } from "./assets";
 import type { Solved } from "./body";
-import { WHEEL, type M, type V } from "./hand";
+import { acrossOf, add, WHEEL, type M, type V } from "./hand";
 import type { Shop } from "./jobs";
 import { BOLT, BRACE, DRIVER, PLAN, RAISE, SHORTER, STEP, type State } from "./plan";
 import { CLAMP } from "./stations";
@@ -18,6 +18,10 @@ const DOG = 0.195;
 const near = (a: number): number => Math.atan2(Math.sin(a), Math.cos(a));
 /** Middle of a magnet from its own origin. */
 const MAG = { x: -0.004, y: 0.009, r: 0.1254 };
+/** Is place s of his tray empty? When all sixteen are taken a full tray lies there, once he turns to the next piece of work (who brings it is not shown: known gap). */
+const gone = (j: Shop["jobs"][number], s: number, t: number): boolean => { let n = 0, last = -1; for (const x of j.taken) { if (x.t > t) break; n++; if (x.slot === s) last = n; } if (last < 0) return false; const all = j.gone + n, tray = Math.floor((all - 1) / 16), mine = Math.floor((j.gone + last - 1) / 16); if (mine < tray) return false; return !(all % 16 === 0 && t > j.taken[n - 1].t + 1.2); };
+/** Where the spare parts of a handful lie, from the point of the pinch (m; to the little finger, along the fingers, out of the palm), and further ones beside them. */
+const PALM = { k: 0.034, f: 0.02, n: -0.032, each: 0.009 };
 export class Stuff {
   private readonly tools: (THREE.Group | null)[] = []; private readonly cranks: (THREE.Object3D | null)[] = [];
   private constructor(private readonly state: State, private readonly shop: Shop, private readonly many: Record<"wheel" | "magnet" | "washer" | "bolt" | "spool" | "tray" | "trough" | "heap" | "clamp" | "screw", Many>, private readonly chain: Many | null, private readonly back: Many | null) {}
@@ -54,10 +58,10 @@ export class Stuff {
   show(t: number, men: Solved[]): void {
     const { shop, many } = this, P = PLAN[this.state]; for (const m of Object.values(many)) m.begin(); this.seen.length = 0; const inHand = new Set<string>();
     shop.jobs.forEach((j, k) => {
-      const south = shop.facing(k) > 0 ? Math.PI : 0, task = j.taken.length > 0; if (task) { const c = this.world(k, P.tray); many.tray.add(c[0], c[1], c[2], south); for (let s = j.gone; s < 16; s++) { const got = j.taken.find((x) => x.slot === s); if (got && t >= got.t) continue; const p = this.world(k, [P.tray[0] + (3.5 - (s % 8)) * 0.0495, P.tray[1] + 0.0127, P.tray[2] + (s >= 8 ? 0.062 : -0.062) + MAG.x]); many.magnet.add(p[0], p[1], p[2], Math.PI / 2 + south); } }
+      const south = shop.facing(k) > 0 ? Math.PI : 0, task = j.taken.length > 0; if (task) { const c = this.world(k, P.tray); many.tray.add(c[0], c[1], c[2], south); for (let s = j.gone; s < 16; s++) { if (gone(j, s, t)) continue; const p = this.world(k, [P.tray[0] + (3.5 - (s % 8)) * 0.0495, P.tray[1] + 0.0127, P.tray[2] + (s >= 8 ? 0.062 : -0.062) + MAG.x]); many.magnet.add(p[0], p[1], p[2], Math.PI / 2 + south); } }
       { const c = this.world(k, P.trough); many.trough.add(c[0], c[1], c[2], south); many.heap.add(c[0], c[1] + RAISE, c[2], south); }
       for (const h of j.held) if (t >= h.t0 && t < h.t1) {
-        inHand.add(`${h.unit}:${h.kind}:${h.i}`); const c = men[k][h.side].tcp, u = (t - h.t0) / (h.t1 - h.t0), s = u * u * (3 - 2 * u), a = h.yaw0 + near(h.yaw1(t) - h.yaw0) * s + south; let p = this.world(k, c, t);
+        inHand.add(`${h.unit}:${h.kind}:${h.i}`); const A = men[k][h.side]; let c = A.tcp; if (h.spare && t < h.spare.ready) { const e = Math.max(0, Math.min(1, (h.spare.ready - t) / 0.22)), w = e * e * (3 - 2 * e); c = h.kind === "magnet" ? add(c, [0, 1, 0], 0.0185 * w) : add(add(add(c, acrossOf(h.side, A.f, A.n), w * (PALM.k + PALM.each * (h.spare.n % 2))), A.f, w * PALM.f), A.n, w * (PALM.n - 0.007 * h.spare.n)); } const u = (t - h.t0) / (h.t1 - h.t0), s = u * u * (3 - 2 * u), a = h.yaw0 + near(h.yaw1(t) - h.yaw0) * s + south; let p = this.world(k, c, t);
         if (h.kind === "magnet") { p = [p[0] - MAG.x * Math.cos(a), p[1] - MAG.y, p[2] + MAG.x * Math.sin(a)]; many.magnet.add(p[0], p[1], p[2], a); }
         else if (h.kind === "bolt") { p = [p[0], p[1] - BOLT.grip, p[2]]; many.bolt.add(p[0], p[1], p[2], a); }
         else if (h.kind === "washer") { if (h.side === "R") p = [p[0], p[1] - 0.0055, p[2]]; many.washer.add(p[0], p[1] - 0.0008, p[2], a); }
@@ -72,7 +76,7 @@ export class Stuff {
       for (let i = 0; i < 16; i++) {
         const b = a + i * STEP, c = Math.cos(b), s = -Math.sin(b); if (shop.has(u, "magnet", i, t) && !inHand.has(`${u}:magnet:${i}`)) many.magnet.add(x + MAG.r * c, y + WHEEL.seat, MAG.r * s, b);
         if (shop.has(u, "washer", i, t)) many.washer.add(x + WHEEL.bolt * c, y + WHEEL.magnets, WHEEL.bolt * s, b);
-        if (shop.has(u, "bolt", i, t)) { const w = shop.twirl.get(`${u}:${i}`); let { rise, turn } = shop.bolt(u, i, t); if (w && t < w.t1) { turn = w.turn(t); rise = w.high + ((w.high - BOLT.started) * turn) / (4 * Math.PI); } many.bolt.add(x + WHEEL.bolt * c, y + WHEEL.magnets + BOLT.washer + rise - BOLT.shank, WHEEL.bolt * s, b + turn); }
+        if (shop.has(u, "bolt", i, t)) { const w = shop.twirl.get(`${u}:${i}`); let { rise, turn } = shop.bolt(u, i, t); if (w && t < w.t1) { turn = w.turn(t); rise = w.high + ((w.high - BOLT.started) * turn) / w.all; } many.bolt.add(x + WHEEL.bolt * c, y + WHEEL.magnets + BOLT.washer + rise - BOLT.shank, WHEEL.bolt * s, b + turn); }
         if (shop.has(u, "spool", i + CLAMP, t)) { const e = b + STEP / 2; const X = x + CLAMPS.r * Math.cos(e), Z = -CLAMPS.r * Math.sin(e); many.clamp.add(X, y + CLAMPS.y, Z, e); many.screw.add(X, y + CLAMPS.screw, Z, e); }
         if (shop.has(u, "spool", i, t)) { const e = b + STEP / 2; many.spool.add(x + WHEEL.hole * Math.cos(e), y + WHEEL.rim, -WHEEL.hole * Math.sin(e), e); }
       }

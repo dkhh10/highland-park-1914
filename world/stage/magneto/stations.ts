@@ -20,8 +20,8 @@ export const had = (s: State, n: number): { m: number; b: number; s: number } =>
 /** From here on a man's tool works on bolts and screws that are down already: nothing rises again under it. */
 const AGAIN: Record<State, number> = { A: 20, B: 11 };
 
-/** Wheels on the finished side of the slide push one another along it; before the first man they stand in a rack that lets the next one roll down. */
-export const FEED = 3, OUT = 5;
+/** Wheels on the finished side of the slide push one another along it; before the first man they lie in a crate as high as the slide, out of which he draws the next one himself. */
+export const FEED = 1, OUT = 5;
 /** The simulation's wheels begin at the first man and end at the last: the way to the one and from the other is added here (estimate). `track` is changed. */
 export function ends(track: Track): Track {
   if (track.state !== "A") return track; const last = track.stations.length - 1, come = new Map<number, number>(), first = new Set<number>();

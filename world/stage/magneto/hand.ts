@@ -60,7 +60,8 @@ const below = (x: number, lo: number, hi: number): number => (x < lo ? lo - x : 
 
 /** How a hand holds: bends, the point of the hand that lies on the part (in the hand's own axes), what is left over (m). */
 export interface Hold { b: Bends; at: V; miss: number }
-export type HoldName = "open" | "bolt" | "boltL" | "boltR" | "loose" | "washer" | "magnet" | "magnetOpen" | "press" | "bar" | "knob" | "rim";
+export const HOLDS = ["open", "bolt", "boltL", "boltR", "loose", "washer", "magnet", "magnetOpen", "press", "bar", "crank", "spindle", "knob", "rim", "boltF", "boltLF", "boltRF", "looseF", "washerF"] as const;
+export type HoldName = (typeof HOLDS)[number];
 
 /** Thumb against index and middle finger, `gap` metres between the pads. `down`: the way the held part points out of the hand (across, along, out). `deep`: how far the thumb reaches down past the fingers (m). `roll`: the pads shifted against each other (m), as when a bolt is twirled. */
 function pinch(r: Rest, gap: number, down: V, roll: number, bent: [number, number], deep = 0): Hold {
@@ -96,10 +97,12 @@ function close(r: Rest, solid: Solid, at: V, start: number[], most: V, thumb: { 
   const x = [[0, 15, 20, 20], [30, 25, 25, 45], [-25, 15, 20, 0], [0, 10, 10, -20]].map((q) => least(cost, least(cost, q, 9, 400), 4, 300)).sort((a, c) => cost(a) - cost(c))[0]; for (let i = 0; i < 4; i++) b[12 + i] = x[i];
   return { b, at, miss };
 }
+/** Fingers and thumb round a bar of this radius; `y`, `z`: where its skin lies in the palm (along the fingers, out of the palm). */
+function fist(r: Rest, radius: number, y: number, z: number): Hold { const c: V = [0, y, z + radius], s = rod(c, [1, 0, 0], radius), go = (to: V, face?: V): Hold => close(r, s, c, [10, 12, 6], [90, 100, 72], { to, face }), p = own(r, chain(r, 1, go(add(c, unit([0, 0.75, 0.65]), radius + 0.001)).b).p[1]); return go([p[0] + 0.004, c[1] + radius * 0.55, c[2] + radius * 0.9], unit([0, -0.55, -0.8])); }
 const rod = (c: V, d: V, radius: number): Solid => (p) => { const q = sub(p, c); return len(sub(q, mul(d, dot(q, d)))) - radius; };
 
 /** Sizes of what is held (m): head of the magnet bolt 9/16 in, washer 7/8 in, magnet lengthwise, crank sleeve and head of the brace, handle of the geared driver (world/blender/build_magneto.py). */
-export const SIZE = { bolt: 0.0152, washer: 0.0222, magnet: 0.096, crank: 0.014, knob: 0.0305, knobTall: 0.03, tee: 0.014 };
+export const SIZE = { bolt: 0.0152, washer: 0.0222, magnet: 0.096, crank: 0.014, /** Side crank and spindle of the driver. */ handle: 0.0114, spindle: 0.0064, knob: 0.0305, knobTall: 0.03, tee: 0.014 };
 /** How steeply the fingers fall towards a small part (rad), the hand being level at 0. */
 export const FALL = 0.62;
 /** The same for the wide grip along a magnet. */
@@ -108,6 +111,7 @@ const holds = new Map<string, Hold>();
 export function hold(body: string, side: Side, name: HoldName): Hold {
   const id = body + side + name, have = holds.get(id); if (have) return have; const r = rest(body, side), slant: V = [0, Math.sin(FALL), Math.cos(FALL)], wide: V = [0, Math.sin(FLAT), Math.cos(FLAT)]; let h: Hold;
   const small: [number, number] = [38, 42];
+  if (name.endsWith("F")) { const g = hold(body, side, name.slice(0, -1) as HoldName); h = { ...g, b: g.b.map((v, i) => (i >= 6 && i < 12 ? [66, 84, 48, 74, 88, 50][i - 6] : v)) }; holds.set(id, h); return h; }   // the same with more of it under ring and little finger
   switch (name) {
     case "bolt": h = pinch(r, SIZE.bolt, slant, 0, small); break;
     case "boltL": h = pinch(r, SIZE.bolt, slant, -0.007, small); break;
@@ -117,8 +121,11 @@ export function hold(body: string, side: Side, name: HoldName): Hold {
     case "magnet": h = pinch(r, SIZE.magnet, wide, 0, [18, 26]); break;
     case "magnetOpen": h = pinch(r, SIZE.magnet + 0.016, wide, 0, [14, 22]); break;
     case "press": { h = pinch(r, 0.034, slant, 0, [30, 30]); const i = own(r, chain(r, 1, h.b).pad), m = own(r, chain(r, 2, h.b).pad); h = { ...h, at: mix(i, m, 0.5) }; break; }
-    case "bar": { const c: V = [0, 0.001, 0.0025 + SIZE.crank]; h = close(r, rod(c, [1, 0, 0], SIZE.crank), c, [10, 12, 6], [90, 100, 66], { to: add(c, unit([0, 0.75, 0.65]), SIZE.crank + 0.001) as V }); h.at = c; const p = own(r, chain(r, 1, h.b).p[1]); h = close(r, rod(c, [1, 0, 0], SIZE.crank), c, [10, 12, 6], [90, 100, 66], { to: [p[0] + 0.004, c[1] + SIZE.crank * 0.55, c[2] + SIZE.crank * 0.9], face: unit([0, -0.55, -0.8]) }); break; }
-    case "knob": { const top: V = [0, -0.016, 0.003], s: Solid = (p) => { const q = sub(p, top), a = Math.hypot(q[0], q[1]) - SIZE.knob, z = Math.max(-q[2], q[2] - SIZE.knobTall); return Math.hypot(Math.max(a, 0), Math.max(z, 0)) + Math.min(0, Math.max(a, z)); }; h = close(r, s, top, [4, 8, 4], [80, 80, 50], { to: [top[0] - SIZE.knob * 0.8, top[1] + SIZE.knob * 0.45, top[2] + 0.012] }); break; }
+    // a fist: the bar lies behind the roots of the fingers. With it right under them the first bones cannot bend, and the hand stays open (D431)
+    case "bar": h = fist(r, SIZE.crank, -0.018, 0.008); break;
+    case "crank": h = fist(r, SIZE.handle, -0.012, 0.009); break;
+    case "spindle": h = fist(r, SIZE.spindle, -0.013, 0.007); break;
+    case "knob": { const top: V = [0, -0.03, 0.005], s: Solid = (p) => { const q = sub(p, top), a = Math.hypot(q[0], q[1]) - SIZE.knob, z = Math.max(-q[2], q[2] - SIZE.knobTall); return Math.hypot(Math.max(a, 0), Math.max(z, 0)) + Math.min(0, Math.max(a, z)); }; h = close(r, s, top, [4, 8, 4], [80, 80, 50], { to: [top[0] - SIZE.knob * 0.8, top[1] + SIZE.knob * 0.45, top[2] + 0.012] }); break; }
     case "rim": h = pinch(r, RIM.inner - RIM.outer, slant, 0, small, RIM.top - RIM.side); break;   // fingers on the ends of the magnets, thumb outside against the edge
     default: h = { b: [14, 20, 11, 18, 25, 14, 23, 30, 16, 28, 34, 18, 4, 12, 14, 18, 0, 0, 0, 0], at: [0, 0.06, 0.03], miss: 0 };
   }
@@ -146,3 +153,7 @@ export function bendFingers(D: Float32Array, rows: number, body: string, side: S
   for (let i = 0; i < 5; i++) { const c = chain(r, i, b); for (let j = 0; j < 3; j++) { const o = rows + (r.first + i * 3 + j) * 12, R = mm(H, c.acc[j]), t = add(add(T, mv(H, c.p[j])), mv(R, r.q[i][j]), -1); for (let a = 0; a < 3; a++) { D[o + a * 4] = R[a * 3]; D[o + a * 4 + 1] = R[a * 3 + 1]; D[o + a * 4 + 2] = R[a * 3 + 2]; D[o + a * 4 + 3] = t[a]; } } }
 }
 
+/** How far (m) the pads of the four fingers are from the skin of the bar they hold, and how far each finger is bent in all (degrees). */
+export function gripOf(body: string, side: Side, name: "bar" | "crank" | "spindle"): { gap: number[]; bent: number[] } { const r = rest(body, side), h = hold(body, side, name), R = name === "bar" ? SIZE.crank : name === "crank" ? SIZE.handle : SIZE.spindle, s = rod(h.at, [1, 0, 0], R), l = [1, 2, 3, 4]; return { gap: l.map((i) => s(own(r, chain(r, i, h.b).pad))), bent: l.map((i) => h.b[i * 3 - 3] + h.b[i * 3 - 2] + h.b[i * 3 - 1]) }; }
+/** From the forefinger to the little finger, for a hand that faces `f`, `n`. */
+export const acrossOf = (side: Side, f: V, n: V): V => mul(cross(n, f), handed[side]);
