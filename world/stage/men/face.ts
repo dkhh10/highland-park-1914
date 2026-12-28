@@ -41,7 +41,7 @@ export function faceOf(n: number, t: number, clip: ClipName, out: Float32Array, 
   out[3] = clamp(0.72 * busy + 0.95 * load + (1 - works) * 0.35 * stern * mood + 0.35 * light + 0.45 * does(2) - 0.4 * lift - 0.3 * puff, 0, 1.25);
   out[4] = clamp(0.75 * lift + 0.85 * does(1) + 0.4 * puff - 0.5 * busy - 0.6 * load, 0, 1);
   out[5] = clamp(0.06 + 0.38 * busy + 0.55 * load + 0.6 * light + 0.75 * does(2), 0, 1.1);
-  out[6] = (habit === 3 ? 0.35 * way : 0) + 0.45 * puff + does(3) * (0.25 + 0.25 * Math.sin(9 * v)) + 0.2 * does(4);
+  out[6] = (habit === 3 ? 0.35 * way : 0) + 0.28 * puff + does(3) * (0.25 + 0.25 * Math.sin(9 * v)) + 0.2 * does(4);
   out[7] = clamp((habit === 0 ? 0.9 * way : 0) + (stern > 0.5 ? 0.9 : 0.25) * load + 0.95 * does(0), 0, 1.1);
   out[8] = clamp((1 - works) * 0.5 * tired * (1 - mood) + 0.45 * load + 0.7 * does(4) + 0.4 * puff, 0, 1);
   out[9] = clamp((stern > 0.5 ? 0.4 : 0.95) * smooth(0.35, 0.9, load), 0, 1); out[10] = habit === 1 ? 0.95 * way : 0; out[11] = (habit === 2 ? 0.9 * way : 0) + 0.35 * does(0);

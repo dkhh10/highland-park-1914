@@ -10571,3 +10571,23 @@ The dark dent was light worked out for the badge and smeared over the wide trian
 ### D401: where a man looks (2026-12-28)
 
 Eyes first, head after, and mostly a blink with it. A man at work looks up for about a second every 8 to 15 s to somebody near or to the next car, never with a part in his hands. Nobody looks up towards the visitor, and where eyes would meet his they drop. Times are estimates. Nothing is said about work or breaks (D253 holds).
+
+### D423: skin even in the small, different in the large (2026-12-28)
+
+The ash, rash and burnt patches of round 1 came from the colour map: noise and scan detail of 2 to 12 mm, made 1.6 times stronger, and a blue-grey beard. Proved by evening out one thing at a time: only the colour map takes the patches away, relief and shine hardly count. Now only wide zones differ (cheeks, nose, forehead, beard, sockets, hollows), and pores below 1 mm. The beard is brown, not grey.
+
+### D424: what a face does (2026-12-28)
+
+Twelve face movements instead of eight; new are inner brows, strain, one corner of the mouth, pushed-up lip. Each head has its own face at rest (young, tired, stern; never the same on both sides). Work draws the brows down, a load strains them, bright windows make men squint, and eyes rest on the hand, the part or the man looked at. Chest and shoulders breathe, deeper after a load. A waiting man only moves his face, he gets no work (D253). All sizes and times are estimates.
+
+### D425: hair lies in one direction (2026-12-28)
+
+Hair looked like a painted cap for three reasons: the combing direction turned half way down the head, the mass was 6 mm thick, and its edge had another colour than the hairs on the skin. Now it is combed from forehead to nape round one line that leaves the head outside the hair. Bare heads have thicker locks and a parting, the hairline wavers, and the edge has one colour. Style is an estimate.
+
+### D426: the collar stays when the head turns (2026-12-28)
+
+The lowest neck joint took too much of the turn and carried the collar with it. The three joints now share it 5, 20 and 75 percent.
+
+### D427: less dirt and softer creases on light cloth (2026-12-28)
+
+Grease and dirt had been set on dark cloth; on light cloth the same strength looked like scorch marks and camouflage. They are now weaker the lighter the cloth is, and creases are half as strong in colour. The smooth shape of the sleeves is in the mesh and stays an open fault.

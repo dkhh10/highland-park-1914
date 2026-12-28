@@ -173,7 +173,7 @@ export class CrowdMaterial extends THREE.MeshStandardNodeMaterial {
         return mix(E, E.sub(key).add(key.mul(free)), vSee.greaterThanEqual(0).select(float(1), float(0))).mul(uLight);
       })();
     });
-    this.wrapN = mix(vec3(vB.y), vec3(.14, .05, .03), skin.select(1, 0)); this.fuzzN = S.rgb.mul(vB.x).add(vB.x.mul(.02)); this.glossN = cloth.and(id.lessThan(9).or(is("cap"))).select(float(.3), skin.select(mix(float(.5), float(.3), fringe.x), hair.select(float(.3), float(1)))); void roughness;
+    this.wrapN = mix(vec3(vB.y), vec3(.11, .05, .035), skin.select(1, 0)); this.fuzzN = S.rgb.mul(vB.x).add(vB.x.mul(.02)); this.glossN = cloth.and(id.lessThan(9).or(is("cap"))).select(float(.3), skin.select(mix(float(.5), float(.3), fringe.x), hair.select(float(.3), float(1)))); void roughness;
   }
   /** Threads shade each other: woven cloth throws back far less of a grazing light than a smooth coat of the same roughness. */
   override setupSpecular(b?: any): void { (MeshStandardNodeMaterialSetup as any).call(this, b); (specularColor as N).assign((specularColor as N).mul(this.glossN)); (specularColorBlended as N).assign((specularColorBlended as N).mul(this.glossN)); (specularF90 as N).assign(this.glossN); }
