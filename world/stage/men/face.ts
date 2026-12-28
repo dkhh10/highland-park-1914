@@ -40,12 +40,14 @@ export function faceOf(n: number, t: number, clip: ClipName, out: Float32Array, 
   // now and then something passes over the face of a man who waits: he presses his lips, raises his brows, screws up his eyes, pulls a corner of his mouth, sighs through his nose. His lips stay shut (D446)
   const q = 4 + 5 * spread(n, 6), i = Math.floor(t / q), v = frac(t / q) * q - 0.6, act = 1 - works > 0 && load < 0.2 ? smooth(0, 0.3, v) * (1 - smooth(1.1, 1.9, v)) : 0, what = Math.floor(5 * noise(n, i + 90)), does = (x: number) => (what === x ? act : 0);
   const grit = stern > 0.5 ? 0 : smooth(0.35, 0.9, load);
-  out[3] = clamp(0.72 * busy + 0.95 * load + (1 - works) * 0.35 * stern * mood + 0.25 * light + 0.45 * does(2) - 0.4 * lift - 0.3 * puff, 0, 1.15);
-  out[4] = clamp(0.75 * lift + 0.85 * does(1) + 0.4 * puff - 0.5 * busy - 0.6 * load, 0, 1);
+  // brows at rest and at common work as in round 1, each man his own; only a load, and the breath after it, adds to them (D451)
+  const own = 0.42 * stern - 0.05, slow = 0.28 * Math.sin(t * 0.43 + n) * Math.sin(t * 0.29 + 2.1 * n), work = 0.25 * works * (0.6 + 0.4 * Math.sin(t * 1.9 + 3 * n) * Math.sin(t * 0.7 + n));
+  out[3] = clamp(Math.max(0, own + 0.75 * work + slow - 0.3 * lift) + 0.95 * load + 0.45 * does(2) - 0.3 * puff, 0, 1.15);
+  out[4] = clamp(0.4 * spread(n, 5) - work - 0.35 * stern - slow + 0.35 * lift + 0.85 * does(1) + 0.4 * puff - 0.6 * load, 0, 1);
   out[5] = clamp(0.2 * busy + 0.15 * load + 0.3 * light + 0.6 * does(2), 0, 0.9);
   out[6] = 0.3 * puff + 0.1 * grit;   // only a load opens the mouth, over shut teeth, and the breath after it
   out[7] = clamp((habit === 0 ? 0.9 * way : 0) + (stern > 0.5 ? 1.25 : 0.95) * load + 0.95 * does(0), 0, 1.3);
-  out[8] = clamp((1 - works) * 0.5 * tired * (1 - mood) + 0.45 * load + 0.7 * does(4) + 0.4 * puff, 0, 1);
+  out[8] = clamp(0.45 * load + 0.4 * puff, 0, 1);   // at rest it made every man mournful
   out[9] = clamp((stern > 0.5 ? 0.3 : 0.55) * smooth(0.3, 0.8, load), 0, 1); out[10] = (habit === 1 ? 0.95 * way : 0) + 0.45 * does(3); out[11] = (habit === 2 ? 0.9 * way : 0) + 0.35 * does(0);
   // who talks moves his mouth: syllables of about a fifth of a second, in phrases with rests between; his brows go with the stress
   if (clip === "wait_talk") { const say = smooth(-0.15, 0.25, Math.sin(t * 1.3 + n) + 0.6 * Math.sin(t * 0.57 + 2 * n)), syl = 0.5 + 0.5 * Math.sin(t * 27 + 2.2 * Math.sin(t * 7.3 + n)), loud = 0.55 + 0.45 * noise(n, Math.floor(t * 4.3)); out[6] = say * (0.15 + 1.15 * syl * loud); out[7] = say * 0.3 * (1 - syl); out[9] = say * 0.3 * noise(n, Math.floor(t * 3.1)); out[4] = clamp(out[4] + 0.6 * say * smooth(0.5, 0.8, noise(n, Math.floor(t * 0.9)))); out[8] *= 0.5; out[10] = out[11] = 0; }

@@ -10599,3 +10599,7 @@ The blind critic preferred the skin of round 1: D423 had removed the patches, an
 ### D446: mouth shut, eyes to be read, effort in brows and lips (2026-12-28)
 
 No face opens its mouth at rest: the open jaw is gone from the resting faces, and a waiting or working man no longer moves his jaw. Only speech, a load (barely, over shut teeth) and the breath after it open it. Lids at rest are 60 percent less closed, light and work screw the eyes up half as much. Under a load brows and pressed lips work, not the lids: a wide mouth with narrowed eyes was tried and read as a grin. Sizes are estimates.
+
+### D451: brows of round 1, neck in one colour (2026-12-28)
+
+Two blind critics found the brows heavy and mournful. Proved by switching the brow weights off in the same picture: hair and colour are the same as in round 1, the weights at rest made the look (tired men raised the inner ends, every working or walking man drew his brows down). Rest and common work now follow the formula of round 1, with its resting pose and its two brow movements; only a load and the breath after it add to them. The step behind the ear came from two separately made halves of the skin map, 17 to 25 percent apart; the back half now takes the colour the front half ends with. The dark blots at the eyes in a turn were not pursued.

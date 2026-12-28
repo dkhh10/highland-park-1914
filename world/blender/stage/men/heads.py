@@ -66,6 +66,9 @@ def life(a, k, L_, rng, xx, yy):
     return a * np.exp(lg * v / 1.5)
 
 
+from scipy.ndimage import gaussian_filter1d as G1
+
+
 def calm(a, keep=.45):
     """The red and orange blotches of 3 to 20 mm at cheek and ear: only their colour goes back to this share. Light and dark, pores, lines and spots stay as they are (D445)."""
     q = np.log(np.maximum(a, 1e-4)); hue = q - q.mean(-1, keepdims=True); mid = np.stack([G(hue[..., c], 4) - G(hue[..., c], 45) for c in range(3)], -1); return np.exp(q - (1 - keep) * mid)
@@ -120,6 +123,9 @@ def build(m, out):
     # back of the head: skin at the neck, hair above; same tone
     b = np.tile(tone * [.98, .90, .88], (N, N, 1)) * np.exp(noise(rng, N, 7)[..., None] * [.03, .05, .05] + noise(rng, N, 60)[..., None] * .05)
     FB = f["skinF"]; FB = FB[uv[FB, 0].min(1) >= 1.0]; bt, bb = raster_uv(uv[:14062] - [1, 0], FB, N, N); bt, bb = bt[::-1], bb[::-1]; has = bt >= 0; Pp = np.zeros((N, N, 3)); Pp[has] = np.einsum("nk,nkj->nj", bb[has], X[FB[bt[has]]]); ii = distance_transform_edt(~has, return_distances=False, return_indices=True); Pp = Pp[ii[0], ii[1]]; ear = X[lm[0]][1] - .035; dv = np.zeros((N, N)); dv[has] = np.einsum('nk,nk->n', bb[has], dn[FB[bt[has]]]); hb = G(dv[ii[0], ii[1]], 3); hz = np.clip(hb * (1 + (.3 if 'vivid' not in k else .06) * noise(rng, N, 1.3)), 0, 1)[..., None] * k.get('scalp', .80 if m != 'C' else .94); b = b * (1 - hz) + hc * 1.2 * hz; g2 = np.clip(noise(rng, N, 26) * .1 + .16, 0, .4)[..., None] * k["grime"] * (1 - hz); b = b * (1 - g2) + np.array([.035, .028, .022]) * g2
+    if "vivid" in k:   # behind the ears the back of the neck takes the colour the front ends with, row by row; else a step ran down the neck (D451)
+        for e_, f_ in ((np.s_[:, -14:-2], np.s_[:, 2:14]), (np.s_[:, 2:14], np.s_[:, -14:-2])):
+            wt = np.clip(1 - 3 * np.maximum(hm[e_], hb[f_]), 0, 1).mean(1) + 1e-6; d_ = (np.log(a[e_]) - np.log(b[f_])).mean(1); d_ = np.stack([G1(d_[:, c] * wt, 30) / G1(wt, 30) for c in range(3)], -1); side = np.clip(1 - np.arange(N) / (.5 * N), 0, 1); side = side if f_[1].start == 2 else side[::-1]; b = b * np.exp(d_[:, None] * side[None, :, None] * (1 - hz)); print("seam", m, np.abs(d_).mean().round(3))
     cre = sum(np.exp(-((Pp[..., 1] - (ear - y0) - .003 * np.sin(Pp[..., 0] * 70 + i)) / .0016) ** 2) for i, y0 in enumerate((.035, .052, .066))) * (Pp[..., 2] < f["J"][BI["neck"]][2]) * k["wr"]; b *= 1 - .22 * cre[..., None]; h2 = noise(rng, N, 1.2) * .5 - 2.2 * cre + hz[..., 0] * noise(rng, N, 1.) * 1.0; ny2, nx2 = np.gradient(G(h2, .5)); r2 = np.where(hb > .5, .62, .5)
     col = np.concatenate([a, b], 1); NX, NY = np.concatenate([nx, nx2], 1), np.concatenate([ny, ny2], 1); RG = np.concatenate([rough, r2], 1); Image.fromarray((np.clip(l2s(np.clip(col, .004, 1)), 0, 1) * 255 + .5).astype(np.uint8)).save(out + "_col.png")
     nr = np.stack([np.clip(.5 - .5 * amp * NX, 0, 1), np.clip(.5 + .5 * amp * NY, 0, 1), RG], -1); Image.fromarray((nr * 255 + .5).astype(np.uint8)).save(out + "_nrm.png"); print(m, "head maps", col.mean((0, 1)).round(3))
