@@ -107,7 +107,7 @@ export class PlantMap {
     find(".you").setAttribute("transform", `translate(${n1(you[0])} ${n1(you[1])}) rotate(${n1(turnOf(q.yaw))})`);
     const o = find(".own") as SVGElement; o.style.display = own ? "" : "none"; if (own) { o.setAttribute("cx", n1(own[0])); o.setAttribute("cy", n1(own[1])); }
     // the words stand beside the hall, each tied to its thing, and never on one another
-    const tags = [{ c: "tdoor", t: s.W > 520 ? "door to the street" : "door", p: door }, { c: "tyou", t: "you", p: you }, ...(own ? [{ c: "town", t: "your car", p: own }] : [])].sort((a, b) => a.p[1] - b.p[1]).map((t) => ({ ...t, y: t.p[1] }));
+    const tags = [{ c: "tdoor", t: s.W > 520 ? "door to the street" : "door", p: door }, ...(q.there ? [] : [{ c: "tyou", t: "you", p: you }]), ...(own ? [{ c: "town", t: "your car", p: own }] : [])].sort((a, b) => a.p[1] - b.p[1]).map((t) => ({ ...t, y: t.p[1] }));
     for (let i = 1; i < tags.length; i++) tags[i].y = Math.max(tags[i].y, tags[i - 1].y + 16); for (let i = tags.length - 1, most = s.H - 8; i >= 0; i--, most -= 16) tags[i].y = Math.min(tags[i].y, most);
     find(".tags").innerHTML = tags.map((t) => { const u = s.right + 12; return `<g class="${t.c}"><path d="M${n1(s.right + 2)} ${n1(t.p[1])}L${n1(u)} ${n1(t.y)}"/><text x="${n1(u + 4)}" y="${n1(t.y + 4)}">${t.t}</text></g>`; }).join("");
   }
