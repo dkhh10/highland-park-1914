@@ -12,3 +12,16 @@ Film `story_AB_4715b4ac.mp4` (tangle and moving floor), as stills at 2 a second,
 Both already knew of the moving line and saw "Ford" in the folder name, which made it easier.
 
 **Both disliked:** the wheel fitted too long, twice; the man lost in the tangle; people blinking in fast time; a clock that reads like an hour of the day; no real ending; not sure it is the same man. **Both missed:** a comparison of time or cars (closed until the holdout judgement), a finished car. All but these last two went to the builder the same night.
+
+## Second showing: whole story, 109 s (film `story_3a2616bb.mp4`, 28 Dec, 04:00)
+
+Five fresh viewers, agents, no knowledge of the project, picture sheets at 2 a second with text, no sound. Goal (D360): four of five say
+unprompted what changed and why it mattered. First four reports:
+
+- **Understood: 4 of 4.** All: 1913 the cars stand and the men walk, 1914 the cars come to the men. All would send it on.
+- **Best moment, 4 of 4:** people and cars vanish, only the tangle of paths is left, then the rails.
+- **Weak, 4 of 4:** walk behind him too long, he gets lost; blue line not explained; the 1914 wheel job repeats too often; stiff, doll-like faces at the start; fast time smears people into ghosts.
+- **Weak, 3 of 4:** note about the men who bring parts too small, two doubt the fairness; in 1914 the wheel is never seen going on.
+- **Missing, 2 of 4:** how much faster it got. Stays closed until the holdout judgement.
+
+They are agents who see stills, not people who see a film: a real friend may judge otherwise.
