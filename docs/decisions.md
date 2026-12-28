@@ -10478,3 +10478,76 @@ After the last part of 1914, up to 50 times life while nobody works on the car (
 **Decision.** The key L or the button "Map" lays a plan over the picture; M is the sound already. The hall to scale with the rows of 1913 or the lines of 1914 and the cars that are on them, the door, the visitor with the way he looks, his own car. Around it in grey the departments of `plant.json` by the names of the plan, not built yet; the flywheel magneto line stands under its own name in Transmission Assembly, its probable place. A click in the hall takes him to the nearest free floor that is joined to the door, looking at a car near by; his car stays his. Time runs on meanwhile.
 **Choices.** On a phone only the departments next to the hall are shown, so that the hall is wide enough for a finger. The departments are those of February 1914 in both years, and the page says so. Frames that wait beside the lines of 1914 are left out.
 **More places.** `PLACES` in `core/map.ts`: one row each, with the department it lies in. A place he can walk to outside this hall needs its own floor in `landing` as well.
+
+### D361: a scene is data, one player shows them all (2026-12-27)
+
+`world/stage/story/scene.ts` says what a scene holds: year and second of the plant, its pace, the way of the eye (or the visitor walks), empty and full hall, paths of light, one sentence, the jolt. `scenes.ts` is the order, `story.ts` the player; it opens with `?story=1`. The old ride and tour are untouched. The plant is only looked at at another pace: nothing under `sim/` changes.
+
+### D362: one man in both years is told, not known (2026-12-27)
+
+w38 (1913) and w66 (1914) both put on wheels, within 4 m of the same spot. Both get the looks of one man (`LOOKS_OF`, `men/cast.ts`: light shirt, light braces, cap); each keeps his own size, his hands are reckoned from it. The page says so behind "?".
+
+### D363: between the years the hall is empty (2026-12-27)
+
+After the tangle men, cars and parts fade; the lines stay on the bare floor; rails and chain come through them; the lines fade; then men and cars. So the lines of 1913 never lie over men of 1914, and the floor itself is seen to change. The sentence says "after months of trying", so that nobody takes the dissolve for one night.
+
+### D364: true speed of the chain is too slow to be seen at once (2026-12-27)
+
+3 cm/s is hardly a movement in the picture. After the jolt the plant runs faster until the car is at the man and at the pace of life while his hands work (the pace after that: D369). A small clock without a number turns while time is faster. While the plant rests, the men's hands go on breathing and moving (`calm.behind` below nought).
+
+### D365: his errand and the visitor's walk are one piece of the simulation (2026-12-28)
+
+**1913, w38.** From second 706 he takes a wheel, carries it round to the front of car 2115 and sets it on; then its fellow; then he walks some 40 m down the aisle to his next car, 2122, near which the later scenes stand. Nothing is invented and no second is left out: time is passed over twice, under a dissolve (D377).
+**The visitor** walks with his own keys, half as fast again as usual, for the man is in a hurry. Who presses nothing for 1.2 s is taken along (`story/walk.ts`) on a way found by a search over all ways (`story/way.ts`, `tools/story_way/`): the plant is always the same, so it can be chosen beforehand where the man is hidden as seldom and as shortly as can be, no column or head comes near, and the two stay together. He still gives way to heads and goes round columns, for a visitor may join from anywhere. Walking keys do not end the story in this scene or the next. His own way is written down only while he walks.
+**Fixed beats** (`core/beat.ts`). Men step out of each other's way, so where they are later depends on the steps in which they are moved and on how they stood at the start: film and reckoning had him up to 4 m apart, and a way chosen for one did not hold for the other. In his scenes everybody therefore starts afresh and is moved in the same steps everywhere, and the pictures between are blended. Film and reckoning now agree to 0.1 m. Nobody makes room for the visitor while he is on the chosen way. The headless plant must be brought to the start exactly as the page does it (`Plant.seekPage`): a rounding of the clock there was enough to send other men elsewhere a minute later. With it, page and reckoning agree to 0.01 m for every man in all 588 pictures compared; before, the way was chosen for a hall that no visitor saw. Reckoned from the recording: on the walk he is out of sight for 0.3 s once, just before the dissolve to the car.
+
+### D366: time run fast is a long exposure (2026-12-28)
+
+**Cause.** At 50 times life a man is at another place in every picture: he blinks.
+**Decision.** While time runs fast the shutter stays open for up to 0.3 s (`Pipeline.shutter`): each picture is laid over the ones before. Whoever moves leaves a soft trail, what stands stays sharp. Only while the eye rests (test). The sign says "time runs faster" and no hour; the small clock of D364 is gone, for viewers read hours off it. Without the pipeline (WebGL2) there are no trails.
+
+### D367: whose path is whose (2026-12-28)
+
+The man's line is pale gold, the visitor's blue, both 1.7 times as wide and, where lines cross, stronger than all others, which are orange at half strength and come seconds later. They stay until the hall is empty. The hall goes dim only when all have joined.
+
+### D368: the picture from above is the same measurement in both years (2026-12-28)
+
+Same place of the eye, no cars' lines, the same length of the plant's time (`SPAN`, reckoned from the scenes, held by a test) **and the same kinds of men**. In 1913 it begins with the first step of the walk and ends when the hall empties; in 1914 it ends when the lines go again. The stretch of 1914 is thus given by the scene, not picked for its look.
+
+**Correction.** The first version drew all men. Who there is in the simulation:
+
+| | drawn |
+|---|---|
+| 1913, gangs that build | yes |
+| 1913, crew with hand trucks, stock to the cars (`chassis.A.carriers`) | **no longer** |
+| 1914, men of the 45 operations | yes |
+
+How far they walk and how many are at work is not written down before the holdout judgement.
+
+The crew with hand trucks is left out, for 1914 has nobody of its kind in the simulation (parts are simply there); men mark it by `brings`. **What stays in:** men of a gang fetch parts of their car from the kit beside it and take finished cars out, and some of 1914 fetch tank, dash, radiator and muffler from the table at their back: both build and fetch, and that is the point of history. The tangle of 1913 is thinner than before and still a tangle. The words of both pictures say that only the men who build the cars are drawn. The crew is still seen in the hall of 1913, without lines. Only the story does so; the button "paths of light" in the free walk still shows everybody.
+Before and after: `renders/dev/story/d368_1913_before.jpg`, `d368_1913_after.jpg`, `d368_1914_before.jpg`, `d368_1914_after.jpg`. The visitor's own line exists only in 1913.
+
+### D369: the rhythm of the line (2026-12-28)
+
+First car: 4.4 s at his hands at the pace of life. Second: 2.8 s. Then one short sweep over the cars that follow, and a dissolve to the place of D368. All lengths are choices. D364 holds for the jolt and the resting line.
+
+### D377: the walk is short; what is passed over goes under a dissolve (2026-12-28)
+
+Behind him for 6.4 s, then a dissolve to his arrival at the next car. The plant runs on unseen behind the held picture (`unseen`, 0.4 s) and nothing in it is left out or changed. The part of the way shown was chosen by the search of D365, which now also charges for anybody standing between or beside the two: he is the nearest man, in the middle, when "Walk with him" appears.
+In the live page the worker cannot play 43 s of the plant in 0.4 s: he was up to 17 m behind and ran to catch up. The states are now fetched beforehand, one with every fourth picture (`simhost.ts`), and the held picture stands until the plant has arrived.
+
+### D378: the blue line only for a way of one's own (2026-12-28)
+
+It is drawn only after the visitor has walked with his own keys, and then the page says "Blue is your own way." Never in a film.
+
+### D379: one wheel, seen whole (2026-12-28)
+
+**Cause.** The wheel seemed to appear on the car: the old eye looked along the wheel's movement with the man before the axle, and time sped up as soon as it was on. The motion itself was right. **Decision.** The eye stands beside the line and looks along it: hands on the tyre, the lift, the axle end, and the car goes on with the wheel. No choreography was touched. While time runs fast, whoever passes the resting eye nearer than 1.15 m is not drawn (he fetches the second wheel right there and filled the picture for half a second).
+
+### D380: the tangle comes back for a moment (2026-12-28)
+
+Over the empty floor of 1914 the lines of 1913 return for 3 s, labelled by year, and go again. Only over an empty hall (test). No numbers, and nobody says which is faster.
+
+### D381: films show no keys (2026-12-28)
+
+`?keys=0` hides all key hints; `tools/stage_shot.ts --story` sets it, `--keys` brings them back. The live page keeps them.

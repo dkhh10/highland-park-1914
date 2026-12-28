@@ -39,8 +39,16 @@ export const overlay = {
   /** Seconds of simulated time drawn since the beginning. */
   drawn: 0,
   uShown: uniform(0),
+  /** How far the hall goes dim for them; as much as they are shown, unless the story says otherwise. */
+  uDusk: uniform(0) as { value: number },
+  /** The story: where the visitor himself walks, for his own line; null: he draws none. */
+  you: null as { x: number; z: number } | null,
+  /** Draw everything once, whether there is anything to see or not: before the visitor walks in, so that nothing is built when the first line appears. */
+  rehearse: false,
   /** What is shown of the one, of his gang, of all others. */
   uPart: [uniform(1), uniform(0), uniform(0)] as { value: number }[],
+  /** The story (story/): no lines of cars; the lines of this year stay as they are while the other one is shown; how much paler, and so brighter, than the others the line of the one is. */
+  cars: true, /** Only the men who build the cars: not the crew that only brings stock, which 1914 does not have in the simulation (D368). */ builders: false, kept: null as Year | null, /** The lines of the other year over those of this one, 0..1. */ back: 0, uOne: uniform(0) as { value: number }, /** So many times as wide are all lines. */ uBold: uniform(1) as { value: number },
   /** Depth of the scene, render size, for hiding lines behind things; null when there is no pipeline (WebGL2). */
   depth: null as any,
   uDepthSize: uniform(new THREE.Vector2(1, 1)),
@@ -51,7 +59,7 @@ export const overlay = {
   ease(dt: number, y: Year, paused = false): void {
     const k = dt / (this.on ? 0.8 : 0.7);
     this.shown = Math.max(0, Math.min(1, this.shown + (this.on ? k : -k)));
-    this.uShown.value = this.shown * this.shown * (3 - 2 * this.shown);
+    this.uDusk.value = this.uShown.value = this.shown * this.shown * (3 - 2 * this.shown);
     if (this.on && !paused) this.t += dt;
     [STORY[y].gang, STORY[y].hall].forEach((from, i) => { if (this.t >= from) this.uPart[i + 1].value = Math.min(1, this.uPart[i + 1].value + dt / 0.8); });
   },

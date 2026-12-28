@@ -133,6 +133,10 @@ export class Pipeline {
   private tKeep: any; private tHeld: any; private tNew: any;
   private readonly h = { amount: uniform(0), far: uniform(0), z0: uniform(0), turn: uniform(new THREE.Matrix4()) };
   private readonly heldView = new THREE.Matrix4();
+  /** Long exposure (`shutter`): the light gathered so far, two in turn; made when first wanted. */
+  private gathered: THREE.RenderTarget[] | null = null; private gather = 0; private opened = false; private tPast: any; private tFresh: any; private readonly uShare = uniform(1);
+  /** Seconds the shutter stays open: whoever moves meanwhile leaves a soft trail, whoever is gone fades, and what stands still stays sharp. 0: off. Only for an eye at rest. */
+  shutter = 0;
   private readonly eyeRT = [rt("eye a", THREE.FloatType, THREE.RGBAFormat, false), rt("eye b", THREE.FloatType, THREE.RGBAFormat, false)];
 
   // uniforms
@@ -142,7 +146,7 @@ export class Pipeline {
     reset: uniform(1), steps: uniform(18, "int"), litOld: uniform(new THREE.Vector2()), outOld: uniform(new THREE.Vector2()), ssrOld: uniform(new THREE.Vector2()), air: uniform(0), walks: uniform(0), dt: uniform(1 / 60), sun: uniform(new THREE.Color()), aoOn: uniform(1), ssrOn: uniform(1), shaftOn: uniform(1), bloomOn: uniform(1), lensOn: uniform(1),
   };
   private readonly texel = uniform(new THREE.Vector2());
-  private m!: Record<"ao" | "ssr" | "shafts" | "lit" | "down" | "down0" | "down0t" | "up" | "eye" | "final" | "finalt" | "taa" | "near" | "fit" | "fit2" | "keep" | "mixed", THREE.NodeMaterial>;
+  private m!: Record<"ao" | "ssr" | "shafts" | "lit" | "down" | "down0" | "down0t" | "up" | "eye" | "final" | "finalt" | "taa" | "near" | "fit" | "fit2" | "keep" | "mixed" | "open", THREE.NodeMaterial>;
   private tHist: any; private tFromOld: any; private tMean: any; private tSpread: any; private tFrom: any; private tSsr: any; private tSsrOld: any; private tLit: any; private tOld: any; private tEye: any; private tDown: any; private tUpSmall: any; private tUpBig: any; private tFinal: any; private tEyeNow: any; private tMeter: any; private tFit: any; private tFit2: any; private tNear: any; private tTrace: any;
 
   constructor(readonly scene: THREE.Scene, readonly camera: THREE.PerspectiveCamera, readonly sun: StageSun, readonly o: PipelineOptions, forceWebGL: boolean) {
@@ -499,6 +503,8 @@ export class Pipeline {
     // ---------------------------------------------------------- the change of year
     this.tKeep = texture(this.hist[0].texture); this.tHeld = texture(this.hist[0].texture); this.tNew = texture(this.hist[0].texture);
     const keep = Fn(() => this.tKeep.sample(uv()).level(0))();
+    this.tPast = texture(this.hist[0].texture); this.tFresh = texture(this.hist[0].texture);
+    const open = Fn(() => vec4(mix(this.tPast.sample(uv()).level(0).rgb, this.tFresh.sample(uv()).level(0).rgb, this.uShare as any), 1))();
     const mixed = Fn(() => {
       const p = uv(), now = this.tNew.sample(p).level(0).toVar();
       // the held picture stays where it was in the room when the visitor turns his head
@@ -514,7 +520,7 @@ export class Pipeline {
     // with the light traces the hall goes to dusk; their light is given after exposure, so it is divided by the eye's here
     this.traceRT = rt("light traces"); this.tTrace = texture(this.traceRT.texture);
     this.tEyeNow = texture(this.eyeRT[0].texture);
-    const dusk = mix(vec3(1), vec3(0.52, 0.55, 0.62), overlay.uShown), over = (c: any, t: any, k: any) => c.mul(dusk).mul(t.a.oneMinus()).add(t.rgb.mul(0.8).div(k)); // the thread of a line covers in part what it lies on, its light only adds
+    const dusk = mix(vec3(1), vec3(0.52, 0.55, 0.62), overlay.uDusk as any), over = (c: any, t: any, k: any) => c.mul(dusk).mul(t.a.oneMinus()).add(t.rgb.mul(0.8).div(k)); // the thread of a line covers in part what it lies on, its light only adds
     const down = (first: boolean, traced = false) => Fn(() => {
       const k = traced ? this.tEye.load(ivec2(0)).r.max(0.5).toVar() : null;
       const p = uv(), o = this.texel, t = (x: number, y: number) => { const q = p.add(vec2(x, y).mul(o)), c = this.tDown.sample(q).rgb; return traced ? over(c, this.tTrace.sample(q), k) : c; };
@@ -585,7 +591,7 @@ export class Pipeline {
       return vec4(s.add(g.mul(mix(float(1 / 255), float(0.016).mul(s.oneMinus().mul(0.6).add(0.4)), u.lensOn))), 1);
     })();
 
-    this.m = { keep: quad(keep, "year change"), mixed: quad(mixed, "year change"), ao: quad(ao, "contact occlusion"), ssr: quad(ssr, "floor reflection"), shafts: quad(shafts, "haze and shafts"), lit: quad(lit, "combine"), taa: quad(taa, "temporal upscaling"), near: quad(near9, "temporal upscaling"), fit: quad(fit, "local exposure"), fit2: quad(fit2, "local exposure"), down0: quad(down(true), "bloom"), down: quad(down(false), "bloom"), up: quad(up, "bloom"), eye: quad(eye, "exposure"), final: quad(final(false), "curve and lens"), finalt: quad(final(true), "curve and lens"), down0t: quad(down(true, true), "bloom") };
+    this.m = { keep: quad(keep, "year change"), mixed: quad(mixed, "year change"), open: quad(open, "long exposure"), ao: quad(ao, "contact occlusion"), ssr: quad(ssr, "floor reflection"), shafts: quad(shafts, "haze and shafts"), lit: quad(lit, "combine"), taa: quad(taa, "temporal upscaling"), near: quad(near9, "temporal upscaling"), fit: quad(fit, "local exposure"), fit2: quad(fit2, "local exposure"), down0: quad(down(true), "bloom"), down: quad(down(false), "bloom"), up: quad(up, "bloom"), eye: quad(eye, "exposure"), final: quad(final(false), "curve and lens"), finalt: quad(final(true), "curve and lens"), down0t: quad(down(true, true), "bloom") };
     this.maskAt = (view: any) => Fn(() => { // nothing where something of the hall or a car stands before him
       const z = view.z, at = ivec2(floor(screenCoordinate.xy.div(u.out).mul(u.size).sub(u.jitter)).clamp(vec2(0), u.size.sub(1)));
       return vec4(step(viewZ(tDepth.load(at).r), z.add(0.03).sub(z.mul(0.01))), 0, 0, 1);
@@ -775,6 +781,11 @@ export class Pipeline {
       this.tHeld.value = this.heldRT!.texture; this.tNew.value = shown.texture;
       this.pass(this.m.mixed, (shown = this.mixRT!));
     }
+    if (this.shutter > 0.004) {
+      this.gathered ??= [rt("exposure a"), rt("exposure b")]; const g = this.gathered[(this.gather ^= 1)], was = this.gathered[this.gather ^ 1], fresh = !this.opened || was.width !== this.out.x || was.height !== this.out.y;
+      g.setSize(this.out.x, this.out.y); this.tPast.value = was.texture; this.tFresh.value = shown.texture; /* never the same texture for both, or three.js makes one of the two for good */ this.uShare.value = fresh ? 1 : 1 - Math.exp(-Math.min(dt, 0.1) / this.shutter);
+      this.pass(this.m.open, g); shown = g; this.opened = true;
+    } else this.opened = false;
     this.lastShown = shown.texture;
     const traced = overlay.shown > 0;
     if (traced) {

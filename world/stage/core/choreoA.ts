@@ -730,6 +730,7 @@ export class ChoreoA {
     for (const r of this.runs) r.men.forEach((m, i) => goals.set(m, this.carrierGoal(r, i, t)));
     let free = 0;
     for (const c of F.carriers) {
+      this.agents.get(c.worker)!.pose.brings = true;
       if (goals.has(c.worker)) continue;
       const k = free++;
       goals.set(c.worker, { key: `free:${k}`, x: wx(746.5 + (k % 40) * 1.8), z: wz(116.4) - Math.floor(k / 40) * 0.6, heading: num(c.worker) * 6 - 3, action: "wait", reach: "waist", op: null, progress: -1, target: null, carrying: null });
