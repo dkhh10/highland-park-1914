@@ -18,7 +18,7 @@ import { LEG_BONES, LEGS } from "../world/stage/men/palm";
 const [year = "1914", seconds = "120", part = "."] = process.argv.slice(2), PART = new RegExp(part), file = readFileSync(resolve(import.meta.dirname, "../assets/stage/men/crowd.bin")), real = globalThis.fetch; globalThis.fetch = (async () => new Response(file)) as typeof fetch;
 const T = () => new THREE.DataArrayTexture(new Uint8Array(4), 1, 1, 1), men = createModule(async () => Crowd.load("crowd.bin", { head: T(), headN: T(), arm: T(), armN: T(), mac: T(), mac2: T(), fabrics: T() } as never, looksFor, 620, 1));
 await men.init({ camera: new THREE.PerspectiveCamera(55, 1.6, 0.05, 400), scene: new THREE.Scene(), sun: { direction: new THREE.Vector3(0.5, 0.6, -0.6).normalize() }, renderer: { backend: { isWebGPUBackend: true } }, assetUrl: (p: string) => p, gap() {} } as never); globalThis.fetch = real; men.dev.all = true; const WALK = year === "walk"; let state = WALK ? "" : year; if (!WALK) men.setYear(year as "1913");
-const HIGH = 0.06, Y = men.dev.crowd, st = Y.stride * 4, P = Y.h.bones * 12 + 44; type Bout = { s: number; most: number; off: number; from: number; clip: string };
+const HIGH = 0.06, Y = men.dev.crowd, st = Y.stride * 4, P = Y.h.bones * 12 + 40; type Bout = { s: number; most: number; off: number; from: number; clip: string };
 const last = new Map<string, { x: number; z: number; l: number[][]; b: Bout | null; foot: number }>(), done: (Bout & { id: string })[] = []; let t0 = -1, was = 0, off = 0, walked = 0;
 const end = (id: string, a: { b: Bout | null }) => { if (a.b && a.b.s > 0.1) done.push({ ...a.b, id }); a.b = null; };
 const each = (f: StageFrame, sees: (x: number, z: number) => boolean, at_: number | null) => {

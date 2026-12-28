@@ -16,7 +16,7 @@ function gaits(year: Year, from: number, secs: number, of: RegExp): { mid: numbe
   for (let i = 0; i < secs * 30; i++) {
     const f = plant.step(dt); men.men.update({ ...f, dt, speed: 1, paused: false } as StageFrame); const D = crowd.data;
     for (const p of f.men) {
-      const m = men.men.dev.slotOf(p.id); if (!m || !of.test(m.clip) || p.speed < 0.8) continue; const o = m.slot * crowd.stride * 4, t = o + crowd.h.bones * 12 + 44, P = (b: number, v: V3) => at(D, o + b * 12, v);
+      const m = men.men.dev.slotOf(p.id); if (!m || !of.test(m.clip) || p.speed < 0.8) continue; const o = m.slot * crowd.stride * 4, t = o + crowd.h.bones * 12 + 40, P = (b: number, v: V3) => at(D, o + b * 12, v);
       const legs = (["L", "R"] as const).map((k) => { const g = LEGS[m.body][k], B = LEG_BONES[k], hip = P(B.thigh, g.hip), knee = P(B.thigh, g.knee), ankle = P(B.foot, g.ankle), heel = P(B.foot, g.heel), ball = P(B.toe, g.ball), a = sub(knee, hip), b = sub(ankle, knee); return { hip, ankle, bend: (Math.acos(Math.min(1, dot(a, b) / len(a) / len(b))) * 180) / Math.PI, sole: [heel[0] + D[t], heel[2] + D[t + 2], ball[0] + D[t], ball[2] + D[t + 2]] }; });
       const w = was.get(p.id); was.set(p.id, { i, sole: legs.map((l) => l.sole) }); if (!w || w.i !== i - 1) continue;
       const v = legs.map((l, k) => Math.min(Math.hypot(l.sole[0] - w.sole[k][0], l.sole[1] - w.sole[k][1]), Math.hypot(l.sole[2] - w.sole[k][2], l.sole[3] - w.sole[k][3])) / dt), b = v[0] < v[1] ? 0 : 1; slide.push(v[b]);

@@ -65,14 +65,14 @@ export class CrowdMaterial extends THREE.MeshStandardNodeMaterial {
     // flat number (man, part, material) travel; what is constant over a man or a material is read again in the pixel.
     const vNa = varying(vec4(0), "vManN") as N, vUv = varying(vec4(0), "vManUv") as N, vKey = (varying(uint(0), "vManKey") as N).setInterpolation("flat", "either");
     const vSee = varying(float(1), "vManSee") as N;   // how free the way to the windows is, 0 to 1; under 0: not reckoned, the occlusion stands for it
-    const wC = b.bones * 3, wP = wC + KC / 4 + KF / 4;
+    const wC = b.bones * 3, wP = wC + KC / 4 + 2, more = uint(KC + 8);   // face weights 8 to 11 lie behind the six rows from the place on (crowd.ts)
     this.positionNode = Fn(() => {
       const base = inst.x.mul(uint(b.stride)).toVar(), old = inst.y.mul(uint(b.stride)).toVar(), row = inst.z.mul(uint(TABLE.stride)).toVar(), T0 = tab.element(row).toVar(), T3 = tab.element(row.add(3)).toVar();
       const p = aPos.xyz.mul(T0.x).toVar(), q = p.toVar(), n = aNrm.xyz.toVar(), ao = aNrm.w.toVar(), vi = vertexIndex.sub(uint(T0.y)).toVar();
       if (!shadow) If(inst.w.greaterThan(uint(0)).and(vi.lessThan(uint(T0.z))), () => {
         const K = uint(T3.x).toVar(), w0 = uint(T3.y).toVar(), b0 = uint(T0.w).add(vi.mul(K).mul(2)).toVar();
         Loop({ start: uint(0), end: inst.w, type: "uint", condition: "<" }, ({ i }: any) => {
-          const at = b0.add(uint(i).mul(2)).toVar(), s = tab.element(row.add(TABLE.scale).add(uint(i))).toVar(), k = w0.add(uint(i)).toVar(), r = k.div(4).add(wC).toVar(), m = k.mod(4).toVar();
+          const at = b0.add(uint(i).mul(2)).toVar(), s = tab.element(row.add(TABLE.scale).add(uint(i))).toVar(), k = w0.add(uint(i)).toVar(), r = k.div(4).add(wC).add(k.greaterThanEqual(more).select(uint(6), uint(0))).toVar(), m = k.mod(4).toVar();
           const w = pal.element(base.add(r)).element(m).toVar(), wp = pal.element(old.add(r)).element(m);
           const d = (unpackSnorm4x8 as N)(basis.element(at)).toVar(), e = (unpackSnorm4x8 as N)(basis.element(at.add(1)));
           p.addAssign(d.xyz.mul(s.x.mul(w))); q.addAssign(d.xyz.mul(s.x.mul(wp))); ao.addAssign(d.w.mul(s.z.mul(w))); n.addAssign(e.xyz.mul(s.y.mul(w)));
