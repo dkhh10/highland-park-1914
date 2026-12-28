@@ -41,6 +41,8 @@ export function componentOf(part: string): string {
 }
 const GROUPS_OF: Record<string, string[]> = { front_axle: ["front_axle"], rear_axle: ["rear_axle"], frame: ["frame", "brackets", "springs"], motor: ["motor"], dash: ["dash"], radiator: ["radiator"], tank: ["tank"], muffler: ["muffler"] };
 
+/** What comes with a part from the first on, as in 1914 on the slides: its hoses hang on the radiator, its straps and pipe on the tank. */
+const WITH: Record<string, string[]> = { radiator: ["hoses"], tank: ["tank_fit"] };
 export class Loads {
   constructor(readonly parts: Map<string, Part>) {}
   private rests = new Map<string, { m: THREE.Matrix4; h: number }>();
@@ -59,7 +61,7 @@ export class Loads {
   }
   private group(groups: string[], p: THREE.Matrix4, rx = 0, ry = 0, rz = 0): Item[] {
     const m = p.multiply(this.rest(groups, rx, ry, rz).m);
-    return groups.map((g) => [g, m]);
+    return [...groups, ...(WITH[groups[0]] ?? [])].map((g) => [g, m]);
   }
   /**
    * Unit i of a component as it lies in its place. "kit": beside a stand; "truck": on the deck of a hand truck;

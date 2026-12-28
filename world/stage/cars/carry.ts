@@ -38,8 +38,10 @@ const LIFT = CARRY.up, FIT = 1300;
 const LIFTS: Record<string, number> = { dash: 1700 };
 /** A dash comes with its wheel to the rear, so the man on the right of the car turns it half round: more time (ms). */
 const FITS: Record<string, number> = { dash: 2200 };
-/** These come with their part but were never in anybody's hands: they show when it sits. */
+/** They hang on their part (radiator, tank) and go its way. */
 const EXTRA = new Set(["hoses", "tank_fit"]);
+/** 1914: small pieces that no table of grips has in a man's hands: each shows when the visitor does not see its place, or under the hands of a man who works there (F185); after so long (simulated ms, estimate) it is there all the same. */
+const SMALL = new Set(["front_guards", "pans", "muffler", "brackets"]), WAITS = 120000, /** m from his work point to the piece */ UNDER = 0.25;
 /** So long at most a part that had no hands lies beside the car in full view (simulated ms, estimate); it ends sooner when the car gets its next part. */
 const LIE = 120000;
 
@@ -65,7 +67,7 @@ export class Carry {
   /** First frame after a jump: who holds something has held it for a while. */
   private fresh = true;
   constructor(private readonly parts: Map<string, Part>, private readonly plant: Plant, private readonly put: Put) {}
-  forget(): void { this.held.clear(); this.going.clear(); this.lies.clear(); this.had.clear(); this.mine.clear(); this.led.clear(); this.fresh = true; }
+  forget(): void { this.held.clear(); this.going.clear(); this.lies.clear(); this.had.clear(); this.mine.clear(); this.led.clear(); this.small.clear(); this.fresh = true; }
 
   /** From A to B along the way of the part's middle; the shapes' origin is a metre away from it. */
   private between(a: THREE.Matrix4, b: THREE.Matrix4, e: number, c: THREE.Vector3, arc = 0): THREE.Matrix4 {
@@ -115,7 +117,7 @@ export class Carry {
       if (k) { k.x += m.x; k.z += m.z; k.n++; } else crews.set(key, { comp, car, x: m.x, z: m.z, n: 1, h: m.heading, size: sizeOf(numberOf(m.id)) });
     }
     for (const [key, c] of crews) {
-      const groups = FITTED[c.comp].filter((g) => !EXTRA.has(g)), mid = this.parts.get(groups[0])!.centre, alone = c.n === 1;
+      const groups = FITTED[c.comp], mid = this.parts.get(groups[0])!.centre, alone = c.n === 1;
       const x = c.x / c.n + (alone ? Math.sin(c.h) * REACH : 0), z = c.z / c.n + (alone ? Math.cos(c.h) * REACH : 0);
       let H = this.held.get(key);
       const fresh = !H || H.f !== this.n - 1;
@@ -176,6 +178,7 @@ export class Carry {
       // the operation was too short for his hands (D108: its time stays): nothing flies. It lies at the car until nobody sees the two places or men stand before them (D259)
       else if (f.year === "1913" && !EXTRA.has(g)) { if (g === FITTED[comp][0]) this.missed.push({ car: c.id, comp, x: c.x, z: c.z }); const k = this.kit(comp, c, g); if (k) this.lies.set(key, { at: k, t0: f.t }); }
     }
+    if (f.year === "1914" && this.waits(f, c, g, home, !!before && !before.has(g) && !this.lies.has(key) && !this.going.has(key))) return null;
     // the first piece of a component decides for the others (the frame for its brackets and springs): GROUPS has it first
     const lead = comp ? `${c.id}/${FITTED[comp][0]}` : key, l = this.lies.get(lead);
     if (l && lead === key) {
@@ -189,7 +192,18 @@ export class Carry {
     if (!w) return home;
     const k = (f.t - w.t0) / w.ms;
     if (k >= 1 || k < 0) { this.going.delete(key); return home; }
-    return EXTRA.has(g) ? null : this.between(w.from, home, ease(k), this.parts.get(g)!.centre, w.arc);
+    return this.between(w.from, home, ease(k), this.parts.get(EXTRA.has(g) ? FITTED[comp][0] : g)!.centre, w.arc);
+  }
+  private readonly small = new Map<string, number>();
+  /** Has this small piece still to wait? `comes`: it is new on this car in this picture. */
+  waits(f: StageFrame, c: CarPose, g: string, at: THREE.Matrix4, comes: boolean): boolean {
+    if (!SMALL.has(g) || f.dt * f.speed >= 1) return false; const key = `${c.id}/${g}`;
+    if (comes && !this.small.has(key)) this.small.set(key, f.t); const t = this.small.get(key); if (t === undefined || t < 0) return false;
+    if (f.t - t < WAITS && !this.plant.hidden([[g, at]]) && !this.touched(f, g, at)) return true;
+    this.small.set(key, -1); return false;
+  }
+  private touched(f: StageFrame, g: string, at: THREE.Matrix4): boolean {
+    const b = boxOf(this.parts.get(g)!), inv = O.copy(at).invert(); return f.men.some((m) => m.action === "work" && !!m.target && Math.hypot(m.x - at.elements[12], m.z - at.elements[14]) < 3 && b.distanceToPoint(P0.set(...m.target).applyMatrix4(inv)) < UNDER);
   }
   /** Call after the groups of a car: what it has now. */
   seen(id: number, has: ReadonlySet<string>): void { this.had.set(id, has); }
