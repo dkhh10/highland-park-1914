@@ -43,7 +43,8 @@ All 29 stations of 1913 and 14 of 1914. Source ids: `docs/sources.md`; `magneto.
 | Chain, its dogs, the run that comes back below, sprockets at both ends | D010; both ends turn with the chain's speed |
 | Tone of magnets, chain and wood; bounced light in the dark half | set by eye (D409, D410) |
 | The line of light round one wheel (key C) | a mark for the visitor, not a thing of the plant (D436) |
-| Which wheel is followed, and which seconds run faster | chosen; the way, men and times are the simulation's (D434, D435) |
+| Which wheel is shown, from where, and how fast time runs (2.5 times near the chain, 8 times from above) | chosen; the way, men and times are the simulation's (D442, D443) |
+| Bare chain between two wheels in 1914 | the gap is the simulation's; that wheels are pushed by a dog of the chain is an estimate (D010) |
 | Loudness of every sound | D411; the moments are those of the simulation |
 | Dress and faces | the hall's crowd |
 

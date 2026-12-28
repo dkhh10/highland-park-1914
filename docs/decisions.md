@@ -10655,3 +10655,17 @@ Same side, distance, height over the rails, angle and length at every second. Wh
 ### D436: a line of light round the wheel (2026-12-28)
 
 The wheels all look alike. A thin line of light lies round the one that is followed; it is in the room, so that hands cover it. It is a mark for the visitor, like "your car" in the hall, and not a thing of 1913 or 1914 (`estimate` in every measure). A start is worked out in pieces behind the held picture (`WheelWalk.begin`): all men in one made a picture of half a second. The same happens at every change of pace (`Crew.step` changes for all men at once), which is for the crew's builder to spread.
+
+### D442: the scene shows what moves the wheel, from an eye that stands still (2026-12-28)
+
+The followed wheel (D434, D435) did not work: a fresh viewer believed that in 1914 too hands move the wheels, and saw no chain. An eye that glides along hides the motion it should show. New (`world/stage/magneto/wheel.ts`): each year has two standing pictures and one rise between them. Near: a man's hand pushes the wheel (1913); a bare piece of the chain with the dog that pushes the next wheel, no hand near (1914). From above: the row beside men, rails and posts, at one pace of 8 for 10.4 s. Tried as a rough film and not taken: one fixed picture along the line from its driven end. There the gears are seen, but the wheels move towards the eye and hardly show it, and in 1913 almost no wheel lies there. The dog and the spacing of the wheels stay estimates (D010); that a chain pulls is sourced (S001).
+
+
+### D443: the same picture, one bay apart (2026-12-28)
+
+The two lines are not equally long. The row of 1913 is seen exactly one bay of the building (20 ft) further back than that of 1914, so columns, windows and floor lie the same in both. Chosen for what can be seen there: in 1913 a stretch where the men push at the same moment, in 1914 one where the simulation leaves a gap of 0.62 m between two wheels, so that the chain is bare, and no man touches either of the two for 28 s. Near the chain time runs 2.5 times as fast, with the sign: at the pace of life it goes 7 cm in 4 s. Of the words one sentence a year stays; the picture has to say the rest. This replaces D434 (which wheel, which moments) and D435 (same rule for a gliding eye); D436 (the line of light) stays, a little stronger.
+
+
+### D444: one pace for the crew, even steps for the clock (2026-12-28)
+
+`Crew.step()` picks the time between two worked-out postures from the time between two pictures. Each change of pace, and each late picture while time ran fast, therefore worked out all men anew in one picture (250 to 667 ms). A scene that leads the room (`Room.led`) now gives the crew one fixed pace, and the men seen from above are taken as further away; the scene's clock takes even steps (`Steady`). Cost: from above a posture is worked out every 0.8 s of the plant (0.1 s of the film) and the picture goes evenly between. The bodies glide instead of leaping, but a hand can be off its wheel for one or two pictures of a push; near men are still worked out for every picture. `crew.ts` was not changed.

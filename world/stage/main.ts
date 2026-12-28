@@ -165,7 +165,7 @@ const brief = matchMedia("(prefers-reduced-motion: reduce)").matches;
 let wantYear: Year | null = null;
 /** The key again while it changes: straight to the end. */
 function setYear(y: Year): void {
-  if (door.inside) return door.turn(y);
+  if (door.inside) return wheel.on ? wheel.other(y) : door.turn(y);
   if (change.running) change.start(y);
   else if (y !== year) { if (!keepStep(y)) wantYear = y; }
 }
@@ -296,8 +296,8 @@ const door = new Door({
   dark: (v) => { pipe.renderer.domElement.style.opacity = v ? String(1 - v) : ""; }, wait: (w) => inDark(() => w), draw: () => { pipe.render(1 / 60, true); return (pipe.renderer.backend as unknown as { device?: GPUDevice }).device?.queue.onSubmittedWorkDone() ?? Promise.resolve(); },
   year: (y) => { if (!door.inside) wheel.stop(); if (y !== year || !door.inside) applyYear(y); document.body.classList.toggle("in-room", door.inside); roomHint(y); }, words, sign: (text) => sign(text, text !== ""),
 });
-/** One wheel on its way (magneto/wheel.ts): C or the button; Space stays with a wheel in the other year; a step leaves it. */
-const wheel = new WheelWalk({ visitor, camera, room: () => door.room, hold: () => { stagehand.hold(); pipe.pinned = true; pipe.cut(); }, reveal: (a) => (a < 1 ? stagehand.reveal(a, 0) : door.moves || stagehand.release()), sign: (text) => sign(text, text !== ""), fov: () => usualFov(), changed: () => roomHint(year) });
+/** One wheel on its way (magneto/wheel.ts): C or the button; 1913, then 1914; Space: the same second of the other year; a step leaves it. */
+const wheel = new WheelWalk({ visitor, camera, room: () => door.room, hold: () => { stagehand.hold(); pipe.pinned = true; pipe.cut(); }, reveal: (a) => (a < 1 ? stagehand.reveal(a, 0) : door.moves || stagehand.release()), sign: (text) => sign(text, text !== ""), fov: () => usualFov(), changed: () => roomHint(year), turn: (y) => door.swap(y), words, shutter: (s) => { pipe.shutter = s; } });
 function roomHint(y: Year): void {
   hintOff(); const on = door.inside && KEYS, other = y === "1913" ? "seven months later" : "back to 1913"; $("hints").innerHTML = !on ? "" : wheel.on ? `<kbd>Space</kbd> ${other} &ensp; <kbd>W</kbd> walk on` : `<kbd>C</kbd> follow a wheel &ensp; <kbd>Space</kbd> ${other}`; if (on) $("hints").classList.add("on"); $("wheel").setAttribute("aria-pressed", String(wheel.on));
 }
@@ -305,7 +305,7 @@ function followOne(): void { if (!door.inside || door.moves || skipping || wheel
 function toRoom(y: Year = year): boolean { if (door.inside || door.moves || taken()) return false; follow.stop(); setTrace(false); setSpeed(0); visitor.fly = false; door.go(y); return true; }
 /** The room in place of the hall, with the visitor's own walk, clock, map and sound. */
 function showRoom(dt: number, still = false): void {
-  if (wheel.getting && door.moves) wheel.go(); const own = wheel.getting ? null : wheel.step(dt, paused); if (!still || own !== null) visitor.update(dt, camera, blockers(), entered ? door.room!.bodies() : []);
+  const own = wheel.getting ? null : wheel.step(dt, paused); if (!still || own !== null) visitor.update(dt, camera, blockers(), entered ? door.room!.bodies() : []);
   if (!wheel.getting) { door.update(dt, own ?? (paused ? 0 : SPEEDS[speedI])); wheel.after(); }
   for (const m of modules) if (m.id === "audio") { (m as unknown as { extra: unknown }).extra = (o: ScoreOut, ear: { x: number; z: number }) => door.inside && door.room!.sound(o, ear); m.update({ year, t: door.room!.t[year] * 1000, speed: door.pace, paused, dt, men: [], cars: [], trucks: [], piles: [], chains: [], events: [], finished: 0 }); }
   map.tick(dt); pipe.render(dt, paused); frameNo++;

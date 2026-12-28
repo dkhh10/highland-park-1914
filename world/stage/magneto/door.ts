@@ -48,6 +48,8 @@ export class Door {
     if (this.moves || !this.room || y === this.room.year) return; const { pipe } = this.h, r = this.room; this.fast(false);
     this.h.wait(r.ready().then(async () => { if (pipe.full) { pipe.hold(); pipe.pinned = true; } this.h.year(y); await r.turn(y); pipe.enter(r.scene); this.fade = 0; this.h.words(...SAYS[y], 7); }));
   }
+  /** The other year at once, behind a picture that somebody else holds (wheel.ts). */
+  async swap(y: Year): Promise<void> { const r = this.room!; await r.ready(); this.h.year(y); await r.turn(y); this.h.pipe.enter(r.scene); }
   /** N: time runs faster for a while. */
   fast(on = this.hurry <= 0): void { this.hurry = on ? HURRY : 0; this.h.sign(on ? "time runs faster" : ""); }
   /** Before every picture. */

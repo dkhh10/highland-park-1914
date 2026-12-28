@@ -16,7 +16,7 @@ import { PLAN, UPPER, type State } from "./plan";
 import { ends, FEED, OUT } from "./stations";
 import { CHAIN, Stuff } from "./stuff";
 import { unpack } from "./tracks";
-import { halo } from "./wheel";
+import { halo, NOBODY } from "./wheel";
 
 export const STATE: Record<Year, State> = { "1913": "A", "1914": "B" };
 /** The room in the frame of the hall (m): layout.py. */
@@ -42,7 +42,7 @@ export interface Body { id: string; x: number; z: number; of?: string }
 export class Room {
   readonly scene = new THREE.Scene(); year: Year = "1913"; /** Seconds of the plant, in each year. */ readonly t: Record<Year, number> = { ...OPENS };
   /** The record of the plant ended and began again: the picture has jumped. */
-  jumped = false; private before = 0; private soft = false;
+  jumped = false; /** A scene leads (wheel.ts): from where the men are seen, and the pace (s a picture) for which their postures are worked out. */ led: { eye: { x: number; z: number }; pace: number; /** Time runs faster than life. */ fast: boolean } | null = null; private before = 0; private soft = false;
   private readonly hall = createHall(); private readonly lines: Partial<Record<Year, Promise<Line>>> = {}; private readonly now: Partial<Record<Year, Line>> = {};
   private constructor(private readonly c: StageContext, private readonly crowd: Crowd) {}
 
@@ -94,8 +94,8 @@ export class Room {
 
   /** `rate`: seconds of the plant to one of the visitor, 0 while it is paused. */
   update(dt: number, rate: number): void {
-    const l = this.now[this.year]!, e = this.c.camera.position; let t = this.t[this.year] + dt * rate; this.jumped = false; if (t > SHOWN[STATE[this.year]][1] - 3) { t = OPENS[this.year]; this.jumped = true; l.crew.cut(); } this.before = this.jumped ? t : this.t[this.year]; this.soft = rate > 1.5; this.t[this.year] = t;
-    const f = this.heads(); l.crew.fast = this.soft; l.crew.hidden = (k) => Math.hypot(f[k][0] - e.x, f[k][1] - e.z) < 0.42 && e.y < 2; l.crew.pose(t, e); l.stuff.show(t, l.crew.men.map((m) => m.solved)); for (const w of l.wheels) w.o.rotation.z = (l.shop.track.speed * t * w.k) % (2 * Math.PI);
+    const l = this.now[this.year]!, e = this.c.camera.position; let t = this.t[this.year] + dt * rate; this.jumped = false; if (t > SHOWN[STATE[this.year]][1] - 3) { t = OPENS[this.year]; this.jumped = true; l.crew.cut(); } this.before = this.jumped ? t : this.t[this.year]; this.soft = this.led?.fast ?? rate > 1.5; this.t[this.year] = t;
+    const f = this.heads(); l.crew.fast = this.soft; l.crew.hidden = (k) => Math.hypot(f[k][0] - e.x, f[k][1] - e.z) < 0.42 && e.y < 2; const q = this.led; if (q) l.crew.pose(t - q.pace, q.eye, NOBODY); l.crew.pose(t, q?.eye ?? e); l.stuff.show(t, l.crew.men.map((m) => m.solved)); for (const w of l.wheels) w.o.rotation.z = (l.shop.track.speed * t * w.k) % (2 * Math.PI);
     this.hall.update({ year: this.year } as never);
   }
   /** The sounds of this picture, for the engine of the page. */
