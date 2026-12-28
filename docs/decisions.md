@@ -10467,7 +10467,7 @@ After the tangle men, cars and parts fade; the lines stay on the bare floor; rai
 ### D365: his errand and the visitor's walk are one piece of the simulation (2026-12-28)
 
 **1913, w38.** From second 706 he takes a wheel, carries it round to the front of car 2115 and sets it on; then its fellow; then he walks some 40 m down the aisle to his next car, 2122, near which the later scenes stand. Nothing is invented and no second is left out: while he does the second wheel time runs faster. So the story goes from his face to the ceiling without a cut.
-**The visitor** walks with his own keys, half as fast again as usual, for the man is in a hurry. Who presses nothing for 1.2 s is taken along, a metre behind the man and a metre to his left, and gives way to heads that come (`story/walk.ts`; the place was chosen by counting how long other men hide the hero). Walking keys do not end the story in this scene or the next. His own way is written down only while he walks.
+**The visitor** walks with his own keys, half as fast again as usual, for the man is in a hurry. Who presses nothing for 1.2 s is taken along, a metre behind the man and a metre to his left, gives way to heads that come and goes round columns (`story/walk.ts`; place and yielding were chosen by reckoning how long other men hide the hero and how near a head comes to the eye). Walking keys do not end the story in this scene or the next. His own way is written down only while he walks.
 
 ### D366: time run fast is a long exposure (2026-12-28)
 

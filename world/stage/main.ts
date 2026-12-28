@@ -13,7 +13,7 @@ import { setDetail } from "./core/detail";
 import { Visitor } from "./core/controls";
 import { Pipeline, makeSun, sunDirection, skin } from "./core/pipeline";
 import { clockAt, overlay } from "./core/overlay";
-import { HALL, START, START_LOOK as LOOK, WAIT_NOTE, ZONE_NOTE } from "./core/plan";
+import { COLUMN_X, COLUMN_Z, columnBox, HALL, START, START_LOOK as LOOK, WAIT_NOTE, ZONE_NOTE } from "./core/plan";
 import { SPEEDS, YearSim } from "./core/simhost";
 import { Guide, type Hint } from "./core/guide";
 import { OPENING, Tour, untilDrop } from "./core/tour";
@@ -349,7 +349,7 @@ function tellStory(): void {
 /** The visitor's own walk within the story: begins and ends with its scene. */
 function strolls(): void {
   const on = story.walks; if (on && story.s > 9) $("hints").classList.remove("on"); if (on === (stroll !== null)) return;
-  stroll = on ? new Walk(START.eye) : null; visitor.steady = !on; visitor.brisk = on ? 1.5 : 1; overlay.you = null; document.body.classList.toggle("strolls", on);
+  stroll = on ? new Walk(START.eye, COLUMN_X.flatMap((_, i) => COLUMN_Z.map((z) => columnBox(i, z).bare ?? columnBox(i, z)))) : null; visitor.steady = !on; visitor.brisk = on ? 1.5 : 1; overlay.you = null; document.body.classList.toggle("strolls", on);
   if (on) { $("hints").innerHTML = HINTS.walk; $("hints").classList.add("on"); } else hintOff();
 }
 /** Everything that goes on beside the plant's clock; before the frame is made. */
