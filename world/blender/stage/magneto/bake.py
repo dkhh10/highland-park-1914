@@ -25,7 +25,10 @@ PATHS = [("build/hall/bake", "build/magneto/bake"), ("assets/stage/hall/layout.j
 if "--pack" in sys.argv:
     sys.argv = [a for a in sys.argv if a != "--pack"]; os.makedirs(f"{ROOT}/assets/stage/magneto/light", exist_ok=True)
     Y = [LAY["y"][0] / FT + 20 * i for i in range(7)]
-    run("bake_pack.py", *PATHS, ("assets/stage/hall/light", "assets/stage/magneto/light"), ("(24, 6, 229)", f"(24, 6, {PLANES})"), ("[:, 2, 12:]", "[:, 2, 2:]"), ('D["planBoxes"]["westWall"]', "[]"))
+    # The tracer stops after a few bounces, and beyond the west windows lies more of the plant; the dark half gets a little of that back (estimate, D410): up to 1.9 times
+    # where next to nothing arrives, nothing where the windows light it.
+    LIFT = "* (1 + 1.1 * np.exp(-(%s @ LUM) / .05))[..., None]"
+    run("bake_pack.py", *PATHS, ("    Y = np.maximum(out @ LUM, 1e-5); rng", "    out = out " + LIFT % "out" + "; Y = np.maximum(out @ LUM, 1e-5); rng"), ("    P = [F[..., k, :]", "    m0 = F.mean(3); F = F " + LIFT % "m0" + "[..., None]; P = [F[..., k, :]"), ("assets/stage/hall/light", "assets/stage/magneto/light"), ("(24, 6, 229)", f"(24, 6, {PLANES})"), ("[:, 2, 12:]", "[:, 2, 2:]"), ('D["planBoxes"]["westWall"]', "[]"))
 elif "--splat" in sys.argv:
     import numpy as np
     from PIL import Image

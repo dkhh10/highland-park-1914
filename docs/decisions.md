@@ -10571,3 +10571,27 @@ Two rounds with a moving camera from the front did not convince: caps, and in 19
 ### D396: with the brace he works across the wheel (2026-12-28)
 
 On the bolts nearest to him the crank hand passed through his coat. Standing further off bent him 43 degrees to lay the tool down. He now works the four bolts on the far side of the wheel (`estimate`).
+
+### D407: the magneto room lies in the hall's own bays (2026-12-28)
+
+Where the flywheel magneto line stood is not known; its department on the plan is probable. The room is six bays of the same building (20 ft bays, 12 ft clear, windows on the east side), long enough for all 29 stations of 1913 and 14 of 1914. Line 12 ft from the windows, end walls, racks, benches and stock: `estimate`. The page says so.
+
+### D408: a place of its own, loaded when somebody goes there (2026-12-28)
+
+Own scene with its own light map and probes, made by the hall's unchanged scripts; kit, surfaces, sun, men, picture and keys are the hall's. The hall loads nothing of it. The simulation of the hall stands still meanwhile. The line shows 600 s written down from the magneto simulation (a test compares the file with the simulation), then the picture cuts back to the beginning.
+
+### D409: surfaces as they read in this light (2026-12-28)
+
+Magnets were near black and could not be told from the bolts between the fingers. Bare magnet steel is now mid grey, chain worn bright, wood as brown as the hall's planks. `estimate`, set by eye and by the hall's own wood colour, not by a photo.
+
+### D410: stand-ins and bounced light (2026-12-28)
+
+Operations for which no movement exists yet are shown by one that does: clamps are set like supports, their brass screws come with the clamp, loading and inspecting are hands on the rim. The dark west half gets up to 1.9 times the traced light where next to nothing arrives, none by the windows: the tracer ends after a few bounces. Both `estimate`.
+
+### D411: what is heard in the room (2026-12-28)
+
+Every sound is an event of the line at that moment: a part let go or taken, a turn of a crank, a wheel pushed on, a link on the sprocket. The blows are the hall's; loudness is an `estimate`. No sound is added for atmosphere.
+
+### D412: the chain is seen to pull (2026-12-28)
+
+A dog of the chain stands behind every wheel; the run that comes back below is shown too, and the sprockets at both ends turn with it. Chain and dogs remain estimates (D010).

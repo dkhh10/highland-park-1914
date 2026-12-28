@@ -292,7 +292,7 @@ function showMap(on = !map.open): void { if (!on || !taken()) map.toggle(on); }
 
 const door = new Door({
   pipe, scene, ctx: () => ctxOf, crowd: () => (modules.find((m) => m.id === "men") as unknown as { dev: { crowd: Crowd } }).dev.crowd, visitor,
-  dark: (v) => { pipe.renderer.domElement.style.opacity = v ? String(1 - v) : ""; }, wait: (w) => inDark(() => w),
+  dark: (v) => { pipe.renderer.domElement.style.opacity = v ? String(1 - v) : ""; }, wait: (w) => inDark(() => w), draw: () => { pipe.render(1 / 60, true); return (pipe.renderer.backend as unknown as { device?: GPUDevice }).device?.queue.onSubmittedWorkDone() ?? Promise.resolve(); },
   year: (y) => { if (y !== year) applyYear(y); else for (const m of modules) if (!door.inside) m.setYear(y); }, words, sign: (text) => sign(text, text !== ""),
 });
 function toRoom(y: Year = year): boolean { if (door.inside || door.moves || taken()) return false; follow.stop(); setTrace(false); setSpeed(0); visitor.fly = false; door.go(y); return true; }

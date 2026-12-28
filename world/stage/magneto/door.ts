@@ -10,7 +10,7 @@ import type { Room } from "./index";
 export interface DoorHost {
   pipe: Pipeline; scene: THREE.Scene; ctx(): StageContext; crowd(): Crowd; visitor: Visitor;
   /** How dark the picture is, 0..1. */ dark(v: number): void; /** The page waits for this, and draws nothing meanwhile. */ wait(work: Promise<unknown>): void;
-  /** The page is of this year now. */ year(y: Year): void; words(big: string, small: string, seconds: number): void; sign(text: string): void;
+  /** One picture, unseen. */ draw(): Promise<unknown>; /** The page is of this year now. */ year(y: Year): void; words(big: string, small: string, seconds: number): void; sign(text: string): void;
 }
 /** Seconds to dark and out of it; the change of year; how fast time runs with N, and for how many seconds of the plant (estimates). */
 const DIM = 0.45, FADE = 1.1, FAST = 8, HURRY = 75;
@@ -20,7 +20,7 @@ const SAYS: Record<Year, [string, string]> = {
 };
 export class Door {
   room: Room | null = null; inside = false; rate = 1;
-  private busy: { t: number; back: boolean; work: () => Promise<void>; done: boolean } | null = null; private fade = -1; private hurry = 0; private away: [number, number, number, number, number] | null = null; private last = 0;
+  private busy: { t: number; back: boolean; work: () => Promise<void>; done: boolean } | null = null; private fade = -1; private hurry = 0; private warmed = false; private away: [number, number, number, number, number] | null = null; private last = 0;
   constructor(private readonly h: DoorHost) {}
   /** Something is under way: no key, no walk. */
   get moves(): boolean { return this.busy !== null || this.fade >= 0; }
@@ -29,7 +29,7 @@ export class Door {
   go(y: Year, at?: { x: number; z: number; yaw: number; pitch: number }): void { this.through(() => this.enter(y, at)); }
   async enter(y: Year, at?: { x: number; z: number; yaw: number; pitch: number }): Promise<void> {
     const { pipe, visitor: v } = this.h; if (!this.room) { const m = await import("./index"); this.room = await m.Room.open(this.h.ctx(), pipe.sunLight, this.h.crowd(), y); } else await this.room.turn(y);
-    if (!this.inside) this.away = [v.x, v.y, v.z, v.yaw, v.pitch]; this.inside = true; this.h.year(y); await this.room.turn(y); /* after the hall, which sets sun and place for itself */ v.fly = false; const e = at ?? this.room.entry(y); v.set(e.x, 1.66, e.z, e.yaw, e.pitch); pipe.enter(this.room.scene); this.h.words(...SAYS[y], 8);
+    if (!this.inside) this.away = [v.x, v.y, v.z, v.yaw, v.pitch]; this.inside = true; this.h.year(y); await this.room.turn(y); /* after the hall, which sets sun and place for itself */ v.fly = false; const e = at ?? this.room.entry(y); v.set(e.x, 1.66, e.z, e.yaw, e.pitch); pipe.enter(this.room.scene); if (!this.warmed) { this.warmed = true; await this.room.warm(this.h.draw); pipe.cut(); } this.h.words(...SAYS[y], 8);
   }
   /** Back to the hall: to the place he left, or to another one. */
   leave(after?: () => void): void { this.through(async () => { const { pipe, scene, visitor: v } = this.h; this.inside = false; this.fast(false); if (this.away) v.set(...this.away); pipe.enter(scene); this.h.year(this.room!.year); after?.(); pipe.cut(); }); }

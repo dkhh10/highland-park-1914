@@ -9,6 +9,10 @@ import { CLAMP } from "./stations";
 
 /** Where a clamp and the foot of its brass screw lie on the finished wheel (m from its middle, above its underside), read off part.flywheel.clamps16. */
 export const CLAMPS = { r: 0.1778, y: 0.0435, screw: 0.0339 };
+/** Name of the chain's own surface: malleable iron that the rails and sprockets keep bright (estimate). */
+export const CHAIN = "magneto.chain";
+/** Height of the run that comes back (m): RETURN_Z_B of the asset script. */
+const RETURN = 0.6659;
 /** A dog of the chain is so far behind the middle of its wheel (m): socket `unit` of the asset. */
 const DOG = 0.195;
 const near = (a: number): number => Math.atan2(Math.sin(a), Math.cos(a));
@@ -16,12 +20,16 @@ const near = (a: number): number => Math.atan2(Math.sin(a), Math.cos(a));
 const MAG = { x: -0.004, y: 0.009, r: 0.1254 };
 export class Stuff {
   private readonly tools: (THREE.Group | null)[] = []; private readonly cranks: (THREE.Object3D | null)[] = [];
-  private constructor(private readonly state: State, private readonly shop: Shop, private readonly many: Record<"wheel" | "magnet" | "washer" | "bolt" | "spool" | "tray" | "trough" | "heap" | "clamp" | "screw", Many>, private readonly chain: Many | null) {}
+  private constructor(private readonly state: State, private readonly shop: Shop, private readonly many: Record<"wheel" | "magnet" | "washer" | "bolt" | "spool" | "tray" | "trough" | "heap" | "clamp" | "screw", Many>, private readonly chain: Many | null, private readonly back: Many | null) {}
   static async load(scene: THREE.Object3D, url: (p: string) => string, state: State, shop: Shop): Promise<Stuff> {
     const part = (n: string, most: number): Promise<Many> => pieces(url, n).then((l) => new Many(scene, l, most));
     const men = shop.jobs.length, all = men > 7, wheels = all ? 74 : 30, small = all ? 16 * wheels : 500;
     const [wheel, magnet, washer, bolt, spool, tray, trough, heap, clamp, screw] = await Promise.all([part("part/part.flywheel.bare.glb", wheels), pieces(url, "part/part.magnet.v.glb").then((l) => new Many(scene, l, all ? small + 100 : 700)), part("part/part.washer.magnet.glb", small), part("part/part.bolt.magnet.glb", small), part("part/part.spool.support.glb", all ? small : 300), pieces(url, "prop/prop.board.magnets16.glb", /\/magnets|magnets16magnets/).then((l) => new Many(scene, l, men + 5)), pieces(url, "prop/prop.bin.trough.short.glb", /fill/).then((l) => new Many(scene, l, men + 5)), pieces(url, "prop/prop.bin.trough.short.glb").then((l) => new Many(scene, l.filter((p) => /fill/.test(p.name)), men + 5)), part("part/part.clamp.magnet.glb", all ? small : 20), part("part/part.screw.clamp_brass.glb", all ? small : 20)]);
-    const s = new Stuff(state, shop, { wheel, magnet, washer, bolt, spool, tray, trough, heap, clamp, screw }, state === "B" ? await part("mach/mach.magneto.chain.segment.glb", 60) : null);
+    /** The upper run, and the lower one that comes back below the wheels with its dogs hanging down. */
+    const strands = async (): Promise<[Many, Many]> => { const l = await pieces(url, "mach/mach.magneto.chain.segment.glb"); for (const p of l) { p.mat = p.mat.clone(); p.mat.name = CHAIN; } return [new Many(scene, l, 60), new Many(scene, l.map((p) => ({ ...p, geo: p.geo.clone().rotateX(Math.PI) })), 60)]; };
+    for (const m of [washer, bolt, clamp, screw, heap]) for (const i of m.meshes) i.castShadow = false; // too small to be seen in a shadow
+    const [upper, lower] = state === "B" ? await strands() : [null, null];
+    const s = new Stuff(state, shop, { wheel, magnet, washer, bolt, spool, tray, trough, heap, clamp, screw }, upper, lower);
     s.span = [shop.x[0] - 2.5, shop.x[men - 1] + 2.5];
     const list = state === "A" ? await pieces(url, "prop/prop.tool.brace.glb", /screwdriver/) : await pieces(url, "prop/prop.tool.geared_driver.glb");
     const still: Piece[] = [], turning: Piece[] = []; for (const p of list) { if (state === "A") { (/bit_/.test(p.name) ? still : turning).push(p); continue; } const [a, b] = cut(p.geo); still.push({ ...p, geo: a }); turning.push({ ...p, geo: b }); }
@@ -34,6 +42,15 @@ export class Stuff {
   span: [number, number] = [0, 0];
   /** Where the parts are now: also what the tests look at. */
   readonly seen: { kind: string; unit: number; i: number; p: V; held: number }[] = [];
+  /** The whole line begins and ends in a crate with a pile of wheels, so that none comes from nowhere or is gone: `span` is the middle of both. The pile in the one rises when its top wheel
+   * has slid off, the other sinks when the next wheel comes on (nobody is known to load or unload; estimate). Step from wheel to wheel on the line (m), 0: no crates. */
+  piles = 0; /** Where the chain is seen. */ run: [number, number] = [0, 0];
+  private piled(t: number): Map<number, [number, number]> {
+    const [lo, hi] = this.span, p = this.piles, y = PLAN[this.state].rail, l = this.shop.units.map((u) => [u, this.shop.wheelX(u, t)] as [number, number]).filter((q) => Number.isFinite(q[1])).sort((a, b) => Math.abs(b[1] - a[1]) > 1e-4 ? b[1] - a[1] : a[0] - b[0]), out = new Map<number, [number, number]>(), share = (v: number): number => Math.min(1, Math.max(0, v));
+    let down = 0; for (const [u, x] of l) { if (x < lo + 1.2 * p) { const h = down; down += 0.034 * (1 - share(((x - lo) / p - 0.95) / 0.05)); if (x <= lo + 1e-4) { if (h < 0.15) out.set(u, [lo, y - h]); continue; } } if (x < hi) out.set(u, [x, y]); }
+    down = 0; for (let i = l.length - 1; i >= 0; i--) { const [u, x] = l[i]; if (x < hi - p) continue; if (down < 0.2) out.set(u, [Math.min(x, hi), y - down]); down += 0.058 * share(((x - (hi - p)) / p) / 0.05); }
+    return out;
+  }
   show(t: number, men: Solved[]): void {
     const { shop, many } = this, P = PLAN[this.state]; for (const m of Object.values(many)) m.begin(); this.seen.length = 0; const inHand = new Set<string>();
     shop.jobs.forEach((j, k) => {
@@ -49,9 +66,9 @@ export class Stuff {
       }
       const g = this.tools[k]; if (g && j.tool) { const o = j.tool(t), p = this.world(k, o.p), m = o.q as M; g.position.set(...p); g.quaternion.setFromRotationMatrix(new THREE.Matrix4().set(m[0], m[1], m[2], 0, m[3], m[4], m[5], 0, m[6], m[7], m[8], 0, 0, 0, 0, 1)); g.quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), south)); if (this.state === "A") this.cranks[k]!.rotation.y = o.crank; else { g.quaternion.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI / 2)); this.cranks[k]!.rotation.z = o.crank; } }
     });
-    const [lo, hi] = this.span;
+    const [lo, hi] = this.span, piles = this.piles ? this.piled(t) : null;
     for (const u of shop.units) {
-      const x = shop.wheelX(u, t); if (!(x > lo && x < hi)) continue; const a = shop.wheelYaw(u, t), y = P.rail; many.wheel.add(x, y, 0, a); this.seen.push({ kind: "wheel", unit: u, i: 0, p: [x, y, a], held: -1 });
+      let x = shop.wheelX(u, t), y = P.rail; if (piles) { const q = piles.get(u); if (!q) continue; [x, y] = q; } else if (!(x > lo && x < hi)) continue; const a = shop.wheelYaw(u, t); many.wheel.add(x, y, 0, a); this.seen.push({ kind: "wheel", unit: u, i: 0, p: [x, y, a], held: -1 });
       for (let i = 0; i < 16; i++) {
         const b = a + i * STEP, c = Math.cos(b), s = -Math.sin(b); if (shop.has(u, "magnet", i, t) && !inHand.has(`${u}:magnet:${i}`)) many.magnet.add(x + MAG.r * c, y + WHEEL.seat, MAG.r * s, b);
         if (shop.has(u, "washer", i, t)) many.washer.add(x + WHEEL.bolt * c, y + WHEEL.magnets, WHEEL.bolt * s, b);
@@ -62,8 +79,9 @@ export class Stuff {
     }
     for (const m of Object.values(many)) m.end();
     if (this.chain) { // each wheel lies before a dog of the chain, which pushes it: from every dog the chain runs back to under the wheel behind (its links are out of step only there, out of sight)
-      this.chain.begin(); const p = 0.4224, xs = shop.units.map((u) => shop.wheelX(u, t)).filter((x) => x > lo - 1 && x < hi + 2).sort((x, y) => x - y);
+      this.chain.begin(); const [lo, hi] = this.run[1] ? this.run : this.span, p = 0.4224, xs = shop.units.map((u) => shop.wheelX(u, t)).filter((x) => x > lo - 1 && x < hi + 2).sort((x, y) => x - y);
       xs.forEach((x, i) => { const end = Math.max(lo, i ? xs[i - 1] - 0.14 : lo); for (let q = x - DOG; q > end && this.chain!.n < this.chain!.most; q -= p) if (q < hi + p) this.chain!.add(Math.min(q, hi), 0.87, 0); }); this.chain.end();
+      const b = this.back!; b.begin(); const from = (((-shop.track.speed * t) % p) + p) % p; for (let q = lo + from; q < hi; q += p) b.add(q + 0.21, RETURN, 0, Math.PI); b.end();
     }
   }
 }
