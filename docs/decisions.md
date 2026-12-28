@@ -10461,3 +10461,24 @@ After the last part of 1914, up to 50 times life while nobody works on the car (
 **Decision.** The key L or the button "Map" lays a plan over the picture; M is the sound already. The hall to scale with the rows of 1913 or the lines of 1914 and the cars that are on them, the door, the visitor with the way he looks, his own car. Around it in grey the departments of `plant.json` by the names of the plan, not built yet; the flywheel magneto line stands under its own name in Transmission Assembly, its probable place. A click in the hall takes him to the nearest free floor that is joined to the door, looking at a car near by; his car stays his. Time runs on meanwhile.
 **Choices.** On a phone only the departments next to the hall are shown, so that the hall is wide enough for a finger. The departments are those of February 1914 in both years, and the page says so. Frames that wait beside the lines of 1914 are left out.
 **More places.** `PLACES` in `core/map.ts`: one row each, with the department it lies in. A place he can walk to outside this hall needs its own floor in `landing` as well.
+
+## D371 Finished frames of 1914 wait on their side line and go to the chain in men's hands (F180, F181, F182)
+**Cause.** The buffer between the side lines and the chains was drawn as a stack 11 m away. No man of the simulation carries frames to it, so they glided through the air; the line was chosen anew in every picture, so a waiting frame shot across to another line; the carried frame was drawn once by the car and once more by each carrier.
+**Decision.** There is no stack. The side lines are drawn longer at their south ends and the finished frames queue there on the rails (the length is an estimate; the sketch does not show the end). The three men of operation 3, who take the frame over in the simulation, fetch the first one, carry it to the rails of their line, wait beside it and push it to the chain when its place comes. The line is chosen once. The frame is drawn once.
+**Left.** On the side line itself the frames still move with the pace of the simulation; there is no man for that. Times, crews and order are untouched.
+
+## D372 The driver of 1914 walks his car down the rollers (F183)
+**Cause.** Behind the chain the finished car rolled on alone until it met its driver.
+**Decision.** The man of operation 45, who drives it out in the simulation, meets it at the end of the chain, takes hold, walks beside it down the rollers and boards at the end. The car waits for his hand there. No man was added.
+
+## D373 Stands and tall horse of 1913 go and come only unseen (F184, F177)
+**Cause.** All four stands were put behind the car in one picture when the wheels were on; the tall horse never moved. Both then lay in the way of the car and of the men who push it out.
+**Decision.** The simulation has no lifting and no man for the stands. Each piece disappears once the wheels are on and comes back for the next car, one at a time, while the visitor does not see it; at the latest when the car leaves and when the next axles come. Beside a car the visitor never looks away from, that last moment can still be seen.
+
+## D374 Small parts do not jump onto the car (F185)
+**Cause.** Hoses, feed pipe, pans, irons, brackets and muffler were in nobody's hands and showed on the car at a fixed share of the operation.
+**Decision.** Hoses hang on their radiator and straps and pipe on their tank from the stock on, in the hands and on the car. The other parts of 1914 show when their place is out of sight or under the hands of a man who works there, after two simulated minutes in any case (estimate). Irons and pans of 1913 lie beside the car until the visitor does not look, as before. Each of them in a hand would need grips for four more parts.
+
+## D375 The benches between lines 2 and 3 stand clear of the men (F176)
+**Cause.** Benches and racks stood on the row of columns, where the men of line 3 wait and step aside for the visitor: two of them stood in the same bench.
+**Decision.** They stand 0.4 m further east, in the free strip between both lines. Their place was an estimate before and is one now.

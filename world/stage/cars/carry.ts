@@ -104,7 +104,7 @@ export class Carry {
     for (const [k, n] of this.led) if (n < this.n - 90) this.led.delete(k);
     const crews = new Map<string, { comp: string; car: CarPose; x: number; z: number; n: number; h: number; size: number }>();
     for (const m of f.men) {
-      const comp = m.carrying;
+      const comp = m.carrying; if (f.year === "1914" && comp === "frame") continue; // it is a car already and drawn as one, once, not once more for each of the three (F182)
       if (!comp || m.handling || !(comp in HIGH) || m.action === "push_truck" || (f.year === "1913" && !m.op?.includes(".op"))) continue;
       let car: CarPose | null = null, d = 9;
       // 1913: the car on whose side of the gap the part lies that he faces

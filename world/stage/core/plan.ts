@@ -8,6 +8,7 @@ import chassisEst from "../../../sim/params/chassis_estimates.json";
 import { johnRDerived, paramFeet, type JohnRDerived, type ParamTable } from "../../src/johnR";
 import scenarioB from "../../../sim/scenarios/slice2/chassis_B.json";
 import type { PlantLayout } from "../../src/layout";
+import { CHASSIS_LAYOUT, polylineAt } from "../../src/chassisLayout";
 
 export const FT = 0.3048;
 export const wx = (Xft: number): number => Xft * FT;
@@ -197,6 +198,14 @@ export const ZONES: Readonly<Record<number, { startM: number; endM: number; mid:
   });
   return out;
 })();
+/**
+ * The two side lines of 1914 (operations 1 and 2): lengths of rail of 8 ft, `pitch` apart, from the presses to the south. The finished frames wait on them (F180), so they go on past the end of the sketch in
+ * world/src/chassisLayout.ts, by one length and by three. Estimates: no source says how or where frames waited. x and z of the first length's north end; z: where the last one ends.
+ */
+export const SIDE_ENDS: readonly { id: string; x: number; from: number; pitch: number; count: number; z: number }[] = CHASSIS_LAYOUT.transports.filter((t) => /side\d$/.test(t.id)).map((t) => {
+  const a = polylineAt(t.path, 0), b = polylineAt(t.path, 1), BAY = 96 * 0.0254, L = wz(b.Y) - wz(a.Y), n = Math.round(L / BAY), east = !CHASSIS_LAYOUT.transports.some((q) => /side\d$/.test(q.id) && polylineAt(q.path, 0).X > a.X), count = n + (east ? 1 : 3);
+  return { id: t.id, x: wx(a.X), from: wz(a.Y), pitch: L / n, count, z: wz(a.Y) + (count - 1) * (L / n) + BAY };
+});
 /** From the radiator table beside the line back to the platform the slide comes from (m): length of the slide on the 1914 drawing plus half the platform (cars/plant.ts). */
 export const SLIDE_FOOT = (118 + 39) * 0.0254;
 export const ZONE_NOTE = "Positions along the 1914 lines are estimated, up to about 25 m from the plan of April 1914.";

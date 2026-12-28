@@ -3,7 +3,7 @@
 // world/blender/stage/cars/plant.py. Everything here is an estimate of arrangement unless facts_cars.md says otherwise.
 import * as THREE from "three/webgpu";
 import type { CarPose, ManPose, PilePose, StageFrame, WalkBlocker } from "../contract";
-import { A, B, local, COLUMN_HALF, COLUMN_X, COLUMN_Z, EAST, KIT_AT, NORTH, ZONES, standAt, standHeading, wx, wz, FT } from "../core/plan";
+import { A, B, SIDE_ENDS, local, COLUMN_HALF, COLUMN_X, COLUMN_Z, EAST, KIT_AT, NORTH, ZONES, standAt, standHeading, wx, wz, FT } from "../core/plan";
 import { CHASSIS_LAYOUT, polylineAt } from "../../src/chassisLayout";
 import type { Part } from "./batch";
 import { isCrewed, pileAt } from "../crew";
@@ -271,12 +271,9 @@ export class Plant {
       for (const d of [-13.7, 13.7]) for (let q = 0; q < 4; q++) out.push(["hoist_beam", at(249.2 - 4 * 120 * IN + q * 120 * IN, 129.5 * IN, z(s + d * IN), EAST)]);
     }
     // frame lines (operations 1 and 2) with their presses
-    for (const t of CHASSIS_LAYOUT.transports) {
-      const p = t.path, L = Math.hypot(p[p.length - 1].X - p[0].X, p[p.length - 1].Y - p[0].Y) * 0.3048;
-      if (!/side|frame/.test(t.id) && lineLike(t.id)) continue;
-      const a = polylineAt(p, 0), b = polylineAt(p, 1), h = Math.atan2(wx(b.X) - wx(a.X), wz(b.Y) - wz(a.Y)), n = Math.max(1, Math.round(L / BAY));
-      for (let k = 0; k < n; k++) { const q = polylineAt(p, k / n); out.push(["side_rail", at(wx(q.X), 0, wz(q.Y), h)]); }
-      const q = polylineAt(p, 0.12); for (const s of [1, -1]) out.push(["press", at(wx(q.X) + s * 1.05, 0, wz(q.Y), s > 0 ? -Math.PI / 2 : Math.PI / 2)]);
+    for (const t of SIDE_ENDS) {
+      for (let k = 0; k < t.count; k++) out.push(["side_rail", at(t.x, 0, t.from + k * t.pitch, 0)]);
+      const q = polylineAt(CHASSIS_LAYOUT.transports.find((o) => o.id === t.id)!.path, 0.12); for (const s of [1, -1]) out.push(["press", at(wx(q.X) + s * 1.05, 0, wz(q.Y), s > 0 ? -Math.PI / 2 : Math.PI / 2)]);
     }
     // tools along the lines, half under the rail and clear of the feet of the men who go along (they walked through them at 0.66 m); none where the two men at the hoist go up to the line
     for (const [l, x] of B.lineX.entries()) for (let s = 3; s < B.chainEndM - 2; s += 2.04 * 1.5) { const q = s * 3.7 + l * 11, side = hash(q) > 0.5 ? 1 : -1; if (hash(q + 2) > 0.3 && Math.abs(s + hash(q + 4) - ZONES[10].mid) > 2.5) out.push(["tools", at(x + side * (0.44 + 0.04 * hash(q + 3)), 0, B.southZ - s - hash(q + 4), hash(q + 5) * 0.3 - 0.15)]); }
@@ -314,14 +311,13 @@ export class Plant {
     });
     for (const c of f.cars) {
       const l = B.lineX.findIndex((x) => Math.abs(x - c.x) < 0.05), s = B.southZ - c.z;
-      if (l < 0 || c.y < 0.15) continue;
+      if (l < 0 || c.y < 0.15 || c.y > B.railTop[l] + 0.03 - 0.381 + 0.05 /* over the rails in men's hands */) continue;
       const bare = c.stage === null || c.stage === "brackets" || c.stage === "springs";
       M.makeRotationY(NORTH).setPosition(c.x, B.railTop[l], c.z);
       if (bare && !(c.work && /op0?3\b/.test(c.work.op) && c.work.progress > 0.5)) for (const e of [34, -34]) this.put("saddle", c.id * 2 + (e > 0 ? 1 : 0), N.multiplyMatrices(M, pose(e, 0, 0)), hash(c.id + e));
       if (s > 1.6 && s < B.chainEndM + 1.2) this.put("dog", c.id, N.multiplyMatrices(M, pose(-57.4, 0, -6.6)), hash(c.id));
     }
     for (const p of f.piles) this.stock(p, f, block);
-    for (const x of [wx(776)]) for (const e of [34, -34]) this.put("bearer", `stack${e}`, at(x, 0.15 - 3.5 * IN, wz(232) - e * IN, NORTH), 0.3);
   }
 
   private clear(x: number, z: number, hx: number, hz: number): boolean {
@@ -478,4 +474,3 @@ export const STARTER_S = ZONES[44].startM + 0.28 - AXLE_Z;
 /** The hoist's way back: seconds since the unhooking. */
 const BACK = { up: 1.8, home: 5.2, down: 7, end: 10 };
 const O2 = new THREE.Matrix4();
-const lineLike = (id: string): boolean => /line[123]$/.test(id);
