@@ -11124,9 +11124,9 @@ The three pictures from above are made wider there (`wide`), or a phone saw a st
 - **Words:** "It hurries the slow men and holds back the quick ones" was not seen in the picture in three rounds. Now "This man can only wait for his car", which is what one sees. The sentence of S001 p.95 stays in the note on sources.
 - The comparison is 1 s shorter.
 
-### D483: a wheel is held at the tyre, not at the spokes (F220, 2026-12-29)
+### D483: a wheel held at the tyre, tried and taken back (F220, 2026-12-29)
 
-**Cause:** the hands did touch the wheel, but the grip was on two spokes 20 cm from the hub, from behind: tyre and rim cut the hands off from the arms, and only knuckles showed between the spokes. No gap, no wrong depth: the wrong hold. **Now** both hands are at the sides of the tyre, 20 degrees above the hub (lower, his thighs were in the wheel and he could not reach down to the hub of 1913), thumb on his side, fingers over the tread to the far side; the same hold for lift, carry, seat and release. No source shows the hold: `estimate`. The fingers close joint by joint on the round tyre (`round_tyre`). Only the bones of these clips are new in the crowd's file (`wheelonly.py`, `packclips.ts`); the folds of the clothes are those of the old movement.
+**Cause of F220:** the hands do touch the wheel, but they hold two spokes 20 cm from the hub, from behind: tyre and rim cut the hands off from the arms and only knuckles show. Tried in d7930ba2: both hands at the sides of the tyre. A blind critic liked the old hold clearly better: the near hand lay flat on the tyre with straight fingers, and the wheel seemed stuck to it. So the hold at the spokes is back; colour (D484), fist on the wrench (D485) and pace of the nut (D486) stay. `packclips.ts` puts single clips into the crowd's file, `wheelonly.py` makes them.
 
 ### D484: hands have the hue of the man's face (F220, 2026-12-29)
 

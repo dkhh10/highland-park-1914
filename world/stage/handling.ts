@@ -42,23 +42,21 @@ export const WHEEL = { r: 0.381, tyre: 0.077, /** Half track; hubs ahead of and 
 export const MASS = { wheel_f: 11.3, wheel_r: 11.3 } as const;
 const DRAPE = (35 * Math.PI) / 180, STEADY = (52 * Math.PI) / 180;
 /**
- * He lifts and carries it by the tyre, a hand at each side (D483): palms on the tread, thumbs on his side of it, fingers round it to the far side. Until 29 December he held two spokes from behind;
- * hands and arms were cut off from each other by tyre and rim, and two of five viewers saw "orange bits stuck on the spokes" (F220). SIDE: so far under the middle of the wheel (rad): 20 degrees
- * above it. Lower he has to squat so deep that his thighs are in the wheel (legs.test.ts), and at the hub of 1913, 0.36 m high, a hand was 3 to 5 cm short of the tyre (quick.test.ts); TURN: the palm lies so far round to the far side of the tread, so that the fingers reach well over it. The straight fingers go along the forearm: steeply down while the wheel stands on the floor and he squats behind it, nearly
- * straight ahead when he carries it before his chest (DIP, by the height of the hub); the hand turns by that on the tyre while the wheel comes up. No source for the hold: estimate.
+ * He lifts it by its wooden spokes, one in each hand, from below: the two that rise 30 degrees from the hub to either side, 20 cm out. The fingers go along his forearm, down and away from
+ * him, under the spoke and up behind it, so it hangs in them and cannot slip. At the tread it would have to be held from below, and there an arm of 0.52 m only gets with the face over the
+ * tyre; with flat palms under the spoke the wrists would be bent by 100 degrees (men, both tried on the body). The wheel stands with a spoke level (cars). Estimate.
  */
-const SIDE = (-20 * Math.PI) / 180, TURN = (-12 * Math.PI) / 180, DIP = [(58 * Math.PI) / 180, (12 * Math.PI) / 180] as const, HIGH = 1.06;
-/** The hand at the side z (+1, -1 in the wheel's frame; the man is at +x) of a wheel whose hub is `y` high. */
-const rim = (z: 1 | -1, y: number): Grip => {
-  const s = Math.sin(SIDE), c = Math.cos(SIDE), k = Math.min(1, Math.max(0, (y - WHEEL.r) / (HIGH - WHEEL.r))), dip = DIP[0] + (DIP[1] - DIP[0]) * k, C = Math.cos(TURN), S = Math.sin(TURN), R = WHEEL.r - WHEEL.tyre / 2, a = Math.cos(dip), b = Math.sin(dip);
-  const n: V3 = [S, -s * C, z * c * C]; // from the middle of the tyre to the palm
-  return { p: [n[0] * (WHEEL.tyre / 2), -s * R + n[1] * (WHEEL.tyre / 2), z * c * R + n[2] * (WHEEL.tyre / 2)], out: [-n[0], -n[1], -n[2]], fingers: [-C * a, -s * S * a - c * b, z * (c * S * a - s * b)], thick: WHEEL.tyre };
+const SPOKE = Math.PI / 6, OUT = 0.2, HALF = 0.015, HANG = (50 * Math.PI) / 180;
+/** The spoke that rises to the side z (+1, -1 in the wheel's frame; the man is at +x). */
+const spoke = (z: 1 | -1): Grip => {
+  const n = [Math.cos(SPOKE), -z * Math.sin(SPOKE)], c = Math.cos(HANG), s = Math.sin(HANG), out: V3 = [-s, n[0] * c, n[1] * c];
+  return { p: [-out[0] * HALF, OUT * Math.sin(SPOKE) - out[1] * HALF, z * OUT * Math.cos(SPOKE) - out[2] * HALF], out, fingers: [-c, -n[0] * s, -n[1] * s], thick: 2 * HALF };
 };
 export const GRIPS: Record<"wheel_top" | "wheel_left" | "wheel_right" | "wheel_steady", Grip> = {
   /** The hand lies over the crown of the tyre, a little to the far side, the wrist above it: flat on top of it his arm was 6 cm too short and he hung over the wheel with one shoulder up (F44). */
   wheel_top: { p: [-0.5 * WHEEL.tyre * Math.sin(DRAPE), WHEEL.r - 0.5 * WHEEL.tyre * (1 - Math.cos(DRAPE)), 0], out: [Math.sin(DRAPE), -Math.cos(DRAPE), 0], fingers: [-Math.cos(DRAPE), -Math.sin(DRAPE), 0], thick: WHEEL.tyre },
-  wheel_left: rim(1, WHEEL.r),
-  wheel_right: rim(-1, WHEEL.r),
+  wheel_left: spoke(1),
+  wheel_right: spoke(-1),
   /** The left hand steadies the wheel on the hub while the right one is at the nut: on his left, 52 degrees up. */
   wheel_steady: { p: [0, WHEEL.r * Math.sin(STEADY), WHEEL.r * Math.cos(STEADY)], out: [0, -Math.sin(STEADY), -Math.cos(STEADY)], fingers: [-0.98, 0.1, -0.2], thick: WHEEL.tyre },
 };
@@ -206,20 +204,20 @@ export function holding(q: Pick<Handling, "phase" | "u" | "at"> & Partial<Pick<H
     const p = palm(h, G.wheel_top, w), t = wrap(across - man.heading), f = man.heading + t * 0.8, a = Math.sin(f), c = Math.cos(f), d = a * p.out[0] + c * p.out[2], v: V3 = [a - d * p.out[0], -d * p.out[1], c - d * p.out[2]], l = Math.hypot(...v); p.fingers = [v[0] / l, v[1] / l, v[2] / l]; return p;
   };
   const near = (p: Palm): void => { if (side > 0) h.left = p; else h.right = p; }, far = (p: Palm): void => { if (side > 0) h.right = p; else h.left = p; };
-  const mine = side > 0 ? G.wheel_left : G.wheel_right, other = side > 0 ? G.wheel_right : G.wheel_left, both = (w: number): void => { h.left = palm(h, rim(1, h.y), w); h.right = palm(h, rim(-1, h.y), w); };
+  const mine = side > 0 ? G.wheel_left : G.wheel_right, other = side > 0 ? G.wheel_right : G.wheel_left;
   if (q.phase === "reach") near(top(ease(u)));
   else if (q.both && (q.phase === "lift" || q.phase === "move" || q.phase === "seat")) {
     // 1913: up from the floor as in 1914, carried before him, let down to the hub, which is no higher than when it stood on the floor, and slid on
     const [fx, fz] = dir(man.heading), hub = car ? hubOf(car, q.at) : null, k = q.phase === "lift" ? 0 : q.phase === "move" || !hub ? 0 : 1, on_ = part(u, 0.62, 1) * k, near_ = q.phase === "move" ? part(u, 0, q.ms ? Math.min(0.3, RISE / q.ms) : 0.2) : k ? 1 - part(u, 0, 0.3) : 0; // it stays up until he bends: let down while he still walked, it was 6 cm beyond his arms
     h.on = "hands"; h.yaw = wrap(man.heading + Math.PI / 2); h.y = q.phase === "lift" ? mix(WHEEL.r + 0.04 * part(u, 0, 0.22), BORNE.up, part(u, 0.47, 1)) : k ? mix(BORNE.y, hub![1], part(u, 0, 0.7)) : mix(BORNE.up, BORNE.y, near_);
     const far_ = mix(NEAR, BORNE.z, near_); h.x = man.x + fx * far_; h.z = man.z + fz * far_; if (k) { h.x = mix(h.x, hub![0], on_); h.z = mix(h.z, hub![2], on_); }
-    both(1);
+    h.left = palm(h, G.wheel_left, 1); h.right = palm(h, G.wheel_right, 1);
   }
   else if (q.phase === "grip" || q.phase === "roll" || q.phase === "move") near(top(1));
   else if (q.phase === "regrip") {
-    // he turns with his hand on the tread and goes down when he faces the wheel; one hand has the side of the tyre before the other leaves its top
-    far(palm(h, other, part(u, 0.42, 0.76)));
-    near(u < 0.84 ? top(1 - part(u, 0.76, 0.84)) : palm(h, mine, part(u, 0.84, 1)));
+    // he turns with his hand on the tread and goes down when he faces the wheel; one hand has a spoke before the other leaves the tread
+    far(palm(h, other, part(u, 0.45, 0.82)));
+    near(u < 0.88 ? top(1 - part(u, 0.82, 0.88)) : palm(h, mine, part(u, 0.88, 1)));
   } else if (car) {
     const hub = hubOf(car, q.at), yaw = wrap(car.heading + (sideOf(q.at) > 0 ? 0 : Math.PI));
     if (done) { h.x = hub[0]; h.y = hub[1]; h.z = hub[2]; h.yaw = yaw; h.on = "car"; }
@@ -228,8 +226,8 @@ export function holding(q: Pick<Handling, "phase" | "u" | "at"> & Partial<Pick<H
       const [fx, fz] = dir(to), up = 0.04 * part(u, 0, 0.22), k = q.phase === "lift" ? part(u, 0.47, 1) : 1, c = q.phase === "lift" ? CLEAR : CLEAR * (1 - ease(u));
       h.on = "hands"; h.y = mix(WHEEL.r + (q.phase === "lift" ? up : 0.04), hub[1], k); h.x = mix(h.x, hub[0] - fx * c, k); h.z = mix(h.z, hub[2] - fz * c, k); h.yaw = yaw;
     }
-    if (q.phase === "lift" || q.phase === "seat") { both(1); }
-    else if (q.phase === "release") both(1 - ease(u));
+    if (q.phase === "lift" || q.phase === "seat") { h.left = palm(h, G.wheel_left, 1); h.right = palm(h, G.wheel_right, 1); }
+    else if (q.phase === "release") { h.left = palm(h, G.wheel_left, 1 - ease(u)); h.right = palm(h, G.wheel_right, 1 - ease(u)); }
     else { // the nut: 0.40 m before him in the clip; the car takes it past him and his right hand, or the tool in it, goes along
       const w = q.phase === "start" ? part(u, 0, 0.2) : q.phase === "tighten" ? 1 - part(u, 0.85, 1) : 1, n = world(h, NUT), [fx, fz] = dir(to), dx = n[0] - man.x, dz = n[2] - man.z, a = dx * fx + dz * fz - NUT_AHEAD, l = dx * fz - dz * fx;
       h.left = palm(h, G.wheel_steady, w); h.right = { ...h.left, p: n, w, shift: [a * fx + l * fz, 0, a * fz - l * fx] };
