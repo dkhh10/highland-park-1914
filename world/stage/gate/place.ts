@@ -19,6 +19,9 @@ export const LAMP = { every: 24.384, first: 7, z: 1.5, y: 4.9 } as const;
 export const POLE = { every: 30, first: 14, z: 20.4, y: 9.5 } as const;
 export const GATE = { x: 0, z0: 0.6, z1: 19.8, high: 2.15, posts: [0.6, 7.0, 13.4, 19.8], post: 3.0 } as const;
 
+/** The mist thins while the eye rises, from a street seen for about a hundred metres to its end: he goes on finding more men. How much light it takes in a metre, at first and from second `by` on (estimates; so fast only in a film). */
+export const MIST = [0.0185, 0.0062] as const, LIFT = { from: 1.5, by: 13 } as const;
+
 export type View = "faces" | "backs";
 /** Two ways to see them. The eye goes no faster than 6 cm a second: beyond 2 mm a picture the smoothing over time forgets the edges (core/pipeline.ts, `walks`) and ten thousand hats turn into squares. faces: from inside the gate, over its bars, into their faces, and rising. backs: from an upper window of the wall, along the street, as the photographers of the time stood. */
 export const EYES: Record<View, readonly Mark[]> = {
