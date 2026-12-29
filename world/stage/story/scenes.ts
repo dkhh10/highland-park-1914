@@ -1,6 +1,7 @@
 // The scenes of the story, in their order. What a scene may hold: scene.ts. Second of the plant, men and cars were found by looking through both years of the simulation
 // (seed 1); story.test.ts holds that they are still there. All ways of the eye are choices. Within a year no second is left out: where nothing is to be seen, time runs faster.
-import { stretches, type Mark, type Pace, type Scene } from "./scene";
+import { along, stretches, towards, type Mark, type Pace, type Scene } from "./scene";
+import type { StageFrame } from "../contract";
 import type { Stretch } from "../core/beat";
 import { clocksOf } from "./story";
 import { SHOTS, type ShotId } from "../magneto/wheel";
@@ -58,46 +59,56 @@ const tangle: Scene = {
 const part = (id: string, room: ShotId, dissolve: number, words: Scene["words"]): Scene => { const q = SHOTS[room]; return { id, room, year: q.year, seconds: q.seconds, plant: { from: q.from, pace: [[0, q.pace]] }, dissolve, words }; };
 const row = part("row", "row", 0.9, [{ at: 0.5, big: "1913", small: "They try it first with one small part: the wheel that makes the engine\u2019s spark.", secs: 5.6 }]);
 const push = part("push", "push", 0.7, []);
-const chain = part("chain", "chain", 0.8, [{ at: 0.4, big: "1914", small: "A chain moves it. The men stay.", secs: 6.4 }]);
+const chain: Scene = { ...part("chain", "chain", 0.8, [{ at: 0.3, big: "1914", small: "A chain moves it. The men stay.", secs: 4 }]), low: true };
 /** 1914: back over the floor where the ways of 1913 were seen, and it is another floor: no line of light on it, only the new rails. Then the men and cars come. The ways of 1913 no longer lie over the new rails: three of five viewers did not know which year that was (D455). The line is at rest. */
 const hall: Scene = {
-  id: "hall", year: "1914", seconds: 4.8, plant: { from: 255, pace: [[0, 0]] },
+  id: "hall", year: "1914", seconds: 4.4, plant: { from: 255, pace: [[0, 0]] },
   camera: [[0, ...ABOVE], [2.6, ...ABOVE], [6.6, 245.6, 2.4, -122.4, 245.2, 0.6, -130.6, 56]],
   dissolve: 0.9, fill: { at: 1.2, over: 1.2 },
   words: [{ at: 0.4, big: "1914", small: "The whole car, too: after months of trying, a chain pulls it.", secs: 5.6, alone: "After months of trying, a chain pulls the cars." }],
 };
 /** When the chains take hold (s into the scene), with a jolt. */
-const JOLT = 1.2, REST: Pace[] = [[0, 0], [JOLT, 0], [JOLT + 0.04, 6], [JOLT + 0.14, 6], [JOLT + 0.2, 0.4], [JOLT + 0.5, 1]];
-/** From before him, over the car that has just left him: his face, his hands, his part and the car that comes are in one picture, as when he was first seen in 1913. High enough that the dash of that car passes under his face and hands, not before them. The three scenes that follow keep to this place (D454). */
-const FACE = [248.35, 2.35, -133.95, 246.95, 1.12, -131.1] as const;
+const JOLT = 1, REST: Pace[] = [[0, 0], [JOLT, 0], [JOLT + 0.04, 6], [JOLT + 0.14, 6], [JOLT + 0.2, 0.4], [JOLT + 0.5, 1]];
+/** The eye rides on a car: its place from the middle of the car on (m, along the line and across it from the middle of the hall), what it looks at stands in the hall. */
+const aboard = (car: number, K: readonly Mark[]) => { let z = 0; return (s: number, f: StageFrame) => { z = f.cars.find((c) => c.id === car)?.z ?? z; const v = along(K, s); return { at: towards([v[0], v[1], v[2] + z], v.slice(3, 6)), fov: v[6] }; }; };
 /** His work on one car is done, and he stands. The chain takes hold: the next car comes to him, faster than life, for this is slower than the eye sees. He does not go a step (D404). */
 const floor: Scene = {
-  id: "floor", year: "1914", seconds: 7.2,
-  plant: { pace: [...REST, ...stretches([0.2, [5, 62.4], 0.3], JOLT + 0.5).slice(1)] },
-  camera: [[0, ...FACE, 39]],
+  id: "floor", year: "1914", seconds: 4.6, even: true,
+  plant: { pace: [...REST, ...stretches([[2.9, 58], 0.2], JOLT + 0.5).slice(1)] },
+  camera: [[0, 246.1, 1.15, -133.4, 246.95, 1.08, -130.6, 50]],
   dissolve: 0.8, jolt: JOLT,
-  words: [{ at: 0.5, big: "1914", small: "The same man. Now he stays, and the car comes to him.", secs: 6.4 }],
+  words: [{ at: 0.4, big: "1914", small: "The same man. Now he stays, and the car comes to him.", secs: 5 }],
 };
 /** The wheel goes on, once, as fast as in life. It ends as he lets go of it: for the next half second the clips show a hand behind his back (D405). */
 const fit: Scene = {
-  id: "fit", year: "1914", seconds: 4.4,
-  plant: { pace: passed(13.2) }, unseen: HID, dissolve: 0.7,
-  camera: [[0, 248.35, 2.0, -133.9, 246.75, 1.0, -131.4, 40], [4.4, 248.2, 1.55, -133.6, 246.8, 0.95, -131.6, 35]],
+  id: "fit", year: "1914", seconds: 3.8,
+  plant: { pace: passed(18.4) }, unseen: HID, dissolve: 0.6,
+  camera: [[0, 247.75, 0.85, -132.75, 246.8, 0.98, -131.7, 54]],
 };
-/** The other wheel is on. The car leaves him, he goes back one step, and the next car is there. */
-const next: Scene = {
-  id: "next", year: "1914", seconds: 7.2,
-  plant: { pace: [...passed(16), ...stretches([[6.8, 88]], HID, 0.4).slice(1)] }, unseen: HID, dissolve: 0.7,
-  camera: [[0, ...FACE, 39]],
-  words: [{ at: 0.7, big: "", small: "The car goes on. The next one comes.", secs: 5.6 }],
+/** The next car, and the visitor stands on it: the chain carries him to the man, who fetches a wheel and puts it on the visitor's car. */
+const ride: Scene = {
+  id: "ride", year: "1914", seconds: 9.5, even: true, low: true,
+  plant: { pace: [...passed(47.2), ...stretches([[3.2, 61], [2.3, 15.4], 3.6], HID, 0.4).slice(1)] }, unseen: HID, dissolve: 0.7,
+  camera: aboard(651, [[0, 247.15, 1.7, 0.7, 246.75, 1.0, -131.4, 50], [5.9, 247.15, 1.7, 0.7, 246.75, 1.0, -131.4, 50], [7.4, 247.15, 1.6, 0.4, 246.8, 0.95, -131.8, 50], [9.5, 247.15, 1.6, 0.4, 246.8, 0.98, -131.8, 48]]),
+  words: [{ at: 0.6, big: "", small: "Now ride on the next car. The chain brings you to him.", secs: 5.6 }],
 };
-/** What it meant for the men, in one picture: a man fits a radiator while his car moves on, and he must go along with it; beside him one waits until the car has come. When he is done he goes back, and the next car is nearly there. The sentence after S001 p.95. */
+/** Both wheels are on. The visitor's car carries him on; the man stays behind, and behind him the next car comes. */
+const away: Scene = {
+  id: "away", year: "1914", seconds: 3.9, even: true,
+  plant: { pace: [...passed(47), ...stretches([[3.2, 54]], HID, 0.4).slice(1), [3.9, 1]] }, unseen: HID, dissolve: 0.7,
+  camera: aboard(651, [[0, 247.95, 1.7, 0.65, 246.6, 1.25, -131.0, 54]]),
+  words: [{ at: 0.6, big: "", small: "You go on. He stays, and the next car comes.", secs: 3.6 }],
+};
+/** What it meant for the men, in one picture: near, one waits until his car has come; behind him another fits a radiator while his car moves on, and must go along with it. The sentence after S001 p.95. */
 const pace: Scene = {
-  id: "pace", year: "1914", seconds: 7,
-  plant: { pace: [...passed(115), ...stretches([[6.6, 84]], HID, 0.4).slice(1)] }, unseen: HID, dissolve: 0.9,
-  camera: [[0, 248.35, 2.35, -146.7, 246.8, 1.05, -142.7, 42]],
-  words: [{ at: 0.6, big: "", small: "Now the chain sets the pace. It hurries the slow men and holds back the quick ones.", secs: 6.2 }],
+  id: "pace", year: "1914", seconds: 5, even: true,
+  plant: { pace: [] }, unseen: HID, dissolve: 0.8,
+  camera: [[0, 248.6, 1.8, -145.4, 246.75, 1.2, -142.6, 46]],
+  words: [{ at: 0.4, big: "", small: "Now the chain sets the pace. It hurries the slow men and holds back the quick ones.", secs: 4.7 }],
 };
+/** Until this second of the plant (s) he is seen; from there on it is as before (D454). */
+const DONE = 639.2;
+((from: number) => { const seen = 58; pace.plant = { pace: [...passed(DONE - seen - from - 0.4), ...stretches([[4.6, seen]], HID, 0.4).slice(1)] }; })(clocksOf([hall, floor, fit, ride, away].map((q, i) => (i ? q : { ...q, plant: hall.plant }))).at(-1)!.at(away.seconds).plant);
 /** Back to where the ways of 1913 were seen from, for as long a time of the plant and by the same rule. The hall empties here too, and for a moment the ways of 1913 come back over the same floor. Then down again, and the hall is the visitor's. */
 const answer: Scene = {
   id: "answer", year: "1914", seconds: 12.4,
@@ -118,7 +129,7 @@ const out: Scene = {
   camera: [[0, 236.8, 1.5, -187.4, 249.5, 1.5, -186.9, 42], [3.6, 236.8, 1.5, -187.4, 249.5, 1.5, -186.9, 42], [11.7, 238.8, 1.62, -187.2, 249.5, 1.5, -186.9, 50]],
   words: [{ at: 1.4, big: "August 1913: the car costs $550.", small: "", secs: 4.2 }, { at: 5.8, big: "August 1914: $490.", small: "", secs: 6 }],
 };
-export const SCENES: readonly Scene[] = [man, carry, walk, tangle, row, push, chain, hall, floor, fit, next, pace, answer, out];
+export const SCENES: readonly Scene[] = [man, carry, walk, tangle, row, push, chain, hall, floor, fit, ride, away, pace, answer, out];
 const no = (id: string): number => SCENES.findIndex((q) => q.id === id);
 /** The last scene that is moved on fixed beats: until he stands at the next car. */
 export const LAST = no("tangle");

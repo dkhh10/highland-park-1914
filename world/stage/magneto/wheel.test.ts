@@ -57,7 +57,7 @@ describe("chain, 1914", () => {
     const [a, b] = seen().sort((l, r) => shop.x[l] - shop.x[r]); let free = 0, n = 0; for (let s = 0; s <= q.seconds; s += 0.05, n++) { const v = viewOf(shop, "chain", s), h = hands(shop, unit, v.plant); if (!h.length) { free++; continue; } const x = shop.wheelX(unit, v.plant); expect(h, `at ${s.toFixed(2)}`).toEqual([x - shop.x[a] < shop.x[b] - x ? a : b]); expect(s < 1.2 || s > q.seconds - 1.2, `at ${s.toFixed(2)}`).toBe(true); }
     say("no hand at it, share of the time", (free / n).toFixed(2)); expect(free / n).toBeGreaterThan(0.75);
   });
-  it("a bare piece of the chain lies before it, and no man's hand is on it", () => { for (let s = 0.8; s <= 6; s += 0.05) { const v = viewOf(shop, "chain", s), x = shop.wheelX(unit, v.plant), next = Math.min(...shop.units.map((u) => shop.wheelX(u, v.plant)).filter((r) => r > x + 0.01)); expect(next - x - 2 * WHEEL.r).toBeGreaterThan(0.2); } });
+  it("a bare piece of the chain lies before it, and no man's hand is on it", () => { for (let s = 0.5; s <= q.seconds - 0.6; s += 0.05) { const v = viewOf(shop, "chain", s), x = shop.wheelX(unit, v.plant), next = Math.min(...shop.units.map((u) => shop.wheelX(u, v.plant)).filter((r) => r > x + 0.01)); expect(next - x - 2 * WHEEL.r).toBeGreaterThan(0.2); } });
 });
 describe.each(ORDER)("the eye, %s", (k) => {
   const y = SHOTS[k].year, shop = shops[y], unit = UNIT[y], P = PLAN[shop.state], NEAR = k === "row" ? -1 : SHOTS[k].seconds, up = k === "row" ? -1 : 1e9, END = SHOTS[k].seconds;

@@ -11040,3 +11040,27 @@ Three of five viewers did not know which year they saw when the lines of 1913 la
 ### D457: closing words (2026-12-29)
 
 "August 1913: the car costs $550." and "August 1914: $490." over the drive into the light and the dark (S429, S430). Two facts, no word that ties them, for the price had fallen before 1913 too. The test that forbids numbers allows these two sentences only.
+
+### D464: the visitor rides on the car, and every view of the middle differs (F208, 2026-12-29)
+
+**Cause of F208:** three scenes of 1914 in a row were taken from one place, and in most of their time the man stands. Now five: low along the line, he before the visitor, and a car rolls in (floor); near and low, the wheel goes on (fit); the visitor stands on the next car, is carried to the man, and has a wheel put on (ride); he looks back, the man stays and another car comes (away); near before the waiting man and the working one (pace). Same line, same cars (#646, #651), same seconds of the plant as the simulation gives; D454 is replaced for the middle only.
+
+### D465: fast time without single stills where the eye moves with a car (2026-12-29)
+
+Above 14x men and cars are shown as stills of a quarter of a second (D453). On a moving car, or low beside one, that is a jerk of the whole hall. A scene may now say `even`: it is drawn evenly at any pace. Only floor, ride, away and pace do, at 24x at most.
+
+### D466: the man of 1913 stays in view (F210, 2026-12-29)
+
+**Two causes.** The way of the visitor stopped at z -90 while the man went on 2.5 m, so his mates and column A16 came between. And the pictures drawn behind the title moved the plant on by a millisecond or ten, off its fixed beats; forty seconds later the gang walked otherwise than the way was chosen for. Now the second half of the way, set by hand, follows him at 2 to 3.3 m; the eye looks a little lower, so that the line at his feet is seen; and the pictures behind the title leave the plant where it is.
+
+### D467: bench of 1914 in 4.4 s (F209, 2026-12-29)
+
+The same 70 s of the plant at 16x instead of 10x: the marked wheel goes past two men and the chain is seen to run from the first picture on.
+
+### D468: captions of the story (2026-12-29)
+
+A third to a half larger, heavier, on a darker ground, at most 30 letters a line. At the bench and in the ride they stand at the foot of the picture (`low`), for above they lay over a man's face.
+
+### D469: men who come and go at the windows in fast time are left as they are (F211, 2026-12-29)
+
+**Cause:** the pictures of fast time lie about 17 s of the plant apart, and the strip along the windows (x > 246 m) is a passage. Of the men shown there 214 of 306 (70 %) are new from one picture to the next, against 173 of 1359 (13 %) between the lines: stock men and truck pushers walking through. Not cheap to cure here: without them trucks would move untouched, and fast time itself is being changed elsewhere.

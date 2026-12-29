@@ -132,6 +132,7 @@ function words(big: string, small: string, seconds: number, own = ""): void {
   const c = $("caption"), b = document.createElement("b"), t = document.createElement("span");
   b.textContent = big; t.textContent = small;
   const a = document.createElement("span"); a.className = "own"; a.textContent = own;
+  c.classList.toggle("low", story.running && !!story.scene.low);
   c.replaceChildren(...(big ? [b] : []), t, ...(own ? [a] : []));
   said.t = 0; said.until = seconds;
 }
@@ -402,6 +403,8 @@ function tellStory(): void {
   setPaused(false); setTrace(false); setSpeed(0); visitor.fly = false; visitor.steady = true;
   document.body.classList.add("led", "story"); $("hud").hidden = false; $("story-note").hidden = false; $("story-note").textContent = STORY_NOTE; said.t = said.until + 1; story.start(); pipe.cut();
 }
+/** The plant as it stands at the beginning of the story, for pictures nobody sees yet. It must not go on by a hair for them: a millisecond off the beats, and forty seconds later the gang of 1913 walked otherwise than the way chosen for the visitor expects, and he lost the man (F210, D466). */
+const standing = (y: Year): StageFrame => sims[y].director.picture(1, false, 0.001);
 /** The room of the magnet wheels is made ready for the story (door.ts, forStory). What must be drawn for it is drawn while the picture stands still anyway: behind the title, or in the empty hall just before the room is shown (D449). */
 const warmth: number[] = [];
 const roomForStory = (): Promise<void> => door.forStory(async (pieces) => {
@@ -411,7 +414,7 @@ const roomForStory = (): Promise<void> => door.forStory(async (pieces) => {
     if (!held) { stagehand.hold(); pipe.pinned = true; stagehand.reveal(0, 0); held = true; }
     const t = performance.now(); work(); modules.find((m) => m.id === "hall")?.setYear(year); pipe.setSun(); pipe.cut(); warmth.push(Math.round(performance.now() - t)); if (!capture) await next();
   }
-  if (story.inRoom) return; if (!entered && !capture) { show(sims[year].tick(0.001, 1, false), 0.001); for (let i = 0; i < 16; i++) pipe.render(0, true); }
+  if (story.inRoom) return; if (!entered && !capture) { show(standing(year), 0.001); for (let i = 0; i < 16; i++) pipe.render(0, true); }
   if (!story.running || story.standing > 0) stagehand.release();
 });
 /** The visitor's own walk within the story: begins and ends with its scene. */
@@ -644,7 +647,7 @@ const telling = q.get("story") === "1";
 let ready = false;
 /** Draws both years once in full, so that no shader is built when the visitor turns round or changes the year. */
 function rehearse(first: Year, second: Year): void {
-  const once = (y: Year) => show(sims[y].tick(0.001, 1, false), 0.001);
+  const once = (y: Year) => show(telling ? standing(y) : sims[y].tick(0.001, 1, false), 0.001);
   for (const y of [second, first]) {
     applyYear(y);
     const culled: THREE.Object3D[] = [];
@@ -772,7 +775,7 @@ function captureApi(): void {
     /** The ride with one car from its beginning, or how far it is: seconds since the beginning, -1 when it is over. */
     async ride(start = false) { if (start) await board(); return ride.running ? { t: ride.t, year: ride.year, plant: ride.plant, rate: ride.rate } : null; },
     /** The story from its beginning, or from a scene on; or how far it is, null when it is over. */
-    async story(start = false, scene = 0) { if (start) { for (const y of yearsOf(SCENES)) if (!sims[y].ready) await sims[y].load(() => undefined); await readyStory(); if (q.get("room") !== "0") { show(await sims["1913"].stepTo(sims["1913"].t + 0.01, 1, 0.001), 0.001); await roomForStory(); } tellStory(); if (scene) story.start(scene); } return story.running ? { t: story.t, s: story.s, scene: story.scene.id, plant: story.plant, rate: story.rate } : null; },
+    async story(start = false, scene = 0) { if (start) { for (const y of yearsOf(SCENES)) if (!sims[y].ready) await sims[y].load(() => undefined); await readyStory(); if (q.get("room") !== "0") { show(standing("1913"), 0.001); await roomForStory(); } tellStory(); if (scene) story.start(scene); } return story.running ? { t: story.t, s: story.s, scene: story.scene.id, plant: story.plant, rate: story.rate } : null; },
     /** For looking at mounts: on to a moment of a year without the pictures between. */
     async rideTo(y: Year, p: number) { if (y !== year) applyYear(y); const lead = RIDE[y].scenes.find((s) => s.from === p)?.lead; await sims[y].seek(p, ...(lead ?? [])); ride.jump(y, p); stagehand.release(); pipe.cut(); },
     /** For looking for scenes: any car of a year, from a moment of the plant on, as the ride would show it. */

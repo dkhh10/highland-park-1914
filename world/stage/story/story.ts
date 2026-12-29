@@ -134,7 +134,7 @@ export class Story {
   private taken: { f: StageFrame; at: number; n: number } | null = null;
   /** The picture of men and cars that stands now, while time runs very fast; null: they go with the clock. `done`: they were drawn twice as they are, so nothing of them moves any more and there is nothing to do. `f`: from view(). */
   still(f: StageFrame): { f: StageFrame; done: boolean } | null {
-    if (!this.running || this.gone || this.inRoom || this.unseen || !this.scene.camera || this.rate < LAPSE) { this.taken = null; return null; }
+    if (!this.running || this.gone || this.inRoom || this.unseen || this.scene.even || !this.scene.camera || this.rate < LAPSE) { this.taken = null; return null; }
     if (!this.taken || this.t - this.taken.at >= STEP - 1e-6) this.taken = { f: { ...f, dt: 2.5 / f.speed }, at: this.taken && this.t - this.taken.at < 2 * STEP ? this.taken.at + STEP : this.t, n: 0 }; else if (this.taken.n === 1) this.taken.f = { ...this.taken.f, dt: 1e-3 };
     return { f: this.taken.f, done: this.taken.n++ > 1 };
   }

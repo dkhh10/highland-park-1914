@@ -29,14 +29,14 @@ const MIDDLE = 15.7, BAY = 6.096, FULL = 60 * 0.3048;
 const ROW = [0, 3.12, 0.95, 0, 0.8, 0.02, 49] as const;
 /** 1913, near: where it looks along the line, from the middle of the picture from above (m), chosen so that the wheel lies in the corner of the frame until the hand has pushed it; the eye along from there, over the rails, across; height of the picture (degrees). */
 const NEAR = (([x, d, h, z, fov]) => [x + d, PLAN.A.rail + h, z, x, PLAN.A.rail + 0.03, -0.03, fov] as const)([1.075, 0.06, 0.8, 1.02, 42]);
-/** How many times as fast as life 1914 runs: at the pace of life the chain goes 7 cm in 4 s, and nobody saw it. Choice. */
-export const PACE = 10;
+/** How many times as fast as life 1914 runs: at the pace of life the chain goes 7 cm in 4 s, and nobody saw it. At 10x he saw it, but it took seven seconds (F209): the same way in 4.4 s. Choice. */
+export const PACE = 16;
 /** 1914: across the line from two men who sit side by side, at rest: the wheel with the light leaves the one and comes to the other (D452). */
 const ACROSS_1914 = [-0.6, 2.05, -1.45, -0.6, 1.05, 0.15, 44] as const;
 export const SHOTS: Record<ShotId, Shot> = {
   row: { year: "1913", seconds: 3.6, from: 361.2, pace: 1, eye: [[0, ...ROW]], words: ["1913", "Flywheels with magnets: they make the spark for the engine."], said: 5.4 },
   push: { year: "1913", seconds: 3.1, from: 385.5, pace: 1, eye: [[0, ...NEAR]], words: ["", ""], said: 0 },
-  chain: { year: "1914", seconds: 7, from: 301, pace: PACE, eye: [[0, ...ACROSS_1914]], words: ["1914", "A chain moves it. The men stay."], said: 6.4 },
+  chain: { year: "1914", seconds: 4.4, from: 301, pace: PACE, eye: [[0, ...ACROSS_1914]], words: ["1914", "A chain moves it. The men stay."], said: 4.2 },
 };
 export const ORDER: readonly ShotId[] = ["row", "push", "chain"], WHEEL_SECONDS = ORDER.reduce((a, k) => a + SHOTS[k].seconds, 0);
 /** Middle of the line of this year: the same place of the building in both (index.ts puts the middle of both lines there). */
