@@ -161,9 +161,11 @@ export class Story {
     if (!this.taken || this.t - this.taken.at >= STEP - 1e-6) this.taken = { f: { ...f, dt: 2.5 / f.speed }, at: this.taken && this.t - this.taken.at < 2 * STEP ? this.taken.at + STEP : this.t, n: 0 }; else if (this.taken.n === 1) this.taken.f = { ...this.taken.f, dt: 1e-3 };
     return { f: this.taken.f, done: this.taken.n++ > 1 };
   }
+  /** For the sound: where the story is. */
+  get telling(): StageFrame["told"] { return this.running ? { scene: this.scene.id, s: this.s, rate: this.unseen ? 0 : this.rate, hero: this.hero } : undefined; }
   /** What of the plant is shown. */
   view(f: StageFrame): StageFrame {
-    const slack = this.slack, g = slack === undefined ? f : { ...f, slack }, e = this.last?.at; if (!this.gone) return e && this.scene.camera && this.rate > FAST && !this.unseen ? { ...g, men: g.men.filter((m) => Math.hypot(m.x - e[0], m.z - e[2]) > NEAR || e[1] > 2.2) } : g;
+    const slack = this.slack, h = f.men.find((m) => m.id === this.hero)?.handling, told = { ...this.telling!, hand: h ? h.phase : undefined }, g = slack === undefined ? { ...f, told } : { ...f, slack, told }, e = this.last?.at; if (!this.gone) return e && this.scene.camera && this.rate > FAST && !this.unseen ? { ...g, men: g.men.filter((m) => Math.hypot(m.x - e[0], m.z - e[2]) > NEAR || e[1] > 2.2) } : g;
     return { ...g, men: [], cars: [], trucks: [], piles: [], events: [], bare: true };
   }
 }

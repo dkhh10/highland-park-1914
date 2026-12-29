@@ -1,0 +1,22 @@
+{
+  "about": "What is said in the story, row by row of docs/showpiece/script.md. who: N the narrator, W the worker's wife. scene and at: its scene (scenes.ts) and the second in it; scene null: there is no scene for it yet, and it is not said. hush: so many seconds before the line everything else dies away, and stays away until it has been said. A line whose scene is over before it could begin is left out. After a change of text or voice: tools/voice.sh; after a change of times: tools/voice.sh --plan. timed: every line has its place, and the test holds it.",
+  "voices": "1",
+  "timed": false,
+  "lines": [
+    { "row": 1, "who": "W", "scene": null, "at": 0.8, "text": "My husband has come home, and thrown himself down, and won't eat his supper.", "file": "01w.m4a" },
+    { "row": 2, "who": "N", "scene": "man", "at": 0.6, "text": "A wife wrote that to Henry Ford, in January 1914. Her husband built his cars.", "file": "02n.m4a" },
+    { "row": 3, "who": "N", "scene": "carry", "at": 1.4, "text": "Four months earlier, the work looked like this. The car stands still. Every part is carried to it by hand.", "file": "03n.m4a" },
+    { "row": 4, "who": "N", "scene": "tangle", "at": 0.6, "text": "One wheel on. Then on foot to the next car. And not only him. Every line is a man, walking.", "file": "04n.m4a" },
+    { "row": 5, "who": "N", "scene": "tangle", "at": 13.0, "text": "What if the work came to the men?", "file": "05n.m4a" },
+    { "row": 6, "who": "N", "scene": "row", "at": 0.8, "text": "They try it with one small part. The men stay. The work moves.", "file": "06n.m4a" },
+    { "row": 7, "who": "N", "scene": "hall", "at": 0.8, "text": "Then, with the whole car.", "file": "07n.m4a" },
+    { "row": 8, "who": "N", "scene": "floor", "at": 2.4, "text": "Now the car comes to him.", "file": "08n.m4a" },
+    { "row": 9, "who": "N", "scene": "answer", "at": 1.0, "text": "The same floor, the same length of time. Almost all the walking is gone.", "file": "09n.m4a" },
+    { "row": 10, "who": "N", "scene": "ride", "at": 0.5, "text": "So why won't he eat his supper? Ride with the next car.", "file": "10n.m4a" },
+    { "row": 11, "who": "N", "scene": "away", "at": 0.4, "text": "One car. Then the next. And the next.", "file": "11n.m4a" },
+    { "row": 12, "who": "N", "scene": "pace", "at": 0.3, "text": "The men used to set the pace. Now the chain does.", "file": "12n.m4a" },
+    { "row": 12, "who": "W", "scene": "pace", "at": 4.0, "text": "The chain system you have is a slave driver.", "file": "12w.m4a" },
+    { "row": 13, "who": "N", "scene": "out", "at": 0.5, "text": "That same month, Ford more than doubled the lowest pay, to five dollars a day. The next morning, ten thousand men stood at the gate.", "file": "13n.m4a" },
+    { "row": 14, "who": "W", "scene": "out", "at": 10.6, "hush": 1.6, "text": "That five dollars a day is a blessing. A bigger one than you know. But oh, they earn it.", "file": "14w.m4a" }
+  ]
+}
