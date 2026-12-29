@@ -22,7 +22,7 @@ Temporary files worth keeping (server, viewer script, Dennis's page): `build/kee
 
 `origin/showpiece` = 674897d6, later commits are local (each push needs a new yes). Dennis's page shows 12960b9a; start it again after a reboot: `node build/keep_1229/serve.mjs build/keep_1229/dennis_walk`.
 
-**Open for Dennis:** the judge session (`docs/judge_prompt.md`), then his yes to use the figures; which voice.
+**Open for Dennis:** the judge session (`docs/judge_prompt.md`), then his yes to use the figures. Voice: pair 1 chosen (29 Dec).
 
 **Dennis watched the story himself in the morning (9e8d6e0a):** boring flow, sound all over the place, blinking, passing through, awkward hand (F220, F222 to F225). AI viewers had not said it was dull: ask critics whether they would keep watching.
 
@@ -33,7 +33,7 @@ Temporary files worth keeping (server, viewer script, Dennis's page): `build/kee
 **Where we are.** Dennis's page (5210) shows the letter, 12960b9a (stage-letter = 7d9537a1 with one line of the narrator corrected; `story/test/solid.test.ts` is red: two pairs of men overlap by 8 and 16 cm). Not merged into showpiece.
 
 **Parts:**
-- stage-voice 2809c354: done, inside stage-letter; Dennis has not chosen a voice yet
+- stage-voice 2809c354: done, inside stage-letter; voice pair 1 chosen by Dennis (29 Dec)
 - stage-letter 12960b9a (worktree stage-story): voice, solid 1307724e and grip da4aa617 inside; film `build/clips/story_7d9537a1/`, 110 s; judged, clearly better than 9e8d6e0a (`docs/showpiece/critics/letter-2026-12-29.md`)
 - stage-gate (worktree stage-faces): the crowd at the gate (D513 to D517, S444 on)
 - stage-table (worktree stage-pops): the untouched supper, start and end (D518 to D521, S450 on)
