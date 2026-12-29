@@ -43,7 +43,7 @@ class Writer<T extends { id: string | number }> {
 class Rolled { private readonly m = new Map<string | number, number>(); add(l: readonly { id: string | number; rolled: number }[]): void { for (const q of l) if (q.rolled) this.m.set(q.id, (this.m.get(q.id) ?? 0) + q.rolled); } of(id: string | number): number { return this.m.get(id) ?? 0; } }
 
 export class Filming {
-  private k = 0; private until = AHEAD; private last: number; private readonly beats: Beats | null;
+  private k = 0; private until: number; private last: number; private readonly beats: Beats | null;
   private readonly cars_ = new Rolled(); private readonly trucks_ = new Rolled();
   private readonly men = new Writer<ManPose>(N.men, ({ x, y, z, heading, speed, progress, target, handling, heft, ...rest }, n, i) => {
     n.set([x, y, z, heading, speed, progress, target?.[0] ?? 0, target?.[1] ?? 0, target?.[2] ?? 0, handling?.u ?? 0, heft?.u ?? 0, heft?.phase ?? 0], i); const { u: _u, ...h } = handling ?? { u: 0 };
@@ -52,7 +52,7 @@ export class Filming {
   private readonly cars = new Writer<CarPose>(N.cars, ({ x, y, z, heading, rolled: _r, steer, work, ...rest }, n, i) => { n.set([x, y, z, heading, this.cars_.of(rest.id), steer ?? 0, work?.progress ?? 0], i); return { ...rest, ...(steer === undefined ? {} : { steer: 0 }), work: work && { op: work.op } }; });
   private readonly trucks = new Writer<TruckPose>(N.trucks, ({ x, y, z, heading, rolled: _r, ...rest }, n, i) => { n.set([x, y, z, heading, this.trucks_.of(rest.id)], i); return rest; });
   private readonly piles = new Writer<PilePose>(N.piles, (q) => q);
-  constructor(private readonly o: Film, readonly director: Director, public t: number, public viewT: number, private readonly go: (t: number) => Past) { this.last = t; this.beats = o.beats && new Beats(o.beats.stretches, o.beats.origin); director.guest = null; }
+  constructor(private readonly o: Film, readonly director: Director, public t: number, public viewT: number, private readonly go: (t: number) => Past) { this.last = t; this.until = o.told[0] + AHEAD; this.beats = o.beats && new Beats(o.beats.stretches, o.beats.origin); director.guest = null; }
   told(second: number): void { this.until = second + AHEAD; }
   get idle(): boolean { return this.k >= this.o.t.length || this.o.told[this.k] > this.until; }
   private state(t: number): void { const p = this.go(t); this.viewT = p.view.t; this.director.setView(p.view, p.events); }
@@ -90,10 +90,10 @@ export class Reel {
   constructor(private readonly takes: Takes, private readonly tell: (second: number) => void) {}
   add(p: Plate): void { this.coming.push(p); this.head = p.t; this.waiting = this.waiting.filter((w) => { if (this.head < w.t - 0.5) return true; w.ok(); return false; }); }
   private get end(): number { return this.takes.t[this.takes.t.length - 1]; }
-  /** The plate at or after this moment has come. */
-  has(t: number): boolean { return this.head >= Math.min(t, this.end) - 0.5; }
+  /** The plate at or after this moment has come; and the worker hears that it is wanted. */
+  has(t: number): boolean { this.want(t); return this.head >= Math.min(t, this.end) - 0.5; }
   /** Resolves when it has; tells the worker that it is wanted. */
-  until(t: number): Promise<void> { this.want(t); return this.has(t) ? Promise.resolve() : new Promise((ok) => this.waiting.push({ t: Math.min(t, this.end), ok })); }
+  until(t: number): Promise<void> { return this.has(t) ? Promise.resolve() : new Promise((ok) => this.waiting.push({ t: Math.min(t, this.end), ok })); }
   private i = 0;
   private want(t: number): void { const T = this.takes; while (this.i < T.t.length - 1 && T.t[this.i] < t - 0.5) this.i++; const s = T.told[this.i]; if (s >= this.said + 0.2) { this.said = s; this.tell(s); } }
   private step(): boolean {

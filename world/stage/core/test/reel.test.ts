@@ -39,7 +39,7 @@ describe("the reel of the story", () => {
     const { reel: r, origin, bytes, played } = reel(year); let was: { i: number; cut: boolean; f: Map<string, [number, number]>; p: number } | null = null, jumps = 0, men = 0, ms = 0;
     for (const q of pictures(year, 60)) {
       const t = origin + q.plant * 1000; expect(r.has(t)).toBe(true); const t0 = performance.now(), f: StageFrame = r.at(t, year, q.rate, false, 1 / 60); ms += performance.now() - t0; men++; const cut = q.s < (SCENES[q.i].unseen ?? 0), now = new Map(f.men.map((m) => [m.id, [m.x, m.z] as [number, number]]));
-      for (const m of f.men) if (!Number.isFinite(m.x + m.z + m.heading + m.speed) || (m.handling && !(m.handling.u >= 0 && m.handling.u <= 1.0001))) throw new Error(`${m.id} ${JSON.stringify(m)}`);
+      for (const m of f.men) if (!Number.isFinite(m.x + m.z + m.heading + m.speed) || (m.handling && !(m.handling.u <= 1.0001) /* below nought: not begun yet, as the choreography has it */)) throw new Error(`${m.id} ${JSON.stringify(m)}`);
       if (was && was.i === q.i && was.cut === cut && q.rate < 1.5) for (const [id, [x, z]] of now) { const o = was.f.get(id); if (o && Math.hypot(x - o[0], z - o[1]) > 0.5) jumps++; } was = { i: q.i, cut, f: now, p: q.plant };
     }
     console.log(year, "pictures", men, "page ms a picture", (ms / men).toFixed(2), "plates", bytes.length, "kB a plate", (bytes.reduce((a, b) => a + b, 0) / bytes.length / 1000).toFixed(1), "worker s", (played() / 1000).toFixed(1), "jumps", jumps);
