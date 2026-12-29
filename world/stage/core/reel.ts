@@ -74,10 +74,17 @@ export class Filming {
 type Item = { id: string | number; x: number; y: number; z: number; heading: number };
 interface Row { ids: (string | number)[]; at: Map<string | number, number>; n: Float32Array; o: object[] }
 interface Shown { t: number; men: Row; cars: Row; trucks: Row; piles: Row; chains: ChainState[]; events: StageEvent[]; finished: number }
-const read = (s: Strip, was: Row | null): Row => {
+/** What comes out of a message has as many shapes as there are men, and the modules, which ask everybody the same in every picture, then took several times as long. So everybody is written down again in one shape. */
+/** All fields, also those that may be absent: a new one in contract.ts must be named here too. */ type Every<T> = { [K in keyof Required<T>]: T[K] };
+type Make = (id: string | number, q: any) => object;
+const hold = (h: any): ManPose["handling"] => h && { part: h.part, at: h.at, slot: h.slot, crew: h.crew, phase: h.phase, u: 0, ms: h.ms, carId: h.carId, fore: h.fore, both: h.both, load: h.load };
+const manOf: Make = (id, q) => ({ id, x: 0, y: 0, z: 0, heading: 0, action: q.action, reach: q.reach, op: q.op, progress: 0, speed: 0, target: q.target, carrying: q.carrying, handling: hold(q.handling) ?? null, way: q.way, posture: q.posture, place: q.place, brings: q.brings, quick: q.quick, heft: q.heft && { part: q.heft.part, u: 0, phase: 0 } } satisfies Every<ManPose>);
+const carOf: Make = (id, q) => ({ id: id as number, x: 0, y: 0, z: 0, heading: 0, stage: q.stage, rolled: 0, steer: q.steer, fitted: q.fitted, work: q.work && { op: q.work.op, progress: 0 } } satisfies Every<CarPose>);
+const asItIs: Make = (_id, q) => q;
+const read = (s: Strip, was: Row | null, make: Make): Row => {
   const ids = s.ids ?? was!.ids, at = s.ids ? new Map(ids.map((id, i) => [id, i])) : was!.at; let o = was?.o ?? [];
   if (s.ids) { const old = was; o = ids.map((id) => { const j = old?.at.get(id); return j === undefined ? {} : old!.o[j]; }); } else if (s.news.length) o = o.slice();
-  for (const [i, q] of s.news) o[i] = q; return { ids, at, n: s.n, o };
+  for (const [i, q] of s.news) o[i] = make(ids[i], q); return { ids, at, n: s.n, o };
 };
 const mix = (p: number, q: number, k: number): number => p + (q - p) * k, turn = (p: number, q: number, k: number): number => p + Math.atan2(Math.sin(q - p), Math.cos(q - p)) * k;
 /** Nobody goes farther than this between two plates (m, and m for each second of the plant): he was put somewhere else, and is not drawn on the way. */
@@ -99,7 +106,7 @@ export class Reel {
   private i = 0;
   private want(t: number): void { const T = this.takes; while (this.i < T.t.length - 1 && T.t[this.i] < t - 0.5) this.i++; const s = T.told[this.i]; if (s >= this.said + 0.2) { this.said = s; this.tell(s); } }
   private step(): boolean {
-    const p = this.coming.shift(); if (!p) return false; const w = this.read_; this.read_ = { t: p.t, men: read(p.men, w && w.men), cars: read(p.cars, w && w.cars), trucks: read(p.trucks, w && w.trucks), piles: read(p.piles, w && w.piles), chains: p.chains, events: p.events, finished: p.finished };
+    const p = this.coming.shift(); if (!p) return false; const w = this.read_; this.read_ = { t: p.t, men: read(p.men, w && w.men, manOf), cars: read(p.cars, w && w.cars, carOf), trucks: read(p.trucks, w && w.trucks, asItIs), piles: read(p.piles, w && w.piles, asItIs), chains: p.chains, events: p.events, finished: p.finished };
     this.ready.push(this.read_); return true;
   }
   /** Everybody at this moment of the plant (ms): between the plate before it and the one after it. */
