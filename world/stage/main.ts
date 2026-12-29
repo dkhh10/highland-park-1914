@@ -414,7 +414,7 @@ function tellStory(): void {
 const standing = (y: Year): StageFrame => sims[y].director.picture(1, false, 0.001);
 /** The room of the magnet wheels is made ready for the story (door.ts, forStory). What must be drawn for it is drawn while the picture stands still anyway: behind the title, or in the empty hall just before the room is shown (D449). */
 const warmth: number[] = [];
-const roomForStory = (): Promise<void> => door.forStory(async (pieces) => {
+const roomForStory = (): Promise<void> => !SCENES.some((x) => x.room) ? Promise.resolve() /* a story that does not go there need not carry the work of it (D522) */ : door.forStory(async (pieces) => {
   const next = () => new Promise((ok) => requestAnimationFrame(ok)); let held = false;
   for (const work of pieces) {
     while (!capture && entered && story.standing < (held ? 0.1 : 0.9)) { if (held) { stagehand.release(); held = false; } if (!story.running || story.inRoom) throw null; await next(); }

@@ -7,6 +7,7 @@
 //   ... --off men,cars  --standin hall  --tier medium  --renderer webgl2
 //   ... --from hall=../stage-hall,cars=../stage-cars                     modules straight from other worktrees
 //   ... --set ao=0,ssr=0,shafts=0,bloom=0,lens=0,scale=0.5               parts of the pipeline, for comparing
+//   ... --dist build/smooth/old                                       a built page in place of the sources, to compare two versions
 //   ... --seconds 8 --fps 30 --speed 1 --to near --out build/walk.mp4   video, optionally moving to a second view
 //   ... --turn 1914 --at 0,1,2,4,6                                     the change of year, stills at so many seconds after the key; with --seconds as video
 //   ... --tour --out build/tour.mp4                                     the guided walk through both years, with its sound
@@ -51,9 +52,10 @@ const out = resolve(REPO, arg("out", "build/stage/shot.jpg")), seconds = Number(
 const t = Number(arg("t", "60")), settle = Number(arg("settle", "24")), gpu = Number(arg("gpu", "0"));
 
 if (arg("from", "")) process.env.STAGE_FROM = arg("from", "");
-const { createServer } = await import("vite");
-const server = await createServer({ configFile: resolve(REPO, "world/stage/vite.config.ts"), logLevel: "error", server: { port: 0, hmr: false, watch: null } });
-await server.listen();
+const DIST = arg("dist", "");
+const server = DIST ? await (await import("vite")).preview({ root: resolve(REPO, DIST, ".."), configFile: false, logLevel: "error", build: { outDir: resolve(REPO, DIST) }, preview: { port: 0 } })
+  : await (await import("vite")).createServer({ configFile: resolve(REPO, "world/stage/vite.config.ts"), logLevel: "error", server: { port: 0, hmr: false, watch: null } });
+if ("listen" in server) await server.listen();
 const base = server.resolvedUrls!.local[0];
 const { chromium } = await import("playwright-core");
 const browser = await chromium.launch({ channel: "chrome", headless: !has("headed"), args: ["--enable-unsafe-webgpu", "--ignore-gpu-blocklist", "--enable-webgpu-developer-features", "--disable-dawn-features=timestamp_quantization"] });
