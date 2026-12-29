@@ -27,7 +27,16 @@ export interface StoryHand {
   over(finished: boolean, inside: boolean, shot?: ShotId): void;
 }
 /** Faster than this the sign is shown. From LAPSE on men and cars are shown as in a film made of single photographs: each picture of them is clear and stands for STEP seconds, while the ways on the floor go on growing (D453). Choices. */
-const FAST = 1.6, LAPSE = 14, STEP = 0.25;
+const FAST = 1.6, LAPSE = 14, STEP = 0.5;
+/** Of the men, cars and trucks in photograph `k` only those that are in at least two running at the same place (within SAME m: he goes round his car), that is for a second or more. The photographs lie half a minute of the plant apart: who only walks
+ *  through stood in one of them and nowhere in the next, he and his shadow on the sunlit floor, on and off (F222). A long exposure keeps no trace of him either; his way is the line on the floor. At the first ones, where nothing is known yet of what follows: those who do not walk. */
+const SAME = 2.5, SOFT = 0.035;
+export function stays(P: readonly StageFrame[], k: number): StageFrame {
+  const keep = <T extends { id: string | number; x: number; z: number }>(of: (f: StageFrame) => readonly T[], rests: (q: T) => boolean): T[] => {
+    const at = P.map((f) => new Map(of(f).map((q) => [q.id, q]))); return of(P[k]).filter((q) => { let n = 1; for (const d of [-1, 1]) for (let i = k + d; i >= 0 && i < P.length; i += d) { const w = at[i].get(q.id); if (!w || Math.hypot(w.x - q.x, w.z - q.z) > SAME) break; n++; } return P.length < 2 ? rests(q) : n > 1; });
+  };
+  return { ...P[k], men: keep((f) => f.men, (m) => m.speed < 0.2), cars: keep((f) => f.cars, (c) => c.rolled === 0), trucks: keep((f) => f.trucks, (q) => q.rolled === 0) };
+}
 /** Whoever passes the resting eye nearer than this (m) while time runs fast is left out: for half a second he would be a wall of cloth. */
 const NEAR = 1.15;
 /** So far below the floor (m) lies the man who keeps the crowd ready on the graphics chip. */
@@ -154,11 +163,17 @@ export class Story {
     const e = this.last?.at, m = f.men[0]; if (!this.running || !this.gone || !e || !m || e[4] > -0.05) return null;
     const far = (e[1] + DEEP) / Math.tan(-e[4]); return { id: "w9999", x: e[0] - Math.sin(e[3]) * far, y: -DEEP, z: e[2] - Math.cos(e[3]) * far, heading: 0, speed: 0, action: "wait", reach: "waist", op: null, progress: -1, target: null, carrying: null };
   }
-  private taken: { f: StageFrame; at: number; n: number } | null = null;
-  /** The picture of men and cars that stands now, while time runs very fast; null: they go with the clock. `done`: they were drawn twice as they are, so nothing of them moves any more and there is nothing to do. `f`: from view(). */
+  private taken: { f: StageFrame; at: number; n: number } | null = null; private plates: StageFrame[] = [];
+  /** The light goes over from one single photograph to the next in about three times so long (s, a time constant; pipeline, `shutter`); 0: no photographs are shown. */
+  get soft(): number { return this.taken ? SOFT : 0; }
+  /** The picture of men and cars that stands now, while time runs very fast; null: they go with the clock. `done`: they were drawn twice as they are, so nothing of them moves any more and there is nothing to do. `f`: from view().
+   *  Once begun it goes on until the hall is emptied, or whoever was left out would come back for a moment. */
   still(f: StageFrame): { f: StageFrame; done: boolean } | null {
-    if (!this.running || this.gone || this.inRoom || this.unseen || this.scene.even || !this.scene.camera || this.rate < LAPSE) { this.taken = null; return null; }
-    if (!this.taken || this.t - this.taken.at >= STEP - 1e-6) this.taken = { f: { ...f, dt: 2.5 / f.speed }, at: this.taken && this.t - this.taken.at < 2 * STEP ? this.taken.at + STEP : this.t, n: 0 }; else if (this.taken.n === 1) this.taken.f = { ...this.taken.f, dt: 1e-3 };
+    if (!this.running || this.gone || this.inRoom || this.unseen || this.scene.even || !this.scene.camera || (this.rate < LAPSE && !(this.taken && this.scene.empty))) { this.taken = null; this.plates.length = 0; return null; }
+    if (!this.taken || this.t - this.taken.at >= STEP - 1e-6) {
+      this.plates.push({ ...f, men: f.men.map((m) => ({ ...m })), cars: f.cars.map((c) => ({ ...c })), trucks: f.trucks.map((q) => ({ ...q })), piles: f.piles.map((q) => ({ ...q })) }); if (this.plates.length > 3) this.plates.shift();
+      const p = stays(this.plates, Math.max(0, this.plates.length - 2)); this.taken = { f: { ...p, dt: 2.5 / f.speed }, at: this.taken && this.t - this.taken.at < 2 * STEP ? this.taken.at + STEP : this.t, n: 0 };
+    } else if (this.taken.n === 1) this.taken.f = { ...this.taken.f, dt: 1e-3 };
     return { f: this.taken.f, done: this.taken.n++ > 1 };
   }
   /** What of the plant is shown. */

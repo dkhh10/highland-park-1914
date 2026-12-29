@@ -53,10 +53,10 @@ export class SunShadowNode extends (W.ShadowBaseNode as { new (l: unknown): any 
   /** `plain`: one map and a small fixed filter, for the path without temporal passes (WebGL2). */
   constructor(private readonly sunLight: THREE.DirectionalLight, private readonly view: THREE.Camera, high: boolean, private readonly plain = false, private readonly system: THREE.CoordinateSystem = THREE.WebGPUCoordinateSystem) {
     super(sunLight);
-    if (plain) { this.add(PLAIN, 3.7, 2048, 256, 40, 1, 5); return; }
+    if (plain) { this.add(PLAIN, 3.7, 2048, 256, 40, 2, 5); return; }
     const k = high ? 1 : 0.5;
     this.add(36, 3.7, 4096 * k, 512, 40, 1, high ? 12 : 6);
-    this.add(210, 13, 4096 * k, 1024 * k, 60, 3, high ? 8 : 4);
+    this.add(210, 13, 4096 * k, 1024 * k, 60, 9, high ? 8 : 4);
   }
   private add(w: number, h: number, px: number, py: number, range: number, every: number, taps: number): void {
     const light = new THREE.Object3D() as Map["light"];
@@ -162,9 +162,10 @@ export class SunShadowNode extends (W.ShadowBaseNode as { new (l: unknown): any 
       const s = m.light.shadow;
       s.camera.up.copy(this.up);
       s.camera.coordinateSystem = this.system;
-      // the far map takes the third frame, the near map the other two: never both, that would cost a frame in time
+      // the near map is drawn for every picture: when it kept every third time what it had, whoever walked in the sun lay in the shadow of where he had been one picture before, in one of three pictures (F222). The far one holds
+      // what stands or creeps farther off than men throw shadows (men/index.ts): every ninth picture, which costs less in all than taking turns
       // (the plain path draws its one map every second frame, and at once after a jump)
-      const jump = this.plain && Math.abs(cz - this.lastZ) > 3, due = this.plain ? this.frame % 2 === 0 : (this.frame % 3 === 0) === (m.every !== 1);
+      const jump = this.plain && Math.abs(cz - this.lastZ) > 3, due = this.frame % m.every === 0;
       if (force || jump || due) { this.lastZ = cz; s.updateMatrices(m.light); s.needsUpdate = true; }
     });
     this.frame++;

@@ -512,7 +512,7 @@ function show(f: StageFrame, dt: number, still = false): void {
   if (ride.running) visitor.led(ride.pose(f)); // from this very frame: the mount is on the car, not behind it
   if (!still) visitor.update(dt, camera, blockers(), entered && !visitor.fly && !follow.leading && visitor.y < 2.2 ? points(f, visitor) : []); // first, or the modules choose what is in view for where he looked a frame ago
   const eye = camera.position, bare = !ride.running && f.men.some((m) => tooNear(m, f, eye)) ? { ...f, men: f.men.filter((m) => !tooNear(m, f, eye)) } : f; // nobody is seen from inside (F162), nor by a camera that stands still or flies (D385)
-  const slack = ride.slack, now = story.running ? story.view(bare) : change.view(bare, visitor.z, visitor.x), seen = slack === undefined ? now : { ...now, slack }, below = story.below(bare), held = story.still(seen);
+  const slack = ride.slack, now = story.running ? story.view(bare) : change.view(bare, visitor.z, visitor.x), seen = slack === undefined ? now : { ...now, slack }, below = story.below(bare), held = story.still(seen); if (story.running && !f.paused) pipe.shutter = story.soft;
   for (const m of modules) {
     if (broken.has(m)) continue;
     const stands = held && (m.id === "men" || m.id === "cars") ? held : null; if (stands?.done) continue;

@@ -119,11 +119,12 @@ const answer: Scene = {
   beside: { grow: [1.1, 3.4], span: 0, same: "The same floor, the same length of time.\nThe yellow line is the man we know.", says: ["The men go to the cars.", "The cars come to the men."], say: 4.2, open: { at: 7.2, over: 0.9 } },
   words: [{ at: 0.6, big: "1914", small: "The cars come to the men.", secs: 5.6 }],
 };
-/** A finished car is driven out into the light. As the next one reaches the light it goes dark: the end (D406). The man who walks a car off the chain is no longer shown first: he took hold of it before the picture came, and it left the picture at once (D456). The two prices are Ford's own for the touring car, f.o.b. Detroit, as printed in his advertisements: 1913 S429, 1914 S430. Two facts, and no word that ties them (D457). */
+/** A finished car is driven out into the light. As the next one reaches the light it goes dark: the end (D406). The man who walks a car off the chain is no longer shown first: he took hold of it before the picture came, and it left the picture at once (D456). The two prices are Ford's own for the touring car, f.o.b. Detroit, as printed in his advertisements: 1913 S429, 1914 S430. Two facts, and no word that ties them (D457).
+ *  One car, seen from the side of the door: from behind, on the line on which all of them drive out, each went into the one before it for the eye, though none came nearer than 1.4 m to another (F223, D491). The last seconds that pass unseen go slower: in steps of more than 20 s, which a page with ten pictures a second took, every car near the door was gone. */
 const out: Scene = {
   id: "out", year: "1914", seconds: 11.7,
-  plant: { pace: passed(83.1) }, unseen: HID, dissolve: 0.9, dark: { at: 9.4, over: 2.1 },
-  camera: [[0, 236.8, 1.5, -187.4, 249.5, 1.5, -186.9, 42], [3.6, 236.8, 1.5, -187.4, 249.5, 1.5, -186.9, 42], [11.7, 238.8, 1.62, -187.2, 249.5, 1.5, -186.9, 50]],
+  plant: { pace: stretches([[0.3, 74], [0.5, 18]], 0, 0.1) }, unseen: 0.8, dissolve: 0.9, dark: { at: 9.4, over: 2.1 },
+  camera: [[0, 240.75, 1.5, -181.25, 249.5, 1.4, -185, 46], [3.6, 240.75, 1.5, -181.25, 249.5, 1.4, -185, 46], [11.7, 241.4, 1.6, -181.3, 249.5, 1.4, -185.2, 48]],
   words: [{ at: 1.4, big: "August 1913: the car costs $550.", small: "", secs: 4.2 }, { at: 5.8, big: "August 1914: $490.", small: "", secs: 6 }],
 };
 export const SCENES: readonly Scene[] = [man, carry, walk, tangle, row, push, chain, hall, floor, fit, ride, away, pace, answer, out];

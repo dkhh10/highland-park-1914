@@ -8,7 +8,7 @@ import { overlay } from "../../core/overlay";
 import { along } from "../scene";
 import { Beats } from "../../core/beat";
 import { BEATS, HERO, SCENES, SPAN } from "../scenes";
-import { Story, clocksOf } from "../story";
+import { Story, clocksOf, stays } from "../story";
 import { Walk } from "../walk";
 import { WAY } from "../way";
 import { PACE } from "../../magneto/wheel";
@@ -110,10 +110,16 @@ describe("the pictures from above", () => {
   it("leave out the crew that only brings stock, which 1914 does not have", () => { const n = (y: "1913" | "1914") => { const p = new Plant(y); p.seek(720); return p.to(721).men.filter((m) => m.brings).length; }; expect(n("1913")).toBe(100); expect(n("1914")).toBe(0); });
 });
 describe("time that runs very fast (D453)", () => {
-  it("shows men and cars as single clear pictures that stand a quarter of a second, and moves nothing in between", () => {
+  it("shows men and cars as single clear pictures that stand half a second, and moves nothing in between", () => {
     const s = story(); s.start(no("tangle")); let n = 0; const seen: number[] = [], at: number[] = [];
-    for (let i = 0; i < 2000 && s.scene.id === "tangle"; i++) { s.advance(1 / 60); const f = { men: [], cars: [], speed: Math.max(1, s.rate), t: s.plant, dt: s.rate / 60 } as never; const p = s.still(f); if (!p) { if (s.s > 6.5 && s.s < 11.5) throw new Error(`no picture at ${s.s}`); continue; } expect(s.rate).toBeGreaterThanOrEqual(14); n++; const t = (p.f as unknown as { t: number }).t; if (seen[seen.length - 1] !== t) { seen.push(t); at.push(s.t); expect(p.done).toBe(false); } }
-    expect(n).toBeGreaterThan(200); const gaps = at.slice(1).map((t, i) => t - at[i]); expect(Math.min(...gaps)).toBeGreaterThan(0.2); expect(Math.max(...gaps)).toBeLessThan(0.3); s.stop();
+    for (let i = 0; i < 2000 && s.scene.id === "tangle"; i++) { s.advance(1 / 60); const f = { men: [], cars: [], trucks: [], piles: [], speed: Math.max(1, s.rate), t: s.plant, dt: s.rate / 60 } as never; const p = s.still(f); if (!p) { if (s.s > 6.5 && s.s < 11.5) throw new Error(`no picture at ${s.s}`); continue; } if (s.s < 12) expect(s.rate).toBeGreaterThanOrEqual(14); n++; const t = (p.f as unknown as { t: number }).t; if (seen[seen.length - 1] !== t) { seen.push(t); at.push(s.t); expect(p.done).toBe(false); } }
+    expect(n).toBeGreaterThan(200); const gaps = at.slice(1).map((t, i) => t - at[i]); expect(Math.min(...gaps)).toBeGreaterThan(0.45); expect(Math.max(...gaps)).toBeLessThan(0.55); s.stop();
+  });
+  it("and nobody stands in one of them alone: who only walks through is left to his line (F222)", () => {
+    // one stays, one goes round his car, one walks through, one comes and stays: photographs half a minute apart
+    const P = [0, 1, 2].map((k) => ({ men: [{ id: "stays", x: 0, z: 0, speed: 0 }, { id: "works", x: k % 2 ? 1.5 : 0, z: 5, speed: 1 }, { id: "walks", x: 0, z: 9 * k, speed: 1 }, { id: "comes", x: k ? 8 : 0, z: 3, speed: k ? 0 : 1 }], cars: [{ id: 1, x: 0, z: 0, rolled: 0 }], trucks: [{ id: "t", x: 4 * k, z: 0, rolled: 0.1 }] })) as never[];
+    const ids = (k: number, n = 3) => { const f = stays(P.slice(0, n), k) as unknown as { men: { id: string }[]; cars: unknown[]; trucks: unknown[] }; return [f.men.map((m) => m.id).join(" "), f.cars.length, f.trucks.length]; };
+    expect(ids(1)).toEqual(["stays works comes", 1, 0]); expect(ids(0, 1)).toEqual(["stays", 1, 0]);
   });
   it("never in the scenes with the man of 1914: there they go evenly, and at most 26 times as fast as life", () => { for (const id of ["floor", "fit", "ride", "away", "pace"]) { const s = story(); s.start(no(id)); for (let i = 0; i < 1000 && s.scene.id === id; i++) { s.advance(1 / 60); if (!s.running || s.scene.id !== id) break; if (!s.unseen) expect(s.rate, id).toBeLessThan(26); expect(s.still({ men: [], cars: [], speed: 20, t: 0, dt: 0.01 } as never), id).toBeNull(); } s.stop(); } });
 });
