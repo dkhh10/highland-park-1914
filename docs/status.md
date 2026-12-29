@@ -4,6 +4,8 @@
 
 **Dennis watched the story himself (29 Dec, 9e8d6e0a):** flow a bit boring, "what is this all about?"; sound all over the place, no narration; walking people blink; cars and men pass through each other; wheel man better, hand awkward (F220, F222 to F225). AI viewers had not said it was dull: ask critics from now on whether they would keep watching.
 
+**Dennis on the letter film (29 Dec, 15:30, 12960b9a):** huge improvement, loves the letter. Still jerky; the move at the wheel before the wrench is odd; wants to know what the change did to output and cost; wants music; wants Fable as critic, now for the story and again when the changes are in; the size of the change must be felt, also by walking through and comparing. Running for it: stage-smooth (worktree stage-hall, D522 to D526), stage-music (worktree stage-audio, D527 to D529, S455 on), Fable on the story (`build/clips/fable_story_1.md`), a second reading of the letter. **Figures wait for the judge session: `docs/judge_prompt.md`.**
+
 **New course: the letter** (`docs/showpiece/script.md`, facts in `facts_stakes.md`, S431 to S443). A worker's wife, 23 January 1914: he no longer walks, so why is he too worn out to eat? Narrator and wife speak. Asked Dennis, not answered yet: judge session soon, or keep the empty line R for the result. We go on with the empty line.
 
 **Where we are.** `origin/showpiece` = ffdf0b42, all later work is local. Dennis's page (5210) shows the letter, 12960b9a (stage-letter = 7d9537a1 with one line of the narrator corrected; `story/test/solid.test.ts` is red: two pairs of men overlap by 8 and 16 cm). Not merged into showpiece.
