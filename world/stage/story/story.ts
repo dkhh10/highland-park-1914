@@ -23,8 +23,8 @@ export interface StoryHand {
   /** `inside`: it ends in the room, and he stays there. */
   over(finished: boolean, inside: boolean, shot?: ShotId): void;
 }
-/** Faster than this the sign is shown and the shutter opens; how long it is open at most (s), and from which pace on. Choices. */
-const FAST = 1.6, OPEN = 0.3, FULL = 18;
+/** Faster than this the sign is shown. From LAPSE on men and cars are shown as in a film made of single photographs: each picture of them is clear and stands for STEP seconds, while the ways on the floor go on growing (D453). Choices. */
+const FAST = 1.6, LAPSE = 14, STEP = 0.25;
 /** Whoever passes the resting eye nearer than this (m) while time runs fast is left out: for half a second he would be a wall of cloth. */
 const NEAR = 1.15;
 /** So far below the floor (m) lies the man who keeps the crowd ready on the graphics chip. */
@@ -67,8 +67,6 @@ export class Story {
   own = false;
   /** Longest step of the choreography (s of the plant): the faster time runs, the longer, so that a picture takes one or two of them and never ten. */
   get finest(): number { return Math.max(FINEST, this.rate * 0.02); }
-  /** Seconds the shutter is open: while time runs fast whoever moves leaves a soft trail instead of blinking from place to place. */
-  get shutter(): number { return this.running && !this.unseen && !this.inRoom ? (this.scene.open ?? OPEN) * soft((this.rate - 1.2) / (FULL - 1.2)) : 0; }
   /** Seconds by which hands, which always keep the pace of life, are behind the plant's clock; below nought while the plant is at rest. */
   get behind(): number { return this.plant - this.seen.from - this.seen.s; }
   /** For the sound: seconds until the chains take hold, nought from then on (contract.ts). */
@@ -88,7 +86,7 @@ export class Story {
     const was = this.running ? this.scene : null; this.i = i; this.s = 0; this.said = 0; this.emptied = this.filled = this.recorded = false; const q = this.scene, from = this.plant; this.gone = !!q.fill && !q.empty; this.entry = this.last;
     if (was && q.dissolve) { this.hand.hold(); this.through = { from: q.unseen ?? 0, over: q.dissolve }; if (!q.join && was.year === q.year) this.hand.cut(); } else { this.through = null; this.hand.release(); }
     this.back = !!was?.room; if (q.room) { this.told = true; return this.hand.room(q); } if (was?.room) this.hand.room(null);
-    const y = this.hall; this.hall = q.year; if (y !== q.year) { overlay.kept = y && overlay.on ? y : null; overlay.on = false; this.seen = { from, s: 0 }; }
+    const y = this.hall; this.hall = q.year; if (y !== q.year) { overlay.kept = y && overlay.on && q.linesFade ? y : null; overlay.on = false; this.seen = { from, s: 0 }; }
     if (y !== q.year || q.plant.from !== undefined) this.hand.place(q, from);
   }
   /** Moves on; before the picture is made. */
@@ -97,8 +95,8 @@ export class Story {
     this.t += dt; this.s += dt; this.seen.s += dt;
     if (this.s >= this.scene.seconds) { if (!this.next) return this.stop(true); this.go(this.after); }
     const q = this.scene;
-    if (q.empty && !this.emptied && this.s >= q.empty.at) { this.emptied = this.gone = true; this.hand.hold(); this.through = { from: this.s, over: q.empty.over }; }
-    if (q.fill && !this.filled && this.s >= q.fill.at) { this.filled = true; this.gone = false; this.hand.hold(); this.through = { from: this.s, over: q.fill.over }; }
+    if (q.empty && !this.emptied && this.s >= q.empty.at) { this.emptied = this.gone = true; this.hand.hold(); this.hand.cut(); this.through = { from: this.s, over: q.empty.over }; }
+    if (q.fill && !this.filled && this.s >= q.fill.at) { this.filled = true; this.gone = false; this.hand.hold(); this.hand.cut(); this.through = { from: this.s, over: q.fill.over }; }
     if (this.through) { const a = (this.s - this.through.from) / this.through.over; if (a >= 1) { this.through = null; this.hand.release(); } else this.hand.reveal(soft(a)); }
     const w = q.words?.[this.said]; if (w && this.s >= w.at) { this.said++; this.hand.words(w.big, (!this.told && w.alone) || w.small, w.secs, this.own ? w.own : undefined); }
     this.light(dt); if (q.dark) this.hand.dark(soft((this.s - q.dark.at) / q.dark.over));
@@ -133,10 +131,17 @@ export class Story {
     const e = this.last?.at, m = f.men[0]; if (!this.running || !this.gone || !e || !m || e[4] > -0.05) return null;
     const far = (e[1] + DEEP) / Math.tan(-e[4]); return { id: "w9999", x: e[0] - Math.sin(e[3]) * far, y: -DEEP, z: e[2] - Math.cos(e[3]) * far, heading: 0, speed: 0, action: "wait", reach: "waist", op: null, progress: -1, target: null, carrying: null };
   }
+  private taken: { f: StageFrame; at: number; n: number } | null = null;
+  /** The picture of men and cars that stands now, while time runs very fast; null: they go with the clock. `done`: they were drawn twice as they are, so nothing of them moves any more and there is nothing to do. `f`: from view(). */
+  still(f: StageFrame): { f: StageFrame; done: boolean } | null {
+    if (!this.running || this.gone || this.inRoom || this.unseen || !this.scene.camera || this.rate < LAPSE) { this.taken = null; return null; }
+    if (!this.taken || this.t - this.taken.at >= STEP - 1e-6) this.taken = { f: { ...f, dt: 2.5 / f.speed }, at: this.taken && this.t - this.taken.at < 2 * STEP ? this.taken.at + STEP : this.t, n: 0 }; else if (this.taken.n === 1) this.taken.f = { ...this.taken.f, dt: 1e-3 };
+    return { f: this.taken.f, done: this.taken.n++ > 1 };
+  }
   /** What of the plant is shown. */
   view(f: StageFrame): StageFrame {
     const slack = this.slack, g = slack === undefined ? f : { ...f, slack }, e = this.last?.at; if (!this.gone) return e && this.scene.camera && this.rate > FAST && !this.unseen ? { ...g, men: g.men.filter((m) => Math.hypot(m.x - e[0], m.z - e[2]) > NEAR || e[1] > 2.2) } : g;
-    return { ...g, men: [], cars: [], trucks: [], piles: [], events: [] };
+    return { ...g, men: [], cars: [], trucks: [], piles: [], events: [], bare: true };
   }
 }
 export const yearsOf = (scenes: readonly Scene[]): Year[] => [...new Set(scenes.map((s) => s.year))];
