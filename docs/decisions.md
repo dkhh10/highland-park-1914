@@ -11139,3 +11139,9 @@ In the maps palm and fingers are about 40 % darker and redder than the face; in 
 ### D486: the nut is made fast at the pace of life, seen closer (F220, 2026-12-29)
 
 About 10 s of the plant's nut and wrench ran in 1.4 s of film. The ride is 12.2 s instead of 10.6 (the film may last 98 s): the start of the nut and the pulls of the wrench run at 1x, 0.9 s between them faster, and the eye turns to the hub (40 degrees instead of 50). Film time only; the simulated times are untouched.
+
+### D487: a wheel held at ten and two, the hand closed round the tyre (F220, 2026-12-29)
+
+**Why the fingers of D483 were straight:** not the rig and not the packed data (both bend 52, 68 and 36 degrees at the spoke). The solver laid the tyre right under the roots of the fingers, so the first bones touched it before they bent (0 to 32 degrees a joint). And at the side of the wheel a squatting man's fingers point along the tyre, not across it.
+**Now:** hands 45 degrees above the hub, palm 25 degrees over the top of the tread, the tyre 4 cm inside the roots of the fingers. The fingers go across the tyre and close round it as far as its thickness lets them (77 mm; the fingers are 74 to 99 mm long): 74 to 89 degrees over the three joints of the first three fingers of body A, 56 for the little one; thumb on his side. One grip for lift, walk and set, so nothing slides. No source for the hold: `estimate`.
+
