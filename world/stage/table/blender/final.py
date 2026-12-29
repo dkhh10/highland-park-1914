@@ -1,0 +1,36 @@
+# Second half of build.py with --final (runs inside it): the pictures of one state, and with --shapes the shapes they are thrown on (D519). OUT is a folder.
+#   lamp_all, lamp_room, night_all, night_room (.png, 16 bit, as shown), front.png (alpha 0 where something stands on the table), table.bin, table.json
+import json
+os.makedirs(OUT, exist_ok=True); W_, H_ = opt("w", 2560), opt("h", 1536); MARGIN = 1.10    # the picture made is so much wider than the picture shown: room for the eye to move and for other windows
+cam.lens = lens / MARGIN; R.resolution_x, R.resolution_y = W_, H_; R.image_settings.file_format = 'PNG'; R.image_settings.color_depth = '16'; R.image_settings.color_mode = 'RGB'
+def shoot(name, lamp, room, scale=100, spp=None):
+    for o in FRONT: o.visible_camera = not room
+    lo.hide_render = not lamp; f.hide_render = not lamp; no.hide_render = lamp; paneE.default_value = 0 if lamp else .05
+    C.samples = spp or opt("spp", 256); R.resolution_percentage = scale; R.filepath = os.path.join(OUT, name + ".png"); bpy.ops.render.render(write_still=True)
+paneE = pane.node_tree.nodes["Principled BSDF"].inputs["Emission Strength"]
+if "--shapes" not in A:
+    shoot("lamp_all", True, False); shoot("lamp_room", True, True)
+    if COLD: shoot("night_all", False, False, 50); shoot("night_room", False, True, 50)
+    for o in FRONT: o.visible_camera = True; o.is_holdout = True
+    R.film_transparent = True; R.image_settings.color_mode = 'RGBA'; C.samples = 8; C.use_denoising = False; R.resolution_percentage = 50; lo.hide_render = f.hide_render = False
+    if COLD: f.is_holdout = True
+    R.filepath = os.path.join(OUT, "front.png"); bpy.ops.render.render(write_still=True)
+else:
+    dep = bpy.context.evaluated_depsgraph_get(); bag = {True: ([], []), False: ([], [])}; many = {"jacket": 9000, "oilcloth": 7000, "painted_wooden_chair_02": 4000, "cap": 2500, "peak": 700, "plate": 2500, "chimney": 1500, "lamp font": 1800, "loaf": 1200, "slice": 700, "fork": 900, "spoon": 700}
+
+    for o in list(bpy.data.objects):
+        nm = o.name.split(".")[0]
+        if o.type != 'MESH' or nm in ("rail", "skirt", "ceiling", "front wall", "oil", "coffee", "wick key", "wick wheel", "button") or (nm == "board" and o not in FRONT): continue
+        front = o in FRONT; want = many.get(nm, 500)
+        d = o.modifiers.new("d", "DECIMATE"); dep.update(); n0 = len(o.evaluated_get(dep).data.loop_triangles) or sum(len(p.vertices) - 2 for p in o.evaluated_get(dep).data.polygons); d.ratio = min(1, want / max(1, n0)); dep.update()
+        e = o.evaluated_get(dep).to_mesh(); e.transform(o.matrix_world); e.calc_loop_triangles(); V, T = bag[front]; at = sum(len(v) for v in V)
+        p = np.array([v.co for v in e.vertices]); q = np.array([v.normal for v in e.vertices]); 
+        if front: p = p + q * .0005
+        V.append(p); T.append(np.array([t.vertices for t in e.loop_triangles]) + at); print(nm, front, n0, len(T[-1]))
+    out, head = b"", []
+    for front in (False, True):
+        P_ = np.concatenate(bag[front][0]); T_ = np.concatenate(bag[front][1]).astype(np.uint32); P_ = np.stack([P_[:, 0], P_[:, 2], -P_[:, 1]], 1); lo_, hi = P_.min(0), P_.max(0)
+        q = np.round((P_ - lo_) / (hi - lo_) * 65535).astype(np.uint16); T_ = T_.astype(np.uint16) if len(q) < 65536 else T_; b1, b2 = q.tobytes(), T_.tobytes(); b1 += b"\0" * (-len(b1) % 4); b2 += b"\0" * (-len(b2) % 4)
+        head.append(dict(at=len(out), points=len(q), indices=T_.size, wide=T_.dtype.itemsize, low=[round(float(v), 5) for v in lo_], size=[round(float(v), 5) for v in hi - lo_])); out += b1 + b2
+    y = lambda v: [round(v[0], 4), round(v[2], 4), round(-v[1], 4)]
+    json.dump(dict(eye=y(EYES[VIEW][0]), to=y(EYES[VIEW][1]), fov=round(math.degrees(2 * math.atan(18 / cam.lens * H_ / W_)), 4), aspect=W_ / H_, margin=MARGIN, plate=y((PX, PY, TOP + .035)), mug=y((MX, MY, TOP + .068)), flame=y((LX, LY, TOP + FZ)), parts=head), open(os.path.join(OUT, "table.json"), "w")); open(os.path.join(OUT, "table.bin"), "wb").write(out); print("shapes", len(out))
