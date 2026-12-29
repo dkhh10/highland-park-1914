@@ -89,14 +89,14 @@ const fit: Scene = {
 /** The next car, and the visitor stands on it: the chain carries him to the man, who fetches a wheel, lifts it on, runs its nut down and goes: the whole job, to its end (D478). He comes to him from behind the steering wheel, as one who sits in the car, and then leans over the dash, down on the wheel (D482). */
 const ride: Scene = {
   id: "ride", year: "1914", seconds: 12.2, even: true, low: true,
-  plant: { pace: [...passed(70), ...stretches([[2.1, 38.2], [1.7, 17.6], [4.9, 6.2], [1.2, 5], 1.9], HID, 0.4).slice(1)] }, unseen: HID, dissolve: 0.7,
-  camera: aboard(651, [[0, 247.15, 1.7, 0.7, 246.75, 1.0, -131.4, 50], [3.4, 247.15, 1.7, 0.7, 246.75, 1.0, -131.4, 50], [5.4, 247.15, 1.7, 0.4, 246.8, 0.98, -131.8, 50], [6.4, 247.15, 1.7, 0.4, 246.8, 0.98, -131.8, 50], [7.6, 247.15, 1.7, 0.4, 246.85, 0.86, -131.8, 40], [10.9, 247.15, 1.7, 0.4, 246.85, 0.86, -131.85, 40], [11.7, 247.15, 1.7, 0.4, 246.65, 1.25, -131.9, 52], [12.2, 247.15, 1.7, 0.4, 246.6, 1.3, -131.9, 52]]),
+  plant: { pace: [...passed(70), ...stretches([[2.1, 38.2], [1.7, 17.6], 3.2, [0.9, 7], 3.9], HID, 0.4).slice(1)] }, unseen: HID, dissolve: 0.7,
+  camera: aboard(651, [[0, 247.15, 1.7, 0.7, 246.75, 1.0, -131.4, 50], [3.4, 247.15, 1.7, 0.7, 246.75, 1.0, -131.4, 50], [5.4, 247.15, 1.7, 0.4, 246.8, 0.98, -131.8, 50], [6.4, 247.15, 1.7, 0.4, 246.8, 0.98, -131.8, 50], [7.6, 247.15, 1.7, 0.4, 246.85, 0.86, -131.8, 40], [10.4, 247.15, 1.7, 0.4, 246.85, 0.86, -131.85, 40], [11.5, 247.15, 1.7, 0.4, 246.65, 1.25, -131.9, 52], [12.2, 247.15, 1.7, 0.4, 246.6, 1.3, -131.9, 52]]),
   words: [{ at: 0.6, big: "", small: "Now ride on the next car. The chain brings you to him.", secs: 4.6 }],
 };
 /** Both wheels are on. The visitor's car carries him on; the man stays behind, and behind him the next car comes. */
 const away: Scene = {
   id: "away", year: "1914", seconds: 3.9, even: true,
-  plant: { pace: [...passed(35.1), ...stretches([[3.2, 54]], HID, 0.4).slice(1), [3.9, 1]] }, unseen: HID, dissolve: 0.7,
+  plant: { pace: [...passed(34.1), ...stretches([[3.2, 54]], HID, 0.4).slice(1), [3.9, 1]] }, unseen: HID, dissolve: 0.7,
   camera: aboard(651, [[0, 247.95, 1.7, 0.65, 246.6, 1.25, -131.0, 54]]),
   words: [{ at: 0.6, big: "", small: "You go on. He stays, and the next car comes.", secs: 3.6 }],
 };
