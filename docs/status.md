@@ -1,6 +1,6 @@
 # Status
 
-## HANDOVER FOR A RESTART (2026-12-29, 10:15, work goes on). Read this first; it replaces all older "next steps"
+## HANDOVER FOR A RESTART (2026-12-29, 14:45, work goes on). Read this first; it replaces all older "next steps"
 
 **Dennis watched the story himself (29 Dec, 9e8d6e0a):** flow a bit boring, "what is this all about?"; sound all over the place, no narration; walking people blink; cars and men pass through each other; wheel man better, hand awkward (F220, F222 to F225). AI viewers had not said it was dull: ask critics from now on whether they would keep watching.
 
@@ -8,11 +8,13 @@
 
 **Where we are.** `origin/showpiece` = ffdf0b42, all later work is local. Dennis's page (5210) shows 9e8d6e0a. Newest tested story: 85b4ca5e (branch stage-pair, worktree stage-magneto; one caption corrected). Not merged into showpiece.
 
-**Running, each from 85b4ca5e:**
-- stage-men, branch stage-grip: hands at the wheel (D483 to D488)
-- stage-end, branch stage-solid: blinking, pass-throughs in the story (D489 to D494)
-- stage-audio, branch stage-voice: calm mix, narrator and wife, three voice pairs in `build/clips/voices/` (D495 to D499)
-- stage-story, branch stage-letter: scenes rebuilt to the script (D500 to D505)
+**Parts:**
+- stage-voice 2809c354: done, inside stage-letter; Dennis has not chosen a voice yet
+- stage-letter 3b3f8c1f (worktree stage-story): first film `build/clips/story_3b3f8c1f/`, 109 s; its builder now joins solid and grip (D506 to D508)
+- stage-solid 1307724e (worktree stage-end): kept by a blind critic; goes on with the wheel through the man in blue, men fading at work, `through` 1913 worse by it (D509 to D512)
+- stage-grip d7930ba2 (worktree stage-men): hold rejected by a blind critic, do not merge it; next commit has the old hold with the new wrench and hand colour, then one second try
+
+Verdicts: `docs/showpiece/critics/parts-2026-12-29.md`.
 
 **Next:** join the four; blind critics (would you go on watching?); page; Dennis chooses the voice; long tests once on the join; merge. After that F219, F212, F202, scene 6, engineer's view, official scoring round (none since 19 Dec).
 
