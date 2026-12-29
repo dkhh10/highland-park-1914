@@ -98,3 +98,19 @@ the recordings themselves are not in this repository. No recording is of Highlan
 
 Made by the script, no recording: drive hum, shop next door, water, bodies of heavy blows, ring of axle and frame,
 reverberation of the hall.
+
+## Voices of the story (`assets/stage/voice/`)
+
+Both voices are synthetic, made on our own computer by `tools/voice.sh` with **Kokoro-82M** v1.0. Licence read on 29 Dec 2026.
+
+| Part | Author | Licence | Link |
+|---|---|---|---|
+| Speech model Kokoro-82M v1.0 and all its voices (they are part of the model's repository and have no licence of their own) | hexgrad | Apache-2.0; the model page says it can be used "anywhere from production environments to personal projects" | https://huggingface.co/hexgrad/Kokoro-82M , voices: https://huggingface.co/hexgrad/Kokoro-82M/blob/main/VOICES.md |
+| The same weights as ONNX, revision 1939ad2a | onnx-community | Apache-2.0 | https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX |
+| Architecture StyleTTS 2 | Li et al. | MIT | https://github.com/yl4579/StyleTTS2 |
+
+Not shipped, used while making the files: misaki (Apache-2.0), kokoro-onnx (MIT), onnxruntime (MIT), spaCy with en_core_web_sm (MIT), espeak-ng (GPL-3).
+
+Each voice of ours is a mean of two of the model's voices (`tools/voice/voices.json`), so it is nobody's in particular. The model page
+states that it was trained on public-domain and permissively licensed audio and on synthetic speech of closed commercial systems, without
+"custom voice clones". It does not say what any single voice was made from: whether one of them resembles somebody cannot be read off the page.

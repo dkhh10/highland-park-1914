@@ -11123,3 +11123,29 @@ The three pictures from above are made wider there (`wide`), or a phone saw a st
 - **His line** is yellow and wider in both years, by one rule; the pale one was not found on the sunlit floor.
 - **Words:** "It hurries the slow men and holds back the quick ones" was not seen in the picture in three rounds. Now "This man can only wait for his car", which is what one sees. The sentence of S001 p.95 stays in the note on sources.
 - The comparison is 1 s shorter.
+
+### D495: why the story sounded scattered (F224, 2026-12-29)
+
+**Measured on the film 9e8d6e0a** (`tools/stage_story_sound.ts`; nobody of us can hear). The story used the sound of the free walk, where one stands in the hall and hears everybody:
+- 2 to 8 places at once within 10 dB of the loudest, in every scene; 9 to 408 blows a second in the score; in the last scene 18 motors ran at once.
+- Between two seconds the level moved by 4.6 dB on average, 18 times by more than 6 dB.
+- Every cut moved the ear by 1 to 69 m. The engine takes that for a jump and shuts the hall for a moment: dips of up to 25 dB. In the empty floor and before 1914 there were six seconds of digital silence (below -60 dB(A)).
+- Left and right swung with the camera (2 to 5.5 dB from half second to half second, up to 15 dB at a cut).
+- 57 to 98 % of what stood out, by scene, came from outside the picture (more than 40 degrees off the look).
+- **What the picture shows was not heard:** in 1913 no sound at all belonged to the wheel being set on; while he gets up, a heavy blow of the gang's score was given to him. The clanks of the chain taking hold came at the change of year, which falls in the room of the magnet wheels, nine seconds before the jolt is seen; at the jolt there was nothing.
+
+### D496: the story's sound is directed (2026-12-29)
+
+`world/stage/audio/story.ts`. One bed (shop next door and murmur) runs through all cuts; per scene one sound is in front; everything else is left out, for behind the bed it could not be told apart. The ear sits still and what is in front is brought round it, at 0.4 of its angle and at most 29 degrees off the middle, so no cut and no turn of the camera moves a sound. While time runs fast nobody is heard at work. The wheel is heard when the picture shows it lifted, set on, pushed home (`Handling.phase`). Of the many motors only that of the car that drives out is heard. When the floor empties the bed sinks by 16 dB. Moments that belong to the picture are read from `scenes.ts`. Outside the story the free walk sounds as before. No music.
+
+### D497: the chain is the turning point (2026-12-29)
+
+The bed sinks to next to nothing in the 0.8 s before the jolt; then the slack runs out, the frame of the line knocks, the drive hums, and from there 1914 has a beat which 1913 does not have. Under a fast clock the links are thinned to one in 1.1 s, which is what the three lines together give at the pace of life. The beat is therefore not a speed: dramaturgy, said here and in `facts_audio.md`.
+
+### D498: the narrators are a table (2026-12-29)
+
+`world/stage/story/narration.json`: row of the script, who, scene, second, text, file. A line begins at its second, never before the one before it has ended, and is left out when its scene is over by then: better silent than said to another picture. `hush` lets everything die away before a line. All else goes down by 8 dB under speech. P and a hidden tab hold him, he then takes up the last 0.4 s again; whoever leaves the story leaves him; M silences all. `tools/voice.sh` speaks what has changed and shows which lines fit. As long as the scenes are not cut to the words (`timed: false`) the test of the times is not run.
+
+### D499: the voices (2026-12-29)
+
+Kokoro-82M (Apache-2.0, model and voices), run on this Mac. Piper was not taken: its voices are each trained on one real speaker. Each voice of ours is a mean of two of the model's, so that it is nobody's in particular; the voices named after or like those of a closed service (onyx, echo, fable, alloy, nova, sky) are not used. What a single voice of the model was made from is not documented. Three pairs for Dennis to choose from; pair 1 is in place until then.
