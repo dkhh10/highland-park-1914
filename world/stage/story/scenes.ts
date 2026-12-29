@@ -86,17 +86,17 @@ const fit: Scene = {
   plant: { pace: passed(22.9) }, unseen: HID, dissolve: 0.6,
   camera: [[0, 247.75, 0.85, -132.75, 246.8, 0.98, -131.7, 54]],
 };
-/** The next car, and the visitor stands on it: the chain carries him to the man, who fetches a wheel, lifts it on, runs its nut down and goes: the whole job, to its end (D478). He looks from the other side of the car and down on it: before, he looked along the wheel, which was a line, and over it at the crowd. */
+/** The next car, and the visitor stands on it: the chain carries him to the man, who fetches a wheel, lifts it on, runs its nut down and goes: the whole job, to its end (D478). He comes to him from behind the steering wheel, as one who sits in the car, and then leans over the dash, down on the wheel (D482). */
 const ride: Scene = {
-  id: "ride", year: "1914", seconds: 11.2, even: true, low: true,
-  plant: { pace: [...passed(70), ...stretches([[2.1, 38.2], [1.7, 16.2], 3.4, [1.4, 10.4], 2.2], HID, 0.4).slice(1)] }, unseen: HID, dissolve: 0.7,
-  camera: aboard(651, [[0, 248.45, 1.95, -0.75, 246.7, 0.95, -131.5, 52], [4, 248.45, 1.95, -0.75, 246.7, 0.95, -131.5, 52], [5, 248.45, 1.8, -0.95, 246.85, 0.95, -131.85, 50], [11.2, 248.45, 1.8, -0.95, 246.85, 0.95, -131.9, 50]]),
+  id: "ride", year: "1914", seconds: 10.6, even: true, low: true,
+  plant: { pace: [...passed(70), ...stretches([[2.1, 38.2], [1.7, 16.2], 3.4, [1.4, 10.4], 1.6], HID, 0.4).slice(1)] }, unseen: HID, dissolve: 0.7,
+  camera: aboard(651, [[0, 247.15, 1.7, 0.7, 246.75, 1.0, -131.4, 50], [2.6, 247.15, 1.7, 0.7, 246.75, 1.0, -131.4, 50], [5, 247.85, 1.95, -0.52, 246.8, 0.95, -131.85, 50], [8.8, 247.85, 1.95, -0.52, 246.8, 0.95, -131.9, 50], [9.7, 247.85, 1.9, -0.5, 246.7, 1.4, -132.1, 54], [10.6, 247.85, 1.9, -0.5, 246.65, 1.45, -132.1, 54]]),
   words: [{ at: 0.6, big: "", small: "Now ride on the next car. The chain brings you to him.", secs: 4.6 }],
 };
 /** Both wheels are on. The visitor's car carries him on; the man stays behind, and behind him the next car comes. */
 const away: Scene = {
   id: "away", year: "1914", seconds: 3.9, even: true,
-  plant: { pace: [...passed(33.6), ...stretches([[3.2, 54]], HID, 0.4).slice(1), [3.9, 1]] }, unseen: HID, dissolve: 0.7,
+  plant: { pace: [...passed(34.2), ...stretches([[3.2, 54]], HID, 0.4).slice(1), [3.9, 1]] }, unseen: HID, dissolve: 0.7,
   camera: aboard(651, [[0, 247.95, 1.7, 0.65, 246.6, 1.25, -131.0, 54]]),
   words: [{ at: 0.6, big: "", small: "You go on. He stays, and the next car comes.", secs: 3.6 }],
 };
@@ -112,12 +112,12 @@ const DONE = 639.2;
 ((from: number) => { const seen = 58; pace.plant = { pace: [...passed(DONE - seen - from - 0.4), ...stretches([[4.6, seen]], HID, 0.4).slice(1)] }; })(clocksOf([hall, floor, fit, ride, away].map((q, i) => (i ? q : { ...q, plant: hall.plant }))).at(-1)!.at(away.seconds).plant);
 /** The answer to "What if the work came to the men?", in one picture (D476): the empty floor of 1913 as it was kept when that was asked, and the floor of 1914 from the same eye, beside each other. On both the ways of the men grow at one clock, over the same length of the plant's time and by one rule; the pale way is that of the man we know. Then 1914 opens over the whole window, its men and cars are there again, and the story goes on in that year. */
 const answer: Scene = {
-  id: "answer", year: "1914", seconds: 10.8, wide: true,
+  id: "answer", year: "1914", seconds: 9.8, wide: true,
   plant: { pace: stretches([0.2, [6.6, 396]]) }, dissolve: 0.9,
   camera: [[0, ...ABOVE]],
-  lines: { bold: 2.4, show: [0.8, 0.2], others: [0, 0.1], dusk: 1 }, linesFade: { at: 9, over: 0.9 }, fill: { at: 9.2, over: 0.9 },
-  beside: { grow: [1.1, 4.4], span: 0, same: "The same floor, the same length of time.\nThe bright line is the man we know.", says: ["The men go to the cars.", "The cars come to the men."], say: 4.9, open: { at: 8.2, over: 0.9 } },
-  words: [{ at: 0.6, big: "1914", small: "The cars come to the men.", secs: 7 }],
+  lines: { bold: 2.4, show: [0.8, 0.2], others: [0, 0.1], dusk: 1 }, linesFade: { at: 8, over: 0.9 }, fill: { at: 8.2, over: 0.9 },
+  beside: { grow: [1.1, 3.4], span: 0, same: "The same floor, the same length of time.\nThe yellow line is the man we know.", says: ["The men go to the cars.", "The cars come to the men."], say: 4.2, open: { at: 7.2, over: 0.9 } },
+  words: [{ at: 0.6, big: "1914", small: "The cars come to the men.", secs: 5.6 }],
 };
 /** A finished car is driven out into the light. As the next one reaches the light it goes dark: the end (D406). The man who walks a car off the chain is no longer shown first: he took hold of it before the picture came, and it left the picture at once (D456). The two prices are Ford's own for the touring car, f.o.b. Detroit, as printed in his advertisements: 1913 S429, 1914 S430. Two facts, and no word that ties them (D457). */
 const out: Scene = {

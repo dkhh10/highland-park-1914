@@ -11116,3 +11116,7 @@ The lines of 1914 cover 255 to 722 s of its plant, all of what the visitor has j
 ### D481: windows higher than wide (2026-12-29)
 
 The three pictures from above are made wider there (`wide`), or a phone saw a strip of 30 degrees of the floor. Other scenes are as before.
+
+### D482: the ride from the seat, the known man in yellow (2026-12-29)
+
+Fourth round of critics: 3 of 3 for both years in one picture (2 clearly), but 3 of 3 missed the ride of D464 (there one sees that one sits in a car), and four of five viewers did not find the man's line in 1914. **Cause:** the eye of D478 looked across the engine, whose dash and levers covered the wheel; the pale line lay on the sunlit floor. Now the eye comes to him from behind the steering wheel and then leans over the dash: the wheel is seen at least 46 degrees from its edge (test limit 43, was 52, made for the eye of D478), the job is shown to its end, and the eye follows him up when he stands. His line is yellow and wider in both years, by one rule; the words say yellow. The comparison is 1.4 s shorter.
