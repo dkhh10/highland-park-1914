@@ -1,5 +1,6 @@
 // The steering wheel turns on its column, so it is drawn as a part of its own. In the asset it belongs to the dash board; here every piece of that
 // mesh that reaches above the gear case is taken out into the part "steering" (rim, spider, hub, and the inspection envelope tied to it).
+import { hyp } from "../core/hyp";
 import * as THREE from "three/webgpu";
 import { AXIS, HUB, KING } from "../steer";
 import type { Part } from "./batch";
@@ -23,7 +24,7 @@ export const AXLE_NUT = { over: 0.036, thick: 0.016, x: 0.086 } as const;
 /** The wheels of the asset have a nut deep in the hub, also those that stand in the row: it is taken out (every piece, with its cotter, within 22 mm of the axis and past the floor of the mouth, 67 mm out). */
 function openHubs(parts: Map<string, Part>): void {
   for (const w of ["wheel_f", "wheel_r"]) parts.get(w)?.lods.forEach((g, l, all) => {
-    const a = g.getAttribute("position"), find = pieces(g), rest = new Set<number>(); for (let i = 0; i < a.count; i++) if (a.getX(i) < 0.0672 || Math.hypot(a.getY(i), a.getZ(i)) > 0.022) rest.add(find(i));
+    const a = g.getAttribute("position"), find = pieces(g), rest = new Set<number>(); for (let i = 0; i < a.count; i++) if (a.getX(i) < 0.0672 || hyp(a.getY(i), a.getZ(i)) > 0.022) rest.add(find(i));
     all[l] = pick(g, (t) => rest.has(find(g.index!.getX(t * 3))));
   });
 }

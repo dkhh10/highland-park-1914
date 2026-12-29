@@ -7,6 +7,7 @@
 // pushed away, the line is there, and the chain brings the car. The clock of the plant only runs faster or slower: no time, crew, order or
 // place is changed.
 
+import { hyp } from "./hyp";
 import type { CarPose, StageFrame, Year } from "../contract";
 import { B, EAST, HALL, local, wx, wz } from "./plan";
 
@@ -79,7 +80,7 @@ function along(K: readonly (readonly number[])[], sec: number): number[] {
   const h = K[i + 1][0] - K[i][0], t = (s - K[i][0]) / h;
   return K[i].slice(1).map((p, n) => { const c = n + 1, q = K[i + 1][c]; return (2 * t ** 3 - 3 * t * t + 1) * p + (t ** 3 - 2 * t * t + t) * h * slope(i, c) + (3 * t * t - 2 * t ** 3) * q + (t ** 3 - t * t) * h * slope(i + 1, c); });
 }
-const towards = (e: V3, a: V3): Pose => [e[0], e[1], e[2], Math.atan2(-(a[0] - e[0]), -(a[2] - e[2])), Math.atan2(a[1] - e[1], Math.hypot(a[0] - e[0], a[2] - e[2]))];
+const towards = (e: V3, a: V3): Pose => [e[0], e[1], e[2], Math.atan2(-(a[0] - e[0]), -(a[2] - e[2])), Math.atan2(a[1] - e[1], hyp(a[0] - e[0], a[2] - e[2]))];
 /** Where he is so many seconds into a scene of 1913. */
 export function onFoot(scene: number, sec: number, car: { x: number; z: number } = STAND): Pose {
   const [a, l, ta, tl, ty] = along(WALK[scene], sec), [x, z] = local(STAND.x, STAND.z, STAND.heading, a, l), [tx, tz] = local(car.x, car.z, STAND.heading, ta, tl);
@@ -251,7 +252,7 @@ export class Ride {
     if (this.year === "1914" && c) this.last = { x: c.x, z: c.z };
     const at = this.year === "1914" ? stands(this.cut, this.shown - this.left, this.last) : onFoot(this.cut, this.shown - this.left, c);
     // the eye rises and falls with his steps, as much as he walks
-    const gone = Math.min(0.1, Math.hypot(at[0] - this.foot[0], at[2] - this.foot[1])), v = this.fresh1 ? 0 : gone / Math.max(this.dt, 1e-3);
+    const gone = Math.min(0.1, hyp(at[0] - this.foot[0], at[2] - this.foot[1])), v = this.fresh1 ? 0 : gone / Math.max(this.dt, 1e-3);
     this.fresh1 = false; this.foot = [at[0], at[2]]; this.way += v * this.dt; this.pace += (Math.min(1, v) - this.pace) * Math.min(1, this.dt / 0.4);
     if (Math.abs(at[1] - EYE) < 0.1) at[1] += BOB * this.pace * Math.cos((2 * Math.PI * this.way) / STRIDE);
     // the hall empties: he goes from where he stands to the place from which he sees the line come

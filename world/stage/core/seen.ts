@@ -1,5 +1,6 @@
 // What the visitor sees being done to his car, read off the picture that is drawn and off nothing else (D303): which man in the picture has his hands on which part of it. The sentences (need.ts), the pace of the
 // clock (follow.ts) and nothing of the plan go by it. A man counts when his hands are at the part, when hands and head are inside the picture, clear of the words, and when no other man, no tank and no dash stands before his hands.
+import { hyp } from "./hyp";
 import * as THREE from "three/webgpu";
 import { groupsOf } from "../cars/car";
 import type { CarPose, ManPose, StageFrame } from "../contract";
@@ -31,7 +32,7 @@ const phases = { take: /^(grip|lift)$/, bring: /^(roll|regrip|move)$/, set: /^se
 export function handsAt(m: ManPose, f: StageFrame): P3 | null {
   if (m.action !== "work" || !m.target || m.speed > STILL) return null; const h = CLIPS[playOf(m, f.year, f.t, f.speed).clip].hand; if (!h) return null;
   const n = numberOf(m.id), k = sizeOf(n), b = k * widthOf(n), c = Math.cos(m.heading), s = Math.sin(m.heading), x = m.x + (c * h[0] + s * h[2]) * b, z = m.z + (c * h[2] - s * h[0]) * b;
-  return Math.hypot(x - m.target[0], z - m.target[2]) < TOUCH ? [m.target[0], m.target[1], m.target[2]] : null;
+  return hyp(x - m.target[0], z - m.target[2]) < TOUCH ? [m.target[0], m.target[1], m.target[2]] : null;
 }
 export class Seen {
   /** Where each man got what he carries; null: he had it already when he was first looked at. And who was there in the last look, and in which year. */
@@ -44,7 +45,7 @@ export class Seen {
   private in(p: P3, rim = 1): boolean { const q = this.q.fromArray(p).project(this.camera); return q.z < 1 && Math.abs(q.x) < rim && Math.abs(q.y) < rim; }
   /** Does something stand before that point: another man; or, where he works at a place of the car, its tank or its dash? A whole part in his hands stands out over them. */
   private hidden(p: P3, by: string, f: StageFrame, car: CarPose, part: boolean): boolean {
-    const e = this.camera.position, dx = p[0] - e.x, dz = p[2] - e.z, L = Math.hypot(dx, dz) || 1;
+    const e = this.camera.position, dx = p[0] - e.x, dz = p[2] - e.z, L = hyp(dx, dz) || 1;
     if (f.men.some((m) => { if (m.id === by || Math.abs(m.x - e.x) > 9) return false; const t = ((m.x - e.x) * dx + (m.z - e.z) * dz) / (L * L); return t > 0 && t < 1 - 0.3 / L && Math.abs((m.x - e.x) * dz - (m.z - e.z) * dx) / L < 0.24 && e.y + (p[1] - e.y) * t < headOf(m, f.year, f.t, f.speed)[1]; })) return true; if (part) return false;
     const a = toLocal(car.x, car.z, car.heading, e.x, e.z), b = toLocal(car.x, car.z, car.heading, p[0], p[2]);
     const on = groupsOf(f.year, car.stage, car.fitted); return (["tank", "dash"] as const).some((k) => { const [at, half, top] = BEFORE[k]; if (!on.has(k) || b[0] < at + 0.12 || a[0] > at) return false; const t = (at - a[0]) / (b[0] - a[0]); return Math.abs(a[1] + (b[1] - a[1]) * t) < half && e.y + (p[1] - e.y) * t < car.y + top; });
@@ -55,7 +56,7 @@ export class Seen {
     for (const m of f.men) if (!m.carrying) this.got.delete(m.id); else if (!this.got.has(m.id)) this.got.set(m.id, this.known.has(m.id) ? [m.x, m.z] : null); this.known = new Set(f.men.map((m) => m.id));
     const car = f.cars.find((c) => c.id === n.unit), out: Deed[] = []; this.busy = false; if (!car) return out;
     for (const m of f.men) {
-      const far = Math.hypot(m.x - car.x, m.z - car.z); if (far > NEAR) continue; if (m.action === "work" && m.target && Math.hypot(m.target[0] - car.x, m.target[2] - car.z) < 2 && this.in(m.target)) this.busy = true; const d = this.deed(m, n, f, car, far); if (!d) continue;
+      const far = hyp(m.x - car.x, m.z - car.z); if (far > NEAR) continue; if (m.action === "work" && m.target && hyp(m.target[0] - car.x, m.target[2] - car.z) < 2 && this.in(m.target)) this.busy = true; const d = this.deed(m, n, f, car, far); if (!d) continue;
       const head = headOf(m, f.year, f.t, f.speed); if (this.in(d.at) || (d.part && this.in(head))) out.push({ ...d, seen: this.in(d.at, 0.997 /* not on its very rim */) && this.in(head) && !this.covered(head, BARELY), clear: (this.shows(d.at) || d.part !== null && this.shows([d.at[0], d.at[1] + TOP, d.at[2]])) && this.shows(head) && !this.hidden(d.at, m.id, f, car, d.part !== null) });
     }
     return out;
@@ -70,10 +71,10 @@ export class Seen {
     }
     if (m.carrying) {
       const part = PARTS[m.carrying]; if (!part || !SHOWN.has(m.carrying) || !n.bring.includes(m.id) || isOn(car, n, part)) return null;
-      const g = this.got.get(m.id), walked = !g || Math.hypot(m.x - g[0], m.z - g[1]) > GONE, at: P3 = [m.x + Math.sin(m.heading) * HOLDS[0], m.y + HOLDS[1], m.z + Math.cos(m.heading) * HOLDS[0]];
+      const g = this.got.get(m.id), walked = !g || hyp(m.x - g[0], m.z - g[1]) > GONE, at: P3 = [m.x + Math.sin(m.heading) * HOLDS[0], m.y + HOLDS[1], m.z + Math.cos(m.heading) * HOLDS[0]];
       return { ...base, part, at, does: !walked ? "take" : m.speed >= 0.2 || far > 2.6 ? "bring" : "set" };
     }
-    const at = handsAt(m, f); if (!at || Math.hypot(at[0] - car.x, at[2] - car.z) > 1.75) return null; return { ...base, part: null, does: "work", at };
+    const at = handsAt(m, f); if (!at || hyp(at[0] - car.x, at[2] - car.z) > 1.75) return null; return { ...base, part: null, does: "work", at };
   }
 }
 /** Is this part on the car as it is drawn? A car of 1914 has it as well when another part is the next. */

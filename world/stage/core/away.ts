@@ -4,6 +4,7 @@
 //
 // The state of the choreography is plain data, so it can be copied to the page; only the classes of its objects are lost on the way.
 
+import { hyp } from "./hyp";
 import { SimHost } from "../../../sim/worker/host";
 import type { Outgoing, Request } from "../../../sim/worker/protocol";
 import type { Layout, SimEvent, Snapshot, ViewState } from "../../../sim/src/index";
@@ -85,7 +86,7 @@ const ORDER: Record<Year, readonly StepKey[]> = { "1913": ["axles", "wheels", "m
 export const later = (y: Year, a: StepKey, b: StepKey): boolean => ORDER[y].indexOf(a) > ORDER[y].indexOf(b);
 /** Whoever takes a finished car out is so near that he is seen coming (m), or has his hands on it. */
 const COMES = 4.5;
-export function takenSoon(n: Need, d: Pick<Director, "choreo">): boolean { return n.part === "out" && (n.out === "hands" || n.out === "rolls" || n.out === "parked" || n.year === "1914" && n.out === "pushed" || (n.out === "comes" && !(n.year === "1914" && n.z - (B.southZ - B.chainEndM) > OFF) && n.fit.length > 0 && n.fit.every((m) => { const a = d.choreo.agents.get(m); return !!a && Math.hypot(a.x - n.x, a.z - n.z) < COMES; }))); }
+export function takenSoon(n: Need, d: Pick<Director, "choreo">): boolean { return n.part === "out" && (n.out === "hands" || n.out === "rolls" || n.out === "parked" || n.year === "1914" && n.out === "pushed" || (n.out === "comes" && !(n.year === "1914" && n.z - (B.southZ - B.chainEndM) > OFF) && n.fit.length > 0 && n.fit.every((m) => { const a = d.choreo.agents.get(m); return !!a && hyp(a.x - n.x, a.z - n.z) < COMES; }))); }
 
 /** What runs in the worker (plant.worker.ts): the simulation as in sim/worker/worker.ts, and the seek of YearSim (simhost.ts) without the page. */
 export class PlantHost {
@@ -125,7 +126,7 @@ export class PlantHost {
         if (w.only && q.finish) return { ...this.seek({ ...m, seconds: (t - m.origin) / 1000 + 1 }), unit: c.id } as Sought; /* his own car, and its last men are at it: until 27 December it was passed over, and ten seconds later it had left the stand (F135) */ if (q.finish) continue; const first = q.year === "1914" && q.part === "axles" && q.soon === 0; // the first men of the line of 1914 have their hands on a car as soon as it is there
         if (w.only && (q.going || q.soon === 0)) return { ...this.seek({ ...m, seconds: (t - m.origin) / 1000 + 1 }), unit: c.id } as Sought; // his own car, and hands are on the part
         if (!first && (q.going || q.soon === null || q.soon < w.ahead + (n || last ? 0 : 1))) continue;
-        const cost = q.soon! + 0.6 * Math.hypot(q.x - w.x, q.z - w.z) - (c.id === w.own ? 130 : 0) + (unseen(q) ? 60 : 0) + (sunny(m.year, q.x) ? 0 : SHADE); if (cost < least) { least = cost; unit = c.id; lit = sunny(m.year, q.x); wait = first ? w.ahead : q.soon!; }
+        const cost = q.soon! + 0.6 * hyp(q.x - w.x, q.z - w.z) - (c.id === w.own ? 130 : 0) + (unseen(q) ? 60 : 0) + (sunny(m.year, q.x) ? 0 : SHADE); if (cost < least) { least = cost; unit = c.id; lit = sunny(m.year, q.x); wait = first ? w.ahead : q.soon!; }
       }
       if (unit === null || (!lit && !w.only && n < PASSES)) continue;
       last = this.seek({ ...m, seconds: (t - m.origin) / 1000 + wait - w.ahead, lead: 20 }); if ("error" in last) return last;
@@ -144,7 +145,7 @@ export class PlantHost {
       for (const c of l.choreo.cars) {
         if (w.only && c.id !== w.own) continue; const q = l.about(c.id, true); if (!q) { if (w.only) return this.asItIs(m, t, null); continue; }
         const last = m.year === "1914" ? q.part === "out" && q.out === "line" : (q.part === "out" && q.out !== "parked") || (stepOf(q.part) === "water" && q.crew === "works"); if (!last) continue;
-        const cost = (q.soon ?? 60) + 0.6 * Math.hypot(q.x - w.x, q.z - w.z) - (c.id === w.own ? 1e4 : 0); if (cost < least) { least = cost; unit = c.id; }
+        const cost = (q.soon ?? 60) + 0.6 * hyp(q.x - w.x, q.z - w.z) - (c.id === w.own ? 1e4 : 0); if (cost < least) { least = cost; unit = c.id; }
       }
       if (unit === null) { if (w.only && !l.choreo.cars.some((c) => c.id === w.own)) return this.asItIs(m, t, null); continue; }
       const d = this.anew(m, layout, t), at = this.untilTaken(d, t, unit, w.limit); if (d.about(unit)) return { stage: "sought", id: m.id, t: at.t, viewT: at.viewT, state: freeze(d), unit };

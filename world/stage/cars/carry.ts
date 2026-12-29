@@ -1,6 +1,7 @@
 // Parts in men's hands: from the kit or the stock, on the way, and onto the car. The choreography says who holds
 // what (ManPose.carrying) and when a part is on (CarPose.fitted); here the part follows the hands in between.
 // All shapes are modelled in the frame of the car, so a carried part is the car's own part, moved.
+import { hyp } from "../core/hyp";
 import { HEFT, hefted, isHefted } from "../heft";
 import * as THREE from "three/webgpu";
 import { CARRY, HAUL } from "../core/ops";
@@ -122,8 +123,8 @@ export class Carry {
       const ax = f.year === "1913" ? m.x + Math.sin(m.heading) * 0.5 : m.x, az = f.year === "1913" ? m.z + Math.cos(m.heading) * 0.5 : m.z;
       // one man with a radiator or a tank stays with the car whose kit he took it from: went another car by nearer, it lay on the floor again and rose from that one's kit
       const own = f.year === "1913" && isHefted(comp) ? this.whose.get(m.id) : undefined; if (own?.comp === comp && own.n === this.n - 1) car = f.cars.find((c) => c.id === own.car) ?? null;
-      if (!car && m.heft) for (const c of f.cars) { const [x, z] = local(c.x, c.z, c.heading, KIT_AT[comp][0], KIT_AT[comp][1]), q = Math.hypot(x - ax, z - az); if (q < d) [d, car] = [q, c]; }
-      if (!car) for (const c of f.cars) { const q = Math.hypot(c.x - ax, (c.z - az) * (f.year === "1913" ? 1.6 : 0.4)); if (q < d) [d, car] = [q, c]; }
+      if (!car && m.heft) for (const c of f.cars) { const [x, z] = local(c.x, c.z, c.heading, KIT_AT[comp][0], KIT_AT[comp][1]), q = hyp(x - ax, z - az); if (q < d) [d, car] = [q, c]; }
+      if (!car) for (const c of f.cars) { const q = hyp(c.x - ax, (c.z - az) * (f.year === "1913" ? 1.6 : 0.4)); if (q < d) [d, car] = [q, c]; }
       if (!car) continue; if (isHefted(comp)) this.whose.set(m.id, { comp, car: car.id, n: this.n });
       const key = f.year === "1913" ? `${comp}/${car.id}` : `${comp}/${m.id}`, k = crews.get(key);
       if (k) { k.x += m.x; k.z += m.z; k.n++; } else crews.set(key, { comp, car, x: m.x, z: m.z, n: 1, h: m.heading, size: sizeOf(numberOf(m.id)), heft: m.heft && hefted(m.heft.u) });
@@ -217,7 +218,7 @@ export class Carry {
     this.small.set(key, -1); return false;
   }
   private touched(f: StageFrame, g: string, at: THREE.Matrix4): boolean {
-    const b = boxOf(this.parts.get(g)!), inv = O.copy(at).invert(); return f.men.some((m) => m.action === "work" && !!m.target && Math.hypot(m.x - at.elements[12], m.z - at.elements[14]) < 3 && b.distanceToPoint(P0.set(...m.target).applyMatrix4(inv)) < UNDER);
+    const b = boxOf(this.parts.get(g)!), inv = O.copy(at).invert(); return f.men.some((m) => m.action === "work" && !!m.target && hyp(m.x - at.elements[12], m.z - at.elements[14]) < 3 && b.distanceToPoint(P0.set(...m.target).applyMatrix4(inv)) < UNDER);
   }
   /** Call after the groups of a car: what it has now. */
   seen(id: number, has: ReadonlySet<string>): void { this.had.set(id, has); }

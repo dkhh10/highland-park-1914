@@ -2,6 +2,7 @@
 // spot; he lets the clock run to the next thing that happens to it; a walking key sets him down on the floor beside it, and one key brings him back. What is said about the car comes from need.ts; here is only who
 // sees what. No numbers are shown: no counts, times or distances (D253, brief section 5).
 
+import { hyp, hyp3 } from "./hyp";
 import * as THREE from "three/webgpu";
 import type { CarPose, StageFrame, WalkBlocker, Year } from "../contract";
 import type { Visitor } from "./controls";
@@ -54,17 +55,17 @@ export function looked(cars: readonly CarPose[], eye: P3, dir: P3, reach = REACH
   let best: CarPose | null = null, least = Infinity;
   for (const c of cars) for (const a of [-1.3, -0.5, 0.4, 1.3]) {
     const [x, z] = local(c.x, c.z, c.heading, a, 0), px = x - eye[0], py = c.y + 0.55 - eye[1], pz = z - eye[2], d = px * dir[0] + py * dir[1] + pz * dir[2]; if (d < 0.6 || d > reach) continue;
-    const off = Math.hypot(px - d * dir[0], (py - d * dir[1]) * 1.2, pz - d * dir[2]); if (off > 0.75 + d * 0.035) continue;
+    const off = hyp3(px - d * dir[0], (py - d * dir[1]) * 1.2, pz - d * dir[2]); if (off > 0.75 + d * 0.035) continue;
     const cost = off / 0.75 + d * 0.12; if (cost < least) { least = cost; best = c; }
   }
   return best;
 }
 
 /** Has he moved or turned his head since he came in? The first look is ours, not his: in 1914 it lies by chance on a car of the line at the wall (D301). */
-export const aims = (v: { x: number; z: number; yaw: number; pitch: number }): boolean => Math.hypot(v.x - START.x, v.z - START.z) > 0.5 || Math.hypot(v.yaw - START_LOOK.yaw, v.pitch - START_LOOK.pitch) > 0.01;
+export const aims = (v: { x: number; z: number; yaw: number; pitch: number }): boolean => hyp(v.x - START.x, v.z - START.z) > 0.5 || hyp(v.yaw - START_LOOK.yaw, v.pitch - START_LOOK.pitch) > 0.01;
 /** Whoever has none yet need not aim: the nearest car well in front of him, one in the light before all others (D301). */
 export function nearest(year: Year, cars: readonly CarPose[], eye: P3, dir: P3, reach = 9): CarPose | null {
-  const l = Math.hypot(dir[0], dir[2]) || 1, at = cars.map((c) => ({ c, d: Math.hypot(c.x - eye[0], c.z - eye[2]) })).filter((q) => q.d < reach && ((q.c.x - eye[0]) * dir[0] + (q.c.z - eye[2]) * dir[2]) / l > 0.7 * q.d);
+  const l = hyp(dir[0], dir[2]) || 1, at = cars.map((c) => ({ c, d: hyp(c.x - eye[0], c.z - eye[2]) })).filter((q) => q.d < reach && ((q.c.x - eye[0]) * dir[0] + (q.c.z - eye[2]) * dir[2]) / l > 0.7 * q.d);
   return at.sort((a, b) => +sunny(year, b.c.x) - +sunny(year, a.c.x) || a.d - b.d)[0]?.c ?? null;
 }
 
@@ -120,8 +121,8 @@ export class Follow {
   private second = { of: "", text: "", t: 0 }; private hush = 0;
   /** Why his car waits is said for as long as it can be read, also when the plant has got further meanwhile; and nothing of a truck when it stands before him or men have the part already (D305). */
   private because(n: Need, f: StageFrame, dt: number): void {
-    const t = this.told!, of = `${n.unit} ${n.part} ${n.going}`, s = this.second; if (f.trucks.some((k) => k.load && k.component === n.part && Math.hypot(k.x - n.x, k.z - n.z) < 5) || f.men.some((m) => m.carrying === n.part && Math.hypot(m.x - n.x, m.z - n.z) < 5)) this.hush = READ; else this.hush = Math.max(0, this.hush - dt);
-    const hands = this.line.hands || !!this.true_.text /* hands are seen, though the first line does not tell of them yet: then it is not said for a moment that no men are there */, held = f.men.some((m) => m.carrying === n.part && Math.hypot(m.x - n.x, m.z - n.z) < 6); // the part itself is just being laid down beside his car: "next" is said of it again when it lies there
+    const t = this.told!, of = `${n.unit} ${n.part} ${n.going}`, s = this.second; if (f.trucks.some((k) => k.load && k.component === n.part && hyp(k.x - n.x, k.z - n.z) < 5) || f.men.some((m) => m.carrying === n.part && hyp(m.x - n.x, m.z - n.z) < 5)) this.hush = READ; else this.hush = Math.max(0, this.hush - dt);
+    const hands = this.line.hands || !!this.true_.text /* hands are seen, though the first line does not tell of them yet: then it is not said for a moment that no men are there */, held = f.men.some((m) => m.carrying === n.part && hyp(m.x - n.x, m.z - n.z) < 6); // the part itself is just being laid down beside his car: "next" is said of it again when it lies there
     const said = this.hush && /truck/.test(t.next) ? "" : hands ? t.next.replace(MEN, "").replace(this.line.hands ? GOES : MEN, "") /* that it goes on now is left out only once the first line tells of it: else both were empty */ : t.next, now = held && n.year === "1913" ? said.replace(/ ?Next: .*$/, "") : said; s.t += dt; if (now !== s.text && (of !== s.of || !now || !s.text || (this.hush && /truck/.test(s.text)) || (hands && MEN.test(s.text)) || s.t >= LEAST || !/ (truck|men) /.test(s.text))) this.second = { of, text: now, t: 0 };
   }
   /** What is always true of his car, put right by the picture: whether it moves, whether hands are on it, and whether the part that is spoken of is in hands already (D303). */
@@ -177,10 +178,10 @@ export class Follow {
     this.year = f.year; this.frame = f;
     const u = this.own[f.year]; const q = u === null ? null : this.h.about(u); this.missingFor = u !== null && !q ? this.missingFor + dt : 0; if (q || u === null || this.missingFor > 1) this.need = q; // for a moment nobody has it: it changes from the chain's hands to the driver's
     const v = this.h.visitor, c = this.h.camera, d = c.getWorldDirection(new THREE.Vector3()); this.seen = still ? null : (aims(v) ? looked(f.cars, [v.x, v.y, v.z], [d.x, d.y, d.z]) : null) ?? (u === null || this.lost ? nearest(f.year, f.cars, [v.x, v.y, v.z], [d.x, d.y, d.z]) : null);
-    const n = this.need; if (n && f.t !== this.was.t) { this.still = Math.hypot(n.x - this.was.x, n.z - this.was.z) > 1e-4 ? 0 : this.still + dt; this.was = { x: n.x, z: n.z, t: f.t }; } if (!n) { if (this.on) this.stop(); return; } if (still) { if (this.on) this.sit(n, dt); return; }
+    const n = this.need; if (n && f.t !== this.was.t) { this.still = hyp(n.x - this.was.x, n.z - this.was.z) > 1e-4 ? 0 : this.still + dt; this.was = { x: n.x, z: n.z, t: f.t }; } if (!n) { if (this.on) this.stop(); return; } if (still) { if (this.on) this.sit(n, dt); return; }
     if (n.out === "parked") this.ended[n.year] = true;
     if (this.on) {
-      if (n.part === "out" && !this.ended[n.year] && n.x > HALL.door.x + OUTSIDE) { this.on = false; this.ended[n.year] = true; const p = this.pose(); this.down = new Down(p, FAREWELL, Math.hypot(p[0] - FAREWELL[0], p[2] - FAREWELL[1]) / PACE, true); this.halt(); /* at the pace of life, that he may look after it */ }
+      if (n.part === "out" && !this.ended[n.year] && n.x > HALL.door.x + OUTSIDE) { this.on = false; this.ended[n.year] = true; const p = this.pose(); this.down = new Down(p, FAREWELL, hyp(p[0] - FAREWELL[0], p[2] - FAREWELL[1]) / PACE, true); this.halt(); /* at the pace of life, that he may look after it */ }
       else this.sit(n, dt);
     }
     this.listen(n, f, dt); this.because(n, f, dt);
@@ -193,7 +194,7 @@ export class Follow {
     if (own && !this.ended[this.year]) return this.leading ? null : { do: "go" };
     if (own || this.lost) return { do: "new" };
     if (this.own[this.year] !== null) return null;
-    return s && s.stage !== "driven_off" && Math.hypot(s.x - v.x, s.z - v.z) < REACH ? { do: "adopt", unit: s.id } : { do: "new" }; // none in sight: the key finds one
+    return s && s.stage !== "driven_off" && hyp(s.x - v.x, s.z - v.z) < REACH ? { do: "adopt", unit: s.id } : { do: "new" }; // none in sight: the key finds one
   }
   car(): void { const o = this.offer; if (!o) return; if (o.do === "go") this.board(); else if (o.do === "adopt") { this.adopt(o.unit); this.board(); } else this.anew(); }
   /** A car at its beginning and in the light, the one that gets its next part soonest and lies nearest. */
@@ -230,7 +231,7 @@ const CLOSE = 5.5;
 export const lies = (n: Need): boolean => !n.going && !n.finish && n.part !== "out" && n.part !== "small_parts" /* irons and pans, strewn about */ && (n.place === "truck" || n.place === "table");
 /** Somebody stands between the eye and that point. Half a man's width and his height (m): estimates. */
 export function covered(e: P3, p: P3, men: StageFrame["men"]): boolean {
-  const dx = p[0] - e[0], dz = p[2] - e[2], L = Math.hypot(dx, dz) || 1; return men.some((m) => { const t = ((m.x - e[0]) * dx + (m.z - e[2]) * dz) / (L * L); return t > 0 && t < 1 - 0.15 / L && Math.abs((m.x - e[0]) * dz - (m.z - e[2]) * dx) / L < 0.27 && e[1] + (p[1] - e[1]) * t < m.y + (m.posture === "kneel" || m.posture === "bend_low" ? 1.2 : 1.76); });
+  const dx = p[0] - e[0], dz = p[2] - e[2], L = hyp(dx, dz) || 1; return men.some((m) => { const t = ((m.x - e[0]) * dx + (m.z - e[2]) * dz) / (L * L); return t > 0 && t < 1 - 0.15 / L && Math.abs((m.x - e[0]) * dz - (m.z - e[2]) * dx) / L < 0.27 && e[1] + (p[1] - e[1]) * t < m.y + (m.posture === "kneel" || m.posture === "bend_low" ? 1.2 : 1.76); });
 }
 /** In the picture, and not at its edge. */
 const inside = (c: THREE.PerspectiveCamera, p: P3): boolean => { const q = on(c, p, 1, 1); return !!q && q[0] > 0.06 && q[0] < 0.94 && q[1] > 0.1 && q[1] < 0.9; };
@@ -250,7 +251,7 @@ export class Marks {
   constructor(root: HTMLElement) { root.append(this.frame, this.pick, this.part, this.own); }
   draw(f: Follow, camera: THREE.PerspectiveCamera, dt: number, W: number, H: number, name: string, none = false, own = "your car"): void {
     const n = f.need, o = f.offer, s = f.seen, ease = (k: "own" | "part" | "pick", on: boolean) => (this.a[k] = Math.max(0, Math.min(1, this.a[k] + (on ? dt : -dt) / S)));
-    const e = camera.position, at = n && lies(n) && Math.hypot(pointOf(n)[0] - e.x, pointOf(n)[2] - e.z) < (f.leading ? CLOSE : 9) && !(f.frame && covered([e.x, e.y, e.z], pointOf(n), f.frame.men)) ? n : null, rides = f.leading;
+    const e = camera.position, at = n && lies(n) && hyp(pointOf(n)[0] - e.x, pointOf(n)[2] - e.z) < (f.leading ? CLOSE : 9) && !(f.frame && covered([e.x, e.y, e.z], pointOf(n), f.frame.men)) ? n : null, rides = f.leading;
     if (none) this.a = { own: 0, part: 0, pick: 0 }; ease("own", !!n && !rides /* he stands on it */); ease("part", !!at && name !== "" && (!rides || inside(camera, pointOf(at)))); ease("pick", !n && o?.do === "adopt");
     let q: P2 | null = null;
     if (n && this.a.own > 0) q = put(this.own, camera, [n.x, n.y + GROWN(n) + 0.3, n.z], W, H, own, this.a.own, this.words, null, [n.x, n.y + FRAME, n.z]); else this.own.style.opacity = "0";
@@ -260,7 +261,7 @@ export class Marks {
   }
   /** The outline of his car's frame, for a few seconds when he makes it his own and when he comes to it. */
   private edge(n: Need | null, c: THREE.PerspectiveCamera, dt: number, W: number, H: number, none: boolean): void {
-    const near = !!n && Math.hypot(n.x - c.position.x, n.z - c.position.z) < 7, l = this.last; if (n && !none && (!l || l.unit !== n.unit || l.year !== n.year || (near && !l.near))) this.lit = SHOWN; if (!none) this.last = n && { unit: n.unit, near, year: n.year }; this.lit = Math.max(0, this.lit - dt);
+    const near = !!n && hyp(n.x - c.position.x, n.z - c.position.z) < 7, l = this.last; if (n && !none && (!l || l.unit !== n.unit || l.year !== n.year || (near && !l.near))) this.lit = SHOWN; if (!none) this.last = n && { unit: n.unit, near, year: n.year }; this.lit = Math.max(0, this.lit - dt);
     const pts = n && this.lit > 0 && !none ? FRAMED.map(([a, l]) => { const [x, z] = local(n.x, n.z, n.heading, a, l); return on(c, [x, n.y + FRAME, z], W, H); }) : []; if (!pts.length || pts.some((p) => !p)) { this.frame.style.opacity = "0"; return; }
     this.frame.style.opacity = Math.min(0.85, this.lit / 1.2, (SHOWN - this.lit) / 0.4 + 0.1).toFixed(3); this.frame.firstElementChild!.setAttribute("points", pts.map((p) => p!.map((v) => v.toFixed(1)).join(",")).join(" "));
   }
@@ -283,6 +284,6 @@ function put(e: HTMLElement, c: THREE.PerspectiveCamera, at: P3, W: number, H: n
   const mx = 1 - (2 * EDGE) / W, top = 1 - (2 * 70) / H, low = -1 + (2 * 250) / H, off = back || Math.abs(x) > mx || y > top || y < -mx;
   if (back || Math.abs(x) > mx) { x = Math.sign(P.x || 1) * mx; y = Math.max(low, Math.min(0.25, back ? 0 : y)); } y = Math.max(low - 0.3 * Number(!off), Math.min(top, y));
   const side = off && (back || Math.abs(x) >= mx - 1e-3) ? (x > 0.5 ? "right" : x < -0.5 ? "left" : "up") : "", [X, Y] = placed(((x + 1) / 2) * W, ((1 - y) / 2) * H, text, side, words, other, W);
-  e.style.transform = `translate(${X.toFixed(1)}px, ${Y.toFixed(1)}px)`; e.style.opacity = opacity.toFixed(3); if (e.dataset.off !== side) e.dataset.off = side; { const b = e.firstElementChild as HTMLElement, g = foot ? on(c, foot, W, H) : null, f = g && g[0] > EDGE && g[0] < W - EDGE && g[1] > 0 && g[1] < H ? g : null, dx = f ? f[0] - X : 0, dy = f ? f[1] - Y : 0, L = Math.hypot(dx, dy); b.style.height = `${L < 14 ? 0 : (L - 9).toFixed(1)}px`; b.style.opacity = L < 14 ? "0" : "1"; b.style.transform = `rotate(${Math.atan2(-dx, dy).toFixed(4)}rad) translateY(9px)`; }
+  e.style.transform = `translate(${X.toFixed(1)}px, ${Y.toFixed(1)}px)`; e.style.opacity = opacity.toFixed(3); if (e.dataset.off !== side) e.dataset.off = side; { const b = e.firstElementChild as HTMLElement, g = foot ? on(c, foot, W, H) : null, f = g && g[0] > EDGE && g[0] < W - EDGE && g[1] > 0 && g[1] < H ? g : null, dx = f ? f[0] - X : 0, dy = f ? f[1] - Y : 0, L = hyp(dx, dy); b.style.height = `${L < 14 ? 0 : (L - 9).toFixed(1)}px`; b.style.opacity = L < 14 ? "0" : "1"; b.style.transform = `rotate(${Math.atan2(-dx, dy).toFixed(4)}rad) translateY(9px)`; }
   const s = e.lastElementChild!; if (s.textContent !== text) s.textContent = text; return [X, Y];
 }

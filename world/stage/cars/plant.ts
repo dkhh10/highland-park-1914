@@ -1,6 +1,7 @@
 // What carries the cars and what waits beside them. 1913: horses, stands, trucks, kits. 1914: rails, chains,
 // platforms, hoist, slide, chutes, starter, stocks. Positions come from core/plan.ts (D248, D249); shapes from
 // world/blender/stage/cars/plant.py. Everything here is an estimate of arrangement unless facts_cars.md says otherwise.
+import { hyp } from "../core/hyp";
 import * as THREE from "three/webgpu";
 import type { CarPose, ManPose, PilePose, StageFrame, WalkBlocker } from "../contract";
 import { A, B, SIDE_ENDS, local, COLUMN_HALF, COLUMN_X, COLUMN_Z, EAST, KIT_AT, NORTH, ZONES, standAt, standHeading, wx, wz, FT } from "../core/plan";
@@ -141,7 +142,7 @@ export class Plant {
       if (!q) { q = []; const g = this.loads.parts.get(part)?.lods; if (!g) continue; const a = g[g.length - 1].getAttribute("position"), k = Math.max(1, Math.floor(a.count / 40)); for (let i = 0; i < a.count; i += k) q.push(new THREE.Vector3().fromBufferAttribute(a as THREE.BufferAttribute, i)); this.samples.set(part, q); }
       for (const p of q) {
         v.copy(p).applyMatrix4(m); n++; if (!this.sees(v.x, v.z, v.y)) continue; if (!e) return false;
-        const dx = v.x - e.x, dz = v.z - e.z, L = Math.hypot(dx, dz), w = L < 12 ? 0.1 : 0.16; if (L < 12 || whole) near = true;
+        const dx = v.x - e.x, dz = v.z - e.z, L = hyp(dx, dz), w = L < 12 ? 0.1 : 0.16; if (L < 12 || whole) near = true;
         if (!this.men.some((o) => { const a = ((o.x - e.x) * dx + (o.z - e.z) * dz) / L; return a > 0.5 && a < L - 0.2 && Math.abs((o.x - e.x) * dz - (o.z - e.z) * dx) / L < w && e.y + ((v.y - e.y) * a) / L < o.y + 1.45; })) { open++; if (near) return false; }
       }
     }
@@ -189,7 +190,7 @@ export class Plant {
       const wheels = !!c && (c.stage === "wheels" || c.stage === "components" || !!c.fitted?.includes("wheels"));
       const j = (k: number, a: number) => (hash(i * 13.1 + k) - 0.5) * 2 * a;
       // short stands under the axles and the tall horse under the frame until the wheels are on. Nobody of the simulation takes them away or brings them back: each goes and comes while the visitor does not see it (F184), at the latest when the car is pushed out, or it rolled over them (F177), and when the next axles come
-      if (c) this.last.set(i, c.id); const leaves = f.cars.some((q) => q.id === this.last.get(i) && q.stage === "driven_off" && Math.hypot(q.x - s.x, q.z - s.z) < 3.6), bears = !!c && !wheels && (c.stage !== null || !!c.fitted?.length);
+      if (c) this.last.set(i, c.id); const leaves = f.cars.some((q) => q.id === this.last.get(i) && q.stage === "driven_off" && hyp(q.x - s.x, q.z - s.z) < 3.6), bears = !!c && !wheels && (c.stage !== null || !!c.fitted?.length);
       const stays = (key: string, part: string, m: THREE.Matrix4): boolean => {
         const want = !wheels && !leaves; let on = this.under.get(key) ?? want; if (on !== want && (quick || this.hidden([[part, m]], true))) on = want;
         if (on !== want && (leaves || bears)) { on = want; this.stared++; } this.under.set(key, on); return on;

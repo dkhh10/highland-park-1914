@@ -3,13 +3,15 @@
 // holding() in handling.ts. Where a part lies on its truck stands here too (onTruck), so that what is drawn on the deck and what comes into the hands are one thing.
 // Sources: S143 p.443 (dashes come on the big truck, one left beside each stand), S142 p.761 (gangs of truckers), S001 p.135 (axles laid on the floor). Who takes which end, every way,
 // hold and second here: estimate.
+import { hyp, hyp3 } from "./core/hyp";
 import * as THREE from "three/webgpu";
 import type { Carried, Deck, Handling } from "./contract";
 import { AT_CAR, wheelInKit } from "./core/wheelkit";
 import { KIT_AT, standAt, standHeading } from "./core/plan";
 import { inKit as crewKit, kitOf, type CrewPart } from "./crew";
-import { fetched } from "./fetch";
+import { FETCH, fetched, slip } from "./fetch";
 import type { Grip, Held, Palm, Spot } from "./handling";
+import { HEFT } from "./heft";
 import { EDGE, lying, TOP } from "./kit";
 import { KIT_TURN } from "./muffle";
 
@@ -165,7 +167,7 @@ function made(c: Carried): Course {
     if (typeof c.to === "number") { const f = car(c.to); for (const v of [...q.via, q.stand]) p.push(world(f, v[0], v === q.stand && c.comp === "rear_axle" ? kitOf("rear_axle", f)[0] : v[1], v[2])); /* beside a column the axle lies farther along */ }
     else { const e = q.deck(c.to2 ?? 0, c.to.nose), z = world(c.to, e[0], e[1] + 0.02, e[2]); for (const v of c.over ?? []) p.push([v[0], v[1], Math.atan2(z[0] - p[0][0], z[1] - p[0][1])]); p.push(z); }
     for (let i = 1; i < p.length; i++) p[i][2] = p[i - 1][2] + wrap(p[i][2] - p[i - 1][2]);
-    const w = smooth(p), d = [0], far = Math.max(0.3, ...q.men.map((m) => Math.hypot(m.at[0], m.at[1]))); for (let i = 1; i < w.length; i++) d.push(d[i - 1] + Math.hypot(w[i][0] - w[i - 1][0], w[i][1] - w[i - 1][1]) + Math.abs(w[i][2] - w[i - 1][2]) * Math.max(TURN * 0.9, far * 0.6));
+    const w = smooth(p), d = [0], far = Math.max(0.3, ...q.men.map((m) => hyp(m.at[0], m.at[1]))); for (let i = 1; i < w.length; i++) d.push(d[i - 1] + hyp(w[i][0] - w[i - 1][0], w[i][1] - w[i - 1][1]) + Math.abs(w[i][2] - w[i - 1][2]) * Math.max(TURN * 0.9, far * 0.6));
     long = Math.max(long, d[d.length - 1]); return { p: w, d };
   });
   const r: Course = { load, c, a, b, ways, ms: { reach: (load.low || c.comp === "wheels" ? RISE : STEPS.reach) * 1000, grip: STEPS.grip * 1000, lift: 1000 * (HEAVY[c.comp] ?? STEPS.lift), move: (1000 * long) / PACE + 350, lower: STEPS.lower * 1000, release: ((load.low || c.comp === "wheels") && typeof c.to === "number" ? RISE : STEPS.release) * 1000 } };
@@ -217,12 +219,33 @@ const ON_PANS = onFloor("small_parts")![1][1].clone().invert().multiply(onFloor(
 const DASH = { mid: new THREE.Vector3(0, 0.979, 0.512), up: 1.16, ahead: 0.67, right: 0.08, turn: (-118 * Math.PI) / 180 }, MID: Record<string, V3> = { front_axle: [0, 0.35, 1.27], rear_axle: [0, 0.38, -1.27], frame: [0, 0.63, -0.02], motor: [0, 0.03, 0], muffler: [-0.183, 0.555, -0.72] };
 /** A wheel's place without the turn about its axle: the hands are at the sides of the tyre, whatever spoke is on top. */
 const upright = (m: M4): M4 => { const x = new THREE.Vector3().setFromMatrixColumn(m, 0).normalize(), z = new THREE.Vector3().crossVectors(x, new THREE.Vector3(0, 1, 0)).normalize(), y = new THREE.Vector3().crossVectors(z, x), o = new THREE.Vector3().setFromMatrixPosition(m); return new THREE.Matrix4().makeBasis(x, y, z).setPosition(o); };
+/** The dash between truck and floor (F201): both hands were at the end next to him, 0.3 m apart, and looked like folded arms. Its weight now lies on the right one, which slips round the lower corner and under it as
+ *  the board leaves the ground; the left one is over the top edge, farther out. `k`: 0 as it stands there, 1 in his arms. Estimates. */
+const flip = (v: V3): V3 => [-v[0], v[1], v[2]], turned = (h: Grip): Grip => ({ p: flip(h.p), out: flip(h.out), fingers: flip(h.fingers), thick: h.thick }), CORNER = { near: turned(EDGE), under: FETCH.dash.under, edge: FETCH.dash.edge }, OUT = 0.1;
+const underDash = (k: number): Grip => turned(slip(CORNER, k)), overDash = (k: number): Grip => ({ ...TOP, p: [TOP.p[0] + OUT * k, TOP.p[1], TOP.p[2]] });
+/** The drum between truck and floor (F199): it was carried by its near end alone, 0.7 m of it standing out into the air. On the truck it lies end-on to him. He raises that end while the other one still rests on the bed,
+ *  draws the drum round before him, to the side on which its neighbour has gone already, and his left hand runs along the top of it to the far end. From there on it is held as from the kit to the car (heft.ts): by both
+ *  ends, across his body, down to the floor. All figures: estimates. */
+const DRUM = { half: 0.37, near: FETCH.tank.near, top: FETCH.tank.top }, END: V3 = [HEFT.tank.palm[0], LOW.tank[1] + 0.1905 + HEFT.tank.palm[1], LOW.tank[2]];
+const unit = (v: V3): V3 => { const l = hyp3(v[0], v[1], v[2]) || 1; return [v[0] / l, v[1] / l, v[2] / l]; }, between = (a: V3, b: V3, k: number): V3 => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k];
+const blend = (a: Grip, b: Grip, k: number): Grip => ({ p: between(a.p as V3, b.p as V3, k), out: unit(between(a.out as V3, b.out as V3, k)), fingers: unit(between(a.fingers as V3, b.fingers as V3, k)), thick: 0 });
+function drum(from: M4, man: Spot, u: number, floor: boolean, w: number): { m: M4; left: Palm; right: Palm } {
+  const mid = new THREE.Vector3(0, LOW.tank[1] + 0.1905, LOW.tank[2]), H = HEFT.tank, s = Math.sin(man.heading), c = Math.cos(man.heading), a = mid.clone().applyMatrix4(from), e = from.elements, yaw0 = Math.atan2(e[8], e[10]);
+  const near = ease((u - 0.05) / 0.7), far = floor ? near : ease((u - 0.35) / 0.6), k = ease((u - 0.1) / 0.85), kq = ease((u - 0.12) / (floor ? 0.7 : 0.8)), yaw = yaw0 + wrap(man.heading + Math.PI - yaw0) * kq, rise = H.up - a.y;
+  const tip = Math.asin(Math.max(-0.5, Math.min(0.5, (rise * (near - far)) / (2 * DRUM.half)))), m = RY(yaw).multiply(new THREE.Matrix4().makeRotationZ(tip)).setPosition(a.x + (man.x + s * H.ahead - a.x) * k, a.y + (rise * (near + far)) / 2, a.z + (man.z + c * H.ahead - a.z) * k).multiply(T(-mid.x, -mid.y, -mid.z));
+  // near the floor the fingers point down, as in heft.ts
+  const dip = floor ? 0.5 * (1 - k) : 0, ahead: V3 = [0, -dip, -Math.sqrt(1 - dip * dip)], right: Grip = { p: END, out: [-1, 0, 0], fingers: ahead, thick: 0 }, left: Grip = { p: flip(END), out: [1, 0, 0], fingers: ahead, thick: 0 };
+  if (floor) return { m, left: palm(m, left, w), right: palm(m, right, w) };
+  const run = ease((u - 0.12) / 0.78), RIM: Grip = { p: [-0.33, DRUM.top.p[1], DRUM.top.p[2]], out: [0, -1, 0], fingers: [-0.3, 0, -0.954], thick: 0 };
+  return { m, right: palm(m, blend(DRUM.near, right, ease((u - 0.1) / 0.5)), w), left: palm(m, run < 0.85 ? blend(DRUM.top, RIM, run / 0.85) : blend(RIM, left, (run - 0.85) / 0.15), w) };
+}
 /** Items of the unit and his palms, wherever he stands. */
 export function carried(q: Q, man: Spot): Held & { items: M4[]; mine: number[] } {
   const c = course(q.load!), s = places(c.load)[q.slot ?? 0], P = c.load.pieces[s.piece], me = P.men[s.man], u = Math.min(1, Math.max(0, q.u)), comp = c.c.comp, lay_ = lays(q), end_ = lay_ ? c.b : c.a, f = P.men.length > 1 ? group(c, s.piece, q) : man;
   const still = q.phase === "reach" || q.phase === "grip", k = q.phase === "move" ? 1 : still ? 0 : u, w = q.phase === "reach" ? ease(u) : 1, items: M4[] = []; let on: Held["on"] = still ? (lay_ ? "floor" : "row") : "hands";
   const done = (l: Palm | null, r: Palm | null): Held & { items: M4[]; mine: number[] } => { const m = items[0], e = m.elements; return { x: e[12], y: e[13], z: e[14], yaw: Math.atan2(e[8], e[10]), on, left: l, right: r, m, items, mine: P.items }; };
-  if (comp === "tank" || comp === "radiator") {
+  if (comp === "tank") { const d = drum(end_[P.items[0]], man, k, lay_ && typeof c.c.to === "number", w); items.push(d.m); return done(d.left, d.right); }
+  if (comp === "radiator") {
     // the hold of 1914, from another place: one hand under the lower corner, one over the top, never let go
     const h = fetched({ part: comp, at: c.load.takes, phase: q.phase === "move" ? "move" : q.phase, u } as never, man, null, end_[P.items[0]]); items.push(h.m!); return done(h.left, h.right);
   }
@@ -242,6 +265,7 @@ export function carried(q: Q, man: Spot): Held & { items: M4[]; mine: number[] }
     items.push(still ? base : mix(base, to, mid, ease((v - 0.08) / 0.92), ease((v - 0.12) / 0.8)));
   });
   const hold = (h: Hand | undefined): Palm | null => { if (!h) return null; const at = P.items.indexOf(h.i); let v = w; if (me.after && deckAt(c, q)) v = q.phase === "lift" ? ease((u - 0.52) / 0.2) : still ? 0 : 1; return palm(comp === "wheels" ? upright(items[at]) : items[at], h.grip, v); };
+  if (comp === "dash") { const v = q.phase === "move" ? 1 : still ? 0 : ease((u - 0.1) / 0.4); return done(palm(items[0], overDash(v), w), palm(items[0], underDash(v), w)); }
   return done(hold(me.left), hold(me.right));
 }
 /** For the plant: where each item of the unit is now, by the men who have it; items nobody has yet stay where they lie. */

@@ -2,6 +2,7 @@
 // hand; the simulation has the step, its two men and its length. Phases, feet and grips are those of 1914 (handling.ts): here they get their place inside the
 // operation, which they never change (D108, D259). The four wheels stand on their treads beside the car. One man has its near side, the other rolls his wheels
 // round its ends to the far side. Places, order and ways are estimates.
+import { hyp } from "./hyp";
 import { wayThrough, footing, holding, hubOf, rollWay, WHEEL, workPoint, CLEAR, NEAR, type Job, type Spot } from "../handling";
 import type { CarPose, Handling, HandlingPhase } from "../contract";
 import type { Goal } from "./agent";
@@ -22,9 +23,9 @@ const AFTER = 0.3, /** So much earlier the near man goes for his second wheel (s
 type P = [number, number];
 /** A way through these points with round corners, in steps of a few cm. */
 export function rounded(p: readonly P[], r = 0.85): P[] {
-  const out: P[] = [p[0]], add = (q: P): void => { const o = out[out.length - 1], n = Math.ceil(Math.hypot(q[0] - o[0], q[1] - o[1]) / 0.06); for (let i = 1; i <= n; i++) out.push([o[0] + ((q[0] - o[0]) * i) / n, o[1] + ((q[1] - o[1]) * i) / n]); };
+  const out: P[] = [p[0]], add = (q: P): void => { const o = out[out.length - 1], n = Math.ceil(hyp(q[0] - o[0], q[1] - o[1]) / 0.06); for (let i = 1; i <= n; i++) out.push([o[0] + ((q[0] - o[0]) * i) / n, o[1] + ((q[1] - o[1]) * i) / n]); };
   for (let i = 1; i < p.length - 1; i++) {
-    const [a, b, c] = [p[i - 1], p[i], p[i + 1]], la = Math.hypot(a[0] - b[0], a[1] - b[1]), lc = Math.hypot(c[0] - b[0], c[1] - b[1]), q = Math.min(r, la * 0.5, lc * 0.5);
+    const [a, b, c] = [p[i - 1], p[i], p[i + 1]], la = hyp(a[0] - b[0], a[1] - b[1]), lc = hyp(c[0] - b[0], c[1] - b[1]), q = Math.min(r, la * 0.5, lc * 0.5);
     const s: P = [b[0] + ((a[0] - b[0]) * q) / la, b[1] + ((a[1] - b[1]) * q) / la], e: P = [b[0] + ((c[0] - b[0]) * q) / lc, b[1] + ((c[1] - b[1]) * q) / lc]; add(s);
     for (let k = 1; k <= 12; k++) { const u = k / 12, v = 1 - u; out.push([v * v * s[0] + 2 * v * u * b[0] + u * u * e[0], v * v * s[1] + 2 * v * u * b[1] + u * u * e[1]]); }
   }
@@ -70,7 +71,7 @@ export class WheelCrewA {
     const end = footing(jobs[0], "tighten", 1), next = footing(jobs[1], "reach", 0), [ea, el] = toLocal(c.x, c.z, c.heading, end.x, end.z), [na, nl] = toLocal(c.x, c.z, c.heading, next.x, next.z);
     // back to the kit: the near man along the car, the other round its front as he came, and past the kit when his next wheel goes that way again
     const back = wayThrough(world(i ? rounded(round ? [[ea, el], [FRONT, el], [FRONT, nl + 0.45], [na, nl + 0.45], [na - 0.02, nl]] : [[ea, el], [FRONT, el], [FRONT, nl], [na, nl]]) : rounded([[ea, el], [na, nl]]))), walk = back[back.length - 1].d, turn = onSpot(end.heading, back[0].heading) + onSpot(back[back.length - 1].heading, next.heading);
-    const first = footing(jobs[0], "reach", 0), wait: Spot = i ? first : spot(c, ...WAIT), far = Math.hypot(first.x - wait.x, first.z - wait.z), off = (q: Plan, w: 0 | 1): number => q.pieces.find((e) => e.wheel === w && e.phase === "move")!.t0 + AFTER;
+    const first = footing(jobs[0], "reach", 0), wait: Spot = i ? first : spot(c, ...WAIT), far = hyp(first.x - wait.x, first.z - wait.z), off = (q: Plan, w: 0 | 1): number => q.pieces.find((e) => e.wheel === w && e.phase === "move")!.t0 + AFTER;
     const there = i ? 0 : far / BACK + 0.5 + off(this.plan(stand, unit, c, 1, secs, true), 0), table = (late: number) => timetable(secs, walk, rollWay(jobs[1]), false, late, there, turn, rollWay(jobs[0])); let T = table(i ? 0 : EARLIER);
     if (i && !free) { const wait_ = off(this.plan(stand, unit, c, 0, secs), 1) - T.pieces.find((e) => e.wheel === 1 && e.phase === "reach")!.t0; if (wait_ > 0) T = table(wait_); }
     if (T.short > 0.01) this.tooShort.add(key);

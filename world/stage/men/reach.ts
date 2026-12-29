@@ -1,13 +1,14 @@
 // Hands on the part (D259): after the clip has set a man's bones for this frame, his arms are turned so that his palms lie where the part
 // has its grips. Two bones per arm, solved from the rows of the palette, so size, build, lean and lift are in it already. The clip still does the
 // body; this takes up the rest (his size, the drift of the car). Works on his own rows only, no three.js.
+import { hyp, hyp3 } from "../core/hyp";
 import { ARMS, ARM_BONES, type Arm, type V3 } from "./palm";
 
 export interface Aim { /** Under the middle of the palm, and the ways palm and fingers point, all from the man's place (m). */ p: V3; out: V3; fingers: V3; /** 0..1: how much of the way from the clip's hand to this one. */ w: number; /** Instead of a grip: the clip's own hand, moved by this much and turned as it is (work on a nut that drifts past). */ shift?: V3 }
 export type Q = [number, number, number, number]; type V = [number, number, number];
 
 export const sub = (a: V3, b: V3): V => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], add = (a: V3, b: V3, k = 1): V => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k];
-export const dot = (a: V3, b: V3): number => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], len = (a: V3): number => Math.hypot(a[0], a[1], a[2]);
+export const dot = (a: V3, b: V3): number => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], len = (a: V3): number => hyp3(a[0], a[1], a[2]);
 export const cross = (a: V3, b: V3): V => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 export const unit = (a: V3): V => { const l = len(a) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
 export const qmul = (a: Q, b: Q): Q => [a[3] * b[0] + a[0] * b[3] + a[1] * b[2] - a[2] * b[1], a[3] * b[1] - a[0] * b[2] + a[1] * b[3] + a[2] * b[0], a[3] * b[2] + a[0] * b[1] - a[1] * b[0] + a[2] * b[3], a[3] * b[3] - a[0] * b[0] - a[1] * b[1] - a[2] * b[2]];
@@ -28,7 +29,7 @@ function between(f0: V3, o0: V3, f1: V3, o1: V3): Q {
   const ang = Math.atan2(dot(cross(A, B), b), dot(A, B)), s = Math.sin(ang / 2); return qmul([b[0] * s, b[1] * s, b[2] * s, Math.cos(ang / 2)], q);
 }
 /** Turn of `q` about the axis `f`. */
-const twist = (q: Q, f: V3): Q => { const d = q[0] * f[0] + q[1] * f[1] + q[2] * f[2], l = Math.hypot(d, q[3]) || 1; return [(f[0] * d) / l, (f[1] * d) / l, (f[2] * d) / l, q[3] / l]; };
+const twist = (q: Q, f: V3): Q => { const d = q[0] * f[0] + q[1] * f[1] + q[2] * f[2], l = hyp(d, q[3]) || 1; return [(f[0] * d) / l, (f[1] * d) / l, (f[2] * d) / l, q[3] / l]; };
 
 /** Rows of one man: point and direction through a bone. */
 export const at = (D: Float32Array, r: number, v: V3): V => [D[r] * v[0] + D[r + 1] * v[1] + D[r + 2] * v[2] + D[r + 3], D[r + 4] * v[0] + D[r + 5] * v[1] + D[r + 6] * v[2] + D[r + 7], D[r + 8] * v[0] + D[r + 9] * v[1] + D[r + 10] * v[2] + D[r + 11]];
@@ -57,10 +58,10 @@ export function lean(D: Float32Array, rows: number, bones: number, body: string,
   for (let i = 0; i < 2; i++) {
     let x = 0, z = 0, y = 1;
     for (const side of ["L", "R"] as const) {
-      const g = aims[side]; if (!g || g.w <= 0) continue; const q = plan(D, rows, body, side, g), v = sub(q.want, q.S), d = len(v), miss = d - (q.a + q.b) * FULL, flat = Math.hypot(v[0], v[2]); if (miss <= 0 || flat < 0.02) continue;
-      const k = Math.min(flat, (miss * d) / flat) / flat; if (Math.hypot(v[0], v[2]) * k > Math.hypot(x, z)) { x = v[0] * k; z = v[2] * k; y = q.S[1]; }
+      const g = aims[side]; if (!g || g.w <= 0) continue; const q = plan(D, rows, body, side, g), v = sub(q.want, q.S), d = len(v), miss = d - (q.a + q.b) * FULL, flat = hyp(v[0], v[2]); if (miss <= 0 || flat < 0.02) continue;
+      const k = Math.min(flat, (miss * d) / flat) / flat; if (hyp(v[0], v[2]) * k > hyp(x, z)) { x = v[0] * k; z = v[2] * k; y = q.S[1]; }
     }
-    const l = Math.hypot(x, z), k = l > most - sum ? (most - sum) / (l || 1) : 1; if (l * k < 0.0005) break; sum += l * k;
+    const l = hyp(x, z), k = l > most - sum ? (most - sum) / (l || 1) : 1; if (l * k < 0.0005) break; sum += l * k;
     for (let j = rows; j < rows + bones * 12; j += 12) for (let e = j; e < j + 4; e++) { D[e] += ((x * k) / y) * D[e + 4]; D[e + 8] += ((z * k) / y) * D[e + 4]; }
   }
   return sum;
@@ -68,14 +69,14 @@ export function lean(D: Float32Array, rows: number, bones: number, body: string,
 /** By how much (m) his hips have to go down so that his arms reach these grips, when he leans by `give` at the shoulders as well. */
 export function stoop(D: Float32Array, rows: number, body: string, aims: { L: Aim | null; R: Aim | null }, give = 0.08): number {
   let down = 0;
-  for (const side of ["L", "R"] as const) { const g = aims[side]; if (!g || g.shift || g.w < 1) continue; const q = plan(D, rows, body, side, g), v = sub(q.want, q.S), l = (q.a + q.b) * FULL, flat = Math.max(0, Math.hypot(v[0], v[2]) - give); down = Math.max(down, -v[1] - Math.sqrt(Math.max(0, l * l - flat * flat))); }
+  for (const side of ["L", "R"] as const) { const g = aims[side]; if (!g || g.shift || g.w < 1) continue; const q = plan(D, rows, body, side, g), v = sub(q.want, q.S), l = (q.a + q.b) * FULL, flat = Math.max(0, hyp(v[0], v[2]) - give); down = Math.max(down, -v[1] - Math.sqrt(Math.max(0, l * l - flat * flat))); }
   return down;
 }
 /** How high (m, from where his root is now) his trunk may go so that his arms still reach their grips with a lean of `give` at the shoulders. */
 export function reachUp(D: Float32Array, rows: number, body: string, aims: { L: Aim | null; R: Aim | null }, give = 0.05): number {
   let top = Infinity;
   for (const side of ["L", "R"] as const) {
-    const g = aims[side]; if (!g || g.shift || g.w <= 0) continue; const q = plan(D, rows, body, side, g), v = sub(q.want, q.S), l = (q.a + q.b) * FULL, flat = Math.max(0, Math.hypot(v[0], v[2]) - give);
+    const g = aims[side]; if (!g || g.shift || g.w <= 0) continue; const q = plan(D, rows, body, side, g), v = sub(q.want, q.S), l = (q.a + q.b) * FULL, flat = Math.max(0, hyp(v[0], v[2]) - give);
     top = Math.min(top, v[1] + Math.sqrt(Math.max(0, l * l - flat * flat)));
   }
   return top;

@@ -3,6 +3,7 @@
 // Both parts stand end-on to him, on the table and over the car, and he keeps ONE hold on them all the way: one hand low at the end next to him,
 // the other over the top. In between he draws the part to his body. Sources: slide with a level table, radiators standing on it one behind
 // the other: R012 (S001 p.146). How a man held them, and every figure here: estimate.
+import { hyp } from "./core/hyp";
 import * as THREE from "three/webgpu";
 import type { CarPose, Handling } from "./contract";
 import { carMatrix } from "./cars/car";
@@ -92,13 +93,13 @@ const mirror = (v: readonly number[], side: number): V3 => [v[0] * side, v[1], v
 
 /** 0 = the near hand at the side of the part, 1 = under its corner. */
 const low = (phase: Handling["phase"], u: number): number => (phase === "lift" ? ease((u - 0.1) / 0.36) : phase === "move" ? 1 : phase === "seat" ? 1 - ease((u - 0.56) / 0.22) : 0);
-function slip(F: Fetch, k: number): Grip {
+export function slip(F: Pick<Fetch, "near" | "under" | "edge" | "round">, k: number): Grip {
   if (k <= 0) return F.near; if (k >= 1) return F.under;
   const A = F.near, B_ = F.under, m = (a: V3, b: V3): V3 => [0, 1, 2].map((i) => a[i] + (b[i] - a[i]) * k) as V3, n = (v: V3): V3 => { const l = Math.hypot(...v); return [v[0] / l, v[1] / l, v[2] / l]; };
   const p = m(A.p, B_.p); let out = n(m(A.out, B_.out)); if (F.edge) {
     const E = F.edge, a = k < 0.65 ? A.p : E, b = k < 0.65 ? E : B_.p, q = k < 0.65 ? k / 0.65 : (k - 0.65) / 0.35, w = ease((k - 0.45) / 0.4); for (let i = 0; i < 3; i++) { p[i] = a[i] + (b[i] - a[i]) * q; out[i] = A.out[i] + (B_.out[i] - A.out[i]) * w; } out = n(out);
   } else if (F.round) {
-    const [cy, cz] = F.round, a = Math.atan2(A.p[1] - cy, A.p[2] - cz), b = Math.atan2(B_.p[1] - cy, B_.p[2] - cz), w = a + wrap(b - a) * k, r = Math.hypot(A.p[1] - cy, A.p[2] - cz) * (1 - k) + Math.hypot(B_.p[1] - cy, B_.p[2] - cz) * k; p[1] = cy + r * Math.sin(w); p[2] = cz + r * Math.cos(w);
+    const [cy, cz] = F.round, a = Math.atan2(A.p[1] - cy, A.p[2] - cz), b = Math.atan2(B_.p[1] - cy, B_.p[2] - cz), w = a + wrap(b - a) * k, r = hyp(A.p[1] - cy, A.p[2] - cz) * (1 - k) + hyp(B_.p[1] - cy, B_.p[2] - cz) * k; p[1] = cy + r * Math.sin(w); p[2] = cz + r * Math.cos(w);
   }
   return { p, out, fingers: n(m(A.fingers, B_.fingers)), thick: 0 };
 }
