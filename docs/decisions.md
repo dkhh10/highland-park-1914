@@ -11216,3 +11216,15 @@ It had 12 s, much of it dark, and all five viewers lost the man. Now the eye is 
 ### D505: "almost all the walking is gone" (2026-12-29)
 
 Counted in the simulation over the shown span, by the rule of the drawn lines: the men who build the cars walk about a seventh as far in 1914 as in 1913 on the whole floor, our man too; a single man on average a little over a third as far, for there are fewer of them. So the sentence holds for the floor and for our man, not for every man. The figures are not shown. A more careful sentence would be "Most of the walking is gone."
+
+### D506: the ride shows the hold and the nut at the pace of life (2026-12-29)
+
+Joining the letter with D483 (hold, fist on the wrench): the ride of row 10 is now 10.2 s. The lift, the seating and the turning of the nut run at 1x (3.7 s and 1.9 s of screen); only the way to the wheel and 2.8 s of running the nut down are shortened, and the picture says so. The eye goes to 40 degrees at the hub for the nut. The three beats after it stay at 2.8 s, 1x while he lifts and seats: they are the same move, and the ride has just shown it.
+
+### D507: one car per picture at the door (2026-12-29)
+
+The three cars of the letter drove one before the other for the eye (D491). Now the door is seen from its side: `out` begins with the third car of one group, `last` with the third car of the next, two minutes of the plant later. The one before it is still in the yard at the start of each. After about 4 s of `out` the door stands empty under the words about the ten thousand men; no crowd is shown, because no picture of it is modelled.
+
+### D508: what still goes through what, over the letter (2026-12-29)
+
+`solid.cli.ts` over all scenes of the joined state: no car goes through a car nearer than 41 m, nothing of `before` reaches its limit. Three pairs of men are over the limit of 15 (px seconds): w533/w534 and w579/w580 in `dash` (8 cm, 6 m off, 22 and 19) and w140/w521 in `frame` (16 cm, 4 m off, 21). They stand in one another because the men of 1913 look for their ways while time runs, and the cuts of the letter show other moments than those D489 was made for. The limits are not loosened, so solid.test.ts is red until the crew's ways are mended.
