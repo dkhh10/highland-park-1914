@@ -404,7 +404,7 @@ async function readyWays(): Promise<void> { for (let k = 0; k < 2 * A.perRow; k+
 /** Brings the plants to the beginnings of their first scenes, so that nothing is waited for on the way. */
 async function readyStory(): Promise<void> {
   for (const y of yearsOf(SCENES)) { LOOKS_OF[y] = { [numberOf(HERO[y])]: HERO.looks }; sims[y].director.guest = null; }
-  await Promise.all([...(capture ? [] : [readyWays()]), ...yearsOf(SCENES).map(async (y) => { const s = sims[y], { from, lead } = SCENES.find((q) => q.year === y && !q.room)!.plant as { from: number; lead?: [number, number] }; if (!s.ready || s.t > s.origin + from * 1000 + 1) await s.load(() => undefined); s.renew(); s.director.finest = FINEST; await s.seekAway(from, ...(lead ?? LEAD)); s.film(takesOf(SCENES, y, s.origin, y === "1913" ? BEATS : null)); })]);
+  await Promise.all([...(capture ? [] : [readyWays()]), ...yearsOf(SCENES).map(async (y) => { const s = sims[y], { from, lead } = SCENES.find((q) => q.year === y && !q.room)!.plant as { from: number; lead?: [number, number] }; if (!s.ready || s.t > s.origin + from * 1000 + 1) await s.load(() => undefined); s.renew(); s.director.finest = FINEST; await s.seekAway(from, ...(lead ?? LEAD)); s.film(takesOf(SCENES, y, s.origin, y === "1913" ? BEATS : null)); if (y === story.scenes[0].year) await s.reel!.ahead(6); })]);
   applyYear(SCENES[0].year);
 }
 function tellStory(): void {

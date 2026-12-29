@@ -103,6 +103,8 @@ export class Reel {
   get begun(): boolean { return this.head > -Infinity; }
   /** Resolves when it has; tells the worker that it is wanted. */
   until(t: number): Promise<void> { return this.has(t) ? Promise.resolve() : new Promise((ok) => this.waiting.push({ t: Math.min(t, this.end), ok })); }
+  /** Resolves when so many seconds of the story lie ready: before it begins, or a busy machine has it stand still for the plant in its first seconds. */
+  ahead(seconds: number): Promise<void> { const T = this.takes, k = T.told.findIndex((x) => x >= T.told[0] + seconds), t = k < 0 ? this.end : T.t[k]; return this.head >= t - 0.5 ? Promise.resolve() : new Promise((ok) => this.waiting.push({ t, ok })); }
   private i = 0;
   private want(t: number): void { const T = this.takes; while (this.i < T.t.length - 1 && T.t[this.i] < t - 0.5) this.i++; const s = T.told[this.i]; if (s >= this.said + 0.2) { this.said = s; this.tell(s); } }
   private step(): boolean {
