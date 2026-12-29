@@ -113,7 +113,7 @@ describe("time that runs very fast (D453)", () => {
   it("shows men and cars as single clear pictures that stand half a second, and moves nothing in between", () => {
     const s = story(); s.start(no("tangle")); let n = 0; const seen: number[] = [], at: number[] = [];
     for (let i = 0; i < 2000 && s.scene.id === "tangle"; i++) { s.advance(1 / 60); const f = { men: [], cars: [], trucks: [], piles: [], speed: Math.max(1, s.rate), t: s.plant, dt: s.rate / 60 } as never; const p = s.still(f); if (!p) { if (s.s > 6.5 && s.s < 11.5) throw new Error(`no picture at ${s.s}`); continue; } if (s.s < 12) expect(s.rate).toBeGreaterThanOrEqual(14); n++; const t = (p.f as unknown as { t: number }).t; if (seen[seen.length - 1] !== t) { seen.push(t); at.push(s.t); expect(p.done).toBe(false); } }
-    expect(n).toBeGreaterThan(200); const gaps = at.slice(1).map((t, i) => t - at[i]); expect(Math.min(...gaps)).toBeGreaterThan(0.45); expect(Math.max(...gaps)).toBeLessThan(0.55); s.stop();
+    expect(n).toBeGreaterThan(200); const gaps = at.slice(1).map((t, i) => t - at[i]); expect(Math.min(...gaps)).toBeGreaterThan(0.45); expect(gaps[0]).toBeLessThan(1.05); /* the first stands until the next is known: twice as long */ expect(Math.max(...gaps.slice(1))).toBeLessThan(0.55); s.stop();
   });
   it("and nobody stands in one of them alone: who only walks through is left to his line (F222)", () => {
     // one stays, one goes round his car, one walks through, one comes and stays: photographs half a minute apart

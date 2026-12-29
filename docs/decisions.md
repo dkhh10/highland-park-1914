@@ -11144,6 +11144,7 @@ The three pictures from above are made wider there (`wide`), or a phone saw a st
 ### D492: the two at the side of the motor squat farther apart (F223, 2026-12-29)
 
 - The deepest and longest of what goes through what in the story: at 6.7 to 8.7 s two of the crew of 1913 squat beside the motor with hips and knees 17 cm in one another, three metres from the eye. At the kit neither wheel nor bracket is in their way, so they stand 0.14 m farther apart there and come together on the way to the car. Twice that much put the first of them into the way of the known man.
+- **Price:** `through.test.ts` 1913 was red and is redder: one entry before, three now (a leg 6.9 and 6.4 cm in bracket and tank while he steps, limit 6; an arm of the man at the front 48 % in his cloth on the way, limit 30). The motor crew is not clean outside the story.
 
 ### D493: what goes through what is measured in the pictures of the story (F223, 2026-12-29)
 
