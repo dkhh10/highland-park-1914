@@ -4,7 +4,7 @@
 
 **Course (Dennis, 27 Dec):** no small improvements; a story one wants to show to friends, close to the real change (D360). Plan "The Walk": `~/.claude/plans/dffc27af-d727-4d61-9f90-cc943bd38662-drafts/plan-for-review.md`.
 
-**Where we are.** `origin/showpiece` = ffdf0b42; everything since is local, each push needs Dennis's word. Dennis's page (5210) shows **934f7fcc** (branch stage-close, worktree stage-end): story of 98 s, the visitor rides on the car, larger captions, two prices at the end, smoother, tank held by both ends. **Not yet merged into showpiece:** its long tests are queued (`join3_0..5.log` in the scratchpad); merge when only known reds appear.
+**Where we are.** `origin/showpiece` = ffdf0b42; everything since is local, each push needs Dennis's word. Dennis's page (5210) shows **934f7fcc** (branch stage-close, worktree stage-end): story of 98 s, the visitor rides on the car, larger captions, two prices at the end, smoother, tank held by both ends. **Not yet merged into showpiece:** its long tests run once, on the join with stage-pair and stage-lanes (`join3t.sh` in the scratchpad); merge when only known reds appear.
 
 **Critics tonight** (`docs/showpiece/critics/story-2026-12-29.md`, `carry-2026-12-29.md`): two story rounds, each 3 of 3 blind for the new one (first 1 clearly and 2 slightly, then 3 slightly). Viewers: 5 of 5 certain what changed, 5 of 5 fairly why, twice. All miss a result (F203: waits for the judge session).
 
