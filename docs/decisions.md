@@ -11027,3 +11027,21 @@ Now half of the time about 30 degrees, supports 40 to 50; at the reach 45 to 60.
 
 **Cause (story, `--why`):** in the sixty-fold time a picture that had stood for 100 ms was followed by one with twelve steps of the choreography, 100 to 130 ms of script, and so on for a second or more.
 **Decision:** in fast time a picture takes three to six steps (1.5 to 3 s of the plant), by what a step costs on this machine; the next ones make up for the rest, never more than 24 s of the plant, 0.4 s of the story, behind it (`simhost.ts`, estimates). Slower scenes, the steps on beats and the simulation itself are untouched. How time is cut into steps in fast time always depended on the picture rate; that is not new.
+
+### D460: the fuel tank of 1913 is carried by both ends (F199, 2026-12-29)
+
+**Cause:** from the truck to the floor the man had the hold of 1914 (fetch.ts: one hand under, one over, both within 0.21 m of the middle's near side), made for a slide from which the tank comes end-on. So 0.7 m of it stood out into the air. (It is the tank of 1913, not of 1914.)
+**Now** (`drum` in `deliver.ts`): he raises the near end while the far one rests on the bed, draws the drum round before him to the side on which its neighbour has gone, the left hand runs along it to the far end, and it goes to the floor across his body, held by both ends as in `heft.ts` afterwards. All figures estimates; times, ways and places unchanged.
+
+### D461: the dash from truck to floor lies on a hand (F201, 2026-12-29)
+
+**Cause:** both palms were at the near end of the board, 0.3 m apart before his chest. **Now** the right hand slips round the lower corner and under it as the board leaves the deck (the slip of `fetch.ts`), the left one lies over the top edge, 0.55 m above it. The way from the kit to the car (`kit.ts`) keeps its old hold: its clips are made for it.
+
+### D462: trucks do roll through men; one cause taken away (F200, 2026-12-29)
+
+**The critic was right.** Not w569 and w38, as measured before, but w514: second man of a truck that stands drawn aside. He waited where it had come from, in the lane, and the wheel truck rolled over him (his middle 16 cm inside the deck, second 96.8). **Now** he stands straight behind his own truck when another is about to come by (`besides` in `choreoA.ts`).
+**Open, and larger than F200:** counted over the whole hall, seconds 25 to 205 of 1913, 238 times a truck rolls over the middle of a man, 213 with the change (men waiting behind a standing truck 27 to 18): the second man and the man at the bar of the truck ahead, men who wait at the docks in the cross way (X 747 to 811, 31.8 m north of the origin), men who push a finished car out. Each needs its own cause; none is claimed here.
+
+### D463: `clear.test.ts` (2026-12-29)
+
+The test of 1913 alone is green. The five rows are those of the guided walk: one of 1913 (w131 at a pail, 5 cm, 0.6 s after the start) and four of 1914 (men who brush a coat, a broom, a window board, 3 to 16 cm); seven more in the test of 1914. The men of 1914 walk the lane at X 792.5 and the coats hang at X 792.8 to 793.1. Not changed: men or coats have to move by a foot, and the coats are in the baked light.
