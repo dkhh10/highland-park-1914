@@ -29,7 +29,7 @@ const N = { men: 12, cars: 7, trucks: 5, piles: 0 } as const;
 // ------------------------------------------------------------------ in the worker
 
 class Writer<T extends { id: string | number }> {
-  private ids = ""; private readonly was = new Map<string | number, string>();
+  private ids: string | null = null; private readonly was = new Map<string | number, string>();
   constructor(private readonly n: number, private readonly part: (q: T, out: Float32Array, at: number) => object) {}
   write(list: readonly T[]): Strip {
     const n = new Float32Array(list.length * this.n), news: [number, object][] = [], key = list.map((q) => q.id).join();
@@ -92,6 +92,8 @@ export class Reel {
   private get end(): number { return this.takes.t[this.takes.t.length - 1]; }
   /** The plate at or after this moment has come; and the worker hears that it is wanted. */
   has(t: number): boolean { this.want(t); return this.head >= Math.min(t, this.end) - 0.5; }
+  /** There is a picture. */
+  get begun(): boolean { return this.head > -Infinity; }
   /** Resolves when it has; tells the worker that it is wanted. */
   until(t: number): Promise<void> { return this.has(t) ? Promise.resolve() : new Promise((ok) => this.waiting.push({ t: Math.min(t, this.end), ok })); }
   private i = 0;

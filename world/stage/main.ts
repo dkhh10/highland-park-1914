@@ -25,6 +25,7 @@ import { LOOKS_OF } from "./men/cast";
 import { Story, takesOf, yearsOf } from "./story/story";
 import { BEATS, HEADING, HERO, SCENES } from "./story/scenes";
 import { Walk } from "./story/walk";
+import { Aside } from "./story/aside";
 import { Ahead } from "./core/ahead";
 import { Follow, Marks } from "./core/follow";
 import { later, takenSoon } from "./core/away";
@@ -431,6 +432,9 @@ function strolls(): void {
 }
 /** The worker has not yet played the plant so far (reel.ts): the story waits for it, or he would be led after a man who is not there yet. */
 const lags = (dt: number): boolean => { const n = story.soon(dt), s = n && sims[n.year]; return !!s?.reel && !s.reel.has(s.origin + n!.plant * 1000); };
+const asides = new Aside();
+/** The story's picture of the plant, played ahead (reel.ts); men go round a visitor who walks by himself. */
+const told = (dt: number, speed: number): StageFrame => { const s = sims[year], f = s.told(s.origin + story.plant * 1000, speed, paused, dt); return { ...f, men: asides.step(f.men, stroll?.met ? visitor : null, paused ? 0 : dt) }; };
 /** Seconds since the story was left: the hall that is his now comes through the last picture of it (the plant is a moment farther on, D522). */
 let back = -1; const HANDED = 0.4;
 /** Everything that goes on beside the plant's clock; before the frame is made. */
@@ -547,8 +551,8 @@ function loop(now: number): void {
   beside(dt);
   if (skipping) return;
   if (door.inside) { if (story.running) showTold(dt); else showRoom(dt); cpu.push(performance.now() - t0); if (cpu.length > 120) cpu.shift(); return steady(dt); }
-  hints(dt);
-  show(story.running && sims[year].reel ? sims[year].told(sims[year].origin + story.plant * 1000, Math.max(1e-4, story.rate), paused, real) : sims[year].tick(real, ride.running || story.running ? ridden(real) : pace() * change.pace, paused), dt);
+  hints(dt); if (story.running && sims[year].reel && !sims[year].reel!.begun) return;
+  show(story.running && sims[year].reel ? told(real, Math.max(1e-4, story.rate)) : sims[year].tick(real, ride.running || story.running ? ridden(real) : pace() * change.pace, paused), dt);
   cpu.push(performance.now() - t0);
   if (cpu.length > 120) cpu.shift();
   steady(dt);
@@ -757,7 +761,7 @@ function captureApi(): void {
       beside(dtMs / 1000);
       await skipping;
       if (door.inside) { (pipe.renderer as unknown as { _nodes: { nodeFrame: { update(): void } } })._nodes.nodeFrame.update(); return story.running ? showTold(dtMs / 1000) : showRoom(dtMs / 1000); }
-      if (story.running && sims[year].reel) { const s = sims[year], t = s.origin + story.plant * 1000; await s.reel!.until(t); (pipe.renderer as unknown as { _nodes: { nodeFrame: { update(): void } } })._nodes.nodeFrame.update(); return show(s.told(t, Math.max(0.02, story.rate), false, dtMs / 1000), dtMs / 1000, false); }
+      if (story.running && sims[year].reel) { const s = sims[year], t = s.origin + story.plant * 1000; await s.reel!.until(t); (pipe.renderer as unknown as { _nodes: { nodeFrame: { update(): void } } })._nodes.nodeFrame.update(); return show(told(dtMs / 1000, Math.max(0.02, story.rate)), dtMs / 1000, false); }
       if (ride.running || story.running) {
         const s = sims[year], to = s.origin + (story.running ? story.plant : ride.plant) * 1000;
         const f = await s.stepTo(Math.max(s.t + 0.01, to), Math.max(0.02, story.running ? story.rate : ride.rate * change.pace), dtMs / 1000);
