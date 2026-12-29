@@ -135,6 +135,10 @@ export class Pipeline {
   private readonly heldView = new THREE.Matrix4();
   /** Long exposure (`shutter`): the light gathered so far, two in turn; made when first wanted. */
   private gathered: THREE.RenderTarget[] | null = null; private gather = 0; private opened = false; private tPast: any; private tFresh: any; private readonly uShare = uniform(1);
+  /** Two years in one window (story): the kept picture of the one, lines of light not in it, and the window made of both. */
+  private readonly stillRT = rt("kept floor"); private pairRT: THREE.RenderTarget | null = null; private tStore: any; private tBeside: any; private readonly stillSpan = new THREE.Vector2(); private readonly p = { at: uniform(0.5), tall: uniform(0), first: uniform(new THREE.Vector2()), second: uniform(new THREE.Vector2()) };
+  /** 0: half the window each; 1: the present year has all of it; null: only the present year. */
+  pair: number | null = null;
   /** Seconds the shutter stays open: whoever moves meanwhile leaves a soft trail, whoever is gone fades, and what stands still stays sharp. 0: off. Only for an eye at rest. */
   shutter = 0;
   private readonly eyeRT = [rt("eye a", THREE.FloatType, THREE.RGBAFormat, false), rt("eye b", THREE.FloatType, THREE.RGBAFormat, false)];
@@ -146,7 +150,7 @@ export class Pipeline {
     reset: uniform(1), steps: uniform(18, "int"), litOld: uniform(new THREE.Vector2()), outOld: uniform(new THREE.Vector2()), ssrOld: uniform(new THREE.Vector2()), air: uniform(0), walks: uniform(0), dt: uniform(1 / 60), sun: uniform(new THREE.Color()), aoOn: uniform(1), ssrOn: uniform(1), shaftOn: uniform(1), bloomOn: uniform(1), lensOn: uniform(1),
   };
   private readonly texel = uniform(new THREE.Vector2());
-  private m!: Record<"ao" | "ssr" | "shafts" | "lit" | "down" | "down0" | "down0t" | "up" | "eye" | "final" | "finalt" | "taa" | "near" | "fit" | "fit2" | "keep" | "mixed" | "open", THREE.NodeMaterial>;
+  private m!: Record<"ao" | "ssr" | "shafts" | "lit" | "down" | "down0" | "down0t" | "up" | "eye" | "final" | "finalt" | "taa" | "near" | "fit" | "fit2" | "keep" | "mixed" | "open" | "store" | "beside", THREE.NodeMaterial>;
   private tHist: any; private tFromOld: any; private tMean: any; private tSpread: any; private tFrom: any; private tSsr: any; private tSsrOld: any; private tLit: any; private tOld: any; private tEye: any; private tDown: any; private tUpSmall: any; private tUpBig: any; private tFinal: any; private tEyeNow: any; private tMeter: any; private tFit: any; private tFit2: any; private tNear: any; private tTrace: any;
 
   constructor(public scene: THREE.Scene, readonly camera: THREE.PerspectiveCamera, readonly sun: StageSun, readonly o: PipelineOptions, forceWebGL: boolean) {
@@ -517,6 +521,14 @@ export class Pipeline {
       return vec4(eye.mul(eye), 1);
     })();
 
+    // ---------------------------------------------------------- two years side by side: the kept picture as this camera would see it, the same part of it as of the present one
+    this.tStore = texture(this.hist[0].texture); this.tBeside = texture(this.hist[0].texture); overlay.still = texture(this.stillRT.texture); const tStill = texture(this.stillRT.texture);
+    const store = Fn(() => vec4(this.tStore.sample(uv()).level(0).rgb, viewZ(depthAt(uv()).min(0.99999)).negate()))();
+    const beside = Fn(() => {
+      const p = uv(), P = this.p, along_ = select(P.tall.greaterThan(0.5), p.y, p.x).toVar(), old = p.add(P.first).sub(0.5).mul(overlay.uStill).add(0.5).toVar();
+      const inside = old.x.greaterThan(0).and(old.x.lessThan(1)).and(old.y.greaterThan(0)).and(old.y.lessThan(1)), edge = select(P.tall.greaterThan(0.5), u.out.y, u.out.x), seam = smoothstep(0, float(1.5).div(edge), abs(along_.sub(P.at)).sub(float(0.0012))), c = select(along_.lessThan(P.at), tStill.sample(old).level(0).rgb.mul(select(inside, float(1), float(0.1))), this.tBeside.sample(p.add(P.second)).level(0).rgb);
+      return vec4(c.mul(select(P.at.greaterThan(0.001), seam, float(1))), 1);
+    })();
     // ---------------------------------------------------------- bloom, the eye, the curve
     this.tDown = texture(this.hist[0].texture);
     // with the light traces the hall goes to dusk; their light is given after exposure, so it is divided by the eye's here
@@ -593,7 +605,7 @@ export class Pipeline {
       return vec4(s.add(g.mul(mix(float(1 / 255), float(0.016).mul(s.oneMinus().mul(0.6).add(0.4)), u.lensOn))), 1);
     })();
 
-    this.m = { keep: quad(keep, "year change"), mixed: quad(mixed, "year change"), open: quad(open, "long exposure"), ao: quad(ao, "contact occlusion"), ssr: quad(ssr, "floor reflection"), shafts: quad(shafts, "haze and shafts"), lit: quad(lit, "combine"), taa: quad(taa, "temporal upscaling"), near: quad(near9, "temporal upscaling"), fit: quad(fit, "local exposure"), fit2: quad(fit2, "local exposure"), down0: quad(down(true), "bloom"), down: quad(down(false), "bloom"), up: quad(up, "bloom"), eye: quad(eye, "exposure"), final: quad(final(false), "curve and lens"), finalt: quad(final(true), "curve and lens"), down0t: quad(down(true, true), "bloom") };
+    this.m = { keep: quad(keep, "year change"), mixed: quad(mixed, "year change"), open: quad(open, "long exposure"), store: quad(store, "year change"), beside: quad(beside, "year change"), ao: quad(ao, "contact occlusion"), ssr: quad(ssr, "floor reflection"), shafts: quad(shafts, "haze and shafts"), lit: quad(lit, "combine"), taa: quad(taa, "temporal upscaling"), near: quad(near9, "temporal upscaling"), fit: quad(fit, "local exposure"), fit2: quad(fit2, "local exposure"), down0: quad(down(true), "bloom"), down: quad(down(false), "bloom"), up: quad(up, "bloom"), eye: quad(eye, "exposure"), final: quad(final(false), "curve and lens"), finalt: quad(final(true), "curve and lens"), down0t: quad(down(true, true), "bloom") };
     this.maskAt = (view: any) => Fn(() => { // nothing where something of the hall or a car stands before him
       const z = view.z, at = ivec2(floor(screenCoordinate.xy.div(u.out).mul(u.size).sub(u.jitter)).clamp(vec2(0), u.size.sub(1)));
       return vec4(step(viewZ(tDepth.load(at).r), z.add(0.03).sub(z.mul(0.01))), 0, 0, 1);
@@ -716,6 +728,18 @@ export class Pipeline {
   }
   reveal(amount: number, far: number): void { this.h.amount.value = amount; this.h.far.value = far; }
   release(): void { this.held = false; }
+  /** Keeps the picture shown last, with its depth, for `pair`; it stays until the next one. */
+  store(): boolean {
+    if (!this.full || !this.lastShown) return false; const c = this.camera, high = Math.tan((c.fov * Math.PI) / 360);
+    this.stillRT.setSize(this.out.x, this.out.y); overlay.uStillSize.value.copy(this.out); this.stillSpan.set(high * c.aspect, high); this.tStore.value = this.lastShown; this.pass(this.m.store, this.stillRT); return true;
+  }
+  /** Which part of the window and of the picture each year has. A window higher than wide has one year above the other. */
+  private panes(k: number): void {
+    const c = this.camera, P = this.p, tall = c.aspect < 1, high = Math.tan((c.fov * Math.PI) / 360), at = 0.5 * (1 - k), from = tall ? 0.31 : Math.max(0, 0.25 - 0.06 / c.aspect), v = (x: number, to: THREE.Vector2) => (tall ? to.set(0, x) : to.set(x, 0));
+    P.at.value = at; P.tall.value = +tall; v(from, P.first.value); v((from - 0.5) * (1 - k), P.second.value); overlay.uStill.value.set((high * c.aspect) / this.stillSpan.x, high / this.stillSpan.y);
+    const a = overlay.panes["1913"], b = overlay.panes["1914"]; a.kept.value = 1; a.move.value.copy(P.first.value); b.move.value.copy(P.second.value); a.from.value.set(-1, -1); b.to.value.set(2, 2); if (tall) { a.to.value.set(2, at); b.from.value.set(-1, at); } else { a.to.value.set(at, 2); b.from.value.set(at, -1); }
+  }
+  private alone(): void { if (!overlay.paired) return; overlay.paired = false; for (const q of Object.values(overlay.panes)) { q.kept.value = 0; q.move.value.set(0, 0); q.from.value.set(-1, -1); q.to.value.set(2, 2); } }
 
   private pass(m: THREE.NodeMaterial, target: THREE.RenderTarget | null): void {
     this.quad.material = m;
@@ -739,6 +763,7 @@ export class Pipeline {
       this.info.draws = r.info.render.drawCalls + poolStats.draws(); this.info.triangles = r.info.render.triangles + poolStats.triangles();
       return;
     }
+    if (this.pair === null) this.alone(); else { overlay.paired = true; this.panes(this.pair); }
     const i = this.frame++;
     uNoise.value = i % 64;
     this.shadow!.place();
@@ -791,6 +816,9 @@ export class Pipeline {
     if (this.mask && this.lines.value) { this.maskRT.setSize(this.P, this.Q); this.outlines(); }
     this.pass(this.m.taa, H);
     let shown = H;
+    if (this.pair !== null) {
+      this.pairRT ??= rt("two years beside each other"); this.pairRT.setSize(this.out.x, this.out.y); this.tBeside.value = shown.texture; this.pass(this.m.beside, (shown = this.pairRT));
+    }
     if (this.held) {
       if (this.pinned) this.h.turn.value.identity(); else this.h.turn.value.multiplyMatrices(this.heldView, c.matrixWorld);
       this.tHeld.value = this.heldRT!.texture; this.tNew.value = shown.texture;

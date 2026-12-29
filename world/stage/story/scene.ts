@@ -32,12 +32,16 @@ export interface Scene {
   empty?: { at: number; over: number };
   /** Men, cars and parts come: when, and in how long. Until then the hall is empty, from the beginning of the scene or from `empty` on. */
   fill?: { at: number; over: number };
-  /** Paths of light, always of everybody. `record`: from this second of the plant on they are taken down, seen or not. When they come (from `show[0]` on, in `show[1]` seconds); when those of the others join the hero's and the visitor's own; how dim the hall goes (0..1). */
-  lines?: { record?: number; show: readonly [at: number, over: number]; others?: readonly [at: number, over: number]; dusk: number };
+  /** Paths of light, always of everybody. `record`: from this second of the plant on they are taken down, seen or not. When they come (from `show[0]` on, in `show[1]` seconds); when those of the others join the hero's and the visitor's own; how dim the hall goes (0..1). `bold`: so many times as wide as in the free walk. */
+  lines?: { bold?: number; record?: number; show: readonly [at: number, over: number]; others?: readonly [at: number, over: number]; dusk: number };
   /** When they go again. Those of the year before stay until then on the floor of the next. */
   linesFade?: { at: number; over: number };
-  /** While the hall is empty the lines of the other year come back over the same floor: in and out, each in `over` seconds (D380). */
-  back?: { at: number; until: number; over: number };
+  /** Both years side by side (D476): the empty floor of 1913 as it was kept at the end of the scene that says `keep`, and the present one, from the same eye. The lines of both grow at one clock, from their first second to `span` seconds of the plant later, from `grow[0]` on, in `grow[1]` seconds. `same` is said of both, then `says` of each; from `open` on 1914 takes the whole window. Where no picture could be kept: the lines of this year only, with `words`. */
+  beside?: { grow: readonly [at: number, over: number]; span: number; same: string; says: readonly [string, string]; say: number; open: { at: number; over: number } };
+  /** The empty hall of this scene is kept for `beside`. */
+  keep?: boolean;
+  /** In a window higher than wide the picture is made wider, so that as much of the floor is seen across as is needed. */
+  wide?: boolean;
   /** One short sentence at a time. `own`: added when the visitor has walked by himself, in the colour of his line. */
   words?: readonly Words[];
   /** The words stand at the foot of the picture: above, they would lie over a face. */

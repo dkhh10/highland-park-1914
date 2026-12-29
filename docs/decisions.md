@@ -11092,3 +11092,27 @@ A third to a half larger, heavier, on a darker ground, at most 30 letters a line
 ### D469: men who come and go at the windows in fast time are left as they are (F211, 2026-12-29)
 
 **Cause:** the pictures of fast time lie about 17 s of the plant apart, and the strip along the windows (x > 246 m) is a passage. Of the men shown there 214 of 306 (70 %) are new from one picture to the next, against 173 of 1359 (13 %) between the lines: stock men and truck pushers walking through. Not cheap to cure here: without them trucks would move untouched, and fast time itself is being changed elsewhere.
+
+### D476: both years in one picture (F215, 2026-12-29)
+
+**Cause of F215:** one window showed 1914, 1913, 1914 one after the other, and 1913 over the rails of 1914; the lines of 1914 were seen only under men and cars. Now the empty floor of 1913 is kept as it stands under "What if the work came to the men?" (light and depth, `pipeline.store`), and in "answer" it has the left half, 1914 the right one: same eye, same part of the picture. In a window higher than wide one stands over the other. The lines are not in the kept picture: those of both years are drawn anew, live, by one material, width (2.4) and rule (the men who build the cars), at one clock, over the same 467 s of the plant; the pale line is the man we know. Both halls are empty, so nothing hides a line and no car leaves. Then 1914 opens over the whole window, its men and cars return, and the drive out follows: no year comes back. Without the pipeline (WebGL2) only 1914 is shown.
+
+### D477: the first view of 1914 from before him and above (F214, 2026-12-29)
+
+**Cause of F214:** from 1.15 m high and behind him the wheel stood before its own axle and the frame. The view of 8eb4c961 again, once, for 4.6 s: man, whole car, rails.
+
+### D478: the ride shows the whole job (F216, 2026-12-29)
+
+**Causes, from the simulation and the geometry:** the wheel stood 0.14 m beside the line from the eye and 2 m before it, so it was seen edge-on; the eye was level with the heads of the crowd; and the scene ended at 463.3 s while the nut is tight at 474.5 s. Now the eye is over the engine of the same car, across from him and looking down: lift, seat, nut (faster), he lets go, stands up and leaves. 11.2 s instead of 9.5.
+
+### D479: 1914 is written down from its first second (2026-12-29)
+
+The lines of 1914 cover 255 to 722 s of its plant, all of what the visitor has just seen, instead of 577 to 1044 s: so they are complete before the comparison begins, and the plant need not race through them. Same length as 1913 (test). Men who are left out of a picture because they stand too near the eye still leave their line.
+
+### D480: nobody stands before the man of 1913 (F210, 2026-12-29)
+
+**Cause:** his mate w37 stands at the car between the eye and his way from 17.2 to 18.6 s. The eye now stands 2.9 m farther along, in the gap between two cars, and he comes towards it.
+
+### D481: windows higher than wide (2026-12-29)
+
+The three pictures from above are made wider there (`wide`), or a phone saw a strip of 30 degrees of the floor. Other scenes are as before.

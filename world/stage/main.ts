@@ -369,6 +369,12 @@ async function boardLive(): Promise<void> {
 visitor.onWalk = () => { if (wheel.on) return wheel.stop(); if (story.running && strolling()) return; tour.stop(); ride.stop(); story.stop(); if (door.inside) return; if (!change.turning) follow.free(); };
 // ------------------------------------------------------------------ the guided story (story/scene.ts, story/scenes.ts), ?story=1
 
+/** The empty floor of 1913 has been kept, for the picture with both years (D476). */
+let floorKept = false;
+const bothYears: ConstructorParameters<typeof Story>[1]["beside"] = (b) => {
+  const e = $("beside"); pipe.pair = b ? b.open : null; if (q.get("words") === "0") b = null; e.hidden = b === null; if (!b) return; const [same, one, two] = b.text, say = (id: string, text: string, much: number) => { const n = $(id); if (n.textContent !== text) n.textContent = text; n.style.opacity = String(much); };
+  say("beside-same", same, b.same); say("beside-1913", one, b.says); say("beside-1914", two, b.says); e.style.setProperty("--years", String(b.years));
+};
 const story = new Story(SCENES, {
   hold: () => { stagehand.hold(); pipe.pinned = true; }, reveal: (a) => stagehand.reveal(a, 0), release: () => stagehand.release(),
   place: (s, from) => {
@@ -380,6 +386,7 @@ const story = new Story(SCENES, {
   room: (s) => { const r = door.room!; mark(r, false); leadRoom(r, null); door.tell(s && s.year); roomAt.i = -1; if (s) { door.cast.enter(s.room!); if (s.year !== year) applyYear(s.year); } else applyYear(story.scene.year); },
   words: (big, small, seconds, own) => { if (q.get("words") !== "0") words(big, small, seconds, own); }, cut: () => pipe.cut(),
   fast: (on) => { if (on !== hurried) { hurried = on; sign(on ? "time runs faster" : "", true); } },
+  keep: () => { floorKept = pipe.store(); }, kept: () => floorKept, beside: bothYears,
   dark: (a) => { const c = pipe.renderer.domElement.style; c.transition = a ? "" : "opacity 1.6s"; c.opacity = a ? String(1 - a) : ""; },
   over: (finished, inside, shot) => { const angle = camera.fov; visitor.led(null); visitor.steady = false; visitor.brisk = 1; stroll = null; pipe.shutter = 0; walked = visitor.moved; for (const y of ["1913", "1914"] as const) { sims[y].director.finest = 0; sims[y].hidden = false; sims[y].beats = null; } for (const y of ["1913", "1914"] as const) delete LOOKS_OF[y]; document.body.classList.remove("led", "story", "strolls"); hintOff(); resize(); pipe.release(); if (inside) { door.cast.stay(door.room!, shot!); mark(door.room!, false); leadRoom(door.room!, null); camera.fov = angle; wheel.widen(); document.body.classList.add("in-room"); roomHint(year); } if (finished) guide = new Guide(); /* the walk is his only now */ if (finished && capture) entered = true; if (finished && q.get("words") !== "0") words("", "The hall is yours now.", 6); },
 });
@@ -389,7 +396,7 @@ let stroll: Walk | null = null, hurried = false, walked = 0;
 const strolling = () => story.walks || (story.i > 0 && story.scenes[story.i - 1].camera === null);
 const hintOff = () => { $("hints").classList.remove("on"); hinted = null; };
 /** What the pictures of the story do not say themselves; behind "?". */
-const STORY_NOTE = "About the magnet wheels: that hands pushed them along a slide in 1913 and a chain drew them in 1914 is said by Arnold and Faurote, 1915, pp. 111 and 112. The slide dates from spring 1913; its chain came weeks after the one for the cars. Where this line stood, how the men move their hands, how far apart the wheels lie on the chain and the light round one of them are ours. About the opening: the lines on the floor are where the men walk in the simulation, drawn as light after the Gilbreths' motion photographs of 1913; ways between the work are estimates. Both pictures from above cover the same length of time and show only the men who build the cars. The men of 1913 who bring the parts with hand trucks are in the hall but have no line, for in 1914 the simulation has no such men; what the builders of either year fetch themselves is drawn. That the man of 1913 and the man of 1914 are the same is our telling. That the chain hurries the slow men and holds back the quick ones is said by Arnold and Faurote, Ford Methods and the Ford Shops, 1915, p. 95. How a finished car leaves the hall is reconstructed: the man who walks it off the chain and drives it out, the order of the cars, the door and the light behind it. The two prices are Ford\u2019s own for the touring car, f.o.b. Detroit, from his advertisements: Motor Age, 28 August 1913, p. 100, and Anderson Daily Intelligencer, 1 August 1914, p. 5. The price had fallen before 1913 too.";
+const STORY_NOTE = "About the magnet wheels: that hands pushed them along a slide in 1913 and a chain drew them in 1914 is said by Arnold and Faurote, 1915, pp. 111 and 112. The slide dates from spring 1913; its chain came weeks after the one for the cars. Where this line stood, how the men move their hands, how far apart the wheels lie on the chain and the light round one of them are ours. About the opening: the lines on the floor are where the men walk in the simulation, drawn as light after the Gilbreths' motion photographs of 1913; ways between the work are estimates. Both pictures from above cover the same length of time, stand beside each other at the end (the floor of 1913 as it was kept, with its lines drawn anew) and show only the men who build the cars. The men of 1913 who bring the parts with hand trucks are in the hall but have no line, for in 1914 the simulation has no such men; what the builders of either year fetch themselves is drawn. That the man of 1913 and the man of 1914 are the same is our telling. That the chain hurries the slow men and holds back the quick ones is said by Arnold and Faurote, Ford Methods and the Ford Shops, 1915, p. 95. How a finished car leaves the hall is reconstructed: the man who walks it off the chain and drives it out, the order of the cars, the door and the light behind it. The two prices are Ford\u2019s own for the touring car, f.o.b. Detroit, from his advertisements: Motor Age, 28 August 1913, p. 100, and Anderson Daily Intelligencer, 1 August 1914, p. 5. The price had fallen before 1913 too.";
 const LEAD: [number, number] = [30, 0.1];
 /** The way of each finished car out of the hall is worked out while the plants are on their way: up to 58 ms a stand, half a second for all, which fell into the picture in which the car was let go. */
 async function readyWays(): Promise<void> { for (let k = 0; k < 2 * A.perRow; k++) { wayOut(k); await new Promise((ok) => setTimeout(ok, 0)); } }
@@ -401,7 +408,7 @@ async function readyStory(): Promise<void> {
 }
 function tellStory(): void {
   setPaused(false); setTrace(false); setSpeed(0); visitor.fly = false; visitor.steady = true;
-  document.body.classList.add("led", "story"); $("hud").hidden = false; $("story-note").hidden = false; $("story-note").textContent = STORY_NOTE; said.t = said.until + 1; story.start(); pipe.cut();
+  document.body.classList.add("led", "story"); $("hud").hidden = false; $("story-note").hidden = false; $("story-note").textContent = STORY_NOTE; said.t = said.until + 1; floorKept = false; story.start(); pipe.cut();
 }
 /** The plant as it stands at the beginning of the story, for pictures nobody sees yet. It must not go on by a hair for them: a millisecond off the beats, and forty seconds later the gang of 1913 walked otherwise than the way chosen for the visitor expects, and he lost the man (F210, D466). */
 const standing = (y: Year): StageFrame => sims[y].director.picture(1, false, 0.001);
@@ -500,7 +507,7 @@ function show(f: StageFrame, dt: number, still = false): void {
   calm.behind = story.running ? story.behind * 1000 : ride.running ? ride.behind * 1000 : follow.behind > 0 && SPEEDS[speedI] * ahead <= 1 ? follow.behind * 1000 : null;
   follow.update(f, dt, ride.running || tour.running || change.turning);
   { const free = entered && !still && !ride.running && !tour.running && !change.turning && !follow.leading && !visitor.fly && !visitor.walks /* then he goes where he wants, and the men step round him */ && visitor.y < 2.2, d = yields.step(visitor, free ? points(f, visitor) : [], dt, () => blockers()); if (d) { visitor.x += d[0]; visitor.z += d[1]; } }
-  const shot = story.running ? story.pose(f, { at: [visitor.x, visitor.y, visitor.z, visitor.yaw, visitor.pitch], fov: camera.fov }) : null;
+  story.aspect = camera.aspect; const shot = story.running ? story.pose(f, { at: [visitor.x, visitor.y, visitor.z, visitor.yaw, visitor.pitch], fov: camera.fov }) : null;
   if (stroll) { visitor.led(stroll.step(dt, visitor, f.men.find((m) => m.id === story.hero), visitor.walks, points(f, visitor).filter((p) => p.id.includes("/") && !p.id.startsWith(story.hero)))); if (visitor.walks) story.own = true; overlay.you = story.own ? visitor : null; } if (shot) { visitor.led(shot.at); if (Math.abs(camera.fov - shot.fov) > 1e-3) { camera.fov = shot.fov; camera.updateProjectionMatrix(); } }
   if (ride.running) visitor.led(ride.pose(f)); // from this very frame: the mount is on the car, not behind it
   if (!still) visitor.update(dt, camera, blockers(), entered && !visitor.fly && !follow.leading && visitor.y < 2.2 ? points(f, visitor) : []); // first, or the modules choose what is in view for where he looked a frame ago
@@ -509,7 +516,7 @@ function show(f: StageFrame, dt: number, still = false): void {
   for (const m of modules) {
     if (broken.has(m)) continue;
     const stands = held && (m.id === "men" || m.id === "cars") ? held : null; if (stands?.done) continue;
-    try { m.update(stands ? stands.f : m.id === "trace" && !story.running ? f : below && m.id === "men" ? { ...seen, men: [below] } : seen); } catch (e) { // one module at fault must not freeze the walk; it stands still and is listed as a gap
+    try { m.update(stands ? stands.f : m.id === "trace" ? (story.running ? story.ways(f, seen) : f) : below && m.id === "men" ? { ...seen, men: [below] } : seen); } catch (e) { // one module at fault must not freeze the walk; it stands still and is listed as a gap
       broken.add(m);
       gaps.push(`module ${names.get(m)} stopped: ${(e as Error).message}`);
       console.error(`module ${names.get(m)}`, e);
@@ -655,6 +662,7 @@ function rehearse(first: Year, second: Year): void {
     once(y);
     for (const o of culled) o.frustumCulled = true;
   }
+  if (pipe.full && telling) { pipe.store(); pipe.pair = 0; once(first); pipe.pair = null; }
   if (pipe.full) { pipe.hold(); pipe.reveal(0, 1); once(first); pipe.release(); pipe.shutter = 0.1; overlay.rehearse = true; overlay.shown = 0.001; once(first); once(first); overlay.shown = pipe.shutter = 0; overlay.rehearse = false; }
   if (telling) for (let i = 0; i < 16; i++) pipe.render(0, true); // it stands behind the title: shadows and edges are settled before it comes out of the dark, not under the eyes of the visitor
   last = 0;
