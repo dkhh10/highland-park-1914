@@ -50,7 +50,7 @@ export interface Scene {
   dark?: { at: number; over: number };
   /** It begins in the dark; the picture comes: from when, and in how long. */
   dawn?: { at: number; over: number };
-  /** However fast time runs, men and cars go evenly and are not shown as single photographs (D453): for a picture in which one car is followed. */
+  /** However fast time runs, men and cars go evenly and do not stand in one photograph (D511): for a picture in which one car is followed. */
   even?: boolean;
   /** 1914: when the chains take hold (s); until then the line is at rest, and so is its sound. */
   jolt?: number;

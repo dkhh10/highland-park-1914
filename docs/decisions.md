@@ -11216,3 +11216,23 @@ It had 12 s, much of it dark, and all five viewers lost the man. Now the eye is 
 ### D505: "almost all the walking is gone" (2026-12-29)
 
 Counted in the simulation over the shown span, by the rule of the drawn lines: the men who build the cars walk about a seventh as far in 1914 as in 1913 on the whole floor, our man too; a single man on average a little over a third as far, for there are fewer of them. So the sentence holds for the floor and for our man, not for every man. The figures are not shown. A more careful sentence would be "Most of the walking is gone."
+
+### D509: the carried wheel went through the man at the next motor (F223, 2026-12-29)
+
+- **Why the test was silent:** it did measure the wheel, but not as his. On its way to the hub a wheel has the key of its place on the car, not one of the hand (`h/`), so 11 cm of wheel in the trunk of w101 stood in the list as "man at a car", where 45 px s are allowed; it had 12. The rule for what others carry also skipped every man with work in his own hands, and w101 has the motor.
+- **Now:** a wheel between grip and seat belongs to the man who has it and is measured against everybody else, whatever they do; 5 px s are allowed. The old state has 14 and fails, the new one 0.
+- **Cause:** the far man walked along his car with the wheel across his way and turned only at the hub. The motor of the next stand lies there, and its man waits 0.4 m on.
+- **Fix (`wayTo`):** on the far side he turns while he walks and faces the car 0.55 m before the hub, the wheel between him and the car. Way, times and feet at the hub are as they were (`paid`), so no later moment moves. The man in brown trousers is no longer between two others and a wheel.
+- **Known and not solved:** at 12.8 s one of the frame carriers (w521) goes past the man who squats at the dash (w140) and through his shoulder, 4 m off (21 px s). It was so before. The limit for men is 25 for him, it was 15. The shins of the two at a hand truck cross (F212).
+
+### D510: the two at the motor of 1913 share the wider places (2026-12-29)
+
+- D492 set the third man 11 cm back and the first 3 cm ahead at the kit; `through` 1913 went from 1 entry to 3: a shin in the bracket, one in the tank, and the arm of the man at the front in his jacket while he reaches (48 %). Six splits of the same distance were run through that test.
+- **Now** 8 cm back and 6 cm ahead: as wide as before (14 cm), one entry left: that arm, 34 % where 30 are allowed. The bracket and the tank are clear, and so is the entry from before D492. The first man may stand nearer to the wheel since D509.
+
+### D511: in the lapse one photograph stands, and only the ways grow (F222, 2026-12-29; replaces D453 in part and D489)
+
+- **Cause, men:** time runs at sixty times life, so two photographs half a second apart lie half a minute of the plant apart. Men are as long at one place as their work there, often one or two photographs. Whoever comes to his work was elsewhere before. Shown walking he blinks (D489), left out he comes out of nothing. No rule of choice removes that: fading cannot be avoided as long as the picture of the men changes.
+- **Cause, wheels:** D489 left men out, but wheels fitted, fetched and laid down belong to the cars and were shown as they were in each photograph, so they came and went without hands.
+- **Now:** men, cars and everything with them stand still in one single photograph from the moment time runs faster than twice life (the eye has just come to rest) until the hall is emptied, four seconds, and only the lines grow. Everybody is in it, also who walks. Nothing comes or goes; the hall is fuller than with D489. `stays` and the dissolve between photographs are gone.
+- **Price:** the men stand while the sign says that time runs faster. It is true of the lines only.
