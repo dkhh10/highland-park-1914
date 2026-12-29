@@ -1,22 +1,52 @@
 # Status
 
-## HANDOVER FOR A RESTART (2026-12-29, 08:55, work goes on). Read this first; it replaces all older "next steps"
+## HANDOVER FOR A RESTART (2026-12-29, 15:57, PAUSED, laptop closed). Read this first; it replaces all older "next steps"
 
-**Course (Dennis, 27 Dec):** no small improvements; a story one wants to show to friends, close to the real change (D360). Plan "The Walk": `~/.claude/plans/dffc27af-d727-4d61-9f90-cc943bd38662-drafts/plan-for-review.md`.
+**When Dennis says continue:** nothing starts by itself. Work goes on in the worktrees below, each with a WIP commit.
+1. `git -C .claude/worktrees/<name> log -1` for each; go on with the open part (a fresh agent or the old one).
+2. **First of all the new cut** after `docs/showpiece/script.md` (second version, after Fable: `critics/fable-story-2026-12-29.md`), branch stage-letter, worktree stage-story, D530 on. Not started. It needs the gate and the table; begin with rows 2 to 10.
+3. Then join smooth, solid, grip, gate, table, music; tsc, build, page tests, film; blind critics and Fable again; page; long tests once; merge into showpiece.
 
-**Where we are.** `origin/showpiece` = ffdf0b42; everything since is local, each push needs Dennis's word. Dennis's page (5210) shows **9e8d6e0a** (branch stage-pair, worktree stage-magneto): both years side by side, the known man's line in yellow, the ride with the steady eye (D464 to D469, D476 to D482). Film: `build/clips/story_9e8d6e0a/`. **Not yet merged into showpiece:** the long tests run on it now; merge when only known reds appear.
+All agents are stopped, every tree is clean. None of the WIP commits is judged; do not merge them unseen.
 
-**Critics tonight** (`docs/showpiece/critics/story-2026-12-29.md`, five rounds): the last, 37fb5210 against de032f77: 3 of 3 blind for the new one, 2 clearly; 5 of 5 viewers certain what changed, 5 of 5 fairly why. All miss a result (F203: waits for the judge session). Since then changed and not in that round: steady eye, words "He can only wait for his car".
+| Part | Worktree, branch, commit | State at the pause | Next command (in the worktree) |
+|---|---|---|---|
+| Smooth | stage-hall, stage-smooth e9609bf0 | causes found: holds of the magnet men 1/3 of the main thread in the first 12 s, choreography 1/2 at 28 to 32 s, every cut stands still 0.2 to 0.8 s by design; fixes written, never run | `tools/test_lock.sh reel npx vitest run --maxWorkers=1 world/stage/core/test/reel.test.ts`, then build and `tools/gpu_lock.sh smooth-live npx tsx tools/stage_live.ts --story --why --out build/smooth/new.json` |
+| Passing through | stage-end, stage-solid cbb36fe4 | carried wheel, men in fast time, `through` 1913; saved by the lead, agent stopped, changes unreviewed, test run lost | read the diff, then `tools/test_lock.sh solid npx vitest run --maxWorkers=1 world/stage/story` |
+| Hands | stage-men, stage-grip 4350c664 | fingers closed round the tyre (0eeaf7bf, tests passed but the known motor one); passage before the wrench made anew, not seen in the film; D488 text missing | `tools/gpu_lock.sh grip npx tsx tools/stage_shot.ts --story --scene 9 --until 17.2 --fps 6 --silent --size 1600x900 --out build/men/grip_wip/u1/b.mp4`; then a blind critic |
+| Gate | stage-faces, stage-gate 23b63886 | 10,000 men, 0.8 MB; final stills and test not run. Conflict D517: the photograph of January 1914 shows no snow and hardly a coat | `tools/gpu_lock.sh gate npx tsx tools/gate/shot.ts --out "<main>/build/clips/gate_23b63886" --at 0,2.7,5.3 --sheet 6 --cost` |
+| Table | stage-pops, stage-table 3eedb53a | composition A chosen, stills in `build/table_wip/`; jacket lapels look torn, module never run | `sh /private/tmp/claude-501/s/798503761566/scratchpad/table_scene/j.sh` (copy: `build/table_scene/` in the main folder) |
+| Music | stage-audio, stage-music 86341619 | three choices planned (`tools/music/PLAN.txt`), recordings loaded (Holst, US Marine Band, PD; Bach, Ishizaka, CC0), no sample yet | write `tools/music/make.py` after the plan |
 
-**Page tests on 9e8d6e0a:** seven of eight passed at once; `wheel` failed once under load, then passed 3 of 3 alone.
+Temporary files worth keeping (server, viewer script, Dennis's page): `build/keep_1229/` in the main folder.
 
-**Smoothness, story, longest picture** (37fb5210, seven runs): 483, 83, 67, then 100, 117, 67, 83 ms. Goal 100 mostly met; the single 483 ms at 12.4 s is unexplained.
+`origin/showpiece` = 674897d6, later commits are local (each push needs a new yes). Dennis's page shows 12960b9a; start it again after a reboot: `node build/keep_1229/serve.mjs build/keep_1229/dennis_walk`.
 
-**Trucks and men** (660a04d7, branch stage-lanes): not merged, both critics found one of four places clearly worse (`critics/lanes-2026-12-29.md`). Another method is needed: fewer trucks at once is not allowed (simulation frozen), so docks and ways.
+**Open for Dennis:** the judge session (`docs/judge_prompt.md`), then his yes to use the figures. Voice: pair 1 chosen (29 Dec).
 
-**Next:** hands at the wheel (F220, F202), the high view of 1913 (F219), trucks (F212), scene 6 (own place on the line), engineer's view (operation, time, source; chassis output hidden), official scoring round (none since 19 Dec).
+**Dennis watched the story himself in the morning (9e8d6e0a):** boring flow, sound all over the place, blinking, passing through, awkward hand (F220, F222 to F225). AI viewers had not said it was dull: ask critics whether they would keep watching.
 
-**Known red tests:** deliver 1913 (28.8 %, 29.6 % with D460; limit 12), clash, contact, free 3, cars/ride 2, stock 2, bodies 2, clear 2, legs, through 1913. Timed out on the loaded Mac, so unproven: leave 1914, tour (finished cars, trucks).
+**Dennis on the letter film (29 Dec, 15:30, 12960b9a):** huge improvement, loves the letter. Still jerky; the move at the wheel before the wrench is odd; wants to know what the change did to output and cost; wants music; wants Fable as critic, now for the story and again when the changes are in; the size of the change must be felt, also by walking through and comparing. Running for it: stage-smooth (worktree stage-hall, D522 to D526), stage-music (worktree stage-audio, D527 to D529, S455 on), Fable on the story (`build/clips/fable_story_1.md`), a second reading of the letter. **Figures wait for the judge session: `docs/judge_prompt.md`.**
+
+**New course: the letter** (`docs/showpiece/script.md`, facts in `facts_stakes.md`, S431 to S443). A worker's wife, 23 January 1914: he no longer walks, so why is he too worn out to eat? Narrator and wife speak. Asked Dennis, not answered yet: judge session soon, or keep the empty line R for the result. We go on with the empty line.
+
+**Where we are.** Dennis's page (5210) shows the letter, 12960b9a (stage-letter = 7d9537a1 with one line of the narrator corrected; `story/test/solid.test.ts` is red: two pairs of men overlap by 8 and 16 cm). Not merged into showpiece.
+
+**Parts:**
+- stage-voice 2809c354: done, inside stage-letter; voice pair 1 chosen by Dennis (29 Dec)
+- stage-letter 12960b9a (worktree stage-story): voice, solid 1307724e and grip da4aa617 inside; film `build/clips/story_7d9537a1/`, 110 s; judged, clearly better than 9e8d6e0a (`docs/showpiece/critics/letter-2026-12-29.md`)
+- stage-gate (worktree stage-faces): the crowd at the gate (D513 to D517, S444 on)
+- stage-table (worktree stage-pops): the untouched supper, start and end (D518 to D521, S450 on)
+- stage-solid 1307724e (worktree stage-end): kept by a blind critic; goes on with the wheel through the man in blue, men fading at work, `through` 1913 worse by it (D509 to D512)
+- stage-grip d7930ba2 (worktree stage-men): hold rejected by a blind critic, do not merge it; next commit has the old hold with the new wrench and hand colour, then one second try
+
+Verdicts: `docs/showpiece/critics/parts-2026-12-29.md`.
+
+**Next:** 62 to 88 s made anew so that the pressure is seen (F226), when stage-grip has reported; join gate and table; blind critics again; Dennis chooses the voice; long tests once; merge into showpiece. After that F219, F212, F202, scene 6, engineer's view, official scoring round (none since 19 Dec).
+
+**Long tests on 9e8d6e0a:** shards 1 to 4 of 5 finished, the fifth stopped by me to free the queue. Red: clash, deliver 1913 (29.6 %, limit 12), bodies 2, stock 2, cars/ride (all known) and, **not known before,** `core/yield` 1913 "who stands beside their way is left where he stands" (6.55, limit 5.6). In the stopped part: traffic of 1913, finished cars and trucks, marked failed without a message.
+
+**Known red before:** also contact, free 3, clear 2, legs, through 1913. Unproven: leave 1914, tour.
 
 **Rules easy to forget.** Tests one at a time through `tools/test_lock.sh`, browser and GPU through `tools/gpu_lock.sh`; no visible browser windows, ever. No holdout files, not even `docs/research/chassis.md`; no counts, rates or total times of chassis anywhere. `sim/`, `scorer/`, crews, times frozen.
 
