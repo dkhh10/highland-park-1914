@@ -6,7 +6,7 @@ import type { ManPose } from "../contract";
 /** So far apart keep the middle of a man and that of the visitor (m); from how far on he begins (m); how fast he goes aside at most (m/s). */
 const APART = 0.72, FROM = 2.6, PACE = 1.5;
 interface Off { x: number; z: number; side: number }
-export class Aside {
+export class GiveWay {
   private readonly off = new Map<string, Off>(); private readonly was = new Map<string, { x: number; z: number }>();
   /** `me`: the visitor, when he walks by himself. */
   step(men: readonly ManPose[], me: { x: number; z: number } | null, dt: number): readonly ManPose[] {

@@ -25,7 +25,7 @@ import { LOOKS_OF } from "./men/cast";
 import { Story, takesOf, yearsOf } from "./story/story";
 import { BEATS, HEADING, HERO, SCENES } from "./story/scenes";
 import { Walk } from "./story/walk";
-import { Aside } from "./story/aside";
+import { GiveWay } from "./story/giveway";
 import { Ahead } from "./core/ahead";
 import { Follow, Marks } from "./core/follow";
 import { later, takenSoon } from "./core/away";
@@ -432,9 +432,9 @@ function strolls(): void {
 }
 /** The worker has not yet played the plant so far (reel.ts): the story waits for it, or he would be led after a man who is not there yet. */
 const lags = (dt: number): boolean => { const n = story.soon(dt), s = n && sims[n.year]; return !!s?.reel && !s.reel.has(s.origin + n!.plant * 1000); };
-const asides = new Aside();
+const giveWay = new GiveWay();
 /** The story's picture of the plant, played ahead (reel.ts); men go round a visitor who walks by himself. */
-const told = (dt: number, speed: number): StageFrame => { const s = sims[year], f = s.told(s.origin + story.plant * 1000, speed, paused, dt); return { ...f, men: asides.step(f.men, stroll?.met ? visitor : null, paused ? 0 : dt) }; };
+const told = (dt: number, speed: number): StageFrame => { const s = sims[year], f = s.told(s.origin + story.plant * 1000, speed, paused, dt); return { ...f, men: giveWay.step(f.men, stroll?.met ? visitor : null, paused ? 0 : dt) }; };
 /** Seconds since the story was left: the hall that is his now comes through the last picture of it (the plant is a moment farther on, D522). */
 let back = -1; const HANDED = 0.4;
 /** Everything that goes on beside the plant's clock; before the frame is made. */
