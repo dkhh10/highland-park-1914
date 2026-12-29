@@ -56,7 +56,7 @@ const SLOW = 3.2;
 const tangle: Scene = {
   id: "tangle", year: "1913", seconds: 8, wide: true, clock: true,
   plant: { pace: stretches([SLOW, [4.4, 200], 0.4], 0, 0.8) },
-  camera: [[0, 243.3, 2.0, -94.2, 240.9, 1.2, -99.5, 50], [1.6, 243.4, 2.6, -99, 241.2, 1.0, -106, 54], [3.8, ...ABOVE], [8, ...ABOVE]],
+  camera: [[0, 243.3, 2.0, -94.2, 240.9, 1.2, -99.5, 50], [1.6, 243.4, 2.6, -104, 241.2, 1.0, -111, 54], [3.25, ...ABOVE], [8, ...ABOVE]],
   lines: { show: [0.6, 1.4], others: [2.6, 1.4], dusk: 0.9 },
 };
 /** Row 5. The door by which finished cars leave, in 1913: this wall, this door and these moments are the simulation's, at the pace of life. The eye stands in an empty stand opposite. A finished car comes along the windows, turns and goes out. Nothing is helped along and no clock runs (D533). */
