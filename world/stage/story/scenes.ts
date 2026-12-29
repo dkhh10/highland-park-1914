@@ -93,8 +93,8 @@ const cold: Scene = {
     { at: 5.4, big: "", small: "But oh, they earn it.\u201d", secs: 3.6, as: "quote" },
   ],
 };
-/** Row 13. */
-const source: Scene = { id: "source", year: "1914", seconds: 5, plant: { pace: [[0, 1]] }, camera: NEAR, dark: { at: -1, over: 0.5 }, words: [{ at: 0.2, big: "", small: "From a letter to Henry Ford by the wife of a final assembler, 23 January 1914. The Henry Ford.", secs: 4.4, as: "credit" }] };
+/** Row 13. In the dark the eye goes where a man can stand, for from here the visitor walks. */
+const source: Scene = { id: "source", year: "1914", seconds: 5, plant: { pace: [[0, 1]] }, camera: [[0, 241.6, 1.66, -181.3, 249.5, 1.4, -185.2, 48]], dark: { at: -1, over: 0.5 }, words: [{ at: 0.2, big: "", small: "From a letter to Henry Ford by the wife of a final assembler, 23 January 1914. The Henry Ford.", secs: 4.4, as: "credit" }] };
 export const SCENES: readonly Scene[] = [table, hands, carry, motor, walk, tangle, door, question, rest, jolt, stands, wide, caught, gate, cold, source];
 const no = (id: string): number => SCENES.findIndex((q) => q.id === id);
 /** The last scene that is moved on fixed beats: until the finished car is out of the door. */
