@@ -1,24 +1,26 @@
 # Status
 
-## HANDOVER FOR A RESTART (2026-12-29, 01:10, work goes on). Read this first; it replaces all older "next steps"
+## HANDOVER FOR A RESTART (2026-12-29, 05:25, work goes on). Read this first; it replaces all older "next steps"
 
-**Course (Dennis, 27 Dec):** no small improvements; a story one wants to show to friends, close to the real change (D360). Plan "The Walk": `~/.claude/plans/dffc27af-d727-4d61-9f90-cc943bd38662-drafts/plan-for-review.md`. Measure: fresh viewers say unasked what changed and why it mattered, four of five.
+**Course (Dennis, 27 Dec):** no small improvements; a story one wants to show to friends, close to the real change (D360). Plan "The Walk": `~/.claude/plans/dffc27af-d727-4d61-9f90-cc943bd38662-drafts/plan-for-review.md`.
 
-**Where we are.** `origin/showpiece` = ffdf0b42; everything since is local, each push needs Dennis's word. showpiece holds since 28 Dec: magneto room, both years, with better men; trucks (parts are taken off by hand); faces (closed, no more rounds); story of 102 s with the magneto scene and the ending. Dennis's page shows it (529afae3): http://127.0.0.1:5210/?story=1, by hand: `npx vite build -c world/stage/vite.config.ts`, `node build/handover/serve.mjs dist/stage`. Film: `build/clips/story_529afae3/story.mp4`.
+**Where we are.** `origin/showpiece` = ffdf0b42; everything since is local, each push needs Dennis's word. Dennis's page (5210) shows **934f7fcc** (branch stage-close, worktree stage-end): story of 98 s, the visitor rides on the car, larger captions, two prices at the end, smoother, tank held by both ends. **Not yet merged into showpiece:** its long tests run once, on the join with stage-pair and stage-lanes (`join3t.sh` in the scratchpad); merge when only known reds appear.
 
-**Five viewers, 29 Dec** (`docs/showpiece/critics/story-2026-12-29.md`): all certain what changed; why: four fairly, one guess. All miss a result (F203: waits for the judge session). Weak: F204 to F207.
+**Critics tonight** (`docs/showpiece/critics/story-2026-12-29.md`, `carry-2026-12-29.md`): two story rounds, each 3 of 3 blind for the new one (first 1 clearly and 2 slightly, then 3 slightly). Viewers: 5 of 5 certain what changed, 5 of 5 fairly why, twice. All miss a result (F203: waits for the judge session).
 
-**Running:** stage-magneto: story, F204 to F207, closing words with the two prices (S429, S430), D452 to D457. stage-pops: smoothness (longest picture 117 to 183 ms, goal 100), then F199 to F201, D458 to D463. Full tests of the join in five parts, logs `join_1..5.log` in the scratchpad.
+**Smoothness, story, longest picture:** before 133 and 150 ms; with D458, D459 100 and 100; with the ride 83 and 167 (load 18 to 27). Goal 100 not reliably met.
 
-**Next:** five fresh viewers on the new story; merge both; tests; page. Then hands (F202), scene 6 (your own place on the line), engineer's view (one key: operation, time, source; chassis output hidden), official scoring round (none since 19 Dec).
+**Running:** stage-magneto (branch stage-pair): both years side by side, F214 to F216, D476 to D481. stage-arms (branch stage-lanes): trucks and men, F212, F213, F201, D470 to D475.
 
-**Known red tests:** deliver 1913 (28.8 %, limit 12), clash, contact, free 3, cars/ride 2, stock 2, bodies 2, clear 2, legs, through 1913 (shin 0.7 cm over). Open: tour "nor do the trucks" never finished on the loaded Mac.
+**Next:** critics on both; merge; page. Then hands (F202), scene 6 (own place on the line), engineer's view (operation, time, source; chassis output hidden), official scoring round (none since 19 Dec).
 
-**Rules easy to forget.** Tests one at a time through `tools/test_lock.sh`, browser and GPU through `tools/gpu_lock.sh`; no visible browser windows, ever. No holdout files, not even `docs/research/chassis.md`; no counts, rates or total times of chassis anywhere. `sim/`, `scorer/`, crews, times frozen. New worktrees: sparse checkout without `/renders/`. Keep `stage-men/build/men/raw`, `cache`, `build/men2/raw_before`, `stage-core/build/stage/vA`, `vB`. Material for a making-of: `build/making_of/` (not in git).
+**Known red tests:** deliver 1913 (28.8 %, 29.6 % with D460; limit 12), clash, contact, free 3, cars/ride 2, stock 2, bodies 2, clear 2, legs, through 1913. Timed out on the loaded Mac, so unproven: leave 1914, tour (finished cars, trucks).
+
+**Rules easy to forget.** Tests one at a time through `tools/test_lock.sh`, browser and GPU through `tools/gpu_lock.sh`; no visible browser windows, ever. No holdout files, not even `docs/research/chassis.md`; no counts, rates or total times of chassis anywhere. `sim/`, `scorer/`, crews, times frozen.
 
 **For the record:** on 28 Dec the stage-end agent's search in `docs/` showed it one line of the closed `chassis.md` (it says: the known p.95 quote). Dennis's judge session should know.
 
-**For Dennis, not blocking:** holdout judgement (would allow the result every viewer misses), F149 (may the simulation know how much an aisle holds), listening on headphones, real viewers, push.
+**For Dennis, not blocking:** holdout judgement (would allow the result every viewer misses), F149, listening on headphones, real viewers, push.
 
 ---
 
