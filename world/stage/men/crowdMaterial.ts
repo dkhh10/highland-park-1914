@@ -49,6 +49,8 @@ const STAINS = 6, SPREAD = 3.1;
 /** Layer of the creases (creases.py), and the piece of cloth it shows (m). */
 const CREASES = 7, CREASED = .5;
 
+/** Middle colour of forearms and hands (linear; ARM_TONE in cast.ts, which the man's own tone is a multiple of). In the maps palm and fingers are 40 % darker and much redder than the face (red to blue 2.6 against 2.0 to 2.3, measured 29 December), and in the shade of the hall that came out as orange (F220): two thirds of the hue and a third of the darkness are taken back, veins, knuckles and nails stay (D484). */
+const HAND = [.45, .275, .205] as const, LUM = vec3(.3, .6, .1), HAND_LUM = .3 * HAND[0] + .6 * HAND[1] + .1 * HAND[2];
 export class CrowdMaterial extends THREE.MeshStandardNodeMaterial {
   /** Set before the first picture (index.ts); without it (test scene) there is no light of a hall. */
   room: Room | null = null;
@@ -136,7 +138,7 @@ export class CrowdMaterial extends THREE.MeshStandardNodeMaterial {
       const iris = tone.mul(fib).mul(mix(1.5, .75, smoothstep(2., 5.4, r))).mul(smoothstep(5.9, 5.0, r).mul(.75).add(.25)), white = vec3(.27, .235, .205).mul(mix(vec3(1), vec3(.62, .45, .40), smoothstep(7.5, 12.5, r)));
       const ey = mix(iris, white, smoothstep(5.2, 6.3, r)).mul(smoothstep(1.75, 2.15, r).mul(.97).add(.03)).mul(smoothstep(.60, .02, uv.y).mul(.72).add(.28));   // the upper lid and its lashes shade the ball
       const c = vA.rgb.toVar(), rgh = vA.w.toVar();
-      If(skin, () => { c.assign(mix(cA.rgb.mul(vA.rgb), cH.rgb.mul(.84), head.select(1, 0))); rgh.assign(mix(nA.b.mul(.7).add(.30), nH.b.mul(.85).add(.13), head.select(1, 0))); // hairline: a soft fall from skin to hair with single fine hairs in it, in the colour and the streaks of the mass behind (D425)
+      If(skin, () => { c.assign(mix(mix(cA.rgb, vec3(...HAND).mul(pow(cA.rgb.dot(LUM).div(HAND_LUM), .7)), .65).mul(vA.rgb), cH.rgb.mul(.84), head.select(1, 0))); rgh.assign(mix(nA.b.mul(.7).add(.30), nH.b.mul(.85).add(.13), head.select(1, 0))); // hairline: a soft fall from skin to hair with single fine hairs in it, in the colour and the streaks of the mass behind (D425)
         c.assign(mix(c, mix(vec3(.27, .165, .12), hairLook, .55), fringe.y)); c.assign(mix(c, hairLook.mul(.62).mul(fringe.z), fringe.x)); rgh.assign(mix(rgh, .75, fringe.x)); }).ElseIf(eye, () => { c.assign(ey); rgh.assign(mix(.07, .22, smoothstep(5.5, 7, r))); }).ElseIf(hair, () => { rgh.assign(.78); const t = streaks.dot(vec3(.36, .30, .34)).toVar(); If(is("hair"), () => { c.assign(vA.rgb.mul(mass).mul(.62).mul(mix(float(1), t.sub(.5).mul(3.0).add(1).max(.16), uv.x.mul(.7).add(.3))).mul(uv.y.mul(.5).add(.87))); rgh.assign(t.mul(-.2).add(.75)); }).Else(() => { c.assign(vA.rgb.mul(uv.x.mul(.7).add(.5)).mul(uv.y.mul(.4).add(.6)).mul(fab.g.mul(1.5).add(fab.r.mul(.5)).add(.55))); }); }).ElseIf(cloth, () => {
         c.mulAssign(fab.b.mul(1.5).add(.25)); // single threads are lost beyond arm's length: the slubs and streaks of the cloth, four times coarser, still show
         c.mulAssign((texture(t.fabrics, uv.yx.div(vB.z.fract().max(.02).mul(4.3))) as N).depth(int(vB.z.max(0))).b.sub(.5).mul(.9).add(1)); If(sewn, () => {

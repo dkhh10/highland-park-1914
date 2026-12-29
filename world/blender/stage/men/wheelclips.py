@@ -1,5 +1,5 @@
 """The wheel of 1914 (op 33) in one man's hands, as ONE movement (F42, F44): he walks beside it, stands with his hand on it, steps round to it with two steps, goes down when he faces it,
-takes two spokes, lifts, slides it on. Walk, wait and lift share one stand (HOLD, AT), so nothing has to be blended between them. Everything is laid out in the hall (the frame of the place where he
+takes it by both sides of the tyre (D483), lifts, slides it on. Walk, wait and lift share one stand (HOLD, AT), so nothing has to be blended between them. Everything is laid out in the hall (the frame of the place where he
 lifts: x to his left, z to the hub, sampled by tools/men_handle.ts): the hips along a curve, each foot from print to print, never both in the air. All values estimates unless a source is given."""
 from scipy.interpolate import PchipInterpolator
 from hoistclips import *
@@ -13,6 +13,23 @@ def over_top(J, a):
     """Right palm over the crown of the tyre as in handling.ts (`wheel_top`, DRAPE), a rad of the tread ahead of the top."""
     q = np.radians(35); up = np.array([0, np.cos(a), np.sin(a)]); n = up * np.cos(q) + np.array([-np.sin(q), 0, 0]); f = np.array([-np.sin(.8 * np.pi / 2), 0, np.cos(.8 * np.pi / 2)]); f = unit3(f - n * (f @ n)); return [("R", ROLL_AT + up * (R_TREAD - TYRE / 2) + n * TYRE / 2, across(J, "R", f, -n), -n, (-.8, .1, -1.), TOP_GRIP)]
 own_ = lambda q: rot((0, 1, 0), q)
+_ROUND = {}
+def round_tyre(B, k, dip):
+    """The hand at the side of the tyre (`rim` in handling.ts): its fingers lie over the tread at `dip` (rad) to the axle and close joint by joint until each lies on the round tyre (pressed in by GIVE), the thumb on his side of it."""
+    def f(q):
+        if (id(B), k, q) in _ROUND: return _ROUND[id(B), k, q]
+        J, r, th, give = B.J, .0385, (.0098, .0088, .0078), .0025; H, gc = hand_frame(J, k); kk, ff, n = H.T; c = gc + n * (.0105 + r); ax_ = np.cos(np.radians(q)) * kk + np.sin(np.radians(q)) * ff; out = []
+        for i in range(2, 6):
+            b = [J[BI["f%d%d.%s" % (i, j, k)]] for j in (1, 2, 3)] + [B.tip[k][i - 1]]; acc, p, a = np.eye(3), b[0].copy(), []
+            for j in range(3):
+                d = b[j + 1] - b[j]; ax = np.cross(d / np.linalg.norm(d), n); t = np.linspace(.5, 1, 6)[:, None]
+                def gap(g): x = p + t * (acc @ rot(ax, np.radians(g)) @ d) - c; return np.linalg.norm(x - np.outer(x @ ax_, ax_), axis=1).min() - r - th[j] + give
+                g = next((g for g in np.arange(0., (75, 90, 55)[j] + 1, 1.) if gap(g + 1.) < 0), (30., 30., 20.)[j]); acc = acc @ rot(ax, np.radians(g)); p = p + acc @ d; a.append(g)
+            out.append(tuple(a))
+        m = np.median(np.array(out), 0); out = [tuple(.5 * np.array(x) + .5 * m) for x in out]   # no finger stands out from the others
+        _ROUND[id(B), k, q] = out, TYRE_GRIP[1]; return _ROUND[id(B), k, q]
+    d = np.clip(np.degrees(dip), 0, 59.9); a = int(d // 10) * 10; return mixp(f(a), f(a + 10), (d - a) / 10)
+dip_of = lambda f: float(np.arcsin(np.clip(-unit3(f)[1], 0, 1)))   # both hands lie so nearly level beside the hub that the drop of the fingers is their turn along the tyre
 def print_(J, k, xz, yaw, heel=0., up=0.):
     """Ankle and turn of a foot whose place (under the ankle, when flat) is xz, turned by yaw (rad), the heel raised by `heel` (rad) about the ball, `up` metres off the floor."""
     f = J[BI["foot." + k]]; b = J[BI["toe." + k]] - f; b = np.array([b[0], -(f[1]), b[2]]); Y = own_(yaw); return np.array([xz[0], f[1] + SOLE + up, xz[1]]) + Y @ b - Y @ rot((1, 0, 0), heel) @ b, Y @ rot((1, 0, 0), heel)
@@ -59,12 +76,12 @@ def wheel_roll(B, name, slow=1.18):
 
 CARRY_BACK, CARRY_STEP = -7., .72   # he leans back against the weight (degrees), and his steps are this much shorter than without it: his shins stay clear of the tyre (estimates)
 def wheel_carry(B, name):
-    """1913: the wheel before him in both hands, against his body (`BORNE` in handling.ts): a spoke in each, short steps, the trunk back, he looks over it to where he goes."""
+    """1913: the wheel before him in both hands, against his body (`BORNE` in handling.ts): a hand at each side of the tyre (D483), short steps, the trunk back, he looks over it to where he goes."""
     z = np.load(os.path.join(CACHE, "crowd_%s.npz" % name)); J = B.J; R, r = z["walk_R"].copy(), z["walk_root"].copy(); v = float(z["walk_speed"]) * CARRY_STEP; T = len(R); P = fk_all(J, R, r); an, ft = {}, {k: R[:, BI["foot." + k]].copy() for k in "LR"}
     for k in "LR": a = P[:, BI["foot." + k]].copy(); a[:, 2] = (a[:, 2] - a[:, 2].mean()) * CARRY_STEP + a[:, 2].mean() * CARRY_STEP - .02; an[k] = a
     r = r - [0, .022, .02]; R = spine_pitch(R, CARRY_BACK, (.2, .5, .8, 1, 1, .7, .3, .1)); R, r = legs_t(B, R, r, an, ft)
     Tb = table(); F = Tb["frames"]; f = [q for q in F if q["phase"] == "lift"][-1]; inv = own_(-f["man"]["yaw"]); at = lambda q: inv @ (np.array(q) - np.array(f["man"]["p"]) * [1, 0, 1]); hub = at(f["hub"]); up = np.array([0, 1.06, .44]) - hub * [0, 1, 1]; grip = {k: (at(f[n]["p"]) + up, inv @ np.array(f[n]["out"]), inv @ np.array(f[n]["fingers"])) for k, n in (("L", "left"), ("R", "right"))}; M = np.array(f["m"], float).reshape(3, 4); M = np.concatenate([inv @ M[:, :3], (at(M[:, 3]) + up)[:, None]], 1)
-    def hands(i): return [(k, grip[k][0], across(J, k, grip[k][2], grip[k][1]), grip[k][1], (sg * .55, -.35, -.9), SPOKE_GRIP) for k, sg in (("L", 1), ("R", -1))]
+    def hands(i): return [(k, grip[k][0], across(J, k, grip[k][2], grip[k][1]), grip[k][1], (sg * .8, -.45, -.8), round_tyre(B, k, dip_of(grip[k][2]))) for k, sg in (("L", 1), ("R", -1))]
     B.fixed = True; R, r = B.reach(R, r, hands, lever=.5); B.fixed = False; R = eyes_on(R, r, J, lambda i: np.array([0., .75, 2.8])); s = Solid(name="wheel", cache=CACHE, M=np.broadcast_to(M, (T, 3, 4))); d = inside(B, R, r, s); print("  carry: deepest %.3f m at %d, trunk %.3f" % (d.max(), d.argmax(), B.above.max())); return R, r, dict(speed=v, part=np.broadcast_to(hub + up, (T, 3)), solid=s)
 
 
@@ -116,26 +133,28 @@ def wheel_lift(B, nut):
     # afterwards the left palm goes to the tyre, where it steadies the wheel, the right one towards the pocket with the nut (wheel_pocket)
     fm = lambda k, f, o: (lambda x, y: np.stack([x, y, np.cross(x, y)], 1))(across(J, k, f, o), unit3(o)); q0 = Rn[0]; tyre, away = on_tyre(52); Pn = fk(J, Rn, rn); after = {"L": (tyre - away * .0135, away, np.array([-.2, .1, 1.])), "R": (Pn[0] + q0 @ POCKET_AT, np.array([1., 0, -.10]), np.array([.1, -.35, 1.]))}
     grips_ = {(k, i): (inv[i] @ (np.array(F[ix[i]][name]["p"]) - mp[i]), fm(k, inv[i] @ np.array(F[ix[i]][name]["fingers"]), inv[i] @ np.array(F[ix[i]][name]["out"]))) for k, name in side for i in range(T) if F[ix[i]][name]}
-    ia, ib = PAD + int(.82 * r1 * FPS), PAD + int(round(r1 * FPS)); over_ = ramp(t, .82 * r1 - .02, r1)
+    ia, ib = PAD + int(.76 * r1 * FPS), PAD + int(round(r1 * FPS)); over_ = ramp(t, .76 * r1 - .02, r1)
     for k, name in side:
         sg = 1 if k == "L" else -1; w = np.array([(F[i][name] or {"w": 0.})["w"] for i in ix]); W_[k] = w; H[k] = []
         for i in range(T):
             first = t[i] < (l0 + l1) / 2; fp, fo, ff = [x[i] for x in hang[k]] if first else after[k]; e = w[i]; A0 = fm(k, ff, fo)
-            if k == "R" and ia < i < ib: a_, b_ = grips_[k, ia], grips_[k, ib]; e = over_[i]; p = a_[0] * (1 - e) + b_[0] * e + np.sin(np.pi * e) * np.array([-.03, .02, -.07]); A0 = a_[1] @ rexp(rlog((a_[1].T @ b_[1])[None])[0] * e)   # from the tread straight to the spoke, this side of the tyre
+            if k == "R" and ia < i < ib: a_, b_ = grips_[k, ia], grips_[k, ib]; e = over_[i]; p = a_[0] * (1 - e) + b_[0] * e + np.sin(np.pi * e) * np.array([-.12, .06, -.04]); A0 = a_[1] @ rexp(rlog((a_[1].T @ b_[1])[None])[0] * e)   # from the top of the tread round to its side, clear of it
             elif e == 0: p = fp
             else: tp, A1 = grips_[k, i]; A0 = A0 @ rexp(rlog((A0.T @ A1)[None])[0] * e); p = fp * (1 - e) + tp * e + np.sin(np.pi * e) * np.array([sg * .07, 0, -.03])
             H[k].append((p + A0[:, 1] * .0135, A0[:, 0], A0[:, 1]))
-    close = {"L": ramp(t, r0 + .70 * r1, r0 + .84 * r1), "R": ramp(t, r0 + .92 * r1, r1 + .05)}; go = 1 - ramp(t, e0 - .02, e0 + .16); move = ramp(t, r0 + .81 * r1, r0 + .88 * r1); q_ = ramp(t, r0 + .60 * r1, r1); far = ramp(t, r0 + .40 * r1, r0 + .75 * r1)
+    close = {"L": ramp(t, r0 + .62 * r1, r0 + .78 * r1), "R": ramp(t, r0 + .92 * r1, r1 + .05)}; go = 1 - ramp(t, e0 - .02, e0 + .16); move = ramp(t, r0 + .75 * r1, r0 + .84 * r1); q_ = ramp(t, r0 + .60 * r1, r1); far = ramp(t, r0 + .40 * r1, r0 + .75 * r1)
+    dip = {k: [dip_of(inv[i] @ np.array(q["fingers"])) if (q := F[ix[i]][name]) and q["p"][1] < .7 else np.radians(58) for i in range(T)] for k, name in side}
     def hands(i):
         out = []
         for k, sg in (("L", 1), ("R", -1)):
-            c = mixp(OPEN, SPOKE_GRIP, close[k][i] * go[i]) if k == "L" or move[i] >= 1 else mixp(TOP_GRIP, OPEN, move[i]); at_ = np.array([sg * .55, -.35, -.9]); pole = yaw[i] @ np.array([-1., .15, -.8]) * (1 - q_[i]) + at_ * q_[i] if k == "R" else yaw[i] @ np.array([.45, -.3, -1.]) * (1 - far[i]) + at_ * far[i]; out.append((k, *H[k][i], tuple(pole), c))
+            c = mixp(OPEN, round_tyre(B, k, dip[k][i]), close[k][i] * go[i]) if k == "L" or move[i] >= 1 else mixp(TOP_GRIP, OPEN, move[i]); at_ = np.array([sg * .8, -.45, -.8]); pole = yaw[i] @ np.array([-1., .15, -.8]) * (1 - q_[i]) + at_ * q_[i] if k == "R" else yaw[i] @ np.array([.45, -.3, -1.]) * (1 - far[i]) + at_ * far[i]; out.append((k, *H[k][i], tuple(pole), c))
         return out
     def solve(R, r):
         H_ = {k: [h[k == "R"][1:4] for h in map(hands, range(T))] for k in "LR"}; R, r = closer(B, R, r, H_, .06, .01); R, r = kn(R, r); B.fixed = True; R, r = B.reach(R, r, hands, lever=.5); B.fixed = False; return R, r
-    B.loose = {k: W_[k] < .3 for k in "LR"}; solid = solid_of(B, "wheel", F, ix); R, r = keep_out(B, R, r, solve, solid); B.loose = None
+    B.loose = {k: W_[k] < .3 for k in "LR"}; solid = solid_of(B, "wheel", F, ix); inside(B, R[:1], r[:1], solid); g0 = B.give.copy(); B.give[B.thigh] = .008   # squatting behind it with both hands at the tyre his thighs come nearest: less way than elsewhere (legs.test.ts)
+    R, r = keep_out(B, R, r, solve, solid); B.give = g0; B.loose = None
     for k in "LR": R = toes(R, k, np.abs(np.einsum("tij,j->ti", fr[k], [0, 0, 1.])[:, 1]) > .01, w_[k])
-    # the eyes go first: from the line round to the wheel, down to the spokes, over the tyre at the axle while he lifts, then to the hub
+    # the eyes go first: from the line round to the wheel, down to the sides of the tyre, over it at the axle while he lifts, then to the hub
     P = fk_all(J, R, r); hd = P[:, BI["head"]] + [0, .10, .08]; yaw_ = (np.degrees(y0) - 22.) * (1 - curve(t, [(-.05, 0.), (.25 * u, .22), (.55 * u, .62), (.85 * u, .92), (1.05 * u, 1.)], 3.)); down = curve(t, [(0., 4.), (.35 * u, 24.), (.9 * u, 42.), (1.6 * u, 48.), (r1, 34.), (held, 16.), (l1, 24.), (s0 + .3, 34.), (e1, 40.)], 3.); ya = np.radians(yaw_) - my; do = np.radians(down); look_ = hd + 2 * np.stack([np.sin(ya) * np.cos(do), -np.sin(do), np.cos(ya) * np.cos(do)], 1)
     R = eyes_on(R, r, J, lambda i: look_[i], 14.)
     s = slice(PAD, PAD + n); B.hall = (mp[s], my[s], hub[s]); B.how = dict(hub=hub_[s])
@@ -181,12 +200,26 @@ def wheel_pocket(B, nut, wr):
     return (Rf, rf, dict(nut=NUT, part=part)), (Rd, rd, dict(nut=dw["nut"], frame=F, at=A, part=part, hits=[dict(phase=.96, hand="R", kind="set", gain=-6.)]))
 
 
+BACK = .020   # so far (m) the wrench lies from the roots of the fingers towards the wrist
+def fist(B, R, r):
+    """The right hand closes round the wrench (D485). The solver put the handle right under the roots of the fingers, where the first bones touch it before they bend: the little finger stayed
+    straight, the others hooked, an open hand lying on the tool. The hand goes on by BACK along its fingers, tool and turn of the hand stay, the elbow keeps its side."""
+    J = B.J; pose = close_on(J, B.tip, "R", BAR["wrench"], back=BACK)[:2]; H, gc = hand_frame(J, "R"); h, e, u = BI["hand.R"], BI["forea.R"], BI["uparm.R"]; R = R.copy(); last = {}; miss = 0
+    for t in range(len(R)):
+        P = fk(J, R[t], r[t]); M = R[t][h] @ H; to = P[h] + M[:, 1] * BACK; pole = P[e] - (P[u] + P[h]) / 2; g = to + R[t][h] @ (gc - J[h])
+        for _ in range(3): Q = R[t].copy(); la = dict(last); arm_ik(J, Q, fk(J, Q, r[t]), "R", g, M[:, 0], M[:, 2], pole, last=la); d = to - fk(J, Q, r[t])[h]; g = g + d
+        R[t], last = Q, la; miss = max(miss, np.linalg.norm(d)); B.hold(R[t], "R", pose, t / len(R))
+    print("  fist %s, hand off by %.4f" % (np.round(pose[0]).tolist(), miss)); return R
+
+
 def all_(B, m):
     """name -> (R, root, dict): what `handle.clips` made until 26 December, walk, wait and lift now from here."""
     out = {}; miss = lambda k: (print("  %s miss %.3f" % (k, B.miss)), setattr(B, "miss", 0)); nut = wheel_nut(B); miss("nut"); out["wheel_roll_r"] = wheel_roll(B, m); miss("roll"); out["wheel_lift_r"] = wheel_lift(B, nut); miss("lift"); out["wheel_hold_r"] = wheel_hold(B); miss("hold"); out["wheel_carry"] = wheel_carry(B, m); miss("carry")
     for k in ("roll", "lift", "hold"): out["wheel_%s_l" % k] = mirrored(*out["wheel_%s_r" % k])
     for w, k in ((0, "side"), (1, "rear")): out["push_car_" + k] = push_car(B, m, w, True); out["push_car_%s_stand" % k] = push_car(B, m, w, False); miss("push " + k)
-    out["wheel_nut"] = nut; out["wheel_wrench"] = wheel_wrench(B); miss("wrench"); out["wheel_fetch"], out["wheel_draw"] = wheel_pocket(B, out["wheel_nut"], out["wheel_wrench"]); miss("pocket"); return out
+    out["wheel_nut"] = nut; out["wheel_wrench"] = wheel_wrench(B); miss("wrench"); out["wheel_fetch"], out["wheel_draw"] = wheel_pocket(B, out["wheel_nut"], out["wheel_wrench"]); miss("pocket")
+    for q in ("wheel_wrench", "wheel_draw"): out[q] = (fist(B, *out[q][:2]), *out[q][1:])
+    return out
 
 
 if __name__ == "__main__":   # wheelclips.py bodies picture
