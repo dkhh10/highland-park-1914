@@ -10,8 +10,8 @@ import * as THREE from "three/webgpu";
 import type { Pipeline } from "../core/pipeline";
 import { fitted } from "../magneto/wheel";
 import { along, towards, type Pose } from "../story/scene";
-import { breath, flakes } from "./air";
-import { uBefore, uTime } from "./light";
+import { breath } from "./air";
+import { uBefore, uTime, veil } from "./light";
 import { Men } from "./men";
 import { EYES, FAR_EAST, SECONDS, type View } from "./place";
 import { street } from "./street";
@@ -20,10 +20,12 @@ export { SECONDS };
 export class Gate {
   readonly scene = new THREE.Scene(); private last = -1;
   constructor(readonly men: Men, readonly view: View) {
-    this.scene.name = "gate"; this.scene.background = new THREE.Color(0.1, 0.13, 0.18); this.scene.add(street(view === "faces"), men.group, breath(men.mouths, view), flakes());
+    this.scene.name = "gate"; this.scene.background = new THREE.Color(0.1, 0.13, 0.18); this.scene.add(street(view === "faces"), men.group, breath(men.mouths));
   }
   /** Makes the shaders, and lets `draw` (one picture, unseen) send everything to the graphics chip. */
-  async ready(pipe: Pipeline, draw?: () => Promise<unknown> | void): Promise<void> { await pipe.prepare(this.scene, () => () => undefined); if (!draw) return; const was = pipe.scene; this.show(0); pipe.enter(this.scene); try { await draw(); } finally { pipe.enter(was); } }
+  async ready(pipe: Pipeline, draw?: () => Promise<unknown> | void): Promise<void> {
+    if (pipe.full) this.scene.traverse((o) => { const m = (o as THREE.Mesh).material as THREE.Material | undefined; if (m?.transparent) veil(m); });
+    await pipe.prepare(this.scene, () => () => undefined); if (!draw) return; const was = pipe.scene; this.show(0); pipe.enter(this.scene); try { await draw(); } finally { pipe.enter(was); } }
   /** The picture at second s: everything is set to it; gives place and look of the eye, and the height of the picture (degrees). */
   show(s: number, aspect = 1.6): { at: Pose; fov: number } {
     uBefore.value = this.last >= 0 && Math.abs(s - this.last) < 0.25 ? this.last + START : s + START; uTime.value = s + START; this.last = s; const e = along(EYES[this.view], s), v = [e[0] + FAR_EAST, e[1], e[2]], to = [e[3] + FAR_EAST, e[4], e[5]]; return { at: towards(v, to), fov: fitted(e[6], aspect) };

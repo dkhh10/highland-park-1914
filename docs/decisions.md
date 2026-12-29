@@ -11228,3 +11228,23 @@ The three cars of the letter drove one before the other for the eye (D491). Now 
 ### D508: what still goes through what, over the letter (2026-12-29)
 
 `solid.cli.ts` over all scenes of the joined state: no car goes through a car nearer than 41 m, nothing of `before` reaches its limit. Three pairs of men are over the limit of 15 (px seconds): w533/w534 and w579/w580 in `dash` (8 cm, 6 m off, 22 and 19) and w140/w521 in `frame` (16 cm, 4 m off, 21). They stand in one another because the men of 1913 look for their ways while time runs, and the cuts of the letter show other moments than those D489 was made for. The limits are not loosened, so solid.test.ts is red until the crew's ways are mended.
+
+### D513: the ten thousand men, where and when (2026-12-29)
+
+A scene of its own (`world/stage/gate/`) under "The next morning, ten thousand men stood at the gate": Manchester Avenue before the employment door, 6 January 1914, a little before seven. The line formed from 3, the gates were to open at 7 (S444); by Detroit's clock the sun rose about 7:01 (S447, `estimate`), so it is dawn with the lamps still lit. Snow lies, 22 to 30 F (S445). `Estimate`: form of gate, posts, lamps and fence, height and windows of this wall, houses, width of the street, colours. The street runs into the dawn.
+
+### D514: from inside the gate, into their faces (2026-12-29)
+
+Two compositions were built as stills. `faces`: from inside over the bars, the front row in the lamplight and behind it hats to the end of the street. `backs`: from an upper window, along the street, as in S446. `faces` is the one of the story: gate, cold faces and number are in the first picture, and the viewer stands on the side of the firm. The eye rises only 6 cm a second. A quicker rise (18 to 31 cm a second) was tried and turned the hats into coarse squares, because the smoothing over time forgets edges beyond 2 mm a picture.
+
+### D515: ten thousand means ten thousand (2026-12-29)
+
+COUNT is 10,000 men, each an instance with a place, build, coat, hat and movement of his own seed; none is painted on. The number is a press estimate (S436, S444), and it is a fact of the picture, not of the simulation: no KPI uses it. How close they stand (0.60 m at the gate, wider behind) is set so that the last stands 260 m off, `estimate`; S444 says only "for many blocks".
+
+### D516: the coats, and light computed in the material (2026-12-29)
+
+Ten poses of the hall's own men, dressed in Blender by a closed shell over the body (`men.py`): long and short coats, collars, scarves, caps, derbies and soft hats, four levels of detail, 0.8 MB. The cuts are an `estimate`. The faces are the invented ones of the hall. The hall's sun and haze cannot serve a street at dawn, so sky, mist, lamps and windows are computed in the materials, without shadow maps. Hence a man throws no cast shadow, only darkness between the bodies.
+
+### D517: breath, snow, and a photograph that does not fit (2026-12-29)
+
+Breath rises from the nearer men (`estimate`; at 22 to 30 F it shows). Falling flakes were tried and left out: at this size they looked like faults. The catalogue dates S446 to January 1914, but it shows no snow and hardly an overcoat; the weather record (S445) and "bitter cold" (S444) are followed instead. No police, no hose (that was 12 January, S434), no pushing: S444 has about 50 police and "a shoving mob" by 6; the scene shows only the waiting.

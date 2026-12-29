@@ -1,13 +1,13 @@
 // The street before the employment door on Manchester Avenue, 6 January 1914, a little before seven: where everything stands, how bright, and the way of the eye.
 // Facts (docs/sources.md S444 to S447): the line formed at 3 and the gates were to open at 7; about ten thousand men, from the employment window for many blocks; "bitter cold";
-// 22 to 30 F, about 8 in of snow fallen from the 2nd to the 5th, a trace on the 6th. Sunrise was about 7:01 by Detroit's clock, so it is dawn. The street runs east, into the dawn; the works are on its north side.
+// 22 to 30 F, about 9 in of snow fallen from the 2nd to the 5th, a trace on the 6th. Sunrise was about 7:01 by Detroit's clock (estimate), so it is dawn. The street runs east, into the dawn; the works are on its north side.
 // Everything else here is an estimate: form of gate, lamps and fence, height and windows of this wall, width of the street, how close the men stand, colours.
 // Axes: x east along the street, y up, z south; the wall of the works is z = 0.
 import type { Mark } from "../story/scene";
 
 /** Everything lies so far east of the hall that neither its haze nor its reflections reach it (core/pipeline.ts asks for x < HALL.maxX). */
 export const FAR_EAST = 1000;
-/** "Ten thousand" (S434, S436, S447: a press estimate): as many men stand here. */
+/** "Ten thousand" (S436, S444: a press estimate): as many men stand here. */
 export const COUNT = 10000;
 export const SECONDS = 5.4;
 /** The crowd (m): from the gate east, between the wall and the houses. 2.4 men to the square metre in front, thinner to the end (estimates). */
@@ -19,8 +19,8 @@ export const POLE = { every: 30, first: 14, z: 20.4, y: 9.5 } as const;
 export const GATE = { x: 0, z0: 0.6, z1: 19.8, high: 2.15, posts: [0.6, 7.0, 13.4, 19.8], post: 3.0 } as const;
 
 export type View = "faces" | "backs";
-/** Two ways to see them. faces: from inside the gate, over its bars, into their faces. backs: from an upper window of the wall, along the street, as the photographers of the time stood. */
+/** Two ways to see them. The eye goes no faster than 6 cm a second: beyond 2 mm a picture the smoothing over time forgets the edges (core/pipeline.ts, `walks`) and ten thousand hats turn into squares. faces: from inside the gate, over its bars, into their faces, and rising. backs: from an upper window of the wall, along the street, as the photographers of the time stood. */
 export const EYES: Record<View, readonly Mark[]> = {
-  faces: [[0, -3.3, 2.45, 9.4, 30, 0.9, 10.2, 40], [SECONDS, -2.9, 4.6, 9.4, 30, 0.6, 10.2, 40]],
-  backs: [[0, -8, 7.2, 5.2, 30, 0.4, 10.4, 44], [SECONDS, -6.5, 7.9, 5.2, 30, 0.4, 10.4, 44]],
+  faces: [[0, -7.8, 4.1, 9.2, 30, -0.75, 10.3, 34], [SECONDS + 1, -7.8, 4.47, 9.2, 30, -0.80, 10.3, 34]],
+  backs: [[0, -8, 7.2, 5.2, 30, 0.4, 10.4, 44], [SECONDS, -8, 7.5, 5.2, 30, 0.4, 10.4, 44]],
 };
