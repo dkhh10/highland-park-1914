@@ -13,7 +13,7 @@ N = narrator, W = a worker's wife (her own words, S437). Facts: `facts_stakes.md
 | 6 | Magnet wheels, 1913 and 1914 (row, chain) | N: They try it with one small part. The men stay. The work moves. |
 | 7 | The 1914 hall, still. Silence. The chain takes hold, a jolt (hall, floor) | N: Then, with the whole car. |
 | 8 | The car comes to him, the wheel goes on (floor, fit) | N: Now the car comes to him. |
-| 9 | Both floors beside each other (answer) | N: The same floor, the same length of time. Almost all the walking is gone. (Empty line R: the result, filled in only after the judge session.) |
+| 9 | Both floors beside each other (answer) | N: The same floor, the same length of time. Most of the walking is gone. (Empty line R: the result, filled in only after the judge session.) |
 | 10 | You ride to him (ride) | N: So why won't he eat his supper? Ride with the next car. |
 | 11 | You leave, the next car comes (away) | N: One car. Then the next. And the next. |
 | 12 | A man waits, another goes along with his car (pace) | N: The men used to set the pace. Now the chain does. W: The chain system you have is a slave driver. |

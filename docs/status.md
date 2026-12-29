@@ -6,17 +6,19 @@
 
 **New course: the letter** (`docs/showpiece/script.md`, facts in `facts_stakes.md`, S431 to S443). A worker's wife, 23 January 1914: he no longer walks, so why is he too worn out to eat? Narrator and wife speak. Asked Dennis, not answered yet: judge session soon, or keep the empty line R for the result. We go on with the empty line.
 
-**Where we are.** `origin/showpiece` = ffdf0b42, all later work is local. Dennis's page (5210) shows 9e8d6e0a. Newest tested story: 85b4ca5e (branch stage-pair, worktree stage-magneto; one caption corrected). Not merged into showpiece.
+**Where we are.** `origin/showpiece` = ffdf0b42, all later work is local. Dennis's page (5210) shows the letter, 12960b9a (stage-letter = 7d9537a1 with one line of the narrator corrected; `story/test/solid.test.ts` is red: two pairs of men overlap by 8 and 16 cm). Not merged into showpiece.
 
 **Parts:**
 - stage-voice 2809c354: done, inside stage-letter; Dennis has not chosen a voice yet
-- stage-letter 3b3f8c1f (worktree stage-story): first film `build/clips/story_3b3f8c1f/`, 109 s; its builder now joins solid and grip (D506 to D508)
+- stage-letter 12960b9a (worktree stage-story): voice, solid 1307724e and grip da4aa617 inside; film `build/clips/story_7d9537a1/`, 110 s; judged, clearly better than 9e8d6e0a (`docs/showpiece/critics/letter-2026-12-29.md`)
+- stage-gate (worktree stage-faces): the crowd at the gate (D513 to D517, S444 on)
+- stage-table (worktree stage-pops): the untouched supper, start and end (D518 to D521, S450 on)
 - stage-solid 1307724e (worktree stage-end): kept by a blind critic; goes on with the wheel through the man in blue, men fading at work, `through` 1913 worse by it (D509 to D512)
 - stage-grip d7930ba2 (worktree stage-men): hold rejected by a blind critic, do not merge it; next commit has the old hold with the new wrench and hand colour, then one second try
 
 Verdicts: `docs/showpiece/critics/parts-2026-12-29.md`.
 
-**Next:** join the four; blind critics (would you go on watching?); page; Dennis chooses the voice; long tests once on the join; merge. After that F219, F212, F202, scene 6, engineer's view, official scoring round (none since 19 Dec).
+**Next:** 62 to 88 s made anew so that the pressure is seen (F226), when stage-grip has reported; join gate and table; blind critics again; Dennis chooses the voice; long tests once; merge into showpiece. After that F219, F212, F202, scene 6, engineer's view, official scoring round (none since 19 Dec).
 
 **Long tests on 9e8d6e0a:** shards 1 to 4 of 5 finished, the fifth stopped by me to free the queue. Red: clash, deliver 1913 (29.6 %, limit 12), bodies 2, stock 2, cars/ride (all known) and, **not known before,** `core/yield` 1913 "who stands beside their way is left where he stands" (6.55, limit 5.6). In the stopped part: traffic of 1913, finished cars and trucks, marked failed without a message.
 
