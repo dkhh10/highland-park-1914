@@ -26,6 +26,8 @@ import { LOOKS_OF } from "./men/cast";
 import { Story, yearsOf } from "./story/story";
 import { BEATS, HEADING, HERO, LAST, SCENES } from "./story/scenes";
 import { Walk } from "./story/walk";
+import { Places, type AsideId } from "./story/aside";
+import narration from "./story/narration.json";
 import { Ahead } from "./core/ahead";
 import { Follow, Marks } from "./core/follow";
 import { later, takenSoon } from "./core/away";
@@ -375,6 +377,17 @@ const bothYears: ConstructorParameters<typeof Story>[1]["beside"] = (b) => {
   const e = $("beside"); pipe.pair = b ? b.open : null; if (q.get("words") === "0") b = null; e.hidden = b === null; if (!b) return; const [same, one, two] = b.text, say = (id: string, text: string, much: number) => { const n = $(id); if (n.textContent !== text) n.textContent = text; n.style.opacity = String(much); };
   say("beside-same", same, b.same); say("beside-1913", one, b.says); say("beside-1914", two, b.says); e.style.setProperty("--years", String(b.years));
 };
+/** Where time is made to run: a small clock without figures, one turn of its long hand a minute of the plant, the same in both years (D535). */
+function dial(on: boolean, sec?: number): void {
+  const e = $("dial"); if (sec === undefined) { e.classList.toggle("on", on && q.get("words") !== "0"); return; }
+  const [long, short] = e.querySelectorAll("line"); long.setAttribute("transform", `rotate(${((sec * 6) % 360).toFixed(1)})`); short.setAttribute("transform", `rotate(${((sec / 2) % 360).toFixed(1)})`);
+}
+/** Whoever has the sound off reads what the narrator says (D536); with it on nothing is written that is spoken. */
+let quiet = q.get("captions") === "1", read = ""; addEventListener("stage:mute", (e) => { quiet = (e as CustomEvent<{ muted: boolean }>).detail.muted; });
+function subtitles(): void {
+  if (!story.running) { read = ""; return; } const { id } = story.scene, l = narration.lines.filter((w) => w.scene === id && w.who === "N" && story.s >= w.at).at(-1); if (!l || read === l.file) return; read = l.file;
+  if (quiet) words(story.scene.words?.find((w) => w.big && !w.small)?.big ?? "", l.text, 1.2 + l.text.length / 15);
+}
 const story = new Story(SCENES, {
   hold: () => { stagehand.hold(); pipe.pinned = true; }, reveal: (a) => stagehand.reveal(a, 0), release: () => stagehand.release(),
   place: (s, from) => {
@@ -385,10 +398,10 @@ const story = new Story(SCENES, {
   ready: () => door.told_,
   room: (s) => { const r = door.room!; mark(r, false); leadRoom(r, null); door.tell(s && s.year); roomAt.i = -1; if (s) { door.cast.enter(s.room!); if (s.year !== year) applyYear(s.year); } else applyYear(story.scene.year); },
   words: (big, small, seconds, own, as) => { if (q.get("words") !== "0") words(big, small, seconds, own, as); }, cut: () => pipe.cut(),
-  fast: (on) => { if (on !== hurried) { hurried = on; sign(on ? "time runs faster" : "", true); } },
+  fast: (on) => { if (on !== hurried) { hurried = on; dial(on); } if (on) dial(true, story.plant); },
   keep: () => { floorKept = pipe.store(); }, kept: () => floorKept, beside: bothYears,
-  dark: (a) => { const c = pipe.renderer.domElement.style; c.transition = a ? "" : "opacity 1.6s"; c.opacity = a ? String(1 - a) : ""; },
-  over: (finished, inside, shot) => { const angle = camera.fov; visitor.led(null); visitor.steady = false; visitor.brisk = 1; stroll = null; pipe.shutter = 0; walked = visitor.moved; for (const y of ["1913", "1914"] as const) { sims[y].director.finest = 0; sims[y].hidden = false; sims[y].beats = null; } for (const y of ["1913", "1914"] as const) delete LOOKS_OF[y]; document.body.classList.remove("led", "story", "strolls"); hintOff(); resize(); pipe.release(); if (inside) { door.cast.stay(door.room!, shot!); mark(door.room!, false); leadRoom(door.room!, null); camera.fov = angle; wheel.widen(); document.body.classList.add("in-room"); roomHint(year); } if (finished) guide = new Guide(); /* the walk is his only now */ if (finished && capture) entered = true; if (finished && q.get("words") !== "0") words("", "The hall is yours now.", 6); },
+  dark: (a) => { if (places.has(story.running ? story.scene.aside : undefined)) a = 0; const c = pipe.renderer.domElement.style; c.transition = a ? "" : "opacity 1.6s"; c.opacity = a ? String(1 - a) : ""; },
+  over: (finished, inside, shot) => { places.leave(); const angle = camera.fov; visitor.led(null); visitor.steady = false; visitor.brisk = 1; stroll = null; pipe.shutter = 0; walked = visitor.moved; for (const y of ["1913", "1914"] as const) { sims[y].director.finest = 0; sims[y].hidden = false; sims[y].beats = null; } for (const y of ["1913", "1914"] as const) delete LOOKS_OF[y]; document.body.classList.remove("led", "story", "strolls"); hintOff(); resize(); pipe.release(); if (inside) { door.cast.stay(door.room!, shot!); mark(door.room!, false); leadRoom(door.room!, null); camera.fov = angle; wheel.widen(); document.body.classList.add("in-room"); roomHint(year); } if (finished) guide = new Guide(); /* the walk is his only now */ if (finished && capture) entered = true; if (finished && q.get("words") !== "0") words("", "The hall is yours now.", 6); },
 });
 story.heroes = { "1913": HERO["1913"], "1914": HERO["1914"] };
 let stroll: Walk | null = null, hurried = false, walked = 0;
@@ -396,7 +409,7 @@ let stroll: Walk | null = null, hurried = false, walked = 0;
 const strolling = () => story.walks || (story.i > 0 && story.scenes[story.i - 1].camera === null);
 const hintOff = () => { $("hints").classList.remove("on"); hinted = null; };
 /** What the pictures of the story do not say themselves; behind "?". */
-const STORY_NOTE = "About the letter: the words of the wife are from a letter to Henry Ford of 23 January 1914, by the wife of a final assembler; The Henry Ford, Dearborn. Her name is not known, nor any answer. Her words are shortened, not changed. Our man is not her husband: that his work stands for her husband\u2019s, and that the man of 1913 and the man of 1914 are the same, is our telling. The chain first drew cars on 14 January 1914, on one line; the pictures of 1914 show April. Five dollars a day: announced on 5 January 1914, more than double the lowest wage before; not for everybody, and not at once (The Automobile, 8 January 1914, p. 156). Ten thousand men at the gate on the next morning: an estimate of the press (Garrett, Everybody\u2019s Magazine, April 1914, p. 464; Motor Age, 15 January 1914, p. 34). About the magnet wheels: that hands pushed them along a slide in 1913 and a chain drew them in 1914 is said by Arnold and Faurote, 1915, pp. 111 and 112. The slide dates from spring 1913; its chain came weeks after the one for the cars. Where this line stood, how the men move their hands, how far apart the wheels lie on the chain and the light round one of them are ours. About the lines: those on the floor are where the men walk in the simulation, drawn as light after the Gilbreths' motion photographs of 1913; ways between the work are estimates. Both pictures from above cover the same length of time, stand beside each other later (the floor of 1913 as it was kept, with its lines drawn anew) and show only the men who build the cars. The men of 1913 who bring the parts with hand trucks are in the hall but have no line, for in 1914 the simulation has no such men; what the builders of either year fetch themselves is drawn. That the chain sets the pace, hurrying the slow men and holding back the quick ones, is said by Arnold and Faurote, Ford Methods and the Ford Shops, 1915, p. 95. How a finished car leaves the hall is reconstructed: the man who walks it off the chain and drives it out, the order of the cars, the door and the light behind it.";
+const STORY_NOTE = "About the letter: the words of the wife are from a letter to Henry Ford of 23 January 1914, by the wife of a final assembler; The Henry Ford, Dearborn. Her name is not known, nor any answer. Her words are shortened, not changed. Our man is not her husband: that his work stands for her husband\u2019s, and that the man of 1913 and the man of 1914 are the same, is our telling. The chain first drew cars on 14 January 1914, on one line; the pictures of 1914 show April. Five dollars a day: announced on 5 January 1914, more than double the lowest wage before; not for everybody, and not at once (The Automobile, 8 January 1914, p. 156). Ten thousand men at the gate on the next morning: an estimate of the press (Garrett, Everybody\u2019s Magazine, April 1914, p. 464; Motor Age, 15 January 1914, p. 34). The table and the street before the gate are imagined places. The refusal of orders is from a letter of the company to its dealers of 5 May 1913, for touring cars and runabouts, until August (The Watchman and Southron, 14 May 1913, p. 5). The visitor is Julian Street, Abroad at Home, 1914, p. 95; his day is not known. About the empty hall: it is the same room in both years; no such empty moment is on record. To show the whole line the floors above it are left out, and the machine shop beside it is not built here and stays dark. Six seconds are passed over before he is seen from near. About the lines: those on the floor are where the men walk in the simulation, drawn as light after the Gilbreths' motion photographs of 1913; ways between the work are estimates. They show only the men who build the cars, and time runs fast there, as the small clock shows; in all other scenes it goes as in life. The men of 1913 who bring the parts with hand trucks are in the hall but have no line, for in 1914 the simulation has no such men; what the builders of either year fetch themselves is drawn. That the chain sets the pace, hurrying the slow men and holding back the quick ones, is said by Arnold and Faurote, Ford Methods and the Ford Shops, 1915, p. 95. How a finished car leaves the hall is reconstructed: the man who walks it off the chain and drives it out, the order of the cars, the door and the light behind it.";
 const LEAD: [number, number] = [30, 0.1];
 /** The way of each finished car out of the hall is worked out while the plants are on their way: up to 58 ms a stand, half a second for all, which fell into the picture in which the car was let go. */
 async function readyWays(): Promise<void> { for (let k = 0; k < 2 * A.perRow; k++) { wayOut(k); await new Promise((ok) => setTimeout(ok, 0)); } }
@@ -424,6 +437,14 @@ const roomForStory = (): Promise<void> => door.forStory(async (pieces) => {
   if (story.inRoom) return; if (!entered && !capture) { show(standing(year), 0.001); for (let i = 0; i < 16; i++) pipe.render(0, true); }
   if (!story.running || story.standing > 0) stagehand.release();
 });
+/** The table and the gate (story/aside.ts). The plant rests while one of them is shown; its sound, and the narrator, go on. */
+const places = new Places(pipe, assetUrl, (what) => gaps.push(`place ${what}`));
+const placesForStory = (): Promise<void> => (q.get("places") === "0" ? Promise.resolve() : places.ready(SCENES.flatMap((s): AsideId[] => (s.aside ? [s.aside] : []))));
+function showPlace(dt: number): boolean {
+  const s = story.scene, n = story.next; if (places.has(s.aside) && n && !n.aside && !n.dark && frameNo % 30 === 0) pipe.render(0, true); // drawn over at once: the hall's textures stay on the graphics chip (D429)
+  if (!places.picture(s.aside, camera, story.s, paused ? 0 : dt)) return false;
+  for (const m of modules) if (m.id === "audio") m.update({ year, t: sims[year].t, speed: 1, paused, dt, men: [], cars: [], trucks: [], piles: [], chains: [], events: [], finished: 0, told: story.telling }); frameNo++; return true;
+}
 /** The visitor's own walk within the story: begins and ends with its scene. */
 function strolls(): void {
   const on = story.walks; if (on && story.s > 6) $("hints").classList.remove("on"); if (on === (stroll !== null)) return;
@@ -434,7 +455,7 @@ function strolls(): void {
 const lags = (dt: number): boolean => story.unseen && story.s + dt >= story.scene.unseen! && sims[year].t < sims[year].origin + story.plant * 1000 - 400;
 /** Everything that goes on beside the plant's clock; before the frame is made. */
 function beside(dt: number): void {
-  if (story.running) { change.advance(dt); if (paused) { pipe.shutter = 0; return; } if (!lags(dt)) story.advance(dt); wordsTick(dt); strolls(); pipe.shutter = 0; for (const y of ["1913", "1914"] as const) if (sims[y].ready) { sims[y].director.guest = story.walks && y === year && stroll?.met ? visitor : null; if (y === "1913" && story.running && story.i <= LAST && !skipping && !sims[y].beats && sims[y].t < sims[y].origin + BEATS[BEATS.length - 1].to * 1000 - 50) sims[y].beats = new Beats(BEATS, sims[y].origin); sims[y].director.finest = story.running ? story.finest : 0; sims[y].hidden = y === year && story.unseen; } if (story.running) return; }
+  if (story.running) { change.advance(dt); if (paused) { pipe.shutter = 0; return; } if (!lags(dt)) story.advance(dt); subtitles(); wordsTick(dt); strolls(); pipe.shutter = 0; for (const y of ["1913", "1914"] as const) if (sims[y].ready) { sims[y].director.guest = story.walks && y === year && stroll?.met ? visitor : null; if (y === "1913" && story.running && story.i <= LAST && !skipping && !sims[y].beats && sims[y].t < sims[y].origin + BEATS[BEATS.length - 1].to * 1000 - 50) sims[y].beats = new Beats(BEATS, sims[y].origin); sims[y].director.finest = story.running ? story.finest : 0; sims[y].hidden = y === year && story.unseen; } if (story.running) return; }
   if (tour.running) visitor.led(tour.advance(dt, lastFrame));
   change.advance(dt);
   if (ride.running && !capture) next.prepare(year, ride.next && { ...ride.next, at: ride.foothold(ride.next.from) }, FINEST);
@@ -545,6 +566,7 @@ function loop(now: number): void {
   beside(dt);
   if (skipping) return;
   if (door.inside) { if (story.running) showTold(dt); else showRoom(dt); cpu.push(performance.now() - t0); if (cpu.length > 120) cpu.shift(); return steady(dt); }
+  if (story.running && showPlace(dt)) { cpu.push(performance.now() - t0); if (cpu.length > 120) cpu.shift(); return steady(dt); }
   hints(dt);
   show(sims[year].tick(real, ride.running || story.running ? ridden(real) : pace() * change.pace, paused), dt);
   cpu.push(performance.now() - t0);
@@ -636,14 +658,14 @@ async function boot(): Promise<void> {
   const s2 = capture ? Promise.resolve() : sims[second].load((f) => { part.b = f; bar(); });
   await Promise.all([mods, s1]);
   if (capture) return captureApi();
-  if (!telling) await sims[first].seekAway(OPENING[first]); else { await s2; await readyStory(); }
+  if (!telling) await sims[first].seekAway(OPENING[first]); else { await s2; await readyStory(); show(standing(year), 0.001); await placesForStory(); }
   running = true;
   void pipe.renderer.setAnimationLoop(loop);
   await s2;
   if (!telling) await sims[second].seekAway(OPENING[second]);
   rehearse(first, second);
   if (q.get("room") === "magneto") await door.enter(first);
-  ready = true; if (telling && q.get("room") !== "0") void roomForStory();
+  ready = true; if (telling && SCENES.some((s) => s.room) && q.get("room") !== "0") void roomForStory();
   document.body.classList.add("ready"); // the hall comes out of the dark, with nothing in front of it
   $("enter").textContent = coarse ? "Tap to walk in" : "Click to walk in";
   $("enter").removeAttribute("disabled"); $("round").removeAttribute("disabled");
@@ -755,6 +777,8 @@ function captureApi(): void {
       beside(dtMs / 1000);
       await skipping;
       if (door.inside) { (pipe.renderer as unknown as { _nodes: { nodeFrame: { update(): void } } })._nodes.nodeFrame.update(); return story.running ? showTold(dtMs / 1000) : showRoom(dtMs / 1000); }
+      if (story.running && places.has(story.scene.aside)) { (pipe.renderer as unknown as { _nodes: { nodeFrame: { update(): void } } })._nodes.nodeFrame.update(); showPlace(dtMs / 1000); return; }
+      places.leave();
       if (ride.running || story.running) {
         const s = sims[year], to = s.origin + (story.running ? story.plant : ride.plant) * 1000;
         const f = await s.stepTo(Math.max(s.t + 0.01, to), Math.max(0.02, story.running ? story.rate : ride.rate * change.pace), dtMs / 1000);
@@ -783,7 +807,7 @@ function captureApi(): void {
     /** The ride with one car from its beginning, or how far it is: seconds since the beginning, -1 when it is over. */
     async ride(start = false) { if (start) await board(); return ride.running ? { t: ride.t, year: ride.year, plant: ride.plant, rate: ride.rate } : null; },
     /** The story from its beginning, or from a scene on; or how far it is, null when it is over. */
-    async story(start = false, scene = 0) { if (start) { for (const y of yearsOf(SCENES)) if (!sims[y].ready) await sims[y].load(() => undefined); await readyStory(); if (q.get("room") !== "0") { show(standing("1913"), 0.001); await roomForStory(); } tellStory(); if (scene) story.start(scene); } return story.running ? { t: story.t, s: story.s, scene: story.scene.id, plant: story.plant, rate: story.rate } : null; },
+    async story(start = false, scene = 0) { if (start) { for (const y of yearsOf(SCENES)) if (!sims[y].ready) await sims[y].load(() => undefined); await readyStory(); show(standing("1913"), 0.001); if (SCENES.some((s) => s.room) && q.get("room") !== "0") await roomForStory(); await placesForStory(); tellStory(); if (scene) story.start(scene); } return story.running ? { t: story.t, s: story.s, scene: story.scene.id, plant: story.plant, rate: story.rate } : null; },
     /** For looking at mounts: on to a moment of a year without the pictures between. */
     async rideTo(y: Year, p: number) { if (y !== year) applyYear(y); const lead = RIDE[y].scenes.find((s) => s.from === p)?.lead; await sims[y].seek(p, ...(lead ?? [])); ride.jump(y, p); stagehand.release(); pipe.cut(); },
     /** For looking for scenes: any car of a year, from a moment of the plant on, as the ride would show it. */

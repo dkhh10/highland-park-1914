@@ -4,7 +4,6 @@
 import type { StageFrame } from "../contract";
 import type { ScoreOut, Sound } from "./score";
 import type { Pose } from "./engine";
-import type { Scene } from "../story/scene";
 import { SCENES } from "../story/scenes";
 import type { ShotId } from "./sounds";
 
@@ -23,39 +22,34 @@ export interface Mix {
 /** The wheel in his hands is heard when the picture shows it: taken up, set on, pushed home (dB at 1 m). The score of 1913 has no sound for it at all (the gang shares out its blows), that of 1914 gives it a moment of its own. */
 const WHEEL: Record<string, readonly [level: number, shot: ShotId]> = { lift: [76, "wheel"], seat: [88, "wheel"], release: [80, "wheel"] };
 const still: Way = [[0, 0]], HUSH = -16;
-/** Moments that the picture sets (scenes.ts): read from there, so that the mix goes with the scenes when they are cut anew. */
-const scene = (id: string): Scene | undefined => SCENES.find((q) => q.id === id), jolts = SCENES.find((q) => q.jolt !== undefined);
+/** Set by the picture (scenes.ts). */
+const jolts = SCENES.find((q) => q.jolt !== undefined);
 export const JOLT_AT = jolts?.jolt ?? 1;
-const EMPTY = scene("tangle")?.empty?.at ?? 12.8, MANY = scene("tangle")?.lines?.others?.[0] ?? 6.8, FILL = scene("hall")?.fill?.at ?? 1.2, OPEN = scene("answer")?.beside?.open.at ?? 7.2, DARK = scene("last")?.dark?.at ?? 9.4;
 /** The chain takes hold: slack runs out, the whole line jerks, the cars knock after it. */
 const JOLT: readonly Cue[] = [
   { at: JOLT_AT - 0.04, shot: "slack", level: 95, who: 0.1 }, { at: JOLT_AT, shot: "frame", level: 90, who: 0.4 }, { at: JOLT_AT + 0.24, shot: "slack", level: 91, who: 0.5 }, { at: JOLT_AT + 0.5, shot: "linkdrop", level: 88, who: 0.8 },
 ];
 export const MIX: Record<string, Mix> = {
-  man: { bed: still, hands: 8, feet: 12 },
-  carry: { bed: still, hands: 6, feet: 13 },
-  /** Others at the same work, for a moment each: only the hall. */
-  frame: { bed: still }, motor: { bed: still }, dash: { bed: still },
-  walk: { bed: still, feet: 18 },
-  /** He arrives; then the ways of all others come, and with them their feet, at the pace of life; then the floor empties, and so does the hall. */
-  tangle: { bed: [[0, 0], [EMPTY - 0.2, 0], [EMPTY + 0.6, HUSH]], hands: 0, feet: 15, many: { from: MANY - 1.3, to: EMPTY - 0.1, level: 9 } },
-  row: { bed: [[0, HUSH], [1.2, -5]], room: { clink: 10, light: 6, tap: 4 } },
-  push: { bed: [[0, -6]], room: { medium: -5 } },
-  chain: { bed: [[0, -6]], room: { link: 9 } },
-  /** The empty floor of 1914: the hush before the chain. */
-  hall: { bed: [[0, -10], [FILL, -10], [FILL + 1.4, -6]] },
-  /** The last breath before the jolt is next to silence. */
-  floor: { bed: [[0, -6], [Math.max(0.05, JOLT_AT - 0.8), HUSH], [JOLT_AT, HUSH], [JOLT_AT + 0.6, -2]], chain: [[0, -60], [JOLT_AT, -60], [JOLT_AT + 0.3, 2]], cues: JOLT },
-  fit: { bed: [[0, -2]], hands: 8, feet: 2, chain: [[0, -2], [1, -5]] },
-  ride: { bed: [[0, -2]], hands: 5, feet: 0, chain: [[0, 0], [5.5, -3]] },
-  away: { bed: [[0, -2]], hands: 0, chain: still },
-  /** The next car, and the next: the same, to a hair. */
-  next: { bed: [[0, -2]], hands: 0, chain: still }, more: { bed: [[0, -2]], hands: 0, chain: still },
-  pace: { bed: [[0, -4]], chain: [[0, 1]] },
-  /** Both floors lie empty beside each other; the chain is heard again when 1914 opens. */
-  answer: { bed: [[0, -6], [1, -9], [OPEN, -9], [OPEN + 1.4, -4]], chain: [[0, -14], [OPEN, -14], [OPEN + 1.4, -4]] },
-  out: { bed: [[0, -3]], motor: [[0, 6]] },
-  last: { bed: [[0, -3], [DARK - 0.2, -3], [DARK + 2.1, -40]], motor: [[0, 6], [DARK - 0.4, 6], [DARK + 2, -40]] },
+  /** The table and the gate are not the hall: nothing of it is heard there. */
+  table: { bed: [[0, -60]] }, gate: { bed: [[0, -30]] }, cold: { bed: [[0, -60]] },
+  hands: { bed: still, hands: 8, feet: 12 },
+  /** 1913: his steps, near. */
+  carry: { bed: still, hands: 6, feet: 17 },
+  /** Others at the same work, for a moment: only the hall. */
+  motor: { bed: still },
+  walk: { bed: still, hands: 0, feet: 18 },
+  /** The ways of all others come, and with them their feet, at the pace of life. */
+  tangle: { bed: still, feet: 15, many: { from: 1.8, to: 7.8, level: 9 } },
+  door: { bed: [[0, -7]], motor: [[0, 6]] },
+  /** Everything dies away, until nothing at all is left. */
+  question: { bed: [[0, -8], [2.5, HUSH], [6.4, -40]] }, rest: { bed: [[0, -40], [1, -60]] },
+  jolt: { bed: [[0, -2]], chain: [[0, 2]], cues: JOLT },
+  stands: { bed: [[0, -3]], hands: 8, feet: 2, chain: still },
+  /** The higher the eye, the more of the hall. */
+  wide: { bed: [[0, -3], [5, 0], [16, 3]], chain: [[0, 0], [16, -4]] },
+  /** Cut off: only the chain, and his hands. */
+  caught: { bed: [[0, -14]], hands: 4, chain: [[0, 4]] },
+  source: { bed: [[0, -60]], chain: [[0, -40], [1.5, -26], [5, -14]] },
 };
 const at = (w: Way, s: number): number => { let i = 0; while (i < w.length - 1 && w[i + 1][0] <= s) i++; const a = w[i], b = w[i + 1]; return b && s > a[0] ? a[1] + ((b[1] - a[1]) * (s - a[0])) / (b[0] - a[0]) : a[1]; };
 

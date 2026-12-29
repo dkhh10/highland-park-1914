@@ -3,6 +3,7 @@
 // simulation's: a scene chooses a moment and a pace, never a time, a crew, an order or a place.
 import type { StageFrame, Year } from "../contract";
 import type { ShotId } from "../magneto/wheel";
+import type { AsideId } from "./aside";
 
 export type Pose = [x: number, y: number, z: number, yaw: number, pitch: number];
 /** Seconds into the scene; where the eye is and what it looks at (m, in the room); height of the picture (degrees). Between marks it goes without a jump in speed, and rests where two are the same. */
@@ -22,6 +23,8 @@ export interface Scene {
   camera?: readonly Mark[] | ((s: number, f: StageFrame) => { at: Pose; fov: number }) | null;
   /** This scene is not in the hall but in the room of the flywheel magneto line: picture, eye and clock are those of magneto/wheel.ts. The hall stays as it was left; what is written about lines, men and cars does not apply. Left out when the room is not ready (D449). */
   room?: ShotId;
+  /** This scene is in a place of its own that makes its whole picture itself (aside.ts). While that is not there the scene is shown as the rest of it says. */
+  aside?: AsideId;
   /** The first so many seconds the eye goes over from where it was into its way. */
   join?: number;
   /** Seconds in which this scene comes through the one before; without: a cut. */
@@ -52,6 +55,8 @@ export interface Scene {
   dawn?: { at: number; over: number };
   /** However fast time runs, men and cars go evenly and are not shown as single photographs (D453): for a picture in which one car is followed. */
   even?: boolean;
+  /** The small clock is in the picture as long as this scene, and shows how time runs. */
+  clock?: boolean;
   /** 1914: when the chains take hold (s); until then the line is at rest, and so is its sound. */
   jolt?: number;
 }

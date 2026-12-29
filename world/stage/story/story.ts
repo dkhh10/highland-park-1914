@@ -124,7 +124,7 @@ export class Story {
     if (q.keep && !this.kept && this.gone && !this.through && this.s > q.empty!.at + q.empty!.over + 0.2) { this.kept = true; this.hand.keep(); }
     const w = this.two ? undefined : q.words?.[this.said]; if (w && this.s >= w.at) { this.said++; this.hand.words(w.big, (!this.told && w.alone) || w.small, w.secs, this.own ? w.own : undefined, w.as); }
     if (this.two) this.both(q.beside!); this.light(dt); if (q.dark) this.hand.dark(soft((this.s - q.dark.at) / q.dark.over)); else if (q.dawn) this.hand.dark(1 - soft((this.s - q.dawn.at) / q.dawn.over));
-    this.hand.fast(this.rate > FAST && !this.unseen && !q.beside /* its words say so */ && !(this.inRoom && this.s < (this.scene.dissolve ?? 1) / 2)); // not over the last picture of a slow scene (F198)
+    this.hand.fast(!!q.clock || this.rate > FAST && !this.unseen && !q.beside /* its words say so */ && !(this.inRoom && this.s < (this.scene.dissolve ?? 1) / 2)); // not over the last picture of a slow scene (F198)
   }
   private both(b: NonNullable<Scene["beside"]>): void {
     const s = this.s, up = (at: number) => soft((s - at) / 0.6), gone = 1 - soft((s - (b.open.at - 0.5)) / 0.5);

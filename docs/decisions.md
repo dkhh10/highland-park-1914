@@ -11228,3 +11228,39 @@ The three cars of the letter drove one before the other for the eye (D491). Now 
 ### D508: what still goes through what, over the letter (2026-12-29)
 
 `solid.cli.ts` over all scenes of the joined state: no car goes through a car nearer than 41 m, nothing of `before` reaches its limit. Three pairs of men are over the limit of 15 (px seconds): w533/w534 and w579/w580 in `dash` (8 cm, 6 m off, 22 and 19) and w140/w521 in `frame` (16 cm, 4 m off, 21). They stand in one another because the men of 1913 look for their ways while time runs, and the cuts of the letter show other moments than those D489 was made for. The limits are not loosened, so solid.test.ts is red until the crew's ways are mended.
+
+### D530: a scene in a place of its own (2026-12-29)
+
+The supper table and the gate are not the hall. `story/aside.ts`: a module gives `ready(pipe)`, `picture(pipe, camera, s, dt)` and `leave(pipe)`, a function of the scene's second alone. They are loaded behind the title; the plant rests while one is shown; voice, words and the dark stay with the story. One that is missing leaves its scene dark, and the story goes on.
+
+### D531: rows 3 and 8 are one frame (2026-12-29)
+
+The eye has one place in relation to the man when he stands at the car (1.76 m ahead, 2.17 m to his left, 2.35 m high, 40 degrees), computed for both years from where he stands. In 1913 it turns, because he walks round the car with the wheel; in 1914 it does not. Both at the pace of life, unbroken. A test holds the place and size of the man in both pictures.
+
+### D532: the jolt is the cut (2026-12-29)
+
+The empty hall of 1914 holds for five seconds; the chain takes hold and in the same picture the hall is full, from the same eye. That is a cut, not an event: no record says that the hall was empty before the chain. The moment is set by the picture; the plant is the simulation's.
+
+### D533: the door of 1913 (2026-12-29)
+
+In the simulation the finished cars of 1913 leave by the same east door, so row 5 is shown from a place where one can stand, at the pace of life and without a clock: one car goes out. No door is set beside another, and nothing is counted.
+
+### D534: row 9 goes up through the open roof (2026-12-29)
+
+Two ways were tried in stills. Under the ceiling (4.1 m) the eye cannot see more than its own bay: ceiling, a lamp and columns fill the picture. Through the roof, with the floors above left out as in the free flight, the line, the lines beside it, the yard and the new building are seen. The second is taken, and stops at 12 m over the middle of the hall: from 18 m the line was a thread between the yard and the machine shop, which is not built and is dark. Pace of life, no clock.
+
+### D535: a clock instead of "time runs faster" (2026-12-29)
+
+Two hands, no figures, the same in both years. Only the look from above in 1913 uses it; everything else goes at the pace of life. So the two years are never compared at different speeds without a word.
+
+### D536: what is spoken is written only when it is not heard (2026-12-29)
+
+With the sound on the captions hold the years, the letter and the source. With the sound off (M, or `?captions=1`) the narrator's lines are written.
+
+### D537: row 10 from his level (2026-12-29)
+
+Three eyes were tried: over the dash (it hides him), from behind (no face, no next car), and from the car's other side at 1.5 m. The last: his face, both hands and the nut in one picture. The eye does not move for 14.4 s. Six seconds of the plant are passed over in the cut.
+
+### D538: what these rows do not say (2026-12-29)
+
+In the simulation he waits for a good part of every round of 1914. Row 8 shows him wait, for about four seconds; row 10 shows a stretch in which he works and the next car comes nearer, and is not his whole round. "The chain does" set the pace is Arnold and Faurote's (1915, p. 95), not a result of ours. The car moves 3.4 cm a second: in row 8 it comes to him by about 15 cm before he lifts.
