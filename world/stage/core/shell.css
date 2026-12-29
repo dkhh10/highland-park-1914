@@ -34,7 +34,7 @@ body.ready #bar { opacity: 0; }
 /* the story: its sentences carry the argument, so they are read first, in two lines under the ceiling */
 body.story #caption { max-width: 72vw; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9), 0 2px 14px rgba(0, 0, 0, 0.8); }
 body.story #caption b { font-size: clamp(48px, 7.6vw, 124px); }
-body.story #caption span { font-size: clamp(25px, 3.8vw, 68px); font-weight: 500; line-height: 1.2; max-width: 26ch; color: #fff8ea; }
+body.story #caption span { font-size: clamp(26px, 4.4vw, 80px); font-weight: 500; line-height: 1.16; max-width: 24ch; color: #fff8ea; }
 /* a quiet dark ground in the corner behind words that lie over bright windows */
 /* both years in one window (D476): the years stand over their halves, or, in a window higher than wide, over each other */
 #beside { position: absolute; inset: 0; color: #fff8ea; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9), 0 2px 14px rgba(0, 0, 0, 0.8); }
@@ -55,10 +55,10 @@ body.story #caption.low { top: auto; bottom: clamp(20px, 5vh, 56px); }
 /* the words of the worker's wife: another voice, so another face and place; the source at the end: small, on the dark (D501) */
 body.story #caption.quote, body.story #caption.credit { left: 0; right: 0; max-width: none; text-align: center; }
 body.story #caption.quote { top: auto; bottom: clamp(28px, 9vh, 100px); }
-body.story #caption.quote span { font-family: "Didot", "Bodoni 72", "Playfair Display", Georgia, serif; font-style: italic; font-weight: 400; font-size: clamp(27px, 4.2vw, 76px); line-height: 1.18; max-width: 27ch; margin: 0 auto; color: #ffe2ae; word-spacing: 0.06em; }
+body.story #caption.quote span { font-family: "Didot", "Bodoni 72", "Playfair Display", Georgia, serif; font-style: italic; font-weight: 400; font-size: clamp(28px, 4.6vw, 84px); line-height: 1.16; max-width: 27ch; margin: 0 auto; color: #ffe2ae; word-spacing: 0.06em; }
 body.story #caption.quote::before { left: 0; right: 0; top: -90px; bottom: calc(-1 * clamp(28px, 9vh, 100px)); background: linear-gradient(transparent, rgba(9, 7, 5, 0.78) 45%, rgba(9, 7, 5, 0.9)); }
 body.story #caption.credit { top: 42%; }
-body.story #caption.credit span { font-size: clamp(16px, 1.9vw, 34px); font-weight: 400; line-height: 1.45; max-width: 44ch; margin: 0 auto; color: #d9cfbd; }
+body.story #caption.credit span { font-size: clamp(18px, 2.4vw, 44px); font-weight: 400; line-height: 1.45; max-width: 44ch; margin: 0 auto; color: #d9cfbd; }
 body.story #caption.credit::before { content: none; }
 body.story #caption.low::before { top: -90px; bottom: calc(-1 * clamp(20px, 5vh, 56px)); background: radial-gradient(farthest-side ellipse at 0 100%, rgba(9, 7, 5, 0.92), rgba(9, 7, 5, 0.76) 50%, rgba(9, 7, 5, 0)); }
 #trace-note::before { right: -26px; left: -45%; background: radial-gradient(farthest-side ellipse at 100% 0, rgba(9, 7, 5, 0.86), rgba(9, 7, 5, 0.7) 45%, rgba(9, 7, 5, 0)); }

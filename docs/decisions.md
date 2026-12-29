@@ -11149,3 +11149,27 @@ The bed sinks to next to nothing in the 0.8 s before the jolt; then the slack ru
 ### D499: the voices (2026-12-29)
 
 Kokoro-82M (Apache-2.0, model and voices), run on this Mac. Piper was not taken: its voices are each trained on one real speaker. Each voice of ours is a mean of two of the model's, so that it is nobody's in particular; the voices named after or like those of a closed service (onyx, echo, fable, alloy, nova, sky) are not used. What a single voice of the model was made from is not documented. Three pairs for Dennis to choose from; pair 1 is in place until then.
+
+### D500: the letter carries the story (2026-12-29)
+
+**Cause of F225:** the story showed what changed and never why one should care; no question at its start. Now it is cut to `docs/showpiece/script.md`: it begins in the dark with a question (why does he not eat his supper?), shows 1913, the turn and 1914 as the way to the answer, asks again in the middle ("So why won't he eat his supper?"), and ends in the dark with the wife's answer. The comparison of both floors stands before the ride: first what was won, then what it cost. The two prices of D457 are gone, and with them the test that allowed them.
+
+### D501: captions beside a narrator (2026-12-29)
+
+The voice tells, the caption holds what a viewer without sound needs: the years, one short sentence a scene, larger than before. What only repeats the voice is left out; the three pictures of the beat have no words at all. The words of the wife are always shown, in another face and colour, in quotation marks, at the foot of the picture (`as: "quote"`); the source at the end is small and in the middle (`as: "credit"`). A test holds that only her words look like hers. In the note on sources: whose words they are, that our man is not her husband, that the pictures of 1914 show April.
+
+### D502: the beat (2026-12-29)
+
+**Rhythm.** 1913 is cut short and uneven (2.1 to 5.2 s; only the look from above is longer); then an empty floor, and more than two seconds in which nobody speaks and nothing moves before the jolt; from there 1914 is even. **Row 11** is three pictures of exactly 2.8 s from one eye that does not move: he waits with the wheel while the car is drawn in, he lifts it, he sets it on. Cars 659, 661 and 664 of his line, each picture begun at the same moment of his work. The simulation gives them so; between them time is passed over unseen, as everywhere in the story, and the sign says when it runs faster. How long lies between two cars is not shown and not said: the pictures are equal because he does the same each time, not because of a rate. The narrator's row 11 is three files instead of one, so that each sentence falls on its car.
+
+### D503: "every part is carried to it by hand" is shown (2026-12-29)
+
+While the narrator says it, three short pictures show others doing it in the same half minute of the plant: a frame, a dash, a motor. What they carry, when and where is the simulation's; only the eyes are chosen.
+
+### D504: the high view of 1913 comes late and leaves early (F219, 2026-12-29)
+
+It had 12 s, much of it dark, and all five viewers lost the man. Now the eye is up there for 4 s with men and 2.6 s without; the lines of the others begin while it still rises, so that "every line is a man" is said when it is seen. The walk before it is 2.1 s: one wheel is on, he gets up and goes, and the next picture shows him come to the next car; the way of the visitor with him is chosen anew (`way.ts`), because with other cuts other men cross it. The span over which both years are compared is therefore 314 s of the plant instead of 467, the same in both years by the same rule (test).
+
+### D505: "almost all the walking is gone" (2026-12-29)
+
+Counted in the simulation over the shown span, by the rule of the drawn lines: the men who build the cars walk about a seventh as far in 1914 as in 1913 on the whole floor, our man too; a single man on average a little over a third as far, for there are fewer of them. So the sentence holds for the floor and for our man, not for every man. The figures are not shown. A more careful sentence would be "Most of the walking is gone."

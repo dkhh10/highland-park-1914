@@ -26,7 +26,7 @@ const still: Way = [[0, 0]], HUSH = -16;
 /** Moments that the picture sets (scenes.ts): read from there, so that the mix goes with the scenes when they are cut anew. */
 const scene = (id: string): Scene | undefined => SCENES.find((q) => q.id === id), jolts = SCENES.find((q) => q.jolt !== undefined);
 export const JOLT_AT = jolts?.jolt ?? 1;
-const EMPTY = scene("tangle")?.empty?.at ?? 12.8, MANY = scene("tangle")?.lines?.others?.[0] ?? 6.8, FILL = scene("hall")?.fill?.at ?? 1.2, OPEN = scene("answer")?.beside?.open.at ?? 7.2, DARK = scene("out")?.dark?.at ?? 9.4;
+const EMPTY = scene("tangle")?.empty?.at ?? 12.8, MANY = scene("tangle")?.lines?.others?.[0] ?? 6.8, FILL = scene("hall")?.fill?.at ?? 1.2, OPEN = scene("answer")?.beside?.open.at ?? 7.2, DARK = scene("last")?.dark?.at ?? 9.4;
 /** The chain takes hold: slack runs out, the whole line jerks, the cars knock after it. */
 const JOLT: readonly Cue[] = [
   { at: JOLT_AT - 0.04, shot: "slack", level: 95, who: 0.1 }, { at: JOLT_AT, shot: "frame", level: 90, who: 0.4 }, { at: JOLT_AT + 0.24, shot: "slack", level: 91, who: 0.5 }, { at: JOLT_AT + 0.5, shot: "linkdrop", level: 88, who: 0.8 },
@@ -34,6 +34,8 @@ const JOLT: readonly Cue[] = [
 export const MIX: Record<string, Mix> = {
   man: { bed: still, hands: 8, feet: 12 },
   carry: { bed: still, hands: 6, feet: 13 },
+  /** Others at the same work, for a moment each: only the hall. */
+  frame: { bed: still }, motor: { bed: still }, dash: { bed: still },
   walk: { bed: still, feet: 18 },
   /** He arrives; then the ways of all others come, and with them their feet, at the pace of life; then the floor empties, and so does the hall. */
   tangle: { bed: [[0, 0], [EMPTY - 0.2, 0], [EMPTY + 0.6, HUSH]], hands: 0, feet: 15, many: { from: MANY - 1.3, to: EMPTY - 0.1, level: 9 } },
@@ -47,10 +49,13 @@ export const MIX: Record<string, Mix> = {
   fit: { bed: [[0, -2]], hands: 8, feet: 2, chain: [[0, -2], [1, -5]] },
   ride: { bed: [[0, -2]], hands: 5, feet: 0, chain: [[0, 0], [5.5, -3]] },
   away: { bed: [[0, -2]], hands: 0, chain: still },
+  /** The next car, and the next: the same, to a hair. */
+  next: { bed: [[0, -2]], hands: 0, chain: still }, more: { bed: [[0, -2]], hands: 0, chain: still },
   pace: { bed: [[0, -4]], chain: [[0, 1]] },
   /** Both floors lie empty beside each other; the chain is heard again when 1914 opens. */
   answer: { bed: [[0, -6], [1, -9], [OPEN, -9], [OPEN + 1.4, -4]], chain: [[0, -14], [OPEN, -14], [OPEN + 1.4, -4]] },
-  out: { bed: [[0, -3], [DARK - 0.2, -3], [DARK + 2.1, -40]], motor: [[0, 6], [DARK - 0.4, 6], [DARK + 2, -40]] },
+  out: { bed: [[0, -3]], motor: [[0, 6]] },
+  last: { bed: [[0, -3], [DARK - 0.2, -3], [DARK + 2.1, -40]], motor: [[0, 6], [DARK - 0.4, 6], [DARK + 2, -40]] },
 };
 const at = (w: Way, s: number): number => { let i = 0; while (i < w.length - 1 && w[i + 1][0] <= s) i++; const a = w[i], b = w[i + 1]; return b && s > a[0] ? a[1] + ((b[1] - a[1]) * (s - a[0])) / (b[0] - a[0]) : a[1]; };
 
