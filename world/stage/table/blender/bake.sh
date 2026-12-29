@@ -4,7 +4,7 @@
 set -eu
 here=$(cd "$(dirname "$0")" && pwd); repo=$(cd "$here/../../../.." && pwd); work=$1; w=${2:-2400}; h=${3:-1440}; n=${4:-128}; out="$repo/assets/stage/table"; mkdir -p "$work/bake" "$out"; cd "$work/bake"
 cp "$here"/*.py "$here/jacket.npz" .; [ -e dl ] || cp -Rc ../dl dl; [ -e empty.blend ] || blender -b --factory-startup --python-expr "import bpy; bpy.ops.wm.save_as_mainfile(filepath='$PWD/empty.blend')" > /dev/null
-for s in hot cold; do rm -rf "out_$s"; (cd "$repo" && tools/gpu_lock.sh table sh -c "cd '$work/bake' && render run --again --here --time 60m --out 'out_$s/*' -- blender -b empty.blend -t 4 -P build.py -- dl jacket.npz out_$s --state $s --final --exp 2.8 --w $w --h $h --spp $n"); done
+for s in hot cold; do rm -rf "out_$s"; (cd "$repo" && tools/gpu_lock.sh table sh -c "cd '$work/bake' && render run --again --here --time 60m --out 'out_$s/*' -- blender -b empty.blend -t 4 -P build.py -- dl jacket.npz out_$s --state $s --final --exp 3.0 --w $w --h $h --spp $n"); done
 blender -b empty.blend -t 4 -P build.py -- dl jacket.npz out_shapes --final --shapes | grep shapes
 # the pictures are kept as shown to the power 0.62 (LIFT in index.ts); of the things on the table only what they cover, and a little round it
 lift="format=rgb48le,lutrgb=r='65535*pow(val/65535\,0.62)':g='65535*pow(val/65535\,0.62)':b='65535*pow(val/65535\,0.62)'"

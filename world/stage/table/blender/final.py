@@ -1,13 +1,12 @@
 # Second half of build.py with --final (runs inside it): the pictures of one state, and with --shapes the shapes they are thrown on (D519). OUT is a folder.
-#   lamp_all, lamp_room, night_all, night_room (.png, 16 bit, as shown), front.png (alpha 0 where something stands on the table), table.bin, table.json
+#   lamp_all, lamp_room (lamp and window), night_all, night_room (window alone) (.png, 16 bit, as shown), front.png (alpha 0 where something stands on the table), table.bin, table.json
 import json
 os.makedirs(OUT, exist_ok=True); W_, H_ = opt("w", 2560), opt("h", 1536); MARGIN = 1.10    # the picture made is so much wider than the picture shown: room for the eye to move and for other windows
 cam.lens = lens / MARGIN; R.resolution_x, R.resolution_y = W_, H_; R.image_settings.file_format = 'PNG'; R.image_settings.color_depth = '16'; R.image_settings.color_mode = 'RGB'
 def shoot(name, lamp, room, scale=100, spp=None):
     for o in FRONT: o.visible_camera = not room
-    lo.hide_render = not lamp; blaze.hide_render = not lamp; no.hide_render = lamp; paneE.default_value = 0 if lamp else .05
+    lo.hide_render = not lamp; blaze.hide_render = not lamp;
     C.samples = spp or opt("spp", 256); R.resolution_percentage = scale; R.filepath = os.path.join(OUT, name + ".png"); bpy.ops.render.render(write_still=True)
-paneE = pane.node_tree.nodes["Principled BSDF"].inputs["Emission Strength"]
 if "--shapes" not in A:
     shoot("lamp_all", True, False); shoot("lamp_room", True, True)
     if COLD: shoot("night_all", False, False, 50); shoot("night_room", False, True, 50)

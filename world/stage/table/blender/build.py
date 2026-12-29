@@ -198,7 +198,7 @@ obj("oilcloth", bm, oil)
 LX, LY = -.36, .10
 clear = lambda nm, tint=(1, 1, 1), ior=1.5, r=0.: mat(nm, tint, r, Transmission_Weight=1., IOR=ior)
 brass = mat("brass", (.55, .36, .14), .33, 1.); n = N(brass); n.set("Roughness", n.ramp(n.noise(60, 5), (.3, .24), (.7, .5))); n.set("Base Color", n.ramp(n.noise(25, 6), (.35, (.30, .18, .07)), (.65, (.58, .38, .15))))
-glass = clear("lamp glass", (.93, .97, .93)); chim = clear("chimney", (1, 1, 1), 1.22); keros = clear("kerosene", (.96, .90, .62), 1.44)
+glass = clear("lamp glass", (.93, .97, .93)); chim = clear("chimney", (1, 1, 1), 1.38); keros = clear("kerosene", (.96, .90, .62), 1.44)
 body = spline([(.062, .0), (.064, .006), (.050, .014), (.022, .030), (.014, .052), (.013, .085), (.018, .102), (.046, .118), (.066, .140), (.070, .164), (.060, .188), (.036, .206), (.022, .212)])
 L0 = Vector((LX, LY, TOP + .001)); gl = []
 gl.append(lathe("lamp font", [(0, .0)] + body + [(.019, .212)] + spline([(.030, .203), (.055, .186), (.0655, .164), (.0615, .141), (.043, .1225), (.014, .112), (0, .110)]), glass, front=True, at=L0))
@@ -213,10 +213,10 @@ flame = mat("flame", (0, 0, 0), 1); n = N(flame); s2 = n.new("ShaderNodeSeparate
 bm = bmesh.new(); bmesh.ops.create_uvsphere(bm, u_segments=32, v_segments=24, radius=1)
 for v in bm.verts:
     t = (v.co.z + 1) / 2; w = math.sin(math.pi * t ** .62) ** .8 if 0 < t < 1 else 0; a = math.atan2(v.co.y, v.co.x); v.co = Vector((math.cos(a) * w * (.0125 if not COLD else .0155), math.sin(a) * w * .0042, t * .040)) * (1, fs)[1] ; v.co.x += .0012 * math.sin(t * 5)
-blaze = obj("flame", bm, flame, front=True, at=L0 + Vector((0, 0, .268)), rot=(0, 0, .5)); blaze.lightgroup = "lamp"; blaze.visible_diffuse = False; blaze.visible_shadow = False
-p = bpy.data.lights.new("lamp", 'POINT'); p.energy = 5.2 if not COLD else 2.1; p.color = (1, .56, .235) if not COLD else (1, .50, .18); p.shadow_soft_size = .011; lo = bpy.data.objects.new("lamp", p); lo.location = L0 + Vector((0, 0, FZ)); COL.objects.link(lo); lo.lightgroup = "lamp"
+blaze = obj("flame", bm, flame, front=True, at=L0 + Vector((0, 0, .268)), rot=(0, 0, .5)); blaze.lightgroup = "lamp"; blaze.visible_diffuse = False; blaze.visible_shadow = False; blaze.visible_glossy = False
+p = bpy.data.lights.new("lamp", 'POINT'); p.energy = 5.6 if not COLD else 3.1; p.color = (1, .56, .235) if not COLD else (1, .50, .18); p.shadow_soft_size = .011; lo = bpy.data.objects.new("lamp", p); lo.location = L0 + Vector((0, 0, FZ)); COL.objects.link(lo); lo.lightgroup = "lamp"
 lo.visible_glossy = False
-p = bpy.data.lights.new("night", 'AREA'); p.energy = 1.1; p.color = (.42, .62, 1); p.shape = 'RECTANGLE'; p.size = .62; p.size_y = .9; no = bpy.data.objects.new("night", p); no.location = (xm, BACK - .03, zm); no.rotation_euler = (math.radians(-90), 0, 0); COL.objects.link(no); no.lightgroup = "cold"; no.visible_camera = False; no.visible_glossy = False
+p = bpy.data.lights.new("night", 'AREA'); p.energy = 1.1; p.color = (.42, .62, 1); p.shape = 'RECTANGLE'; p.size = .62; p.size_y = .9; no = bpy.data.objects.new("night", p); no.location = (xm, BACK - .03, zm); no.rotation_euler = (math.radians(-90), 0, 0); COL.objects.link(no); no.lightgroup = "cold"; no.visible_camera = False; no.visible_glossy = False; no.visible_transmission = False
 
 # ---------- the supper: a stew of meat, potatoes and carrots (S451), bread, coffee
 PX, PY = .02, .085
@@ -301,7 +301,7 @@ def cap(at, rot):
     for v in bm.verts:
         a = v.co.x * 1.12 - math.pi / 2; t = (v.co.y + 1) / 2; r = .088 + t * .058 * math.cos(v.co.x * 1.35) ** .8; v.co = Vector((r * math.cos(a) * 1.02, r * math.sin(a), .016 - t * .010 - .016 * (v.co.x ** 2)))
     q = obj("peak", bm, wool, front=True, at=at, rot=rot); sd = q.modifiers.new("s", "SOLIDIFY"); sd.thickness = .0045; lump("button", (.0075, .0075, .004), wool, 1, .05, sub=3, at=Vector(at) + Vector((0, 0, .083)))
-if VIEW == "A": PAIL = (.50, .255)
+if VIEW == "A": PAIL = (.49, .205)
 else: PAIL = (-.50, -.20)
 P0 = Vector((*PAIL, TOP + .001)); lathe("pail", [(0, 0), (.066, 0), (.068, .002), (.068, .006), (.0665, .008), (.0665, .030), (.0675, .0315), (.0665, .033), (.0665, .118), (.0690, .121)], tin, front=True, at=P0); lathe("pail lid", [(.0700, .112), (.0705, .122), (.0690, .126), (.050, .131), (.036, .133), (.0355, .135), (.0355, .160), (.034, .162), (0, .1625)], tin, front=True, at=P0)
 wire("bail", [(-.070, 0, .100), (-.074, .0, .108), (-.078, .045, .118), (-.045, .088, .112), (0, .098, .108), (.045, .088, .112), (.078, .045, .118), (.074, 0, .108), (.070, 0, .100)], .0017, tin, True, at=P0, rot=(0, 0, 2.6)); cap_at = (-.02, .0, 0)
@@ -314,7 +314,7 @@ if os.path.exists(JACKET):
     Z = np.load(JACKET); nc = int((np.abs(Z["P"] - Z["R"]).sum(1) > 0).nonzero()[0].max()) + 1; bm = bmesh.new(); vs = [bm.verts.new(p) for p in Z["P"][:nc].tolist()]    # without the turned-back edge of the front: it came out torn
     for f in Z["F"].tolist():
         if max(f) < nc: bm.faces.new([vs[i] for i in f if i >= 0])
-    duck = mat("jacket cloth", rough=.9, Sheen_Weight=.25); n, c, nn = pic(duck, "poly_wool_herringbone", 4., (.30, .28, .28), .6, 1.5); n.set("Base Color", n.mix(n.ramp(n.noise(7, 6), (.35, .0), (.75, .6)), c, (.02, .016, .012)))
+    duck = mat("jacket cloth", rough=.9, Sheen_Weight=.25); n, c, nn = pic(duck, "poly_wool_herringbone", 4., (.27, .245, .23), .6, 1.5); n.set("Base Color", n.mix(n.ramp(n.noise(7, 6), (.35, .0), (.75, .6)), c, (.02, .016, .012)))
     j = obj("jacket", bm, duck); j.matrix_world = cr; sd = j.modifiers.new("s", "SOLIDIFY"); sd.thickness = .0045; sb = j.modifiers.new("b", "SUBSURF"); sb.levels = sb.render_levels = 1
 if VIEW == "A": q = cr @ Matrix.Translation((-.215, .215, .925)) @ Euler((.42, -.30, .25)).to_matrix().to_4x4(); cap(q.translation, q.to_euler())
 else: cap((*CAPAT, TOP + .002), (0, 0, 2.2))

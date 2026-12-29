@@ -9,7 +9,7 @@
 // `opening` begins in the dark, the lamp is turned up (LAMP_UP), and it is then held in full light for as long as is wanted: the story cuts hard out of it. `end`: at LAMP_OUT the lamp goes down by itself, then the last
 // light of the window (NIGHT_OUT), and it stays dark. No `dawn` or `dark` of the story is needed. The lower sixth of the picture is dark: two lines of text stand there.
 import * as THREE from "three/webgpu";
-import { clamp, exp, Fn, float, fract, max, mix, mx_noise_float, pass, positionWorld, screenCoordinate, screenUV, sin, smoothstep, texture, uniform, uv, vec2, vec3, vec4 } from "three/tsl";
+import { clamp, exp, Fn, float, fract, max, mix, mx_noise_float, pass, positionWorld, screenCoordinate, screenUV, sin, smoothstep, sRGBTransferEOTF, texture, uniform, uv, vec2, vec3, vec4 } from "three/tsl";
 
 export type TablePart = "opening" | "end";
 export const TABLE_SECONDS: Record<TablePart, number> = { opening: 9, end: 11 };
@@ -53,7 +53,7 @@ export class Table {
     const g = new THREE.BufferGeometry(), q = new Uint16Array(bin, p.at, p.points * 3), v = new Float32Array(q.length); for (let i = 0; i < q.length; i++) v[i] = p.low[i % 3] + (q[i] / 65535) * p.size[i % 3];
     const at = p.at + Math.ceil((p.points * 6) / 4) * 4; g.setAttribute("position", new THREE.BufferAttribute(v, 3)); g.setIndex(new THREE.BufferAttribute(p.wide === 2 ? new Uint16Array(bin, at, p.indices) : new Uint32Array(bin, at, p.indices), 1));
     const m = new THREE.MeshBasicNodeMaterial({ side: THREE.DoubleSide, fog: false, toneMapped: false }), c = this.u.throwing.mul(vec4(positionWorld, 1)), w = c.xy.div(c.w).mul(0.5).add(0.5);
-    const lit = texture(this.maps![this.parts[0]]![layer], w), night = texture(this.maps!.night[layer], w), back = (t: any): any => t.rgb.pow(vec3(2.2 / LIFT)); this.nodes.push({ node: lit, layer });
+    const lit = texture(this.maps![this.parts[0]]![layer], w), night = texture(this.maps!.night[layer], w), back = (t: any): any => sRGBTransferEOTF(t.rgb.pow(vec3(1 / LIFT))); this.nodes.push({ node: lit, layer });
     m.colorNode = back(lit).mul(this.u.lamp).add(back(night).mul(this.u.night)); this.things.push(g, m); const o = new THREE.Mesh(g, m); o.frustumCulled = false; return o;
   }
   /** Steam over something hot: thin veils that rise, turn and tear, lit by the lamp from the side. */
@@ -66,7 +66,7 @@ export class Table {
       const wisps = veil(2.3, 0).mul(0.6).add(veil(4.1, 9).mul(0.4)).mul(smoothstep(-0.15, 0.45, mx_noise_float(vec3(X.mul(1.3), Y.mul(1.1), t.mul(0.06).add(3 + seed))).add(0.12)));
       const spread = float(0.36).add(y.mul(0.34)), form = exp(x.add(sway).div(spread).pow(2).mul(-2.2)).mul(smoothstep(0, 0.12, y)).mul(float(1).sub(y).pow(1.5)).mul(smoothstep(1, 0.8, max(x, x.negate())));
       const body = wisps.mul(0.85).add(0.12).mul(form);
-      return vec3(1, 0.72, 0.42).mul(body).mul(this.u.steam).mul(0.20 * much).mul(mix(1.25, 0.8, p.x));
+      return vec3(1, 0.62, 0.30).mul(body).mul(this.u.steam).mul(0.20 * much).mul(mix(1.25, 0.8, p.x));
     })();
     this.things.push(g, m); const o = new THREE.Mesh(g, m); o.position.set(...at); o.onBeforeRender = () => undefined; o.name = "steam"; o.renderOrder = 5; this.scene.add(o);
   }
@@ -75,7 +75,7 @@ export class Table {
     const post = new THREE.RenderPipeline(renderer), shot = pass(this.scene, this.camera, { samples: 4 }), u = this.u; post.outputNode = Fn(() => {
       const p = screenUV, c = shot.getTextureNode().rgb.toVar(), d = p.sub(u.flame).mul(vec2(u.aspect, 1)), r = d.dot(d);
       c.addAssign(vec3(1, 0.52, 0.18).mul(exp(r.mul(-190)).mul(0.11).add(exp(r.mul(-14)).mul(0.022)).mul(u.glow)));
-      const e = p.sub(vec2(0.5, 0.46)).mul(vec2(1, 1.1)); c.mulAssign(clamp(float(1.04).sub(smoothstep(0.12, 0.62, e.dot(e).sqrt().mul(0.86)).mul(0.62)), 0, 1)); c.mulAssign(float(1).sub(smoothstep(0.80, 1.0, p.y).mul(0.55)));
+      const e = p.sub(vec2(0.5, 0.46)).mul(vec2(1, 1.1)); c.mulAssign(clamp(float(1.04).sub(smoothstep(0.12, 0.62, e.dot(e).sqrt().mul(0.86)).mul(0.34)), 0, 1)); c.mulAssign(float(1).sub(smoothstep(0.80, 1.0, p.y).mul(0.55)));
       const n = fract(sin(screenCoordinate.xy.floor().dot(vec2(12.9898, 78.233)).add(fract(u.time.mul(24).floor().mul(0.317)).mul(91.7))).mul(43758.5453)).sub(0.5), k = c.r.add(c.g).add(c.b).div(3); c.addAssign(n.mul(k.sqrt().mul(0.016).add(0.0011))); return vec4(max(c, vec3(0)), 1);
     })(); this.post = post; this.things.push(post);
   }
@@ -85,8 +85,8 @@ export class Table {
     const ahead = new THREE.Vector3(...p.to).sub(new THREE.Vector3(...p.eye)).normalize(), side = new THREE.Vector3(-ahead.z, 0, ahead.x).normalize(); c.position.set(...p.eye).addScaledVector(side, off[0]).addScaledVector(ahead, off[2]); c.position.y += off[1]; c.lookAt(...p.to);
     // as much as the picture made has at its sides and above
     const high = 2 * Math.atan(Math.tan((p.fov * Math.PI) / 360) / (p.margin * (16 / 9 / p.aspect))), wide = Math.tan(high / 2) * (16 / 9); c.aspect = aspect; c.fov = (2 * Math.atan(Math.min(Math.tan(high / 2) * 1.06, wide / aspect)) * 180) / Math.PI; if (aspect < 16 / 9) c.fov = (high * 180) / Math.PI; c.updateProjectionMatrix(); c.updateMatrixWorld();
-    const live = 1 + 0.018 * Math.sin(s * 5.3) * Math.sin(s * 2.1 + 1) + 0.012 * Math.sin(s * 11.7 + 2), up = part === "opening" ? 0.02 + 0.98 * soft(s / LAMP_UP) : 1 - soft((s - LAMP_OUT[0]) / LAMP_OUT[1]);
-    u.lamp.value = (s <= 0 && part === "opening" ? 0 : up) * live; u.night.value = part === "opening" ? soft(s / 0.6) * (1 - soft(s / LAMP_UP)) : soft((s - LAMP_OUT[0] - 0.2) / LAMP_OUT[1]) * (1 - soft((s - NIGHT_OUT[0]) / NIGHT_OUT[1]));
+    const live = 1 + 0.018 * Math.sin(s * 5.3) * Math.sin(s * 2.1 + 1) + 0.012 * Math.sin(s * 11.7 + 2), up = part === "opening" ? soft((s - 0.15) / (LAMP_UP - 0.15)) : 1 - soft((s - LAMP_OUT[0]) / LAMP_OUT[1]);
+    u.lamp.value = up * live; u.night.value = (1 - up) * (part === "opening" ? soft(s / 0.6) : 1 - soft((s - NIGHT_OUT[0]) / NIGHT_OUT[1]));    // the pictures with the lamp hold the window's light too
     u.time.value = s + (part === "opening" ? 20 : 60); u.steam.value = part === "opening" ? up : 0; u.aspect.value = aspect; u.glow.value = up * live * (part === "opening" ? 1 : 0.6);
     const f = new THREE.Vector3(...p.flame).project(c); u.flame.value.set(f.x / 2 + 0.5, 0.5 - f.y / 2); for (const n of this.nodes) n.node.value = this.maps![part]![n.layer as 0 | 1]; this.scene.traverse((o) => { if (o.name === "steam") o.quaternion.setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.atan2(c.position.x - o.position.x, c.position.z - o.position.z)); });
   }
