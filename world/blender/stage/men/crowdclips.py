@@ -14,9 +14,10 @@ def phalanx(J, tip, s, i):
     return [J[BI["f%d%d.%s" % (i, j, s)]] for j in (1, 2, 3)] + [tip[s][i - 1]]
 
 
-def close_on(J, tip, s, r, lift=.024, reach=1.):
-    """Joint angles (deg) that bring index to little finger round a bar of radius r lying across the palm, and the thumb onto it."""
-    H, gc = hand_frame(J, s); k, f, n = H.T; c = gc + n * (.0105 + r); out = []; th = [.0098, .0088, .0078]
+def close_on(J, tip, s, r, lift=.024, reach=1., back=0.):
+    """Joint angles (deg) that bring index to little finger round a bar of radius r lying across the palm, and the thumb onto it.
+    back: so far (m) the bar lies from the roots of the fingers towards the wrist. At 0 the first bones touch it before they bend, and the hand stays open (D431, D485)."""
+    H, gc = hand_frame(J, s); k, f, n = H.T; c = gc + n * (.0105 + r) - f * back; out = []; th = [.0098, .0088, .0078]
     for i in range(2, 6):
         q = phalanx(J, tip, s, i); acc = np.eye(3); p = q[0].copy(); a = []
         for j in range(3):

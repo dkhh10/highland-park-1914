@@ -11123,3 +11123,19 @@ The three pictures from above are made wider there (`wide`), or a phone saw a st
 - **His line** is yellow and wider in both years, by one rule; the pale one was not found on the sunlit floor.
 - **Words:** "It hurries the slow men and holds back the quick ones" was not seen in the picture in three rounds. Now "He can only wait for his car", which is what one sees. The sentence of S001 p.95 stays in the note on sources.
 - The comparison is 1 s shorter.
+
+### D483: a wheel is held at the tyre, not at the spokes (F220, 2026-12-29)
+
+**Cause:** the hands did touch the wheel, but the grip was on two spokes 20 cm from the hub, from behind: tyre and rim cut the hands off from the arms, and only knuckles showed between the spokes. No gap, no wrong depth: the wrong hold. **Now** both hands are at the sides of the tyre, level with the hub, thumb on his side, fingers over the tread to the far side; the same hold for lift, carry, seat and release. No source shows the hold: `estimate`. The fingers close joint by joint on the round tyre (`round_tyre`). Only the bones of these clips are new in the crowd's file (`wheelonly.py`, `packclips.ts`); the folds of the clothes are those of the old movement.
+
+### D484: hands have the hue of the man's face (F220, 2026-12-29)
+
+In the maps palm and fingers are about 40 % darker and redder than the face; in the shade they came out orange. Two thirds of the hue and a third of the darkness are taken back in the material (`HAND`, `estimate`). In the film at 4.1 s red to blue of the hand is 1.79 (before 2.44), of the cheek 1.76; the hand is in another place and light than before, so not all of this is the colour.
+
+### D485: the fist closes round the wheel wrench (F220, 2026-12-29)
+
+**Cause:** as in D431, the handle lay right under the roots of the fingers, so the first bones could not bend and the little finger stayed straight: an open hand on the tool. The hand now sits 20 mm further on and closes. Changed for the wheel wrench only (`wheel_wrench`, `wheel_draw`); the other wrench clips (`line_wrench`, `frame_low`, `line_low`, `bend_low`, `kneel`, `stand_tool`) use the same old pose and are still open. The man of build B cannot reach that far in some pictures: his hand is up to 11 mm short.
+
+### D486: the nut is made fast at the pace of life, seen closer (F220, 2026-12-29)
+
+About 10 s of the plant's nut and wrench ran in 1.4 s of film. The ride is 14.2 s instead of 10.6: the nut and the wrench run at 1x except for 0.9 s between them, and the eye turns to the hub (40 degrees instead of 50). Film time only; the simulated times are untouched.
