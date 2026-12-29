@@ -1,18 +1,20 @@
 # Status
 
-## HANDOVER FOR A RESTART (2026-12-29, 05:25, work goes on). Read this first; it replaces all older "next steps"
+## HANDOVER FOR A RESTART (2026-12-29, 08:55, work goes on). Read this first; it replaces all older "next steps"
 
 **Course (Dennis, 27 Dec):** no small improvements; a story one wants to show to friends, close to the real change (D360). Plan "The Walk": `~/.claude/plans/dffc27af-d727-4d61-9f90-cc943bd38662-drafts/plan-for-review.md`.
 
-**Where we are.** `origin/showpiece` = ffdf0b42; everything since is local, each push needs Dennis's word. Dennis's page (5210) shows **934f7fcc** (branch stage-close, worktree stage-end): story of 98 s, the visitor rides on the car, larger captions, two prices at the end, smoother, tank held by both ends. **Not yet merged into showpiece:** its long tests run once, on the join with stage-pair and stage-lanes (`join3t.sh` in the scratchpad); merge when only known reds appear.
+**Where we are.** `origin/showpiece` = ffdf0b42; everything since is local, each push needs Dennis's word. Dennis's page (5210) shows **9e8d6e0a** (branch stage-pair, worktree stage-magneto): both years side by side, the known man's line in yellow, the ride with the steady eye (D464 to D469, D476 to D482). Film: `build/clips/story_9e8d6e0a/`. **Not yet merged into showpiece:** the long tests run on it now; merge when only known reds appear.
 
-**Critics tonight** (`docs/showpiece/critics/story-2026-12-29.md`, `carry-2026-12-29.md`): two story rounds, each 3 of 3 blind for the new one (first 1 clearly and 2 slightly, then 3 slightly). Viewers: 5 of 5 certain what changed, 5 of 5 fairly why, twice. All miss a result (F203: waits for the judge session).
+**Critics tonight** (`docs/showpiece/critics/story-2026-12-29.md`, five rounds): the last, 37fb5210 against de032f77: 3 of 3 blind for the new one, 2 clearly; 5 of 5 viewers certain what changed, 5 of 5 fairly why. All miss a result (F203: waits for the judge session). Since then changed and not in that round: steady eye, words "He can only wait for his car".
 
-**Smoothness, story, longest picture:** before 133 and 150 ms; with D458, D459 100 and 100; with the ride 83 and 167 (load 18 to 27). Goal 100 not reliably met.
+**Page tests on 9e8d6e0a:** seven of eight passed at once; `wheel` failed once under load, then passed 3 of 3 alone.
 
-**Running:** stage-magneto (branch stage-pair): both years side by side, F214 to F216, D476 to D481. stage-arms (branch stage-lanes): trucks and men, F212, F213, F201, D470 to D475.
+**Smoothness, story, longest picture** (37fb5210, seven runs): 483, 83, 67, then 100, 117, 67, 83 ms. Goal 100 mostly met; the single 483 ms at 12.4 s is unexplained.
 
-**Next:** critics on both; merge; page. Then hands (F202), scene 6 (own place on the line), engineer's view (operation, time, source; chassis output hidden), official scoring round (none since 19 Dec).
+**Trucks and men** (660a04d7, branch stage-lanes): not merged, both critics found one of four places clearly worse (`critics/lanes-2026-12-29.md`). Another method is needed: fewer trucks at once is not allowed (simulation frozen), so docks and ways.
+
+**Next:** hands at the wheel (F220, F202), the high view of 1913 (F219), trucks (F212), scene 6 (own place on the line), engineer's view (operation, time, source; chassis output hidden), official scoring round (none since 19 Dec).
 
 **Known red tests:** deliver 1913 (28.8 %, 29.6 % with D460; limit 12), clash, contact, free 3, cars/ride 2, stock 2, bodies 2, clear 2, legs, through 1913. Timed out on the loaded Mac, so unproven: leave 1914, tour (finished cars, trucks).
 
