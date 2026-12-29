@@ -72,6 +72,6 @@ describe.skipIf(!existsSync(FILE))("as fast as a person", async () => {
     const l = (await balance("1913", to, (p) => /^wheel/.test(p.handling?.part ?? ""), { men, from, start: Math.max(0, from - 20) })).filter((m) => /^(roll|lift|move|seat)$/.test(m.phase)); expect(new Set(l.map((m) => m.id)).size).toBeGreaterThan(1);
     expect.soft(l.filter((m) => m.grip.some((g) => g === null)).slice(0, 3), "a hand that does not hold").toEqual([]);
     // the limit of 3 cm was set before, the share after measuring: 46 of 50,293 pictures were over it, most at 4 to 5 cm in a turn, and 14 of one man whom the core moves on to a car he reaches too late (1.1 m; before this change too)
-    expect.soft(l.filter((m) => m.grip.some((g) => (g ?? 0) > 0.03)).length / l.length, "a palm off the tyre").toBeLessThan(0.002);
+    expect.soft(l.filter((m) => m.grip.some((g) => (g ?? 0) > 0.03)).length / l.length, "a palm off its spoke").toBeLessThan(0.002);
   }, 170_000);
 });
