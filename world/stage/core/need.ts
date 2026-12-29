@@ -2,6 +2,7 @@
 // it from what they already know (ChoreoA.about, ChoreoB.about); nothing here changes anything, and what is not decided yet is said to be so.
 // The words are after S001 pp.135-136 and 142-150; every one of them has its row in docs/showpiece/facts_core.md section 3c.
 
+import { hyp } from "./hyp";
 import type { Year } from "../contract";
 import { A, B, wx } from "./plan";
 import type { Deed } from "./seen";
@@ -113,7 +114,7 @@ export interface Told { now: string; next: string; /** Name at the part's mark; 
 /** Whoever takes the finished car out is so near (s of his way) that time runs as in life again: he is to be seen getting on, or taking hold. Estimate. */
 export const NEARLY = 3;
 /** So long (s) until this man is at the car, at a walk; at its side he counts as there. For the clock only. Estimate. */
-export const comesIn = (m: { x: number; z: number }, c: { x: number; z: number }): number => Math.max(0, Math.hypot(m.x - c.x, m.z - c.z) - 2) / 1.2;
+export const comesIn = (m: { x: number; z: number }, c: { x: number; z: number }): number => Math.max(0, hyp(m.x - c.x, m.z - c.z) - 2) / 1.2;
 /** 1914: said of these two, that he hears it twice on his way and not at every part (D305): the men of the operation keep their place, and what they set on hangs on the rack beside them (S001 pp.147 and 150). */
 const BEFORE: ReadonlySet<PartId> = new Set(["dash", "radiator"]), /** and only when his car is so near that he can look for them (s of the plant). Estimate. */ SOONER = 130;
 /** 1913: why his car waits, by what the plant has decided at that moment and as far as it does not contradict the picture (D305): nobody has been sent to it, its next men are on their way, or they are there and the part has not come. Not where a part lies: on this floor it is drawn only when hands reach
@@ -168,5 +169,5 @@ const BEGINS: readonly StepKey[] = ["axles", "wheels", "tank", "motor"];
 /** What it costs to choose this car for him who has asked for any: its step, how long until its next part, how far it is, and the light. Null: too far on. */
 export function price(n: Need, x: number, z: number): number | null {
   const i = BEGINS.indexOf(stepOf(n.part)); if (i < 0) return null;
-  return i * 200 + Math.min(300, n.soon ?? 300) * 0.4 + Math.hypot(n.x - x, n.z - z) + (unseen(n) ? 60 : 0) + (sunny(n.year, n.x) ? 0 : 1000);
+  return i * 200 + Math.min(300, n.soon ?? 300) * 0.4 + hyp(n.x - x, n.z - z) + (unseen(n) ? 60 : 0) + (sunny(n.year, n.x) ? 0 : 1000);
 }

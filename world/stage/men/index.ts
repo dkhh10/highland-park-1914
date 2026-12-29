@@ -1,5 +1,6 @@
 // The men of the stage (StageModule "men"): who is drawn, in which clip and phase, how fine, and who throws a shadow.
 // Who a man is: cast.ts. What he does: timing.ts (shared with the sound). Drawing: crowd.ts, crowdMaterial.ts.
+import { hyp, hyp3 } from "../core/hyp";
 import * as THREE from "three/webgpu";
 import type { ManPose, StageContext, StageFrame, StageModule } from "../contract";
 import { FT, HALL, JOHN_R } from "../core/plan";
@@ -68,14 +69,14 @@ function onHeft(part: Hefted, u: number, m: Pick<ManPose, "x" | "z" | "heading">
 const MEMBER = { side: 0.273, low: 0.559, long: 1.2 } as const, SPREAD = 0.3, HIPS = 0.26;
 /** Both his hands under the side member next to him: the inner one beside his hip, the outer one before him. */
 function onFrame(m: Pick<ManPose, "x" | "z" | "heading">, cars: StageFrame["cars"]): { left: Palm; right: Palm } | null {
-  let c: StageFrame["cars"][number] | null = null, d = 1.9; for (const q of cars) { const e = Math.hypot(q.x - m.x, q.z - m.z); if (e < d && (!q.fitted || !q.fitted.length)) { d = e; c = q; } } if (!c) return null;
+  let c: StageFrame["cars"][number] | null = null, d = 1.9; for (const q of cars) { const e = hyp(q.x - m.x, q.z - m.z); if (e < d && (!q.fitted || !q.fitted.length)) { d = e; c = q; } } if (!c) return null;
   const s = Math.sin(c.heading), k = Math.cos(c.heading), dx = m.x - c.x, dz = m.z - c.z, a = dx * s + dz * k, l = dx * k - dz * s, side = Math.sign(l) * MEMBER.side, f = [Math.sin(m.heading), Math.cos(m.heading)], along = Math.sign(f[0] * s + f[1] * k) || 1, y = c.y + MEMBER.low;
   const at = (q: number): [number, number, number] => { const A = Math.max(-MEMBER.long, Math.min(MEMBER.long, a + along * q)); return [c.x + A * s + side * k, y, c.z + A * k - side * s]; }, ahead = (p: readonly number[]): number => (p[0] - m.x) * f[0] + (p[2] - m.z) * f[1], left = (p: readonly number[]): number => (p[0] - m.x) * f[1] - (p[2] - m.z) * f[0];
   // 1: it lies across his way, a hand at each side of him, behind him when he goes ahead of it. 0: it lies along his way, one hand beside his hip and one before him. Round a corner a hand slides from the one hold to the other; where they lie too far apart it lets go and takes hold again
   const e = Math.max(0, Math.min(1, (0.85 - Math.abs(f[0] * s + f[1] * k)) / 0.7)), across = e * e * (3 - 2 * e), foot = [c.x + a * s + side * k, 0, c.z + a * k - side * s], leftIsNear = left(foot) > 0, leftIsBack = along * (s * f[1] - k * f[0]) < 0;
   const palm = (isLeft: boolean): Palm => {
     const A = isLeft === leftIsBack ? -HIPS : HIPS, B = isLeft === leftIsNear ? -0.02 : SPREAD, slides = Math.abs(A - B) < 0.35, p = at(slides ? B + (A - B) * across : across > 0.5 ? A : B), w = slides ? 1 : Math.min(1, 1.6 * Math.abs(2 * across - 1));
-    const F = ahead(p) + (Math.max(0.05, ahead(p)) - ahead(p)) * (1 - across), q = left(p) * (0.6 - 0.3 * across), n = Math.hypot(F, q) || 1; return { p, out: [0, 1, 0], fingers: [(f[0] * F + f[1] * q) / n, 0, (f[1] * F - f[0] * q) / n], thick: 0, w };
+    const F = ahead(p) + (Math.max(0.05, ahead(p)) - ahead(p)) * (1 - across), q = left(p) * (0.6 - 0.3 * across), n = hyp(F, q) || 1; return { p, out: [0, 1, 0], fingers: [(f[0] * F + f[1] * q) / n, 0, (f[1] * F - f[0] * q) / n], thick: 0, w };
   };
   return { left: palm(true), right: palm(false) };
 }
@@ -115,7 +116,7 @@ export function createModule(load: (c: StageContext) => Promise<Crowd> = (c) => 
       for (const p of f.men) {
         const m = man(p);
         // men who stand far off are worked out every second or third frame and drawn from their last block in between; who walks or steps moves in every frame
-        const d = Math.hypot(p.x - e.x, p.y + 1.2 - e.y, p.z - e.z), lod = lodAt(d), every = dev.all || crowd.keep === 1 || lod < 3 || p.speed > STILL || m.st.step >= 0 ? 1 : lod < 4 ? 2 : KEEP, part = crowd.parts[outfits[m.cast.outfit]]; m.wait += dt;
+        const d = hyp3(p.x - e.x, p.y + 1.2 - e.y, p.z - e.z), lod = lodAt(d), every = dev.all || crowd.keep === 1 || lod < 3 || p.speed > STILL || m.st.step >= 0 ? 1 : lod < 4 ? 2 : KEEP, part = crowd.parts[outfits[m.cast.outfit]]; m.wait += dt;
         ball.center.set(p.x, p.y + TALL / 2, p.z); ball.radius = WIDE + 0.15; const seen = dev.all || fr.intersectsSphere(ball), cast = d < SHADOW && lit(p), fresh = (now + m.n) % every === 0 || now - m.frame >= every;
         if (!seen && !cast && (now + m.n) % 4) continue;
         let slot = m.slot, before = m.slot;

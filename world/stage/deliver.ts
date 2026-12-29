@@ -3,6 +3,7 @@
 // holding() in handling.ts. Where a part lies on its truck stands here too (onTruck), so that what is drawn on the deck and what comes into the hands are one thing.
 // Sources: S143 p.443 (dashes come on the big truck, one left beside each stand), S142 p.761 (gangs of truckers), S001 p.135 (axles laid on the floor). Who takes which end, every way,
 // hold and second here: estimate.
+import { hyp } from "./core/hyp";
 import * as THREE from "three/webgpu";
 import type { Carried, Deck, Handling } from "./contract";
 import { AT_CAR, wheelInKit } from "./core/wheelkit";
@@ -165,7 +166,7 @@ function made(c: Carried): Course {
     if (typeof c.to === "number") { const f = car(c.to); for (const v of [...q.via, q.stand]) p.push(world(f, v[0], v === q.stand && c.comp === "rear_axle" ? kitOf("rear_axle", f)[0] : v[1], v[2])); /* beside a column the axle lies farther along */ }
     else { const e = q.deck(c.to2 ?? 0, c.to.nose), z = world(c.to, e[0], e[1] + 0.02, e[2]); for (const v of c.over ?? []) p.push([v[0], v[1], Math.atan2(z[0] - p[0][0], z[1] - p[0][1])]); p.push(z); }
     for (let i = 1; i < p.length; i++) p[i][2] = p[i - 1][2] + wrap(p[i][2] - p[i - 1][2]);
-    const w = smooth(p), d = [0], far = Math.max(0.3, ...q.men.map((m) => Math.hypot(m.at[0], m.at[1]))); for (let i = 1; i < w.length; i++) d.push(d[i - 1] + Math.hypot(w[i][0] - w[i - 1][0], w[i][1] - w[i - 1][1]) + Math.abs(w[i][2] - w[i - 1][2]) * Math.max(TURN * 0.9, far * 0.6));
+    const w = smooth(p), d = [0], far = Math.max(0.3, ...q.men.map((m) => hyp(m.at[0], m.at[1]))); for (let i = 1; i < w.length; i++) d.push(d[i - 1] + hyp(w[i][0] - w[i - 1][0], w[i][1] - w[i - 1][1]) + Math.abs(w[i][2] - w[i - 1][2]) * Math.max(TURN * 0.9, far * 0.6));
     long = Math.max(long, d[d.length - 1]); return { p: w, d };
   });
   const r: Course = { load, c, a, b, ways, ms: { reach: (load.low || c.comp === "wheels" ? RISE : STEPS.reach) * 1000, grip: STEPS.grip * 1000, lift: 1000 * (HEAVY[c.comp] ?? STEPS.lift), move: (1000 * long) / PACE + 350, lower: STEPS.lower * 1000, release: ((load.low || c.comp === "wheels") && typeof c.to === "number" ? RISE : STEPS.release) * 1000 } };

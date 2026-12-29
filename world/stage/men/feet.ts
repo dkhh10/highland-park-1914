@@ -1,6 +1,7 @@
 // Feet on the floor: a clip knows nothing of the curve a man walks, of the moment he sets off or of a change of clip, so his bearing foot would
 // slide. After the clip has set his bones, the foot that bears him is held where it stood in the last frame and the leg is bent to it (two bones,
 // solved from the rows of the palette like the arms in reach.ts); in the air the rest is given back. Works on his own rows only, no three.js.
+import { hyp } from "../core/hyp";
 import { CLIPS, type ClipName } from "./clipdata";
 import { LEG_BONES, LEGS, type Leg, type V3 } from "./palm";
 import type { Stance } from "./stance";
@@ -32,9 +33,9 @@ export function standing(b: Rows, body: string, bones: number, clip: string): Ui
   let m = seen.get(b); if (!m) seen.set(b, (m = new Map())); let f = m.get(clip); if (f) return f;
   const { at: from, frames: n } = b.h.clips[clip], c = CLIPS[clip as ClipName] as { speed: number; phases?: unknown; seconds: number }, fps = n / c.seconds; f = new Uint8Array(n);
   type Point = "heel" | "ball" | "tip";
-  const tip = (g: Leg): V3 => { const k = 0.07 / Math.hypot(g.ball[0] - g.heel[0], g.ball[2] - g.heel[2]); return [g.ball[0] + k * (g.ball[0] - g.heel[0]), 0, g.ball[2] + k * (g.ball[2] - g.heel[2])]; };   // he pushes off with it: without it the foot was let go while it still bore him
+  const tip = (g: Leg): V3 => { const k = 0.07 / hyp(g.ball[0] - g.heel[0], g.ball[2] - g.heel[2]); return [g.ball[0] + k * (g.ball[0] - g.heel[0]), 0, g.ball[2] + k * (g.ball[2] - g.heel[2])]; };   // he pushes off with it: without it the foot was let go while it still bore him
   const p = (i: number, s: "L" | "R", k: Point) => at(b.rows, (from + (i % n)) * bones * 12 + LEG_BONES[s][k === "heel" ? "foot" : "toe"] * 12, k === "tip" ? tip(LEGS[body][s]) : LEGS[body][s][k]);
-  const slip = (i: number, s: "L" | "R", k: Point, vx: number, vz: number) => { const a = p(i, s, k), q = p(i + 1, s, k); return Math.hypot((q[0] - a[0]) * fps + vx, (q[2] - a[2]) * fps + vz); };
+  const slip = (i: number, s: "L" | "R", k: Point, vx: number, vz: number) => { const a = p(i, s, k), q = p(i + 1, s, k); return hyp((q[0] - a[0]) * fps + vx, (q[2] - a[2]) * fps + vz); };
   // which way does this clip go? ahead for nearly all, to the side for the sidestep: the way in which its feet slide least
   let best = [0, 0], least = Infinity; if (c.speed > 0) for (const [x, z] of [[0, 1], [1, 0], [-1, 0], [0, -1]]) { let q = 0; for (let i = 0; i < n; i++) q += Math.min(...(["L", "R"] as const).flatMap((s) => (["heel", "ball"] as const).map((k) => slip(i, s, k, x * c.speed, z * c.speed)))); if (q < least) { least = q; best = [x * c.speed, z * c.speed]; } }
   for (let i = 0; i < n; i++) (["L", "R"] as const).forEach((s, j) => { for (const k of ["heel", "ball", "tip"] as const) if (p(i, s, k)[1] < LOW && (c.phases || slip(i, s, k, best[0], best[1]) < (c.speed > 0 ? STILL : REST))) f![i] |= 1 << j; });
@@ -79,7 +80,7 @@ function goal(q: Stand, body: string, k: Leg3, f: Foot, x: number, z: number, go
   f.rest = null;
   if (!goes || p.swing >= 1) { f.flies = false; return [X - x, Z - z, g[2], p.up]; }
   if (!f.flies) { f.flies = true; f.from = [...f.at]; }
-  const u = ease(p.swing), d = wrap(g[2] - f.from[2]), far = Math.hypot(X - f.from[0], Z - f.from[1]) + 0.3 * Math.abs(d); return [f.from[0] + (X - f.from[0]) * u - x, f.from[1] + (Z - f.from[1]) * u - z, f.from[2] + d * u, p.up + SWING * Math.min(1, far / 0.08) * Math.sin(Math.PI * p.swing)];
+  const u = ease(p.swing), d = wrap(g[2] - f.from[2]), far = hyp(X - f.from[0], Z - f.from[1]) + 0.3 * Math.abs(d); return [f.from[0] + (X - f.from[0]) * u - x, f.from[1] + (Z - f.from[1]) * u - z, f.from[2] + d * u, p.up + SWING * Math.min(1, far / 0.08) * Math.sin(Math.PI * p.swing)];
 }
 function one(D: Float32Array, rows: number, f: Foot, G: Leg, B: { thigh: number; shin: number; foot: number; toe: number }, drop: number, x: number, z: number, stands: boolean, dt: number, goes: boolean, to: [number, number, number, number] | null, ground: Ground | null): number {
   const o = rows + B.foot * 12, q = rows + B.toe * 12, H = G.heel, T = G.ball, A = G.ankle;   // heel and ball lie on y = 0 in the rest pose
@@ -91,16 +92,16 @@ function one(D: Float32Array, rows: number, f: Foot, G: Leg, B: { thigh: number;
   if (goes && ex * ex + ez * ez < 0.36) {
     if (stands) {
       let d = raw - f.raw; if (d > Math.PI) d -= 2 * Math.PI; else if (d < -Math.PI) d += 2 * Math.PI;
-      yaw = Math.max(-TURN, Math.min(TURN, f.yaw - d)); cx = px; cz = pz; const l = Math.hypot(ex, ez), k = l > FAR ? FAR / l : 1; sx = ex * k; sz = ez * k;
+      yaw = Math.max(-TURN, Math.min(TURN, f.yaw - d)); cx = px; cz = pz; const l = hyp(ex, ez), k = l > FAR ? FAR / l : 1; sx = ex * k; sz = ez * k;
     } else { const k = Math.exp(-dt / GIVE); yaw = f.yaw * k; sx = f.off[0] * k; sz = f.off[1] * k; }
   }
   if (to) { yaw = wrap(to[2] - raw); up += to[3]; }
   // off a platform and on to it: his body goes down with his middle, but the foot behind still stands on it
-  if (ground) { const hX = hx + x + sx, hZ = hz + z + sz, bX = bx + x + sx, bZ = bz + z + sz, k = stands ? 0 : AHEAD / (Math.hypot(bx - hx, bz - hz) || 1), w = Math.max(ground.at(hX, hZ, HALF), ground.at(bX, bZ, HALF), k ? ground.at(bX + (bx - hx) * k, bZ + (bz - hz) * k, HALF) : 0), d = CLIMB * dt; f.high = goes ? f.high + Math.max(-d, Math.min(d, w - f.high)) : w; up += f.high - ground.y; } else f.high = 0;
+  if (ground) { const hX = hx + x + sx, hZ = hz + z + sz, bX = bx + x + sx, bZ = bz + z + sz, k = stands ? 0 : AHEAD / (hyp(bx - hx, bz - hz) || 1), w = Math.max(ground.at(hX, hZ, HALF), ground.at(bX, bZ, HALF), k ? ground.at(bX + (bx - hx) * k, bZ + (bz - hz) * k, HALF) : 0), d = CLIMB * dt; f.high = goes ? f.high + Math.max(-d, Math.min(d, w - f.high)) : w; up += f.high - ground.y; } else f.high = 0;
   const c = Math.cos(yaw), n = Math.sin(yaw); if (to) { cx = ax; cz = az; sx = to[0] - ax; sz = to[1] - az; } const wx = cx + sx + c * (ax - cx) + n * (az - cz), wz = cz + sz + c * (az - cz) - n * (ax - cx); f.yaw = yaw; f.off[0] = wx - ax; f.off[1] = wz - az; f.raw = raw; f.down = stands;
   let lx = 0, lz = 0, short = 0, ly = 0, tx = 0, ty = 0, tz = 0;
   if (f.tilt || f.hang) { // the foot comes flat, about its heel or its ball, as the walk ends
-    const k = goes ? Math.exp(-dt / FLAT) : 0; if (f.tilt < 0) f.tilt = Math.min(0, Math.max(f.tilt, Math.max(0, Math.atan2(hy - by, Math.hypot(bx - hx, bz - hz))) - UPRIGHT)); f.tilt = Math.abs(f.tilt * k) < 0.01 ? 0 : f.tilt * k; f.hang = f.hang * k < 1e-3 ? 0 : f.hang * k; const P = Math.cos(f.tilt), S = Math.sin(f.tilt), b = f.tilt < 0 ? T[2] - A[2] : H[2] - A[2], l = b - b * P - A[1] * S; tx = l * Math.sin(raw + yaw); tz = l * Math.cos(raw + yaw); ty = f.hang - b * S + A[1] * P - A[1];
+    const k = goes ? Math.exp(-dt / FLAT) : 0; if (f.tilt < 0) f.tilt = Math.min(0, Math.max(f.tilt, Math.max(0, Math.atan2(hy - by, hyp(bx - hx, bz - hz))) - UPRIGHT)); f.tilt = Math.abs(f.tilt * k) < 0.01 ? 0 : f.tilt * k; f.hang = f.hang * k < 1e-3 ? 0 : f.hang * k; const P = Math.cos(f.tilt), S = Math.sin(f.tilt), b = f.tilt < 0 ? T[2] - A[2] : H[2] - A[2], l = b - b * P - A[1] * S; tx = l * Math.sin(raw + yaw); tz = l * Math.cos(raw + yaw); ty = f.hang - b * S + A[1] * P - A[1];
   }
   if (Math.abs(f.off[0]) + Math.abs(f.off[1]) > 6e-4 || Math.abs(yaw) > 2e-3 || Math.abs(up) > 1e-4 || f.tilt || f.hang) {
     const r = (b: number): number => rows + b * 12, S = at(D, r(B.thigh), G.hip), E = at(D, r(B.thigh), G.knee), W = at(D, o, G.ankle), want: V3 = [wx + tx, W[1] + up + ty, wz + tz], la = Math.hypot(...sub(E, S)), lb = Math.hypot(...sub(W, E)), sw = sub(want, S), full = Math.hypot(...sw), d = Math.min((la + lb) * 0.9985, full), dir = unit(sw), W1 = add(S, dir, d);

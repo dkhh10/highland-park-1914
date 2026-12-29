@@ -8,6 +8,7 @@
 // Sources. S001 p.149, op 33: "Two men. Put on wheels, place wheel nuts." R013 (S001 p.146, leaf 169): wheels stand on their treads in a
 // row beside the line, a man keeps two upright with a hand on each. S143: front wheels first. No source describes the way a wheel
 // was taken up, so every grip, path and share below is an `estimate` (hand work on a part of this size and weight).
+import { hyp } from "./core/hyp";
 import type { Matrix4 } from "three/webgpu";
 import { carried } from "./deliver";
 import { stand, standOn } from "./cars/car";
@@ -116,7 +117,7 @@ export const facing = (at: string, heading = NORTH): number => wrap(heading - si
 function way(j: Job): { x: number; z: number; heading: number; d: number }[] {
   if (j.path) { // in a bend the man goes farther than the wheel beside him: the pace is that of the one who has the longer way
     const w = wayThrough(j.path), side = hand(j.at, j.fore); let d = 0, a = behind(side, w[0].x, w[0].z, w[0].heading);
-    return w.map((q, i) => { const b = behind(side, q.x, q.z, q.heading); if (i) d += Math.max(q.d - w[i - 1].d, Math.hypot(b.x - a.x, b.z - a.z)); a = b; return { ...q, d }; });
+    return w.map((q, i) => { const b = behind(side, q.x, q.z, q.heading); if (i) d += Math.max(q.d - w[i - 1].d, hyp(b.x - a.x, b.z - a.z)); a = b; return { ...q, d }; });
   }
   const to = facing(j.at, j.heading), [fx, fz] = dir(to), [bx, bz] = dir(j.heading + Math.PI);
   const across = (j.hub.x - j.row.x) * fx + (j.hub.z - j.row.z) * fz - CLEAR, along = (j.hub.x - j.row.x) * bx + (j.hub.z - j.row.z) * bz;
@@ -124,14 +125,14 @@ function way(j: Job): { x: number; z: number; heading: number; d: number }[] {
   for (let i = 0; i <= n; i++) {
     const u = i / n, v = 1 - u, a = 3 * v * v * u * p + 3 * v * u * u * across + u * u * u * across, b = 3 * v * u * u * (along - q0) + u * u * u * along;
     const x = j.row.x + fx * a + bx * b, z = j.row.z + fz * a + bz * b, q = res[i - 1];
-    res.push({ x, z, heading: 0, d: q ? q.d + Math.hypot(x - q.x, z - q.z) : 0 });
+    res.push({ x, z, heading: 0, d: q ? q.d + hyp(x - q.x, z - q.z) : 0 });
   }
   for (let i = 0; i <= n; i++) { const a = res[Math.max(0, i - 1)], b = res[Math.min(n, i + 1)]; res[i].heading = i === 0 ? to : i === n ? wrap(j.heading + Math.PI) : Math.atan2(b.x - a.x, b.z - a.z); }
   return res;
 }
 /** A way through these points, with the way it goes and the metres gone at each. */
 export function wayThrough(p: readonly { x: number; z: number }[]): { x: number; z: number; heading: number; d: number }[] {
-  let d = 0; return p.map((q, i) => { const a = p[Math.max(0, i - 1)], b = p[Math.min(p.length - 1, i + 1)]; if (i) d += Math.hypot(q.x - a.x, q.z - a.z); return { x: q.x, z: q.z, heading: Math.atan2(b.x - a.x, b.z - a.z), d }; });
+  let d = 0; return p.map((q, i) => { const a = p[Math.max(0, i - 1)], b = p[Math.min(p.length - 1, i + 1)]; if (i) d += hyp(q.x - a.x, q.z - a.z); return { x: q.x, z: q.z, heading: Math.atan2(b.x - a.x, b.z - a.z), d }; });
 }
 /** The man behind and beside a wheel that rolls towards `heading`. */
 function behind(side: 1 | -1, x: number, z: number, heading: number): Spot {
@@ -143,7 +144,7 @@ export const ROLL = 1;
 /** The carrier's way with the metres gone at each point: his own or the wheel's before him, whichever has farther to go, so that he takes time for a turn. */
 function borne(p: readonly Spot[]): { x: number; z: number; heading: number; d: number }[] {
   let d = 0; const w = (q: Spot): [number, number] => [q.x + Math.sin(q.heading) * NEAR, q.z + Math.cos(q.heading) * NEAR];
-  return p.map((q, i) => { if (i) { const a = p[i - 1], u = w(a), v = w(q); d += Math.max(Math.hypot(q.x - a.x, q.z - a.z), Math.hypot(v[0] - u[0], v[1] - u[1])); } return { ...q, d }; });
+  return p.map((q, i) => { if (i) { const a = p[i - 1], u = w(a), v = w(q); d += Math.max(hyp(q.x - a.x, q.z - a.z), hyp(v[0] - u[0], v[1] - u[1])); } return { ...q, d }; });
 }
 /** Metres the wheel rolls or is carried: `roll` takes rollWay / ROLL seconds, the figure in STEPS is for the nearest wheel. */
 export const rollWay = (j: Job): number => { if (j.both) { const b = borne(j.both); return b[b.length - 1].d; } const w = way(j); return w[w.length - 1].d; };
@@ -243,7 +244,7 @@ export const BAR = { y: 0.937, z: -0.974, half: 0.018, x: 0.22, /** Farther than
  */
 export function pushedTruck(man: Spot, trucks: readonly Spot[]): Held | null {
   let t: Spot | null = null, near: number = BAR.far;
-  for (const q of trucks) { const d = Math.hypot(q.x + BAR.z * Math.sin(q.heading) - man.x, q.z + BAR.z * Math.cos(q.heading) - man.z); if (d < near) { near = d; t = q; } }
+  for (const q of trucks) { const d = hyp(q.x + BAR.z * Math.sin(q.heading) - man.x, q.z + BAR.z * Math.cos(q.heading) - man.z); if (d < near) { near = d; t = q; } }
   if (!t || Math.cos(t.heading - man.heading) < 0.5) return null;
   const h: Held = { x: t.x, y: 0, z: t.z, yaw: t.heading, on: "car", left: null, right: null }, out: V3 = [0, -0.966, 0.259], fingers: V3 = [0, 0.259, 0.966];
   const on = (x: number): Palm => palm(h, { p: [x, BAR.y - out[1] * BAR.half, BAR.z - out[2] * BAR.half], out, fingers, thick: 2 * BAR.half }, 1);

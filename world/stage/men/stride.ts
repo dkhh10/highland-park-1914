@@ -2,6 +2,7 @@
 // until it is lifted, the next print lies where his body will be, and hip and knee follow from that. Before, one recorded walk served every pace, curve and
 // load: its knees were bent by 29 degrees at mid stance (60 when pushing) where people have 5 to 10, and whoever went slowly, sideways or round a bend was held by
 // his planted foot while the recorded leg pulled ahead, until he lunged. Pure sums on his own rows, no three.js.
+import { hyp, hyp3 } from "../core/hyp";
 import type { ManPose } from "../contract";
 import type { Feet } from "./feet";
 import { manner } from "./timing";
@@ -43,7 +44,7 @@ const HASTE = 2, STEPS = 4;
 /** Where he is `d` metres on along his way, and which way he goes there (x, z, rad); the last bit of a way that ends before gives only its end. */
 const P3: [number, number, number] = [0, 0, 0];
 function along(w: Walker, d: number): typeof P3 {
-  let x = w.px, z = w.pz, a = NaN, r = d; for (const [px, pz] of w.way!) { const L = Math.hypot(px - x, pz - z); if (L < 1e-3) continue; a = Math.atan2(px - x, pz - z); if (L >= r) { x += ((px - x) * r) / L; z += ((pz - z) * r) / L; break; } r -= L; x = px; z = pz; }
+  let x = w.px, z = w.pz, a = NaN, r = d; for (const [px, pz] of w.way!) { const L = hyp(px - x, pz - z); if (L < 1e-3) continue; a = Math.atan2(px - x, pz - z); if (L >= r) { x += ((px - x) * r) / L; z += ((pz - z) * r) / L; break; } r -= L; x = px; z = pz; }
   P3[0] = x; P3[1] = z; P3[2] = a; return P3;
 }
 /** Quickest turn of a walking body (rad/s; core/agent.ts TURN). */
@@ -61,7 +62,7 @@ const O = { f: 0, y: 0, toe: 0, lift: 0 }, tilt = [0, 0], toes = [0, 0], away = 
 
 /** Sets the legs of a walking man in his rows (`o`: his first number; `tail`: his place in the hall) and his hips at the height the bearing leg gives them. Returns by how much his root was raised (m). */
 export function stride(D: Float32Array, o: number, tail: number, body: string, s: Stride, feet: Feet, w: Walker, fresh: boolean, ground: Ground): number {
-  const G = LEGS[body], kx = w.broad, ky = w.size, how = manner(w.clip), v = w.v, vl = Math.hypot(w.vx, w.vz), on = duty(v), T = v > 0.05 ? (2 * w.step) / v : 2, start = fresh || !s.on, h = w.heading;
+  const G = LEGS[body], kx = w.broad, ky = w.size, how = manner(w.clip), v = w.v, vl = hyp(w.vx, w.vz), on = duty(v), T = v > 0.05 ? (2 * w.step) / v : 2, start = fresh || !s.on, h = w.heading;
   const spin = w.dt > 0 && !start ? clamp(wrap(h - s.h) / w.dt, -4, 4) : 0; s.turn = start ? 0 : s.turn + (spin - s.turn) * Math.min(1, w.dt / 0.1); s.h = h;
   const way = vl > 0.2 ? Math.atan2(w.vx, w.vz) : h, bow = w.dt > 0 && !start ? clamp(wrap(way - s.way) / w.dt, -6, 6) : 0; s.bend = start || vl <= 0.2 ? 0 : s.bend + (bow - s.bend) * Math.min(1, w.dt / 0.05); s.way = way;
   const dx = vl > 0.05 ? w.vx / vl : Math.sin(h), dz = vl > 0.05 ? w.vz / vl : Math.cos(h), side = how.wide + 0.04 * clamp(1 - v / 0.9, 0, 1);
@@ -92,7 +93,7 @@ export function stride(D: Float32Array, o: number, tail: number, body: string, s
   for (const k of [0, 1]) { const f = F[k], q = F[1 - k], c = C[k], beside = Math.abs((f.x - w.x) * Math.cos(h) - (f.z - w.z) * Math.sin(h)) / w.size,
       /* a foot that has got too far beside him he lifts as soon as the other one stands */ flies = c >= on || f.air && c >= f.c0 || beside > 0.28 && c > 0.5 && !q.air;
     if (flies && !f.air && !q.air) { f.air = true; f.c0 = c; f.fx = f.x; f.fz = f.z; f.fy = f.y; f.fyaw = f.yaw; f.flat = f.pitch - f.more > -12 * RAD; f.late = clamp((beside - 0.2) / 0.12, 0, 1); }
-    else if (!flies && f.air && c < 0.5) { const p = land(k, 0, f, q); if (Math.hypot(p[0] - f.x, p[1] - f.z) > 0.5) { f.x = p[0]; f.z = p[1]; } f.air = false; f.more = 0; f.y = under(f); }
+    else if (!flies && f.air && c < 0.5) { const p = land(k, 0, f, q); if (hyp(p[0] - f.x, p[1] - f.z) > 0.5) { f.x = p[0]; f.z = p[1]; } f.air = false; f.more = 0; f.y = under(f); }
     let lift = 0, base = f.y, X = f.x, Z = f.z, yaw = f.yaw, pitch = curve(PITCH, c, v) * RAD;
     if (f.air) {
       const g = clamp((c - f.c0) / Math.max(0.05, 1 - f.c0), 0, 1), rest = Math.max(0, 1 - c) * T, p = land(k, rest, f, q), m = g === 0 || w.dt === 0 ? 1 : Math.min(1, w.dt / 0.07) * (1 - g * g);
@@ -101,7 +102,7 @@ export function stride(D: Float32Array, o: number, tail: number, body: string, s
       lift = CLEAR * Math.sin(Math.PI * g); if (f.flat) pitch *= ease(clamp((c - f.c0) / 0.12, 0, 1)); f.more *= Math.exp(-w.dt / 0.06);
       // short steps need no high heel
       if (pitch > 0) pitch *= clamp((dx * Math.sin(yaw) + dz * Math.cos(yaw)) * 1.3, 0, 1) * clamp(v / 0.6, 0, 1);
-      pitch *= clamp(Math.hypot(f.x - f.fx, f.z - f.fz) / (0.9 * w.size), 0.25, 1);
+      pitch *= clamp(hyp(f.x - f.fx, f.z - f.fz) / (0.9 * w.size), 0.25, 1);
       if (pitch < 0) pitch *= 1 - 0.8 * f.late; // nor does a foot that he draws in from the side roll off its toes: that would push it out still farther
     } else {
       const t = wrap(yaw - h); if (Math.abs(t) > TWIST) { const by = Math.sign(t) * TWIST - t, bl = (G.L.ball[2] - G.L.ankle[2]) * w.broad; f.x += (Math.sin(yaw) - Math.sin(yaw + by)) * bl; f.z += (Math.cos(yaw) - Math.cos(yaw + by)) * bl; f.yaw = yaw += by; X = f.x; Z = f.z; }
@@ -113,7 +114,7 @@ export function stride(D: Float32Array, o: number, tail: number, body: string, s
   }
   // hips as the clip has them, freed from his size: here a leg is as long as in the figure
   for (const k of [0, 1]) { const g = k ? G.R : G.L, r = o + (k ? LEG_BONES.R.thigh : LEG_BONES.L.thigh) * 12, p = g.hip; H[k][0] = (D[r] * p[0] + D[r + 1] * p[1] + D[r + 2] * p[2] + D[r + 3]) / kx; H[k][1] = (D[r + 4] * p[0] + D[r + 5] * p[1] + D[r + 6] * p[2] + D[r + 7]) / ky; H[k][2] = (D[r + 8] * p[0] + D[r + 9] * p[1] + D[r + 10] * p[2] + D[r + 11]) / kx; }
-  const la = Math.hypot(G.L.knee[0] - G.L.hip[0], G.L.knee[1] - G.L.hip[1], G.L.knee[2] - G.L.hip[2]), lb = Math.hypot(G.L.ankle[0] - G.L.knee[0], G.L.ankle[1] - G.L.knee[1], G.L.ankle[2] - G.L.knee[2]), long = (deg: number): number => Math.sqrt(la * la + lb * lb + 2 * la * lb * Math.cos(deg * RAD));
+  const la = hyp3(G.L.knee[0] - G.L.hip[0], G.L.knee[1] - G.L.hip[1], G.L.knee[2] - G.L.hip[2]), lb = hyp3(G.L.ankle[0] - G.L.knee[0], G.L.ankle[1] - G.L.knee[1], G.L.ankle[2] - G.L.knee[2]), long = (deg: number): number => Math.sqrt(la * la + lb * lb + 2 * la * lb * Math.cos(deg * RAD));
   const ankle = (k: number, out: number[]): void => { roll(k ? G.R : G.L, tilt[k] - F[k].more, O, away[k] / ky); toes[k] = O.toe; const a = A[k]; out[0] = (a[0] - w.x) / kx + O.f * Math.sin(a[2]); out[1] = (a[3] - w.y) / ky + BOOT + O.y; out[2] = (a[1] - w.z) / kx + O.f * Math.cos(a[2]); };
   /** Height of the root at which leg k is bent by `deg`. */
   const root = (k: number, deg: number, p: number[]): number => { const l = long(deg), a = H[k][0] - p[0], b = H[k][2] - p[2], d2 = a * a + b * b; return p[1] + Math.sqrt(Math.max(0.3, l * l - d2)) - H[k][1]; };
@@ -135,13 +136,13 @@ export function stride(D: Float32Array, o: number, tail: number, body: string, s
   }
   // round a bend his feet lie beside his way or too far behind: by so much shorter and quicker are his next steps
   let lack = 0; const wx = vl > 0.2 ? w.vx / vl : Math.sin(h), wz = vl > 0.2 ? w.vz / vl : Math.cos(h);
-  for (const k of [0, 1]) if (!F[k].air) { const c = C[k], x = F[k].x - w.x, z = F[k].z - w.z, sg = k ? -1 : 1, on_ = x * wx + z * wz, by = x * wz - z * wx - sg * side * w.broad; lack = Math.max(lack, Math.hypot(by, Math.min(0, on_ - (ahead - 2 * c) * w.step))); }
+  for (const k of [0, 1]) if (!F[k].air) { const c = C[k], x = F[k].x - w.x, z = F[k].z - w.z, sg = k ? -1 : 1, on_ = x * wx + z * wz, by = x * wz - z * wx - sg * side * w.broad; lack = Math.max(lack, hyp(by, Math.min(0, on_ - (ahead - 2 * c) * w.step))); }
   s.quick += (1 + (clamp((STEPS * w.step * s.quick) / Math.max(v, 0.3), 1, HASTE) - 1) * clamp((lack / w.size - 0.07) / 0.2, 0, 1) - s.quick) * Math.min(1, w.dt / 0.05);
   s.hips = y + mid; const rise = (y - w.y) / ky; D[tail + 1] = y; s.on = true;
   for (const k of [0, 1]) { const g = k ? G.R : G.L, B = k ? LEG_BONES.R : LEG_BONES.L, f = F[k], old = k ? feet.R : feet.L, p = P[k], hx = H[k][0], hy = H[k][1], hz = H[k][2], yaw = A[k][2], fx = Math.sin(yaw), fz = Math.cos(yaw), pitch = tilt[k] - f.more; f.pitch = tilt[k];
-    let ax = p[0] - hx, ay = p[1] - rise - hy, az = p[2] - hz; const full = Math.hypot(ax, ay, az), d = clamp(full, 0.35, long(1)); ax /= full; ay /= full; az /= full; const wx = hx + ax * d, wy = hy + ay * d, wz = hz + az * d;
+    let ax = p[0] - hx, ay = p[1] - rise - hy, az = p[2] - hz; const full = hyp3(ax, ay, az), d = clamp(full, 0.35, long(1)); ax /= full; ay /= full; az /= full; const wx = hx + ax * d, wy = hy + ay * d, wz = hz + az * d;
     // the knee goes the way between hips and foot
-    let nx = fx + Math.sin(h), nz = fz + Math.cos(h); const nl = Math.hypot(nx, nz) || 1; nx /= nl; nz /= nl; const nd = nx * ax + nz * az; let ox = nx - ax * nd, oy = -ay * nd, oz = nz - az * nd; const ol = Math.hypot(ox, oy, oz) || 1; ox /= ol; oy /= ol; oz /= ol;
+    let nx = fx + Math.sin(h), nz = fz + Math.cos(h); const nl = hyp(nx, nz) || 1; nx /= nl; nz /= nl; const nd = nx * ax + nz * az; let ox = nx - ax * nd, oy = -ay * nd, oz = nz - az * nd; const ol = hyp3(ox, oy, oz) || 1; ox /= ol; oy /= ol; oz /= ol;
     const e = (la * la + d * d - lb * lb) / (2 * d), q = Math.sqrt(Math.max(0, la * la - e * e)), ex = hx + ax * e + ox * q, ey = hy + ay * e + oy * q, ez = hz + az * e + oz * q;
     // hinge of the knee: across leg and pole, to his left
     const jx = oy * az - oz * ay, jy = oz * ax - ox * az, jz = ox * ay - oy * ax;
@@ -162,9 +163,9 @@ function rows(D: Float32Array, r: number, J: V3, x: number, y: number, z: number
 }
 /** A bone from rest points J0, J1 to p, q, its cross axis (his left in the rest pose) along the hinge j. */
 function bone(D: Float32Array, r: number, J0: V3, J1: V3, px: number, py: number, pz: number, qx: number, qy: number, qz: number, jx: number, jy: number, jz: number, kx: number, ky: number): void {
-  let ax = J1[0] - J0[0], ay = J1[1] - J0[1], az = J1[2] - J0[2]; let l = Math.hypot(ax, ay, az); ax /= l; ay /= l; az /= l; // rest frame: along the bone, x, and what is square to both
-  let bx = 1 - ax * ax, by = -ax * ay, bz = -ax * az; l = Math.hypot(bx, by, bz); bx /= l; by /= l; bz /= l; const cx = ay * bz - az * by, cy = az * bx - ax * bz, cz = ax * by - ay * bx;
-  let ux = qx - px, uy = qy - py, uz = qz - pz; l = Math.hypot(ux, uy, uz) || 1; ux /= l; uy /= l; uz /= l; const n = jx * ux + jy * uy + jz * uz; let vx = jx - ux * n, vy = jy - uy * n, vz = jz - uz * n; l = Math.hypot(vx, vy, vz) || 1; vx /= l; vy /= l; vz /= l; const wx = uy * vz - uz * vy, wy = uz * vx - ux * vz, wz = ux * vy - uy * vx;
+  let ax = J1[0] - J0[0], ay = J1[1] - J0[1], az = J1[2] - J0[2]; let l = hyp3(ax, ay, az); ax /= l; ay /= l; az /= l; // rest frame: along the bone, x, and what is square to both
+  let bx = 1 - ax * ax, by = -ax * ay, bz = -ax * az; l = hyp3(bx, by, bz); bx /= l; by /= l; bz /= l; const cx = ay * bz - az * by, cy = az * bx - ax * bz, cz = ax * by - ay * bx;
+  let ux = qx - px, uy = qy - py, uz = qz - pz; l = hyp3(ux, uy, uz) || 1; ux /= l; uy /= l; uz /= l; const n = jx * ux + jy * uy + jz * uz; let vx = jx - ux * n, vy = jy - uy * n, vz = jz - uz * n; l = hyp3(vx, vy, vz) || 1; vx /= l; vy /= l; vz /= l; const wx = uy * vz - uz * vy, wy = uz * vx - ux * vz, wz = ux * vy - uy * vx;
   R9[0] = ux * ax + vx * bx + wx * cx; R9[1] = ux * ay + vx * by + wx * cy; R9[2] = ux * az + vx * bz + wx * cz; R9[3] = uy * ax + vy * bx + wy * cx; R9[4] = uy * ay + vy * by + wy * cy; R9[5] = uy * az + vy * bz + wy * cz; R9[6] = uz * ax + vz * bx + wz * cx; R9[7] = uz * ay + vz * by + wz * cy; R9[8] = uz * az + vz * bz + wz * cz;
   rows(D, r, J0, px, py, pz, kx, ky);
 }

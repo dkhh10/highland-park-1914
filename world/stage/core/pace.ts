@@ -8,20 +8,27 @@ export interface Road {
   /** Cells a tick: the most, and what he likes best. */ most: number; like: number;
   /** What it costs to stand still at the beginning, and at the end before he is needed there (a tick); on the way it costs `rest`. */ first: number; early: number; rest: (cell: number) => number;
   /** How far he would be in another at this cell and tick (m), 0: free. */ hit: (cell: number, tick: number) => number;
+  /** Dearer ways than this are of no use to who asks: they need not be looked for. */ limit?: number;
   /** Cells a tick at most there. */ slow?: (cell: number) => number;
 }
 const INTO = 40, TOUCH = 0.2, CHANGE = 0.03, EVEN = 0.012;
+/** The tables of a search, used again by the next one (one runs at a time): made anew they were a quarter of a megabyte each time. */
+let FROM = new Uint8Array(0), COST = new Float32Array(0), NEXT = new Float32Array(0), KNOWN = new Float64Array(0), NEED = new Float64Array(0);
+const room = <T extends { length: number }>(a: T, n: number, C: new (n: number) => T): T => (a.length >= n ? a : new C(Math.ceil(n * 1.5)));
 /** Cell at every tick from `from` until he is there; null: no way in that time. What depends on the cell or the pace alone is worked out before: this loop was the longest single piece of a picture of 1913. */
 export function paced(r: Road): { cells: number[]; into: number; cost: number } | null {
-  const V = r.most + 1, n = r.n, S = n + 1, T = r.last - r.from, from = new Uint8Array(T * S * V).fill(255); let cost = new Float32Array(S * V).fill(Infinity), next = new Float32Array(S * V).fill(Infinity), lo = r.at, hi = r.at;
-  const known = new Float64Array(S), fast = Array.from({ length: S }, (_, i) => (r.slow ? r.slow(i) : r.most)), even_ = Array.from({ length: V }, (_, w) => EVEN * (w - r.like) * (w - r.like)), rest = Array.from({ length: S }, (_, i) => even_[0] + r.rest(i)), turn = Array.from({ length: V * V }, (_, i) => CHANGE * Math.abs((i % V) - Math.floor(i / V)));
+  const V = r.most + 1, n = r.n, S = n + 1, T = r.last - r.from, from = (FROM = room(FROM, T * S * V, Uint8Array)); /* read only where this search has written */ let cost = (COST = room(COST, S * V, Float32Array)).fill(Infinity, 0, S * V), next = (NEXT = room(NEXT, S * V, Float32Array)).fill(Infinity, 0, S * V), lo = r.at, hi = r.at;
+  const known = (KNOWN = room(KNOWN, S, Float64Array)), fast = Array.from({ length: S }, (_, i) => (r.slow ? r.slow(i) : r.most)), even_ = Array.from({ length: V }, (_, w) => EVEN * (w - r.like) * (w - r.like)), rest = Array.from({ length: S }, (_, i) => even_[0] + r.rest(i)), turn = Array.from({ length: V * V }, (_, i) => CHANGE * Math.abs((i % V) - Math.floor(i / V)));
+  // From cell i he needs at least so many ticks to the end, however fast he goes. Who cannot be there in time any more is not followed: he can end in no way that counts, so the answer is the same (compared over both years: tools/stage_cost.ts, D458). `limit` likewise: no part of a way costs less than nothing.
+  const need = (NEED = room(NEED, S, Float64Array)); need[n] = 0; for (let i = n - 1; i >= 0; i--) { let q = Infinity; for (let w = Math.min(fast[i], n - i); w > 0; w--) if ((i + w < n || w < 2) && need[i + w] < q) q = need[i + w]; need[i] = q + 1; }
+  if (need[r.at] > T) return null; const limit = r.limit === undefined ? Infinity : r.limit + 0.01 + Math.abs(r.limit) * 1e-4;
   if (!r.v) rest[r.at] = r.first; cost[r.at * V + Math.min(r.most, r.v)] = 0;
   for (let t = 0; t < T; t++) {
-    const k = r.from + t + 1, late = k > r.due ? r.late : 0, there = k <= r.due ? r.early : 0, row = t * S; let l2 = S, h2 = -1; known.fill(-1, lo, Math.min(S, hi + V));
+    const k = r.from + t + 1, late = k > r.due ? r.late : 0, there = k <= r.due ? r.early : 0, row = t * S, left = T - t - 1; let l2 = S, h2 = -1; known.fill(-1, lo, Math.min(S, hi + V));
     for (let i = lo; i <= hi; i++) { const top = i === n ? 0 : fast[i]; for (let v = 0; v < V; v++) {
-      const c = cost[i * V + v]; if (c === Infinity) continue;
+      const c = cost[i * V + v]; if (c === Infinity || c > limit) continue;
       for (let w = v - 2 > fast[i] ? fast[i] : Math.max(0, v - 2), e = Math.min(top, v + 1); w <= e; w++) {
-        const j = i + w; if (j > n || (j === n && w > 1)) continue; // he comes to a stand there
+        const j = i + w; if (j > n || (j === n && w > 1) || need[j] > left) continue; // he comes to a stand there
         let h = known[j]; if (h < 0) { h = Math.fround(r.hit(j, k)); known[j] = h; } const d = c + (h > 0 ? INTO * (h + TOUCH) : 0) + (j === n ? there : late + (w ? even_[w] : rest[j])) + turn[v * V + w], at = j * V + w;
         if (d < next[at]) { next[at] = d; from[(row + j) * V + w] = v; if (j < l2) l2 = j; if (j > h2) h2 = j; }
       }

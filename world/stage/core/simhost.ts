@@ -86,6 +86,11 @@ export class YearSim {
   private stood = -1; private turn = 0;
   /** What one step of the choreography costs here (ms, running mean), and what the steps of one picture may cost. Behind a held picture many seconds of the plant pass in a moment: all of them in the next picture, and it stood for 150 ms; the longer it stood, the more the one after it had to do. */
   private cost = 4; private static readonly SHARE = 14;
+  /** In fast time a picture takes only a portion of the plant's time: sixty times as fast, a picture that had stood for 100 ms was followed by one with twelve steps of the choreography, which stood for 100 ms again, and so on for seconds (measured in the story: 100 to 130 ms of script in a picture). What is
+   *  left over the next pictures make up for, but the plant is never farther behind the story than BEHIND (ms); beyond that everything goes into one picture as before. */
+  private static readonly BEHIND = 24_000;
+  /** In steps of half a second (director.ts, COARSE): what one costs here (ms, running mean), and at least three, at most six of them, by what a picture may spend on them (36 ms). Estimates. */
+  private half = 6; private get portion(): number { return 500 * Math.max(3, Math.min(6, Math.floor(36 / this.half))); }
   private reach(b: Beats): number { let t = this.t; for (let n = Math.max(3, Math.floor(YearSim.SHARE / this.cost)); n > 0; n--) t = b.after(t, "step"); return t; }
   /** The plant goes on behind a picture that stands: off the beats too it does so in portions then, and the picture waits until it is there (main.ts, lags). */
   hidden = false;
@@ -106,11 +111,12 @@ export class YearSim {
     this.take(); // first, or a request made after a drop in speed would ask for the past
     if (this.beat && this.t >= this.beat.end - 1) this.beats = null;
     if (this.beat) return this.tickOnBeats(this.beat, dtWall, speed, paused);
-    let steps = 1;
+    let steps = 1, halves = 0;
     if (!paused) {
       const was = this.t, step = this.director.finest * 1000; this.t = Math.min(this.t + Math.min(dtWall, 0.1) * speed * 1000, this.viewT + 250 * speed);
       if (this.hidden && step > 0) this.t = Math.min(this.t, was + step * Math.max(3, Math.floor(YearSim.SHARE / this.cost)));
-      steps = step > 0 ? Math.ceil((this.t - was) / step - 1e-6) : 1;
+      else if (step > 500) this.t = Math.min(this.t, was + Math.max(this.portion, this.t - was - YearSim.BEHIND));
+      steps = step > 0 ? Math.ceil((this.t - was) / step - 1e-6) : 1; halves = step > 500 ? Math.ceil((this.t - was) / 500 - 1e-6) : 0;
       const lead = Math.max(60, 40 * speed); this.skip(this.t + lead);
       if (!this.busy && (this.viewT - this.t < lead * 0.5)) {
         this.busy = true;
@@ -120,7 +126,7 @@ export class YearSim {
         });
       }
     }
-    const t0 = performance.now(), f = this.director.frame(this.t, speed, paused, dtWall); if (steps > 1) this.cost += ((performance.now() - t0) / steps - this.cost) * 0.3; return f;
+    const t0 = performance.now(), f = this.director.frame(this.t, speed, paused, dtWall), ms = performance.now() - t0; if (steps > 1) this.cost += (ms / steps - this.cost) * 0.3; if (halves > 1 && halves <= 40) this.half += (ms / halves - this.half) * 0.3; return f;
   }
   private take(): void {
     if (!this.newest) return;

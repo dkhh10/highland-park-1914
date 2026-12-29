@@ -3,6 +3,7 @@
 // Both parts stand end-on to him, on the table and over the car, and he keeps ONE hold on them all the way: one hand low at the end next to him,
 // the other over the top. In between he draws the part to his body. Sources: slide with a level table, radiators standing on it one behind
 // the other: R012 (S001 p.146). How a man held them, and every figure here: estimate.
+import { hyp } from "./core/hyp";
 import * as THREE from "three/webgpu";
 import type { CarPose, Handling } from "./contract";
 import { carMatrix } from "./cars/car";
@@ -98,7 +99,7 @@ function slip(F: Fetch, k: number): Grip {
   const p = m(A.p, B_.p); let out = n(m(A.out, B_.out)); if (F.edge) {
     const E = F.edge, a = k < 0.65 ? A.p : E, b = k < 0.65 ? E : B_.p, q = k < 0.65 ? k / 0.65 : (k - 0.65) / 0.35, w = ease((k - 0.45) / 0.4); for (let i = 0; i < 3; i++) { p[i] = a[i] + (b[i] - a[i]) * q; out[i] = A.out[i] + (B_.out[i] - A.out[i]) * w; } out = n(out);
   } else if (F.round) {
-    const [cy, cz] = F.round, a = Math.atan2(A.p[1] - cy, A.p[2] - cz), b = Math.atan2(B_.p[1] - cy, B_.p[2] - cz), w = a + wrap(b - a) * k, r = Math.hypot(A.p[1] - cy, A.p[2] - cz) * (1 - k) + Math.hypot(B_.p[1] - cy, B_.p[2] - cz) * k; p[1] = cy + r * Math.sin(w); p[2] = cz + r * Math.cos(w);
+    const [cy, cz] = F.round, a = Math.atan2(A.p[1] - cy, A.p[2] - cz), b = Math.atan2(B_.p[1] - cy, B_.p[2] - cz), w = a + wrap(b - a) * k, r = hyp(A.p[1] - cy, A.p[2] - cz) * (1 - k) + hyp(B_.p[1] - cy, B_.p[2] - cz) * k; p[1] = cy + r * Math.sin(w); p[2] = cz + r * Math.cos(w);
   }
   return { p, out, fingers: n(m(A.fingers, B_.fingers)), thick: 0 };
 }

@@ -11016,3 +11016,14 @@ Now half of the time about 30 degrees, supports 40 to 50; at the reach 45 to 60.
 ### D441: a change of pace is spread over the pictures (2026-12-28)
 
 **Cause of the hitch:** with the pace of time the step between two postures changed, and with it the grid of all men at once: each needed two new postures in the same picture. Now every man goes from the posture he is shown in to the next one, at most 7 men a picture get a new one (14 when time runs fast, where one costs a quarter), those who have waited longest first. Who has to wait stands a moment longer; his hands stay at their work (D439).
+
+### D458: the choreography costs less and gives the same (2026-12-29)
+
+**Causes, measured in node (`tools/stage_cost.ts`: choreography and men apart, time and bytes a picture).** No single culprit: rounds of the trucks, goals, steps aside and the search for a way each took their share, and 1913 threw away 17 MB a picture in fast time. Work done again: every way tried asked every other truck anew at each moment; the search followed ways that could no longer arrive; `Math.hypot` makes an object at each call; a waiting man measured the way to every man and car of the hall.
+**Changed:** `hyp.ts` (the same to the last bit as `Math.hypot`), tables used again, trucks that never come near left out first, the search drops what cannot be in time or is dearer than the way already found. Nothing is rounded or left to chance: a last bit changed sends a man elsewhere a minute later.
+**Proof:** `stage_cost.ts --compare` holds a fingerprint of all men, cars, trucks, piles and of the drawn postures against the version before, both years, six ways of running the clock. The numbers are in the message of the commit.
+
+### D459: a slow picture no longer makes the next one slow (2026-12-29)
+
+**Cause (story, `--why`):** in the sixty-fold time a picture that had stood for 100 ms was followed by one with twelve steps of the choreography, 100 to 130 ms of script, and so on for a second or more.
+**Decision:** in fast time a picture takes three to six steps (1.5 to 3 s of the plant), by what a step costs on this machine; the next ones make up for the rest, never more than 24 s of the plant, 0.4 s of the story, behind it (`simhost.ts`, estimates). Slower scenes, the steps on beats and the simulation itself are untouched. How time is cut into steps in fast time always depended on the picture rate; that is not new.

@@ -3,6 +3,7 @@
 // goes with the work and his feet follow in short steps, one after the other, whose places on the floor are fixed (a stair over the way of the line).
 // Men also stand a little apart from the drawn-up row, each in his own way.
 // Pure sums on one small record per man, no three.js. All limits and offsets are estimates.
+import { hyp } from "../core/hyp";
 import type { ManPose } from "../contract";
 import { FREE } from "../handling";
 import { CLIPS } from "./clipdata";
@@ -59,7 +60,7 @@ export interface Post { at: { x: number; z: number } | null; h: number | null; /
 /** Beside the row, but never ahead of it: before him lies what he waits for, and with 0.24 m ahead a wheel stood inside his apron (F117). */
 export function scatter(n: number, heading: number): [number, number] {
   const x = 0.17 * both(n, 1), z = 0.17 * both(n, 2), c = Math.cos(heading), q = Math.sin(heading), a = x * q + z * c, b = -Math.abs(a) - 0.06 - a, X = x + b * q, Z = z + b * c;   // 6 cm: the clips have his hips and feet so far ahead of the place
-  const d = Math.hypot(X, Z), k = d > APART_MAX ? APART_MAX / d : 1; return [X * k, Z * k];
+  const d = hyp(X, Z), k = d > APART_MAX ? APART_MAX / d : 1; return [X * k, Z * k];
 }
 /** Where the feet belong for facing h: under the work, or beside the drawn-up place. */
 function place(s: Stance, p: Pose, clip: ClipName, n: number, h: number, to: Post | null): [number, number] {
@@ -68,7 +69,7 @@ function place(s: Stance, p: Pose, clip: ClipName, n: number, h: number, to: Pos
   if (p.action === "work" && p.target && CLIPS[clip].hand) { const c = Math.cos(h), q = Math.sin(h), [a, , b] = s.hand; x = p.target[0] - (c * a + q * b) - p.x; z = p.target[2] - (c * b - q * a) - p.z; }
   else if (to?.off) return [p.x + to.off[0], p.z + to.off[1]];
   else [x, z] = scatter(n, p.heading);
-  const d = Math.hypot(x, z), k = d > APART_MAX ? APART_MAX / d : 1; return [p.x + x * k, p.z + z * k];
+  const d = hyp(x, z), k = d > APART_MAX ? APART_MAX / d : 1; return [p.x + x * k, p.z + z * k];
 }
 
 /** Share of the way still to go when `r` of `dur` seconds are left. */
@@ -81,7 +82,7 @@ function stair(q: number, way: number, off: number, long: number): [number, numb
 const UP = 0.045;
 /** Footprints for the place x, z: under the man when it rests, on the stair when it moves. The feet go half a tread apart, so one of them always stands. */
 function prints(s: Stance, n: number, x: number, z: number): void {
-  const v = Math.hypot(s.vx, s.vz), long = Math.max(WAY, Math.min(TREAD / 2, v * 0.5)), own = TREAD * spread(n, 6);
+  const v = hyp(s.vx, s.vz), long = Math.max(WAY, Math.min(TREAD / 2, v * 0.5)), own = TREAD * spread(n, 6);
   for (const k of ["L", "R"] as const) {
     const f = s.print[k], o = own + (k === "R" ? TREAD / 2 : 0); f.x = f.z = f.up = 0;
     if (s.go.x) { const [d, u] = stair(x, s.go.x, o, long); f.x = d; if (u > 0) f.up = UP * Math.sin(Math.PI * u); }
@@ -101,24 +102,24 @@ const FIRM = 9, PULL = 5, WIDE = 0.2, CATCH = 0.5;
 const SOON = 0.18;
 /** Which way (rad) somebody goes `d` metres on along his way; NaN: his way ends before. */
 export function onWay(x: number, z: number, way: NonNullable<ManPose["way"]>, d: number): number {
-  for (const [px, pz] of way) { const L = Math.hypot(px - x, pz - z); if (L < 1e-3) continue; if (L >= d) return Math.atan2(px - x, pz - z); d -= L; x = px; z = pz; } return NaN;
+  for (const [px, pz] of way) { const L = hyp(px - x, pz - z); if (L < 1e-3) continue; if (L >= d) return Math.atan2(px - x, pz - z); d -= L; x = px; z = pz; } return NaN;
 }
 function glide(s: Stance, p: Pose, dt: number): void {
   if (dt <= 0) return; const vx = (p.x - s.wx) / dt, vz = (p.z - s.wz) / dt; let wx = vx, wz = vz;
   // he sees the bend before him and leans into it: half of what he gives goes to the inside, half to the outside
-  if (p.way?.length) { const v = Math.min(2.3, Math.hypot(vx, vz)), a = onWay(p.x, p.z, p.way, 0.02), b = onWay(p.x, p.z, p.way, SOON * v); if (a === a && b === b) { wx += v * (Math.sin(b) - Math.sin(a)); wz += v * (Math.cos(b) - Math.cos(a)); } }
+  if (p.way?.length) { const v = Math.min(2.3, hyp(vx, vz)), a = onWay(p.x, p.z, p.way, 0.02), b = onWay(p.x, p.z, p.way, SOON * v); if (a === a && b === b) { wx += v * (Math.sin(b) - Math.sin(a)); wz += v * (Math.cos(b) - Math.cos(a)); } }
   // pace of his own against that of the choreography; it pulls him back to his place
-  let ax = 2 * FIRM * (wx - s.ux) - FIRM * FIRM * s.gx, az = 2 * FIRM * (wz - s.uz) - FIRM * FIRM * s.gz; const a = Math.hypot(ax, az), k = a > PULL ? PULL / a : 1; ax *= k; az *= k; const had = Math.hypot(s.ux, s.uz); s.ux += ax * dt; s.uz += az * dt;
+  let ax = 2 * FIRM * (wx - s.ux) - FIRM * FIRM * s.gx, az = 2 * FIRM * (wz - s.uz) - FIRM * FIRM * s.gz; const a = hyp(ax, az), k = a > PULL ? PULL / a : 1; ax *= k; az *= k; const had = hyp(s.ux, s.uz); s.ux += ax * dt; s.uz += az * dt;
   // what he has swung out he makes up in his stride: held at WIDE he was whipped round his place, at 3 m/s when his way was already ending
-  const most = Math.max(had - PULL * dt, Math.hypot(vx, vz) + CATCH), calm = (): void => { const u = Math.hypot(s.ux, s.uz); if (u > most) { s.ux *= most / u; s.uz *= most / u; } }; calm();
+  const most = Math.max(had - PULL * dt, hyp(vx, vz) + CATCH), calm = (): void => { const u = hyp(s.ux, s.uz); if (u > most) { s.ux *= most / u; s.uz *= most / u; } }; calm();
   s.gx += (s.ux - vx) * dt; s.gz += (s.uz - vz) * dt;
-  const d = Math.hypot(s.gx, s.gz); if (d > WIDE) { const q = WIDE / d; s.gx *= q; s.gz *= q; const nx = s.gx / WIDE, nz = s.gz / WIDE, out = (s.ux - vx) * nx + (s.uz - vz) * nz; if (out > 0) { s.ux -= out * nx; s.uz -= out * nz; calm(); } }
+  const d = hyp(s.gx, s.gz); if (d > WIDE) { const q = WIDE / d; s.gx *= q; s.gz *= q; const nx = s.gx / WIDE, nz = s.gz / WIDE, out = (s.ux - vx) * nx + (s.uz - vz) * nz; if (out > 0) { s.ux -= out * nx; s.uz -= out * nz; calm(); } }
   s.wx = p.x; s.wz = p.z;
 }
 
 /** Moves the stance on by dt seconds of wall clock (0 when paused). `size` = his height against the figure, `wide` = his breadth against his height. */
 export function stand(s: Stance, p: Pose, clip: ClipName, n: number, dt: number, size: number, wide = 1, to: Post | null = null): Stance {
-  const gone = Math.hypot(p.x - s.px, p.z - s.pz), walks = CLIPS[clip].speed > 0, tied = bound(p), works = p.action === "work" && !tied && !walks, hand = CLIPS[clip].hand, fresh = !s.set || gone > 1.2;
+  const gone = hyp(p.x - s.px, p.z - s.pz), walks = CLIPS[clip].speed > 0, tied = bound(p), works = p.action === "work" && !tied && !walks, hand = CLIPS[clip].hand, fresh = !s.set || gone > 1.2;
   // who has just come into the picture, or has jumped with the clock, has no way behind him: counted from there it gave thousands of metres a second, and for a second he faced wherever that pointed
   if (fresh) { s.vx = s.vz = 0; }
   else if (dt > 0) { const k = Math.min(1, dt / (walks ? 0.12 : 0.4)); s.vx += ((p.x - s.px) / dt - s.vx) * k; s.vz += ((p.z - s.pz) / dt - s.vz) * k; }
@@ -126,13 +127,13 @@ export function stand(s: Stance, p: Pose, clip: ClipName, n: number, dt: number,
   const mz = !walks && (p.speed ?? 0) > RESTS ? (fresh || !s.stands || Math.abs(p.z - s.pz) < 0.2 * RESTS * dt ? -1 : Math.sign(p.z - s.pz)) : 0, mx = mz && !fresh && s.stands && Math.abs(p.x - s.px) > 0.02 * dt ? Math.sign(p.x - s.px) : 0, other = !!mz !== !!s.go.z || !!mx !== !!s.go.x; s.go.z = mz; s.go.x = mx;
   s.px = p.x; s.pz = p.z; const own = tied && STEPS_ITSELF.test(clip) && !/^(reach|grip)$/.test(p.handling?.phase ?? ""), goes = own && s.own; if (!goes) s.carried = own && !fresh && (BEFORE.test(s.clip) || s.clip === clip); s.own = own; if (s.carried) s.go.x = s.go.z = 0;
   let up = 0; if (hand && !walks) { // the clip has its work at one height; the arms make up the difference to the work he really has
-    const [sy, sz] = pivotOf(clip), b = hand[2] - sz, a = hand[1] - sy, r = Math.hypot(a, b), at = Math.atan2(a, b); if ((works || p.handling) && p.target) up = Math.max(-LIFT, Math.min(LIFT, Math.asin(Math.max(-1, Math.min(1, ((p.target[1] - p.y) / size - sy) / r))) - at));
+    const [sy, sz] = pivotOf(clip), b = hand[2] - sz, a = hand[1] - sy, r = hyp(a, b), at = Math.atan2(a, b); if ((works || p.handling) && p.target) up = Math.max(-LIFT, Math.min(LIFT, Math.asin(Math.max(-1, Math.min(1, ((p.target[1] - p.y) / size - sy) / r))) - at));
     s.hand[0] = hand[0] * size * wide; s.hand[1] = (sy + r * Math.sin(at + up)) * size; s.hand[2] = (sz + r * Math.cos(at + up)) * size * wide;
   } else if (PUSHING[clip]) {
-    const [sy, sz] = pivotOf(clip), a = PUSH_HAND[0] - sy, b = PUSH_HAND[1] - sz; up = Math.max(-LIFT, Math.min(LIFT, Math.asin(Math.max(-1, Math.min(1, (BAR / size - sy) / Math.hypot(a, b)))) - Math.atan2(a, b)));
+    const [sy, sz] = pivotOf(clip), a = PUSH_HAND[0] - sy, b = PUSH_HAND[1] - sz; up = Math.max(-LIFT, Math.min(LIFT, Math.asin(Math.max(-1, Math.min(1, (BAR / size - sy) / hyp(a, b)))) - Math.atan2(a, b)));
   }
   // who walks freely looks where he goes, not where the plan already has him facing; else his feet would slide sideways
-  const v2 = Math.hypot(s.vx, s.vz), off = walks && !tied && v2 > 0.35 ? wrap(Math.atan2(s.vx, s.vz) - p.heading) : 0;
+  const v2 = hyp(s.vx, s.vz), off = walks && !tied && v2 > 0.35 ? wrap(Math.atan2(s.vx, s.vz) - p.heading) : 0;
   // coming to his place he turns to the work while he still walks: seen by the choreography's facing leaving his way
   const from = wrap(p.heading - s.ph); s.ph = p.heading;
   if (off === 0 || Math.abs(off) < 0.12) s.arrive = 0; else if (s.set && dt > 0 && Math.abs(from) > 0.6 * dt && from * off < 0) s.arrive = Math.min(1, s.arrive + dt / 0.12);
@@ -144,7 +145,7 @@ export function stand(s: Stance, p: Pose, clip: ClipName, n: number, dt: number,
   // no quicker than a man can turn, whatever the choreography says
   const face = (): void => { const e = wrap(want - s.h), most = (tied && walks ? FOLLOW : TURN) * dt; s.h += Math.abs(e) < most ? e : Math.sign(e) * most; };
   // a new stand begins when he has come, when he takes other work or lets go, and as long as his place is still moved about under him
-  const rx = X - p.x, rz = Z - p.z, was = s.left, anew = rests && !s.carried && !goes && dt > 0 && (!s.stands || s.clip !== clip || s.tied !== tied || Math.hypot(rx - s.rx, rz - s.rz) > 0.1 * dt + 0.002 || Math.abs(wrap(want - s.rh)) > 0.25 * dt + 0.002 || s.left === 0 && other);
+  const rx = X - p.x, rz = Z - p.z, was = s.left, anew = rests && !s.carried && !goes && dt > 0 && (!s.stands || s.clip !== clip || s.tied !== tied || hyp(rx - s.rx, rz - s.rz) > 0.1 * dt + 0.002 || Math.abs(wrap(want - s.rh)) > 0.25 * dt + 0.002 || s.left === 0 && other);
   if (anew) {
     if (tied) { s.eh = wrap(s.h - want); s.ex = s.ez = 0; } else { s.ex = s.x + (p.x - (s.lastX ?? p.x)) - X; s.ez = s.z + (p.z - (s.lastZ ?? p.z)) - Z; s.eh = wrap(s.h - want); }
     s.el = s.lift - up; const t = Math.abs(s.eh); s.halves = 2 + 2 * Math.floor(t / 1.2); s.dur = Math.max(ARRIVE, (1.25 * t) / TURN); if (!was) s.foot = s.air ? s.air - 1 : s.eh > 0 ? 1 : 0; s.left = s.dur; s.clip = clip;
@@ -157,7 +158,7 @@ export function stand(s: Stance, p: Pose, clip: ClipName, n: number, dt: number,
   if (tied) { // exactly where the choreography has him; what was left of his own place and facing goes in the first steps
     if (!s.tied) { s.x0 = s.x - p.x; s.z0 = s.z - p.z; }
     // his own pace included no quicker than 2.2 m/s; who walks on with it takes up to half a second for a quarter of a metre
-    const l = Math.hypot(s.x0, s.z0), off_ = Math.min(Math.max(l * (1 - Math.exp(-dt / 0.12)), 0.3 * dt), Math.max(0.65 * dt, 2.2 * dt - gone)), k = l > 0.002 ? Math.max(0, 1 - off_ / l) : 0; s.x0 *= k; s.z0 *= k;
+    const l = hyp(s.x0, s.z0), off_ = Math.min(Math.max(l * (1 - Math.exp(-dt / 0.12)), 0.3 * dt), Math.max(0.65 * dt, 2.2 * dt - gone)), k = l > 0.002 ? Math.max(0, 1 - off_ / l) : 0; s.x0 *= k; s.z0 *= k;
     s.x = p.x + s.x0; s.z = p.z + s.z0; face(); s.ex = s.x0; s.ez = s.z0; s.eh = wrap(s.h - want); s.walked = walks; s.tied = true;
   } else if (walks) {
     if (s.tied) s.walked = false; s.tied = false;
@@ -166,7 +167,7 @@ export function stand(s: Stance, p: Pose, clip: ClipName, n: number, dt: number,
     face(); s.walked = true;
   } else {
     s.tied = s.walked = false; s.x = X + s.ex; s.z = Z + s.ez; s.h = want + s.eh;
-    if (s.left > 0 && (s.halves > 2 || Math.hypot(s.ex, s.ez) / share(s.left, s.dur) > 0.3)) s.step = 1 - s.left / s.dur;
+    if (s.left > 0 && (s.halves > 2 || hyp(s.ex, s.ez) / share(s.left, s.dur) > 0.3)) s.step = 1 - s.left / s.dur;
   }
   if (dt > 0) s.cut = false; s.stands = rests; s.lastX = p.x; s.lastZ = p.z; if (rests) { prints(s, n, X, Z); swings(s); } return s;
 }

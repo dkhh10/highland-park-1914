@@ -1,5 +1,6 @@
 // 1913: what stands or goes inside the visitor's own finished car, or inside the two men who push it, while it is taken out through the window aisle (F149, D305). Outlines from above, read off the
 // drawn frame and off nothing else: the car its frame and four wheels (way.ts), a truck its deck, wider and longer by what lies on it, a man an upright. The cut in the way out is chosen by it (follow.ts, away.ts).
+import { hyp } from "./hyp";
 import type { ManPose, StageFrame } from "../contract";
 import { carRects } from "./way";
 
@@ -18,9 +19,9 @@ const pushes = (m: ManPose, unit: number): boolean => m.handling?.part === "car"
 /** How deep the deepest thing lies in the car or in its two men (m), and what it is; `deep` below zero: so far off is the nearest one, at least. */
 export function foul(f: StageFrame, unit: number): { deep: number; what: string } {
   const c = f.cars.find((q) => q.id === unit), out = { deep: -Infinity, what: "" }; if (!c) return out;
-  const rects = carRects(c.x, c.z, c.heading), men = f.men.filter((m) => pushes(m, unit)), near = (q: { x: number; z: number }): boolean => Math.hypot(q.x - c.x, q.z - c.z) < 6, note = (deep: number, what: string): void => { if (deep > out.deep) { out.deep = deep; out.what = what; } };
+  const rects = carRects(c.x, c.z, c.heading), men = f.men.filter((m) => pushes(m, unit)), near = (q: { x: number; z: number }): boolean => hyp(q.x - c.x, q.z - c.z) < 6, note = (deep: number, what: string): void => { if (deep > out.deep) { out.deep = deep; out.what = what; } };
   for (const q of f.trucks) { if (!near(q)) continue; const t = { x: q.x, z: q.z, h: q.heading, ...(q.load ? LOADED : DECK) }; for (const r of rects) note(into(r, t), q.id); for (const m of men) note(inside(t, m.x, m.z), q.id); }
-  for (const m of f.men) { if (men.includes(m) || !near(m)) continue; for (const r of rects) note(inside(r, m.x, m.z), m.id); for (const p of men) note(2 * MAN - Math.hypot(p.x - m.x, p.z - m.z), m.id); }
+  for (const m of f.men) { if (men.includes(m) || !near(m)) continue; for (const r of rects) note(inside(r, m.x, m.z), m.id); for (const p of men) note(2 * MAN - hyp(p.x - m.x, p.z - m.z), m.id); }
   for (const q of f.cars) if (q !== c && near(q)) for (const r of carRects(q.x, q.z, q.heading)) { for (const o of rects) note(into(o, r), `car ${q.id}`); for (const m of men) note(inside(r, m.x, m.z), `car ${q.id}`); }
   return out;
 }

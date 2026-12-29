@@ -1,6 +1,7 @@
 // Which clip a man plays and where in it he is: a pure function of his pose, the year and the time, with no state
 // and no three.js, so that picture and sound can never disagree. The blows inside a clip are in
 // assets/stage/men/hits.json (docs/showpiece/men_format.md, section 6).
+import { hyp } from "../core/hyp";
 import type { Handling, ManPose, Year } from "../contract";
 import { CLIPS, type ClipName } from "./clipdata";
 
@@ -215,7 +216,7 @@ export const widthOf = (n: number): number => 0.93 + 0.08 * (spread(n, 2) + spre
 /** A man who carries his end of a long part faces it and steps sideways: how much of his way lies across his facing (-1 to his right, 1 to his left), eased so that he does not change feet at every turn. Nobody sidesteps faster than 0.9 m/s; the few steps of a crew in step at a heavy part may go at up to 1.7 (estimate). */
 export interface Side { across: number; on: boolean; /** +1 ahead, -1 backwards: one end of a long load goes backwards */ along?: number }
 export function aside(s: Side, clip: ClipName, dx: number, dz: number, heading: number, dt: number): ClipName {
-  const way = Math.hypot(dx, dz); if (clip !== "carry" && clip !== "crew_walk") { s.across = s.along = 0; s.on = false; return clip; }
+  const way = hyp(dx, dz); if (clip !== "carry" && clip !== "crew_walk") { s.across = s.along = 0; s.on = false; return clip; }
   if (way > 1e-4) s.across += ((dx * Math.cos(heading) - dz * Math.sin(heading)) / way - s.across) * Math.min(1, dt / 0.15);
   if (way > 1e-4) s.along = (s.along ?? 0) + ((dx * Math.sin(heading) + dz * Math.cos(heading)) / way - (s.along ?? 0)) * Math.min(1, dt / 0.15);
   const a = Math.abs(s.across); s.on = a > (s.on ? 0.65 : clip === "crew_walk" ? 0.92 : 0.8) && way < (clip === "crew_walk" ? 1.7 : 0.9) * Math.max(dt, 1e-3); return !s.on ? clip : clip === "crew_walk" ? "crew_side" : "carry_side";
@@ -223,9 +224,9 @@ export function aside(s: Side, clip: ClipName, dx: number, dz: number, heading: 
 /** Short steps back or to the side with empty hands while he waits or works (F53): he keeps his face to the work and moves his feet, he does not turn into the way and walk off. True while he does; the stance then makes the steps. Way and facing more than 0.7 rad apart, no faster than 0.6 m/s (core's rule), with a margin so that it does not flicker. */
 export interface Shuffle { on: boolean; x: number; z: number }
 export function shuffles(s: Shuffle, p: Pick<TimedPose, "action" | "carrying" | "speed" | "op"> & { handling?: unknown }, dx: number, dz: number, heading: number, dt: number): boolean {
-  const way = Math.hypot(dx, dz); if (p.action !== "wait" && p.action !== "work" || p.carrying || p.handling || p.op === "stage.drive" || p.speed <= STILL || p.speed > (s.on ? 0.75 : 0.62) || way > 0.8 * Math.max(dt, 0.02)) { s.on = false; s.x = s.z = 0; return false; }
+  const way = hyp(dx, dz); if (p.action !== "wait" && p.action !== "work" || p.carrying || p.handling || p.op === "stage.drive" || p.speed <= STILL || p.speed > (s.on ? 0.75 : 0.62) || way > 0.8 * Math.max(dt, 0.02)) { s.on = false; s.x = s.z = 0; return false; }
   if (way > 1e-4) { const k = s.x || s.z ? Math.min(1, dt / 0.1) : 1; s.x += (dx / way - s.x) * k; s.z += (dz / way - s.z) * k; }
-  const l = Math.hypot(s.x, s.z); return (s.on = l > 0.2 && (s.x * Math.sin(heading) + s.z * Math.cos(heading)) / l < Math.cos(s.on ? 0.5 : 0.7));
+  const l = hyp(s.x, s.z); return (s.on = l > 0.2 && (s.x * Math.sin(heading) + s.z * Math.cos(heading)) / l < Math.cos(s.on ? 0.5 : 0.7));
 }
 /** Where a man is in his walking clip. Whoever wants to know (picture, footsteps) keeps one of these per man and calls `walk` on every frame for every man; equal frames give equal steps. `back` = -1 runs the clip backwards (sidestep to the right). */
 export interface Gait { clip: ClipName | ""; phase: number; x: number; z: number; /** Facing in the last frame. */ h?: number; /** Share of a round of the legs, always going on: 0 = he stands on the left foot and the right one passes it (stride.ts); and the length of a step now (m). */ u?: number; step?: number; /** Quicker, shorter steps round a bend (stride.ts; 1: none). */ quick?: number }
@@ -257,7 +258,7 @@ const LIFTS = 0.375;
 const MOST_STEPS = 4.5;
 /** Moves a gait on by the way really gone. `dt` = seconds of wall clock of the frame (StageFrame.dt), 0 when paused. Returns the clip of this frame. */
 export function walk(g: Gait, p: TimedPose & { x: number; z: number; heading?: number }, clip: ClipName, dt: number, speed: number, back = 1): Gait {
-  const n = numberOf(p.id), dx = p.x - g.x, dz = p.z - g.z, way = Math.hypot(dx, dz), h = p.heading ?? g.h ?? 0, to = PASS[clip], size = sizeOf(n) * widthOf(n);
+  const n = numberOf(p.id), dx = p.x - g.x, dz = p.z - g.z, way = hyp(dx, dz), h = p.heading ?? g.h ?? 0, to = PASS[clip], size = sizeOf(n) * widthOf(n);
   if (g.clip !== clip) {
     // who sets off lifts the foot on the side he goes to, or the one of his lot; who goes over into another gait keeps his step
     if (to === undefined) g.phase = frac(0.61 * n); else if (g.u === undefined || PASS[g.clip as ClipName] === undefined) { const s = way > 1e-4 ? (dx * Math.cos(h) - dz * Math.sin(h)) / way : 0; g.u = (Math.abs(s) > 0.35 ? s < 0 : (n & 1) === 1) ? LIFTS + 0.5 : LIFTS; }

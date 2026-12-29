@@ -1,4 +1,5 @@
 // A waiting man turns his head to what he looks at (waits.ts): after the clip has set his bones, neck and head are turned on, each its share. Works on his own rows only, no three.js.
+import { hyp } from "../core/hyp";
 import { ARM_BONES, ARMS, NECK, NECK_BONES } from "./palm";
 import { add, at, move, qmul, sub, turn, type Q } from "./reach";
 
@@ -17,7 +18,7 @@ const wrap = (a: number): number => a - 2 * Math.PI * Math.round(a / (2 * Math.P
 
 /** Moves the gaze on by dt; `to` = what he looks at (m, world), null = ahead. `eye`: height of his eyes. The steps are exact, so the rate of the pictures does not show. */
 export function follow(g: Gaze, to: readonly [number, number, number] | null, x: number, z: number, eye: number, h: number, dt: number, fresh: boolean): void {
-  let yaw = 0, pitch = 0; if (to) { const dx = to[0] - x, dz = to[2] - z, side = wrap(Math.atan2(dx, dz) - h); yaw = Math.max(-SIDE, Math.min(SIDE, side)); pitch = Math.max(-UP, Math.min(DOWN, 0.75 * Math.atan2(eye - to[1], Math.hypot(dx, dz)))); if (Math.abs(side) > 2.5) yaw = pitch = 0; }
+  let yaw = 0, pitch = 0; if (to) { const dx = to[0] - x, dz = to[2] - z, side = wrap(Math.atan2(dx, dz) - h); yaw = Math.max(-SIDE, Math.min(SIDE, side)); pitch = Math.max(-UP, Math.min(DOWN, 0.75 * Math.atan2(eye - to[1], hyp(dx, dz)))); if (Math.abs(side) > 2.5) yaw = pitch = 0; }
   if (Math.abs(yaw - g.was) > 0.25) { g.since = 0; g.was = yaw; } else g.since += dt;
   const k = fresh ? 1 : 1 - Math.exp(-dt / TAU); g.yaw += (yaw - g.yaw) * k; g.pitch += (pitch - g.pitch) * k; if (Math.abs(g.yaw) + Math.abs(g.pitch) < 1e-3 && !to) g.yaw = g.pitch = 0;
   g.eye = Math.max(-EYES, Math.min(EYES, yaw - g.yaw)); g.dip = Math.max(-0.3, Math.min(EYES, pitch - g.pitch));
@@ -42,8 +43,8 @@ export function glance(n: number, t: number, p: { id: string; x: number; y: numb
   const every = 8 + 7 * noise(n, 1), k = Math.floor(t / every + noise(n, 2)), at = frac(t / every + noise(n, 2)) * every, from = 1 + (every - 4) * noise(n, k + 3), long = 0.8 + 0.8 * noise(n, k + 4); if (at < from || at > from + long) return null;
   const side = (x: number, z: number): number => wrap(Math.atan2(x - p.x, z - p.z) - p.heading), him = wrap(Math.atan2(eye.x - p.x, eye.z - p.z) - p.heading), free = (x: number, z: number): boolean => { const s = side(x, z); return Math.abs(s) < 1.35 && Math.abs(wrap(s - him)) > 0.3; };
   let best: readonly [number, number, number] | null = null, d = 6;
-  if (noise(n, k + 5) < 0.6) for (const q of men) { if (q.id === p.id) continue; const e = Math.hypot(q.x - p.x, q.z - p.z); if (e > 0.6 && e < d && free(q.x, q.z)) { d = e; best = [q.x, q.y + 1.5, q.z]; } }
-  if (!best) { d = 9; for (const c of cars) { const e = Math.hypot(c.x - p.x, c.z - p.z); if (e > 1.6 && e < d && free(c.x, c.z)) { d = e; best = [c.x, 0.9, c.z]; } } }
+  if (noise(n, k + 5) < 0.6) for (const q of men) { if (q.id === p.id) continue; const e = hyp(q.x - p.x, q.z - p.z); if (e > 0.6 && e < d && free(q.x, q.z)) { d = e; best = [q.x, q.y + 1.5, q.z]; } }
+  if (!best) { d = 9; for (const c of cars) { const e = hyp(c.x - p.x, c.z - p.z); if (e > 1.6 && e < d && free(c.x, c.z)) { d = e; best = [c.x, 0.9, c.z]; } } }
   return best;
 }
 /** How far his eyes go (rad): beside, up, down. Estimates. */
@@ -56,7 +57,7 @@ export function eyes(D: Float32Array, rows: number, body: string, g: Gaze, place
   const h = rows + NECK_BONES[2] * 12, J = NECK[body][2], e = at(D, h, [J[0] + EYE[0], J[1] + EYE[1], J[2] + EYE[2]]); let x = 0, y = 0, ok = 0;
   if (to) {
     const p = to === "hands" ? at(D, rows + ARM_BONES.R.hand * 12, ARMS[body].R.palm) : ([to[0] - place.x, to[1] - place.y, to[2] - place.z] as const), d = sub(p as any, e), own = [0, 1, 2].map((c) => D[h + c] * d[0] + D[h + 4 + c] * d[1] + D[h + 8 + c] * d[2]);
-    const a = Math.atan2(own[0], own[2]), b = Math.atan2(-own[1], Math.hypot(own[0], own[2])); if (Math.abs(a) < 1.2 && b < 1.3) { x = Math.max(-REACH.side, Math.min(REACH.side, a)); y = Math.max(-REACH.up, Math.min(REACH.down, b)); ok = 1; }
+    const a = Math.atan2(own[0], own[2]), b = Math.atan2(-own[1], hyp(own[0], own[2])); if (Math.abs(a) < 1.2 && b < 1.3) { x = Math.max(-REACH.side, Math.min(REACH.side, a)); y = Math.max(-REACH.up, Math.min(REACH.down, b)); ok = 1; }
   }
   const k = fresh ? 1 : 1 - Math.exp(-dt / 0.03); g.sees += (ok - g.sees) * k; if (ok) { g.sx += (x - g.sx) * k; g.sy += (y - g.sy) * k; }
 }
