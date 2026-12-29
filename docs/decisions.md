@@ -11251,6 +11251,22 @@ Settled: the photograph S446 is not followed for the weather or the clothes. The
 
 Breath rises from the nearer men (`estimate`; at 22 to 30 F it shows). Falling flakes were tried and left out: at this size they looked like faults. No police, no hose (that was 12 January, S434), no pushing: S444 has about 50 police and "a shoving mob" by 6; the scene shows only the waiting.
 
+### D518: the kitchen table is imagined, and says so (2026-12-29)
+
+The letter (S437) says that he came home, threw himself down and would not eat his supper. No picture of that kitchen exists. The room is therefore our own, and its things are only such as a Detroit worker's home of January 1914 could have had. From sources: boards, plank floor, slatted chair and a coat within reach (S450, a kitchen of a Ford employee, though one photographed as undesirable); oilcloth, stew, bread, coffee and the pail in which a man carries his meal (S451, Homestead, not Detroit); kerosene lamp, patterned oilcloth and thick plates to be bought in 1912 (S452). `estimate`, all of it: every size and place, the blue check, that they had lamp oil and not gas, the food on this evening, frost on the window, the dark door. The note on sources of the film must say that the kitchen is imagined.
+
+### D519: a picture thrown on shapes, not a lit scene (2026-12-29)
+
+It is a still life with an eye that hardly moves. Cycles makes the picture once per state, and the page throws it from the same eye on the shapes of the things; what stands on the table is a layer of its own, so that what it hides can be seen when the eye moves. That gives soft shadows, glass and light from the walls at the cost of a picture. The price: the eye may move only some centimetres (at present 9 cm forward), highlights do not wander, and nobody can walk in this room. If a visitor should ever enter it, it must be built anew. Steam, the trembling of the lamp and grain are made live.
+
+### D520: which picture (2026-12-29)
+
+Two were tried. A: from across the table over the full plate to his empty chair, with his cap on its post and his jacket over its back. B: from behind the chair, from above, into the room. A was built: chair, cap and jacket stand where a man would be, the plate is before them, and the front of the table is dark, where text can stand. In B the plate is small and one sees a room, not an absence. The jacket was let fall over the chair by a small cloth simulation of our own, since Blender's crumpled it; its lapels came out torn twice and are left out.
+
+### D521: how it is lit in time (2026-12-29)
+
+One lamp leads; a little night light comes from the window. Opening: the lamp is turned up in 1.4 s, and full light then holds for as long as the voice needs. End: the same table later, the lamp low, the fat on the stew white, no steam; at 8.3 s the lamp goes down, then the window. That somebody turns the lamp down is told by nobody and shown to nobody; it is our way into the dark.
+
 ### D530: a scene in a place of its own (2026-12-29)
 
 The supper table and the gate are not the hall. `story/aside.ts`: a module gives `ready(pipe)`, `picture(pipe, camera, s, dt)` and `leave(pipe)`, a function of the scene's second alone. They are loaded behind the title; the plant rests while one is shown; voice, words and the dark stay with the story. One that is missing leaves its scene dark, and the story goes on.

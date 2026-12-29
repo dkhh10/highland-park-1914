@@ -114,3 +114,16 @@ Not shipped, used while making the files: misaki (Apache-2.0), kokoro-onnx (MIT)
 Each voice of ours is a mean of two of the model's voices (`tools/voice/voices.json`), so it is nobody's in particular. The model page
 states that it was trained on public-domain and permissively licensed audio and on synthetic speech of closed commercial systems, without
 "custom voice clones". It does not say what any single voice was made from: whether one of them resembles somebody cannot be read off the page.
+
+## Kitchen table (`assets/stage/table/`)
+
+The files shipped are pictures rendered by ourselves and the outlines of the things in them; all else in the room is modelled by `world/stage/table/blender/`.
+
+| Part | Author | Licence | Link |
+|---|---|---|---|
+| Poly Haven model painted_wooden_chair_02 (chair) | Kirill Sannikov | CC0 1.0 | https://polyhaven.com/a/painted_wooden_chair_02 |
+| Poly Haven model hamburger_buns (made larger and cut: the loaf) | Alexander Shulha | CC0 1.0 | https://polyhaven.com/a/hamburger_buns |
+| Poly Haven texture painted_plaster_wall | Amal Kumar | CC0 1.0 | https://polyhaven.com/a/painted_plaster_wall |
+| Poly Haven texture wood_floor_worn | Dimitrios Savva | CC0 1.0 | https://polyhaven.com/a/wood_floor_worn |
+| Poly Haven texture kitchen_wood | Rob Tuytel | CC0 1.0 | https://polyhaven.com/a/kitchen_wood |
+| Poly Haven texture poly_wool_herringbone | colormass, Rico Cilliers | CC0 1.0 | https://polyhaven.com/a/poly_wool_herringbone |

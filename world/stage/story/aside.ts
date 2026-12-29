@@ -16,6 +16,8 @@ export interface Aside {
 }
 /** Each as a chunk of its own. As long as one is missing its scene shows what the scene itself says: the dark. */
 export const ASIDES: Partial<Record<AsideId, (url: (path: string) => string) => Promise<Aside>>> = {
+  table: async (url) => (await import("../table/index")).open("opening")(url),
+  table_end: async (url) => (await import("../table/index")).open("end")(url),
   gate: async (url) => (await import("../gate/index")).open(url),
 };
 
