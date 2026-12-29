@@ -43,11 +43,11 @@ export const MASS = { wheel_f: 11.3, wheel_r: 11.3 } as const;
 const DRAPE = (35 * Math.PI) / 180, STEADY = (52 * Math.PI) / 180;
 /**
  * He lifts and carries it by the tyre, a hand at each side (D483): palms on the tread, thumbs on his side of it, fingers round it to the far side. Until 29 December he held two spokes from behind;
- * hands and arms were cut off from each other by tyre and rim, and two of five viewers saw "orange bits stuck on the spokes" (F220). SIDE: so far under the middle of the wheel (rad; 8 degrees
- * lower the stout man had to put his chest into the wheel to reach it); TURN: the palm lies so far round to the far side of the tread, so that the fingers reach well over it. The straight fingers go along the forearm: steeply down while the wheel stands on the floor and he squats behind it, nearly
+ * hands and arms were cut off from each other by tyre and rim, and two of five viewers saw "orange bits stuck on the spokes" (F220). SIDE: so far under the middle of the wheel (rad): 20 degrees
+ * above it. Lower he has to squat so deep that his thighs are in the wheel (legs.test.ts), and at the hub of 1913, 0.36 m high, a hand was 3 to 5 cm short of the tyre (quick.test.ts); TURN: the palm lies so far round to the far side of the tread, so that the fingers reach well over it. The straight fingers go along the forearm: steeply down while the wheel stands on the floor and he squats behind it, nearly
  * straight ahead when he carries it before his chest (DIP, by the height of the hub); the hand turns by that on the tyre while the wheel comes up. No source for the hold: estimate.
  */
-const SIDE = 0, TURN = (-12 * Math.PI) / 180, DIP = [(58 * Math.PI) / 180, (12 * Math.PI) / 180] as const, HIGH = 1.06;
+const SIDE = (-20 * Math.PI) / 180, TURN = (-12 * Math.PI) / 180, DIP = [(58 * Math.PI) / 180, (12 * Math.PI) / 180] as const, HIGH = 1.06;
 /** The hand at the side z (+1, -1 in the wheel's frame; the man is at +x) of a wheel whose hub is `y` high. */
 const rim = (z: 1 | -1, y: number): Grip => {
   const s = Math.sin(SIDE), c = Math.cos(SIDE), k = Math.min(1, Math.max(0, (y - WHEEL.r) / (HIGH - WHEEL.r))), dip = DIP[0] + (DIP[1] - DIP[0]) * k, C = Math.cos(TURN), S = Math.sin(TURN), R = WHEEL.r - WHEEL.tyre / 2, a = Math.cos(dip), b = Math.sin(dip);

@@ -151,7 +151,8 @@ def wheel_lift(B, nut):
         return out
     def solve(R, r):
         H_ = {k: [h[k == "R"][1:4] for h in map(hands, range(T))] for k in "LR"}; R, r = closer(B, R, r, H_, .06, .01); R, r = kn(R, r); B.fixed = True; R, r = B.reach(R, r, hands, lever=.5); B.fixed = False; return R, r
-    B.loose = {k: W_[k] < .3 for k in "LR"}; solid = solid_of(B, "wheel", F, ix); R, r = keep_out(B, R, r, solve, solid); B.loose = None
+    B.loose = {k: W_[k] < .3 for k in "LR"}; solid = solid_of(B, "wheel", F, ix); inside(B, R[:1], r[:1], solid); g0 = B.give.copy(); B.give[B.thigh] = .008   # squatting behind it with both hands at the tyre his thighs come nearest: less way than elsewhere (legs.test.ts)
+    R, r = keep_out(B, R, r, solve, solid); B.give = g0; B.loose = None
     for k in "LR": R = toes(R, k, np.abs(np.einsum("tij,j->ti", fr[k], [0, 0, 1.])[:, 1]) > .01, w_[k])
     # the eyes go first: from the line round to the wheel, down to the sides of the tyre, over it at the axle while he lifts, then to the hub
     P = fk_all(J, R, r); hd = P[:, BI["head"]] + [0, .10, .08]; yaw_ = (np.degrees(y0) - 22.) * (1 - curve(t, [(-.05, 0.), (.25 * u, .22), (.55 * u, .62), (.85 * u, .92), (1.05 * u, 1.)], 3.)); down = curve(t, [(0., 4.), (.35 * u, 24.), (.9 * u, 42.), (1.6 * u, 48.), (r1, 34.), (held, 16.), (l1, 24.), (s0 + .3, 34.), (e1, 40.)], 3.); ya = np.radians(yaw_) - my; do = np.radians(down); look_ = hd + 2 * np.stack([np.sin(ya) * np.cos(do), -np.sin(do), np.cos(ya) * np.cos(do)], 1)

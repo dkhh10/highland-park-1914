@@ -11126,7 +11126,7 @@ The three pictures from above are made wider there (`wide`), or a phone saw a st
 
 ### D483: a wheel is held at the tyre, not at the spokes (F220, 2026-12-29)
 
-**Cause:** the hands did touch the wheel, but the grip was on two spokes 20 cm from the hub, from behind: tyre and rim cut the hands off from the arms, and only knuckles showed between the spokes. No gap, no wrong depth: the wrong hold. **Now** both hands are at the sides of the tyre, level with the hub, thumb on his side, fingers over the tread to the far side; the same hold for lift, carry, seat and release. No source shows the hold: `estimate`. The fingers close joint by joint on the round tyre (`round_tyre`). Only the bones of these clips are new in the crowd's file (`wheelonly.py`, `packclips.ts`); the folds of the clothes are those of the old movement.
+**Cause:** the hands did touch the wheel, but the grip was on two spokes 20 cm from the hub, from behind: tyre and rim cut the hands off from the arms, and only knuckles showed between the spokes. No gap, no wrong depth: the wrong hold. **Now** both hands are at the sides of the tyre, 20 degrees above the hub (lower, his thighs were in the wheel and he could not reach down to the hub of 1913), thumb on his side, fingers over the tread to the far side; the same hold for lift, carry, seat and release. No source shows the hold: `estimate`. The fingers close joint by joint on the round tyre (`round_tyre`). Only the bones of these clips are new in the crowd's file (`wheelonly.py`, `packclips.ts`); the folds of the clothes are those of the old movement.
 
 ### D484: hands have the hue of the man's face (F220, 2026-12-29)
 
@@ -11138,4 +11138,4 @@ In the maps palm and fingers are about 40 % darker and redder than the face; in 
 
 ### D486: the nut is made fast at the pace of life, seen closer (F220, 2026-12-29)
 
-About 10 s of the plant's nut and wrench ran in 1.4 s of film. The ride is 14.2 s instead of 10.6: the nut and the wrench run at 1x except for 0.9 s between them, and the eye turns to the hub (40 degrees instead of 50). Film time only; the simulated times are untouched.
+About 10 s of the plant's nut and wrench ran in 1.4 s of film. The ride is 12.2 s instead of 10.6 (the film may last 98 s): the start of the nut and the pulls of the wrench run at 1x, 0.9 s between them faster, and the eye turns to the hub (40 degrees instead of 50). Film time only; the simulated times are untouched.
