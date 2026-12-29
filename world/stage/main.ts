@@ -520,6 +520,7 @@ function show(f: StageFrame, dt: number, still = false): void {
   if (!still) visitor.update(dt, camera, blockers(), entered && !visitor.fly && !follow.leading && visitor.y < 2.2 ? points(f, visitor) : []); // first, or the modules choose what is in view for where he looked a frame ago
   const eye = camera.position, bare = !ride.running && f.men.some((m) => tooNear(m, f, eye)) ? { ...f, men: f.men.filter((m) => !tooNear(m, f, eye)) } : f; // nobody is seen from inside (F162), nor by a camera that stands still or flies (D385)
   const slack = ride.slack, now = story.running ? story.view(bare) : change.view(bare, visitor.z, visitor.x), seen = slack === undefined ? now : { ...now, slack }, below = story.below(bare), held = story.still(seen); if (story.running && !f.paused) pipe.shutter = story.soft;
+  if (story.running && !story.inRoom && sims[year].reel) { const l = sims[year].reel!.passed(), m = modules.find((x) => x.id === "trace"); if (l.length && m && !broken.has(m)) for (const g of l) m.update(story.ways(g, story.view(g))); }
   for (const m of modules) {
     if (broken.has(m)) continue;
     const stands = held && (m.id === "men" || m.id === "cars") ? held : null; if (stands?.done) continue;

@@ -20,10 +20,12 @@ export interface Film extends Takes { stage: "reel"; id: number; year: Year }
 export type Word = { stage: "told"; second: number } | { stage: "cut"; id: number };
 /** Of a list: who is in it (when that has changed), all numbers one after the other, and who is otherwise than before. */
 interface Strip { ids?: (string | number)[]; n: Float32Array; news: [number, object][] }
-export interface Plate { stage: "plate"; t: number; men: Strip; cars: Strip; trucks: Strip; piles: Strip; chains: ChainState[]; events: StageEvent[]; finished: number }
+export interface Plate { stage: "plate"; t: number; men: Strip; cars: Strip; trucks: Strip; piles: Strip; chains: ChainState[]; events: StageEvent[]; finished: number; /** Of the time passed over at a cut: shown to nobody, but the ways on the floor are taken down from it. */ way?: boolean }
 
 /** So far ahead the worker plays (s of the story). A choice: long enough for a minute of the plant that is passed over, short enough for the memory. */
 const AHEAD = 12;
+/** Of what is passed over every so many ms of the plant are told, for the ways: a man does not turn two corners in less. A choice. */
+const WALKED = 900;
 const N = { men: 12, cars: 7, trucks: 5, piles: 0 } as const;
 
 // ------------------------------------------------------------------ in the worker
@@ -43,7 +45,7 @@ class Writer<T extends { id: string | number }> {
 class Rolled { private readonly m = new Map<string | number, number>(); add(l: readonly { id: string | number; rolled: number }[]): void { for (const q of l) if (q.rolled) this.m.set(q.id, (this.m.get(q.id) ?? 0) + q.rolled); } of(id: string | number): number { return this.m.get(id) ?? 0; } }
 
 export class Filming {
-  private k = 0; private until: number; private last: number; private readonly beats: Beats | null;
+  private k = 0; private walked = -Infinity; private until: number; private last: number; private readonly beats: Beats | null;
   private readonly cars_ = new Rolled(); private readonly trucks_ = new Rolled();
   private readonly men = new Writer<ManPose>(N.men, ({ x, y, z, heading, speed, progress, target, handling, heft, ...rest }, n, i) => {
     n.set([x, y, z, heading, speed, progress, target?.[0] ?? 0, target?.[1] ?? 0, target?.[2] ?? 0, handling?.u ?? 0, heft?.u ?? 0, heft?.phase ?? 0], i); const { u: _u, ...h } = handling ?? { u: 0 };
@@ -64,8 +66,8 @@ export class Filming {
       else { if (t > this.viewT) this.state(t); d.finest = o.finest[k]; d.frame(t, o.rate[k], false, 0, roll); }
       this.last = this.t = t;
     }
-    const f = d.taken(o.rate[k]); if (!seen) return null;
-    return { stage: "plate", t, men: this.men.write(f.men), cars: this.cars.write(f.cars), trucks: this.trucks.write(f.trucks), piles: this.piles.write(f.piles), chains: f.chains.map((c) => ({ ...c })), events: [...f.events], finished: f.finished };
+    const f = d.taken(o.rate[k]); if (!seen && t < this.walked + WALKED) return null; this.walked = t;
+    return { stage: "plate", t, men: this.men.write(f.men), cars: this.cars.write(f.cars), trucks: this.trucks.write(f.trucks), piles: this.piles.write(f.piles), chains: f.chains.map((c) => ({ ...c })), events: seen ? [...f.events] : [], finished: f.finished, ...(seen ? {} : { way: true }) };
   }
 }
 
@@ -73,7 +75,7 @@ export class Filming {
 
 type Item = { id: string | number; x: number; y: number; z: number; heading: number };
 interface Row { ids: (string | number)[]; at: Map<string | number, number>; n: Float32Array; o: object[] }
-interface Shown { t: number; men: Row; cars: Row; trucks: Row; piles: Row; chains: ChainState[]; events: StageEvent[]; finished: number }
+interface Shown { t: number; men: Row; cars: Row; trucks: Row; piles: Row; chains: ChainState[]; events: StageEvent[]; finished: number; way?: boolean }
 /** What comes out of a message has as many shapes as there are men, and the modules, which ask everybody the same in every picture, then took several times as long. So everybody is written down again in one shape. */
 /** All fields, also those that may be absent: a new one in contract.ts must be named here too. */ type Every<T> = { [K in keyof Required<T>]: T[K] };
 type Make = (id: string | number, q: any) => object;
@@ -90,6 +92,8 @@ const mix = (p: number, q: number, k: number): number => p + (q - p) * k, turn =
 /** Nobody goes farther than this between two plates (m, and m for each second of the plant): he was put somewhere else, and is not drawn on the way. */
 const PUT = 0.9, FASTEST = 4;
 
+const ways = (n: Shown, year: Year): StageFrame => ({ year, t: n.t, speed: 1, paused: false, dt: 0.02, men: n.men.o.map((o, q) => { const i = q * N.men, M = n.men.n; return { ...o, id: n.men.ids[q], x: M[i], y: M[i + 1], z: M[i + 2] } as ManPose; }), cars: [], trucks: [], piles: [], chains: [], events: [], finished: n.finished });
+
 export class Reel {
   private coming: Plate[] = []; private read_: Shown | null = null; private a: Shown | null = null; private b: Shown | null = null; private ready: Shown[] = [];
   private readonly rolled = new Map<string, number>(); private waiting: { t: number; ok: () => void }[] = []; private events: StageEvent[] = []; private said = -1;
@@ -105,15 +109,18 @@ export class Reel {
   until(t: number): Promise<void> { return this.has(t) ? Promise.resolve() : new Promise((ok) => this.waiting.push({ t: Math.min(t, this.end), ok })); }
   /** Resolves when so many seconds of the story lie ready: before it begins, or a busy machine has it stand still for the plant in its first seconds. */
   ahead(seconds: number): Promise<void> { const T = this.takes, k = T.told.findIndex((x) => x >= T.told[0] + seconds), t = k < 0 ? this.end : T.t[k]; return this.head >= t - 0.5 ? Promise.resolve() : new Promise((ok) => this.waiting.push({ t, ok })); }
+  private over: StageFrame[] = [];
+  /** Where the men walked in the time that was passed over since this was asked last, for the lines on the floor only (D377). */
+  passed(): StageFrame[] { if (!this.over.length) return this.over; const l = this.over; this.over = []; return l; }
   private i = 0;
   private want(t: number): void { const T = this.takes; while (this.i < T.t.length - 1 && T.t[this.i] < t - 0.5) this.i++; const s = T.told[this.i]; if (s >= this.said + 0.2) { this.said = s; this.tell(s); } }
   private step(): boolean {
-    const p = this.coming.shift(); if (!p) return false; const w = this.read_; this.read_ = { t: p.t, men: read(p.men, w && w.men, manOf), cars: read(p.cars, w && w.cars, carOf), trucks: read(p.trucks, w && w.trucks, asItIs), piles: read(p.piles, w && w.piles, asItIs), chains: p.chains, events: p.events, finished: p.finished };
+    const p = this.coming.shift(); if (!p) return false; const w = this.read_; this.read_ = { t: p.t, men: read(p.men, w && w.men, manOf), cars: read(p.cars, w && w.cars, carOf), trucks: read(p.trucks, w && w.trucks, asItIs), piles: read(p.piles, w && w.piles, asItIs), chains: p.chains, events: p.events, finished: p.finished, way: p.way };
     this.ready.push(this.read_); return true;
   }
   /** Everybody at this moment of the plant (ms): between the plate before it and the one after it. */
   at(t: number, year: Year, speed: number, paused: boolean, dt: number): StageFrame {
-    this.want(t); for (;;) { if (!this.ready.length && !this.step()) break; const n = this.ready[0]; if (this.b && this.b.t > t + 1e-3) break; this.ready.shift(); if (this.b) { this.a = this.b; for (const e of this.b.events) this.events.push(e); } this.b = n; if (!this.a) this.a = n; }
+    this.want(t); for (;;) { if (!this.ready.length && !this.step()) break; const n = this.ready[0]; if (n.way && n.t > t) break; if (n.way) { this.ready.shift(); this.over.push(ways(n, year)); continue; } if (this.b && this.b.t > t + 1e-3) break; this.ready.shift(); if (this.b) { this.a = this.b; for (const e of this.b.events) this.events.push(e); } this.b = n; if (!this.a) this.a = n; }
     const a = this.a!, b = this.b!, T = b.t - a.t, k = T > 0 ? Math.max(0, Math.min(1, (t - a.t) / T)) : 1, events = speed <= 20 && this.events.length < 400 ? this.events : []; this.events = [];
     const goes = (row: Row, old: Row, n: number, each: (o: any, p: Float32Array | null, i: number, j: number) => void): void => {
       const same = row.ids === old.ids, far = Math.max(PUT, (FASTEST * T) / 1000); for (let q = 0; q < row.ids.length; q++) {
