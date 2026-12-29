@@ -128,11 +128,11 @@ const CAPTIONS: Record<Year, string> = {
 };
 /** The few words over the picture. Their fading follows the frames, so that a capture shows them as a visitor sees them. */
 const said = { t: 1, until: 0 };
-function words(big: string, small: string, seconds: number, own = ""): void {
+function words(big: string, small: string, seconds: number, own = "", as = ""): void {
   const c = $("caption"), b = document.createElement("b"), t = document.createElement("span");
   b.textContent = big; t.textContent = small;
   const a = document.createElement("span"); a.className = "own"; a.textContent = own;
-  c.classList.toggle("low", story.running && !!story.scene.low);
+  c.classList.toggle("low", story.running && !!story.scene.low && !as); c.classList.toggle("quote", as === "quote"); c.classList.toggle("credit", as === "credit");
   c.replaceChildren(...(big ? [b] : []), t, ...(own ? [a] : []));
   said.t = 0; said.until = seconds;
 }
@@ -384,7 +384,7 @@ const story = new Story(SCENES, {
   },
   ready: () => door.told_,
   room: (s) => { const r = door.room!; mark(r, false); leadRoom(r, null); door.tell(s && s.year); roomAt.i = -1; if (s) { door.cast.enter(s.room!); if (s.year !== year) applyYear(s.year); } else applyYear(story.scene.year); },
-  words: (big, small, seconds, own) => { if (q.get("words") !== "0") words(big, small, seconds, own); }, cut: () => pipe.cut(),
+  words: (big, small, seconds, own, as) => { if (q.get("words") !== "0") words(big, small, seconds, own, as); }, cut: () => pipe.cut(),
   fast: (on) => { if (on !== hurried) { hurried = on; sign(on ? "time runs faster" : "", true); } },
   keep: () => { floorKept = pipe.store(); }, kept: () => floorKept, beside: bothYears,
   dark: (a) => { const c = pipe.renderer.domElement.style; c.transition = a ? "" : "opacity 1.6s"; c.opacity = a ? String(1 - a) : ""; },
@@ -396,7 +396,7 @@ let stroll: Walk | null = null, hurried = false, walked = 0;
 const strolling = () => story.walks || (story.i > 0 && story.scenes[story.i - 1].camera === null);
 const hintOff = () => { $("hints").classList.remove("on"); hinted = null; };
 /** What the pictures of the story do not say themselves; behind "?". */
-const STORY_NOTE = "About the magnet wheels: that hands pushed them along a slide in 1913 and a chain drew them in 1914 is said by Arnold and Faurote, 1915, pp. 111 and 112. The slide dates from spring 1913; its chain came weeks after the one for the cars. Where this line stood, how the men move their hands, how far apart the wheels lie on the chain and the light round one of them are ours. About the opening: the lines on the floor are where the men walk in the simulation, drawn as light after the Gilbreths' motion photographs of 1913; ways between the work are estimates. Both pictures from above cover the same length of time, stand beside each other at the end (the floor of 1913 as it was kept, with its lines drawn anew) and show only the men who build the cars. The men of 1913 who bring the parts with hand trucks are in the hall but have no line, for in 1914 the simulation has no such men; what the builders of either year fetch themselves is drawn. That the man of 1913 and the man of 1914 are the same is our telling. That the chain sets the pace, hurrying the slow men and holding back the quick ones, is said by Arnold and Faurote, Ford Methods and the Ford Shops, 1915, p. 95. How a finished car leaves the hall is reconstructed: the man who walks it off the chain and drives it out, the order of the cars, the door and the light behind it. The two prices are Ford\u2019s own for the touring car, f.o.b. Detroit, from his advertisements: Motor Age, 28 August 1913, p. 100, and Anderson Daily Intelligencer, 1 August 1914, p. 5. The price had fallen before 1913 too.";
+const STORY_NOTE = "About the letter: the words of the wife are from a letter to Henry Ford of 23 January 1914, by the wife of a final assembler; The Henry Ford, Dearborn. Her name is not known, nor any answer. Her words are shortened, not changed. Our man is not her husband: that his work stands for her husband\u2019s, and that the man of 1913 and the man of 1914 are the same, is our telling. The chain first drew cars on 14 January 1914, on one line; the pictures of 1914 show April. Five dollars a day: announced on 5 January 1914, more than double the lowest wage before; not for everybody, and not at once (The Automobile, 8 January 1914, p. 156). Ten thousand men at the gate on the next morning: an estimate of the press (Garrett, Everybody\u2019s Magazine, April 1914, p. 464; Motor Age, 15 January 1914, p. 34). About the magnet wheels: that hands pushed them along a slide in 1913 and a chain drew them in 1914 is said by Arnold and Faurote, 1915, pp. 111 and 112. The slide dates from spring 1913; its chain came weeks after the one for the cars. Where this line stood, how the men move their hands, how far apart the wheels lie on the chain and the light round one of them are ours. About the lines: those on the floor are where the men walk in the simulation, drawn as light after the Gilbreths' motion photographs of 1913; ways between the work are estimates. Both pictures from above cover the same length of time, stand beside each other later (the floor of 1913 as it was kept, with its lines drawn anew) and show only the men who build the cars. The men of 1913 who bring the parts with hand trucks are in the hall but have no line, for in 1914 the simulation has no such men; what the builders of either year fetch themselves is drawn. That the chain sets the pace, hurrying the slow men and holding back the quick ones, is said by Arnold and Faurote, Ford Methods and the Ford Shops, 1915, p. 95. How a finished car leaves the hall is reconstructed: the man who walks it off the chain and drives it out, the order of the cars, the door and the light behind it.";
 const LEAD: [number, number] = [30, 0.1];
 /** The way of each finished car out of the hall is worked out while the plants are on their way: up to 58 ms a stand, half a second for all, which fell into the picture in which the car was let go. */
 async function readyWays(): Promise<void> { for (let k = 0; k < 2 * A.perRow; k++) { wayOut(k); await new Promise((ok) => setTimeout(ok, 0)); } }

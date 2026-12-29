@@ -10,7 +10,7 @@ export type Mark = readonly [s: number, x: number, y: number, z: number, toX: nu
 /** Seconds into the scene, and how many times as fast as life the plant runs there; in between it gathers and loses speed evenly. 0: the plant is at rest. */
 export type Pace = readonly [s: number, rate: number];
 
-export interface Words { at: number; big: string; small: string; secs: number; own?: string; /** Said instead when the room before it could not be shown. */ alone?: string }
+export interface Words { at: number; big: string; small: string; secs: number; own?: string; /** Said instead when the room before it could not be shown. */ alone?: string; /** The words of the worker's wife: always shown, set apart as a quotation at the foot of the picture. Or the source at the end, small, in the middle of the dark (D501). */ as?: "quote" | "credit" }
 export interface Scene {
   id: string;
   year: Year;
@@ -48,6 +48,8 @@ export interface Scene {
   low?: boolean;
   /** The picture goes dark, and the story ends in the dark: from when, and in how long (D406). */
   dark?: { at: number; over: number };
+  /** It begins in the dark; the picture comes: from when, and in how long. */
+  dawn?: { at: number; over: number };
   /** However fast time runs, men and cars go evenly and are not shown as single photographs (D453): for a picture in which one car is followed. */
   even?: boolean;
   /** 1914: when the chains take hold (s); until then the line is at rest, and so is its sound. */
