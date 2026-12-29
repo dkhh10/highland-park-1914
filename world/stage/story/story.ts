@@ -32,13 +32,16 @@ export interface StoryHand {
 const FAST = 1.6, LAPSE = 14, STEP = 0.5;
 /** Of the men, cars and trucks in photograph `k` only those that are in at least two running at the same place (within SAME m: he goes round his car), that is for a second or more. The photographs lie half a minute of the plant apart: who only walks
  *  through stood in one of them and nowhere in the next, he and his shadow on the sunlit floor, on and off (F222). A long exposure keeps no trace of him either; his way is the line on the floor. At the first ones, where nothing is known yet of what follows: those who do not walk. */
-const SAME = 2.5, SOFT = 0.035;
+const SAME = 2.5, SOFT = 0.17;
 export function stays(P: readonly StageFrame[], k: number): StageFrame {
   const keep = <T extends { id: string | number; x: number; z: number }>(of: (f: StageFrame) => readonly T[], rests: (q: T) => boolean): T[] => {
     const at = P.map((f) => new Map(of(f).map((q) => [q.id, q]))); return of(P[k]).filter((q) => { let n = 1; for (const d of [-1, 1]) for (let i = k + d; i >= 0 && i < P.length; i += d) { const w = at[i].get(q.id); if (!w || Math.hypot(w.x - q.x, w.z - q.z) > SAME) break; n++; } return P.length < 2 ? rests(q) : n > 1; });
   };
   return { ...P[k], men: keep((f) => f.men, (m) => m.speed < 0.2), cars: keep((f) => f.cars, (c) => c.rolled === 0), trucks: keep((f) => f.trucks, (q) => q.rolled === 0) };
 }
+/** Between two places of one year that are less than BRIEF seconds of the plant apart the picture changes in CUT seconds (D525): a cut, just long enough for the light to settle unseen. The dissolves of a quarter to half a second laid a picture that stood still over men who moved, at every one of them. Longer leaps of time keep their dissolve: it says that time passes. Choices. */
+const BRIEF = 60, CUT = 0.08;
+export const seamOf = (scenes: readonly Scene[], clocks: readonly Clock[], i: number): number => { const q = scenes[i], d = q.dissolve ?? CUT; return lasts(scenes, i) && clocks[i].at(q.unseen!).plant - clocks[i].at(0).plant < BRIEF ? Math.min(CUT, d) : d; };
 /** Whoever passes the resting eye nearer than this (m) while time runs fast is left out: for half a second he would be a wall of cloth. */
 const NEAR = 1.15;
 /** So far below the floor (m) lies the man who keeps the crowd ready on the graphics chip. */
@@ -149,7 +152,7 @@ export class Story {
     this.t += dt; this.s += dt; this.seen.s += dt;
     if (this.s >= this.scene.seconds) { if (!this.next) return this.stop(true); this.go(this.after); }
     const q = this.scene;
-    if (!this.turned && !this.tail) { this.turned = true; this.hand.hold(); this.hand.cut(); this.through = { from: q.unseen!, over: q.dissolve ?? 1e-3 }; }
+    if (!this.turned && !this.tail) { this.turned = true; this.hand.hold(); this.hand.cut(); this.through = { from: q.unseen!, over: seamOf(this.scenes, this.clocks, this.i) }; }
     if (q.empty && !this.emptied && this.s >= q.empty.at) { this.emptied = this.gone = true; this.hand.hold(); this.hand.cut(); this.through = { from: this.s, over: q.empty.over }; }
     if (q.fill && !this.filled && this.s >= q.fill.at) { this.filled = true; this.gone = false; this.hand.hold(); this.hand.cut(); this.through = { from: this.s, over: q.fill.over }; }
     if (this.through) { const a = (this.s - this.through.from) / this.through.over; if (a >= 1) { this.through = null; this.hand.release(); } else this.hand.reveal(soft(a)); }
