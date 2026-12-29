@@ -1,0 +1,5 @@
+{
+  "1": { "N": { "mix": { "am_michael": 2, "am_fenrir": 1 }, "speed": 0.85, "lang": "a" }, "W": { "mix": { "af_heart": 1, "af_kore": 1 }, "speed": 0.84, "lang": "a" } },
+  "2": { "N": { "mix": { "am_michael": 1, "bm_lewis": 1 }, "speed": 0.86, "lang": "a" }, "W": { "mix": { "af_sarah": 1, "af_kore": 1 }, "speed": 0.85, "lang": "a" } },
+  "3": { "N": { "mix": { "bm_george": 2, "bm_lewis": 1 }, "speed": 0.88, "lang": "b" }, "W": { "mix": { "bf_emma": 1, "bf_isabella": 1 }, "speed": 0.86, "lang": "b" } }
+}

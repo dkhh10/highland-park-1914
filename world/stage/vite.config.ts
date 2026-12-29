@@ -8,7 +8,7 @@ import { defineConfig, type Plugin } from "vite";
 const REPO = resolve(import.meta.dirname, "..", "..");
 const BASIS = resolve(REPO, "node_modules/three/examples/jsm/libs/basis");
 const OUT = resolve(REPO, "dist", "stage");
-const TYPES: Record<string, string> = { ".glb": "model/gltf-binary", ".json": "application/json", ".ktx2": "image/ktx2", ".png": "image/png", ".jpg": "image/jpeg", ".webp": "image/webp", ".js": "text/javascript", ".wasm": "application/wasm", ".bin": "application/octet-stream", ".hdr": "application/octet-stream", ".exr": "application/octet-stream", ".mp3": "audio/mpeg", ".ogg": "audio/ogg", ".wav": "audio/wav" };
+const TYPES: Record<string, string> = { ".glb": "model/gltf-binary", ".json": "application/json", ".ktx2": "image/ktx2", ".png": "image/png", ".jpg": "image/jpeg", ".webp": "image/webp", ".js": "text/javascript", ".wasm": "application/wasm", ".bin": "application/octet-stream", ".hdr": "application/octet-stream", ".exr": "application/octet-stream", ".mp3": "audio/mpeg", ".m4a": "audio/mp4", ".ogg": "audio/ogg", ".wav": "audio/wav" };
 
 /** STAGE_FROM="hall=../stage-hall,cars=../stage-cars": run modules straight from other worktrees, read only. */
 const FROM: Record<string, string> = Object.fromEntries((process.env.STAGE_FROM ?? "").split(",").filter(Boolean).map((s) => { const [id, dir] = s.split("="); return [id, resolve(REPO, dir)]; }));

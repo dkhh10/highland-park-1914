@@ -20,7 +20,7 @@ const BED_PACE = 1.5;
 /** Chain pitch 4 in: the cars builder's estimate (docs/showpiece/facts_cars.md), so eye and ear agree. */
 export const CHAIN_PITCH = 4 * 0.0254;
 
-export interface Sound { /** Seconds after the start of the frame. */ delay: number; shot: ShotId; /** dB at 1 m. */ level: number; x: number; y: number; z: number; /** Belongs to the bed, never a voice of its own. */ soft: boolean; /** Whose hand or tool it is, 0..1: keeps one man's blows alike. */ who?: number }
+export interface Sound { /** Seconds after the start of the frame. */ delay: number; shot: ShotId; /** dB at 1 m. */ level: number; x: number; y: number; z: number; /** Belongs to the bed, never a voice of its own. */ soft: boolean; /** Whose hand or tool it is, 0..1: keeps one man's blows alike. */ who?: number; /** The man himself (his number in the plant). */ by?: string }
 export type SteadyKind = "truck" | "engine" | "murmur" | "water";
 export interface Steady { kind: SteadyKind; key: string; x: number; y: number; z: number; level: number; rate: number; outside: boolean; /** Motors: running idle, under load, or being started now. */ mode?: "idle" | "drive" | "start"; /** Started with the hand crank; otherwise spun by the friction drive in the floor. */ crank?: boolean; seed: number }
 export interface ScoreOut {
@@ -29,6 +29,8 @@ export interface ScoreOut {
   chains: number;
   /** Seconds until the chain takes hold after a cut to 1914; undefined at all other times. */
   slack?: number;
+  /** The guided story directs what is heard (audio/story.ts): how loud its bed is against the usual (dB). */
+  mixed?: { bed: number };
   /** Clock above REAL_SPEED: nothing keeps a place of its own. */
   bed: boolean;
   /** Pace of the plant, 1 at its own speed or faster; below that while the clock comes to rest or wakes (change of year). */
@@ -105,13 +107,13 @@ export class Score {
     this.last = f.t;
     this.wall += dt;
     const bed = f.speed > REAL_SPEED;
-    const say = (shot: ShotId, x: number, y: number, z: number, gain = 0, delay = 0, soft = bed, who?: number) => {
+    const say = (shot: ShotId, x: number, y: number, z: number, gain = 0, delay = 0, soft = bed, who?: number, by?: string) => {
       const s = SHOTS[shot];
       if (this.year === "1914") {
         gain += BESIDE_THE_CHAIN[shot] ?? 0;
         if (shot !== "link" && shot !== "linkdrop") gain += BESIDE_FAR * Math.max(0, Math.min(1, (Math.hypot(x - ear.x, z - ear.z) - 6.5) / 3));
       }
-      out.sounds.push({ delay, shot, level: s.level + gain + (this.rnd() - 0.5) * s.spread, x, y, z, soft, who });
+      out.sounds.push({ delay, shot, level: s.level + gain + (this.rnd() - 0.5) * s.spread, x, y, z, soft, who, by });
     };
     if (!f.paused && dtSim > 0) {
       this.work(f, ear, first, dt, dtSim, bed, say);
@@ -177,12 +179,12 @@ export class Score {
       }
       const x = p.target ? p.target[0] : p.x, y = p.target ? p.target[1] : 0.9, z = p.target ? p.target[2] : p.z;
       if (bed) {
-        if (p.action === "work" && this.rnd() < density(q) * (f.speed > 100 ? 4 : f.speed > 20 ? 3 : 2) * dt && q.hits.length) say(q.hits[Math.floor(this.rnd() * q.hits.length)].shot, x, y, z, -4, this.rnd() * dt, true, m.who);
+        if (p.action === "work" && this.rnd() < density(q) * (f.speed > 100 ? 4 : f.speed > 20 ? 3 : 2) * dt && q.hits.length) say(q.hits[Math.floor(this.rnd() * q.hits.length)].shot, x, y, z, -4, this.rnd() * dt, true, m.who, p.id);
         strokes(p, this.year, f.t, f.speed, m, p0, p1, false); // moves on, so that a slower clock finds its place
         continue;
       }
       const seen = (p.x - ear.x) ** 2 + (p.z - ear.z) ** 2 <= SEEN * SEEN;
-      for (const { hit, when } of strokes(p, this.year, f.t, f.speed, m, p0, p1, seen)) say(hit.shot, x, y, z, hit.gain, dt * when, bed, m.who);
+      for (const { hit, when } of strokes(p, this.year, f.t, f.speed, m, p0, p1, seen)) say(hit.shot, x, y, z, hit.gain, dt * when, bed, m.who, p.id);
     }
   }
   private carAt(f: StageFrame, x: number, z: number): number {
@@ -214,7 +216,7 @@ export class Score {
         if (frame ? !this.dropped.some((d) => f.t - d.t < 1500 && Math.hypot(d.x - p.x, d.z - p.z) < 4) : p.z > this.dockZ - 6) {
           const [shot, gain] = partSound(m.carrying);
           this.dropped.push({ x: p.x, z: p.z, t: f.t });
-          say(shot, p.x, 0.6, p.z, gain - (frame ? 0 : 5));
+          say(shot, p.x, 0.6, p.z, gain - (frame ? 0 : 5), 0, bed, undefined, p.id);
         }
       }
       m.carrying = p.carrying;
@@ -225,7 +227,7 @@ export class Score {
         const far = Math.abs(p.x - ear.x) + Math.abs(p.z - ear.z) > 16;
         for (const h of heels) {
           if (far && this.rnd() > 0.16) continue; // out there one step stands for six
-          say("step", p.x, 0.05, p.z, (far ? 8 : 0) + (p.action === "push_truck" ? 2 : p.carrying ? 1.5 : 0) + h.gain, dt * h.when, bed, m.who);
+          say("step", p.x, 0.05, p.z, (far ? 8 : 0) + (p.action === "push_truck" ? 2 : p.carrying ? 1.5 : 0) + h.gain, dt * h.when, bed, m.who, p.id);
         }
         continue;
       }
@@ -236,7 +238,7 @@ export class Score {
       const far = Math.abs(p.x - ear.x) + Math.abs(p.z - ear.z) > 16;
       if (far && this.rnd() > 0.16) continue; // out there one step stands for six
       m.left = !m.left;
-      say("step", p.x, 0.05, p.z, (far ? 8 : 0) + (p.action === "push_truck" ? 2 : p.carrying ? 1.5 : 0) + (m.left ? 0.6 : 0), this.rnd() * dt, bed, m.who);
+      say("step", p.x, 0.05, p.z, (far ? 8 : 0) + (p.action === "push_truck" ? 2 : p.carrying ? 1.5 : 0) + (m.left ? 0.6 : 0), this.rnd() * dt, bed, m.who, p.id);
     }
     if (this.dropped.length > 20) this.dropped.splice(0, 10);
     const seen = new Set<string>();
@@ -370,4 +372,4 @@ export class Score {
     for (const id of this.carSpeed.keys()) if (!here.has(id)) this.carSpeed.delete(id);
   }
 }
-type Say = (shot: ShotId, x: number, y: number, z: number, gain?: number, delay?: number, soft?: boolean, who?: number) => void;
+type Say = (shot: ShotId, x: number, y: number, z: number, gain?: number, delay?: number, soft?: boolean, who?: number, by?: string) => void;

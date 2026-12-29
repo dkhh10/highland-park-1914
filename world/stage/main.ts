@@ -312,7 +312,7 @@ function showRoom(dt: number, still = false): void {
   soundRoom(dt); map.tick(dt); pipe.render(dt, paused); frameNo++;
 }
 function soundRoom(dt: number): void {
-  for (const m of modules) if (m.id === "audio") { (m as unknown as { extra: unknown }).extra = (o: ScoreOut, ear: { x: number; z: number }) => door.inside && door.room!.sound(o, ear); m.update({ year, t: door.room!.t[year] * 1000, speed: door.pace, paused, dt, men: [], cars: [], trucks: [], piles: [], chains: [], events: [], finished: 0 }); }
+  for (const m of modules) if (m.id === "audio") { (m as unknown as { extra: unknown }).extra = (o: ScoreOut, ear: { x: number; z: number }) => door.inside && door.room!.sound(o, ear); m.update({ year, t: door.room!.t[year] * 1000, speed: door.pace, paused, dt, men: [], cars: [], trucks: [], piles: [], chains: [], events: [], finished: 0, told: story.telling }); }
 }
 /** The room as the story shows it (story/scene.ts, `room`): the scene has the clock, the eye and the men. */
 let roomAt = { i: -1, s: 0 };

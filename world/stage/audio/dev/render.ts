@@ -5,9 +5,11 @@ import type { Year } from "../../contract";
 import { loadBank } from "../bank";
 import { Engine, type EngineStats, type Pose } from "../engine";
 import type { ScoreOut } from "../score";
+import { Directed, SEAT, type Told } from "../story";
+import { Narrator, loadVoice } from "../voice";
 
-export interface Step { t: number; pose: Pose; out: ScoreOut | null; year?: Year; pause?: boolean }
-export interface Result { left: string; right: string; stats: EngineStats; frameMs: number[]; renderMs: number; dropped: number }
+export interface Step { t: number; pose: Pose; out: ScoreOut | null; year?: Year; pause?: boolean; told?: Told }
+export interface Result { left: string; right: string; stats: EngineStats; frameMs: number[]; renderMs: number; dropped: number; spoken?: { row: number; who: string; t: number; seconds: number }[] }
 
 const base64 = (x: Float32Array): string => {
   const b = new Uint8Array(x.buffer, x.byteOffset, x.byteLength);
@@ -16,20 +18,23 @@ const base64 = (x: Float32Array): string => {
   return btoa(s);
 };
 
-async function render(steps: Step[], seconds: number, calm: boolean): Promise<Result> {
+async function render(steps: Step[], seconds: number, calm: boolean, voice = true): Promise<Result> {
   const rate = 48000, ctx = new OfflineAudioContext({ numberOfChannels: 2, length: Math.ceil(seconds * rate), sampleRate: rate });
   const engine = await Engine.create(ctx, await loadBank(ctx, (p) => p.replace(/^assets/, "/files")), calm), frameMs: number[] = [];
   engine.stats.log = [];
+  // a tape of the story: directed here as in the page, and with its narrator unless told otherwise
+  const story = steps.some((s) => s.told), directed = new Directed(), narrator = story && voice ? new Narrator(ctx, engine.speech, engine.duck.gain, await loadVoice(ctx, (p) => p.replace(/^assets/, "/files"))) : null; let was = 0;
   let pong: ((d: number) => void) | null = null, dropped = 0;
   engine.field.port.onmessage = (e) => { dropped = e.data.dropped; pong?.(0); };
   // the audio thread runs ahead of messages here, so each frame waits until its grains have arrived
   const settled = () => new Promise<void>((ok) => { pong = () => ok(); engine.field.port.postMessage({ ping: 1 }); });
   const play = (s: Step, now: number) => {
     const t0 = performance.now();
-    engine.listener(s.pose);
+    engine.listener(s.told ? SEAT : s.pose);
     if (s.year) engine.turn(s.year, now);
     if (s.pause !== undefined) engine.pause(s.pause, now);
-    if (s.out) engine.frame(s.out, now);
+    if (s.out) engine.frame(s.told ? directed.frame(s.out, s.pose, s.told, s.t - was) : s.out, now); was = s.t;
+    narrator?.frame(s.told, now);
     frameMs.push(performance.now() - t0);
   };
   play(steps[0], 0);
@@ -39,6 +44,6 @@ async function render(steps: Step[], seconds: number, calm: boolean): Promise<Re
     void ctx.suspend(s.t).then(async () => { play(s, ctx.currentTime); await settled(); void ctx.resume(); });
   }
   const t0 = performance.now(), b = await ctx.startRendering();
-  return { left: base64(b.getChannelData(0)), right: base64(b.getChannelData(1)), stats: engine.stats, frameMs, renderMs: performance.now() - t0, dropped };
+  return { left: base64(b.getChannelData(0)), right: base64(b.getChannelData(1)), stats: engine.stats, spoken: narrator?.log, frameMs, renderMs: performance.now() - t0, dropped };
 }
 (window as unknown as { __render: typeof render }).__render = render;

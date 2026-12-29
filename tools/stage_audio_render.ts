@@ -2,7 +2,7 @@
 // in Node along a fixed path, the engine itself plays in Chrome's OfflineAudioContext.
 //
 //   tools/gpu_lock.sh sound npx tsx tools/stage_audio_render.ts [--only walk1913,walk1914] [--out build/audio] [--from 20]
-//   ... --tape film.sound.json --film film.mp4 [--skip 0]      sound track of a film made by tools/stage_shot.ts, put into it
+//   ... --tape film.sound.json --film film.mp4 [--skip 0] [--no-voice]      sound track of a film made by tools/stage_shot.ts, put into it
 //
 // Writes per scene a WAV, a spectrogram (ffmpeg) and one report.json with loudness (LUFS, BS.1770),
 // peak, onset rate, balance, rhythm and which recordings were played how often.
@@ -182,7 +182,7 @@ try {
     await page.evaluate("window.__steps = []");
     for (let i = 0; i < st.length; i += 400) await page.evaluate((x) => void (window as unknown as { __steps: unknown[] }).__steps.push(...x), st.slice(i, i + 400) as unknown[]);
     st = [];
-    const res = await page.evaluate(([n, c]) => { const w = window as unknown as { __steps: unknown[]; __render(a: unknown, b: unknown, c: unknown): Promise<unknown> }; return w.__render(w.__steps, n, c); }, [s.seconds, !!s.calm] as const) as Result;
+    const res = await page.evaluate(([n, c, v]) => { const w = window as unknown as { __steps: unknown[]; __render(a: unknown, b: unknown, c: unknown): Promise<unknown> }; return (w.__render as (...a: unknown[]) => Promise<unknown>)(w.__steps, n, c, v); }, [s.seconds, !!s.calm, !process.argv.includes("--no-voice")] as const) as Result;
     clearTimeout(guard);
     await browser.close();
     const l = fromB64(res.left), r = fromB64(res.right), wav = join(OUT, `${s.name}.wav`);
@@ -190,7 +190,7 @@ try {
     execFileSync("ffmpeg", ["-y", "-v", "error", "-i", wav, "-lavfi", "aformat=channel_layouts=stereo,showspectrumpic=s=1400x620:legend=1:scale=log:fscale=log:drange=90:limit=-8:stop=16000", "-frames:v", "1", "-q:v", "4", join(OUT, `${s.name}.jpg`)]);
     const ms = [...res.frameMs].sort((a, b) => a - b), all = measure(l, r), { log, ...stats } = res.stats;
     const near = (log ?? []).filter((q) => q.place !== "field");
-    report[s.name] = { ...all, parts: s.clock.length > 1 ? s.clock.flatMap((c, i) => { const from = c.at + (i ? 1 : 0), to = s.clock[i + 1]?.at ?? s.seconds; return to - from < 2 ? [] : [{ ...c, ...measure(l, r, from, to), perSecond: undefined }]; }) : undefined, engineMs: { median: ms[ms.length >> 1], p99: ms[Math.floor(ms.length * 0.99)] }, renderRatio: Math.round((1000 * res.renderMs) / (s.seconds * 1000)) / 1000, dropped: res.dropped, starts: stats.starts, places: { hrtf: stats.hrtf, pan: stats.pan, field: stats.field, drop: stats.drop }, shots: stats.shots, loudest: near.sort((a, b) => b.level - a.level).slice(0, 12).map((q) => `${q.t.toFixed(1)}s ${q.shot} ${q.level.toFixed(0)} dB ${q.x.toFixed(1)},${q.z.toFixed(1)}`) };
+    report[s.name] = { ...all, parts: s.clock.length > 1 ? s.clock.flatMap((c, i) => { const from = c.at + (i ? 1 : 0), to = s.clock[i + 1]?.at ?? s.seconds; return to - from < 2 ? [] : [{ ...c, ...measure(l, r, from, to), perSecond: undefined }]; }) : undefined, engineMs: { median: ms[ms.length >> 1], p99: ms[Math.floor(ms.length * 0.99)] }, renderRatio: Math.round((1000 * res.renderMs) / (s.seconds * 1000)) / 1000, dropped: res.dropped, spoken: res.spoken, starts: stats.starts, places: { hrtf: stats.hrtf, pan: stats.pan, field: stats.field, drop: stats.drop }, shots: stats.shots, loudest: near.sort((a, b) => b.level - a.level).slice(0, 12).map((q) => `${q.t.toFixed(1)}s ${q.shot} ${q.level.toFixed(0)} dB ${q.x.toFixed(1)},${q.z.toFixed(1)}`) };
     if (s.name === "probe") for (const [i, [name]] of PROBE.entries()) {
       const a = Math.round((i * 2.5 + 0.05) * RATE), e = (x: Sig, f: number, n: number) => rms(x, a + Math.round(f * RATE), a + Math.round(n * RATE)) ** 2 * (n - f), first = e(r, 0, 0.03) / e(l, 0, 0.03), early = e(l, 0, 0.08) + e(r, 0, 0.08), late = e(l, 0.08, 2.3) + e(r, 0.08, 2.3);
       console.log(`  ${name.padEnd(11)} right minus left in the first 30 ms ${r1(10 * Math.log10(first))} dB, early to late (C80) ${r1(10 * Math.log10(early / late))} dB, level ${r1(10 * Math.log10(early + late))} dB, centroid ${Math.round(centroid(l.slice(a, a + RATE).map((v, j) => v + r[a + j])))} Hz`);

@@ -178,3 +178,36 @@ stage-men 38b49d20; format in `docs/showpiece/men_format.md` section 6 there. No
   four men, three working heights, 1x and 4x. Nothing is missing and nothing is added.
 - The picture shows this only once the new crowd of stage-men is in.
 - The measurements of section 5 were made before this change; they are to be repeated when the worker values follow D253.
+
+## 8. The guided story (D495 to D499)
+
+Other than the free walk, the story does not play the hall as it is. All of this is the mix, a choice, not a finding:
+
+| Heard | Where it comes from |
+|---|---|
+| Bed: the shop next door and the murmur, 170 to 2200 Hz, the same in both years | loops of the walk, steady |
+| Steps, tools of the man who is followed | simulation, his own; raised, and only at the pace of life |
+| The wheel lifted, set on, pushed home | the moment from the phase of his hands in the picture; the kind of noise an estimate |
+| Steps of the many while the lines grow | steps of the simulation, thinned to three or four a second: not a count of men |
+| A magnet laid on, a row of wheels moved up, a link | the room's own events, the nearest, thinned |
+| The chain takes hold | moment set by the picture, noise put together from the slack of a chain, a frame and a link: dramaturgy |
+| Beat of the chain | links of the simulation, but never less than 1.1 s apart under a fast clock: no speed can be read from it |
+| The motor of the car that drives out | simulation; the others, which run too, are left out |
+| Narrator and wife | synthetic voices, no recordings of people (`credits.md`) |
+
+Numbers, `tools/stage_story_sound.ts`, the film of 9e8d6e0a against the same scenes with the directed mix, without speech:
+
+| Per scene | Before | After |
+|---|---|---|
+| Places within 10 dB of the loudest at once | 1.5 to 8.5 | 0 to 1.8 |
+| Kinds of noise that stand out | 2 to 12 | 0 to 4 |
+| Blows in the score a second | 7 to 408 | 0 to 2.5 |
+| Of these from outside the picture | 57 to 98 % | set round the middle |
+| Left against right, half second to half second | 2.1 to 5.5 dB | 0.4 to 1.6 dB, 3.1 in "push" |
+| Dip at a cut | down to -25 dB | -1 to -4 dB in 1913, to -11 between beats in 1914 |
+| Middle level, scenes with work | -34 to -27 LUFS | -41 to -33 LUFS |
+| The empty floor | digital silence, 6 s | 10 to 16 dB under the bed |
+| The jolt of the chain | not heard | -19 LUFS (400 ms), 18 dB over the scene |
+| Whole film | -27.7 LUFS, 4.6 dB from second to second | -33.4 LUFS, 3.3 dB; speech, at about -19, comes on top |
+
+The numbers say that less happens at once and that it stands still. Whether it sounds good, or like a hall, they do not say.
