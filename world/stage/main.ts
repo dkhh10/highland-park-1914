@@ -25,6 +25,7 @@ import { LOOKS_OF } from "./men/cast";
 import { Story, takesOf, yearsOf } from "./story/story";
 import { BEATS, HEADING, HERO, SCENES } from "./story/scenes";
 import { Walk } from "./story/walk";
+import { Cadence } from "./core/cadence";
 import { GiveWay } from "./story/giveway";
 import { Ahead } from "./core/ahead";
 import { Follow, Marks } from "./core/follow";
@@ -537,11 +538,11 @@ function show(f: StageFrame, dt: number, still = false): void {
 const pace = (): number => (follow.rate > 1 ? follow.rate : SPEEDS[speedI] * ahead);
 /** Speed that brings the plant's clock to where the ride has it. */
 const ridden = (dt: number) => Math.max(story.running ? 1e-4 : 0.02, (sims[year].origin + (story.running ? story.plant : ride.plant) * 1000 - sims[year].t) / 1000 / Math.max(dt, 1e-3));
-let last = 0, waited = 0;
+let last = 0, waited = 0; const cadence = new Cadence();
 const cpu: number[] = [];
 function loop(now: number): void {
-  const real = Math.min(0.25, last ? (now - last) / 1000 : 0.016), dt = Math.min(0.1, real); // the plant's clock stays right down to 4 frames a second
-  last = now;
+  const since = last ? (now - last) / 1000 : 0.016, due = !story.running || skipping || paused ? (cadence.forget(), since) : cadence.due(since); last = now; if (due === null) return; // even steps in the story (cadence.ts)
+  const real = Math.min(0.25, due), dt = Math.min(0.1, real); // the plant's clock stays right down to 4 frames a second
   if (!running || skipping) return;
   if (telling && !entered && ready) { if (++waited % 30 === 0) pipe.render(0, true); return; } // the hall stands behind the title; it is drawn twice a second all the same, or the GPU's driver puts its textures away and the first picture of the story stands until they are back (D429)
   const t0 = performance.now();
@@ -575,7 +576,7 @@ function steady(dt: number): void {
     void pipe.passes().then((r) => { const l = r.slice(1); if (told && l.length) { governor.forget(); governor.note = ""; judged.judging = true; } l.forEach((x) => governor.measured(x.frame, (x.bloom ?? 0) + (x["curve and lens"] ?? 0))); }).catch(() => undefined).finally(() => (timing = false));
   }
   if (told && pipe.full && !judged.judging) return;
-  if (governor.frame({ dt, busy: cpu[cpu.length - 1] / 1000 })) quality();
+  if (governor.frame({ dt: story.running ? dt / cadence.steps : dt, busy: cpu[cpu.length - 1] / 1000 })) quality();
   if (governor.note) judged.judging = false;
 }
 function quality(): void {
@@ -821,7 +822,7 @@ function captureApi(): void {
   room: door.inside ? { t: door.room!.t[year], moves: door.moves, pace: door.pace, wheel: wheel.on ? wheel.s : null, shot: wheel.on ? wheel.shot : story.running ? story.scene.room ?? null : null, fov: camera.fov } : null, warmth, cast: door.cast.done, told: door.told_, year, entered, paused, speed: SPEEDS[speedI] * ahead, t: sims[year].ready ? sims[year].t - sims[year].origin : 0, now: performance.now(), frame: frameNo, fly: visitor.fly, tour: tour.t, ride: ride.running ? { t: ride.t, plant: ride.plant, rate: ride.rate } : null, story: story.running ? { t: story.t, s: story.s, scene: story.scene.id, plant: story.plant, rate: story.rate, change: change.running } : null, hint: hinted, map: map.open ? { sheet: map.sheet } : null, trace: { on: overlay.on, shown: overlay.shown, drawn: overlay.drawn },
   hero: story.running ? lastFrame?.men.filter((m) => m.id === story.hero).map((m) => [m.x.toFixed(1), m.z.toFixed(1), m.y.toFixed(1)].join(" "))[0] : undefined,
   x: visitor.x, y: visitor.y, z: visitor.z, yaw: visitor.yaw, cpu: cpu.length ? cpu.reduce((a, b) => a + b, 0) / cpu.length : 0,
-  men: lastFrame?.men.slice(0, 40).map((m) => [m.x, m.z]) ?? [], backend: pipe.backend, gaps, info: pipe.info, governor: { level: governor.level - START_LEVEL, note: governor.note, scale: pipe.scale, settled: pipe.settled }, change: change.time, ahead: next.log,
+  men: lastFrame?.men.slice(0, 40).map((m) => [m.x, m.z]) ?? [], backend: pipe.backend, gaps, info: pipe.info, governor: { level: governor.level - START_LEVEL, note: governor.note, scale: pipe.scale, settled: pipe.settled, steps: cadence.steps }, change: change.time, ahead: next.log,
   follow: { own: follow.own, unit: follow.own[year], need: follow.need, mode: follow.mode, rate: follow.rate, step: follow.step, offer: follow.offer, words: follow.words(), hands: lastFrame?.men.filter((m) => m.handling?.carId === follow.own[year]).map((m) => ({ part: m.handling!.part, phase: m.handling!.phase, u: m.handling!.u })) ?? [] },
 });
 
