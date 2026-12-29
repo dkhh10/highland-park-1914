@@ -105,7 +105,7 @@ const pace: Scene = {
   id: "pace", year: "1914", seconds: 5, even: true,
   plant: { pace: [] }, unseen: HID, dissolve: 0.8,
   camera: [[0, 248.6, 1.8, -145.4, 246.75, 1.2, -142.6, 46]],
-  words: [{ at: 0.4, big: "", small: "Now the chain sets the pace. He can only wait for his car.", secs: 4.7 }],
+  words: [{ at: 0.4, big: "", small: "Now the chain sets the pace. This man can only wait for his car.", secs: 4.7 }],
 };
 /** Until this second of the plant (s) he is seen; from there on it is as before (D454). */
 const DONE = 639.2;

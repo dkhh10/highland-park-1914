@@ -11121,5 +11121,5 @@ The three pictures from above are made wider there (`wide`), or a phone saw a st
 
 - **Ride:** the eye of D478 (across the engine) and one that moved from the seat over the dash were both liked less than the steady eye of D464 (3 of 3 critics, twice): there one sees that one sits in a car and that he comes nearer. So the steady eye again, a little higher at the end so that his head stays in the picture, and the job of D478 to its end. The wheel is seen nearly edge-on: accepted. The test that asked for the wheel from its side is taken out, because it held the choice that the critics turned down.
 - **His line** is yellow and wider in both years, by one rule; the pale one was not found on the sunlit floor.
-- **Words:** "It hurries the slow men and holds back the quick ones" was not seen in the picture in three rounds. Now "He can only wait for his car", which is what one sees. The sentence of S001 p.95 stays in the note on sources.
+- **Words:** "It hurries the slow men and holds back the quick ones" was not seen in the picture in three rounds. Now "This man can only wait for his car", which is what one sees. The sentence of S001 p.95 stays in the note on sources.
 - The comparison is 1 s shorter.
