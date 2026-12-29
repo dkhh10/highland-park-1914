@@ -17,7 +17,7 @@ try {
   ok("the room of the magnet wheels is ready long before its scene", d.cast, d.cast);
   const r = await until("row", 0.5, 40); ok("it comes after the tangle, in 1913", r.scene === "row" && r.year === "1913" && r.room !== null && r.y > 3, r);
   await page.keyboard.press("KeyP"); const p0 = await live(); await page.waitForTimeout(700); const p1 = await live(); ok("P stops the scene and the plant, and pictures go on", p1.paused && p1.s === p0.s && p1.room.t === p0.room.t && p1.frame > p0.frame, [p0.s, p1.s]); await page.keyboard.press("KeyP"); const p2 = await until("row", p0.s + 0.5, 10); ok("and P lets it go on", p2.scene === "row" && !p2.paused, p2.s);
-  const w = await until("chain", 6, 40); ok("1914 follows by itself, with its words", w.year === "1914" && /comes to the men/.test(await page.evaluate(() => document.querySelector("#caption")?.textContent ?? "")), w.s);
+  const w = await until("chain", 6, 40); ok("1914 follows by itself, with its words", w.year === "1914" && /The men stay/.test(await page.evaluate(() => document.querySelector("#caption")?.textContent ?? "")), w.s);
   const h = await until("hall", 3.5, 40); ok("and then the hall again, in 1914", h.scene === "hall" && h.room === null && h.year === "1914", h);
   const e = await until(null, 0, 120); ok("it ends in 1914, on the floor", e.scene === null && e.year === "1914", e); await page.waitForTimeout(1500); ok("with the keys shown", (await live()).hint, null);
   await page.keyboard.down("KeyW"); await page.waitForTimeout(1500); await page.keyboard.up("KeyW"); const f = await live(); ok("and he walks by himself", Math.hypot(f.x - e.x, f.z - e.z) > 0.4, f);

@@ -143,6 +143,8 @@ export interface StageFrame {
   events: readonly StageEvent[];
   /** After a cut from one year to the next (core/ride.ts): seconds until the chain is heard and seen to take hold, then 0 while the car sets off; absent at all other times. */
   slack?: number;
+  /** The hall is shown without its work (story/): nothing that belongs to a car stays, no stands and no tools either. */
+  bare?: true;
   /** Cars finished since the visitor started watching this year. */
   finished: number;
 }

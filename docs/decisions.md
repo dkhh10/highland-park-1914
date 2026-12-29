@@ -11045,3 +11045,26 @@ Now half of the time about 30 degrees, supports 40 to 50; at the reach 45 to 60.
 ### D463: `clear.test.ts` (2026-12-29)
 
 The test of 1913 alone is green. The five rows are those of the guided walk: one of 1913 (w131 at a pail, 5 cm, 0.6 s after the start) and four of 1914 (men who brush a coat, a broom, a window board, 3 to 16 cm); seven more in the test of 1914. The men of 1914 walk the lane at X 792.5 and the coats hang at X 792.8 to 793.1. Not changed: men or coats have to move by a foot, and the coats are in the baked light.
+### D452: the bench of 1914 is seen across the line (2026-12-29)
+
+**Cause of F205:** the eye stood behind the men and followed the wheel from corner to centre in 10 s at 5x; near, an arm lay before the chain, and the sentence was a riddle. Now one resting picture from the other side: two men face the visitor, the wheel with the light goes from the one to the other with the bare chain before it, at 10x, in 7 s. The words say what is seen: "A chain moves it. The men stay." The picture no longer matches that of 1913 (it lies on the other side of the line); the test for that match is gone.
+
+### D453: very fast time is a film of single clear pictures (2026-12-29)
+
+**Cause of F206:** the long exposure (time constant 0.3 s) held 18 to 37 s of the plant in one picture at 59x and 124x: every man was a grey ghost in several places. From 14x on, men and cars are now shown as single photographs that stand 0.25 s, without exposure; the ways on the floor go on growing. **Cause of the thing left on the floor:** cans of the last kits were kept until nobody looks (`cars/plant.ts`, `left`); an emptied hall now drops them. **Cause of the men left by the window:** the dissolve mixed light, so a sunlit man before a dark wall outlasted a dark man on a sunlit floor; it now mixes roots (`core/pipeline.ts`), for every dissolve. Lunch pails and coats at the columns belong to the hall and stay.
+
+### D454: the man of 1914 in one place, seen from the front (2026-12-29)
+
+**Cause of F207:** the eye was behind him while the car came, and in the sentence on the pace he only stood. Now three scenes from one place before him: he stands and the car comes (12x), he fits the wheel (1x), that car goes and the next comes (13x). For "the chain sets the pace" the simulation has a moment: from 548 to 623 s the radiator man of line 1 (w74) is taken along 2.2 m by his car while he works, another waits beside him, then he goes back to the next car. Shown at 13x; nothing in the simulation was changed. The scene now stands before the comparison from above.
+
+### D455: no ways of 1913 over the rails of 1914 (2026-12-29)
+
+Three of five viewers did not know which year they saw when the lines of 1913 lay over the new rails. The hall of 1914 now comes without them; they return only in the comparison, over the empty hall and with "1913" beside them.
+
+### D456: the man who walks the car off the chain is no longer shown first (2026-12-29)
+
+**Cause of F204:** he takes hold at 852 to 854 s, the scene began at 854.9 s, and the car left the picture at once: seven seconds of empty track. The scene is cut; the drive into the light follows the comparison.
+
+### D457: closing words (2026-12-29)
+
+"August 1913: the car costs $550." and "August 1914: $490." over the drive into the light and the dark (S429, S430). Two facts, no word that ties them, for the price had fallen before 1913 too. The test that forbids numbers allows these two sentences only.

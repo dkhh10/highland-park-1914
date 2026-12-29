@@ -512,7 +512,9 @@ export class Pipeline {
       const seen = q.z.lessThan(0).and(o.x.greaterThan(0)).and(o.x.lessThan(1)).and(o.y.greaterThan(0)).and(o.y.lessThan(1));
       const P = toWorld(viewAt(p, depthAt(p).min(0.99999))), away = clamp(abs(P.z.sub(this.h.z0)).div(70), 0, 1).sqrt();
       const m = smoothstep(0, 1, this.h.amount.mul(this.h.far.add(1)).sub(this.h.far.mul(away)));
-      return vec4(mix(select(seen, this.tHeld.sample(o).level(0).rgb, now.rgb), now.rgb, m), 1);
+      // mixed as the eye takes it, not as light adds: else a sunlit man before a dark wall stands long after a dark one on a sunlit floor has gone (F206)
+      const root = (c: any) => c.max(0).sqrt(), eye = mix(root(select(seen, this.tHeld.sample(o).level(0).rgb, now.rgb)), root(now.rgb), m).toVar();
+      return vec4(eye.mul(eye), 1);
     })();
 
     // ---------------------------------------------------------- bloom, the eye, the curve

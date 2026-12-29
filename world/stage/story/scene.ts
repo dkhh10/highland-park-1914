@@ -40,8 +40,6 @@ export interface Scene {
   back?: { at: number; until: number; over: number };
   /** One short sentence at a time. `own`: added when the visitor has walked by himself, in the colour of his line. */
   words?: readonly Words[];
-  /** The shutter is open so long at most while time runs fast (s); shorter where little moves and it should stay clear. */
-  open?: number;
   /** The picture goes dark, and the story ends in the dark: from when, and in how long (D406). */
   dark?: { at: number; over: number };
   /** 1914: when the chains take hold (s); until then the line is at rest, and so is its sound. */
