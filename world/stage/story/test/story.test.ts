@@ -126,7 +126,7 @@ describe("the heart, 1914 (D454, D464)", () => {
   const BENT = "w65";
   it("the car comes to him, the next one carries the visitor to him, then come three more; he puts wheels on all and stays; nobody stands before him", () => {
     const p = new Plant("1914"); p.seek(250); const ids = ["floor", "fit", "ride", "away", "next", "more"], z: number[] = [], hid: Record<string, number> = {}, all: Record<string, number> = {}, on = new Set<number>(), way: number[] = [], did: string[] = []; let turn = 0;
-    for (let t = 255; t <= C[no("more")].at(scene("more").seconds).plant; t += 0.5) {
+    for (let t = 255; t <= C[no("more")].at(scene("more").seconds).plant; t += 0.25) {
       const f = p.to(t), i = ids.map(no).find((k) => t >= C[k].at(SCENES[k].unseen ?? 0).plant - 1e-6 && t <= C[k].at(SCENES[k].seconds).plant); if (i === undefined) continue;
       const q = SCENES[i], m = f.men.find((k) => k.id === HERO["1914"])!; let s = 0; while (C[i].at(s).plant < t && s < q.seconds) s += 0.05;
       const cam = q.camera!, v = typeof cam === "function" ? cam(s, f) : null, e = v ? v.at : ends(q.id, s), yaw = v ? v.at[3] : Math.atan2(-(e[3] - e[0]), -(e[5] - e[2])); turn = Math.max(turn, Math.abs(((Math.atan2(-(m.x - e[0]), -(m.z - e[2])) - yaw + 3 * Math.PI) % (2 * Math.PI)) - Math.PI));

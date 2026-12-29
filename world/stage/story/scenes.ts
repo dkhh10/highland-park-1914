@@ -118,7 +118,7 @@ const ride: Scene = {
 const LIFTS = [835.5, 960, 1084.5] as const, BEAT = 2.8;
 const beat = (id: string, lift: number, ...before: readonly Scene[]): Scene => ({
   id, year: "1914", seconds: BEAT, even: true, unseen: 0.2, dissolve: 0.2,
-  plant: { pace: [...passed(upTo(lift - 13.2, ...before) - 0.1, 0.2), ...stretches([[0.9, 13], 1.7], 0.2, 0.2).slice(1)] },
+  plant: { pace: [...passed(upTo(lift - 13.2, ...before) - 0.1, 0.2), ...stretches([[0.75, 13], 1.85], 0.2, 0.2).slice(1)] },
   camera: [[0, ...BEFORE]],
 });
 const away = beat("away", LIFTS[0], hall, floor, fit, answer, ride), next = beat("next", LIFTS[1], hall, floor, fit, answer, ride, away), more = beat("more", LIFTS[2], hall, floor, fit, answer, ride, away, next);
