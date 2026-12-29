@@ -209,13 +209,44 @@ def fist(B, R, r):
     print("  fist %s, hand off by %.4f" % (np.round(pose[0]).tolist(), miss)); return R
 
 
+TURNS, SETON = 3, .16   # so many turns of the hand start the nut, after this share of the clip in which it is put on the axle (estimates)
+def one_hand(B, R, r, only=None):
+    """The left hand holds the wheel on the axle all the time the right one is busy (D488): the grip of the lift, unchanged, his fingers round the tyre."""
+    J = B.J; g = table()["frames"][-1]["left"]; p, o, f = (np.array(g[q], float) for q in ("p", "out", "fingers")); pose = round_tyre(B, "L"); last = {}; miss = 0; R = R.copy()
+    for t in range(len(R)) if only is None else only: Q = R[t].copy(); miss = max(miss, arm_ik(J, Q, fk(J, Q, r[t]), "L", p + o * .0135, across(J, "L", f, o), o, np.array([1, -.35, -.7]), last=last)); R[t] = Q; B.hold(R[t], "L", pose, 0.)
+    print("  one hand on the wheel, off by %.4f" % miss); return R
+def start_nut(B, R, r):
+    """He brings the nut to the end of the axle, his hand over it, puts it on and starts it with three turns of the wrist: closes his fingers, turns, opens them, goes back. Played once, from the first picture to the
+    last (timing.ts). Before 29 December it was a loop that began anywhere, with a searching to and fro and an open palm turned up: it looked as if he fumbled at the wheel (D488). R, r: body of the clips at the nut."""
+    J = B.J; T = len(R); ph = np.arange(T) / (T - 1); on = ramp(ph, 0, SETON); c = np.clip((ph - SETON) / (.97 - SETON), 0, 1) * TURNS; k, c = np.minimum(np.floor(c), TURNS - 1), c - np.minimum(np.floor(c), TURNS - 1)
+    go = np.where(c < .52, ramp(c, 0, .52), 1 - ramp(c, .56, 1.)); hold = np.where(c < .52, 1., 1 - np.sin(np.pi * np.clip((c - .52) / .48, 0, 1))); hold = np.where((k == TURNS - 1) & (c > .56), np.minimum(hold, 1 - ramp(c, .56, .8)), hold); a = np.radians(-12 + 80 * go); deep = (k + np.where(c < .52, go, 1.)) / TURNS; out = .055 * (1 - on) + .012 * (1 - deep)
+    R = one_hand(B, R, r); last = {}; miss = 0
+    for t in range(T):
+        ou = np.array([np.sin(a[t]), -np.cos(a[t]), 0]); g = NUT + [0, 0, -.060 - out[t]] - ou * (.012 + .012 * (1 - hold[t])); Q = R[t].copy()
+        miss = max(miss, arm_ik(J, Q, fk(J, Q, r[t]), "R", g, across(J, "R", (0, -.30, 1.), ou), ou, np.array([-1., -.35, -.5]), last=last)); R[t] = Q; B.hold(R[t], "R", mixp(OPEN, B.grip[("R", "part")][:2], hold[t]), 0.)
+    print("  nut started, hand off by %.4f" % miss); w = np.radians(80) * (k + np.where(c < .52, go, 1.))
+    return R, r, dict(nut=NUT, frame=np.stack([rot((0, 0, 1), q) for q in w]), at=NUT - out[:, None] * [0, 0, 1.], part=np.broadcast_to([0, HUB_Y, .50], (T, 3)), hits=[dict(phase=round(SETON, 2), hand="R", kind="set", gain=-9.)])
+def in_hand(B, R, r, nut):
+    """Where the nut is while the hand of `wheel_fetch` brings it (played backwards): as it lies in the fingers in the first picture at the axle."""
+    Rn, rn, d = nut; J = B.J; h = BI["hand.R"]; H0 = fk(J, Rn[0], rn[0])[h]; q = Rn[0][h].T; return dict(frame=np.stack([x[h] @ q @ d["frame"][0] for x in R]), at=np.stack([fk(J, x, y)[h] + x[h] @ q @ (d["at"][0] - H0) for x, y in zip(R, r)]))
+def let_go(B, R, r, wheel_right):
+    """The last pictures of the lift, `release`: the left hand stays, the right one leaves the tyre for his pocket. In the clip for the other side of the car it was the other way round, and then the hands changed over."""
+    ph = table()["phases"]["release"]; T = len(R); i0 = min(T - 2, int(round(ph[0] * FPS))); J = B.J; R = one_hand(B, R, r, range(i0, T)); h = BI["hand.R"]; H, gc = hand_frame(J, "R"); own = lambda t: (fk(J, R[t], r[t])[h] + R[t][h] @ (gc - J[h] + H[:, 2] * .024), R[t][h] @ H)
+    p0, A0 = own(i0); o1 = np.array([1., 0, -.10]); o1 /= np.linalg.norm(o1); f1 = np.array([.1, -.75, .6]); f1 -= o1 * (f1 @ o1); f1 /= np.linalg.norm(f1); A1 = np.stack([np.cross(f1, o1), f1, o1], 1); A1[:, 0] *= np.sign(np.linalg.det(np.stack([np.cross(f1, o1), f1, o1], 1)) * np.linalg.det(H)); D = rlog((A1 @ A0.T)[None])[0]; last = {}; fin = round_tyre(B, "R"); P = fk(J, R[i0], r[i0]); e0 = P[BI["forea.R"]] - (P[BI["uparm.R"]] + P[h]) / 2; e0 /= np.linalg.norm(e0); e1 = np.array([-.55, .05, -1.]) / 1.14   # the elbow from where it is to where `wheel_pocket` has it
+    for t in range(i0 + 1, T):
+        v = (t - i0) / (T - 1 - i0); u = .7 * (.6 * v + .4 * v * v * (3 - 2 * v));   # the rest of the way in the change to the next clip (change.ts) P = fk(J, R[t], r[t]); p1 = P[0] + R[t][0] @ POCKET_AT; M = rexp((D * u)[None])[0] @ A0; Q = R[t].copy(); arm_ik(J, Q, P, "R", p0 * (1 - u) + p1 * u + np.array([-.07, .03, -.06]) * np.sin(np.pi * u), M[:, 0], M[:, 2], e0 * (1 - u) + e1 * u, last=last); R[t] = Q; B.hold(R[t], "R", mixp(fin, OPEN, min(1., u * 2.5)), 0.)
+    return R
+
+
 def all_(B, m):
     """name -> (R, root, dict): what `handle.clips` made until 26 December, walk, wait and lift now from here."""
-    out = {}; miss = lambda k: (print("  %s miss %.3f" % (k, B.miss)), setattr(B, "miss", 0)); nut = wheel_nut(B); miss("nut"); out["wheel_roll_r"] = wheel_roll(B, m); miss("roll"); out["wheel_lift_r"] = wheel_lift(B, nut); miss("lift"); out["wheel_hold_r"] = wheel_hold(B); miss("hold"); out["wheel_carry"] = wheel_carry(B, m); miss("carry")
+    out = {}; miss = lambda k: (print("  %s miss %.3f" % (k, B.miss)), setattr(B, "miss", 0)); nut = wheel_nut(B); nut = start_nut(B, *nut[:2]); miss("nut"); out["wheel_roll_r"] = wheel_roll(B, m); miss("roll"); out["wheel_lift_r"] = wheel_lift(B, nut); miss("lift"); out["wheel_hold_r"] = wheel_hold(B); miss("hold"); out["wheel_carry"] = wheel_carry(B, m); miss("carry")
     for k in ("roll", "lift", "hold"): out["wheel_%s_l" % k] = mirrored(*out["wheel_%s_r" % k])
     for w, k in ((0, "side"), (1, "rear")): out["push_car_" + k] = push_car(B, m, w, True); out["push_car_%s_stand" % k] = push_car(B, m, w, False); miss("push " + k)
     out["wheel_nut"] = nut; out["wheel_wrench"] = wheel_wrench(B); miss("wrench"); out["wheel_fetch"], out["wheel_draw"] = wheel_pocket(B, out["wheel_nut"], out["wheel_wrench"]); miss("pocket")
-    for q in ("wheel_wrench", "wheel_draw"): out[q] = (fist(B, *out[q][:2]), *out[q][1:])
+    for q in ("wheel_wrench", "wheel_draw"): out[q] = (one_hand(B, fist(B, *out[q][:2]), out[q][1]), *out[q][1:])
+    Rf, rf, d = out["wheel_fetch"]; out["wheel_fetch"] = Rf, rf, dict(d, **in_hand(B, Rf, rf, out["wheel_nut"]))
+    for q in ("wheel_lift_r", "wheel_lift_l"): out[q] = (let_go(B, *out[q][:2], q), *out[q][1:])
     return out
 
 

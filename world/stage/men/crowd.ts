@@ -9,7 +9,7 @@ import { CrowdMaterial, MATS, TABLE, TEXELS, type CrowdTextures, type MatLook, t
 
 export interface ClipRange { at: number; frames: number; fps: number; /** Done once, not a round: it does not go over from its last frame into its first. */ once?: boolean }
 /** The movements of one piece of work, from its first moment to its last, and the hand's way to the pocket. */
-const isOnce = (clip: string): boolean => clip === "wheel_fetch" || clip === "wheel_draw" || (CLIPS as Record<string, { phases?: unknown }>)[clip]?.phases !== undefined;
+const isOnce = (clip: string): boolean => clip === "wheel_nut" || clip === "wheel_fetch" || clip === "wheel_draw" || (CLIPS as Record<string, { phases?: unknown }>)[clip]?.phases !== undefined;
 export interface PartHeader {
   name: string; kind: "outfit" | "head" | "tool"; body: string; nv: number; nd: number; k: number; posR: number; uvR: number[]; uv2R: number[]; basis: number[][];
   /** Texture layers: outfit map or head map, arm map. */
