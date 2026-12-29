@@ -11235,7 +11235,7 @@ A scene of its own (`world/stage/gate/`) under "The next morning, ten thousand m
 
 ### D514: from inside the gate, into their faces (2026-12-29)
 
-Two compositions were built as stills. `faces`: from inside over the bars, the front row in the lamplight and behind it hats to the end of the street. `backs`: from an upper window, along the street, as in S446. `faces` is the one of the story: gate, cold faces and number are in the first picture, and the viewer stands on the side of the firm. The eye rises only 6 cm a second. A quicker rise (18 to 31 cm a second) was tried and turned the hats into coarse squares, because the smoothing over time forgets edges beyond 2 mm a picture.
+Two compositions were built as stills. `faces`: from inside over the bars, the front row in the lamplight and behind it hats to the end of the street. `backs`: from an upper window, along the street, as in S446. `faces` is the one of the story: gate, cold faces and number are in the first picture, and the viewer stands on the side of the firm. The scene holds 14 to 16 s, so the picture goes on giving: the eye rises 90 cm (6 cm a second) and the mist thins from about a hundred metres of street to all of it, so that more and more men are found while the narrator comes to the number. Mist lifting so fast is the film's liberty. A quicker rise (18 to 31 cm a second) was tried and turned the hats into coarse squares, because the smoothing over time forgets edges beyond 2 mm a picture.
 
 ### D515: ten thousand means ten thousand (2026-12-29)
 
@@ -11247,4 +11247,6 @@ Ten poses of the hall's own men, dressed in Blender by a closed shell over the b
 
 ### D517: breath, snow, and a photograph that does not fit (2026-12-29)
 
-Breath rises from the nearer men (`estimate`; at 22 to 30 F it shows). Falling flakes were tried and left out: at this size they looked like faults. The catalogue dates S446 to January 1914, but it shows no snow and hardly an overcoat; the weather record (S445) and "bitter cold" (S444) are followed instead. No police, no hose (that was 12 January, S434), no pushing: S444 has about 50 police and "a shoving mob" by 6; the scene shows only the waiting.
+Settled: the photograph S446 is not followed for the weather or the clothes. The catalogue gives it only a month, January 1914, no day. It shows no snow, hardly an overcoat and open windows. For the morning of 6 January the weather record has 22 to 30 F after 9.2 in of snow in four days (S445), and the newspapers have "bitter cold" (S444). So it probably shows another day, or its date is wrong; which, is not known. What does not hang on the day is taken from it: the place (Manchester Street, along the wall of the works), how close the men stand, caps, soft hats and derbies. Snow on the ground that morning is inferred from the falls; the depth is not recorded.
+
+Breath rises from the nearer men (`estimate`; at 22 to 30 F it shows). Falling flakes were tried and left out: at this size they looked like faults. No police, no hose (that was 12 January, S434), no pushing: S444 has about 50 police and "a shoving mob" by 6; the scene shows only the waiting.

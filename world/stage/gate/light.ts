@@ -2,16 +2,16 @@
 // Units are those of the hall (1 = 6,000 lux), but the eye of the page adapts, so only the relations count. All values are estimates by eye.
 import * as THREE from "three/webgpu";
 import * as TSL from "three/tsl";
-import { FAR_EAST, LAMP, WALL } from "./place";
+import { FAR_EAST, LAMP, MIST, WALL } from "./place";
 type N = any;
 const { Fn, float, vec3, vec4, mrt, output, mix, smoothstep, max, exp, hash, positionWorld, cameraPosition, uniform } = TSL as any;
-export const uTime: N = uniform(0), uBefore: N = uniform(0);
+export const uTime: N = uniform(0), uBefore: N = uniform(0), uMist: N = uniform(MIST[1]);
 export const SKY = { zenith: [.022, .040, .082], mid: [.075, .112, .170], low: [.37, .315, .30], west: [.05, .075, .125] } as const, LAMPLIGHT = [1.0, .62, .32] as const, WINDOW = [1.0, .55, .21] as const, SNOW = [.74, .78, .84] as const;
 const v = (c: readonly number[], k = 1): N => vec3(c[0] * k, c[1] * k, c[2] * k);
 /** What the sky shows in a direction. */
 export const sky = (d: N): N => { const up = d.y.max(0), east = d.x.mul(.5).add(.5), low = mix(v(SKY.west), v(SKY.low), smoothstep(.45, 1, east)), band = mix(low, v(SKY.mid), smoothstep(.0, .20, up)); return mix(band, v(SKY.zenith), smoothstep(.12, .75, up)); };
 /** Mist: what lies between the eye and a point; thicker near the ground of the far street, where breath and coal smoke hang. */
-export const mist = (c: N, P: N = positionWorld): N => { const r = P.sub(cameraPosition), l = r.length(), d = r.div(l), k = exp(l.mul(-.0076).add(.07).min(0)); return mix(sky(vec3(d.x, d.y.abs().mul(.6).add(.015), d.z)).mul(.42).add(v([.082, .096, .120])), c, k); };
+export const mist = (c: N, P: N = positionWorld): N => { const r = P.sub(cameraPosition), l = r.length(), d = r.div(l), k = exp(l.mul(uMist.negate()).add(.07).min(0)); return mix(sky(vec3(d.x, d.y.abs().mul(.6).add(.015), d.z)).mul(.42).add(v([.082, .096, .120])), c, k); };
 /** One value of noise over the plane, 0 to 1. */
 export const noise = Fn(([p]: [N]) => { const i = p.floor().toVar(), f = p.fract().toVar(), u = f.mul(f).mul(f.mul(-2).add(3)).toVar(), h = (a: number, b: number): N => hash(i.x.add(a).add(4096).mul(157).add(i.y.add(b).add(4096).mul(4099))); return mix(mix(h(0, 0), h(1, 0), u.x), mix(h(0, 1), h(1, 1), u.x), u.y); });
 /** Light that reaches a point (over pi), for a surface that looks along n. `deep`: how far (m) it lies under the hats of a standing crowd; `free`: how much of the sky the man himself leaves open. */
