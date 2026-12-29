@@ -15,7 +15,9 @@ export interface Aside {
   leave(pipe: Pipeline): void;
 }
 /** Each as a chunk of its own. As long as one is missing its scene shows what the scene itself says: the dark. */
-export const ASIDES: Partial<Record<AsideId, (url: (path: string) => string) => Promise<Aside>>> = {};
+export const ASIDES: Partial<Record<AsideId, (url: (path: string) => string) => Promise<Aside>>> = {
+  gate: async (url) => (await import("../gate/index")).open(url),
+};
 
 /** Who shows them: main.ts asks before every picture. */
 export class Places {
