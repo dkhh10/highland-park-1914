@@ -1,14 +1,36 @@
 # Status
 
-## HANDOVER FOR A RESTART (2026-12-29, 14:45, work goes on). Read this first; it replaces all older "next steps"
+## HANDOVER FOR A RESTART (2026-12-29, 15:57, PAUSED, laptop closed). Read this first; it replaces all older "next steps"
 
-**Dennis watched the story himself (29 Dec, 9e8d6e0a):** flow a bit boring, "what is this all about?"; sound all over the place, no narration; walking people blink; cars and men pass through each other; wheel man better, hand awkward (F220, F222 to F225). AI viewers had not said it was dull: ask critics from now on whether they would keep watching.
+**When Dennis says continue:** nothing starts by itself. Work goes on in the worktrees below, each with a WIP commit.
+1. `git -C .claude/worktrees/<name> log -1` for each; go on with the open part (a fresh agent or the old one).
+2. **First of all the new cut** after `docs/showpiece/script.md` (second version, after Fable: `critics/fable-story-2026-12-29.md`), branch stage-letter, worktree stage-story, D530 on. Not started. It needs the gate and the table; begin with rows 2 to 10.
+3. Then join smooth, solid, grip, gate, table, music; tsc, build, page tests, film; blind critics and Fable again; page; long tests once; merge into showpiece.
+
+All agents are stopped, every tree is clean. None of the WIP commits is judged; do not merge them unseen.
+
+| Part | Worktree, branch, commit | State at the pause | Next command (in the worktree) |
+|---|---|---|---|
+| Smooth | stage-hall, stage-smooth e9609bf0 | causes found: holds of the magnet men 1/3 of the main thread in the first 12 s, choreography 1/2 at 28 to 32 s, every cut stands still 0.2 to 0.8 s by design; fixes written, never run | `tools/test_lock.sh reel npx vitest run --maxWorkers=1 world/stage/core/test/reel.test.ts`, then build and `tools/gpu_lock.sh smooth-live npx tsx tools/stage_live.ts --story --why --out build/smooth/new.json` |
+| Passing through | stage-end, stage-solid cbb36fe4 | carried wheel, men in fast time, `through` 1913; saved by the lead, agent stopped, changes unreviewed, test run lost | read the diff, then `tools/test_lock.sh solid npx vitest run --maxWorkers=1 world/stage/story` |
+| Hands | stage-men, stage-grip 4350c664 | fingers closed round the tyre (0eeaf7bf, tests passed but the known motor one); passage before the wrench made anew, not seen in the film; D488 text missing | `tools/gpu_lock.sh grip npx tsx tools/stage_shot.ts --story --scene 9 --until 17.2 --fps 6 --silent --size 1600x900 --out build/men/grip_wip/u1/b.mp4`; then a blind critic |
+| Gate | stage-faces, stage-gate 23b63886 | 10,000 men, 0.8 MB; final stills and test not run. Conflict D517: the photograph of January 1914 shows no snow and hardly a coat | `tools/gpu_lock.sh gate npx tsx tools/gate/shot.ts --out "<main>/build/clips/gate_23b63886" --at 0,2.7,5.3 --sheet 6 --cost` |
+| Table | stage-pops, stage-table 3eedb53a | composition A chosen, stills in `build/table_wip/`; jacket lapels look torn, module never run | `sh /private/tmp/claude-501/s/798503761566/scratchpad/table_scene/j.sh` (copy: `build/table_scene/` in the main folder) |
+| Music | stage-audio, stage-music 86341619 | three choices planned (`tools/music/PLAN.txt`), recordings loaded (Holst, US Marine Band, PD; Bach, Ishizaka, CC0), no sample yet | write `tools/music/make.py` after the plan |
+
+Temporary files worth keeping (server, viewer script, Dennis's page): `build/keep_1229/` in the main folder.
+
+`origin/showpiece` = 674897d6, later commits are local (each push needs a new yes). Dennis's page shows 12960b9a; start it again after a reboot: `node build/keep_1229/serve.mjs build/keep_1229/dennis_walk`.
+
+**Open for Dennis:** the judge session (`docs/judge_prompt.md`), then his yes to use the figures; which voice.
+
+**Dennis watched the story himself in the morning (9e8d6e0a):** boring flow, sound all over the place, blinking, passing through, awkward hand (F220, F222 to F225). AI viewers had not said it was dull: ask critics whether they would keep watching.
 
 **Dennis on the letter film (29 Dec, 15:30, 12960b9a):** huge improvement, loves the letter. Still jerky; the move at the wheel before the wrench is odd; wants to know what the change did to output and cost; wants music; wants Fable as critic, now for the story and again when the changes are in; the size of the change must be felt, also by walking through and comparing. Running for it: stage-smooth (worktree stage-hall, D522 to D526), stage-music (worktree stage-audio, D527 to D529, S455 on), Fable on the story (`build/clips/fable_story_1.md`), a second reading of the letter. **Figures wait for the judge session: `docs/judge_prompt.md`.**
 
 **New course: the letter** (`docs/showpiece/script.md`, facts in `facts_stakes.md`, S431 to S443). A worker's wife, 23 January 1914: he no longer walks, so why is he too worn out to eat? Narrator and wife speak. Asked Dennis, not answered yet: judge session soon, or keep the empty line R for the result. We go on with the empty line.
 
-**Where we are.** `origin/showpiece` = ffdf0b42, all later work is local. Dennis's page (5210) shows the letter, 12960b9a (stage-letter = 7d9537a1 with one line of the narrator corrected; `story/test/solid.test.ts` is red: two pairs of men overlap by 8 and 16 cm). Not merged into showpiece.
+**Where we are.** Dennis's page (5210) shows the letter, 12960b9a (stage-letter = 7d9537a1 with one line of the narrator corrected; `story/test/solid.test.ts` is red: two pairs of men overlap by 8 and 16 cm). Not merged into showpiece.
 
 **Parts:**
 - stage-voice 2809c354: done, inside stage-letter; Dennis has not chosen a voice yet
