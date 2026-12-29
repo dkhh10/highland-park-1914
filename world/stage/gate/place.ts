@@ -9,7 +9,8 @@ import type { Mark } from "../story/scene";
 export const FAR_EAST = 1000;
 /** "Ten thousand" (S436, S444: a press estimate): as many men stand here. */
 export const COUNT = 10000;
-export const SECONDS = 5.4;
+/** Row 11 of the script has 14 s; the way of the eye is long enough for 16, and the men go on after it. */
+export const SECONDS = 16;
 /** The crowd (m): from the gate east, between the wall and the houses. 2.4 men to the square metre in front, thinner to the end (estimates). */
 export const CROWD = { x0: 1.1, x1: 262, z0: 1.0, z1: 19.2 } as const;
 /** Bay of the wall 20 ft as in the shops; storeys, sill and head of the windows (m, estimates after S001 p. 386). */
@@ -21,6 +22,6 @@ export const GATE = { x: 0, z0: 0.6, z1: 19.8, high: 2.15, posts: [0.6, 7.0, 13.
 export type View = "faces" | "backs";
 /** Two ways to see them. The eye goes no faster than 6 cm a second: beyond 2 mm a picture the smoothing over time forgets the edges (core/pipeline.ts, `walks`) and ten thousand hats turn into squares. faces: from inside the gate, over its bars, into their faces, and rising. backs: from an upper window of the wall, along the street, as the photographers of the time stood. */
 export const EYES: Record<View, readonly Mark[]> = {
-  faces: [[0, -7.8, 4.1, 9.2, 30, -0.75, 10.3, 34], [SECONDS + 1, -7.8, 4.47, 9.2, 30, -0.80, 10.3, 34]],
-  backs: [[0, -8, 7.2, 5.2, 30, 0.4, 10.4, 44], [SECONDS, -8, 7.5, 5.2, 30, 0.4, 10.4, 44]],
+  faces: [[0, -7.8, 3.95, 9.2, 30, -0.70, 10.3, 34], [SECONDS, -7.8, 4.85, 9.2, 30, -0.88, 10.3, 34]],
+  backs: [[0, -8, 7.2, 5.2, 30, 0.4, 10.4, 44], [SECONDS, -8, 7.9, 5.2, 30, 0.4, 10.4, 44]],
 };

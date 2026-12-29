@@ -52,14 +52,14 @@ const moved = (p: N, t: N, who: N, neck: N): N => {
 const WOOL = [[.021, .021, .024], [.030, .029, .031], [.026, .031, .044], [.052, .040, .030], [.066, .062, .058], [.040, .033, .027], [.085, .074, .058], [.034, .038, .036]], FELT = [[.022, .021, .022], [.052, .045, .036], [.034, .031, .030], [.080, .070, .056], [.040, .036, .040], [.10, .092, .080]];
 
 export class Men {
-  readonly group = new THREE.Group(); triangles = 0;
+  readonly group = new THREE.Group(); triangles = 0; skin: THREE.Texture | null = null;
   private constructor(readonly list: Man[], readonly mouths: Float32Array) {}
   static async load(url: (p: string) => string, view: View): Promise<Men> {
     const r = await fetch(url("stage/gate/men.bin")); if (!r.ok) throw new Error("gate: no men"); const buf = await r.arrayBuffer(); await MeshoptDecoder.ready; const n = new DataView(buf).getUint32(0, true), h = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, n))) as Head, part = (b: Head["blocks"][number]): Uint8Array => { const o = new Uint8Array(b[2] * b[3]); (MeshoptDecoder as any).decodeGltfBuffer(o, b[2], b[3], new Uint8Array(buf, 4 + n + b[0], b[1]), b[4]); return o; };
     const pos = new Int16Array(h.nv * 4), nrm = new Int8Array(h.nv * 4), uv = new Uint16Array(h.nv * 2), mat = new Uint8Array(h.nv * 4), idx = new Uint32Array(h.ni); let k = 0;
     for (const m of h.men) for (const [v0, , i0] of m.lods) { const v = part(h.blocks[k++]), i = new Uint32Array(part(h.blocks[k++]).buffer), s = new Int16Array(v.buffer), u = new Uint16Array(v.buffer), b = new Int8Array(v.buffer); for (let q = 0; q < v.length / 20; q++) { const o = v0 + q; for (let e = 0; e < 3; e++) pos[o * 4 + e] = s[q * 10 + e]; for (let e = 0; e < 4; e++) nrm[o * 4 + e] = b[q * 20 + 8 + e]; uv[o * 2] = u[q * 10 + 6]; uv[o * 2 + 1] = u[q * 10 + 7]; mat[o * 4] = v[q * 20 + 16]; } for (let q = 0; q < i.length; q++) idx[i0 + q] = i[q] + v0; }
     const A = { aPos: new THREE.BufferAttribute(pos, 4, true), aNrm: new THREE.BufferAttribute(nrm, 4, true), aUv: new THREE.BufferAttribute(uv, 2, true), aMat: new THREE.BufferAttribute(mat, 4) }, index = new THREE.BufferAttribute(idx, 1);
-    const list = crowd(view, h.men.length), skin = await heads(url, h.men.map((m) => m.layer)), near = list.filter((m) => m.far < 48).sort((a, b) => a.far - b.far), mouths = new Float32Array(near.length * 4), out = new Men(list, mouths);
+    const list = crowd(view, h.men.length), skin = await heads(url, h.men.map((m) => m.layer)), near = list.filter((m) => m.far < 48).sort((a, b) => a.far - b.far), mouths = new Float32Array(near.length * 4), out = new Men(list, mouths); out.skin = skin;
     near.forEach((m, i) => { const q = h.men[m.kind].neck, c = Math.cos(m.turn), s = Math.sin(m.turn), z = q[2] + 0.13; mouths.set([m.x + (c * q[0] + s * z) * m.size, (q[1] + 0.09) * m.size, m.z + (c * z - s * q[0]) * m.size, m.seed], i * 4); });
     const mats = [0, 1].map((fine) => material(h, skin, fine === 0));
     h.men.forEach((m, kind) => m.lods.forEach(([, , i0, ni], lod) => {
