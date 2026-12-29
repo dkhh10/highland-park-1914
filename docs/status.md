@@ -1,22 +1,24 @@
 # Status
 
-## HANDOVER FOR A RESTART (2026-12-29, 08:55, work goes on). Read this first; it replaces all older "next steps"
+## HANDOVER FOR A RESTART (2026-12-29, 10:15, work goes on). Read this first; it replaces all older "next steps"
 
-**Course (Dennis, 27 Dec):** no small improvements; a story one wants to show to friends, close to the real change (D360). Plan "The Walk": `~/.claude/plans/dffc27af-d727-4d61-9f90-cc943bd38662-drafts/plan-for-review.md`.
+**Dennis watched the story himself (29 Dec, 9e8d6e0a):** flow a bit boring, "what is this all about?"; sound all over the place, no narration; walking people blink; cars and men pass through each other; wheel man better, hand awkward (F220, F222 to F225). AI viewers had not said it was dull: ask critics from now on whether they would keep watching.
 
-**Where we are.** `origin/showpiece` = ffdf0b42; everything since is local, each push needs Dennis's word. Dennis's page (5210) shows **9e8d6e0a** (branch stage-pair, worktree stage-magneto): both years side by side, the known man's line in yellow, the ride with the steady eye (D464 to D469, D476 to D482). Film: `build/clips/story_9e8d6e0a/`. **Not yet merged into showpiece:** the long tests run on it now; merge when only known reds appear.
+**New course: the letter** (`docs/showpiece/script.md`, facts in `facts_stakes.md`, S431 to S443). A worker's wife, 23 January 1914: he no longer walks, so why is he too worn out to eat? Narrator and wife speak. Asked Dennis, not answered yet: judge session soon, or keep the empty line R for the result. We go on with the empty line.
 
-**Critics tonight** (`docs/showpiece/critics/story-2026-12-29.md`, five rounds): the last, 37fb5210 against de032f77: 3 of 3 blind for the new one, 2 clearly; 5 of 5 viewers certain what changed, 5 of 5 fairly why. All miss a result (F203: waits for the judge session). Since then changed and not in that round: steady eye, words "He can only wait for his car".
+**Where we are.** `origin/showpiece` = ffdf0b42, all later work is local. Dennis's page (5210) shows 9e8d6e0a. Newest tested story: 85b4ca5e (branch stage-pair, worktree stage-magneto; one caption corrected). Not merged into showpiece.
 
-**Page tests on 9e8d6e0a:** seven of eight passed at once; `wheel` failed once under load, then passed 3 of 3 alone.
+**Running, each from 85b4ca5e:**
+- stage-men, branch stage-grip: hands at the wheel (D483 to D488)
+- stage-end, branch stage-solid: blinking, pass-throughs in the story (D489 to D494)
+- stage-audio, branch stage-voice: calm mix, narrator and wife, three voice pairs in `build/clips/voices/` (D495 to D499)
+- stage-story, branch stage-letter: scenes rebuilt to the script (D500 to D505)
 
-**Smoothness, story, longest picture** (37fb5210, seven runs): 483, 83, 67, then 100, 117, 67, 83 ms. Goal 100 mostly met; the single 483 ms at 12.4 s is unexplained.
+**Next:** join the four; blind critics (would you go on watching?); page; Dennis chooses the voice; long tests once on the join; merge. After that F219, F212, F202, scene 6, engineer's view, official scoring round (none since 19 Dec).
 
-**Trucks and men** (660a04d7, branch stage-lanes): not merged, both critics found one of four places clearly worse (`critics/lanes-2026-12-29.md`). Another method is needed: fewer trucks at once is not allowed (simulation frozen), so docks and ways.
+**Long tests on 9e8d6e0a:** shards 1 to 4 of 5 finished, the fifth stopped by me to free the queue. Red: clash, deliver 1913 (29.6 %, limit 12), bodies 2, stock 2, cars/ride (all known) and, **not known before,** `core/yield` 1913 "who stands beside their way is left where he stands" (6.55, limit 5.6). In the stopped part: traffic of 1913, finished cars and trucks, marked failed without a message.
 
-**Next:** hands at the wheel (F220, F202), the high view of 1913 (F219), trucks (F212), scene 6 (own place on the line), engineer's view (operation, time, source; chassis output hidden), official scoring round (none since 19 Dec).
-
-**Known red tests:** deliver 1913 (28.8 %, 29.6 % with D460; limit 12), clash, contact, free 3, cars/ride 2, stock 2, bodies 2, clear 2, legs, through 1913. Timed out on the loaded Mac, so unproven: leave 1914, tour (finished cars, trucks).
+**Known red before:** also contact, free 3, clear 2, legs, through 1913. Unproven: leave 1914, tour.
 
 **Rules easy to forget.** Tests one at a time through `tools/test_lock.sh`, browser and GPU through `tools/gpu_lock.sh`; no visible browser windows, ever. No holdout files, not even `docs/research/chassis.md`; no counts, rates or total times of chassis anywhere. `sim/`, `scorer/`, crews, times frozen.
 
