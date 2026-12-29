@@ -11243,7 +11243,7 @@ At every cut within a year the picture before stood still for 0.2 to 0.8 s while
 ### D524: when the machine is busy, even steps and never a finer picture (2026-12-29)
 
 - The level control went finer while pictures were late ("up: 76 % late"), because its rule for other programs' load held above the start level too. Above the start level only pictures that are in time count now.
-- `core/cadence.ts`: pictures that stand one, two or three refreshes by turns are seen as jerks. When 25 % come late within 1.5 s the story goes at 30 a second, evenly; at 20 when 40 % of those are late. It tries the way back after 8 s without trouble, then ever more rarely. On a machine that keeps up it does nothing. Thresholds are choices.
+- `core/cadence.ts`: pictures that stand one, two or three refreshes by turns are seen as jerks. When 30 % come late within 1.5 s the story goes at 30 a second, evenly; at 20 when 40 % of those are late. It tries the way back after 3 s without trouble, later every 16 s at most, and sees within 0.6 s whether that was too early. On a machine that keeps up it does nothing. Thresholds are choices.
 
 ### D525: cuts are cuts (2026-12-29)
 
