@@ -107,6 +107,7 @@ export class Story {
   private go(i: number): void {
     const was = this.running ? this.scene : null; this.i = i; this.s = 0; this.said = 0; this.emptied = this.filled = this.recorded = this.kept = false; const q = this.scene, from = this.plant; this.gone = !!q.fill && !q.empty; this.entry = this.last;
     if (was && q.dissolve) { this.hand.hold(); this.through = { from: q.unseen ?? 0, over: q.dissolve }; if (!q.join && was.year === q.year) this.hand.cut(); } else { this.through = null; this.hand.release(); }
+    if (was?.dark && !q.dark) this.hand.dark(0);
     this.back = !!was?.room; if (q.room) { this.told = true; return this.hand.room(q); } if (was?.room) this.hand.room(null);
     if (this.two) this.hand.beside(null); this.two = !!q.beside && this.hand.kept();
     const y = this.hall; this.hall = q.year; if (y !== q.year) { overlay.kept = y && overlay.on && q.linesFade ? y : null; overlay.on = false; this.seen = { from, s: 0 }; }
@@ -124,7 +125,7 @@ export class Story {
     if (q.keep && !this.kept && this.gone && !this.through && this.s > q.empty!.at + q.empty!.over + 0.2) { this.kept = true; this.hand.keep(); }
     const w = this.two ? undefined : q.words?.[this.said]; if (w && this.s >= w.at) { this.said++; this.hand.words(w.big, (!this.told && w.alone) || w.small, w.secs, this.own ? w.own : undefined, w.as); }
     if (this.two) this.both(q.beside!); this.light(dt); if (q.dark) this.hand.dark(soft((this.s - q.dark.at) / q.dark.over)); else if (q.dawn) this.hand.dark(1 - soft((this.s - q.dawn.at) / q.dawn.over));
-    this.hand.fast(!!q.clock || this.rate > FAST && !this.unseen && !q.beside /* its words say so */ && !(this.inRoom && this.s < (this.scene.dissolve ?? 1) / 2)); // not over the last picture of a slow scene (F198)
+    this.hand.fast(!!q.clock || this.rate > FAST && q.jolt === undefined && !this.unseen && !q.beside /* its words say so */ && !(this.inRoom && this.s < (this.scene.dissolve ?? 1) / 2)); // not over the last picture of a slow scene (F198)
   }
   private both(b: NonNullable<Scene["beside"]>): void {
     const s = this.s, up = (at: number) => soft((s - at) / 0.6), gone = 1 - soft((s - (b.open.at - 0.5)) / 0.5);
@@ -137,6 +138,7 @@ export class Story {
     if (l?.record !== undefined && !this.recorded && this.plant >= l.record) { this.recorded = true; O.begin({ one: this.hero, gang: [] }); O.uOne.value = 1; O.uBold.value = BOLD; O.uPart[0].value = 1; O.shown = 0; }
     if (O.kept) O.shown = left;
     else if (O.on && l) O.shown = Math.min(soft((this.s - l.show[0]) / l.show[1]), left);
+    else if (!O.on) O.shown = 0; // the ways of the year before have gone with it
     if (O.kept && left === 0) O.kept = null;
     if (O.on) O.uPart[1].value = O.uPart[2].value = l?.others ? OTHERS * soft((this.s - l.others[0]) / l.others[1]) : 0;
     if (O.on) O.uBold.value = l?.bold ?? BOLD; const n = this.next;

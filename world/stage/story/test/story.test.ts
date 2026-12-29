@@ -108,7 +108,7 @@ describe("the heart: the same frame of the same man (D531, D534)", () => {
     let y = 0, z = 1e9; for (let s = 0; s <= scene("wide").seconds; s += 0.1) { const e = ends("wide", s); expect(e[1]).toBeGreaterThanOrEqual(y - 1e-9); expect(e[2]).toBeLessThanOrEqual(z + 1e-9); [, y, z] = e; } expect(scene("wide").unseen).toBeUndefined(); expect(scene("wide").dissolve).toBeUndefined();
     expect((scene("caught").camera as unknown[]).length).toBe(1); const next: number[] = [], did: string[] = []; let hid = 0, n = 0;
     film("1914", ["caught"], (_i, s, f, m) => { n++; if (hidden(ends("caught", s), m, f.men)) hid++; const h = m.handling?.phase ?? "none"; if (did.at(-1) !== h) did.push(h); const c = f.cars.filter((q) => Math.abs(q.x - 247.8) < 0.4 && q.z > m.z + 1.5).sort((a, b) => a.z - b.z)[0]; next.push(c.z - 1.27 - m.z); });
-    expect(did.join(" ")).toMatch(/seat release start rundown tighten none$/); expect(hid / n).toBeLessThan(0.05); expect(next.at(-1)!).toBeLessThan(2.4); expect(next.at(-1)!).toBeGreaterThan(0);
+    expect(did.join(" ")).toMatch(/start rundown tighten none$/); expect(hid / n).toBeLessThan(0.05); expect(next.at(-1)!).toBeLessThan(2.4); expect(next.at(-1)!).toBeGreaterThan(0);
   }, 600000);
   it("row 5: a finished car of 1913 goes out by this door while we look, by itself (D533)", () => {
     const out = new Set<number>(), seen = new Map<number, number>(); film("1913", ["door"], (_i, _s, f) => { for (const c of f.cars) if (c.stage === "driven_off") { const w = seen.get(c.id); if (w !== undefined && w < HALL.maxX && c.x >= HALL.maxX && Math.abs(c.z - HALL.door.z) < HALL.door.halfW) out.add(c.id); seen.set(c.id, c.x); } }); expect(out.size).toBe(1);

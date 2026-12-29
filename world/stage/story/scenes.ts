@@ -47,7 +47,7 @@ const motor: Scene = { id: "motor", year: "1913", seconds: 2.3, unseen: CUT, pla
 /** The other wheel is on. He gets up and goes to the next car, and his gang with him. */
 const walk: Scene = {
   id: "walk", year: "1913", seconds: 5.8, unseen: CUT, plant: { pace: passed(upTo(750.6, table, hands, carry, motor), CUT) },
-  camera: [[0, 244.6, 1.65, -90.6, 242.9, 1.0, -92.2, 46], [1.3, 244.6, 1.65, -90.6, 242.6, 1.2, -92, 46], [3.2, 243.6, 1.75, -90.9, 240.9, 1.2, -93, 48], [5.8, 242.4, 2.0, -94.2, 240.8, 1.2, -99.5, 50]],
+  camera: [[0, 244.6, 1.65, -90.6, 242.9, 1.0, -92.2, 46], [1.3, 244.6, 1.65, -90.6, 242.6, 1.2, -92, 46], [3.2, 244.1, 1.75, -90.9, 240.9, 1.2, -93, 48], [5.8, 243.3, 2.0, -94.2, 240.9, 1.2, -99.5, 50]],
   lines: { record: 751.3, show: [1e6, 1], dusk: 0 },
 };
 /** For so long it goes on at the pace of life (s); from here on time runs fast, and no longer on beats. */
@@ -56,13 +56,13 @@ const SLOW = 3.2;
 const tangle: Scene = {
   id: "tangle", year: "1913", seconds: 8, wide: true, clock: true,
   plant: { pace: stretches([SLOW, [4.4, 200], 0.4], 0, 0.8) },
-  camera: [[0, 242.4, 2.0, -94.2, 240.8, 1.2, -99.5, 50], [1.6, 242.6, 2.6, -99, 241.2, 1.0, -106, 54], [4.2, ...ABOVE], [8, ...ABOVE]],
+  camera: [[0, 243.3, 2.0, -94.2, 240.9, 1.2, -99.5, 50], [1.6, 243.4, 2.6, -99, 241.2, 1.0, -106, 54], [3.8, ...ABOVE], [8, ...ABOVE]],
   lines: { show: [0.6, 1.4], others: [2.6, 1.4], dusk: 0.9 },
 };
-/** Row 5. The door by which finished cars leave, in 1913: this wall, this door and these moments are the simulation's, at the pace of life. The eye stands in an empty stand opposite. Two men push a finished car to the door and out. Nothing is helped along and no clock runs (D533). */
+/** Row 5. The door by which finished cars leave, in 1913: this wall, this door and these moments are the simulation's, at the pace of life. The eye stands in an empty stand opposite. A finished car comes along the windows, turns and goes out. Nothing is helped along and no clock runs (D533). */
 const DOOR = [[0, 242.6, 1.6, -188.5, 250.5, 1.2, -188.3, 45], [11.4, 243.0, 1.6, -188.4, 250.5, 1.2, -187.5, 44]] as const;
 const door: Scene = {
-  id: "door", year: "1913", seconds: 11.4, unseen: HID, dissolve: 0.5, plant: { pace: passed(upTo(976.4, table, hands, carry, motor, walk, tangle)) }, camera: DOOR,
+  id: "door", year: "1913", seconds: 11.4, unseen: HID, dissolve: 0.5, plant: { pace: passed(upTo(961, table, hands, carry, motor, walk, tangle)) }, camera: DOOR,
   lines: { show: [1e6, 1], dusk: 0 },
 };
 /** Row 6. The question, over the hall without men and with all their ways; then the same hall in 1914, empty, the chain at rest, and nobody speaks. */
@@ -81,7 +81,7 @@ const stands: Scene = { id: "stands", year: "1914", seconds: 11, plant: { pace: 
 export const RISE: readonly Mark[] = [[0, ...NOW], [2.4, 247.7, 3.7, -135.6, 246.6, 0.9, -131, 46], [5, 246.4, 6.8, -141, 245.4, 0.4, -129.5, 52], [9, 244.6, 9.2, -152, 243.8, 0, -129, 53], [16, 243.4, 11, -161, 243.2, 0, -130, 55]];
 const wide: Scene = { id: "wide", year: "1914", seconds: 16, plant: { pace: [[0, 1]] }, camera: RISE, even: true };
 /** Row 10. A hard cut to him, near, and the eye is locked: he runs the nut down on the back wheel, and when he has done the next car is there. Six seconds of the plant are passed over in the cut. */
-export const NEAR: readonly Mark[] = [[0, 248.35, 1.55, -131.6, 246.75, 1.12, -130.15, 43]];
+export const NEAR: readonly Mark[] = [[0, 248.35, 1.55, -131.6, 246.75, 1.12, -130.3, 44]];
 const caught: Scene = { id: "caught", year: "1914", seconds: 14.4, unseen: CUT, plant: { pace: passed(upTo(863.2, rest, jolt, stands, wide), CUT) }, camera: NEAR, low: true, words: [{ at: 5, big: "", small: "\u201cThe chain system you have is a slave driver!\u201d", secs: 3.4, as: "quote" }] };
 /** Row 11. The gate (aside.ts). The plant rests from here on. */
 const gate: Scene = { id: "gate", aside: "gate", year: "1914", seconds: 14, plant: { pace: [[0, 0]] }, camera: NEAR, dark: { at: -1, over: 0.5 } };

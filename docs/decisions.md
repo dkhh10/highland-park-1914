@@ -11265,11 +11265,11 @@ The empty hall of 1914 holds for five seconds; the chain takes hold and in the s
 
 ### D533: the door of 1913 (2026-12-29)
 
-In the simulation the finished cars of 1913 leave by the same east door, so row 5 is shown from a place where one can stand, at the pace of life and without a clock: one car goes out. No door is set beside another, and nothing is counted.
+In the simulation the finished cars of 1913 leave by the same east door, so row 5 is shown from a place where one can stand, at the pace of life and without a clock: the eye stands in an empty stand opposite, one car comes along the windows, turns and goes out at 7.1 s. Which car came, and when, hung on the picture rate (at 30 a second another than at 60), so 1913 is now moved on set beats to the end of this scene; checked at 30, at 60 and at an uneven rate. No door is set beside another, and nothing is counted.
 
 ### D534: row 9 goes up through the open roof (2026-12-29)
 
-Two ways were tried in stills. Under the ceiling (4.1 m) the eye cannot see more than its own bay: ceiling, a lamp and columns fill the picture. Through the roof, with the floors above left out as in the free flight, the line, the lines beside it, the yard and the new building are seen. The second is taken, and stops at 12 m over the middle of the hall: from 18 m the line was a thread between the yard and the machine shop, which is not built and is dark. Pace of life, no clock.
+Two ways were tried in stills. Under the ceiling (4.1 m) the eye cannot see more than its own bay: ceiling, a lamp and columns fill the picture. Through the roof, with the floors above left out as in the free flight, the line, the lines beside it, the yard and the new building are seen. The second is taken, and stops at 11 m over the middle of the hall: from 18 m the line was a thread between the yard and the machine shop, which is not built and is dark. Pace of life, no clock.
 
 ### D535: a clock instead of "time runs faster" (2026-12-29)
 

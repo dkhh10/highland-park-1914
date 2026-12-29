@@ -400,7 +400,7 @@ const story = new Story(SCENES, {
   words: (big, small, seconds, own, as) => { if (q.get("words") !== "0") words(big, small, seconds, own, as); }, cut: () => pipe.cut(),
   fast: (on) => { if (on !== hurried) { hurried = on; dial(on); } if (on) dial(true, story.plant); },
   keep: () => { floorKept = pipe.store(); }, kept: () => floorKept, beside: bothYears,
-  dark: (a) => { if (places.has(story.running ? story.scene.aside : undefined)) a = 0; const c = pipe.renderer.domElement.style; c.transition = a ? "" : "opacity 1.6s"; c.opacity = a ? String(1 - a) : ""; },
+  dark: (a) => { if (places.has(story.running ? story.scene.aside : undefined)) a = 0; const c = pipe.renderer.domElement.style; c.transition = a || story.running ? "" : "opacity 1.6s"; c.opacity = a ? String(1 - a) : ""; },
   over: (finished, inside, shot) => { places.leave(); const angle = camera.fov; visitor.led(null); visitor.steady = false; visitor.brisk = 1; stroll = null; pipe.shutter = 0; walked = visitor.moved; for (const y of ["1913", "1914"] as const) { sims[y].director.finest = 0; sims[y].hidden = false; sims[y].beats = null; } for (const y of ["1913", "1914"] as const) delete LOOKS_OF[y]; document.body.classList.remove("led", "story", "strolls"); hintOff(); resize(); pipe.release(); if (inside) { door.cast.stay(door.room!, shot!); mark(door.room!, false); leadRoom(door.room!, null); camera.fov = angle; wheel.widen(); document.body.classList.add("in-room"); roomHint(year); } if (finished) guide = new Guide(); /* the walk is his only now */ if (finished && capture) entered = true; if (finished && q.get("words") !== "0") words("", "The hall is yours now.", 6); },
 });
 story.heroes = { "1913": HERO["1913"], "1914": HERO["1914"] };

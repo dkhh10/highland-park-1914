@@ -24,7 +24,7 @@ export function film(each: (q: Shot) => void, fps = 30, scenes: readonly Scene[]
     let pose: { at: Pose; fov: number } | null = null;
     if (q.camera === null) { const k = Math.max(1, WAY.findIndex((w) => w[0] >= s.s)), a = WAY[k - 1], b = WAY[k], u = Math.max(0, Math.min(1, (s.s - a[0]) / (b[0] - a[0]))), x = a[1] + (b[1] - a[1]) * u, z = a[2] + (b[2] - a[2]) * u, m = f.men.find((w) => w.id === HERO["1913"])!; const to = Math.atan2(-(m.x - x), -(m.z - z)), turn = ((((to - yaw + Math.PI) % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI)) - Math.PI; if (s.s > 0.4) yaw += turn * (1 - Math.exp(-dt * 2)); pose = { at: [x, 1.66, z, yaw, s.s < 1.5 ? pitch : -0.2], fov: 58 }; }
     const v = s.pose(f, pose ?? undefined) ?? pose!, e = { x: v.at[0], y: v.at[1], z: v.at[2] }, seen = s.view({ ...f, men: f.men.filter((m) => !tooNear(m, f, e)) }), held = s.still(seen), shown = held ? held.f : seen;
-    if (only && !only.has(q.id)) continue; if (s.unseen) continue;
+    if (only && !only.has(q.id)) continue; if (s.unseen || q.dark) continue; // of a scene in the dark, or in a place of its own, nothing of the hall is seen
     each({ t: s.t, s: s.s, scene: q.id, year: q.year, at: v.at, fov: v.fov, f: shown, plant: s.plant, rate: s.rate, covered: covered > 0.5 });
   }
 }
