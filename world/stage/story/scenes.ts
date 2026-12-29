@@ -90,7 +90,7 @@ const fit: Scene = {
 const ride: Scene = {
   id: "ride", year: "1914", seconds: 10.6, even: true, low: true,
   plant: { pace: [...passed(70), ...stretches([[2.1, 38.2], [1.7, 16.2], 3.4, [1.4, 10.4], 1.6], HID, 0.4).slice(1)] }, unseen: HID, dissolve: 0.7,
-  camera: aboard(651, [[0, 247.15, 1.7, 0.7, 246.75, 1.0, -131.4, 50], [2.6, 247.15, 1.7, 0.7, 246.75, 1.0, -131.4, 50], [5, 247.85, 1.95, -0.52, 246.8, 0.95, -131.85, 50], [8.8, 247.85, 1.95, -0.52, 246.8, 0.95, -131.9, 50], [9.7, 247.85, 1.9, -0.5, 246.7, 1.4, -132.1, 54], [10.6, 247.85, 1.9, -0.5, 246.65, 1.45, -132.1, 54]]),
+  camera: aboard(651, [[0, 247.15, 1.7, 0.7, 246.75, 1.0, -131.4, 50], [3.4, 247.15, 1.7, 0.7, 246.75, 1.0, -131.4, 50], [5.4, 247.15, 1.7, 0.4, 246.8, 0.98, -131.8, 50], [8.8, 247.15, 1.7, 0.4, 246.8, 0.98, -131.85, 50], [9.8, 247.15, 1.7, 0.4, 246.65, 1.25, -131.9, 52], [10.6, 247.15, 1.7, 0.4, 246.6, 1.3, -131.9, 52]]),
   words: [{ at: 0.6, big: "", small: "Now ride on the next car. The chain brings you to him.", secs: 4.6 }],
 };
 /** Both wheels are on. The visitor's car carries him on; the man stays behind, and behind him the next car comes. */
@@ -105,7 +105,7 @@ const pace: Scene = {
   id: "pace", year: "1914", seconds: 5, even: true,
   plant: { pace: [] }, unseen: HID, dissolve: 0.8,
   camera: [[0, 248.6, 1.8, -145.4, 246.75, 1.2, -142.6, 46]],
-  words: [{ at: 0.4, big: "", small: "Now the chain sets the pace. It hurries the slow men and holds back the quick ones.", secs: 4.7 }],
+  words: [{ at: 0.4, big: "", small: "Now the chain sets the pace. He can only wait for his car.", secs: 4.7 }],
 };
 /** Until this second of the plant (s) he is seen; from there on it is as before (D454). */
 const DONE = 639.2;

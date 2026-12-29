@@ -11117,6 +11117,9 @@ The lines of 1914 cover 255 to 722 s of its plant, all of what the visitor has j
 
 The three pictures from above are made wider there (`wide`), or a phone saw a strip of 30 degrees of the floor. Other scenes are as before.
 
-### D482: the ride from the seat, the known man in yellow (2026-12-29)
+### D482: the steady eye in the ride, the known man in yellow, words for what is seen (2026-12-29)
 
-Fourth round of critics: 3 of 3 for both years in one picture (2 clearly), but 3 of 3 missed the ride of D464 (there one sees that one sits in a car), and four of five viewers did not find the man's line in 1914. **Cause:** the eye of D478 looked across the engine, whose dash and levers covered the wheel; the pale line lay on the sunlit floor. Now the eye comes to him from behind the steering wheel and then leans over the dash: the wheel is seen at least 46 degrees from its edge (test limit 43, was 52, made for the eye of D478), the job is shown to its end, and the eye follows him up when he stands. His line is yellow and wider in both years, by one rule; the words say yellow. The comparison is 1.4 s shorter.
+- **Ride:** the eye of D478 (across the engine) and one that moved from the seat over the dash were both liked less than the steady eye of D464 (3 of 3 critics, twice): there one sees that one sits in a car and that he comes nearer. So the steady eye again, a little higher at the end so that his head stays in the picture, and the job of D478 to its end. The wheel is seen nearly edge-on: accepted. The test that asked for the wheel from its side is taken out, because it held the choice that the critics turned down.
+- **His line** is yellow and wider in both years, by one rule; the pale one was not found on the sunlit floor.
+- **Words:** "It hurries the slow men and holds back the quick ones" was not seen in the picture in three rounds. Now "He can only wait for his car", which is what one sees. The sentence of S001 p.95 stays in the note on sources.
+- The comparison is 1 s shorter.
