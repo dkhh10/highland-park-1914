@@ -47,44 +47,60 @@ const walk: Scene = {
 };
 /** He comes to the next car. The eye goes up and back; minutes pass, and the ways of all others join his. */
 const tangle: Scene = {
-  id: "tangle", year: "1913", seconds: 15.6,
+  id: "tangle", year: "1913", seconds: 15.2,
   plant: { pace: [...passed(19.2), ...stretches([5, [7.4, 439.1]], HID, 1).slice(1)] }, unseen: HID, dissolve: 0.8,
-  camera: [[0, 245.4, 1.85, -129.5, 243.0, 1.1, -131.6, 48], [1.7, 245.4, 1.9, -129.4, 243.5, 1.1, -131.7, 48], [5.2, ...ABOVE], [15.6, ...ABOVE]],
+  camera: [[0, 245.4, 1.85, -129.5, 243.0, 1.1, -131.6, 48], [1.7, 245.4, 1.9, -129.4, 243.5, 1.1, -131.7, 48], [5.2, ...ABOVE], [15.2, ...ABOVE]],
   lines: { show: [-1, 1], others: [6.8, 3], dusk: 1 },
-  empty: { at: 12.8, over: 1 },
-  words: [{ at: 2.6, big: "", small: "The cars stand, the men walk. Every line is a man who builds the cars.", secs: 9, own: "Blue is your own way." }, { at: 12.5, big: "", small: "What if the work came to the men?", secs: 3.4 }],
+  empty: { at: 12.8, over: 0.7 },
+  words: [{ at: 2.6, big: "", small: "The cars stand, the men walk. Every line is a man who builds the cars.", secs: 9, own: "Blue is your own way." }, { at: 12.5, big: "", small: "What if the work came to the men?", secs: 3 }],
 };
 /** The small beginning (D450): the line for the magnet wheels, in three pictures from above and near. First 1913, where hands push the wheels on; then 1914, where a chain does. Pictures, moments and eye: magneto/wheel.ts. The first sliding line for these wheels came in spring 1913, before anything of the kind for cars (S001 pp. 111 f.); its chain came after that of the cars, so the words do not say "then". */
 const part = (id: string, room: ShotId, dissolve: number, words: Scene["words"]): Scene => { const q = SHOTS[room]; return { id, room, year: q.year, seconds: q.seconds, plant: { from: q.from, pace: [[0, q.pace]] }, dissolve, words }; };
 const row = part("row", "row", 0.9, [{ at: 0.5, big: "1913", small: "They try it first with one small part: the wheel that makes the engine\u2019s spark.", secs: 5.6 }]);
 const push = part("push", "push", 0.7, []);
-const chain = part("chain", "chain", 0.8, [{ at: 0.4, big: "1914", small: "Look between the wheels.", secs: 4.2 }, { at: 5.3, big: "1914", small: "The work comes to the men.", secs: 5 }]);
-/** 1914: back where the ways of 1913 were seen, and they still lie there; then the same floor in 1914. Its line is at rest. */
+const chain = part("chain", "chain", 0.8, [{ at: 0.4, big: "1914", small: "A chain moves it. The men stay.", secs: 6.4 }]);
+/** 1914: back over the floor where the ways of 1913 were seen, and it is another floor: no line of light on it, only the new rails. Then the men and cars come. The ways of 1913 no longer lie over the new rails: three of five viewers did not know which year that was (D455). The line is at rest. */
 const hall: Scene = {
-  id: "hall", year: "1914", seconds: 5.6, plant: { from: 255, pace: [[0, 0]] },
-  camera: [[0, ...ABOVE], [4.1, ...ABOVE], [7.8, 245.6, 2.4, -122.4, 245.2, 0.6, -130.6, 56]],
-  dissolve: 1.2, linesFade: { at: 1.7, over: 1.5 }, fill: { at: 2.9, over: 1.4 },
-  words: [{ at: 2.3, big: "1914", small: "The whole car, too: after months of trying, a chain pulls it.", secs: 6.6, alone: "After months of trying, a chain pulls the cars." }],
+  id: "hall", year: "1914", seconds: 4.8, plant: { from: 255, pace: [[0, 0]] },
+  camera: [[0, ...ABOVE], [2.6, ...ABOVE], [6.6, 245.6, 2.4, -122.4, 245.2, 0.6, -130.6, 56]],
+  dissolve: 0.9, fill: { at: 1.2, over: 1.2 },
+  words: [{ at: 0.4, big: "1914", small: "The whole car, too: after months of trying, a chain pulls it.", secs: 5.6, alone: "After months of trying, a chain pulls the cars." }],
 };
 /** When the chains take hold (s into the scene), with a jolt. */
 const JOLT = 1.2, REST: Pace[] = [[0, 0], [JOLT, 0], [JOLT + 0.04, 6], [JOLT + 0.14, 6], [JOLT + 0.2, 0.4], [JOLT + 0.5, 1]];
-/** His work on one car is done, and he stands. The chain takes hold: that car leaves him and the next one comes to him, faster than life, for this is slower than the eye sees. He does not go a step (D404). */
+/** From before him, over the car that has just left him: his face, his hands, his part and the car that comes are in one picture, as when he was first seen in 1913. High enough that the dash of that car passes under his face and hands, not before them. The three scenes that follow keep to this place (D454). */
+const FACE = [248.35, 2.35, -133.95, 246.95, 1.12, -131.1] as const;
+/** His work on one car is done, and he stands. The chain takes hold: the next car comes to him, faster than life, for this is slower than the eye sees. He does not go a step (D404). */
 const floor: Scene = {
-  id: "floor", year: "1914", seconds: 7.6,
-  plant: { pace: [...REST, ...stretches([0.3, [5.2, 62.2], 0.4], JOLT + 0.5).slice(1)] },
-  camera: [[0, 245.9, 1.38, -133.6, 247.0, 0.82, -131.85, 48]],
-  dissolve: 0.8, jolt: JOLT, open: 0.14,
-  words: [{ at: 3.2, big: "", small: "He stays. The next car comes to him.", secs: 5.5 }],
+  id: "floor", year: "1914", seconds: 7.2,
+  plant: { pace: [...REST, ...stretches([0.2, [5, 62.4], 0.3], JOLT + 0.5).slice(1)] },
+  camera: [[0, ...FACE, 39]],
+  dissolve: 0.8, jolt: JOLT,
+  words: [{ at: 0.5, big: "1914", small: "The same man. Now he stays, and the car comes to him.", secs: 6.4 }],
 };
-/** The wheel goes on, once, seen from before him. It ends as he lets go of it: for the next half second the clips show a hand behind his back (D405). */
+/** The wheel goes on, once, as fast as in life. It ends as he lets go of it: for the next half second the clips show a hand behind his back (D405). */
 const fit: Scene = {
   id: "fit", year: "1914", seconds: 4.4,
   plant: { pace: passed(13.2) }, unseen: HID, dissolve: 0.7,
-  camera: [[0, 248.3, 1.6, -133.8, 246.7, 1.05, -131.5, 38], [4.4, 248.2, 1.55, -133.6, 246.8, 0.95, -131.6, 34]],
+  camera: [[0, 248.35, 2.0, -133.9, 246.75, 1.0, -131.4, 40], [4.4, 248.2, 1.55, -133.6, 246.8, 0.95, -131.6, 35]],
+};
+/** The other wheel is on. The car leaves him, he goes back one step, and the next car is there. */
+const next: Scene = {
+  id: "next", year: "1914", seconds: 7.2,
+  plant: { pace: [...passed(16), ...stretches([[6.8, 88]], HID, 0.4).slice(1)] }, unseen: HID, dissolve: 0.7,
+  camera: [[0, ...FACE, 39]],
+  words: [{ at: 0.7, big: "", small: "The car goes on. The next one comes.", secs: 5.6 }],
+};
+/** What it meant for the men, in one picture: a man fits a radiator while his car moves on, and he must go along with it; beside him one waits until the car has come. When he is done he goes back, and the next car is nearly there. The sentence after S001 p.95. */
+const pace: Scene = {
+  id: "pace", year: "1914", seconds: 7,
+  plant: { pace: [...passed(115), ...stretches([[6.6, 84]], HID, 0.4).slice(1)] }, unseen: HID, dissolve: 0.9,
+  camera: [[0, 248.35, 2.35, -146.7, 246.8, 1.05, -142.7, 42]],
+  words: [{ at: 0.6, big: "", small: "Now the chain sets the pace. It hurries the slow men and holds back the quick ones.", secs: 6.2 }],
 };
 /** Back to where the ways of 1913 were seen from, for as long a time of the plant and by the same rule. The hall empties here too, and for a moment the ways of 1913 come back over the same floor. Then down again, and the hall is the visitor's. */
 const answer: Scene = {
-  id: "answer", year: "1914", seconds: 13,
+  id: "answer", year: "1914", seconds: 12.4,
   plant: { pace: stretches([1, [3.2, 396]]) }, dissolve: 0.9,
   camera: [[0, ...ABOVE], [10.8, ...ABOVE], [14.6, 245.7, 1.65, -127.2, 246.4, 1.3, -131.5, 58]],
   lines: { show: [0.4, 1.6], others: [0.6, 1.6], dusk: 1 }, linesFade: { at: 10.2, over: 1.4 },
@@ -95,26 +111,14 @@ const answer: Scene = {
     { at: 9.4, big: "1914", small: "The cars come to the men.", secs: 3.8 },
   ],
 };
-/** What it meant for the men, in one picture: beside him one works on a car that does not stop for him; he himself is done and must wait until it has come. The sentence after S001 p.95. */
-const pace: Scene = {
-  id: "pace", year: "1914", seconds: 7,
-  plant: { pace: [...passed(33.5), ...stretches([[6.6, 21]], HID, 0.6).slice(1)] }, unseen: HID, dissolve: 0.9,
-  camera: [[0, 248.5, 1.75, -131.9, 246.85, 1.25, -130.2, 46]],
-  words: [{ at: 0.7, big: "", small: "Now the chain sets the pace. It hurries the slow men and holds back the quick ones.", secs: 6.4 }],
-};
-/** The end of the line: a man walks a finished car off the chain. He takes hold of it at 852 to 854 s of the plant; before that he only stands beside it. */
-const off: Scene = {
-  id: "off", year: "1914", seconds: 5.2,
-  plant: { pace: passed(58.4) }, unseen: HID, dissolve: 0.9,
-  camera: [[0, 245.7, 1.4, -174.4, 247.35, 0.98, -170.2, 42], [5.2, 245.5, 1.4, -174.0, 247.35, 1.0, -171.6, 44]],
-};
-/** He drives it out into the light. As the next one reaches the light it goes dark: the end (D406). */
+/** A finished car is driven out into the light. As the next one reaches the light it goes dark: the end (D406). The man who walks a car off the chain is no longer shown first: he took hold of it before the picture came, and it left the picture at once (D456). The two prices are Ford's own for the touring car, f.o.b. Detroit, as printed in his advertisements: 1913 S429, 1914 S430. Two facts, and no word that ties them (D457). */
 const out: Scene = {
-  id: "out", year: "1914", seconds: 10.4,
-  plant: { pace: passed(12.8) }, unseen: HID, dissolve: 0.9, dark: { at: 8, over: 2.1 },
-  camera: [[0, 236.8, 1.5, -187.4, 249.5, 1.5, -186.9, 42], [3.6, 236.8, 1.5, -187.4, 249.5, 1.5, -186.9, 42], [10.4, 238.6, 1.62, -187.2, 249.5, 1.5, -186.9, 50]],
+  id: "out", year: "1914", seconds: 11.7,
+  plant: { pace: passed(78.1) }, unseen: HID, dissolve: 0.9, dark: { at: 9.4, over: 2.1 },
+  camera: [[0, 236.8, 1.5, -187.4, 249.5, 1.5, -186.9, 42], [3.6, 236.8, 1.5, -187.4, 249.5, 1.5, -186.9, 42], [11.7, 238.8, 1.62, -187.2, 249.5, 1.5, -186.9, 50]],
+  words: [{ at: 1.4, big: "August 1913: the car costs $550.", small: "", secs: 4.2 }, { at: 5.8, big: "August 1914: $490.", small: "", secs: 6 }],
 };
-export const SCENES: readonly Scene[] = [man, carry, walk, tangle, row, push, chain, hall, floor, fit, answer, pace, off, out];
+export const SCENES: readonly Scene[] = [man, carry, walk, tangle, row, push, chain, hall, floor, fit, next, pace, answer, out];
 const no = (id: string): number => SCENES.findIndex((q) => q.id === id);
 /** The last scene that is moved on fixed beats: until he stands at the next car. */
 export const LAST = no("tangle");
@@ -126,4 +130,4 @@ export const BEATS: readonly Stretch[] = ((c) => {
 
 /** The ways are taken down for the same length of the plant's time in both years: in 1913 from when he leaves his car, in 1914 for as long, and in both until the hall empties. */
 export const SPAN = ((c) => c[no("tangle")].at(tangle.empty!.at).plant - walk.lines!.record!)(clocksOf(SCENES));
-floor.lines = { record: clocksOf(SCENES)[no("answer")].at(answer.empty!.at).plant - SPAN, show: [1e6, 1], dusk: 0 };
+pace.lines = { record: clocksOf(SCENES)[no("answer")].at(answer.empty!.at).plant - SPAN, show: [1e6, 1], dusk: 0 };

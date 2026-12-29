@@ -182,7 +182,8 @@ export class Plant {
   year1913(f: StageFrame, block: WalkBlocker[]): void {
     const on = new Map<number, CarPose>(), quick = f.dt * f.speed > 1 || !this.running;
     for (const c of f.cars) if (c.stage !== "driven_off") on.set(Math.round(c.x * 10) * 100000 + Math.round(-c.z * 10), c);
-    for (let i = 0; i < A.perRow * A.rows.length; i++) {
+    if (f.bare) { this.under.clear(); this.left.clear(); } // the cans of the last kits stayed on the empty floor (F206); when the men come back everything stands where it belongs
+    for (let i = 0; !f.bare && i < A.perRow * A.rows.length; i++) {
       const s = standAt(i), h = standHeading(s.row), c = on.get(Math.round(s.x * 10) * 100000 + Math.round(-s.z * 10));
       M.makeRotationY(h).setPosition(s.x, 0, s.z);
       const wheels = !!c && (c.stage === "wheels" || c.stage === "components" || !!c.fitted?.includes("wheels"));
