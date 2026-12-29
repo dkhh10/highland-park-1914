@@ -11168,7 +11168,7 @@ While the narrator says it, three short pictures show others doing it in the sam
 
 ### D504: the high view of 1913 comes late and leaves early (F219, 2026-12-29)
 
-It had 12 s, much of it dark, and all five viewers lost the man. Now the eye is up there for 4 s with men and 2.6 s without; the lines of the others begin while it still rises, so that "every line is a man" is said when it is seen. The walk before it is 2.1 s: one wheel is on, he gets up and goes, and the next picture shows him come to the next car; the way of the visitor with him is chosen anew (`way.ts`), because with other cuts other men cross it. The span over which both years are compared is therefore 314 s of the plant instead of 467, the same in both years by the same rule (test).
+It had 12 s, much of it dark, and all five viewers lost the man. Now the eye is up there for 4 s with men and 2.6 s without; the lines of the others begin while it still rises, so that "every line is a man" is said when it is seen. The walk before it is 2.1 s: one wheel is on, he gets up and goes, and the next picture shows him come to the next car; the way of the visitor with him is chosen anew (`way.ts`), because with other cuts other men cross it. The span over which both years are compared is therefore 225 s of the plant instead of 467, the same in both years by the same rule (test). With 314 s the plant ran up to ninety times as fast, more than a page can follow: a picture stood for 450 to 770 ms there in each of six live runs. Now the fixed beats end where the fast time begins, and it is at most 62 times.
 
 ### D505: "almost all the walking is gone" (2026-12-29)
 

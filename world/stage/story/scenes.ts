@@ -56,10 +56,12 @@ const walk: Scene = {
   plant: { pace: passed(upTo(750.9, man, carry, frame, dash, motor), 0.25) }, camera: null, unseen: 0.25, dissolve: 0.3,
   lines: { record: 751.4, show: [0.7, 0.5], dusk: 0.35 },
 };
+/** For so long it goes at the pace of life (s); from here on time runs fast, and no longer on beats. */
+const SLOW = 3.4;
 /** He comes to the next car. The eye goes up and back; minutes pass, and the ways of all others join his. The eye gets there late and leaves soon (F219): what is to be seen is that every line is a man, and that takes four seconds. */
 const tangle: Scene = {
   id: "tangle", year: "1913", seconds: 10.4, keep: true, wide: true,
-  plant: { pace: [...passed(21.65), ...stretches([3.4, [4.2, 290]], HID, 1).slice(1)] }, unseen: HID, dissolve: 0.6,
+  plant: { pace: [...passed(21.65), ...stretches([SLOW, [4.2, 200]], HID, 1).slice(1)] }, unseen: HID, dissolve: 0.6,
   camera: [[0, 245.3, 1.9, -132.35, 241.9, 1.0, -131.8, 50], [1.2, 245.3, 1.9, -132.35, 241.9, 1.0, -131.8, 50], [3.8, ...ABOVE], [10.4, ...ABOVE]],
   lines: { show: [-1, 1], others: [2.6, 1.6], dusk: 1 },
   empty: { at: 7.8, over: 0.6 },
@@ -152,10 +154,10 @@ export const SCENES: readonly Scene[] = [man, carry, frame, dash, motor, walk, t
 const no = (id: string): number => SCENES.findIndex((q) => q.id === id);
 /** The last scene that is moved on fixed beats: until he stands at the next car. */
 export const LAST = no("tangle");
-/** From his errand until he stands at the next car everybody is moved on fixed beats, or the way chosen for the visitor (way.ts) would hold on one machine and not on the next. What passes unseen goes in longer steps. */
+/** From his errand until he stands at the next car everybody is moved on fixed beats, or the way chosen for the visitor (way.ts) would hold on one machine and not on the next. What passes unseen goes in longer steps. They end where time begins to run fast: beats for life would be far too many there, and the picture stood for half a second. */
 export const BEATS: readonly Stretch[] = ((c) => {
-  const out: Stretch[] = []; for (let i = 0; i <= LAST; i++) for (let s = 0; s < (i === LAST ? 5 : SCENES[i].seconds); s += 0.05) { const fast = i > no("carry") && c[i].at(s).rate > 3, l = out[out.length - 1]; if (!l || (l.step > 0.1) !== fast) { const from = +c[i].at(s).plant.toFixed(2); if (l) l.to = from; out.push({ from, to: Infinity, ...(fast ? { step: 0.5, state: 0.5 } : { step: 1 / 30, state: 0.1 }) }); } }
-  out[out.length - 1].to = c[LAST].at(5).plant; return out;
+  const out: Stretch[] = []; for (let i = 0; i <= LAST; i++) for (let s = 0; s < (i === LAST ? SLOW : SCENES[i].seconds); s += 0.05) { const fast = i > no("carry") && c[i].at(s).rate > 3, l = out[out.length - 1]; if (!l || (l.step > 0.1) !== fast) { const from = +c[i].at(s).plant.toFixed(2); if (l) l.to = from; out.push({ from, to: Infinity, ...(fast ? { step: 0.5, state: 0.5 } : { step: 1 / 30, state: 0.1 }) }); } }
+  out[out.length - 1].to = c[LAST].at(SLOW).plant; return out;
 })(clocksOf(SCENES));
 
 /** The ways are taken down for the same length of the plant's time in both years: in 1913 from when he leaves his car, in 1914 for as long, and in both until the hall empties. */
