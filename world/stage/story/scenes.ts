@@ -54,7 +54,7 @@ const motor = haul("motor", 745.2, 2.8, [240.6, 1.9, -90.6, 237.5, 0.95, -88.6, 
 const walk: Scene = {
   id: "walk", year: "1913", seconds: 2.1,
   plant: { pace: passed(upTo(750.9, man, carry, frame, dash, motor), 0.25) }, camera: null, unseen: 0.25, dissolve: 0.3,
-  lines: { record: 751.4, show: [0.7, 0.5], dusk: 0.35 },
+  lines: { record: 751.3, show: [0.7, 0.5], dusk: 0.35 },
 };
 /** For so long it goes at the pace of life (s); from here on time runs fast, and no longer on beats. */
 const SLOW = 3.4;
@@ -120,7 +120,7 @@ const ride: Scene = {
 const LIFTS = [835.5, 960, 1084.5] as const, BEAT = 2.8;
 const beat = (id: string, lift: number, ...before: readonly Scene[]): Scene => ({
   id, year: "1914", seconds: BEAT, even: true, unseen: 0.2, dissolve: 0.2,
-  plant: { pace: [...passed(upTo(lift - 13.2, ...before) - 0.1, 0.2), ...stretches([[0.75, 13], 1.85], 0.2, 0.2).slice(1)] },
+  plant: { pace: [...passed(upTo(lift - 10.2, ...before) - 0.1, 0.2), ...stretches([[0.75, 10], 1.85], 0.2, 0.2).slice(1)] },
   camera: [[0, ...BEFORE]],
 });
 const away = beat("away", LIFTS[0], hall, floor, fit, answer, ride), next = beat("next", LIFTS[1], hall, floor, fit, answer, ride, away), more = beat("more", LIFTS[2], hall, floor, fit, answer, ride, away, next);
