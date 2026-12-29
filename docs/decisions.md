@@ -11228,3 +11228,27 @@ The three cars of the letter drove one before the other for the eye (D491). Now 
 ### D508: what still goes through what, over the letter (2026-12-29)
 
 `solid.cli.ts` over all scenes of the joined state: no car goes through a car nearer than 41 m, nothing of `before` reaches its limit. Three pairs of men are over the limit of 15 (px seconds): w533/w534 and w579/w580 in `dash` (8 cm, 6 m off, 22 and 19) and w140/w521 in `frame` (16 cm, 4 m off, 21). They stand in one another because the men of 1913 look for their ways while time runs, and the cuts of the letter show other moments than those D489 was made for. The limits are not loosened, so solid.test.ts is red until the crew's ways are mended.
+
+### D522: the story is played ahead in the worker (2026-12-29)
+
+Causes of the late pictures, by CPU profile of the story at 12960b9a (headless): in the first 12 s the page's thread was busy 97 % of the time, 38 % of it with the preparation of the magnet wheels' room (the holds of the hands alone 29 %); the choreography took about 20 % over the whole story and 49 % at 28 to 32 s. So:
+- `core/reel.ts`: the worker that holds the plant also plays the choreography, up to 12 s of the story ahead, and sends 30 plates for each second (in 1913 every fixed beat). The page draws between two plates, at any rate. The story begins with 6 s of plates ready. `reel.test.ts`: on the beats of 1913 everybody stands within 2 cm of where the page's own choreography had him. In fast time, where there are no fixed beats, ways may differ a little from before.
+- `magneto/holds.json`: the holds of the hands are a table; a test holds it equal to what `solve()` finds. A story without the room does not prepare it.
+- Men stepped aside for a visitor who walks by himself because the choreography knew his place. Played ahead it cannot; `story/giveway.ts` moves them aside in the picture (0.72 m, at most 1.5 m/s, never one with a part in his hands). It knows men and visitor only: it does not look for cars or columns, and two men may come closer for a moment. Tested with one man and a resting visitor, not yet seen in the page.
+
+### D523: nothing stands still at a cut (2026-12-29)
+
+At every cut within a year the picture before stood still for 0.2 to 0.8 s while the plant ran on unseen (D377). Now the scene before goes on over that time at its last pace, and the new one begins where its clock wants it. The ways on the floor are still taken down for all the time passed over (`Reel.passed`), or our man's line had a hole of 22 s in `tangle`. Unchanged where the floor before was empty, the year changes or the scene before is the room.
+
+### D524: when the machine is busy, even steps and never a finer picture (2026-12-29)
+
+- The level control went finer while pictures were late ("up: 76 % late"), because its rule for other programs' load held above the start level too. Above the start level only pictures that are in time count now.
+- `core/cadence.ts`: pictures that stand one, two or three refreshes by turns are seen as jerks. When 25 % come late within 1.5 s the story goes at 30 a second, evenly; at 20 when 40 % of those are late. It tries the way back after 8 s without trouble, then ever more rarely. On a machine that keeps up it does nothing. Thresholds are choices.
+
+### D525: cuts are cuts (2026-12-29)
+
+Between two places of one year less than a minute of the plant apart the picture changes in 0.08 s in place of a dissolve of 0.2 to 0.7 s, which laid a standing picture over men who moved. Longer leaps, the room, the emptied hall and a change of year keep their dissolve.
+
+### D526: photographs of fast time melt into each other (2026-12-29)
+
+From 14 times life on men are shown as single photographs of half a second (D453). They changed within about 0.1 s, which read as jumping. The time constant of the change is 0.17 s now (was 0.035), so that one goes over into the next for the whole half second. A choice, looked at in frames of a film only.
