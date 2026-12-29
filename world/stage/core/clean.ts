@@ -4,13 +4,13 @@ import { hyp } from "./hyp";
 import type { ManPose, StageFrame } from "../contract";
 import { carRects } from "./way";
 
-type R = { x: number; z: number; hx: number; hz: number; h: number };
+export type R = { x: number; z: number; hx: number; hz: number; h: number };
 /** Half the width and half the length of a truck, empty and with a load (m; deck of cars/truck, the load: estimate); a man (m). */
-const DECK = { hx: 0.3, hz: 0.97 }, LOADED = { hx: 0.45, hz: 1.05 }, MAN = 0.15;
+export const DECK = { hx: 0.3, hz: 0.97 }, LOADED = { hx: 0.45, hz: 1.05 }, MAN = 0.15;
 /** Two outlines that lie so deep in one another are inside each other (m); the same measure as in the tests of the trucks. */
 const DEEP = 0.03;
 /** How deep two rectangles lie in one another (m, separating axes); below zero: how far apart they are at least. */
-function into(a: R, b: R): number {
+export function into(a: R, b: R): number {
   let w = Infinity; for (const h of [a.h, a.h + Math.PI / 2, b.h, b.h + Math.PI / 2]) { const x = Math.sin(h), z = Math.cos(h), half = (r: R): number => r.hz * Math.abs(Math.sin(r.h) * x + Math.cos(r.h) * z) + r.hx * Math.abs(Math.cos(r.h) * x - Math.sin(r.h) * z); w = Math.min(w, half(a) + half(b) - Math.abs((b.x - a.x) * x + (b.z - a.z) * z)); } return w;
 }
 const inside = (r: R, x: number, z: number): number => { const s = Math.sin(r.h), c = Math.cos(r.h), a = Math.abs((x - r.x) * s + (z - r.z) * c), l = Math.abs((x - r.x) * c - (z - r.z) * s); return Math.min(r.hz + MAN - a, r.hx + MAN - l); };

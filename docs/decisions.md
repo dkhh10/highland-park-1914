@@ -11124,6 +11124,33 @@ The three pictures from above are made wider there (`wide`), or a phone saw a st
 - **Words:** "It hurries the slow men and holds back the quick ones" was not seen in the picture in three rounds. Now "This man can only wait for his car", which is what one sees. The sentence of S001 p.95 stays in the note on sources.
 - The comparison is 1 s shorter.
 
+### D489: whoever only walks through is not in the photographs of the lapse (F222, 2026-12-29)
+
+- **Cause, proven:** from 22 to 28.8 s of the story men and cars are single photographs (D453), four a second, 15 s of the plant apart. In the film of 9e8d6e0a the picture is still except at exactly these moments. Of the men seen in the right of the picture 81 % stood in one photograph and in no other (8 a picture), in the whole picture 22 %: a man and his shadow on the sunlit floor, there and gone within a quarter of a second. D469 had left this.
+- **Now:** in the lapse only those men, trucks and cars are shown who are at the same place (within 2.5 m, he goes round his car) in at least two photographs running; the photographs stand half a second, and one goes over into the next in about a tenth. So nobody is seen for less than a second. Trucks drop out together with their men, so nothing rolls untouched. Who walks is his line on the floor, which the words say.
+- **Price:** the aisle at the window is empty of men for these 7 s. Before and after it nothing is left out.
+- **Not the cause:** the switch by place and distance (`lit`, 26 m), checked by reading only.
+
+### D490: the shadows near the eye are drawn for every picture (F222, 2026-12-29)
+
+- The near map of the sun was left out in every third picture. The same story at 10 pictures a second, once with and once without this: only every third picture differs, by up to 9,300 of 230,400 points, on the men who walk in the sun and on the floor beside them. At 30 or more it is not noticed, on a busy machine it flickers.
+- Now the near map is drawn every time, the far one, which holds no men, every ninth. Cost, both versions by turns on a busy machine (`stage_ab.ts`, both years, two views): between 0.5 ms less and 0.4 ms more of the GPU a picture, the processor no more than before.
+
+### D491: the last scene shows one car, from the side of the door (F223, 2026-12-29)
+
+- **Measured:** no two finished cars come nearer than 1.4 m to each other there. But the eye stood on the line on which all three drive out, so each went into the one before it for the eye. Now the eye stands beside that line and the scene begins 9 s of the plant later: one car turns before the eye and drives out into the light, the one before it is outside already. Seconds and words are the same.
+- **Found on the way:** what passes unseen went in steps of more than 20 s when the page had ten pictures a second, and then every car near the door was gone: the last scene was empty. The last 18 s now pass more slowly, and the old picture stands 0.4 s longer.
+
+### D492: the two at the side of the motor squat farther apart (F223, 2026-12-29)
+
+- The deepest and longest of what goes through what in the story: at 6.7 to 8.7 s two of the crew of 1913 squat beside the motor with hips and knees 17 cm in one another, three metres from the eye. At the kit neither wheel nor bracket is in their way, so they stand 0.14 m farther apart there and come together on the way to the car. Twice that much put the first of them into the way of the known man.
+- **Price:** `through.test.ts` 1913 was red and is redder: one entry before, three now (a leg 6.9 and 6.4 cm in bracket and tank while he steps, limit 6; an arm of the man at the front 48 % in his cloth on the way, limit 30). The motor crew is not clean outside the story.
+
+### D493: what goes through what is measured in the pictures of the story (F223, 2026-12-29)
+
+- `story/test/solid.ts` plays the story as the page does and lists every pair of cars, trucks and men in one another, with depth, seconds and size in the picture; `solid.cli.ts` prints the list, `solid.test.ts` holds it. Limit: depth as seen times seconds, 15 for men (it was 71). It is not zero, and why is said in the test.
+- **Not solved:** hand trucks of 1913 touch in the far lane (11 to 18 m off, at most 0.6 s, up to 0.75 m deep); a general rule for the hall failed (D470 to D472) and was not tried again. A squatting wheel man's thigh lies in the tyre he works on; that belongs to the clips of the wheel men. No choreography outside the story is judged.
+
 ### D495: why the story sounded scattered (F224, 2026-12-29)
 
 **Measured on the film 9e8d6e0a** (`tools/stage_story_sound.ts`; nobody of us can hear). The story used the sound of the free walk, where one stands in the hall and hears everybody:
