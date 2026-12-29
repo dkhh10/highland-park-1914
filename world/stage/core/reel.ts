@@ -60,13 +60,13 @@ export class Filming {
   private state(t: number): void { const p = this.go(t); this.viewT = p.view.t; this.director.setView(p.view, p.events); }
   /** The next plate; null when nobody sees it. */
   next(): Plate | null {
-    const k = this.k++, { o, director: d } = this, t = o.t[k], b = this.beats, seen = o.seen[k] === 1, roll = () => { this.cars_.add(d.choreo.cars); if ("trucks" in d.choreo) this.trucks_.add(d.choreo.trucks); };
+    const k = this.k++, { o, director: d } = this, t = o.t[k], b = this.beats, seen = o.seen[k] === 1, sent = seen || t >= this.walked + WALKED, roll = () => { this.cars_.add(d.choreo.cars); if ("trucks" in d.choreo) this.trucks_.add(d.choreo.trucks); };
     if (t > this.last + 0.01) {
-      if (b && t <= b.end + 0.01) { while (this.viewT < t - 0.6) this.state(b.after(this.viewT, "state")); d.beat(t, seen); roll(); }
+      if (b && t <= b.end + 0.01) { while (this.viewT < t - 0.6) this.state(b.after(this.viewT, "state")); d.beat(t, sent); roll(); }
       else { if (t > this.viewT) this.state(t); d.finest = o.finest[k]; d.frame(t, o.rate[k], false, 0, roll); }
       this.last = this.t = t;
     }
-    const f = d.taken(o.rate[k]); if (!seen && t < this.walked + WALKED) return null; this.walked = t;
+    const f = d.taken(o.rate[k]); if (!sent) return null; this.walked = t;
     return { stage: "plate", t, men: this.men.write(f.men), cars: this.cars.write(f.cars), trucks: this.trucks.write(f.trucks), piles: this.piles.write(f.piles), chains: f.chains.map((c) => ({ ...c })), events: seen ? [...f.events] : [], finished: f.finished, ...(seen ? {} : { way: true }) };
   }
 }
