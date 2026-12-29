@@ -5,15 +5,14 @@ os.makedirs(OUT, exist_ok=True); W_, H_ = opt("w", 2560), opt("h", 1536); MARGIN
 cam.lens = lens / MARGIN; R.resolution_x, R.resolution_y = W_, H_; R.image_settings.file_format = 'PNG'; R.image_settings.color_depth = '16'; R.image_settings.color_mode = 'RGB'
 def shoot(name, lamp, room, scale=100, spp=None):
     for o in FRONT: o.visible_camera = not room
-    lo.hide_render = not lamp; f.hide_render = not lamp; no.hide_render = lamp; paneE.default_value = 0 if lamp else .05
+    lo.hide_render = not lamp; blaze.hide_render = not lamp; no.hide_render = lamp; paneE.default_value = 0 if lamp else .05
     C.samples = spp or opt("spp", 256); R.resolution_percentage = scale; R.filepath = os.path.join(OUT, name + ".png"); bpy.ops.render.render(write_still=True)
 paneE = pane.node_tree.nodes["Principled BSDF"].inputs["Emission Strength"]
 if "--shapes" not in A:
     shoot("lamp_all", True, False); shoot("lamp_room", True, True)
     if COLD: shoot("night_all", False, False, 50); shoot("night_room", False, True, 50)
     for o in FRONT: o.visible_camera = True; o.is_holdout = True
-    R.film_transparent = True; R.image_settings.color_mode = 'RGBA'; C.samples = 8; C.use_denoising = False; R.resolution_percentage = 50; lo.hide_render = f.hide_render = False
-    if COLD: f.is_holdout = True
+    R.film_transparent = True; R.image_settings.color_mode = 'RGBA'; C.samples = 8; C.use_denoising = False; R.resolution_percentage = 50; lo.hide_render = blaze.hide_render = False
     R.filepath = os.path.join(OUT, "front.png"); bpy.ops.render.render(write_still=True)
 else:
     dep = bpy.context.evaluated_depsgraph_get(); bag = {True: ([], []), False: ([], [])}; many = {"jacket": 9000, "oilcloth": 7000, "painted_wooden_chair_02": 4000, "cap": 2500, "peak": 700, "plate": 2500, "chimney": 1500, "lamp font": 1800, "loaf": 1200, "slice": 700, "fork": 900, "spoon": 700}

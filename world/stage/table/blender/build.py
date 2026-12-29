@@ -198,7 +198,7 @@ obj("oilcloth", bm, oil)
 LX, LY = -.36, .10
 clear = lambda nm, tint=(1, 1, 1), ior=1.5, r=0.: mat(nm, tint, r, Transmission_Weight=1., IOR=ior)
 brass = mat("brass", (.55, .36, .14), .33, 1.); n = N(brass); n.set("Roughness", n.ramp(n.noise(60, 5), (.3, .24), (.7, .5))); n.set("Base Color", n.ramp(n.noise(25, 6), (.35, (.30, .18, .07)), (.65, (.58, .38, .15))))
-glass = clear("lamp glass", (.93, .97, .93)); chim = clear("chimney", (1, 1, 1)); keros = clear("kerosene", (.96, .90, .62), 1.44)
+glass = clear("lamp glass", (.93, .97, .93)); chim = clear("chimney", (1, 1, 1), 1.22); keros = clear("kerosene", (.96, .90, .62), 1.44)
 body = spline([(.062, .0), (.064, .006), (.050, .014), (.022, .030), (.014, .052), (.013, .085), (.018, .102), (.046, .118), (.066, .140), (.070, .164), (.060, .188), (.036, .206), (.022, .212)])
 L0 = Vector((LX, LY, TOP + .001)); gl = []
 gl.append(lathe("lamp font", [(0, .0)] + body + [(.019, .212)] + spline([(.030, .203), (.055, .186), (.0655, .164), (.0615, .141), (.043, .1225), (.014, .112), (0, .110)]), glass, front=True, at=L0))
@@ -208,12 +208,12 @@ lathe("burner", collar + [(.0355, .252), (.0355, .242), (.018, .240), (.0165, .2
 wire("wick key", [(.02, 0, .232), (.045, -.004, .231), (.062, -.006, .230)], .0016, brass, True, at=L0, rot=(0, 0, -.9)); k = lathe("wick wheel", [(0, -.001), (.0085, -.001), (.009, 0), (.0085, .001), (0, .001)], brass, 24, front=True, at=L0 + Matrix.Rotation(-.9, 3, 'Z') @ Vector((.063, -.006, .230)), rot=(0, math.pi / 2, -.9))
 cp = spline([(.0335, .249), (.0335, .262), (.041, .285), (.0445, .305), (.040, .330), (.030, .362), (.0245, .400), (.0235, .455), (.0250, .474)]); gl.append(lathe("chimney", cp + [(r - .0016, z) for r, z in reversed(cp)] + [cp[0]], chim, front=True, at=L0))
 for o in gl: o.visible_shadow = False; o.visible_diffuse = False
-FZ = .286 if not COLD else .279; fs = 1. if not COLD else .50
+FZ = .286 if not COLD else .279; fs = 1. if not COLD else .62
 flame = mat("flame", (0, 0, 0), 1); n = N(flame); s2 = n.new("ShaderNodeSeparateXYZ"); n.link(n.new("ShaderNodeTexCoord").outputs["Generated"], s2.inputs[0]); n.set("Emission Color", n.ramp(s2.outputs[2], (.0, (.05, .10, .35)), (.16, (.9, .32, .05)), (.45, (1., .66, .26)), (.85, (1., .50, .13)))); n.b.inputs["Emission Strength"].default_value = 26 if not COLD else 12
 bm = bmesh.new(); bmesh.ops.create_uvsphere(bm, u_segments=32, v_segments=24, radius=1)
 for v in bm.verts:
-    t = (v.co.z + 1) / 2; w = math.sin(math.pi * t ** .62) ** .8 if 0 < t < 1 else 0; a = math.atan2(v.co.y, v.co.x); v.co = Vector((math.cos(a) * w * .0125, math.sin(a) * w * .0042, t * .040)) * (1, fs)[1] ; v.co.x += .0012 * math.sin(t * 5)
-f = obj("flame", bm, flame, front=True, at=L0 + Vector((0, 0, .268)), rot=(0, 0, .5)); f.lightgroup = "lamp"; f.visible_diffuse = False; f.visible_shadow = False
+    t = (v.co.z + 1) / 2; w = math.sin(math.pi * t ** .62) ** .8 if 0 < t < 1 else 0; a = math.atan2(v.co.y, v.co.x); v.co = Vector((math.cos(a) * w * (.0125 if not COLD else .0155), math.sin(a) * w * .0042, t * .040)) * (1, fs)[1] ; v.co.x += .0012 * math.sin(t * 5)
+blaze = obj("flame", bm, flame, front=True, at=L0 + Vector((0, 0, .268)), rot=(0, 0, .5)); blaze.lightgroup = "lamp"; blaze.visible_diffuse = False; blaze.visible_shadow = False
 p = bpy.data.lights.new("lamp", 'POINT'); p.energy = 5.2 if not COLD else 2.1; p.color = (1, .56, .235) if not COLD else (1, .50, .18); p.shadow_soft_size = .011; lo = bpy.data.objects.new("lamp", p); lo.location = L0 + Vector((0, 0, FZ)); COL.objects.link(lo); lo.lightgroup = "lamp"
 lo.visible_glossy = False
 p = bpy.data.lights.new("night", 'AREA'); p.energy = 1.1; p.color = (.42, .62, 1); p.shape = 'RECTANGLE'; p.size = .62; p.size_y = .9; no = bpy.data.objects.new("night", p); no.location = (xm, BACK - .03, zm); no.rotation_euler = (math.radians(-90), 0, 0); COL.objects.link(no); no.lightgroup = "cold"; no.visible_camera = False; no.visible_glossy = False
@@ -228,9 +228,9 @@ fat = n.ramp(n.noise(42, 7, .62, dist=.8), (.43, 0.), (.53, 1.)); lean = n.ramp(
 if COLD: n.set("Base Color", n.mix(n.math("MULTIPLY", fat, .82), lean, (.50, .36, .21))); n.bump(n.math("ADD", fat, n.noise(220, 4)), .0006)
 else: n.set("Base Color", lean); n.bump(n.noise(150, 5), .0007)
 random.seed(5)
-bm = bmesh.new(); R = .0815; bmesh.ops.create_grid(bm, x_segments=110, y_segments=110, size=1)
+bm = bmesh.new(); R = .0855; bmesh.ops.create_grid(bm, x_segments=110, y_segments=110, size=1)
 for v in bm.verts:
-    x, y = v.co.x, v.co.y; rr = max(abs(x), abs(y)); l = math.hypot(x, y); q = Vector((x, y, 0)) * (rr / l if l else 0); e = 1 + .03 * noise.noise(q * 3); v.co = q * R * e; v.co.z = .0275 + .0022 * noise.noise(q * 5) + .0012 * noise.noise(q * 13) - .003 * max(0, rr - .93) / .07
+    x, y = v.co.x, v.co.y; rr = max(abs(x), abs(y)); l = math.hypot(x, y); q = Vector((x, y, 0)) * (rr / l if l else 0); e = 1 + .03 * noise.noise(q * 3); v.co = q * R * e; v.co.z = .0298 + .0022 * noise.noise(q * 5) + .0012 * noise.noise(q * 13) - .003 * max(0, rr - .93) / .07
 obj("stew", bm, gravy, front=True, at=(PX, PY, TOP + .001))
 def food(name, a, b, wet, radius, bumpd=.0007, scale=70):
     m = mat(name, a, .22 if not COLD else .46, Subsurface_Weight=.55, Coat_Weight=(.55 if not COLD else .06), Coat_Roughness=.1); bs = m.node_tree.nodes["Principled BSDF"]; bs.inputs["Subsurface Radius"].default_value = radius; bs.inputs["Subsurface Scale"].default_value = 1.
@@ -265,7 +265,7 @@ def spoon():
 flat("spoon", spoon(), .0019, lambda x, y: .0028 + .010 * math.exp(-((y + .012) / .03) ** 2) - (.0085 * max(0, 1 - (x / .0205) ** 2 - ((y - .034) / .0315) ** 2) if y > 0 else 0) + (.0085 if y > 0 else .0085 * math.exp(-(y / .02) ** 2)), steel, .00095, at=(PX + .196, PY - .020, TOP + .0005), rot=(0, 0, math.pi - .05))
 hand = mat("handle", (.045, .026, .016), .42); O = [(-.0095, 0), (-.0085, .06), (-.007, .10), (-.002, .124), (.004, .128), (.0085, .118), (.0095, .06), (.0085, 0)]; kn = flat("knife blade", O, .0012, lambda x, y: .0062, steel, .0008, at=(PX + .166, PY - .012, TOP + .0005), rot=(0, 0, math.pi - .03)); flat("knife handle", [(-.0085, .004), (.0085, .004), (.0095, -.045), (.0105, -.095), (0, -.102), (-.0105, -.095), (-.0095, -.045)], .0095, lambda x, y: .0056, hand, .0014, at=kn.location, rot=kn.rotation_euler)
 # bread: a round loaf cut open, two slices before it, on a board
-crumb = mat("crumb", (.60, .43, .235), .85, Subsurface_Weight=.4); crumb.node_tree.nodes["Principled BSDF"].inputs["Subsurface Radius"].default_value = (.004, .0025, .0012); n = N(crumb); v = n.new("ShaderNodeTexVoronoi"); v.inputs["Scale"].default_value = 170; v.feature = 'SMOOTH_F1'; n.link(n.coord(), v.inputs["Vector"]); hole = n.ramp(n.math("ADD", v.outputs["Distance"], n.math("MULTIPLY", n.noise(45, 5), .9)), (.45, 0.), (.85, 1.)); n.bump(hole, .0022); n.set("Base Color", n.mix(hole, (.40, .255, .12), (.66, .49, .285)))
+crumb = mat("crumb", (.60, .43, .235), .85, Subsurface_Weight=.4); crumb.node_tree.nodes["Principled BSDF"].inputs["Subsurface Radius"].default_value = (.004, .0025, .0012); n = N(crumb); v = n.new("ShaderNodeTexVoronoi"); v.inputs["Scale"].default_value = 170; v.feature = 'SMOOTH_F1'; n.link(n.coord(), v.inputs["Vector"]); hole = n.ramp(n.math("ADD", v.outputs["Distance"], n.math("MULTIPLY", n.noise(45, 5), .9)), (.45, 0.), (.85, 1.)); n.bump(hole, .0007); n.set("Base Color", n.mix(hole, (.52, .37, .20), (.64, .48, .285)))
 BX, BY = .40, .03; board = mat("board"); pic(board, "kitchen_wood", 2.2, (.52, .36, .22), 1., rot=(0, 0, .3)); bo = lathe("board", spline([(0, 0), (.108, 0), (.1135, .004), (.1135, .012), (.109, .016), (0, .016)], 4), board, 96, front=True, at=(BX, BY, TOP + .001))
 bun = [o for o in load("hamburger_buns") if o.type == 'MESH']; src = bun[1].data.copy(); srcM = bun[1].matrix_world.copy()
 for o in bun: bpy.data.objects.remove(o)
@@ -311,9 +311,10 @@ cr = Matrix.Translation((.10, .74, 0)) @ Matrix.Rotation(.30, 4, 'Z') if VIEW ==
 ch = [o for o in load("painted_wooden_chair_02") if o.type == 'MESH'][0]; own = ch.matrix_world.copy(); ch.parent = None; ch.matrix_world = cr @ Matrix.Scale(.76, 4) @ own
 nt = ch.data.materials[0].node_tree; pb = nt.nodes["Principled BSDF"]; lk = pb.inputs["Base Color"].links; hs = nt.nodes.new("ShaderNodeHueSaturation"); hs.inputs["Saturation"].default_value = .7; hs.inputs["Value"].default_value = .62; nt.links.new(lk[0].from_socket, hs.inputs["Color"]); nt.links.new(hs.outputs[0], pb.inputs["Base Color"])
 if os.path.exists(JACKET):
-    Z = np.load(JACKET); bm = bmesh.new(); vs = [bm.verts.new(p) for p in Z["P"].tolist()]
-    for f in Z["F"].tolist(): bm.faces.new([vs[i] for i in f if i >= 0])
-    duck = mat("jacket cloth", rough=.9, Sheen_Weight=.25); n, c, nn = pic(duck, "poly_wool_herringbone", 4., (.20, .185, .19), .6, 1.5); n.set("Base Color", n.mix(n.ramp(n.noise(7, 6), (.35, .0), (.75, .6)), c, (.02, .016, .012)))
+    Z = np.load(JACKET); nc = int((np.abs(Z["P"] - Z["R"]).sum(1) > 0).nonzero()[0].max()) + 1; bm = bmesh.new(); vs = [bm.verts.new(p) for p in Z["P"][:nc].tolist()]    # without the turned-back edge of the front: it came out torn
+    for f in Z["F"].tolist():
+        if max(f) < nc: bm.faces.new([vs[i] for i in f if i >= 0])
+    duck = mat("jacket cloth", rough=.9, Sheen_Weight=.25); n, c, nn = pic(duck, "poly_wool_herringbone", 4., (.30, .28, .28), .6, 1.5); n.set("Base Color", n.mix(n.ramp(n.noise(7, 6), (.35, .0), (.75, .6)), c, (.02, .016, .012)))
     j = obj("jacket", bm, duck); j.matrix_world = cr; sd = j.modifiers.new("s", "SOLIDIFY"); sd.thickness = .0045; sb = j.modifiers.new("b", "SUBSURF"); sb.levels = sb.render_levels = 1
 if VIEW == "A": q = cr @ Matrix.Translation((-.215, .215, .925)) @ Euler((.42, -.30, .25)).to_matrix().to_4x4(); cap(q.translation, q.to_euler())
 else: cap((*CAPAT, TOP + .002), (0, 0, 2.2))

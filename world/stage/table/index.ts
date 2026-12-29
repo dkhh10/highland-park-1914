@@ -4,18 +4,17 @@
 // It is a still life: Cycles has made one picture of it per state (blender/), and here that picture is thrown from the same eye on the shapes of the things, so that the eye may creep a little and near things move against
 // far ones. The things on the table are a layer of their own, for what they hide is seen as well. Alive are the steam and the lamp. The picture is ready as shown: it does not go through the hall's pipeline.
 //
-// For the story:  const table = new Table((p) => ctx.assetUrl(p));   await table.ready(renderer);        at the beginning, before anything of the plant; 1 to 3 MB, no decoder
-//                 table.show("opening", s, aspect); table.draw(renderer);                                 for every picture INSTEAD of pipe.render(); s from 0 to TABLE_SECONDS.opening
-//                 table.show("end", s, aspect);     table.draw(renderer);                                 s to TABLE_SECONDS.end; from LAMP_OUT on the lamp goes down by itself, after its length it is dark
-//                 table.hide();                                                                           frees everything; ready() loads it again (the end needs it a second time: call it a scene before)
-// The lower fifth of the picture is dark: two lines of text stand there. `opening` begins in the dark and the lamp is turned up; no `dawn` or `dark` of the story is needed.
+// For the story:  ASIDES.table = open("opening"); ASIDES.table_end = open("end")  (story/aside.ts, D530). Each loads only its own pictures, no decoder is needed. `ready` has drawn it once, unseen; `leave` frees it.
+// By itself:      const t = new Table(url); await t.ready(renderer); t.show(part, s, aspect); t.draw(renderer); t.hide().   main.ts shows it so at /table/.
+// `opening` begins in the dark, the lamp is turned up (LAMP_UP), and it is then held in full light for as long as is wanted: the story cuts hard out of it. `end`: at LAMP_OUT the lamp goes down by itself, then the last
+// light of the window (NIGHT_OUT), and it stays dark. No `dawn` or `dark` of the story is needed. The lower sixth of the picture is dark: two lines of text stand there.
 import * as THREE from "three/webgpu";
 import { clamp, exp, Fn, float, fract, max, mix, mx_noise_float, pass, positionWorld, screenCoordinate, screenUV, sin, smoothstep, texture, uniform, uv, vec2, vec3, vec4 } from "three/tsl";
 
 export type TablePart = "opening" | "end";
-export const TABLE_SECONDS: Record<TablePart, number> = { opening: 5.4, end: 6.4 };
+export const TABLE_SECONDS: Record<TablePart, number> = { opening: 9, end: 11 };
 /** `opening`: so long the lamp is turned up (s). `end`: when it begins to go down, and in how long; then when the last light of the window goes, and in how long. */
-export const LAMP_UP = 1.3, LAMP_OUT = [3.9, 1.3] as const, NIGHT_OUT = [5.2, 1.1] as const;
+export const LAMP_UP = 1.4, LAMP_OUT = [8.3, 1.4] as const, NIGHT_OUT = [9.7, 1.3] as const;
 const DIR = "stage/table/";
 /** The files hold the picture as shown to the power of this: more steps for the dark, or bands would be seen on the wall. */
 const LIFT = 0.62;
@@ -30,9 +29,9 @@ export class Table {
   readonly scene = new THREE.Scene(); readonly camera = new THREE.PerspectiveCamera(30, 16 / 9, 0.1, 20);
   /** Bytes loaded, and how long until the first picture could be made (ms). */ readonly weight = { bytes: 0, ms: 0 };
   private plan: Plan | null = null; private loading: Promise<void> | null = null; private post: THREE.RenderPipeline | null = null; private things: { dispose(): void }[] = []; private made: THREE.WebGPURenderer | null = null;
-  private maps: Record<TablePart | "night", [THREE.Texture, THREE.Texture]> | null = null; private readonly nodes: any[] = [];
+  private maps: Partial<Record<TablePart, [THREE.Texture, THREE.Texture]>> & { night: [THREE.Texture, THREE.Texture] } | null = null; private readonly nodes: any[] = [];
   private readonly u = { throwing: uniform(new THREE.Matrix4()), lamp: uniform(0), night: uniform(0), time: uniform(0), steam: uniform(0), flame: uniform(new THREE.Vector2(0.5, 0.5)), glow: uniform(0), aspect: uniform(16 / 9) };
-  constructor(private readonly url: (path: string) => string) { this.scene.background = new THREE.Color(0, 0, 0); }
+  /** `parts`: what is wanted of it; the pictures of the other part are then not loaded. */ constructor(private readonly url: (path: string) => string, private readonly parts: readonly TablePart[] = ["opening", "end"]) { this.scene.background = new THREE.Color(0, 0, 0); }
 
   /** Loads and makes everything; the next draw() shows a picture at once. Calling it again costs nothing. */
   ready(renderer: THREE.WebGPURenderer): Promise<void> { return (this.loading ??= this.load(renderer).catch((e) => { this.loading = null; throw e; })); }
@@ -42,19 +41,19 @@ export class Table {
   }
   private async load(renderer: THREE.WebGPURenderer): Promise<void> {
     const t0 = performance.now(); this.weight.bytes = 0;
-    const [plan, bin, a, b, c, d, e, f] = await Promise.all([this.file("table.json").then((q) => q.text()).then((q) => JSON.parse(q) as Plan), this.file("table.bin").then((q) => q.arrayBuffer()), ...["opening_room", "opening_things", "end_room", "end_things", "night_room", "night_things"].map((n) => this.picture(n))] as const) as [Plan, ArrayBuffer, ...THREE.Texture[]];
-    this.plan = plan; this.maps = { opening: [a, b], end: [c, d], night: [e, f] };
+    const [plan, bin, n0, n1, ...rest] = await Promise.all([this.file("table.json").then((q) => q.text()).then((q) => JSON.parse(q) as Plan), this.file("table.bin").then((q) => q.arrayBuffer()), ...["night", ...this.parts].flatMap((n) => [this.picture(`${n}_room`), this.picture(`${n}_things`)])] as const) as [Plan, ArrayBuffer, ...THREE.Texture[]];
+    this.plan = plan; this.maps = { night: [n0, n1] }; this.parts.forEach((k, i) => { this.maps![k] = [rest[2 * i], rest[2 * i + 1]]; });
     const from = new THREE.PerspectiveCamera(plan.fov, plan.aspect, 0.1, 20); from.coordinateSystem = THREE.WebGPUCoordinateSystem; from.position.set(...plan.eye); from.lookAt(...plan.to); from.updateMatrixWorld(); from.updateProjectionMatrix(); this.u.throwing.value.multiplyMatrices(from.projectionMatrix, from.matrixWorldInverse);
     plan.parts.forEach((p, i) => this.scene.add(this.shape(bin, p, i as 0 | 1)));
     this.steam(plan.plate, 0.17, 0.46, 1, 0); this.steam(plan.mug, 0.06, 0.24, 0.55, 7.3);
-    this.grade(renderer); this.show("opening", 1); this.made = renderer; await renderer.compileAsync(this.scene, this.camera); this.draw(renderer); await (renderer.backend as unknown as { device?: GPUDevice }).device?.queue.onSubmittedWorkDone(); this.weight.ms = performance.now() - t0;
+    this.grade(renderer); this.show(this.parts[0], 2); this.made = renderer; await renderer.compileAsync(this.scene, this.camera); this.draw(renderer); await (renderer.backend as unknown as { device?: GPUDevice }).device?.queue.onSubmittedWorkDone(); this.weight.ms = performance.now() - t0;
   }
   /** The picture made, thrown on a shape: 0 the room, 1 what stands on the table. */
   private shape(bin: ArrayBuffer, p: Part, layer: 0 | 1): THREE.Mesh {
     const g = new THREE.BufferGeometry(), q = new Uint16Array(bin, p.at, p.points * 3), v = new Float32Array(q.length); for (let i = 0; i < q.length; i++) v[i] = p.low[i % 3] + (q[i] / 65535) * p.size[i % 3];
     const at = p.at + Math.ceil((p.points * 6) / 4) * 4; g.setAttribute("position", new THREE.BufferAttribute(v, 3)); g.setIndex(new THREE.BufferAttribute(p.wide === 2 ? new Uint16Array(bin, at, p.indices) : new Uint32Array(bin, at, p.indices), 1));
     const m = new THREE.MeshBasicNodeMaterial({ side: THREE.DoubleSide, fog: false, toneMapped: false }), c = this.u.throwing.mul(vec4(positionWorld, 1)), w = c.xy.div(c.w).mul(0.5).add(0.5);
-    const lit = texture(this.maps!.opening[layer], w), night = texture(this.maps!.night[layer], w), back = (t: any): any => t.rgb.pow(vec3(2.2 / LIFT)); this.nodes.push({ node: lit, layer });
+    const lit = texture(this.maps![this.parts[0]]![layer], w), night = texture(this.maps!.night[layer], w), back = (t: any): any => t.rgb.pow(vec3(2.2 / LIFT)); this.nodes.push({ node: lit, layer });
     m.colorNode = back(lit).mul(this.u.lamp).add(back(night).mul(this.u.night)); this.things.push(g, m); const o = new THREE.Mesh(g, m); o.frustumCulled = false; return o;
   }
   /** Steam over something hot: thin veils that rise, turn and tear, lit by the lamp from the side. */
@@ -89,7 +88,7 @@ export class Table {
     const live = 1 + 0.018 * Math.sin(s * 5.3) * Math.sin(s * 2.1 + 1) + 0.012 * Math.sin(s * 11.7 + 2), up = part === "opening" ? 0.02 + 0.98 * soft(s / LAMP_UP) : 1 - soft((s - LAMP_OUT[0]) / LAMP_OUT[1]);
     u.lamp.value = (s <= 0 && part === "opening" ? 0 : up) * live; u.night.value = part === "opening" ? soft(s / 0.6) * (1 - soft(s / LAMP_UP)) : soft((s - LAMP_OUT[0] - 0.2) / LAMP_OUT[1]) * (1 - soft((s - NIGHT_OUT[0]) / NIGHT_OUT[1]));
     u.time.value = s + (part === "opening" ? 20 : 60); u.steam.value = part === "opening" ? up : 0; u.aspect.value = aspect; u.glow.value = up * live * (part === "opening" ? 1 : 0.6);
-    const f = new THREE.Vector3(...p.flame).project(c); u.flame.value.set(f.x / 2 + 0.5, 0.5 - f.y / 2); for (const n of this.nodes) n.node.value = this.maps![part][n.layer as 0 | 1]; this.scene.traverse((o) => { if (o.name === "steam") o.quaternion.setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.atan2(c.position.x - o.position.x, c.position.z - o.position.z)); });
+    const f = new THREE.Vector3(...p.flame).project(c); u.flame.value.set(f.x / 2 + 0.5, 0.5 - f.y / 2); for (const n of this.nodes) n.node.value = this.maps![part]![n.layer as 0 | 1]; this.scene.traverse((o) => { if (o.name === "steam") o.quaternion.setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.atan2(c.position.x - o.position.x, c.position.z - o.position.z)); });
   }
   /** Makes the picture, on the page itself, or into `target`. The settings of the renderer are left as they were. */
   draw(renderer: THREE.WebGPURenderer, target: THREE.RenderTarget | null = null): void { if (!this.post) return; const tone = renderer.toneMapping, was = renderer.getRenderTarget(); renderer.toneMapping = THREE.NoToneMapping; renderer.setRenderTarget(target); this.post.render(); renderer.setRenderTarget(was); renderer.toneMapping = tone; }
@@ -97,3 +96,13 @@ export class Table {
   hide(): void { for (const t of this.things) t.dispose(); this.things = []; this.nodes.length = 0; this.scene.clear(); this.post = null; this.plan = null; this.maps = null; this.loading = null; this.made = null; }
   get there(): boolean { return this.made !== null; }
 }
+
+/** One part as a scene of the story (story/aside.ts, D530): `ASIDES.table = open("opening")`, `ASIDES.table_end = open("end")`. */
+export const open = (part: TablePart) => async (url: (p: string) => string) => {
+  const table = new Table(url, [part]);
+  return {
+    ready: (pipe: { renderer: THREE.WebGPURenderer }): Promise<void> => table.ready(pipe.renderer),
+    picture(pipe: { renderer: THREE.WebGPURenderer }, camera: THREE.PerspectiveCamera, s: number, _dt: number): void { table.show(part, s, camera.aspect); table.draw(pipe.renderer); },
+    leave(_pipe: unknown): void { table.hide(); },
+  };
+};

@@ -11228,3 +11228,19 @@ The three cars of the letter drove one before the other for the eye (D491). Now 
 ### D508: what still goes through what, over the letter (2026-12-29)
 
 `solid.cli.ts` over all scenes of the joined state: no car goes through a car nearer than 41 m, nothing of `before` reaches its limit. Three pairs of men are over the limit of 15 (px seconds): w533/w534 and w579/w580 in `dash` (8 cm, 6 m off, 22 and 19) and w140/w521 in `frame` (16 cm, 4 m off, 21). They stand in one another because the men of 1913 look for their ways while time runs, and the cuts of the letter show other moments than those D489 was made for. The limits are not loosened, so solid.test.ts is red until the crew's ways are mended.
+
+### D518: the kitchen table is imagined, and says so (2026-12-29)
+
+The letter (S437) says that he came home, threw himself down and would not eat his supper. No picture of that kitchen exists. The room is therefore our own, and its things are only such as a Detroit worker's home of January 1914 could have had. From sources: boards, plank floor, slatted chair and a coat within reach (S450, a kitchen of a Ford employee, though one photographed as undesirable); oilcloth, stew, bread, coffee and the pail in which a man carries his meal (S451, Homestead, not Detroit); kerosene lamp, patterned oilcloth and thick plates to be bought in 1912 (S452). `estimate`, all of it: every size and place, the blue check, that they had lamp oil and not gas, the food on this evening, frost on the window, the dark door. The note on sources of the film must say that the kitchen is imagined.
+
+### D519: a picture thrown on shapes, not a lit scene (2026-12-29)
+
+It is a still life with an eye that hardly moves. Cycles makes the picture once per state, and the page throws it from the same eye on the shapes of the things; what stands on the table is a layer of its own, so that what it hides can be seen when the eye moves. That gives soft shadows, glass and light from the walls at the cost of a picture. The price: the eye may move only some centimetres (at present 9 cm forward), highlights do not wander, and nobody can walk in this room. If a visitor should ever enter it, it must be built anew. Steam, the trembling of the lamp and grain are made live.
+
+### D520: which picture (2026-12-29)
+
+Two were tried. A: from across the table over the full plate to his empty chair, with his cap on its post and his jacket over its back. B: from behind the chair, from above, into the room. A was built: chair, cap and jacket stand where a man would be, the plate is before them, and the front of the table is dark, where text can stand. In B the plate is small and one sees a room, not an absence. The jacket was let fall over the chair by a small cloth simulation of our own, since Blender's crumpled it; its lapels came out torn twice and are left out.
+
+### D521: how it is lit in time (2026-12-29)
+
+One lamp leads; a little night light comes from the window. Opening: the lamp is turned up in 1.4 s, and full light then holds for as long as the voice needs. End: the same table later, the lamp low, the fat on the stew white, no steam; at 8.3 s the lamp goes down, then the window. That somebody turns the lamp down is told by nobody and shown to nobody; it is our way into the dark.
