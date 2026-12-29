@@ -26,7 +26,7 @@ const table: Scene = {
 /** Row 2. A hard cut: hands and a wheel, 1913. */
 const hands: Scene = {
   id: "hands", year: "1913", seconds: 6.2, plant: { pace: [[0, 1]] },
-  camera: [[0, 245.7, 1.0, -93.9, 244.4, 0.72, -95.05, 32], [3.9, 245.7, 1.0, -93.9, 244.4, 0.72, -95.05, 33], [6.2, 245.55, 1.25, -93.75, 244.5, 1.1, -95.1, 37]],
+  camera: [[0, 245.7, 1.1, -93.9, 244.4, 0.98, -95.05, 36], [3.9, 245.7, 1.1, -93.9, 244.4, 0.95, -95.05, 36], [6.2, 245.55, 1.25, -93.75, 244.5, 1.1, -95.1, 38]],
   words: [{ at: 0.5, big: "", small: "A wife to Henry\u00a0Ford, January\u00a01914", secs: 5 }],
 };
 /** The eye of rows 3 and 8 (D531): the same place from the man when he stands at the car, over the frame before him and to his left, the same height, the same lens. In 1913 it turns, for he walks; in 1914 it does not. */
@@ -59,29 +59,29 @@ const tangle: Scene = {
   camera: [[0, 242.4, 2.0, -94.2, 240.8, 1.2, -99.5, 50], [1.6, 242.6, 2.6, -99, 241.2, 1.0, -106, 54], [4.2, ...ABOVE], [8, ...ABOVE]],
   lines: { show: [0.6, 1.4], others: [2.6, 1.4], dusk: 0.9 },
 };
-/** Row 5. The door by which finished cars leave, in 1913: this wall, this door and these moments are the simulation's, at the pace of life. The last car went out half a minute ago; now one comes; the next stands behind it. Nothing is helped along and no clock runs (D533). */
-const DOOR = [[0, 240.75, 1.5, -181.25, 249.5, 1.4, -185, 48], [9.4, 241.1, 1.55, -181.3, 249.5, 1.4, -185.1, 48]] as const;
+/** Row 5. The door by which finished cars leave, in 1913: this wall, this door and these moments are the simulation's, at the pace of life. The eye stands in an empty stand opposite. Two men push a finished car to the door and out. Nothing is helped along and no clock runs (D533). */
+const DOOR = [[0, 242.6, 1.6, -188.5, 250.5, 1.2, -188.3, 45], [11.4, 243.0, 1.6, -188.4, 250.5, 1.2, -187.5, 44]] as const;
 const door: Scene = {
-  id: "door", year: "1913", seconds: 9.4, unseen: HID, dissolve: 0.5, plant: { pace: passed(upTo(973.4, table, hands, carry, motor, walk, tangle)) }, camera: DOOR,
+  id: "door", year: "1913", seconds: 11.4, unseen: HID, dissolve: 0.5, plant: { pace: passed(upTo(976.4, table, hands, carry, motor, walk, tangle)) }, camera: DOOR,
   lines: { show: [1e6, 1], dusk: 0 },
 };
 /** Row 6. The question, over the hall without men and with all their ways; then the same hall in 1914, empty, the chain at rest, and nobody speaks. */
 const question: Scene = {
-  id: "question", year: "1913", seconds: 6.6, wide: true, dissolve: 0.6, plant: { pace: [[0, 0]] }, camera: [[0, ...ABOVE]], fill: { at: 1e6, over: 1 },
+  id: "question", year: "1913", seconds: 7, wide: true, dissolve: 0.6, plant: { pace: [[0, 0]] }, camera: [[0, ...ABOVE]], fill: { at: 1e6, over: 1 },
   lines: { bold: 1.6, show: [-1, 0.5], others: [-1, 0.5], dusk: 1 },
 };
-const rest: Scene = { id: "rest", year: "1914", seconds: 5, wide: true, dissolve: 1.2, plant: { from: 827, pace: [[0, 0]] }, camera: [[0, ...ABOVE]], fill: { at: 1e6, over: 1 } };
+const rest: Scene = { id: "rest", year: "1914", seconds: 4.2, wide: true, dissolve: 1.2, plant: { from: 826, pace: [[0, 0]] }, camera: [[0, ...ABOVE]], fill: { at: 1e6, over: 1 } };
 /** When the chains take hold (s into the scene), with a jolt. */
 const JOLT = 0.02, REST: Pace[] = [[0, 0], [JOLT, 0], [JOLT + 0.04, 6], [JOLT + 0.14, 6], [JOLT + 0.2, 0.4], [JOLT + 0.5, 1]];
 /** Row 7. The jolt, and with it, by a hard cut from the same eye, the hall is full and the line runs (D532). */
-const jolt: Scene = { id: "jolt", year: "1914", seconds: 3.4, wide: true, plant: { pace: REST }, jolt: JOLT, camera: [[0, ...ABOVE], [3.4, 244.7, 3.3, -120.4, 243.6, 0.4, -129.6, 58]], words: [{ at: 0.1, big: "1914", small: "", secs: 3 }] };
+const jolt: Scene = { id: "jolt", year: "1914", seconds: 4.4, wide: true, plant: { pace: REST }, jolt: JOLT, camera: [[0, ...ABOVE], [4.4, 244.7, 3.3, -120.4, 243.6, 0.4, -129.6, 58]], words: [{ at: 0.1, big: "1914", small: "", secs: 4 }] };
 /** Row 8. He again, in the frame of row 3. He stands with the wheel, the car comes, the wheel goes on. One picture, at the pace of life, and neither he nor the eye takes a step. */
 const stands: Scene = { id: "stands", year: "1914", seconds: 11, plant: { pace: [[0, 1]] }, camera: [[0, ...NOW]] };
 /** Row 9. Without a cut the eye goes up and back from him: the next man, the whole line, the lines beside it, the plant. At the pace of life all the way, for nothing here may say how fast it goes (D534). */
-export const RISE: readonly Mark[] = [[0, ...NOW], [2.4, 247.7, 3.7, -135.6, 246.6, 0.9, -131, 46], [5, 246.4, 6.8, -141, 245.4, 0.4, -129.5, 52], [9, 244.4, 9.6, -153, 243.6, 0, -129, 54], [16, 242.8, 11.8, -166, 242.6, 0, -130, 56]];
+export const RISE: readonly Mark[] = [[0, ...NOW], [2.4, 247.7, 3.7, -135.6, 246.6, 0.9, -131, 46], [5, 246.4, 6.8, -141, 245.4, 0.4, -129.5, 52], [9, 244.6, 9.2, -152, 243.8, 0, -129, 53], [16, 243.4, 11, -161, 243.2, 0, -130, 55]];
 const wide: Scene = { id: "wide", year: "1914", seconds: 16, plant: { pace: [[0, 1]] }, camera: RISE, even: true };
 /** Row 10. A hard cut to him, near, and the eye is locked: he runs the nut down on the back wheel, and when he has done the next car is there. Six seconds of the plant are passed over in the cut. */
-export const NEAR: readonly Mark[] = [[0, 248.55, 1.52, -131.75, 246.75, 1.13, -130.35, 43]];
+export const NEAR: readonly Mark[] = [[0, 248.35, 1.55, -131.6, 246.75, 1.12, -130.15, 43]];
 const caught: Scene = { id: "caught", year: "1914", seconds: 14.4, unseen: CUT, plant: { pace: passed(upTo(863.2, rest, jolt, stands, wide), CUT) }, camera: NEAR, low: true, words: [{ at: 5, big: "", small: "\u201cThe chain system you have is a slave driver!\u201d", secs: 3.4, as: "quote" }] };
 /** Row 11. The gate (aside.ts). The plant rests from here on. */
 const gate: Scene = { id: "gate", aside: "gate", year: "1914", seconds: 14, plant: { pace: [[0, 0]] }, camera: NEAR, dark: { at: -1, over: 0.5 } };
@@ -97,11 +97,10 @@ const cold: Scene = {
 const source: Scene = { id: "source", year: "1914", seconds: 5, plant: { pace: [[0, 1]] }, camera: NEAR, dark: { at: -1, over: 0.5 }, words: [{ at: 0.2, big: "", small: "From a letter to Henry Ford by the wife of a final assembler, 23 January 1914. The Henry Ford.", secs: 4.4, as: "credit" }] };
 export const SCENES: readonly Scene[] = [table, hands, carry, motor, walk, tangle, door, question, rest, jolt, stands, wide, caught, gate, cold, source];
 const no = (id: string): number => SCENES.findIndex((q) => q.id === id);
-/** The last scene that is moved on fixed beats: until he stands at the next car. */
-export const LAST = no("tangle");
-/** From his errand until he stands at the next car everybody is moved on fixed beats, or the way chosen for the visitor (way.ts) would hold on one machine and not on the next. What passes unseen goes in longer steps. They end where time begins to run fast: beats for life would be far too many there, and the picture stood for half a second. */
+/** The last scene that is moved on fixed beats: until the finished car is out of the door. */
+export const LAST = no("door");
+/** Up to there everybody is moved on fixed beats, on every machine the same: which finished car comes to the door, and when, hung on how many pictures a second were made (at 30 another than at 60). What passes unseen or fast goes in longer steps, or the picture stood for half a second. */
 export const BEATS: readonly Stretch[] = ((c) => {
-  const out: Stretch[] = []; for (let i = 0; i <= LAST; i++) for (let s = 0; s < (i === LAST ? SLOW : SCENES[i].seconds); s += 0.05) { const fast = c[i].at(s).rate > 3, l = out[out.length - 1]; if (!l || (l.step > 0.1) !== fast) { const from = +c[i].at(s).plant.toFixed(2); if (l) l.to = from; out.push({ from, to: Infinity, ...(fast ? { step: 0.5, state: 0.5 } : { step: 1 / 30, state: 0.1 }) }); } }
-  out[out.length - 1].to = c[LAST].at(SLOW).plant; return out;
+  const out: Stretch[] = []; for (let i = 0; i <= LAST; i++) for (let s = 0; s < SCENES[i].seconds; s += 0.05) { const fast = c[i].at(s).rate > 3, l = out[out.length - 1]; if (!l || (l.step > 0.1) !== fast) { const from = +c[i].at(s).plant.toFixed(2); if (l) l.to = from; out.push({ from, to: Infinity, ...(fast ? { step: 0.5, state: 0.5 } : { step: 1 / 30, state: 0.1 }) }); } }
+  out[out.length - 1].to = c[LAST].at(SCENES[LAST].seconds).plant; return out;
 })(clocksOf(SCENES));
-

@@ -25,7 +25,7 @@ describe("the story's sound", () => {
   });
   it("hears the chain take hold once, then a beat that does not follow the fast clock", () => {
     const d = new Directed(), at: number[] = [], jolt: number[] = [];
-    for (let s = 0; s < 3.4; s += 0.02) for (const q of d.frame(out([{ shot: "link" }], { chains: 1 }), EAR, { scene: "jolt", s, rate: 1, hero: "w66" }, 0.02).sounds) { if (q.shot === "slack") jolt.push(s); if (q.shot === "link") at.push(s); }
+    for (let s = 0; s < 4.4; s += 0.02) for (const q of d.frame(out([{ shot: "link" }], { chains: 1 }), EAR, { scene: "jolt", s, rate: 1, hero: "w66" }, 0.02).sounds) { if (q.shot === "slack") jolt.push(s); if (q.shot === "link") at.push(s); }
     expect(jolt.length).toBe(2); expect(Math.abs(jolt[0] - JOLT_AT)).toBeLessThan(0.07); expect(at.length).toBeGreaterThan(1); at.slice(1).forEach((s, i) => expect(s - at[i]).toBeGreaterThan(BEAT - 0.03));
   });
   it("keeps a sound near the middle however the camera turns", () => {

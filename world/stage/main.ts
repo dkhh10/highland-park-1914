@@ -181,7 +181,7 @@ function applyYear(y: Year): void {
   for (const m of modules) if (!door.inside || m.id === "audio") m.setYear(y); // the hall follows when he goes back
   pipe.cut();
   document.querySelectorAll<HTMLButtonElement>("#years button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.year === y)));
-  if (entered && !tour.running && !ride.running && !door.inside) caption();
+  if (entered && !tour.running && !ride.running && !story.running && !door.inside) caption();
   if (overlay.on && !story.running) { overlay.on = false; setTrace(true); }
 }
 

@@ -42,7 +42,7 @@ export const MIX: Record<string, Mix> = {
   tangle: { bed: still, feet: 15, many: { from: 1.8, to: 7.8, level: 9 } },
   door: { bed: [[0, -7]], motor: [[0, 6]] },
   /** Everything dies away, until nothing at all is left. */
-  question: { bed: [[0, -8], [2.5, HUSH], [6.4, -40]] }, rest: { bed: [[0, -40], [1, -60]] },
+  question: { bed: [[0, -8], [2.5, HUSH], [6.8, -40]] }, rest: { bed: [[0, -40], [1, -60]] },
   jolt: { bed: [[0, -2]], chain: [[0, 2]], cues: JOLT },
   stands: { bed: [[0, -3]], hands: 8, feet: 2, chain: still },
   /** The higher the eye, the more of the hall. */
