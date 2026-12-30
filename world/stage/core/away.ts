@@ -17,6 +17,7 @@ import { SHADE, stepOf, sunny, unseen, type Need, type StepKey } from "./need";
 import { B, HALL } from "./plan";
 import { foul } from "./clean";
 import { COARSE, DEEP, FINE, LEFT, NEAR_DOOR, OUT, toDoor } from "./out";
+import { Filming, type Film, type Plate, type Word } from "./reel";
 import { Track } from "./track";
 import { Way } from "./way";
 import { WheelCrew } from "./wheels";
@@ -94,9 +95,20 @@ export class PlantHost {
   /** While a seek runs the answers stay here. */
   private kept: Outgoing[] | null = null;
   private params: ParamLike[] = [];
-  constructor(private readonly post: (m: Outgoing | Sought) => void) { this.host = new SimHost((m) => { if (this.kept) this.kept.push(m); else post(m); }); }
+  constructor(private readonly post: (m: Outgoing | Sought | Plate) => void, /** Lets the messages in that have come meanwhile. */ private readonly rest: (f: () => void) => void = (f) => setTimeout(f, 0)) { this.host = new SimHost((m) => { if (this.kept) this.kept.push(m); else post(m); }); }
 
-  handle(m: Request | SeekAway): void {
+  /** The choreography as the last seek left it: the reel goes on from there. */
+  private stands: { d: Director; t: number; viewT: number } | null = null; private filming: Filming | null = null; private rolls = false;
+  private film(): void {
+    if (this.rolls) return; this.rolls = true;
+    const on = (): void => { const f = this.filming; for (const t0 = performance.now(); f && !f.idle && performance.now() - t0 < 20; ) { const p = f.next(); if (p) this.post(p); } this.rolls = !!f && !f.idle; if (this.rolls) this.rest(on); }; on();
+  }
+  handle(m: Request | SeekAway | Film | Word): void {
+    if ("stage" in m && m.stage !== "seek") {
+      if (m.stage === "told") { this.filming?.told(m.second); return this.film(); }
+      if (m.stage === "reel") { const s = this.stands; this.filming = s && new Filming(m, s.d, s.t, s.viewT, (t) => { const r = this.ask<{ view: ViewState }>({ op: "step", untilMs: Math.round(t), view: true }); return { view: r.result.view, events: r.events }; }); return this.film(); }
+      const f = this.filming; this.filming = this.stands = null; return this.post(f ? { stage: "sought", id: m.id, t: f.t, viewT: f.viewT, state: freeze(f.director) } : { stage: "sought", id: m.id, error: "nothing was filmed" });
+    }
     if (!("stage" in m)) {
       if (m.op === "load") this.params = m.params as unknown as ParamLike[];
       return this.host.handle(m);
@@ -180,7 +192,7 @@ export class PlantHost {
       if (t > v.t || v.t === m.origin) { const r = step(Math.max(t, v.t)); v = r.result.view; d.setView(v, r.events); }
       d.frame(t, 1, false, 0);
     }
-    d.settle();
+    d.settle(); this.stands = { d, t: end, viewT: v.t };
     return { stage: "sought", id: m.id, t: end, viewT: v.t, state: freeze(d) };
   }
 }

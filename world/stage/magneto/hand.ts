@@ -3,6 +3,7 @@
 // joint and the point of the hand that lies on the part, so the choreography only says where that point is and which way the hand faces.
 import { ARM_BONES, ARMS, type Arm } from "../men/palm";
 import { JOINTS, TIPS } from "./joints";
+import table from "./holds.json";
 
 export type V = [number, number, number]; export type M = number[];   // 3 x 3, row by row
 export type Side = "L" | "R";
@@ -108,10 +109,14 @@ export const FALL = 0.62;
 /** The same for the wide grip along a magnet. */
 export const FLAT = 0.42;
 const holds = new Map<string, Hold>();
-export function hold(body: string, side: Side, name: HoldName): Hold {
+/** Every hold of every body, worked out beforehand (holds.build.ts): in the page it took seconds of the main thread, in the first scenes of the story (D522). hands.test.ts compares it with solve(). */
+const TABLE = table as unknown as Record<string, { b: Bends; at: V; miss: number }>;
+export function hold(body: string, side: Side, name: HoldName): Hold { return TABLE[body + side + name] ?? solve(body, side, name); }
+/** The same, worked out. */
+export function solve(body: string, side: Side, name: HoldName): Hold {
   const id = body + side + name, have = holds.get(id); if (have) return have; const r = rest(body, side), slant: V = [0, Math.sin(FALL), Math.cos(FALL)], wide: V = [0, Math.sin(FLAT), Math.cos(FLAT)]; let h: Hold;
   const small: [number, number] = [38, 42];
-  if (name.endsWith("F")) { const g = hold(body, side, name.slice(0, -1) as HoldName); h = { ...g, b: g.b.map((v, i) => (i >= 6 && i < 12 ? [66, 84, 48, 74, 88, 50][i - 6] : v)) }; holds.set(id, h); return h; }   // the same with more of it under ring and little finger
+  if (name.endsWith("F")) { const g = solve(body, side, name.slice(0, -1) as HoldName); h = { ...g, b: g.b.map((v, i) => (i >= 6 && i < 12 ? [66, 84, 48, 74, 88, 50][i - 6] : v)) }; holds.set(id, h); return h; }   // the same with more of it under ring and little finger
   switch (name) {
     case "bolt": h = pinch(r, SIZE.bolt, slant, 0, small); break;
     case "boltL": h = pinch(r, SIZE.bolt, slant, -0.007, small); break;

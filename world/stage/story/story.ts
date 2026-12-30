@@ -4,6 +4,8 @@ import type { ShotId } from "../magneto/wheel";
 import type { ManPose, StageFrame, Year } from "../contract";
 import { overlay } from "../core/overlay";
 import { FINEST } from "../core/ride";
+import { Beats, type Stretch } from "../core/beat";
+import type { Takes } from "../core/reel";
 import { Clock, along, towards, type Pose, type Scene } from "./scene";
 
 export interface StoryHand {
@@ -30,13 +32,16 @@ export interface StoryHand {
 const FAST = 1.6, LAPSE = 14, STEP = 0.5;
 /** Of the men, cars and trucks in photograph `k` only those that are in at least two running at the same place (within SAME m: he goes round his car), that is for a second or more. The photographs lie half a minute of the plant apart: who only walks
  *  through stood in one of them and nowhere in the next, he and his shadow on the sunlit floor, on and off (F222). A long exposure keeps no trace of him either; his way is the line on the floor. At the first ones, where nothing is known yet of what follows: those who do not walk. */
-const SAME = 2.5, SOFT = 0.035;
+const SAME = 2.5, SOFT = 0.17;
 export function stays(P: readonly StageFrame[], k: number): StageFrame {
   const keep = <T extends { id: string | number; x: number; z: number }>(of: (f: StageFrame) => readonly T[], rests: (q: T) => boolean): T[] => {
     const at = P.map((f) => new Map(of(f).map((q) => [q.id, q]))); return of(P[k]).filter((q) => { let n = 1; for (const d of [-1, 1]) for (let i = k + d; i >= 0 && i < P.length; i += d) { const w = at[i].get(q.id); if (!w || Math.hypot(w.x - q.x, w.z - q.z) > SAME) break; n++; } return P.length < 2 ? rests(q) : n > 1; });
   };
   return { ...P[k], men: keep((f) => f.men, (m) => m.speed < 0.2), cars: keep((f) => f.cars, (c) => c.rolled === 0), trucks: keep((f) => f.trucks, (q) => q.rolled === 0) };
 }
+/** Between two places of one year that are less than BRIEF seconds of the plant apart the picture changes in CUT seconds (D525): a cut, just long enough for the light to settle unseen. The dissolves of a quarter to half a second laid a picture that stood still over men who moved, at every one of them. Longer leaps of time keep their dissolve: it says that time passes. Choices. */
+const BRIEF = 60, CUT = 0.08;
+export const seamOf = (scenes: readonly Scene[], clocks: readonly Clock[], i: number): number => { const q = scenes[i], d = q.dissolve ?? CUT; return lasts(scenes, i) && clocks[i].at(q.unseen!).plant - clocks[i].at(0).plant < BRIEF ? Math.min(CUT, d) : d; };
 /** Whoever passes the resting eye nearer than this (m) while time runs fast is left out: for half a second he would be a wall of cloth. */
 const NEAR = 1.15;
 /** So far below the floor (m) lies the man who keeps the crowd ready on the graphics chip. */
@@ -56,6 +61,29 @@ export function clocksOf(scenes: readonly Scene[]): Clock[] {
   let end = 0; return scenes.map((q) => { const c = new Clock(q.plant.from ?? end, q.plant.pace); if (!q.room) end = c.at(q.seconds).plant; return c; });
 }
 
+/** Does the scene before go on over the unseen beginning of this one (D523)? The picture used to stand still there for a quarter to half a second at every cut, which was seen as a hitch. Not where the floor before was empty, or another year. */
+export function lasts(scenes: readonly Scene[], i: number): boolean { const q = scenes[i], w = scenes[i - 1]; return !!q?.unseen && !!w && !w.room && !w.aside && !q.aside && w.year === q.year && !w.empty && !w.fill; }
+/** What is shown of the plant at second s of scene i: its own clock; but while the scene before goes on, that one's, as fast as it ended. */
+export function shownAt(scenes: readonly Scene[], clocks: readonly Clock[], i: number, s: number): { plant: number; rate: number } {
+  const q = scenes[i]; if (!lasts(scenes, i) || s >= q.unseen!) return clocks[i].at(s);
+  const e = clocks[i - 1].at(scenes[i - 1].seconds); return { plant: Math.min(e.plant + e.rate * s, clocks[i].at(q.unseen!).plant), rate: e.rate };
+}
+/** What of a year's plant is to be filmed for the story (core/reel.ts), thirty plates for each of its seconds. As long as there are fixed beats every one of them is a step, and nothing else: the ways of the men stay as they were. */
+export function takesOf(scenes: readonly Scene[], year: Year, origin: number, beats: readonly Stretch[] | null): Takes {
+  const C = clocksOf(scenes), FPS = 30, T: number[] = [], out = { t: [] as number[], rate: [] as number[], finest: [] as number[], seen: [] as number[], told: [] as number[] }; let sum = 0; for (const q of scenes) { T.push(sum); sum += q.seconds; }
+  const B = beats && new Beats(beats, origin), end = B ? B.end : -Infinity, shown: { p: number; rate: number; told: number; cut: boolean }[] = [];
+  scenes.forEach((q, i) => {
+    if (q.year !== year || q.room) return; const u = lasts(scenes, i) ? q.unseen! : 0, S = [0, ...(u ? [u - 1e-6, u] : []), q.seconds]; for (let k = 1; k < q.seconds * FPS; k++) S.push(k / FPS); S.sort((a, b) => a - b);
+    for (const s of S) { const p = shownAt(scenes, C, i, s); shown.push({ p: origin + p.plant * 1000, rate: Math.max(0.02, p.rate), told: T[i] + s, cut: (u > 0 && s === u) || (!u && !!q.unseen && s > 0 && s <= q.unseen) }); }
+  });
+  const put = (t: number, rate: number, told: number, seen: boolean): void => { const n = out.t.length; if (n && t <= out.t[n - 1] + 0.05) { if (seen) out.seen[n - 1] = 1; return; } out.t.push(t); out.rate.push(rate); out.finest.push(Math.max(FINEST, rate * 0.02)); out.told.push(told); out.seen.push(+seen); };
+  put(shown[0].p, shown[0].rate, shown[0].told, true);
+  if (B) for (let t = B.after(shown[0].p, "step"), k = 0; ; t = B.after(t, "step")) { while (k < shown.length - 1 && shown[k].p < t) k++; const before = B.after(t, "step") - t; put(t, shown[k].rate, shown[k].told, !shown[k].cut || t > shown[k].p - before || t - (shown[k - 1]?.p ?? t) < before * 1.01); if (t >= end - 0.01) break; }
+  // passed over: on the way there everybody goes in steps of half a second, seen by nobody
+  let was = Math.max(end, shown[0].p); for (const q of shown) { if (q.p <= was) continue; if (q.cut) for (let t = was + 2000; t < q.p - 50; t += 2000) put(t, 60, q.told, false); put(q.p, q.rate, q.told, true); was = q.p; }
+  return { t: Float64Array.from(out.t), rate: Float32Array.from(out.rate), finest: Float32Array.from(out.finest), seen: Uint8Array.from(out.seen), told: Float32Array.from(out.told), beats: beats && { stretches: beats, origin } };
+}
+
 export class Story {
   /** Scene, seconds in it, seconds since the beginning. */
   i = -1; s = 0; t = 0;
@@ -73,18 +101,24 @@ export class Story {
   get standing(): number { const q = this.running ? this.scene : null, e = q?.empty; return q && e && this.gone && this.scenes[this.i + 1]?.room && this.s > e.at + e.over + 0.05 ? q.seconds - this.s : 0; }
   /** The room is shown, not the hall. */
   get inRoom(): boolean { return this.running && this.scene.room !== undefined; }
+  /** The picture is that of this scene, no longer of the one before. */ private turned = true;
   /** Both years are in the picture. */
   private two = false; private kept = false;
   /** Shape of the window. */
   aspect = 16 / 9;
   /** Year in which the hall was shown last; the scene before was in the room; the room has been shown. */
   private hall: Year | null = null; private back = false; private told = false;
-  get plant(): number { return this.clocks[this.i].at(this.s).plant; }
-  get rate(): number { return this.clocks[this.i].at(this.s).rate; }
+  get plant(): number { return shownAt(this.scenes, this.clocks, this.i, this.s).plant; }
+  get rate(): number { return shownAt(this.scenes, this.clocks, this.i, this.s).rate; }
+  /** The scene before, while it goes on over the beginning of this one (D523); second of it. */
+  private get tail(): Scene | null { return this.running && lasts(this.scenes, this.i) && this.s < this.scene.unseen! ? this.scenes[this.i - 1] : null; }
+  private get at(): { q: Scene; s: number } { const t = this.tail; return t ? { q: t, s: t.seconds + this.s } : { q: this.scene, s: this.s }; }
+  /** Year and second of the plant that the next picture wants, so many seconds from now; null: the room, or the end. */
+  soon(dt: number): { year: Year; plant: number } | null { if (!this.running) return null; let i = this.i, s = this.s + dt; if (s >= this.scene.seconds) { i = this.after; s = 0; } const q = this.scenes[i]; return !q || q.room ? null : { year: q.year, plant: shownAt(this.scenes, this.clocks, i, s).plant }; }
   /** The visitor walks. */
-  get walks(): boolean { return this.running && this.scene.camera === null; }
+  get walks(): boolean { return this.running && this.at.q.camera === null; }
   /** The plant goes on behind the picture that stands. */
-  get unseen(): boolean { return this.running && this.s < (this.scene.unseen ?? 0); }
+  get unseen(): boolean { return this.running && this.s < (this.scene.unseen ?? 0) && !this.tail; }
   /** The visitor has walked with his own keys: only then his way is drawn and named (D378). */
   own = false;
   /** Longest step of the choreography (s of the plant): the faster time runs, the longer, so that a picture takes one or two of them and never ten. */
@@ -106,7 +140,7 @@ export class Story {
   }
   private go(i: number): void {
     const was = this.running ? this.scene : null; this.i = i; this.s = 0; this.said = 0; this.emptied = this.filled = this.recorded = this.kept = false; const q = this.scene, from = this.plant; this.gone = !!q.fill && !q.empty; this.entry = this.last;
-    if (was && q.dissolve) { this.hand.hold(); this.through = { from: q.unseen ?? 0, over: q.dissolve }; if (!q.join && was.year === q.year) this.hand.cut(); } else { this.through = null; this.hand.release(); }
+    this.turned = !this.tail; if (!this.turned) { this.through = null; this.hand.release(); } else if (was && q.dissolve) { this.hand.hold(); this.through = { from: q.unseen ?? 0, over: q.dissolve }; if (!q.join && was.year === q.year) this.hand.cut(); } else { this.through = null; this.hand.release(); }
     if (was?.dark && !q.dark) this.hand.dark(0);
     this.back = !!was?.room; if (q.room) { this.told = true; return this.hand.room(q); } if (was?.room) this.hand.room(null);
     if (this.two) this.hand.beside(null); this.two = !!q.beside && this.hand.kept();
@@ -119,6 +153,7 @@ export class Story {
     this.t += dt; this.s += dt; this.seen.s += dt;
     if (this.s >= this.scene.seconds) { if (!this.next) return this.stop(true); this.go(this.after); }
     const q = this.scene;
+    if (!this.turned && !this.tail) { this.turned = true; this.hand.hold(); this.hand.cut(); this.through = { from: q.unseen!, over: seamOf(this.scenes, this.clocks, this.i) }; }
     if (q.empty && !this.emptied && this.s >= q.empty.at) { this.emptied = this.gone = true; this.hand.hold(); this.hand.cut(); this.through = { from: this.s, over: q.empty.over }; }
     if (q.fill && !this.filled && this.s >= q.fill.at) { this.filled = true; this.gone = false; this.hand.hold(); this.hand.cut(); this.through = { from: this.s, over: q.fill.over }; }
     if (this.through) { const a = (this.s - this.through.from) / this.through.over; if (a >= 1) { this.through = null; this.hand.release(); } else this.hand.reveal(soft(a)); }
@@ -149,13 +184,13 @@ export class Story {
   /** Number of the man of this year; set by the page's scenes (scenes.ts). */
   heroes: Partial<Record<Year, string>> = {};
   get hero(): string { return this.heroes[this.scene.year] ?? ""; }
-  private broad(v: { at: Pose; fov: number }): { at: Pose; fov: number } { return this.scene.wide && this.aspect < ACROSS ? { at: v.at, fov: (Math.atan((Math.tan((v.fov * Math.PI) / 360) * ACROSS) / this.aspect) * 360) / Math.PI } : v; }
+  private broad(v: { at: Pose; fov: number }): { at: Pose; fov: number } { return this.at.q.wide && this.aspect < ACROSS ? { at: v.at, fov: (Math.atan((Math.tan((v.fov * Math.PI) / 360) * ACROSS) / this.aspect) * 360) / Math.PI } : v; }
   /** The men for the lines on the floor: everybody, seen or not, for the ways are taken down in the hall and not in the picture (D476). Over the emptied hall of 1913 nobody walks on. */
   ways(f: StageFrame, seen: StageFrame): StageFrame { return this.gone && !this.scene.beside ? seen : f; }
   /** The eye, for the picture that is about to be made; null: the visitor walks. `now`: where it is. */
   pose(f: StageFrame, now?: { at: Pose; fov: number }): { at: Pose; fov: number } | null {
-    const c = this.scene.camera; if (!c) { if (now) this.last = now; return null; }
-    const v = typeof c === "function" ? null : along(c, this.s), to = v ? { at: towards(v.slice(0, 3), v.slice(3, 6)), fov: v[6] } : (c as (s: number, f: StageFrame) => { at: Pose; fov: number })(this.s, f), j = this.scene.join, e = this.entry;
+    const { q, s } = this.at, c = q.camera; if (!c) { if (now) this.last = now; return null; }
+    const v = typeof c === "function" ? null : along(c, s), to = v ? { at: towards(v.slice(0, 3), v.slice(3, 6)), fov: v[6] } : (c as (s: number, f: StageFrame) => { at: Pose; fov: number })(s, f), j = this.scene.join, e = this.entry;
     if (j && e && this.s < j) { const k = soft(this.s / j), m = (a: number, b: number) => a + (b - a) * k, turn = (a: number, b: number) => a + (((((b - a + Math.PI) % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI)) - Math.PI) * k; return (this.last = { at: [m(e.at[0], to.at[0]), m(e.at[1], to.at[1]), m(e.at[2], to.at[2]), turn(e.at[3], to.at[3]), m(e.at[4], to.at[4])], fov: m(e.fov, to.fov) }); }
     return (this.last = this.broad(to));
   }
@@ -171,18 +206,18 @@ export class Story {
   /** The picture of men and cars that stands now, while time runs very fast; null: they go with the clock. `done`: they were drawn twice as they are, so nothing of them moves any more and there is nothing to do. `f`: from view().
    *  Once begun it goes on until the hall is emptied, or whoever was left out would come back for a moment. */
   still(f: StageFrame): { f: StageFrame; done: boolean } | null {
-    if (!this.running || this.gone || this.inRoom || this.unseen || this.scene.even || !this.scene.camera || (this.rate < LAPSE && !(this.taken && this.scene.empty))) { this.taken = null; this.plates.length = 0; return null; }
+    if (!this.running || this.gone || this.inRoom || this.unseen || this.at.q.even || !this.at.q.camera || (this.rate < LAPSE && !(this.taken && this.scene.empty))) { this.taken = null; this.plates.length = 0; return null; }
     if (!this.taken || this.t - this.taken.at >= STEP - 1e-6) {
-      this.plates.push({ ...f, men: f.men.map((m) => ({ ...m })), cars: f.cars.map((c) => ({ ...c })), trucks: f.trucks.map((q) => ({ ...q })), piles: f.piles.map((q) => ({ ...q })) }); if (this.plates.length > 3) this.plates.shift();
+      this.plates.push({ ...f, men: f.men.map((m) => ({ ...m, handling: m.handling && { ...m.handling }, target: m.target && [...m.target] })), cars: f.cars.map((c) => ({ ...c })), trucks: f.trucks.map((q) => ({ ...q })), piles: f.piles.map((q) => ({ ...q })) }); if (this.plates.length > 3) this.plates.shift();
       const p = stays(this.plates, Math.max(0, this.plates.length - 2)); this.taken = { f: { ...p, dt: 2.5 / f.speed }, at: this.taken && this.t - this.taken.at < 2 * STEP ? this.taken.at + STEP : this.t, n: 0 };
     } else if (this.taken.n === 1) this.taken.f = { ...this.taken.f, dt: 1e-3 };
     return { f: this.taken.f, done: this.taken.n++ > 1 };
   }
   /** For the sound: where the story is. */
-  get telling(): StageFrame["told"] { return this.running ? { scene: this.scene.id, s: this.s, rate: this.unseen ? 0 : this.rate, hero: this.hero } : undefined; }
+  get telling(): StageFrame["told"] { return this.running ? { scene: this.scene.id, s: this.s, rate: this.s < (this.scene.unseen ?? 0) ? 0 : this.rate, hero: this.hero } : undefined; }
   /** What of the plant is shown. */
   view(f: StageFrame): StageFrame {
-    const slack = this.slack, h = f.men.find((m) => m.id === this.hero)?.handling, told = { ...this.telling!, hand: h ? h.phase : undefined }, g = slack === undefined ? { ...f, told } : { ...f, slack, told }, e = this.last?.at; if (!this.gone) return e && this.scene.camera && this.rate > FAST && !this.unseen ? { ...g, men: g.men.filter((m) => Math.hypot(m.x - e[0], m.z - e[2]) > NEAR || e[1] > 2.2) } : g;
+    const slack = this.slack, h = f.men.find((m) => m.id === this.hero)?.handling, told = { ...this.telling!, hand: h ? h.phase : undefined }, g = slack === undefined ? { ...f, told } : { ...f, slack, told }, e = this.last?.at; if (!this.gone) return e && this.at.q.camera && this.rate > FAST && !this.unseen ? { ...g, men: g.men.filter((m) => Math.hypot(m.x - e[0], m.z - e[2]) > NEAR || e[1] > 2.2) } : g;
     return { ...g, men: [], cars: [], trucks: [], piles: [], events: [], bare: true };
   }
 }

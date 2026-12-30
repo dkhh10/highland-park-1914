@@ -11302,3 +11302,29 @@ First taken: from the car's other side at 1.5 m; there the tank and the dash cov
 ### D538: what these rows do not say (2026-12-29)
 
 In the simulation he waits for a good part of every round of 1914. Row 8 shows him wait, for about four seconds; row 10 shows a stretch in which he works and the next car comes nearer, and is not his whole round. "The chain does" set the pace is Arnold and Faurote's (1915, p. 95), not a result of ours. The car moves 3.4 cm a second: in row 8 it comes to him by about 15 cm before he lifts.
+
+### D522: the story is played ahead in the worker (2026-12-29)
+
+Causes of the late pictures, by CPU profile of the story at 12960b9a (headless): in the first 12 s the page's thread was busy 97 % of the time, 38 % of it with the preparation of the magnet wheels' room (the holds of the hands alone 29 %); the choreography took about 20 % over the whole story and 49 % at 28 to 32 s. So:
+- `core/reel.ts`: the worker that holds the plant also plays the choreography, up to 12 s of the story ahead, and sends 30 plates for each second (in 1913 every fixed beat). The page draws between two plates, at any rate. The story begins with 6 s of plates ready. `reel.test.ts`: on the beats of 1913 everybody stands within 2 cm of where the page's own choreography had him. In fast time, where there are no fixed beats, ways may differ a little from before.
+- `magneto/holds.json`: the holds of the hands are a table; a test holds it equal to what `solve()` finds. A story without the room does not prepare it.
+- Men stepped aside for a visitor who walks by himself because the choreography knew his place. Played ahead it cannot; `story/giveway.ts` moves them aside in the picture (0.72 m, at most 1.5 m/s, never one with a part in his hands). It knows men and visitor only: it does not look for cars or columns, and two men may come closer for a moment. Tested with one man and a resting visitor, not yet seen in the page.
+
+### D523: nothing stands still at a cut (2026-12-29)
+
+At every cut within a year the picture before stood still for 0.2 to 0.8 s while the plant ran on unseen (D377). Now the scene before goes on over that time at its last pace, and the new one begins where its clock wants it. The ways on the floor are still taken down for all the time passed over (`Reel.passed`), or our man's line had a hole of 22 s in `tangle`. Unchanged where the floor before was empty, the year changes or the scene before is the room.
+
+### D524: when the machine is busy, even steps and never a finer picture (2026-12-29)
+
+- The level control went finer while pictures were late ("up: 76 % late"), because its rule for other programs' load held above the start level too. Above the start level only pictures that are in time count now.
+- `core/cadence.ts`: pictures that stand one, two or three refreshes by turns are seen as jerks. When 30 % come late within 1.5 s the story goes at 30 a second, evenly; at 20 when 40 % of those are late. It tries the way back after 3 s without trouble, later every 16 s at most, and sees within 0.6 s whether that was too early. On a machine that keeps up it does nothing. Thresholds are choices.
+
+### D525: cuts are cuts (2026-12-29)
+
+Between two places of one year less than a minute of the plant apart the picture changes in 0.08 s in place of a dissolve of 0.2 to 0.7 s, which laid a standing picture over men who moved. Longer leaps, the room, the emptied hall and a change of year keep their dissolve.
+
+### D526: photographs of fast time melt into each other (2026-12-29)
+
+From 14 times life on men are shown as single photographs of half a second (D453). They changed within about 0.1 s, which read as jumping. The time constant of the change is 0.17 s now (was 0.035), so that one goes over into the next for the whole half second. A choice, looked at in frames of a film only.
+
+**Measured for D522 to D526** (live page, headless, mains power, 1600x900 at double density, old 12960b9a and new by turns, unminified, three rounds, load 133 to 264 from other projects): pictures over 50 ms 255, 274, 253 against 49, 39, 56; pictures that stand clearly longer or shorter than the one before 54, 56, 60 % against 20, 17, 15 %; the page's script at 20 to 30 s, median 26 to 31 ms against 5 to 13, 95th percentile 74 to 96 against 16 to 17. The median picture is 33 ms in both. Longest picture 183, 217, 583 against 233, 633, 167 ms: single ones at about 3 to 4 s are not cured. The aim for a quiet Mac could not be measured: no round ran under a load of 11. The room of the magnet wheels still needs 52 to 59 ms of script in its worst pictures.
