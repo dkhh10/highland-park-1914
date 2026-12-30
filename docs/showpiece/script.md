@@ -1,3 +1,27 @@
+# The letter: script, third version (30 Dec 2026)
+
+The second version stands below and holds wherever this one says nothing. Why a third: `critics/cut2-2026-12-30.md`. The idea stays: in 1913 the car waits for the man, in 1914 nothing waits. **New rule: the change is seen by setting like beside like, and the pressure by repetition that gets shorter.**
+
+| # | s about | Picture | Voice | Sound |
+|---|---|---|---|---|
+| 1 | 0-13 | The table; slowly nearer to the empty chair. "A wife to Henry Ford, January 1914" stands here | W: My husband ... So done out! N: A wife wrote that to Henry Ford, in January 1914. Her husband built his cars. | room, lamp |
+| 2-3 | 13-30 | Hard cut, "1913" at once. **Shot X:** he fetches a wheel, carries it, sets it, walks to the next car. Free of columns and crowd | N: Four months earlier ... by hand. / One wheel on. Then on foot to the next car. | the hall of 1913, felt; his steps |
+| 4 | 30-39 | The eye rises; melting pictures (D526); a line grows behind a man who is seen walking, on the word | N: And not only him. Every line is a man, walking. | steps become a murmur |
+| 5 | 39-48 | The door of 1913, as short as the voice allows | N: And there were more buyers ... | yard |
+| 6 | 48-57 | **The rope:** one chassis pulled over the floor by a rope, men walking with it, low eye, taut rope in front | N: What if the work came to the men? That summer they tied a car to a rope ... | rope, wood, one windlass |
+| 7 | 57-62 | Empty hall of 1914, about 2 s, then the jolt | N: On the fourteenth of January 1914, a chain took over. | the tick of the chain, alone |
+| 8 | 62-71 | **Shot X again:** same height, lens, distance as 1913. He stands, the car comes. A fixed thing in front shows that it moves | N: Now the car comes to him. | music comes in on the tick |
+| 8b | 71-79 | Both years in one picture, the same floor, the lines grow together | N: The same floor, the same length of time. Almost all the walking is gone. | one layer more |
+| 9 | 79-88 | Without a cut up and out, the line to the horizon | N: A visitor wrote: ... (figures here, if released) | full |
+| 10 | 88-102 | Music dead. His face, near. Then one locked frame: a wheel on; cut, the next car; cut, the next; every time shorter | N: So why won't he eat his supper? N: The men used to set the pace. Now the chain does. W: The chain system you have is a slave driver! | only the tick, dry |
+| 11 | 102-113 | The gate, near the bars: faces and breath, then the mass behind | N: That same month ... at the gate. | low crowd, wind |
+| 12-13 | 113-127 | The table, cold; source | as before | lamp; true silence after the last word |
+
+- Cuts in row 10 leave out time and say so in the note on sources. No clock, no count, no rate. Pace of life inside every piece.
+- The rope (S001 p. 136: rope and windlass; the men travelled with the car) is a staged picture like gate and table, not the simulation: the note says so. No figure is named.
+
+---
+
 # The letter: script for the story, second version (29 Dec 2026)
 
 **The idea it turns on (Fable, `critics/fable-story-2026-12-29.md`):** in 1913 the car waits for the man. In 1914 nothing waits. First the viewer must want the line: scale, speed, music. Then the music is cut and he is left standing at it. The wife's sentence is the pair of scales: a blessing, and they earn it.
