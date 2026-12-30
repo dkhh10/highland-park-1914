@@ -115,7 +115,7 @@ describe("time that runs very fast (D511)", () => {
   it("stands men and cars in one photograph, from the first fast moment until the hall is emptied: nobody comes out of nothing", () => {
     const s = story(); s.start(no("tangle")); const taken = new Set<number>(); let n = 0, first = 0;
     for (let i = 0; i < 2000 && s.scene.id === "tangle"; i++) {
-      s.advance(1 / 60); const f = { men: [], cars: [], trucks: [], piles: [], speed: Math.max(1, s.rate), t: s.plant, dt: s.rate / 60 } as never, p = s.still(f); if (!p) { if (n && s.s < s.scene.empty!.at) throw new Error(`no picture at ${s.s}`); if (!n && s.rate > 20) throw new Error(`fast at ${s.s}`); continue; }
+      s.advance(1 / 60); if (s.scene.id !== "tangle") break; const f = { men: [], cars: [], trucks: [], piles: [], speed: Math.max(1, s.rate), t: s.plant, dt: s.rate / 60 } as never, p = s.still(f); if (!p) { if (n && s.s < s.scene.empty!.at) throw new Error(`no picture at ${s.s}`); if (!n && s.rate > 20) throw new Error(`fast at ${s.s}`); continue; }
       if (!n++) first = s.s; taken.add((p.f as unknown as { t: number }).t);
     }
     expect(taken.size).toBe(1); expect(n).toBeGreaterThan(200); /* the eye has arrived and rests */ const C = scene("tangle").camera as unknown as number[][]; expect(first).toBeGreaterThanOrEqual(C[C.length - 2][0]); s.stop();
