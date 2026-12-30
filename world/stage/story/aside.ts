@@ -4,8 +4,8 @@
 import type * as THREE from "three/webgpu";
 import type { Pipeline } from "../core/pipeline";
 
-/** table: row 1; gate: row 11; table_end: row 12. */
-export type AsideId = "table" | "gate" | "table_end";
+/** table: row 1; rope: row 6; gate: row 11; table_end: row 12. */
+export type AsideId = "table" | "gate" | "table_end" | "rope";
 export interface Aside {
   /** Loads everything and has the graphics chip draw it once, behind another picture. Called a scene or more before it is shown; again costs nothing. */
   ready(pipe: Pipeline): Promise<void>;
@@ -19,6 +19,7 @@ export const ASIDES: Partial<Record<AsideId, (url: (path: string) => string) => 
   table: async (url) => (await import("../table/index")).open("opening")(url),
   table_end: async (url) => (await import("../table/index")).open("end")(url),
   gate: async (url) => (await import("../gate/index")).open(url),
+  rope: async (url) => (await import("../rope/index")).open(url),
 };
 
 /** Who shows them: main.ts asks before every picture. */
