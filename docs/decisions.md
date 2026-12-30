@@ -11281,7 +11281,7 @@ The empty hall of 1914 holds for five seconds; the chain takes hold and in the s
 
 ### D533: the door of 1913 (2026-12-29)
 
-In the simulation the finished cars of 1913 leave by the same east door, so row 5 is shown from a place where one can stand, at the pace of life and without a clock: the eye stands in an empty stand opposite, one car comes along the windows, turns and goes out at 7.1 s. Which car came, and when, hung on the picture rate (at 30 a second another than at 60), so 1913 is now moved on set beats to the end of this scene; checked at 30, at 60 and at an uneven rate. No door is set beside another, and nothing is counted.
+In the simulation the finished cars of 1913 leave by the same east door, so row 5 is shown from a place where one can stand, at the pace of life and without a clock: the eye stands in an empty stand opposite, two cars go out, both by themselves: 2089 is in the door when the scene begins (0.3 s), 2059 comes along the windows, turns and goes out at 8.0 s (measured 30 Dec on e4fe5733 at 30, at 60 and at an uneven rate; the earlier "one car, 7.1 s" came from before the merge of stage-solid and the end of a seek in D541). The test still expects one car and is red. Which car came, and when, hung on the picture rate (at 30 a second another than at 60), so 1913 is now moved on set beats to the end of this scene; checked at 30, at 60 and at an uneven rate. No door is set beside another, and nothing is counted.
 
 ### D534: row 9 goes up through the open roof (2026-12-29)
 
