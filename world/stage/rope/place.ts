@@ -40,7 +40,7 @@ export const WALKERS: Walker[] = [
   { id: "w14", left: -0.82, ahead: 0.4, turn: 0.12, does: "walk", hold: { side: "L", p: [-0.36, 1.173, 0.559], out: [0.1, -0.99, 0.05], fingers: [0.85, 0.1, 0.5] } },
   { id: "w27", left: -0.8, ahead: -0.33, turn: 0.1, does: "walk", hold: { side: "L", p: [-0.31, 0.957, -0.23], out: [0.1, -0.99, 0], fingers: [0.8, 0.05, 0.6] } },
   { id: "w33", left: 0.5, ahead: -2.15, turn: 0, does: "walk" },
-  { id: "w71", left: 1.5, ahead: -0.75, turn: 0, does: "bring" },
+  { id: "w71", left: 1.62, ahead: -0.8, turn: 0, does: "bring" },
 ];
 export const CRANKER = "w46";
 /** What sits on the car: a bare chassis on its wheels. */
