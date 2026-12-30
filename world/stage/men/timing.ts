@@ -164,7 +164,7 @@ function handles(h: Handling, n: number, t: number, moving: boolean): Playing | 
   // the driver gets on (world/stage/board.ts)
   if (h.part === "driver") return once(h.at === "r" ? "board_r" : "board_l", h);
   if (!/^wheel/.test(h.part)) return null;
-  const side = (h.at[1] === "l") !== !!h.fore ? "l" : "r", lift: ClipName = `wheel_lift_${side}`, u = Math.max(0, Math.min(1, h.u)), s = (u * h.ms) / 1000, left = h.ms / 1000 - s;
+  const side = (h.at[1] === "l") !== !!h.fore ? "l" : "r", lift: ClipName = h.both ? `wheel_lift_${side}13` : `wheel_lift_${side}` /* 1913 by the spokes, 1914 by the tyre (D487) */, u = Math.max(0, Math.min(1, h.u)), s = (u * h.ms) / 1000, left = h.ms / 1000 - s;
   /** A short stretch at the hip pocket, k = the share of it that is done; `back` runs it the other way. */
   const pocket = (clip: ClipName, k: number, back = false): Playing => { const c = Math.max(0, Math.min(1, k)); return { clip, phase: (back ? 1 - c : c) * END(clip) }; };
   /** The wrench goes round and round: while time runs fast they keep the pace of life, as all hands do (`calm`). */
