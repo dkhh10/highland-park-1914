@@ -11235,7 +11235,7 @@ The letter (S437) says that he came home, threw himself down and would not eat h
 
 ### D519: a picture thrown on shapes, not a lit scene (2026-12-29)
 
-It is a still life with an eye that hardly moves. Cycles makes the picture once per state, and the page throws it from the same eye on the shapes of the things; what stands on the table is a layer of its own, so that what it hides can be seen when the eye moves. That gives soft shadows, glass and light from the walls at the cost of a picture. The price: the eye may move only some centimetres (at present 9 cm forward), highlights do not wander, and nobody can walk in this room. If a visitor should ever enter it, it must be built anew. Steam, the trembling of the lamp and grain are made live.
+It is a still life with an eye that hardly moves. Cycles makes the picture once per state, and the page throws it from the same eye on the shapes of the things; what stands on the table is a layer of its own, so that what it hides can be seen when the eye moves. That gives soft shadows, glass and light from the walls at the cost of a picture. The price: the eye may move only some centimetres (9 cm forward now), highlights do not wander, and nobody can walk in this room. If a visitor should ever enter it, it must be built anew. Steam, the trembling of the lamp and grain are made live.
 
 ### D520: which picture (2026-12-29)
 

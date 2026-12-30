@@ -199,6 +199,7 @@ LX, LY = -.36, .10
 clear = lambda nm, tint=(1, 1, 1), ior=1.5, r=0.: mat(nm, tint, r, Transmission_Weight=1., IOR=ior)
 brass = mat("brass", (.55, .36, .14), .33, 1.); n = N(brass); n.set("Roughness", n.ramp(n.noise(60, 5), (.3, .24), (.7, .5))); n.set("Base Color", n.ramp(n.noise(25, 6), (.35, (.30, .18, .07)), (.65, (.58, .38, .15))))
 glass = clear("lamp glass", (.93, .97, .93)); chim = clear("chimney", (1, 1, 1), 1.38); keros = clear("kerosene", (.96, .90, .62), 1.44)
+n = N(chim); thin, shine, fr, lay = n.new("ShaderNodeBsdfTransparent"), n.new("ShaderNodeBsdfGlossy"), n.new("ShaderNodeFresnel"), n.new("ShaderNodeMixShader"); fr.inputs[0].default_value = 1.5; shine.inputs["Roughness"].default_value = .03; n.link(n.math("MULTIPLY", fr.outputs[0], .38), lay.inputs[0]); n.link(thin.outputs[0], lay.inputs[1]); n.link(shine.outputs[0], lay.inputs[2]); n.link(lay.outputs[0], n.t.nodes["Material Output"].inputs[0])    # thin glass: as a solid it bent the light and showed a second flame
 body = spline([(.062, .0), (.064, .006), (.050, .014), (.022, .030), (.014, .052), (.013, .085), (.018, .102), (.046, .118), (.066, .140), (.070, .164), (.060, .188), (.036, .206), (.022, .212)])
 L0 = Vector((LX, LY, TOP + .001)); gl = []
 gl.append(lathe("lamp font", [(0, .0)] + body + [(.019, .212)] + spline([(.030, .203), (.055, .186), (.0655, .164), (.0615, .141), (.043, .1225), (.014, .112), (0, .110)]), glass, front=True, at=L0))
@@ -209,10 +210,10 @@ wire("wick key", [(.02, 0, .232), (.045, -.004, .231), (.062, -.006, .230)], .00
 cp = spline([(.0335, .249), (.0335, .262), (.041, .285), (.0445, .305), (.040, .330), (.030, .362), (.0245, .400), (.0235, .455), (.0250, .474)]); gl.append(lathe("chimney", cp + [(r - .0016, z) for r, z in reversed(cp)] + [cp[0]], chim, front=True, at=L0))
 for o in gl: o.visible_shadow = False; o.visible_diffuse = False
 FZ = .286 if not COLD else .279; fs = 1. if not COLD else .62
-flame = mat("flame", (0, 0, 0), 1); n = N(flame); s2 = n.new("ShaderNodeSeparateXYZ"); n.link(n.new("ShaderNodeTexCoord").outputs["Generated"], s2.inputs[0]); n.set("Emission Color", n.ramp(s2.outputs[2], (.0, (.05, .10, .35)), (.16, (.9, .32, .05)), (.45, (1., .66, .26)), (.85, (1., .50, .13)))); n.b.inputs["Emission Strength"].default_value = 26 if not COLD else 12
+flame = mat("flame", (0, 0, 0), 1); n = N(flame); s2 = n.new("ShaderNodeSeparateXYZ"); n.link(n.new("ShaderNodeTexCoord").outputs["Generated"], s2.inputs[0]); n.set("Emission Color", n.ramp(s2.outputs[2], (.0, (.05, .10, .35)), (.16, (.9, .32, .05)), (.42, (1., .62, .22)), (.9, (.95, .38, .07)))); n.b.inputs["Emission Strength"].default_value = .6 if not COLD else .45
 bm = bmesh.new(); bmesh.ops.create_uvsphere(bm, u_segments=32, v_segments=24, radius=1)
 for v in bm.verts:
-    t = (v.co.z + 1) / 2; w = math.sin(math.pi * t ** .62) ** .8 if 0 < t < 1 else 0; a = math.atan2(v.co.y, v.co.x); v.co = Vector((math.cos(a) * w * (.0125 if not COLD else .0155), math.sin(a) * w * .0042, t * .040)) * (1, fs)[1] ; v.co.x += .0012 * math.sin(t * 5)
+    t = (v.co.z + 1) / 2; w = math.sin(math.pi * t ** .62) ** .8 if 0 < t < 1 else 0; a = math.atan2(v.co.y, v.co.x); v.co = Vector((math.cos(a) * w * (.0100 if not COLD else .0140), math.sin(a) * w * .0042, t * .046)) * (1, fs)[1] ; v.co.x += .0012 * math.sin(t * 5)
 blaze = obj("flame", bm, flame, front=True, at=L0 + Vector((0, 0, .268)), rot=(0, 0, .5)); blaze.lightgroup = "lamp"; blaze.visible_diffuse = False; blaze.visible_shadow = False; blaze.visible_glossy = False
 p = bpy.data.lights.new("lamp", 'POINT'); p.energy = 5.6 if not COLD else 3.1; p.color = (1, .56, .235) if not COLD else (1, .50, .18); p.shadow_soft_size = .011; lo = bpy.data.objects.new("lamp", p); lo.location = L0 + Vector((0, 0, FZ)); COL.objects.link(lo); lo.lightgroup = "lamp"
 lo.visible_glossy = False
@@ -236,7 +237,7 @@ def food(name, a, b, wet, radius, bumpd=.0007, scale=70):
     m = mat(name, a, .22 if not COLD else .46, Subsurface_Weight=.55, Coat_Weight=(.55 if not COLD else .06), Coat_Roughness=.1); bs = m.node_tree.nodes["Principled BSDF"]; bs.inputs["Subsurface Radius"].default_value = radius; bs.inputs["Subsurface Scale"].default_value = 1.
     n = N(m); g = n.new("ShaderNodeNewGeometry"); sp = n.new("ShaderNodeSeparateXYZ"); n.link(g.outputs["Position"], sp.inputs[0]); up = n.math("SUBTRACT", sp.outputs[2], TOP + .031); soak = n.math("ADD", n.math("MULTIPLY", up, 55.), n.math("MULTIPLY", n.math("SUBTRACT", n.noise(60, 5), .5), 1.5))
     c = n.mix(n.ramp(n.noise(scale, 6), (.3, 0.), (.7, 1.)), a, b)
-    if COLD: c = n.mix(n.ramp(n.noise(48, 7, .6, dist=.6), (.44, 0.), (.60, .75 if name == 'meat' else .35)), c, (.44, .32, .19))      # grown cold: the fat stands white, the potatoes have gone grey
+    if COLD: c = n.mix(n.ramp(n.noise(48, 7, .6, dist=.6), (.44, 0.), (.60, .9 if name == 'meat' else .35)), c, (.44, .32, .19))      # grown cold: the fat stands white, the potatoes have gone grey
     n.set("Base Color", n.mix(n.ramp(soak, (.05, 1.), (.75, wet)), c, (.13, .048, .014))); n.bump(n.noise(scale * 2.2, 6, .65), bumpd); return m
 pot = food("potato", (.66, .47, .20), (.75, .58, .30), .06, (.006, .004, .0015)); car = food("carrot", (.62, .17, .018), (.70, .24, .03), .08, (.005, .0015, .0004)); meat = food("meat", (.15, .062, .030), (.25, .115, .06), .35, (.002, .0008, .0004), .0022, 95)
 sp = [("p", -.040, .022, .021, .4), ("p", .034, .036, .019, 1.2), ("p", .012, -.043, .020, 2.2), ("p", -.052, -.028, .016, 3.1), ("p", .060, -.012, .015, .2),
