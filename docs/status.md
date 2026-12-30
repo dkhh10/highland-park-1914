@@ -1,18 +1,20 @@
 # Status
 
-## NEWEST (2026-12-30, morning): third cut
+## NEWEST: PAUSED (2026-12-30, about 07:35, laptop closed). Read this first
 
-Second cut joined (stage-letter 7b9b764c, film `build/clips/story_e4fe5733/`) and judged: **no clear win**, `docs/showpiece/critics/cut2-2026-12-30.md`. Smooth: pictures over 50 ms 149-173 to 1-7 a run. Red there: solid (hand trucks, F212), story row 5, through 1913, legs. Not on Dennis's page. New order: `docs/showpiece/script.md`, third version. All from 7b9b764c:
+Second cut (stage-letter 7b9b764c, film `build/clips/story_e4fe5733/`) judged: **no clear win**, `docs/showpiece/critics/cut2-2026-12-30.md`; not on Dennis's page. Now the third cut after `docs/showpiece/script.md` (third version). Nothing of it is judged. All agents stopped; nothing starts by itself.
 
-| Part | Worktree, branch | Task |
-|---|---|---|
-| Third cut | stage-story, stage-cut3 | same shot in both years, both years in one picture, shorter and shorter cuts |
-| Rope | stage-end, stage-rope | the trial of summer 1913 as a picture of its own |
-| Gate | stage-faces, stage-gate2 | people first, then the mass |
-| Sound | stage-audio, stage-sound3 | hall, tick of the chain, music by `&music=` |
-| Table | stage-pops, stage-table2 | coat must read as a coat; not started |
+| Part | Worktree, branch, commit | State | Next |
+|---|---|---|---|
+| Third cut | stage-story, stage-cut3 a1f65c19 | rope merged in row 6; rest of the rows: see `git log`, D542 to D549; no film, tests not reported | go on after script 3, then tests and film `build/clips/cut3_<commit>/` |
+| Rope | stage-end, stage-rope dc395bf0 | done, looked at: strong | none |
+| Gate | stage-faces, stage-gate2 f10d7e6d | starts at men's eye height, then the mass; scarf not baked; last camera way not filmed | `npx tsx tools/gate/pose.ts --near`, then `tools/gpu_lock.sh gate2 sh <gate2>/r5.sh` (its paths point to the scratchpad) |
+| Sound | stage-audio, stage-sound3 26da5d07 | tick, three pieces by `&music=`, fuller hall; `build/clips/sound_26da5d07/` music_1, music_2 on the old picture; one audio test red (hammer 0.1 dB over the wrench: lower `RING` in audio/story.ts) | fix, then `tools/music/film.ts --music 1,2,3 --parts` (HOWTO.txt), then `audio/test/music.ui.ts` |
+| Table | stage-pops, stage-table2 c5af7f65 | coat must read as a coat; just begun, saved by the lead, unreviewed | go on |
 
-Then: join, film, blind critics against 7d9537a1 and e4fe5733, Fable, Dennis's page, long tests, merge.
+Then: join, film, blind critics against 7d9537a1 and e4fe5733 (script `build/keep_1230/story-viewers-7-*.js`), Fable, Dennis's page, long tests, merge. Known error: tsc in story/story.ts:153 ("credit foot"), fixed perhaps in stage-cut3. Temporary files kept: `build/keep_1230/` (gate2, table2), `build/keep_1229/`.
+
+**Open for Dennis:** music (default 1); may the lead read `docs/judge_report.md` and use its figures.
 
 ## HANDOVER FOR A RESTART (2026-12-30, 05:15). Read this first; it replaces all older "next steps"
 
