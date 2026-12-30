@@ -25,6 +25,8 @@ export interface Scene {
   room?: ShotId;
   /** This scene is in a place of its own that makes its whole picture itself (aside.ts). While that is not there the scene is shown as the rest of it says. */
   aside?: AsideId;
+  /** Pieces of the aside: from which second of the scene on, which second of the aside is shown. One piece without a cut if left out. */
+  pieces?: readonly (readonly [at: number, from: number])[];
   /** The first so many seconds the eye goes over from where it was into its way. */
   join?: number;
   /** Seconds in which this scene comes through the one before; without: a cut. */

@@ -15,20 +15,16 @@ export interface Aside {
   leave(pipe: Pipeline): void;
 }
 /** Each as a chunk of its own. As long as one is missing its scene shows what the scene itself says: the dark, or for the rope the empty hall. */
-type Module = { open(url: (path: string) => string): Promise<Aside> };
-/** The rope is built beside this (world/stage/rope/, open() as in gate/). A glob, so that it is there as soon as its folder is, and nothing is missing until then. */
-// @ts-ignore: import.meta.glob is Vite's
-const ROPE = Object.values(import.meta.glob("../rope/index.ts") as Record<string, () => Promise<Module>>)[0];
 export const ASIDES: Partial<Record<AsideId, (url: (path: string) => string) => Promise<Aside>>> = {
   table: async (url) => (await import("../table/index")).open("opening")(url),
   table_end: async (url) => (await import("../table/index")).open("end")(url),
-  ...(ROPE ? { rope: async (url: (path: string) => string) => (await ROPE()).open(url) } : {}),
   gate: async (url) => (await import("../gate/index")).open(url),
+  rope: async (url) => (await import("../rope/index")).open(url),
 };
 
 /** Who shows them: main.ts asks before every picture. */
 export class Places {
-  private readonly made = new Map<AsideId, Aside>(); private shown: AsideId | null = null;
+  private readonly made = new Map<AsideId, Aside>(); private shown: AsideId | null = null; private at = 0;
   constructor(private readonly pipe: Pipeline, private readonly url: (path: string) => string, private readonly missing: (what: string) => void) {}
   /** Behind the title, one after the other. One that cannot be had is left out, and the story goes on without it. */
   async ready(ids: readonly AsideId[]): Promise<void> {
@@ -36,8 +32,10 @@ export class Places {
   }
   has(id: AsideId | undefined): boolean { return id !== undefined && this.made.has(id); }
   /** The picture of this scene is made here; false: it is the hall's. */
-  picture(id: AsideId | undefined, camera: THREE.PerspectiveCamera, s: number, dt: number): boolean {
+  picture(id: AsideId | undefined, camera: THREE.PerspectiveCamera, second: number, dt: number, pieces?: readonly (readonly [at: number, from: number])[]): boolean {
+    const p = pieces?.filter((q) => second >= q[0]).at(-1), s = p ? p[1] + second - p[0] : second;
     const first = id !== this.shown; if (first) this.leave(); if (id === undefined || !this.made.has(id)) return false;
+    if (!first && Math.abs(s - this.at) > 1) this.pipe.cut(); this.at = s;
     this.shown = id; this.made.get(id)!.picture(this.pipe, camera, first ? 0 : s, first ? 0 : dt); return true;
   }
   /** Back to the hall. What was shown is freed; it is made ready again before the story is told again. */

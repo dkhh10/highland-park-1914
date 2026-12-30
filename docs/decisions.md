@@ -11393,6 +11393,27 @@ The eye of the two floors now looks down that aisle: it is the same for rows 4, 
 
 The lines of both years begin at one moment and grow by one rule over the same length of the plant's time (`SPAN`, computed from the scenes; a test holds it). The empty floor of 1913 is the one the viewer saw at the end of row 4. D505 is counted again over this span: see there.
 
-### D546: the rope is waited for (2026-12-30)
+### D546: how the rope stands in the story (2026-12-30)
 
-Row 6 is an aside "rope" that is connected by itself as soon as `world/stage/rope/index.ts` with `open()` exists. Until then the scene shows the empty hall with the ways of 1913.
+Row 6 is the aside "rope" (D550 to D553), in two pieces: the turning drum (its seconds 0 to 2.6), then a cut to the car coming up (5 to 12). Between them the leg of the windlass crossed the picture for two seconds. The question is asked over the drum, the sentence of the rope is said over rope and car. If the picture cannot be loaded, the scene shows the empty hall with the ways of 1913. The note behind "?" says that it is staged.
+
+## The rope trial as a picture of its own (world/stage/rope, 2026-12-30)
+
+### D550: a staged picture, not the simulation; what is known of it
+
+Known (S001 p. 136, read for docs/research/chassis_open.md and facts_stakes.md section 4; S120 ch. V agrees): in the dull season of summer 1913 a chassis was drawn over the floor with rope and windlass, the assemblers travelled with it and took parts from places along its way. No day is given; S012 dates a trial to 7 October, S001 is followed. Nobody is named. So the picture shows one car, a rope, a windlass and the men who go with it, and says nothing else. It is like the gate and the table: no figure on the screen, nothing of it comes from the plant's clock or goes into a KPI. The note of the film has to say that it is staged.
+
+### D551: estimates
+
+- **Pace 0.36 m/s.** "Slowly" is all that the picture needs to say. Chosen by eye, so that the turning of the wheels is plain in every second and men can walk beside it with clean steps; it is not the pace of any source and must not be read as one.
+- **Light:** the hall's baked light of 1913 is of 15 September, 8:30 by the sun. A summer morning would stand higher. The low sun is kept, because no other light is baked.
+- **State of the car:** frame, springs, axles, wheels, motor, dash and tank; the radiator is still being brought. Which parts were on the car of the trial is not known.
+- Rope 25 mm, manila; a steady pull without jerks.
+
+### D552: imagined
+
+Where in the hall it was; that the rope is tied to the middle of the front axle (two turns, two half hitches); the windlass altogether (hand crab of iron bars on timbers, one pair of wheels, one man at the crank); who of the men does what: one steers, three have a hand on dash or tank, one walks behind, one brings the radiator. That a man turns the crank and not a motor is imagined too.
+
+### D553: three compositions, and why this one
+
+Tried as stills: (1) beside the windlass, along the rope; (2) on the floor under the rope, the car from straight ahead; (3) with the front wheel, the rope going out of the picture. 1 explains the pull but keeps the car small; 2 has the strongest rope, but wheels seen from straight ahead do not show that they turn; 3 shows wheels and shadows best and not what pulls. Shown is a way from 1 to 3: the eye begins beside the turning drum and goes low along the rope to where the car comes up, a quarter from ahead, its wheel and the shadow of its wheel turning on the floor. The eye goes slower than the car.

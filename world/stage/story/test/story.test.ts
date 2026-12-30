@@ -7,7 +7,7 @@ import { numberOf } from "../../men/timing";
 import { overlay } from "../../core/overlay";
 import { along } from "../scene";
 import { Beats } from "../../core/beat";
-import { AFTER, BEATS, HERO, SCENES, SPAN, STANDS, WHEELS } from "../scenes";
+import { BEATS, HERO, SCENES, SPAN, STANDS, WHEELS } from "../scenes";
 import { Story, clocksOf, stays } from "../story";
 import { Walk } from "../walk";
 import { HALL } from "../../core/plan";
@@ -109,10 +109,10 @@ describe("the heart: the same frame of the same man (D531, D534)", () => {
     expect(far.carry[0] / far.stands[0]).toBeCloseTo(1, 1); expect(span(went.carry)).toBeGreaterThan(2); expect(span(went.stands)).toBeLessThan(0.5); expect(span(car.carry)).toBeLessThan(0.01); expect(span(car.stands)).toBeGreaterThan(0.15); expect(hid / n).toBeLessThan(0.05);
   }, 600000);
   it("row 9: one move from the eye of the two floors, always upwards and back, never a cut", () => { let y = 0, z = -1e9; for (let s = 0; s <= scene("wide").seconds; s += 0.1) { const e = ends("wide", s); expect(e[1]).toBeGreaterThanOrEqual(y - 1e-9); expect(e[2]).toBeGreaterThanOrEqual(z - 1e-9); [, y, z] = e; } expect(scene("wide").unseen).toBeUndefined(); });
-  it("row 10 (D543): one locked frame, the next cars of his line and none left out, every piece clearly shorter than the one before, each to just after the wheel is on, at the pace of life, and nobody before him", () => {
+  it("row 10 (D543): one locked frame, the next cars of his line and none left out, every piece clearly shorter than the one before, in each he lifts the wheel and sets it on, at the pace of life, and nobody before him", () => {
     const ids = WHEELS.map((_, i) => `wheel${i + 1}`), did: Record<string, string[]> = {}, cars: number[] = []; let hid = 0, n = 0; ids.forEach((id, i) => { expect((scene(id).camera as unknown[]).length).toBe(1); expect(ends(id, 0)).toEqual(ends(ids[0], 0)); if (i) expect(scene(id).seconds).toBeLessThan(scene(ids[i - 1]).seconds * 0.8); });
     const line: number[] = []; film("1914", ids, (id, s, f, m) => { const e = ends(id, s), h = m.handling; n++; if (hidden(e, m, f.men)) hid++; const d = (did[id] ??= []); if (h && d.at(-1) !== h.phase) d.push(h.phase); if (h && h.phase === "seat" && cars.at(-1) !== h.carId) cars.push(h.carId!); for (const c of f.cars) if (Math.abs(c.x - 247.8) < 0.4 && !line.includes(c.id)) line.push(c.id); });
-    for (const id of ids) { expect(did[id].join(" "), id).toMatch(/seat release/); expect(did[id]).not.toContain("rundown"); } expect(cars.length).toBe(ids.length); expect(AFTER).toBeLessThan(1); expect(hid / n).toBeLessThan(0.05);
+    for (const id of ids) { expect(did[id].join(" "), id).toMatch(/lift seat/); expect(did[id]).not.toContain("rundown"); } expect(cars.length).toBe(ids.length); expect(C[no(ids[0])].at(1).rate).toBe(1); expect(hid / n).toBeLessThan(0.05);
     const inLine = line.sort((a, b) => a - b); cars.slice(1).forEach((c, i) => expect(inLine.indexOf(c)).toBe(inLine.indexOf(cars[i]) + 1));
   }, 600000);
   it("row 8b (D545): the ways of both years are taken down for the same length of the plant's time, and those of 1914 are there before they are drawn", () => {

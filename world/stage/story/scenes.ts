@@ -60,9 +60,9 @@ const tangle: Scene = {
 /** Row 5. The door by which finished cars leave, in 1913: this wall, this door and these moments are the simulation's, at the pace of life. The eye stands in an empty stand opposite. Nothing is helped along and no clock runs (D533). */
 const DOOR = [[0, 242.6, 1.6, -188.5, 250.5, 1.2, -188.3, 45], [11, 243.0, 1.6, -188.4, 250.5, 1.2, -187.5, 44]] as const;
 const door: Scene = { id: "door", year: "1913", seconds: 11, plant: { pace: [[0, 1]] }, camera: DOOR, lines: { show: [1e6, 1], dusk: 0 } };
-/** Row 6. The rope (aside.ts, id "rope"): a staged picture like the table and the gate. As long as it is not there: the hall without men and with all their ways, over which the question was asked before. */
+/** Row 6. The rope (aside.ts, id "rope"): a staged picture like the table and the gate: first the turning drum, over which the question is asked; then a cut, past the leg of the windlass, to the car that comes up (D546). If it is not there: the hall without men and with all their ways, over which the question was asked before. */
 const rope: Scene = {
-  id: "rope", aside: "rope", year: "1913", seconds: 9, wide: true, plant: { pace: [[0, 0]] }, camera: [[0, ...ABOVE]], fill: { at: 1e6, over: 1 },
+  id: "rope", aside: "rope", pieces: [[0, 0], [2.6, 5]], year: "1913", seconds: 9.6, wide: true, plant: { pace: [[0, 0]] }, camera: [[0, ...ABOVE]], fill: { at: 1e6, over: 1 },
   lines: { bold: 1.6, show: [-1, 0.5], others: [-1, 0.5], dusk: 1 },
 };
 /** Row 7. The hall of 1914, empty, the chain at rest, and nobody speaks. */
@@ -85,9 +85,11 @@ const wide: Scene = { id: "wide", year: "1914", seconds: 10.2, plant: { pace: [[
 /** Row 10. The music is dead. His face, near, from where the car comes: he waits with the wheel and looks at it (chosen among seven eyes, D543). */
 const WAITS = 1078.5;
 const caught: Scene = { id: "caught", year: "1914", seconds: 2.9, unseen: CUT, plant: { pace: passed(Math.max(0.1, upTo(WAITS, rest, jolt, stands, both, wide)), CUT) }, camera: [[0, 247.5, 1.42, -130.9, 246.64, 1.58, -132.25, 31]], low: true };
-/** Then one locked frame: a wheel goes on; cut, the next car; cut, the next; every piece clearly shorter than the one before (D543). Each ends at the same moment of his work, just after the wheel is on, so that the beat is the wheel; what lies between two cars is passed over in the cut. These are the next six cars of his line, none left out: the second of the plant at which he sets the front wheel on, and the length of the piece. Inside every piece the plant goes at the pace of life. */
-export const LOCKED = [248.6, 1.35, -132.9, 246.7, 1.05, -131.8, 36] as const, WHEELS: readonly (readonly [on: number, seconds: number])[] = [[1085.6, 4.2], [1210.2, 3.0], [1336.6, 2.1], [1462.6, 1.5], [1586.4, 1.05], [1710.2, 0.75]], AFTER = 0.95;
-const beats: Scene[] = []; WHEELS.forEach(([on, seconds], i) => beats.push({ id: `wheel${i + 1}`, year: "1914", seconds, unseen: CUT, dissolve: 0.03, plant: { pace: passed(upTo(on + AFTER - seconds + CUT, rest, jolt, stands, both, wide, caught, ...beats), CUT) }, camera: [[0, ...LOCKED]], low: true, words: i === 2 ? [{ at: 0.5, big: "", small: "\u201cThe chain system you have is a slave driver!\u201d", secs: 4.4, as: "quote", place: "right" }] : undefined }));
+/** Then one locked frame: a wheel goes on; cut, the next car; cut, the next; every piece clearly shorter than the one before (D543). In each he lifts the wheel and sets it on, so that the beat is the wheel; what lies between two cars is passed over in the cut. These are the next six cars of his line, none left out. Inside every piece the plant goes at the pace of life. */
+export const LOCKED = [248.6, 1.35, -132.9, 246.7, 1.05, -131.8, 36] as const;
+/** The second of the plant at which he sets the front wheel on, the length of the piece, and how long it goes on after that moment (s). */
+export const WHEELS: readonly (readonly [on: number, seconds: number, after: number])[] = [[1085.55, 4.2, 0.95], [1210.2, 3.0, 0.9], [1336.5, 2.1, 0.8], [1462.2, 1.5, 0.65], [1586.25, 1.05, 0.4], [1710.2, 0.75, 0.25]];
+const beats: Scene[] = []; WHEELS.forEach(([on, seconds, after], i) => beats.push({ id: `wheel${i + 1}`, year: "1914", seconds, unseen: CUT, dissolve: 0.02, plant: { pace: passed(upTo(on + after - seconds + CUT, rest, jolt, stands, both, wide, caught, ...beats), CUT) }, camera: [[0, ...LOCKED]], low: true, words: i === 2 ? [{ at: 0.5, big: "", small: "\u201cThe chain system you have is a slave driver!\u201d", secs: 4.4, as: "quote", place: "right" }] : undefined }));
 /** Row 11. The gate (aside.ts). The plant rests from here on. */
 const gate: Scene = { id: "gate", aside: "gate", year: "1914", seconds: 11.5, plant: { pace: [[0, 0]] }, camera: [[0, ...LOCKED]], dark: { at: -1, over: 0.5 } };
 /** Row 12. The table again (aside.ts), or the dark; then where her words are from. */
