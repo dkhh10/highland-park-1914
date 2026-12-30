@@ -11,7 +11,12 @@ import type { StageContext, StageModule } from "../contract";
 import type { Pipeline } from "../core/pipeline";
 import { createHall } from "../hall/index";
 import { fitted } from "../magneto/wheel";
+import { SHADOW_LAYER } from "../core/pool";
+import { Crowd } from "../men/crowd";
+import type { CrowdTextures } from "../men/crowdMaterial";
 import { createModule as makeMen } from "../men/index";
+import { looksFor } from "../men/looks";
+import { loadCrowdTextures } from "../men/textures";
 import { gear, type Gear } from "./gear";
 import { hands } from "./hands";
 import { carZ, crankTurn, drumTurn, frameAt, REST, SECONDS, WARM } from "./place";
@@ -20,9 +25,13 @@ import { eyeAt, type View } from "./view";
 export { SECONDS };
 /** Longest step in which the men are led (s). */
 const STEP = 1 / 30;
+/** Places in the crowd's lists; seven men are here. */
+const MOST = 24;
 type Look = { at: [number, number, number]; yaw: number; pitch: number; fov: number };
 export class Rope {
-  readonly scene = new THREE.Scene(); private hall!: ReturnType<typeof createHall>; readonly men = makeMen(); private readonly cars = makeCars(); private gear!: Gear; private last = NaN;
+  readonly scene = new THREE.Scene(); private hall!: ReturnType<typeof createHall>; private maps: CrowdTextures | null = null;
+  /** The crowd of the men module, loaded as it does it, but its maps are ours to give back: 130 MB or so that the hall's own crowd has a second time. */
+  readonly men = makeMen(async (c) => { const file = c.assetUrl("stage/men/crowd.bin"), h = await Crowd.header(file), names = (k: string): string[] => h.parts.filter((p) => p.kind === k).map((p) => p.name.replace(/^head_/, "")); this.maps = await loadCrowdTextures((n) => c.assetUrl(`stage/men/${n}`), names("outfit"), names("head"), ["neutral"]); return Crowd.load(file, this.maps, looksFor, MOST, SHADOW_LAYER, !(c.renderer.backend as { isWebGPUBackend?: boolean }).isWebGPUBackend); }); private readonly cars = makeCars(); private gear!: Gear; private last = NaN;
   /** What the pipeline knows of the men of a place, for their outlines (pipeline.ts, meet): ours while we are shown. */
   private marks: { men: unknown; mask: THREE.Object3D | null } | null = null; private theirs: { men: unknown; mask: THREE.Object3D | null } | null = null;
   private constructor(readonly view: View) { this.scene.name = "rope"; }
@@ -49,7 +58,7 @@ export class Rope {
     else if (this.theirs) { if (p.mask) p.mask.visible = false; p.men = this.theirs.men; p.mask = this.theirs.mask; this.theirs = null; }
   }
   readonly all = (): (() => void) => { const was: [THREE.Object3D, boolean, boolean][] = []; this.scene.traverse((o) => { if ((o as THREE.DirectionalLight).isLight || /1914/.test(o.name)) return; was.push([o, o.visible, o.frustumCulled]); o.visible = true; o.frustumCulled = false; }); return () => { for (const [o, v, f] of was) { o.visible = v; o.frustumCulled = f; } }; };
-  dispose(): void { const mask = this.marks?.mask; mask?.removeFromParent(); this.hall.dispose(); this.men.dispose(); this.cars.dispose(); this.gear.group.traverse((o) => { const m = o as THREE.Mesh; m.geometry?.dispose(); (m.material as THREE.Material | undefined)?.dispose(); }); this.scene.children.length = 0; }
+  dispose(): void { const mask = this.marks?.mask; mask?.removeFromParent(); this.hall.dispose(); this.men.dispose(); for (const m of Object.values(this.maps ?? {})) m.dispose(); (this.men.dev.crowd as unknown as { palTex: THREE.Texture | null }).palTex?.dispose(); this.cars.dispose(); this.gear.group.traverse((o) => { const m = o as THREE.Mesh; m.geometry?.dispose(); (m.material as THREE.Material | undefined)?.dispose(); }); this.scene.children.length = 0; }
 }
 
 /** Written out here as story/aside.ts has it, so that this folder needs nothing of the story. */
