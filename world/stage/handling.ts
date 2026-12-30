@@ -115,7 +115,7 @@ export function hubOf(c: Pick<CarPose, "x" | "y" | "z" | "heading">, at: string)
  * What footing() needs: the wheel's place on the car, the hub's place half way through seat and release (`hub`; until he lifts it, the wheel stands on the floor) and half way through start to tighten
  * (`nut`), and the wheel he takes: the row's end that is nearer to the tail of the car. `heading` is the car's.
  */
-export interface Job { at: string; heading: number; hub: { x: number; z: number }; nut: { x: number; z: number }; row: { x: number; z: number }; /** Way of the wheel's middle instead of the one bend from the row (1913: from the kit beside the car, round its front or back), and whether it comes to the hub going forward along the car. */ path?: readonly { x: number; z: number }[]; fore?: boolean; /** He lifts it at the row, facing the car from its left, and carries it before him: his own way from there to the hub, with the way he faces. */ both?: readonly Spot[] }
+export interface Job { at: string; heading: number; hub: { x: number; z: number }; nut: { x: number; z: number }; row: { x: number; z: number }; /** Metres of carrying his time is reckoned for, when not those of `both`. */ paid?: number; /** Way of the wheel's middle instead of the one bend from the row (1913: from the kit beside the car, round its front or back), and whether it comes to the hub going forward along the car. */ path?: readonly { x: number; z: number }[]; fore?: boolean; /** He lifts it at the row, facing the car from its left, and carries it before him: his own way from there to the hub, with the way he faces. */ both?: readonly Spot[] }
 /** Side on which the car is of the man who rolls the wheel: left +1, right -1. */
 const hand = (at: string, fore?: boolean): 1 | -1 => (fore ? (-sideOf(at) as 1 | -1) : sideOf(at));
 const dir = (h: number): [number, number] => [Math.sin(h), Math.cos(h)];
@@ -156,7 +156,7 @@ function borne(p: readonly Spot[]): { x: number; z: number; heading: number; d: 
   return p.map((q, i) => { if (i) { const a = p[i - 1], u = w(a), v = w(q); d += Math.max(hyp(q.x - a.x, q.z - a.z), hyp(v[0] - u[0], v[1] - u[1])); } return { ...q, d }; });
 }
 /** Metres the wheel rolls or is carried: `roll` takes rollWay / ROLL seconds, the figure in STEPS is for the nearest wheel. */
-export const rollWay = (j: Job): number => { if (j.both) { const b = borne(j.both); return b[b.length - 1].d; } const w = way(j); return w[w.length - 1].d; };
+export const rollWay = (j: Job): number => { if (j.paid !== undefined) return j.paid; if (j.both) { const b = borne(j.both); return b[b.length - 1].d; } const w = way(j); return w[w.length - 1].d; };
 
 /** Where the man's feet are and which way he faces. From regrip to release, and again from start to tighten, they do not move. */
 export function footing(j: Job, phase: HandlingPhase, u: number): Spot {

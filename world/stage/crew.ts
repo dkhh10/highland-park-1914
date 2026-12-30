@@ -83,7 +83,7 @@ const between = (w: number, a: number, b: number, c: number, d: number): number 
 export const aside = (part: CrewPart, slot: number, way: number): [number, number] => {
   if (part !== "motor") return [0, 0];
   if (slot === 1) return [0.17 * between(way, 0.28, 0.5, 0.75, 0.97), 0];
-  return slot === 0 || slot === 2 ? [(slot ? -0.11 : 0.03) * (1 - ease((way - 0.02) / 0.18)) + 0.15 * between(way, 0.08, 0.3, 0.44, 0.56) - CREWED.motor.kit[2] * left(part, way)[1] * ease((way - 0.48) / 0.2), slot ? 0.04 * ease((way - 0.9) / 0.1) : 0] : [0, 0]; // from the wheel and the bracket on they go straight in to their places, the last one a little farther out, and he stays so while it is seated: his thigh was in the frame rail. Not before the end: the bracket passes along the inside of his right leg, and every centimetre out pushed that thigh onto it. Before that a little ahead, past the tank of the kit
+  return slot === 0 || slot === 2 ? [(slot ? -0.08 : 0.06) * (1 - ease((way - 0.02) / 0.18)) + 0.15 * between(way, 0.08, 0.3, 0.44, 0.56) - CREWED.motor.kit[2] * left(part, way)[1] * ease((way - 0.48) / 0.2), slot ? 0.04 * ease((way - 0.9) / 0.1) : 0] : [0, 0]; // from the wheel and the bracket on they go straight in to their places, the last one a little farther out, and he stays so while it is seated: his thigh was in the frame rail. Not before the end: the bracket passes along the inside of his right leg, and every centimetre out pushed that thigh onto it. Before that a little ahead, past the tank of the kit
 };
 /** Where a man stands. `way` 0 at the kit, 1 at the car: 0 in reach, grip and lift, `u` in move, 1 in seat and release. */
 export function crewSpot(part: CrewPart, slot: number, car: Car, way: number): Spot {

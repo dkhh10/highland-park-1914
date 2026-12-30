@@ -80,7 +80,7 @@ interface Shown { t: number; men: Row; cars: Row; trucks: Row; piles: Row; chain
 /** All fields, also those that may be absent: a new one in contract.ts must be named here too. */ type Every<T> = { [K in keyof Required<T>]: T[K] };
 type Make = (id: string | number, q: any) => object;
 const hold = (h: any): ManPose["handling"] => h && { part: h.part, at: h.at, slot: h.slot, crew: h.crew, phase: h.phase, u: 0, ms: h.ms, carId: h.carId, fore: h.fore, both: h.both, load: h.load };
-const manOf: Make = (id, q) => ({ id, x: 0, y: 0, z: 0, heading: 0, action: q.action, reach: q.reach, op: q.op, progress: 0, speed: 0, target: q.target, carrying: q.carrying, handling: hold(q.handling) ?? null, way: q.way, posture: q.posture, place: q.place, brings: q.brings, quick: q.quick, heft: q.heft && { part: q.heft.part, u: 0, phase: 0 } } satisfies Every<ManPose>);
+const manOf: Make = (id, q) => ({ id: id as string, x: 0, y: 0, z: 0, heading: 0, action: q.action, reach: q.reach, op: q.op, progress: 0, speed: 0, target: q.target, carrying: q.carrying, handling: hold(q.handling) ?? null, way: q.way, posture: q.posture, place: q.place, brings: q.brings, quick: q.quick, heft: q.heft && { part: q.heft.part, u: 0, phase: 0 } } satisfies Every<ManPose>);
 const carOf: Make = (id, q) => ({ id: id as number, x: 0, y: 0, z: 0, heading: 0, stage: q.stage, rolled: 0, steer: q.steer, fitted: q.fitted, work: q.work && { op: q.work.op, progress: 0 } } satisfies Every<CarPose>);
 const asItIs: Make = (_id, q) => q;
 const read = (s: Strip, was: Row | null, make: Make): Row => {

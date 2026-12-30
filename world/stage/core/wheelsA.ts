@@ -15,6 +15,8 @@ export { AT_CAR, wheelInKit, type Corner };
 type Car = Pick<CarPose, "x" | "y" | "z" | "heading">;
 /** The man who carries a wheel round the front or the back of the car (m ahead of its middle), the wheel clear of the ends of the frame; and beside it on the far side (m). */
 const FRONT = 2.3, REAR = -2.2, FAR = 1.62, /** Metres in which he turns from the row into his way. */ SWING = 0.6;
+/** On the far side he has turned to the car so far (m of his way) before the hub, and takes so long for it: he goes the last bit sideways, the wheel between him and the car. Before, he went along the car with the wheel across his way and turned at the hub: it went through the man who waits at the motor of the next stand, 0.4 m on (F223, D509). Estimates. */
+const TURNED = 0.55, TURNS = 0.75;
 /** The man behind it needs the floor from here on (chassis-local, m): a column in it, and he takes the way round the front. */
 const ROOM = { a0: -2.6, a1: -1.6, l0: -1.42, l1: 1.9 };
 /** The near man lets the other go first, who takes the outer wheel: he sets out for the row only so long after that one has gone off with it (s). Before, he came up while the other still lifted, their heads 0.24 m apart. Meanwhile he waits here, chassis-local and turned from the car's heading. At the second wheels it is the other way round. */
@@ -42,11 +44,11 @@ const HUB = WHEEL.track + CLEAR + NEAR;
  * His way with the wheel in both hands from the kit to the hub, chassis-local: a step back from the row while he turns, or the wheel before him would brush the one beside it, along the car or round its front or
  * back, and the last steps straight in. He faces the way he goes; he begins and ends facing the car.
  */
-function wayTo(at: Corner, seed: number, round: boolean): [number, number, number][] {
+function wayTo(at: Corner, seed: number, round: boolean, late = at[1] === "l"): [number, number, number][] {
   const k = wheelInKit(at, seed), s = k.l + NEAR, a = at[0] === "f" ? WHEEL.axle : -WHEEL.axle, side = at[1] === "l" ? 1 : -1, go = at === "rl" || (at === "rr" && !round) ? -1 : 1, out = s + 0.14, first: P[] = [[k.a, s], [k.a + 0.12 * go, out]];
   const way = at[1] === "l" ? rounded([...first, [a, out], [a, HUB]], 0.5) : rounded([...first, [go > 0 ? FRONT : REAR, out], [go > 0 ? FRONT : REAR, -FAR], [a, -FAR], [a, -HUB]], 0.5);
   const w = wayThrough(way.map(([x, z]) => ({ x: z, z: x }))), L = w[w.length - 1].d, to = side * (-Math.PI / 2), h0 = -Math.PI / 2; // headings from the car's, to its left
-  return w.map((q) => { const turn = (n: number, h: number, k_: number): number => n + Math.atan2(Math.sin(h - n), Math.cos(h - n)) * k_, u = Math.min(1, q.d / SWING), v = Math.min(1, (L - q.d) / 0.3), e = u * u * (3 - 2 * u); return [q.z, q.x, turn(to, turn(h0, q.heading, e), v)]; });
+  return w.map((q) => { const turn = (n: number, h: number, k_: number): number => n + Math.atan2(Math.sin(h - n), Math.cos(h - n)) * k_, u = Math.min(1, q.d / SWING), v = Math.max(0, Math.min(1, late ? (L - q.d) / 0.3 : (L - q.d - TURNED) / TURNS)), e = u * u * (3 - 2 * u); return [q.z, q.x, turn(to, turn(h0, q.heading, e), v)]; });
 }
 interface Plan { jobs: [Job, Job]; back: ReturnType<typeof wayThrough>; pieces: Piece[]; /** s from the start of the operation until he sets off from where he waits, and until he is at the wheel. */ from: number; there: number; wait: Spot; short: number }
 const spot = (c: Car, a: number, l: number, turn: number): Spot => { const [x, z] = local(c.x, c.z, c.heading, a, l); return { x, z, heading: c.heading + turn }; };
@@ -66,8 +68,8 @@ export class WheelCrewA {
   reset(): void { this.plans.clear(); }
   private plan(stand: number, unit: number, c: Car, i: 0 | 1, secs: number, free = false): Plan {
     const key = `${stand}:${unit}:${i}:${secs}:${free}`; let p = this.plans.get(key); if (p) return p;
-    const world = (l: readonly P[]) => l.map(([a, b]) => { const [x, z] = local(c.x, c.z, c.heading, a, b); return { x, z }; }), round = !behindFree(c), side = i ? "r" : "l";
-    const jobs = (["f", "r"] as const).map((e): Job => { const at = `${e}${side}` as Corner, h = hubOf(c, at), hub = { x: h[0], z: h[2] }, k = wheelInKit(at, stand), fore = at === "fl" || (at === "rr" && !round); return { at, heading: c.heading, hub, nut: hub, row: world([[k.a, k.l]])[0], both: wayTo(at, stand, round).map(([a, l, t]) => spot(c, a, l, t)), ...(fore && { fore }) }; }) as [Job, Job];
+    const world = (l: readonly P[]) => l.map(([a, b]) => { const [x, z] = local(c.x, c.z, c.heading, a, b); return { x, z }; }), round = !behindFree(c), side = i ? "r" : "l", on = (w: readonly [number, number, number][]): Spot[] => w.map(([a, l, t]) => spot(c, a, l, t));
+    const jobs = (["f", "r"] as const).map((e): Job => { const at = `${e}${side}` as Corner, h = hubOf(c, at), hub = { x: h[0], z: h[2] }, k = wheelInKit(at, stand), fore = at === "fl" || (at === "rr" && !round); return { at, heading: c.heading, hub, nut: hub, row: world([[k.a, k.l]])[0], both: on(wayTo(at, stand, round)), /* the time he has for it stays that of turning at the hub, or every later moment of his work would move */ paid: rollWay({ both: on(wayTo(at, stand, round, true)) } as unknown as Job), ...(fore && { fore }) }; }) as [Job, Job];
     const end = footing(jobs[0], "tighten", 1), next = footing(jobs[1], "reach", 0), [ea, el] = toLocal(c.x, c.z, c.heading, end.x, end.z), [na, nl] = toLocal(c.x, c.z, c.heading, next.x, next.z);
     // back to the kit: the near man along the car, the other round its front as he came, and past the kit when his next wheel goes that way again
     const back = wayThrough(world(i ? rounded(round ? [[ea, el], [FRONT, el], [FRONT, nl + 0.45], [na, nl + 0.45], [na - 0.02, nl]] : [[ea, el], [FRONT, el], [FRONT, nl], [na, nl]]) : rounded([[ea, el], [na, nl]]))), walk = back[back.length - 1].d, turn = onSpot(end.heading, back[0].heading) + onSpot(back[back.length - 1].heading, next.heading);
