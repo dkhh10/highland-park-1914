@@ -80,9 +80,9 @@ const stands: Scene = { id: "stands", year: "1914", seconds: 11, plant: { pace: 
 /** Row 9. Without a cut the eye goes up and back from him: the next man, the whole line, the lines beside it, the plant. At the pace of life all the way, for nothing here may say how fast it goes (D534). */
 export const RISE: readonly Mark[] = [[0, ...NOW], [2.4, 247.7, 3.7, -135.6, 246.6, 0.9, -131, 46], [5, 246.4, 6.8, -141, 245.4, 0.4, -129.5, 52], [8.6, 244.6, 9.2, -152, 243.8, 0, -129, 53], [15, 243.2, 13.5, -168, 243, 0, -132, 55]];
 const wide: Scene = { id: "wide", year: "1914", seconds: 12.5, plant: { pace: [[0, 1]] }, camera: RISE, even: true };
-/** Row 10. A hard cut to him, near, and the eye is locked: he runs the nut down on the back wheel, and when he has done the next car is there. Ten seconds of the plant are passed over in the cut. */
-export const NEAR: readonly Mark[] = [[0, 246.5, 1.25, -128.8, 247, 1.02, -130.15, 57]];
-const caught: Scene = { id: "caught", year: "1914", seconds: 12, unseen: CUT, plant: { pace: passed(upTo(864.5, rest, jolt, stands, wide), CUT) }, camera: NEAR, low: true, words: [{ at: 3.6, big: "", small: "\u201cThe chain system you have is a slave driver!\u201d", secs: 3.4, as: "quote" }] };
+/** Row 10. A hard cut to him, near, and the eye is locked: he starts the nut, runs it down and draws it tight, and the next car stands behind him all the while. Nine seconds of the plant are passed over in the cut. */
+export const NEAR: readonly Mark[] = [[0, 246.7, 1.3, -131.75, 246.95, 0.9, -130.15, 48]];
+const caught: Scene = { id: "caught", year: "1914", seconds: 12, unseen: CUT, plant: { pace: passed(upTo(863.4, rest, jolt, stands, wide), CUT) }, camera: NEAR, low: true, words: [{ at: 3.6, big: "", small: "\u201cThe chain system you have is a slave driver!\u201d", secs: 3.4, as: "quote" }] };
 /** Row 11. The gate (aside.ts). The plant rests from here on. */
 const gate: Scene = { id: "gate", aside: "gate", year: "1914", seconds: 11.5, plant: { pace: [[0, 0]] }, camera: NEAR, dark: { at: -1, over: 0.5 } };
 /** Row 12. The table again (aside.ts), or the dark; then where her words are from. */

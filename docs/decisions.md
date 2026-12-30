@@ -11295,9 +11295,9 @@ Two hands, no figures, the same in both years. Only the look from above in 1913 
 
 With the sound on the captions hold the years, the letter and the source. With the sound off (M, or `?captions=1`) the narrator's lines are written.
 
-### D537: row 10 from behind his shoulder, beside the hub (2026-12-30)
+### D537: row 10 from before him, over the frame of his car (2026-12-30)
 
-First taken: from the car's other side at 1.5 m; there the tank and the dash covered much of the picture and the hand at the hub was hidden. Eight more eyes were tried. Taken is one 1.4 m behind him on his own side, at the height of his chest: his face from the side, the hand, the nut and the hub are open, nobody stands before him, and the next car comes in at the right edge. The eye does not move for 12 s. Ten seconds of the plant are passed over in the cut, so that the scene begins with the nut and not with the hold on the wheel.
+First taken: from the car's other side at 1.5 m; there the tank and the dash covered much of the picture and the hand at the hub was hidden. Ten eyes were tried. From behind his shoulder the hub is open, but a man of the next car steps before the eye at 10 s and the next car is not in the picture. Taken is the eye before him, at 1.3 m, over the frame of his car: his face, his left hand on the tyre, the right with the nut and then the wrench at the hub, and behind him the engine of the next car. It does not move for 12 s. Nine seconds of the plant are passed over in the cut, so that the scene begins with the nut; it ends while he draws it tight, before he gets up.
 
 ### D538: what these rows do not say (2026-12-29)
 
