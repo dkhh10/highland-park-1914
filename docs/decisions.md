@@ -11251,6 +11251,21 @@ Settled: the photograph S446 is not followed for the weather or the clothes. The
 
 Breath rises from the nearer men (`estimate`; at 22 to 30 F it shows). Falling flakes were tried and left out: at this size they looked like faults. No police, no hose (that was 12 January, S434), no pushing: S444 has about 50 police and "a shoving mob" by 6; the scene shows only the waiting.
 
+### D554: the gate, first men, then the mass (2026-12-30; replaces D514)
+
+- **Proven cause of the "gravel" (five of five critics, F231).** From 3.95 m up and 9 m off, a head of the front row was 39 px high in a picture of 900 lines, at 25 m 14 px, at 60 m 6 px; in the critics' small frames 11, 4 and 2 px. Tried one at a time on the same second: full instead of 0.55 sharpness, no breath: both changed the look hardly at all. So it is size and sameness, not coarse sampling: no man was ever large enough to tell the viewer what the dots are, all were seen from above at one angle, face, hat and coat had nearly one brightness, and the men swayed by 1 to 2 cm, about one point of the picture at 25 m and less behind.
+- **Two ideas built as pictures.** `rail`: at the height of a man's eyes (1.60 m), 2.3 m before the first row, then back and up to 3.75 m in one move. `among`: out of the middle of the crowd, straight up. `rail` is taken: the gate, the hands and the lamps are in it, the narrator says "at the gate", and the viewer stays on the side of the firm. `among` had the larger faces and lost the gate; it stays in the code for comparison.
+- **The way.** Three seconds with the men; from 3.2 to 10.2 s the eye draws back, the two lamps come in from the sides, and the mist thins (D514) as the number is said.
+- **The gate is lower** (`estimate`, as its form was before): 1.24 m, flat on top, instead of 2.15 m with points. So no bar stands before a face, and men hold on to it. No source tells how the gate looked. The posts and lamps are unchanged.
+
+### D555: the men before the eye, and what the picture costs (2026-12-30)
+
+Twelve men of the hall (all twelve invented heads, at their finest, with their maps, eyes and the ways of their faces) stand in the first four rows, 25 places, in winter coats made as in D516 but finer, with real collars and scarves; `near.bin`, 2.7 MB. Four hold the rail, two warm their hands before the mouth, one has folded his arms, the others keep theirs in the pockets. The 10,000 are still 10,000: these take the places of others. The scene is drawn at full sharpness and gives the hall its own back when it ends; its cost lies in the triangles, and those of the far men were cut in return. Cuts of the coats, gloves, poses and the snow on the shoulders are `estimate`; nobody is a likeness.
+
+### D556: how the crowd moves (2026-12-30)
+
+Each on his own time: heads turn, shoulders hunch, some stamp, some go on their toes to see over the others, near men blink and look about. Through all of them runs a shove from behind toward the gate, everybody a little later than the man behind him (about 5 cm at the head). S444 has "a shoving mob" by six, so D517's "no pushing" is taken back this far; no fighting, no police, no hose. Sizes and times are `estimate`. Shortcoming: bodies are moved as solid figures, no knee or elbow bends.
+
 ### D518: the kitchen table is imagined, and says so (2026-12-29)
 
 The letter (S437) says that he came home, threw himself down and would not eat his supper. No picture of that kitchen exists. The room is therefore our own, and its things are only such as a Detroit worker's home of January 1914 could have had. From sources: boards, plank floor, slatted chair and a coat within reach (S450, a kitchen of a Ford employee, though one photographed as undesirable); oilcloth, stew, bread, coffee and the pail in which a man carries his meal (S451, Homestead, not Detroit); kerosene lamp, patterned oilcloth and thick plates to be bought in 1912 (S452). `estimate`, all of it: every size and place, the blue check, that they had lamp oil and not gas, the food on this evening, frost on the window, the dark door. The note on sources of the film must say that the kitchen is imagined.
