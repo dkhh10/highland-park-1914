@@ -83,7 +83,7 @@ export class Plant {
     const end = this.t0 + seconds * 1000, from = end - lead * 1000, d = this.director, fine = d.finest, look = (t: number): void => { this.sim.step(Math.round(t)); const v = this.sim.view(); d.setView(v, this.evs); this.evs = []; this.viewT = (v.t - this.t0) / 1000; };
     this.sim.step(Math.round(from)); this.evs = []; d.reset(); look(from); d.finest = 0; d.frame(from, 1, false, 0);
     for (let t = from; t < end - 1;) { t = Math.min(end, t + every * 1000); if (t > this.t0 + this.viewT * 1000) look(t); d.frame(t, 1, false, 0); }
-    d.finest = fine; this.t = seconds;
+    d.settle(); d.finest = fine; this.t = seconds; // settled at the end, as the page and the worker do it: without it the men at the trucks went other ways, and later others with them
   }
   /** On to 20 s before, then in small steps; or on to `lead` seconds before, then in steps of `every` seconds. */
   seek(t: number, lead = 20, every = 0): StageFrame {

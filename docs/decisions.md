@@ -11307,6 +11307,10 @@ In the film the table was much darker and more orange than its own pictures. Cau
 
 Measured live with the new cut, three rounds: the story took 138 to 149 s instead of 130, and stood still in row 4, where 200 s of the plant pass in 4 s on fixed beats and the worker could not follow. It begins to play them earlier now.
 
+### D541: the test helper ends a seek as the page does (2026-12-30)
+
+`reel.test.ts` was red after the new cut: men of 1913 stood up to 58 m from where the page's choreography had them. The page (`simhost.ts`) and the worker (`away.ts`) end a seek with `settle()`, which sets up the ways of the hand trucks; `seekPage` in the test helper left it out. At the new beginning (705.6 s) that sent the truck men, and by the end about 130 of 600, other ways. With it nobody is more than 0.3 m off anywhere. The film and the page were right; the helper is mended, no limit is changed.
+
 ### D538: what these rows do not say (2026-12-29)
 
 In the simulation he waits for a good part of every round of 1914. Row 8 shows him wait, for about four seconds; row 10 shows a stretch in which he works and the next car comes nearer, and is not his whole round. "The chain does" set the pace is Arnold and Faurote's (1915, p. 95), not a result of ours. The car moves 3.4 cm a second: in row 8 it comes to him by about 15 cm before he lifts.
