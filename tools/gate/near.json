@@ -1,5 +1,5 @@
 [
-{"name":"n0","outfit":"sack_b","head":"head_5","clip":"stand_watch","at":0.3,"arms":"rail","coat":"long","face":{"3":0.5,"5":0.35}},
+{"name":"n0","outfit":"sack_b","head":"head_5","clip":"stand_watch","at":0.3,"arms":"rail","coat":"long","scarf":1,"face":{"3":0.5,"5":0.35}},
 {"name":"n1","outfit":"jacket_a","head":"head_1","clip":"stand_rest","at":0.4,"arms":"pocket","coat":"long","hat":"derby","scarf":1,"face":{"7":0.7,"3":0.3}},
 {"name":"n2","outfit":"jacket_a","head":"head_8","clip":"stand_rest","at":0.6,"arms":"rail1","coat":"short","face":{"4":0.5,"5":0.2}},
 {"name":"n3","outfit":"shirt_c","head":"head_9","clip":"stand_rest","at":0.2,"arms":"mouth","coat":"long","face":{"5":0.5,"3":0.5}},
