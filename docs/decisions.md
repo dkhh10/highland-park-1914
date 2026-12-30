@@ -11261,16 +11261,17 @@ From 14 times life on men are shown as single photographs of half a second (D453
 - **Now:** a wheel between grip and seat belongs to the man who has it and is measured against everybody else, whatever they do; 5 px s are allowed. The old state has 14 and fails, the new one 0.
 - **Cause:** the far man walked along his car with the wheel across his way and turned only at the hub. The motor of the next stand lies there, and its man waits 0.4 m on.
 - **Fix (`wayTo`):** on the far side he turns while he walks and faces the car 0.55 m before the hub, the wheel between him and the car. Way, times and feet at the hub are as they were (`paid`), so no later moment moves. The man in brown trousers is no longer between two others and a wheel.
-- **Known and not solved:** at 12.8 s one of the frame carriers (w521) goes past the man who squats at the dash (w140) and through his shoulder, 4 m off (21 px s). It was so before. The limit for men is 25 for him, it was 15. The shins of the two at a hand truck cross (F212).
+- **Known and not solved:** at 12.8 s one of the frame carriers (w521) goes past the man who squats at the dash (w140) and through his shoulder, 4 m off (21 px s; 15 are allowed). It was so before. The new film (stage-letter) no longer shows that place; in its views the men stay at 13 or less. The shins of the two at a hand truck cross (F212).
 
 ### D510: the two at the motor of 1913 share the wider places (2026-12-29)
 
 - D492 set the third man 11 cm back and the first 3 cm ahead at the kit; `through` 1913 went from 1 entry to 3: a shin in the bracket, one in the tank, and the arm of the man at the front in his jacket while he reaches (48 %). Six splits of the same distance were run through that test.
 - **Now** 8 cm back and 6 cm ahead: as wide as before (14 cm), one entry left: that arm, 34 % where 30 are allowed. The bracket and the tank are clear, and so is the entry from before D492. The first man may stand nearer to the wheel since D509.
 
-### D511: in the lapse one photograph stands, and only the ways grow (F222, 2026-12-29; replaces D453 in part and D489)
+### D511: in the lapse one photograph stands, and only the ways grow (F222, 2026-12-29; replaces D453 in part, D489 and D526)
 
 - **Cause, men:** time runs at sixty times life, so two photographs half a second apart lie half a minute of the plant apart. Men are as long at one place as their work there, often one or two photographs. Whoever comes to his work was elsewhere before. Shown walking he blinks (D489), left out he comes out of nothing. No rule of choice removes that: fading cannot be avoided as long as the picture of the men changes.
 - **Cause, wheels:** D489 left men out, but wheels fitted, fetched and laid down belong to the cars and were shown as they were in each photograph, so they came and went without hands.
-- **Now:** men, cars and everything with them stand still in one single photograph from the moment time runs faster than twice life (the eye has just come to rest) until the hall is emptied, four seconds, and only the lines grow. Everybody is in it, also who walks. Nothing comes or goes; the hall is fuller than with D489. `stays` and the dissolve between photographs are gone.
+- **Now:** men, cars and everything with them stand still in one single photograph from the moment time runs twenty times as fast as life (the eye has just come to rest) until the hall is emptied or the scene ends, about four seconds, and only the lines grow. Everybody is in it, also who walks. Nothing comes or goes; the hall is fuller than with D489. `stays` and the dissolve between photographs are gone.
+- **Why twenty:** the jolt of the chains reaches 6 for a moment and must not stop the men. At 7 the photograph was taken while two hand trucks passed through each other, and held that for 5.7 s; at 20 they have parted.
 - **Price:** the men stand while the sign says that time runs faster. It is true of the lines only.

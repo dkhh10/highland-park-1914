@@ -30,7 +30,7 @@ export interface StoryHand {
 }
 /** Faster than this the sign is shown. From LAPSE on men, cars and all that goes with them stand still in one single photograph, taken at this moment, until the hall is emptied or the scene ends: only their ways on the floor go on growing. At sixty times the pace of life
  *  a man is somewhere else from one picture to the next; whichever pictures of him were shown, he came out of nothing and went into it (F222, D511). Choices. */
-const FAST = 1.6, LAPSE = 2;
+const FAST = 1.6, LAPSE = 20; // far above the jolt of the chains (6 for a moment); at 7 the picture was taken while two hand trucks passed through each other
 /** Between two places of one year that are less than BRIEF seconds of the plant apart the picture changes in CUT seconds (D525): a cut, just long enough for the light to settle unseen. The dissolves of a quarter to half a second laid a picture that stood still over men who moved, at every one of them. Longer leaps of time keep their dissolve: it says that time passes. Choices. */
 const BRIEF = 60, CUT = 0.08;
 export const seamOf = (scenes: readonly Scene[], clocks: readonly Clock[], i: number): number => { const q = scenes[i], d = q.dissolve ?? CUT; return lasts(scenes, i) && clocks[i].at(q.unseen!).plant - clocks[i].at(0).plant < BRIEF ? Math.min(CUT, d) : d; };
@@ -191,11 +191,11 @@ export class Story {
     const far = (e[1] + DEEP) / Math.tan(-e[4]); return { id: "w9999", x: e[0] - Math.sin(e[3]) * far, y: -DEEP, z: e[2] - Math.cos(e[3]) * far, heading: 0, speed: 0, action: "wait", reach: "waist", op: null, progress: -1, target: null, carrying: null };
   }
   private taken: { f: StageFrame; n: number; /** scene */ i: number } | null = null;
-  /** The one picture of men and cars that stands while time runs very fast; null: they go with the clock. `done`: they were drawn twice as they are, so nothing of them moves any more and there is nothing to do. `f`: from view(). */
+  /** The one picture of men and cars that stands while time runs very fast; null: they go with the clock. `done`: they were drawn three times as they are, so nothing of them moves any more and there is nothing to do. `f`: from view(). */
   still(f: StageFrame): { f: StageFrame; done: boolean } | null {
     if (!this.running || this.gone || this.inRoom || this.unseen || this.at.q.even || !this.at.q.camera || (this.rate < LAPSE && this.taken?.i !== this.i)) { this.taken = null; return null; }
     if (!this.taken) this.taken = { f: { ...f, men: f.men.map((m) => ({ ...m, handling: m.handling && { ...m.handling }, target: m.target && [...m.target] })), cars: f.cars.map((c) => ({ ...c })), trucks: f.trucks.map((q) => ({ ...q })), piles: f.piles.map((q) => ({ ...q })) }, n: 0, i: this.i }; else if (this.taken.n === 1) this.taken.f = { ...this.taken.f, dt: 1e-3 };
-    return { f: this.taken.f, done: this.taken.n++ > 1 };
+    return { f: this.taken.f, done: this.taken.n++ > 2 };
   }
   /** For the sound: where the story is. */
   get telling(): StageFrame["told"] { return this.running ? { scene: this.scene.id, s: this.s, rate: this.s < (this.scene.unseen ?? 0) ? 0 : this.rate, hero: this.hero } : undefined; }
