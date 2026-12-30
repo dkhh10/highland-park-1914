@@ -36,7 +36,11 @@ export function crowd(view: View, kinds: number): Man[] {
 /** The first rows before the eye: each place of FIRST is taken by the man of the crowd who stands nearest to it, so that they remain as many as they are. Nobody else stands in them. */
 function seat(out: Man[]): void {
   const taken = new Set<Man>(); FIRST.forEach(([k, x, z, turn, size], i) => { let best: Man | null = null, b = 1e9; for (const m of out) { if (m.x > 6 || taken.has(m)) continue; const d = Math.hypot(m.x - x, m.z - z); if (d < b) { b = d; best = m; } } taken.add(best!); Object.assign(best!, { x, z, turn: -Math.PI / 2 + turn, size, first: k, seed: rand(9100 + i * 7) }); });
-  const firm = [...taken]; for (let n = 0; n < 30; n++) for (const m of out) if (m.x < 5 && !taken.has(m)) { for (const f of firm) { const dx = m.x - f.x, dz = m.z - f.z, d = Math.hypot(dx, dz) || 1e-3; if (d < 0.46) { m.x += (dx / d) * (0.47 - d); m.z += (dz / d) * (0.47 - d); } } if (m.x < CROWD.x0) m.x = CROWD.x0; }
+  // the others make room: for them, and for one another
+  const firm = [...taken], rest = out.filter((m) => m.x < 6 && m.z > 6.5 && m.z < 15 && !taken.has(m)); for (let n = 0; n < 24; n++) rest.forEach((m, i) => {
+    const from = (f: Man, least: number, share: number): void => { const dx = m.x - f.x, dz = m.z - f.z; if (dx > least || dx < -least || dz > least || dz < -least) return; const d = Math.sqrt(dx * dx + dz * dz) || 1e-3; if (d >= least) return; const g = ((least - d) * share) / d; m.x += dx * g; m.z += dz * g; if (share < 1) { f.x -= dx * g; f.z -= dz * g; } };
+    for (const f of firm) from(f, 0.46, 1); for (let k = 0; k < i; k++) from(rest[k], 0.42, 0.5); if (m.x < CROWD.x0) m.x = CROWD.x0;
+  });
 }
 
 async function heads(url: (p: string) => string, layers: number[]): Promise<THREE.DataArrayTexture> {

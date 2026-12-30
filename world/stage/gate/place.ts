@@ -26,7 +26,7 @@ export const MIST = [0.0185, 0.0062] as const, LIFT = { from: 3, by: 11 } as con
 export type View = "rail" | "among";
 /** Two ways to see them, both tried as pictures (D554). rail: from inside the gate at the height of a man's eyes, over the low rail into the faces of the first rows; three seconds there, then the eye draws back and up in one move, the lamps of the gate come in from both sides and the street opens behind the men. among: from the middle of the crowd, straight up out of it; there the gate is never seen. */
 export const EYES: Record<View, readonly Mark[]> = {
-  rail: [[0, -1.92, 1.60, 10.75, 30, 1.72, 10.55, 32], [3.2, -2.06, 1.61, 10.75, 30, 1.72, 10.55, 32], [10.2, -7.4, 3.7, 10.2, 30, .4, 10.3, 36], [SECONDS, -7.5, 3.75, 10.2, 30, .4, 10.3, 36]],
+  rail: [[0, -1.92, 1.60, 10.75, 30, 1.72, 10.55, 32], [3.2, -2.06, 1.61, 10.75, 30, 1.72, 10.55, 32], [10.8, -6.5, 3.55, 10.2, 30, .4, 10.3, 36], [SECONDS, -6.6, 3.6, 10.2, 30, .4, 10.3, 36]],
   among: [[0, 3.6, 1.64, 9.6, 30, 1.2, 10.2, 40], [3, 3.55, 1.66, 9.6, 30, 1.2, 10.2, 40], [10.2, 2.4, 4.3, 9.6, 30, -.4, 10.3, 40], [SECONDS, 2.4, 4.35, 9.6, 30, -.4, 10.3, 40]],
 };
 
