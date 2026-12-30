@@ -25,6 +25,7 @@ export function crowd(view: View, kinds: number): Man[] {
     }
     x += g * 0.93; row++;
   }
+  if (view === "among") for (const m of out) { const d = Math.hypot(m.x - 3.2, m.z - 9.6); if (d < 1.5 && m.x < 4.6) { m.x = 3.2 + (m.x - 3.2) * 1; m.z += m.z < 9.6 ? -(1.2 - d * .5) : 1.2 - d * .5; } }
   // nobody has his twin beside him
   const near = out.filter((m) => m.far < 24); for (let i = 1; i < near.length; i++) for (let tries = 0; tries < kinds; tries++) { if (!near.slice(Math.max(0, i - 40), i).some((q) => q.kind === near[i].kind && Math.hypot(q.x - near[i].x, q.z - near[i].z) < 1.25)) break; near[i].kind = (near[i].kind + 1) % kinds; }
   return out;

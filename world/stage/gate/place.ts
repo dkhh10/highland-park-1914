@@ -12,19 +12,19 @@ export const COUNT = 10000;
 /** Row 11 of the script has 14 s; the way of the eye is long enough for 16, and the men go on after it. */
 export const SECONDS = 16;
 /** The crowd (m): from the gate east, between the wall and the houses. 2.4 men to the square metre in front, thinner to the end (estimates). */
-export const CROWD = { x0: 1.1, x1: 262, z0: 1.0, z1: 19.2 } as const;
+export const CROWD = { x0: .42, x1: 262, z0: 1.0, z1: 19.2 } as const;
 /** Bay of the wall 20 ft as in the shops; storeys, sill and head of the windows (m, estimates after S001 p. 386). */
 export const WALL = { bay: 6.096, storey: 4.1, storeys: 4, sill: 1.0, head: 3.45, pier: 0.75, long: 300 } as const;
 export const LAMP = { every: 24.384, first: 7, z: 1.5, y: 4.9 } as const;
 export const POLE = { every: 30, first: 14, z: 20.4, y: 9.5 } as const;
-export const GATE = { x: 0, z0: 0.6, z1: 19.8, high: 2.15, posts: [0.6, 7.0, 13.4, 19.8], post: 3.0 } as const;
+export const GATE = { x: 0, z0: 0.6, z1: 19.8, high: 1.24, posts: [0.6, 7.0, 13.4, 19.8], post: 3.0 } as const;
 
 /** The mist thins while the eye rises, from a street seen for about a hundred metres to its end: he goes on finding more men. How much light it takes in a metre, at first and from second `by` on (estimates; so fast only in a film). */
 export const MIST = [0.0185, 0.0062] as const, LIFT = { from: 1.5, by: 13 } as const;
 
-export type View = "faces" | "backs";
+export type View = "rail" | "among";
 /** Two ways to see them. The eye goes no faster than 6 cm a second: beyond 2 mm a picture the smoothing over time forgets the edges (core/pipeline.ts, `walks`) and ten thousand hats turn into squares. faces: from inside the gate, over its bars, into their faces, and rising. backs: from an upper window of the wall, along the street, as the photographers of the time stood. */
 export const EYES: Record<View, readonly Mark[]> = {
-  faces: [[0, -7.8, 3.95, 9.2, 30, -0.70, 10.3, 34], [SECONDS, -7.8, 4.85, 9.2, 30, -0.88, 10.3, 34]],
-  backs: [[0, -8, 7.2, 5.2, 30, 0.4, 10.4, 44], [SECONDS, -8, 7.9, 5.2, 30, 0.4, 10.4, 44]],
+  rail: [[0, -2.35, 1.60, 10.9, 30, 1.35, 10.6, 34], [3, -2.45, 1.62, 10.9, 30, 1.35, 10.6, 34], [10.2, -7.4, 3.7, 10.2, 30, .4, 10.3, 36], [SECONDS, -7.5, 3.75, 10.2, 30, .4, 10.3, 36]],
+  among: [[0, 3.6, 1.64, 9.6, 30, 1.2, 10.2, 40], [3, 3.55, 1.66, 9.6, 30, 1.2, 10.2, 40], [10.2, 2.4, 4.3, 9.6, 30, -.4, 10.3, 40], [SECONDS, 2.4, 4.35, 9.6, 30, -.4, 10.3, 40]],
 };

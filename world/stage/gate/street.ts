@@ -49,7 +49,7 @@ export function street(gated: boolean): THREE.Group {
   }
   if (gated) { // brick posts with a lamp each, and iron leaves that are shut
     for (const z of GATE.posts) { p.box(.62, GATE.post - .45, .62, GATE.x, (GATE.post - .45) / 2, z, BRICK); p.box(.8, .16, .8, GATE.x, GATE.post - .4, z, STONE); p.rod(.05, .2, GATE.x, GATE.post - .25, z, IRON); bulbs.push([GATE.x, GATE.post + .02, z, .17]); }
-    for (let i = 0; i < GATE.posts.length - 1; i++) { const a = GATE.posts[i] + .34, b = GATE.posts[i + 1] - .34, c = (a + b) / 2, m = Math.round((b - a) / .135); for (const y of [.18, 1.15, GATE.high - .2]) p.box(.045, .05, b - a, GATE.x, y, c, IRON); for (let j = 0; j <= m; j++) { const z = a + ((b - a) * j) / m, t = Math.abs(((z - c) / (b - a)) * 2), y = GATE.high + .28 * (1 - t * t); p.rod(.011, y - .1, GATE.x, y / 2 + .05, z, IRON); p.rod(.024, .1, GATE.x, y + .04, z, IRON, .002); } p.box(.07, GATE.high + .2, .07, GATE.x, (GATE.high + .2) / 2, c - .05, IRON); p.box(.07, GATE.high + .2, .07, GATE.x, (GATE.high + .2) / 2, c + .05, IRON); }
+    for (let i = 0; i < GATE.posts.length - 1; i++) { const a = GATE.posts[i] + .34, b = GATE.posts[i + 1] - .34, c = (a + b) / 2, m = Math.round((b - a) / .135); for (const y of [.18, GATE.high - .22, GATE.high]) p.box(.045, .05, b - a, GATE.x, y, c, IRON); for (let j = 0; j <= m; j++) { const z = a + ((b - a) * j) / m, t = Math.abs(((z - c) / (b - a)) * 2), y = GATE.high; p.rod(.011, y - .1, GATE.x, y / 2 + .05, z, IRON); } p.box(.07, GATE.high + .2, .07, GATE.x, (GATE.high + .2) / 2, c - .05, IRON); p.box(.07, GATE.high + .2, .07, GATE.x, (GATE.high + .2) / 2, c + .05, IRON); }
   }
   g.add(p.mesh(solid));
   // the lamps themselves and the glow round them in the frozen air

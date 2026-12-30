@@ -17,7 +17,7 @@ export { SECONDS };
 export class Gate {
   readonly scene = new THREE.Scene(); private last = -1;
   constructor(readonly men: Men, readonly view: View) {
-    this.scene.name = "gate"; this.scene.background = new THREE.Color(0.1, 0.13, 0.18); this.scene.add(street(view === "faces"), men.group, breath(men.mouths));
+    this.scene.name = "gate"; this.scene.background = new THREE.Color(0.1, 0.13, 0.18); this.scene.add(street(true), men.group, breath(men.mouths));
   }
   /** Makes the shaders. */
   async ready(pipe: Pipeline): Promise<void> {
@@ -33,11 +33,11 @@ export class Gate {
 }
 /** The men have stood here since three o'clock: their movements are under way at second 0. */
 const START = 40;
-export async function openGate(url: (p: string) => string, view: View = "faces"): Promise<Gate> { return new Gate(await Men.load(url, view), view); }
+export async function openGate(url: (p: string) => string, view: View = "rail"): Promise<Gate> { return new Gate(await Men.load(url, view), view); }
 
 /** Written out here as story/aside.ts has it, so that this folder needs nothing of the story but its marks. */
 export interface Aside { ready(pipe: Pipeline): Promise<void>; picture(pipe: Pipeline, camera: THREE.PerspectiveCamera, s: number, dt: number): void; leave(pipe: Pipeline): void }
-export const open = async (url: (p: string) => string, view: View = "faces"): Promise<Aside> => {
+export const open = async (url: (p: string) => string, view: View = "rail"): Promise<Aside> => {
   let gate: Gate | null = null, going: Promise<void> | null = null, was: THREE.Scene | null = null, fov = 0;
   const load = async (): Promise<Gate> => (gate ??= await openGate(url, view)); await load();
   const look = (camera: THREE.PerspectiveCamera, v: { at: Pose; fov: number }): void => { camera.position.set(v.at[0], v.at[1], v.at[2]); camera.rotation.set(v.at[4], v.at[3], 0, "YXZ"); camera.fov = v.fov; camera.updateProjectionMatrix(); camera.updateMatrixWorld(true); };
