@@ -22,8 +22,8 @@ export type Word = { stage: "told"; second: number } | { stage: "cut"; id: numbe
 interface Strip { ids?: (string | number)[]; n: Float32Array; news: [number, object][] }
 export interface Plate { stage: "plate"; t: number; men: Strip; cars: Strip; trucks: Strip; piles: Strip; chains: ChainState[]; events: StageEvent[]; finished: number; /** Of the time passed over at a cut: shown to nobody, but the ways on the floor are taken down from it. */ way?: boolean }
 
-/** So far ahead the worker plays (s of the story). A choice: long enough for a minute of the plant that is passed over, short enough for the memory. */
-const AHEAD = 12;
+/** So far ahead the worker plays (s of the story). A choice: long enough for a minute of the plant that is passed over, short enough for the memory. Twelve were too few where the hours of the plant that a floor from above shows are gone through on fixed beats: there the story stood still for 8 to 19 s. */
+const AHEAD = 32;
 /** Of what is passed over every so many ms of the plant are told, for the ways: a man does not turn two corners in less. A choice. */
 const WALKED = 900;
 const N = { men: 12, cars: 7, trucks: 5, piles: 0 } as const;

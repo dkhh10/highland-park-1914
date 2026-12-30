@@ -11299,6 +11299,14 @@ With the sound on the captions hold the years, the letter and the source. With t
 
 First taken: from the car's other side at 1.5 m; there the tank and the dash covered much of the picture and the hand at the hub was hidden. Ten eyes were tried. From behind his shoulder the hub is open, but a man of the next car steps before the eye at 10 s and the next car is not in the picture. Taken is the eye before him, at 1.3 m, over the frame of his car: his face, his left hand on the tyre, the right with the nut and then the wrench at the hub, and behind him the engine of the next car. It does not move for 12 s. Nine seconds of the plant are passed over in the cut, so that the scene begins with the nut; it ends while he draws it tight, before he gets up.
 
+### D539: the table in the story had lost its last step of colour (2026-12-30)
+
+In the film the table was much darker and more orange than its own pictures. Cause: the hall's renderer is set to linear output, because the hall makes its own curve and conversion (`pipeline.ts`); the table leaves the conversion to sRGB to the renderer, as on its own page, so in the story it was missing. The table now sets the renderer to sRGB while it draws and puts it back. Her words stand at the very foot of the picture there, in two parts, clear of the plate, the cap and the jacket; in row 10 they stand at the right, clear of wheel and hands.
+
+### D540: the worker plays 32 s ahead, not 12 (2026-12-30)
+
+Measured live with the new cut, three rounds: the story took 138 to 149 s instead of 130, and stood still in row 4, where 200 s of the plant pass in 4 s on fixed beats and the worker could not follow. It begins to play them earlier now.
+
 ### D538: what these rows do not say (2026-12-29)
 
 In the simulation he waits for a good part of every round of 1914. Row 8 shows him wait, for about four seconds; row 10 shows a stretch in which he works and the next car comes nearer, and is not his whole round. "The chain does" set the pace is Arnold and Faurote's (1915, p. 95), not a result of ours. The car moves 3.4 cm a second: in row 8 it comes to him by about 15 cm before he lifts.

@@ -135,7 +135,7 @@ function words(big: string, small: string, seconds: number, own = "", as = ""): 
   const c = $("caption"), b = document.createElement("b"), t = document.createElement("span");
   b.textContent = big; t.textContent = small;
   const a = document.createElement("span"); a.className = "own"; a.textContent = own;
-  c.classList.toggle("low", story.running && !!story.scene.low && !as); c.classList.toggle("quote", as === "quote"); c.classList.toggle("credit", as === "credit");
+  c.classList.toggle("low", story.running && !!story.scene.low && !as); c.classList.toggle("quote", as.startsWith("quote")); c.classList.toggle("foot", as.endsWith("foot")); c.classList.toggle("right", as.endsWith("right")); c.classList.toggle("credit", as === "credit");
   c.replaceChildren(...(big ? [b] : []), t, ...(own ? [a] : []));
   said.t = 0; said.until = seconds;
 }

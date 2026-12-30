@@ -57,6 +57,13 @@ body.story #caption.quote, body.story #caption.credit { left: 0; right: 0; max-w
 body.story #caption.quote { top: auto; bottom: clamp(28px, 9vh, 100px); }
 body.story #caption.quote span { font-family: "Didot", "Bodoni 72", "Playfair Display", Georgia, serif; font-style: italic; font-weight: 400; font-size: clamp(28px, 4.6vw, 84px); line-height: 1.16; max-width: 27ch; margin: 0 auto; color: #ffe2ae; word-spacing: 0.06em; }
 body.story #caption.quote::before { left: 0; right: 0; top: -90px; bottom: calc(-1 * clamp(28px, 9vh, 100px)); background: linear-gradient(transparent, rgba(9, 7, 5, 0.78) 45%, rgba(9, 7, 5, 0.9)); }
+body.story #caption.quote.foot { bottom: clamp(12px, 3vh, 40px); }
+body.story #caption.quote.foot::before { top: -30px; bottom: calc(-1 * clamp(12px, 3vh, 40px)); background: linear-gradient(transparent, rgba(9, 7, 5, 0.6) 35%, rgba(9, 7, 5, 0.75)); }
+@media (min-aspect-ratio: 13/10) {
+  body.story #caption.quote.right { left: auto; right: 2.5vw; bottom: clamp(16px, 5vh, 60px); width: 25.5vw; text-align: left; }
+  body.story #caption.quote.right span { max-width: 15ch; margin: 0; font-size: clamp(24px, 4vw, 74px); }
+  body.story #caption.quote.right::before { left: -9vw; right: -2.5vw; top: -110px; bottom: calc(-1 * clamp(16px, 5vh, 60px)); background: radial-gradient(farthest-side ellipse at 100% 100%, rgba(9, 7, 5, 0.92), rgba(9, 7, 5, 0.72) 55%, rgba(9, 7, 5, 0)); }
+}
 body.story #caption.credit { top: 42%; }
 body.story #caption.credit span { font-size: clamp(18px, 2.4vw, 44px); font-weight: 400; line-height: 1.45; max-width: 44ch; margin: 0 auto; color: #d9cfbd; }
 body.story #caption.credit::before { content: none; }

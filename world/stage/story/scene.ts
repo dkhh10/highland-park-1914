@@ -11,7 +11,7 @@ export type Mark = readonly [s: number, x: number, y: number, z: number, toX: nu
 /** Seconds into the scene, and how many times as fast as life the plant runs there; in between it gathers and loses speed evenly. 0: the plant is at rest. */
 export type Pace = readonly [s: number, rate: number];
 
-export interface Words { at: number; big: string; small: string; secs: number; own?: string; /** Said instead when the room before it could not be shown. */ alone?: string; /** The words of the worker's wife: always shown, set apart as a quotation at the foot of the picture. Or the source at the end, small, in the middle of the dark (D501). */ as?: "quote" | "credit" }
+export interface Words { at: number; big: string; small: string; secs: number; own?: string; /** Said instead when the room before it could not be shown. */ alone?: string; /** The words of the worker's wife: always shown, set apart as a quotation at the foot of the picture. Or the source at the end, small, in the middle of the dark (D501). */ as?: "quote" | "credit"; /** Where a quotation stands, when the foot of the picture is wanted otherwise: quite at the edge, or to the right. */ place?: "foot" | "right" }
 export interface Scene {
   id: string;
   year: Year;
