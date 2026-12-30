@@ -21,7 +21,10 @@ const upTo = (to: number, ...before: readonly Scene[]): number => to - clocksOf(
  *  Row 1. The supper table (aside.ts); as long as it is not there, the dark. */
 const table: Scene = {
   id: "table", aside: "table", year: "1913", seconds: 8.4, plant: { from: 705.6, pace: [[0, 0]] }, camera: [[0, 245.7, 1.0, -93.9, 244.4, 0.72, -95.05, 32]], dark: { at: -1, over: 0.5 },
-  words: [{ at: 0.6, big: "", small: "\u201cMy husband has come home, and thrown himself down, and won\u2019t eat his supper. So done out!\u201d", secs: 7.6, as: "quote" }],
+  words: [ // in two, or they lay over the supper of which they speak
+    { at: 0.6, big: "", small: "\u201cMy husband has come home, and thrown himself down,", secs: 2.8, as: "quote" },
+    { at: 3.4, big: "", small: "and won\u2019t eat his supper. So done out!\u201d", secs: 4.6, as: "quote" },
+  ],
 };
 /** Row 2. A hard cut: hands and a wheel, 1913. */
 const hands: Scene = {
