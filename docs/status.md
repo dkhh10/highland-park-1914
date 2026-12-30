@@ -1,26 +1,25 @@
 # Status
 
-## HANDOVER FOR A RESTART (2026-12-29, 15:57, PAUSED, laptop closed). Read this first; it replaces all older "next steps"
+## HANDOVER FOR A RESTART (2026-12-30, 05:15). Read this first; it replaces all older "next steps"
 
-**When Dennis says continue:** nothing starts by itself. Work goes on in the worktrees below, each with a WIP commit.
-1. `git -C .claude/worktrees/<name> log -1` for each; go on with the open part (a fresh agent or the old one).
-2. **First of all the new cut** after `docs/showpiece/script.md` (second version, after Fable: `critics/fable-story-2026-12-29.md`), branch stage-letter, worktree stage-story, D530 on. Not started. It needs the gate and the table; begin with rows 2 to 10.
-3. Then join smooth, solid, grip, gate, table, music; tsc, build, page tests, film; blind critics and Fable again; page; long tests once; merge into showpiece.
+**When Dennis says continue:** nothing starts by itself. All parts now meet in **stage-letter** (worktree stage-story).
 
-All agents are stopped, every tree is clean. None of the WIP commits is judged; do not merge them unseen.
+| Part | Commit | State |
+|---|---|---|
+| Story, second cut (script.md v2) | stage-letter f1cb65b3 | smooth, gate, table and hands inside; film `build/clips/story_f1cb65b3/`, 128 s, seen by the lead only; not judged |
+| Smooth | stage-smooth 424516a0 | joined; pictures over 50 ms about 260 to 50 per run, uneven steps 54-60 % to 15-20 % (Mac under load); quiet Mac not measured |
+| Hands | stage-grip 7e8d5b64 | joined; 1914 new, 1913 old carry (`critics/hands-2026-12-30.md`) |
+| Gate, table | cca12b1a, cf6674da | joined; no critic yet |
+| Passing through | stage-solid 25ea4fd1 (worktree stage-end) | done, being joined now. Red: solid (hand trucks 9 and 34, F212), through 1913 (w204, 34 %, limit 30). D511: men stand still while the clock runs; doubtful, a blind critic compares it with the ghosts of before |
+| Music | stage-music 9a354a1a (worktree stage-audio) | three choices in `build/clips/stage-music/`, waits for Dennis; nothing in the page |
 
-| Part | Worktree, branch, commit | State at the pause | Next command (in the worktree) |
-|---|---|---|---|
-| Smooth | stage-hall, stage-smooth e9609bf0 | causes found: holds of the magnet men 1/3 of the main thread in the first 12 s, choreography 1/2 at 28 to 32 s, every cut stands still 0.2 to 0.8 s by design; fixes written, never run | `tools/test_lock.sh reel npx vitest run --maxWorkers=1 world/stage/core/test/reel.test.ts`, then build and `tools/gpu_lock.sh smooth-live npx tsx tools/stage_live.ts --story --why --out build/smooth/new.json` |
-| Passing through | stage-end, stage-solid cbb36fe4 | carried wheel, men in fast time, `through` 1913; saved by the lead, agent stopped, changes unreviewed, test run lost | read the diff, then `tools/test_lock.sh solid npx vitest run --maxWorkers=1 world/stage/story` |
-| Hands | stage-men, stage-grip 4350c664 | fingers closed round the tyre (0eeaf7bf, tests passed but the known motor one); passage before the wrench made anew, not seen in the film; D488 text missing | `tools/gpu_lock.sh grip npx tsx tools/stage_shot.ts --story --scene 9 --until 17.2 --fps 6 --silent --size 1600x900 --out build/men/grip_wip/u1/b.mp4`; then a blind critic |
-| Gate | stage-faces, stage-gate 23b63886 | 10,000 men, 0.8 MB; final stills and test not run. Conflict D517: the photograph of January 1914 shows no snow and hardly a coat | `tools/gpu_lock.sh gate npx tsx tools/gate/shot.ts --out "<main>/build/clips/gate_23b63886" --at 0,2.7,5.3 --sheet 6 --cost` |
-| Table | stage-pops, stage-table 3eedb53a | composition A chosen, stills in `build/table_wip/`; jacket lapels look torn, module never run | `sh /private/tmp/claude-501/s/798503761566/scratchpad/table_scene/j.sh` (copy: `build/table_scene/` in the main folder) |
-| Music | stage-audio, stage-music 86341619 | three choices planned (`tools/music/PLAN.txt`), recordings loaded (Holst, US Marine Band, PD; Bach, Ishizaka, CC0), no sample yet | write `tools/music/make.py` after the plan |
+**Next:** join stage-solid; tsc, build, story and page tests, film, live measurement against 12960b9a; music when chosen; fresh viewers, blind critics, Fable 5.2 again on story, picture and sound; Dennis's page; long tests once; merge into showpiece if only known reds.
 
 Temporary files worth keeping (server, viewer script, Dennis's page): `build/keep_1229/` in the main folder.
 
 `origin/showpiece` = 674897d6, later commits are local (each push needs a new yes). Dennis's page shows 12960b9a; start it again after a reboot: `node build/keep_1229/serve.mjs build/keep_1229/dennis_walk`.
+
+**Open for Dennis:** which music (1, 2, 3 or none); may the lead read `docs/judge_report.md` (written by his judge session, unread) and use its figures in the film. Older state from 29 Dec follows.
 
 **Open for Dennis:** the judge session (`docs/judge_prompt.md`), then his yes to use the figures. Voice: pair 1 chosen (29 Dec).
 
