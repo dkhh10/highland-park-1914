@@ -13,7 +13,7 @@ export interface Man { x: number; z: number; turn: number; size: number; kind: n
 
 const rand = (a: number): number => { let t = (a * 0x6d2b79f5) | 0; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 /** Finest level up to so many metres from the eye. */
-const LOD = [11.5, 22, 58];
+const LOD = [7.5, 17, 48];
 /** Where they stand: a jittered grid, closest at the front. All look to the gate, some to a neighbour or away (estimates). */
 export function crowd(view: View, kinds: number): Man[] {
   const out: Man[] = [], eyes = EYES[view], W = CROWD.z1 - CROWD.z0, E = eyes.map((e) => [e[1], e[2], e[3]]); let x = CROWD.x0, row = 0, left = COUNT; const L = CROWD.x1 - CROWD.x0;
@@ -94,12 +94,12 @@ function material(h: Head, skin: THREE.DataArrayTexture, fine: boolean): THREE.M
     // creases and the lap of the coat down the front, near the eye only
     if (fine) { const u = vec2(x.add(vW.w.mul(.7)).mul(15), y.mul(5.5)).add(seed.mul(91)), e = .35, a = noise(u), dx = noise(u.add(vec2(e, 0))).sub(a), dy = noise(u.add(vec2(0, e))).sub(a), cloth = id.lessThan(uint(2)).select(float(1), float(0)); n.assign(n.add(vec3(dx, dy, dx.negate()).mul(1.1).mul(cloth)).normalize()); wool.mulAssign(noise(vec2(x.add(vW.w), y).mul(210)).mul(.35).add(.82)); wool.mulAssign(smoothstep(.0, .006, x.add(.075).abs()).mul(.45).add(.55).max(vW.w.greaterThan(.0).select(float(0), float(1)))); }
     const face = (texture(skin, vU.xy) as N).depth(vW.y.add(.5).toInt()).rgb;
-    const c = wool.toVar(); c.assign(is(1).select(pick(WOOL, 91.7).mul(.9), c)); c.assign(is(2).select(vec3(.020, .016, .013), c)); c.assign(is(3).select(fine ? mix(face, vec3(.36, .27, .235), .3).mul(vec3(.92, .86, .88)) : vec3(.34, .24, .20), c)); c.assign(is(4).select(vec3(.035, .024, .016), c)); c.assign(is(5).select(felt, c)); c.assign(is(6).select(vec3(.045, .035, .028), c)); c.assign(is(7).select(mix(vec3(.16, .055, .04), vec3(.20, .19, .17), smoothstep(.4, .6, seed.mul(19.9).fract())), c)); c.assign(is(8).select(vec3(.10, .09, .085), c)); c.assign(is(9).select(vec3(.012, .011, .010), c));
+    const c = wool.toVar(); c.assign(is(1).select(pick(WOOL, 91.7).mul(.9), c)); c.assign(is(2).select(vec3(.020, .016, .013), c)); c.assign(is(3).select(fine ? mix(face, vec3(.36, .27, .235), .3).mul(vec3(.92, .86, .88)) : vec3(.42, .30, .25), c)); c.assign(is(4).select(vec3(.035, .024, .016), c)); c.assign(is(5).select(felt, c)); c.assign(is(6).select(vec3(.045, .035, .028), c)); c.assign(is(7).select(mix(vec3(.16, .055, .04), vec3(.20, .19, .17), smoothstep(.4, .6, seed.mul(19.9).fract())), c)); c.assign(is(8).select(vec3(.10, .09, .085), c)); c.assign(is(9).select(vec3(.012, .011, .010), c));
     // a little of the night's snow on hats and shoulders
-    const grain = noise(P.xz.mul(fine ? 130 : 45).add(seed.mul(50))), snow = smoothstep(.55, .95, n.y).mul(smoothstep(.45, .95, grain.mul(.55).add(seed.mul(7.7).fract().mul(.62)))).mul(y.greaterThan(1.1).select(float(1), float(.0))).mul(id.notEqual(uint(3)).select(float(1), float(0))).mul(.42); c.assign(mix(c, vec3(...SNOW), snow));
+    const grain = noise(P.xz.mul(fine ? 130 : 45).add(seed.mul(50))), snow = smoothstep(.55, .95, n.y).mul(smoothstep(.45, .95, grain.mul(.55).add(seed.mul(7.7).fract().mul(.62)))).mul(y.greaterThan(1.1).select(float(1), float(.0))).mul(id.notEqual(uint(3)).select(float(1), float(0))).mul(.26); c.assign(mix(c, vec3(...SNOW), snow));
     const deep = float(1.66).sub(P.y), free = vN.w.clamp(0, 1).toVar(), E = lit(P, n, free, deep).add(gateLamps(P, n, free, deep, GATE.posts, GATE.post)).toVar();
     // wool against the light: its nap catches the dawn round the edge
-    const eye = cameraPosition.sub(P).div(dist), rim = eye.dot(n).clamp().oneMinus().pow(3), back = vec3(.40, .33, .28).mul(rim).mul(n.x.mul(.6).add(.5).clamp()).mul(TSL.exp(deep.max(0).mul(-3.4) as N) as N).mul(.17);
+    const eye = cameraPosition.sub(P).div(dist), rim = eye.dot(n).clamp().oneMinus().pow(3), back = vec3(.40, .33, .28).mul(rim).mul(n.x.mul(.6).add(.5).clamp()).mul(TSL.exp(deep.max(0).mul(-3.4) as N) as N).mul(.26);
     return vec4(mist(c.mul(E).mul(1.15).add(back.mul(free)), P), 1);
   })();
   return m;

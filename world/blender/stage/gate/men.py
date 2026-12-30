@@ -171,11 +171,13 @@ def make(name):
     u, f = pick(HP, HF, HM, [HAIR, BROW]); parts["hair"] = (HP[u], f, None, HAIRS); given["hair"] = ("h", u)
     if "hat" in j:  # over the hair, a little down on the brow
         top_ = np.concatenate([face, HP[HM == HAIR]]); crown = top_[:, 1].max(); s = top_[abs(top_[:, 1] - (crown - 0.10)) < 0.015]; c = (s.max(0) + s.min(0)) / 2; w = (s[:, 0].max() - s[:, 0].min()) / 2; dpt = (s[:, 2].max() - s[:, 2].min()) / 2; H = HATS[j["hat"]]; k = (dpt + 0.004) / 0.103
-        v, f = lathe([(r * k, y) for r, y in H["p"]], (c[0], crown - 0.108, c[2]), min(1, (w + 0.004) / (dpt + 0.004)), roll=H["roll"], dent=H["dent"], n=72 if NEAR else 40)
+        v, f = lathe([(r * k, y) for r, y in H["p"]], (c[0], crown - (0.124 if NEAR else 0.108), c[2]), min(1, (w + 0.004) / (dpt + 0.004)), roll=H["roll"], dent=H["dent"], n=72 if NEAR else 40)
         if NEAR: v, _, f, _ = arrays(run(mesh(v, f), ("WELD", dict(merge_threshold=1e-4)), ("SOLIDIFY", dict(thickness=0.0045, offset=0.0)), ("SUBSURF", dict(levels=1))))
         parts["hat"] = (v, f, None, HAT)
-        hv, hf, hu, hm = parts["hair"]; parts["hair"] = (np.stack([hv[:, 0], np.minimum(hv[:, 1], crown - 0.10), hv[:, 2]], 1), hf, hu, hm)
-    else: u, f = pick(HP, HF, HM, [CAP]); parts["hat"] = (HP[u], f, None, HAT); given["hat"] = ("h", u)
+        if NEAR:   # nothing of the skull comes through the felt
+            sv, sf2, su, sm = parts["skin"]; t = np.clip((sv[:, 1] - (crown - 0.118)) / 0.02, 0, 1)[:, None]; mid = np.array([c[0], 0, c[2]]); sv = sv.copy(); sv[:, [0, 2]] += (mid[[0, 2]] - sv[:, [0, 2]]) * 0.12 * t; sv[:, 1] -= 0.012 * t[:, 0]; parts["skin"] = (sv, sf2, su, sm)
+        hv, hf, hu, hm = parts["hair"]; parts["hair"] = (np.stack([hv[:, 0], np.minimum(hv[:, 1], crown - (0.112 if NEAR else 0.10)), hv[:, 2]], 1), hf, hu, hm)
+    else: u, f = pick(HP, HF, HM, [CAP, WEB, METAL] if NEAR else [CAP]); parts["hat"] = (HP[u], f, None, HAT); given["hat"] = ("h", u)
     # buttons down the front, two rows on a long coat (estimate)
     bt = []; 
     for y in np.arange(low - 0.10, max(hem + 0.18, 0.72), -0.13):

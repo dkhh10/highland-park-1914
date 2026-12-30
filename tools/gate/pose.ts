@@ -62,7 +62,7 @@ function put_(B: Float64Array, body: string, side: "L" | "R", palm: V, fingers: 
 /** What the hands of a near man do. Gives the places they hold on to. */
 function hands(B: Float64Array, body: string, arms: string): V[] {
   const held: V[] = []; if (arms.startsWith("rail")) for (const side of arms === "rail" ? (["L", "R"] as const) : (["R"] as const)) { const k = side === "L" ? 1 : -1, p: V = [k * (side === "L" ? 0.17 : 0.21), RAIL.y + 0.004, RAIL.z - 0.012]; put_(B, body, side, p, [-k * 0.22, 0.02, 1], [0, -1, 0.05], [k * 0.6, -1, -0.4], ["fetch_hold_l".replace(/l$/, side.toLowerCase()), 0.5]); held.push(p); }
-  if (arms === "mouth") for (const side of ["L", "R"] as const) { const k = side === "L" ? 1 : -1, m = took(B, 7, [0, NECK[body][2][1] + 0.030, 0.150]), p: V = [m[0] + k * 0.030, m[1] - (body === "A" ? 0.046 : 0.066) - (k < 0 ? 0.012 : 0), m[2] + 0.055 + (k < 0 ? 0.012 : 0)]; put_(B, body, side, p, [-k * 0.42, 0.88, -0.12], [-k * 0.75, 0.05, -0.66], [k * 0.45, -1, 0.1], ["wait_hear", 0.5]); held.push(p); }
+  if (arms === "mouth") for (const side of ["L", "R"] as const) { const k = side === "L" ? 1 : -1, m = took(B, 7, [0, NECK[body][2][1] + 0.030, 0.150]), p: V = [m[0] + k * 0.030, m[1] - (body === "A" ? 0.030 : 0.058) - (k < 0 ? 0.012 : 0), m[2] + 0.055 + (k < 0 ? 0.012 : 0)]; put_(B, body, side, p, [-k * 0.42, 0.88, -0.12], [-k * 0.75, 0.05, -0.66], [k * 0.45, -1, 0.1], ["wait_hear", 0.5]); held.push(p); }
   return held;
 }
 for (const m of MEN) {

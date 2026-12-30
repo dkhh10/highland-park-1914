@@ -38,7 +38,7 @@ export async function openGate(url: (p: string) => string, view: View = "rail"):
 /** Written out here as story/aside.ts has it, so that this folder needs nothing of the story but its marks. */
 export interface Aside { ready(pipe: Pipeline): Promise<void>; picture(pipe: Pipeline, camera: THREE.PerspectiveCamera, s: number, dt: number): void; leave(pipe: Pipeline): void }
 export const open = async (url: (p: string) => string, view: View = "rail"): Promise<Aside> => {
-  let gate: Gate | null = null, going: Promise<void> | null = null, was: THREE.Scene | null = null, fov = 0;
+  let gate: Gate | null = null, going: Promise<void> | null = null, was: THREE.Scene | null = null, fov = 0, fine: [number, number, number, number] | null = null;
   const load = async (): Promise<Gate> => (gate ??= await openGate(url, view)); await load();
   const look = (camera: THREE.PerspectiveCamera, v: { at: Pose; fov: number }): void => { camera.position.set(v.at[0], v.at[1], v.at[2]); camera.rotation.set(v.at[4], v.at[3], 0, "YXZ"); camera.fov = v.fov; camera.updateProjectionMatrix(); camera.updateMatrixWorld(true); };
   /** One picture of it at the first second, and at once the place before it again, so that nobody sees it. */
@@ -48,12 +48,15 @@ export const open = async (url: (p: string) => string, view: View = "rail"): Pro
     c.position.copy(at); c.rotation.copy(turn); c.fov = f; c.updateProjectionMatrix(); c.updateMatrixWorld(true); pipe.enter(back); pipe.render(0, true);
     return (pipe.renderer.backend as unknown as { device?: GPUDevice }).device?.queue.onSubmittedWorkDone() ?? Promise.resolve();
   };
+  /** Ten thousand small heads want every point of the picture; the men are dear by their number, not by their points, so it costs little (D555). The hall gets its own back. */
+  const sharp = (pipe: Pipeline): void => { if (fine || !pipe.full) return; const q = pipe as unknown as { share: { haze: number; ssr: number } }; fine = [pipe.scale, pipe.settled, q.share.haze, q.share.ssr]; pipe.setQuality(Math.min(1, pipe.scale / pipe.base), 1, fine[2], fine[3]); };
+  const blunt = (pipe: Pipeline): void => { if (fine) pipe.setQuality(...fine); fine = null; };
   return {
     ready: (pipe) => (going ??= load().then(async (g) => { await g.ready(pipe); await once(g, pipe); }).catch((e) => { going = null; throw e; })),
     picture(pipe, camera, s, dt) {
-      if (!gate) return; if (pipe.scene !== gate.scene) { was = pipe.scene; fov = camera.fov; gate.hide(); pipe.enter(gate.scene); pipe.cut(); }
+      if (!gate) return; if (pipe.scene !== gate.scene) { was = pipe.scene; fov = camera.fov; gate.hide(); sharp(pipe); pipe.enter(gate.scene); pipe.cut(); }
       look(camera, gate.show(s, camera.aspect)); pipe.render(dt);
     },
-    leave(pipe) { if (was) { pipe.enter(was); pipe.camera.fov = fov; pipe.camera.updateProjectionMatrix(); was = null; } gate?.dispose(); gate = going = null; },
+    leave(pipe) { blunt(pipe); if (was) { pipe.enter(was); pipe.camera.fov = fov; pipe.camera.updateProjectionMatrix(); was = null; } gate?.dispose(); gate = going = null; },
   };
 };
