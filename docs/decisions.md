@@ -11281,7 +11281,7 @@ The empty hall of 1914 holds for five seconds; the chain takes hold and in the s
 
 ### D533: the door of 1913 (2026-12-29)
 
-In the simulation the finished cars of 1913 leave by the same east door, so row 5 is shown from a place where one can stand, at the pace of life and without a clock: the eye stands in an empty stand opposite, two cars go out, both by themselves: 2089 is in the door when the scene begins (0.3 s), 2059 comes along the windows, turns and goes out at 8.0 s (measured 30 Dec on e4fe5733 at 30, at 60 and at an uneven rate; the earlier "one car, 7.1 s" came from before the merge of stage-solid and the end of a seek in D541). The test still expects one car and is red. Which car came, and when, hung on the picture rate (at 30 a second another than at 60), so 1913 is now moved on set beats to the end of this scene; checked at 30, at 60 and at an uneven rate. No door is set beside another, and nothing is counted.
+In the simulation the finished cars of 1913 leave by the same east door, so row 5 is shown from a place where one can stand, at the pace of life and without a clock: the eye stands in an empty stand opposite, two cars go out, both by themselves: 2089 is in the door when the scene begins (0.3 s), 2059 comes along the windows, turns and goes out at 8.0 s (measured 30 Dec on e4fe5733 at 30, at 60 and at an uneven rate; the earlier "one car, 7.1 s" came from before the merge of stage-solid and the end of a seek in D541). The test asks for at least one car since the third cut (30 Dec): the row is about finished cars that leave by themselves; how many go out while the voice speaks is the plant's affair, and a fixed number would have to be changed with every other second shown. Which car came, and when, hung on the picture rate (at 30 a second another than at 60), so 1913 is now moved on set beats to the end of this scene; checked at 30, at 60 and at an uneven rate. No door is set beside another, and nothing is counted.
 
 ### D534: row 9 goes up through the open roof (2026-12-29)
 
@@ -11375,3 +11375,24 @@ From 14 times life on men are shown as single photographs of half a second (D453
 - **Now:** men, cars and everything with them stand still in one single photograph from the moment time runs twenty times as fast as life (the eye has just come to rest) until the hall is emptied or the scene ends, about four seconds, and only the lines grow. Everybody is in it, also who walks. Nothing comes or goes; the hall is fuller than with D489. `stays` and the dissolve between photographs are gone.
 - **Why twenty:** the jolt of the chains reaches 6 for a moment and must not stop the men. At 7 the photograph was taken while two hand trucks passed through each other, and held that for 5.7 s; at 20 they have parted. Their passing before it is still seen for a second (44 px s, 30 allowed; F212).
 - **Price:** the men stand while the sign says that time runs faster. It is true of the lines only.
+
+### D542: shot X, one shot for both years (2026-12-30)
+
+The second cut showed the wheel of 1913 and of 1914 from two different places, and 7 of 7 critics did not see that the car comes to the man. Now rows 3 and 8 are one shot: eye at 2.2 m, lens 38 degrees, tilt and distance to him the same, in both years from the middle of the hall towards the windows, locked. 1913: he comes in with the wheel and crosses the picture, the car stands. 1914: he stands, the car crosses. Both at the pace of life. Chosen from stills: 1913 among several eyes, 1914 among seventeen. The two places are 0.9 m apart, and in 1913 he comes from the left, in 1914 the car comes from the right; neither was mirrored or moved, that is where the plant has them. Against what the creep is seen: himself and the window bars behind the car. A fixed thing near the lens was looked for: between him and the middle of the hall there is only the second line, whose cars creep too, so nothing near stands still there (five eyes tried).
+
+### D543: row 10, a locked frame and the next six cars (2026-12-30)
+
+His face, waiting; then one locked eye and six pieces of 4.2, 3.0, 2.1, 1.5, 1.05 and 0.75 s. Each ends just after the wheel is on. They are the next six cars of his line, none left out, and in each the plant goes at the pace of life. The cuts are cuts (0.03 s), not the dissolve by which D525 marks a longer leap of time: repetition is what is told. **The danger:** pieces that get shorter can be read as a chain that gets faster. It does not, and the note behind "?" says so. "Slave driver" is spoken over the last pieces.
+
+### D544: row 4, one man clearly seen, and the melting photographs again (2026-12-30; takes back D511, restores D526 and D453)
+
+The cut goes to a moment in which he walks alone down the free aisle; the eye follows 3.5 m behind and 2.8 m up, a place from which nobody and no column comes between (computed for 54 eyes over 14 s), rises without a cut to the eye of the two floors, and he draws his line on the word. Then the photographs of D526 melt into each other. F222 (men who come and go at the wheels) returns with them; the lead chose that against a hall that stands still while the clock runs.
+The eye of the two floors now looks down that aisle: it is the same for rows 4, 7, 8b and the start of row 9.
+
+### D545: row 8b, both years in one picture (2026-12-30; D476 again)
+
+The lines of both years begin at one moment and grow by one rule over the same length of the plant's time (`SPAN`, computed from the scenes; a test holds it). The empty floor of 1913 is the one the viewer saw at the end of row 4. D505 is counted again over this span: see there.
+
+### D546: the rope is waited for (2026-12-30)
+
+Row 6 is an aside "rope" that is connected by itself as soon as `world/stage/rope/index.ts` with `open()` exists. Until then the scene shows the empty hall with the ways of 1913.

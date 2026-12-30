@@ -4,8 +4,8 @@
 import type * as THREE from "three/webgpu";
 import type { Pipeline } from "../core/pipeline";
 
-/** table: row 1; gate: row 11; table_end: row 12. */
-export type AsideId = "table" | "gate" | "table_end";
+/** table: row 1; rope: row 6; gate: row 11; table_end: row 12. */
+export type AsideId = "table" | "rope" | "gate" | "table_end";
 export interface Aside {
   /** Loads everything and has the graphics chip draw it once, behind another picture. Called a scene or more before it is shown; again costs nothing. */
   ready(pipe: Pipeline): Promise<void>;
@@ -14,10 +14,15 @@ export interface Aside {
   /** Its scene is over: the pipeline is given back as it was found, and what it held on the graphics chip is freed. */
   leave(pipe: Pipeline): void;
 }
-/** Each as a chunk of its own. As long as one is missing its scene shows what the scene itself says: the dark. */
+/** Each as a chunk of its own. As long as one is missing its scene shows what the scene itself says: the dark, or for the rope the empty hall. */
+type Module = { open(url: (path: string) => string): Promise<Aside> };
+/** The rope is built beside this (world/stage/rope/, open() as in gate/). A glob, so that it is there as soon as its folder is, and nothing is missing until then. */
+// @ts-ignore: import.meta.glob is Vite's
+const ROPE = Object.values(import.meta.glob("../rope/index.ts") as Record<string, () => Promise<Module>>)[0];
 export const ASIDES: Partial<Record<AsideId, (url: (path: string) => string) => Promise<Aside>>> = {
   table: async (url) => (await import("../table/index")).open("opening")(url),
   table_end: async (url) => (await import("../table/index")).open("end")(url),
+  ...(ROPE ? { rope: async (url: (path: string) => string) => (await ROPE()).open(url) } : {}),
   gate: async (url) => (await import("../gate/index")).open(url),
 };
 
