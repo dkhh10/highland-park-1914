@@ -6,7 +6,7 @@ import { loadScenarioFiles } from "../../../sim/node/files";
 import { Crowd } from "../men/crowd";
 import { looksFor } from "../men/looks";
 import { Crew } from "./crew";
-import { add, hold, mv, pads, WHEEL, type HoldName, type Side, type V } from "./hand";
+import { add, hold, HOLDS, mv, pads, solve, WHEEL, type HoldName, type Side, type V } from "./hand";
 import { Shop } from "./jobs";
 import { BOLT, BRACE, DRIVER, FIRST, MEN, PLAN, SECONDS, type State } from "./plan";
 import { record, type Track } from "./timeline";
@@ -17,6 +17,7 @@ const file = readFileSync(resolve(import.meta.dirname, "../../../assets/stage/me
 let crowd: Crowd; beforeAll(async () => { const real = globalThis.fetch; globalThis.fetch = (async () => new Response(file)) as typeof fetch; crowd = await Crowd.load("crowd.bin", { head: tex(), headN: tex(), arm: tex(), armN: tex(), mac: tex(), mac2: tex(), fabrics: tex() } as never, looksFor, 620, 1); globalThis.fetch = real; }, 60000);
 const far = (a: V, b: V): number => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
 
+it("the table of holds is what is worked out", { timeout: 120_000 }, () => { for (const b of ["A", "B", "C", "D"]) for (const s of ["L", "R"] as const) for (const n of HOLDS) { const h = hold(b, s, n), w = solve(b, s, n); h.b.forEach((v, i) => expect(v).toBeCloseTo(w.b[i], 4)); h.at.forEach((v, i) => expect(v).toBeCloseTo(w.at[i], 5)); } });
 describe.each(["A", "B"] as const)("magneto line, state %s", (state: State) => {
   const q = loadScenarioFiles(`magneto_${state}`), track: Track = record(state, q.scenario, q.tables, FIRST[state], MEN, SECONDS), shop = new Shop(state, track), P = PLAN[state], times = Array.from({ length: Math.round(LONG / DT) }, (_, i) => FROM[state] + i * DT);
   /** From a man's own axes: he stands at his place, a step from its middle now and then (D430, D432). */

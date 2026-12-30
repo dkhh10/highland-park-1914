@@ -11,7 +11,7 @@
     { "row": 6, "who": "N", "scene": "row", "at": 1.1, "text": "They try it with one small part. The men stay. The work moves.", "file": "06n.m4a" },
     { "row": 7, "who": "N", "scene": "hall", "at": 1.0, "text": "Then, with the whole car.", "file": "07n.m4a" },
     { "row": 8, "who": "N", "scene": "floor", "at": 2.1, "text": "Now the car comes to him.", "file": "08n.m4a" },
-    { "row": 9, "who": "N", "scene": "answer", "at": 0.8, "text": "The same floor, the same length of time. Almost all the walking is gone.", "file": "09n.m4a" },
+    { "row": 9, "who": "N", "scene": "answer", "at": 0.8, "text": "The same floor, the same length of time. Most of the walking is gone.", "file": "09n.m4a" },
     { "row": 10, "who": "N", "scene": "ride", "at": 0.5, "text": "So why won't he eat his supper? Ride with the next car.", "file": "10n.m4a" },
     { "row": 11, "who": "N", "scene": "away", "at": 0.5, "text": "One car.", "file": "11na.m4a" },
     { "row": 11, "who": "N", "scene": "next", "at": 0.5, "text": "Then the next.", "file": "11nb.m4a" },

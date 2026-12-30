@@ -11124,9 +11124,9 @@ The three pictures from above are made wider there (`wide`), or a phone saw a st
 - **Words:** "It hurries the slow men and holds back the quick ones" was not seen in the picture in three rounds. Now "This man can only wait for his car", which is what one sees. The sentence of S001 p.95 stays in the note on sources.
 - The comparison is 1 s shorter.
 
-### D483: a wheel is held at the tyre, not at the spokes (F220, 2026-12-29)
+### D483: a wheel held at the tyre, tried and taken back (F220, 2026-12-29)
 
-**Cause:** the hands did touch the wheel, but the grip was on two spokes 20 cm from the hub, from behind: tyre and rim cut the hands off from the arms, and only knuckles showed between the spokes. No gap, no wrong depth: the wrong hold. **Now** both hands are at the sides of the tyre, 20 degrees above the hub (lower, his thighs were in the wheel and he could not reach down to the hub of 1913), thumb on his side, fingers over the tread to the far side; the same hold for lift, carry, seat and release. No source shows the hold: `estimate`. The fingers close joint by joint on the round tyre (`round_tyre`). Only the bones of these clips are new in the crowd's file (`wheelonly.py`, `packclips.ts`); the folds of the clothes are those of the old movement.
+**Cause of F220:** the hands do touch the wheel, but they hold two spokes 20 cm from the hub, from behind: tyre and rim cut the hands off from the arms and only knuckles show. Tried in d7930ba2: both hands at the sides of the tyre. A blind critic liked the old hold clearly better: the near hand lay flat on the tyre with straight fingers, and the wheel seemed stuck to it. So the hold at the spokes is back; colour (D484), fist on the wrench (D485) and pace of the nut (D486) stay. `packclips.ts` puts single clips into the crowd's file, `wheelonly.py` makes them.
 
 ### D484: hands have the hue of the man's face (F220, 2026-12-29)
 
@@ -11216,6 +11216,44 @@ It had 12 s, much of it dark, and all five viewers lost the man. Now the eye is 
 ### D505: "almost all the walking is gone" (2026-12-29)
 
 Counted in the simulation over the shown span, by the rule of the drawn lines: the men who build the cars walk about a seventh as far in 1914 as in 1913 on the whole floor, our man too; a single man on average a little over a third as far, for there are fewer of them. So the sentence holds for the floor and for our man, not for every man. The figures are not shown. A more careful sentence would be "Most of the walking is gone."
+
+### D506: the ride shows the hold and the nut at the pace of life (2026-12-29)
+
+Joining the letter with D483 (hold, fist on the wrench): the ride of row 10 is now 10.2 s. The lift, the seating and the turning of the nut run at 1x (3.7 s and 1.9 s of screen); only the way to the wheel and 2.8 s of running the nut down are shortened, and the picture says so. The eye goes to 40 degrees at the hub for the nut. The three beats after it stay at 2.8 s, 1x while he lifts and seats: they are the same move, and the ride has just shown it.
+
+### D507: one car per picture at the door (2026-12-29)
+
+The three cars of the letter drove one before the other for the eye (D491). Now the door is seen from its side: `out` begins with the third car of one group, `last` with the third car of the next, two minutes of the plant later. The one before it is still in the yard at the start of each. After about 4 s of `out` the door stands empty under the words about the ten thousand men; no crowd is shown, because no picture of it is modelled.
+
+### D508: what still goes through what, over the letter (2026-12-29)
+
+`solid.cli.ts` over all scenes of the joined state: no car goes through a car nearer than 41 m, nothing of `before` reaches its limit. Three pairs of men are over the limit of 15 (px seconds): w533/w534 and w579/w580 in `dash` (8 cm, 6 m off, 22 and 19) and w140/w521 in `frame` (16 cm, 4 m off, 21). They stand in one another because the men of 1913 look for their ways while time runs, and the cuts of the letter show other moments than those D489 was made for. The limits are not loosened, so solid.test.ts is red until the crew's ways are mended.
+
+### D522: the story is played ahead in the worker (2026-12-29)
+
+Causes of the late pictures, by CPU profile of the story at 12960b9a (headless): in the first 12 s the page's thread was busy 97 % of the time, 38 % of it with the preparation of the magnet wheels' room (the holds of the hands alone 29 %); the choreography took about 20 % over the whole story and 49 % at 28 to 32 s. So:
+- `core/reel.ts`: the worker that holds the plant also plays the choreography, up to 12 s of the story ahead, and sends 30 plates for each second (in 1913 every fixed beat). The page draws between two plates, at any rate. The story begins with 6 s of plates ready. `reel.test.ts`: on the beats of 1913 everybody stands within 2 cm of where the page's own choreography had him. In fast time, where there are no fixed beats, ways may differ a little from before.
+- `magneto/holds.json`: the holds of the hands are a table; a test holds it equal to what `solve()` finds. A story without the room does not prepare it.
+- Men stepped aside for a visitor who walks by himself because the choreography knew his place. Played ahead it cannot; `story/giveway.ts` moves them aside in the picture (0.72 m, at most 1.5 m/s, never one with a part in his hands). It knows men and visitor only: it does not look for cars or columns, and two men may come closer for a moment. Tested with one man and a resting visitor, not yet seen in the page.
+
+### D523: nothing stands still at a cut (2026-12-29)
+
+At every cut within a year the picture before stood still for 0.2 to 0.8 s while the plant ran on unseen (D377). Now the scene before goes on over that time at its last pace, and the new one begins where its clock wants it. The ways on the floor are still taken down for all the time passed over (`Reel.passed`), or our man's line had a hole of 22 s in `tangle`. Unchanged where the floor before was empty, the year changes or the scene before is the room.
+
+### D524: when the machine is busy, even steps and never a finer picture (2026-12-29)
+
+- The level control went finer while pictures were late ("up: 76 % late"), because its rule for other programs' load held above the start level too. Above the start level only pictures that are in time count now.
+- `core/cadence.ts`: pictures that stand one, two or three refreshes by turns are seen as jerks. When 30 % come late within 1.5 s the story goes at 30 a second, evenly; at 20 when 40 % of those are late. It tries the way back after 3 s without trouble, later every 16 s at most, and sees within 0.6 s whether that was too early. On a machine that keeps up it does nothing. Thresholds are choices.
+
+### D525: cuts are cuts (2026-12-29)
+
+Between two places of one year less than a minute of the plant apart the picture changes in 0.08 s in place of a dissolve of 0.2 to 0.7 s, which laid a standing picture over men who moved. Longer leaps, the room, the emptied hall and a change of year keep their dissolve.
+
+### D526: photographs of fast time melt into each other (2026-12-29)
+
+From 14 times life on men are shown as single photographs of half a second (D453). They changed within about 0.1 s, which read as jumping. The time constant of the change is 0.17 s now (was 0.035), so that one goes over into the next for the whole half second. A choice, looked at in frames of a film only.
+
+**Measured for D522 to D526** (live page, headless, mains power, 1600x900 at double density, old 12960b9a and new by turns, unminified, three rounds, load 133 to 264 from other projects): pictures over 50 ms 255, 274, 253 against 49, 39, 56; pictures that stand clearly longer or shorter than the one before 54, 56, 60 % against 20, 17, 15 %; the page's script at 20 to 30 s, median 26 to 31 ms against 5 to 13, 95th percentile 74 to 96 against 16 to 17. The median picture is 33 ms in both. Longest picture 183, 217, 583 against 233, 633, 167 ms: single ones at about 3 to 4 s are not cured. The aim for a quiet Mac could not be measured: no round ran under a load of 11. The room of the magnet wheels still needs 52 to 59 ms of script in its worst pictures.
 
 ### D509: the carried wheel went through the man at the next motor (F223, 2026-12-29)
 

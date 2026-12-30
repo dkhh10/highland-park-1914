@@ -102,13 +102,18 @@ export class Director {
     return best;
   }
 
-  frame(t: number, speed: number, paused: boolean, dtWall: number): StageFrame {
+  /** One step on a beat, and nothing blended: for the reel (reel.ts), which gives the steps itself. */
+  beat(t: number, seen: boolean): void { this.choreo.frame(t, this.last < 0 ? 0 : (t - this.last) / 1000, seen, true); this.last = t; }
+  /** As it stands, with what happened since it was asked last. */
+  taken(speed: number): StageFrame { return this.picture(speed, false, 0, this.heard(speed)); }
+  /** `each`: called after every step of the choreography. */
+  frame(t: number, speed: number, paused: boolean, dtWall: number, each?: () => void): StageFrame {
     const c = this.choreo;
     const dt = this.last < 0 ? 0 : Math.max(0, (t - this.last) / 1000);
     // after a jump of the clock men are put in their places; one small step more shows which of these places go along with a car
-    if (this.last < 0 || dt > 20) { c.frame(t - AFTER_JUMP, dt); c.frame(t, AFTER_JUMP / 1000); } else {
+    if (this.last < 0 || dt > 20) { c.frame(t - AFTER_JUMP, dt); c.frame(t, AFTER_JUMP / 1000); each?.(); } else {
       const n = this.finest > 0 ? Math.max(1, Math.min(MOST, Math.ceil(dt / this.finest - 1e-6)), Math.ceil(dt / COARSE)) : 1;
-      for (let i = 1; i <= n; i++) c.frame(t - (dt * 1000 * (n - i)) / n, dt / n, i === n);
+      for (let i = 1; i <= n; i++) { c.frame(t - (dt * 1000 * (n - i)) / n, dt / n, i === n); each?.(); }
     }
     this.last = t;
     return this.picture(speed, paused, dtWall, this.heard(speed));

@@ -13,7 +13,6 @@ import { setDetail } from "./core/detail";
 import { Visitor } from "./core/controls";
 import { Pipeline, makeSun, sunDirection, skin } from "./core/pipeline";
 import { clockAt, overlay } from "./core/overlay";
-import { Beats } from "./core/beat";
 import { WAY } from "./story/way";
 import { A, COLUMN_X, COLUMN_Z, columnBox, HALL, START, START_LOOK as LOOK, WAIT_NOTE, ZONE_NOTE } from "./core/plan";
 import { SPEEDS, YearSim } from "./core/simhost";
@@ -23,9 +22,11 @@ import { OPENING, Tour, untilDrop } from "./core/tour";
 import { FINEST, LAPSE, RIDE, Ride, Warp, type Scene } from "./core/ride";
 import { calm, numberOf } from "./men/timing";
 import { LOOKS_OF } from "./men/cast";
-import { Story, yearsOf } from "./story/story";
-import { BEATS, HEADING, HERO, LAST, SCENES } from "./story/scenes";
+import { Story, takesOf, yearsOf } from "./story/story";
+import { BEATS, HEADING, HERO, SCENES } from "./story/scenes";
 import { Walk } from "./story/walk";
+import { Cadence } from "./core/cadence";
+import { GiveWay } from "./story/giveway";
 import { Ahead } from "./core/ahead";
 import { Follow, Marks } from "./core/follow";
 import { later, takenSoon } from "./core/away";
@@ -379,7 +380,7 @@ const story = new Story(SCENES, {
   hold: () => { stagehand.hold(); pipe.pinned = true; }, reveal: (a) => stagehand.reveal(a, 0), release: () => stagehand.release(),
   place: (s, from) => {
     if (s.year !== year) applyYear(s.year);
-    const c = sims[s.year], at = c.origin + from * 1000; pipe.cut(); if (Math.abs(c.t - at) < 500) return;
+    const c = sims[s.year], at = c.origin + from * 1000; pipe.cut(); if (c.reel) return; if (Math.abs(c.t - at) < 500) return;
     skipping = (async () => { if (c.t > at) await c.load(() => undefined); await (capture ? c.seek(from, ...(s.plant.lead ?? LEAD)) : c.seekAway(from, ...(s.plant.lead ?? LEAD))); })().catch(() => undefined).then(() => { skipping = null; pipe.cut(); });
   },
   ready: () => door.told_,
@@ -388,12 +389,12 @@ const story = new Story(SCENES, {
   fast: (on) => { if (on !== hurried) { hurried = on; sign(on ? "time runs faster" : "", true); } },
   keep: () => { floorKept = pipe.store(); }, kept: () => floorKept, beside: bothYears,
   dark: (a) => { const c = pipe.renderer.domElement.style; c.transition = a ? "" : "opacity 1.6s"; c.opacity = a ? String(1 - a) : ""; },
-  over: (finished, inside, shot) => { const angle = camera.fov; visitor.led(null); visitor.steady = false; visitor.brisk = 1; stroll = null; pipe.shutter = 0; walked = visitor.moved; for (const y of ["1913", "1914"] as const) { sims[y].director.finest = 0; sims[y].hidden = false; sims[y].beats = null; } for (const y of ["1913", "1914"] as const) delete LOOKS_OF[y]; document.body.classList.remove("led", "story", "strolls"); hintOff(); resize(); pipe.release(); if (inside) { door.cast.stay(door.room!, shot!); mark(door.room!, false); leadRoom(door.room!, null); camera.fov = angle; wheel.widen(); document.body.classList.add("in-room"); roomHint(year); } if (finished) guide = new Guide(); /* the walk is his only now */ if (finished && capture) entered = true; if (finished && q.get("words") !== "0") words("", "The hall is yours now.", 6); },
+  over: (finished, inside, shot) => { const angle = camera.fov; visitor.led(null); visitor.steady = false; visitor.brisk = 1; stroll = null; pipe.shutter = 0; walked = visitor.moved; if (sims["1913"].reel || sims["1914"].reel) { stagehand.hold(); pipe.pinned = true; stagehand.reveal(0, 0); skipping = Promise.all([sims["1913"].unreel(), sims["1914"].unreel()]).catch(() => undefined).then(() => { for (const y of ["1913", "1914"] as const) sims[y].director.finest = 0; skipping = null; pipe.cut(); back = 0; }); } for (const y of ["1913", "1914"] as const) delete LOOKS_OF[y]; document.body.classList.remove("led", "story", "strolls"); hintOff(); resize(); if (inside) { door.cast.stay(door.room!, shot!); mark(door.room!, false); leadRoom(door.room!, null); camera.fov = angle; wheel.widen(); document.body.classList.add("in-room"); roomHint(year); } if (finished) guide = new Guide(); /* the walk is his only now */ if (finished && capture) entered = true; if (finished && q.get("words") !== "0") words("", "The hall is yours now.", 6); },
 });
 story.heroes = { "1913": HERO["1913"], "1914": HERO["1914"] };
 let stroll: Walk | null = null, hurried = false, walked = 0;
 /** Walking keys belong to the walk with the man; whoever still presses one while the eye goes up does not end the story with it. */
-const strolling = () => story.walks || (story.i > 0 && story.scenes[story.i - 1].camera === null);
+const strolling = () => story.walks || (story.running && story.scene.camera === null) /* his scene has begun, the one before still goes on over its first moment (D523) */ || (story.i > 0 && story.scenes[story.i - 1].camera === null);
 const hintOff = () => { $("hints").classList.remove("on"); hinted = null; };
 /** What the pictures of the story do not say themselves; behind "?". */
 const STORY_NOTE = "About the letter: the words of the wife are from a letter to Henry Ford of 23 January 1914, by the wife of a final assembler; The Henry Ford, Dearborn. Her name is not known, nor any answer. Her words are shortened, not changed. Our man is not her husband: that his work stands for her husband\u2019s, and that the man of 1913 and the man of 1914 are the same, is our telling. The chain first drew cars on 14 January 1914, on one line; the pictures of 1914 show April. Five dollars a day: announced on 5 January 1914, more than double the lowest wage before; not for everybody, and not at once (The Automobile, 8 January 1914, p. 156). Ten thousand men at the gate on the next morning: an estimate of the press (Garrett, Everybody\u2019s Magazine, April 1914, p. 464; Motor Age, 15 January 1914, p. 34). About the magnet wheels: that hands pushed them along a slide in 1913 and a chain drew them in 1914 is said by Arnold and Faurote, 1915, pp. 111 and 112. The slide dates from spring 1913; its chain came weeks after the one for the cars. Where this line stood, how the men move their hands, how far apart the wheels lie on the chain and the light round one of them are ours. About the lines: those on the floor are where the men walk in the simulation, drawn as light after the Gilbreths' motion photographs of 1913; ways between the work are estimates. Both pictures from above cover the same length of time, stand beside each other later (the floor of 1913 as it was kept, with its lines drawn anew) and show only the men who build the cars. The men of 1913 who bring the parts with hand trucks are in the hall but have no line, for in 1914 the simulation has no such men; what the builders of either year fetch themselves is drawn. That the chain sets the pace, hurrying the slow men and holding back the quick ones, is said by Arnold and Faurote, Ford Methods and the Ford Shops, 1915, p. 95. How a finished car leaves the hall is reconstructed: the man who walks it off the chain and drives it out, the order of the cars, the door and the light behind it.";
@@ -403,7 +404,7 @@ async function readyWays(): Promise<void> { for (let k = 0; k < 2 * A.perRow; k+
 /** Brings the plants to the beginnings of their first scenes, so that nothing is waited for on the way. */
 async function readyStory(): Promise<void> {
   for (const y of yearsOf(SCENES)) { LOOKS_OF[y] = { [numberOf(HERO[y])]: HERO.looks }; sims[y].director.guest = null; }
-  await Promise.all([...(capture ? [] : [readyWays()]), ...yearsOf(SCENES).map(async (y) => { const s = sims[y], { from, lead } = SCENES.find((q) => q.year === y && !q.room)!.plant as { from: number; lead?: [number, number] }; if (!s.ready || s.t > s.origin + from * 1000 + 1) await s.load(() => undefined); s.renew(); s.director.finest = FINEST; return capture ? s.seek(from, ...(lead ?? LEAD)) : s.seekAway(from, ...(lead ?? LEAD)); })]);
+  await Promise.all([...(capture ? [] : [readyWays()]), ...yearsOf(SCENES).map(async (y) => { const s = sims[y], { from, lead } = SCENES.find((q) => q.year === y && !q.room)!.plant as { from: number; lead?: [number, number] }; if (!s.ready || s.t > s.origin + from * 1000 + 1) await s.load(() => undefined); s.renew(); s.director.finest = FINEST; await s.seekAway(from, ...(lead ?? LEAD)); s.film(takesOf(SCENES, y, s.origin, y === "1913" ? BEATS : null)); if (y === story.scenes[0].year) await s.reel!.ahead(6); })]);
   applyYear(SCENES[0].year);
 }
 function tellStory(): void {
@@ -414,7 +415,7 @@ function tellStory(): void {
 const standing = (y: Year): StageFrame => sims[y].director.picture(1, false, 0.001);
 /** The room of the magnet wheels is made ready for the story (door.ts, forStory). What must be drawn for it is drawn while the picture stands still anyway: behind the title, or in the empty hall just before the room is shown (D449). */
 const warmth: number[] = [];
-const roomForStory = (): Promise<void> => door.forStory(async (pieces) => {
+const roomForStory = (): Promise<void> => !SCENES.some((x) => x.room) ? Promise.resolve() /* a story that does not go there need not carry the work of it (D522) */ : door.forStory(async (pieces) => {
   const next = () => new Promise((ok) => requestAnimationFrame(ok)); let held = false;
   for (const work of pieces) {
     while (!capture && entered && story.standing < (held ? 0.1 : 0.9)) { if (held) { stagehand.release(); held = false; } if (!story.running || story.inRoom) throw null; await next(); }
@@ -430,11 +431,17 @@ function strolls(): void {
   stroll = on ? new Walk(START.eye, COLUMN_X.flatMap((_, i) => COLUMN_Z.map((z) => columnBox(i, z).bare ?? columnBox(i, z))), WAY) : null; visitor.steady = !on; visitor.brisk = on ? 1.5 : 1; overlay.you = null; document.body.classList.toggle("strolls", on); if (on) visitor.set(WAY[0][1], START.eye, WAY[0][2], ...HEADING);
   if (on && KEYS) { $("hints").innerHTML = HINTS.walk; $("hints").classList.add("on"); } else hintOff();
 }
-/** The plant is still on its way through what is passed over unseen: the picture before stands until it has arrived, or he would be led after a man who is not there yet. */
-const lags = (dt: number): boolean => story.unseen && story.s + dt >= story.scene.unseen! && sims[year].t < sims[year].origin + story.plant * 1000 - 400;
+/** The worker has not yet played the plant so far (reel.ts): the story waits for it, or he would be led after a man who is not there yet. */
+const lags = (dt: number): boolean => { const n = story.soon(dt), s = n && sims[n.year]; return !!s?.reel && !s.reel.has(s.origin + n!.plant * 1000); };
+const giveWay = new GiveWay();
+/** The story's picture of the plant, played ahead (reel.ts); men go round a visitor who walks by himself. */
+const told = (dt: number, speed: number): StageFrame => { const s = sims[year], f = s.told(s.origin + story.plant * 1000, speed, paused, dt); return { ...f, men: giveWay.step(f.men, stroll?.met ? visitor : null, paused ? 0 : dt) }; };
+/** Seconds since the story was left: the hall that is his now comes through the last picture of it (the plant is a moment farther on, D522). */
+let back = -1; const HANDED = 0.4;
 /** Everything that goes on beside the plant's clock; before the frame is made. */
 function beside(dt: number): void {
-  if (story.running) { change.advance(dt); if (paused) { pipe.shutter = 0; return; } if (!lags(dt)) story.advance(dt); wordsTick(dt); strolls(); pipe.shutter = 0; for (const y of ["1913", "1914"] as const) if (sims[y].ready) { sims[y].director.guest = story.walks && y === year && stroll?.met ? visitor : null; if (y === "1913" && story.running && story.i <= LAST && !skipping && !sims[y].beats && sims[y].t < sims[y].origin + BEATS[BEATS.length - 1].to * 1000 - 50) sims[y].beats = new Beats(BEATS, sims[y].origin); sims[y].director.finest = story.running ? story.finest : 0; sims[y].hidden = y === year && story.unseen; } if (story.running) return; }
+  if (story.running) { change.advance(dt); if (paused) { pipe.shutter = 0; return; } if (!lags(dt)) story.advance(dt); wordsTick(dt); strolls(); pipe.shutter = 0; for (const y of ["1913", "1914"] as const) if (sims[y].ready) if (!sims[y].reel) sims[y].director.finest = story.running ? story.finest : 0; if (story.running) return; }
+  if (back >= 0) { back += dt; if (back < HANDED) stagehand.reveal(back / HANDED, 0); else { back = -1; stagehand.release(); } }
   if (tour.running) visitor.led(tour.advance(dt, lastFrame));
   change.advance(dt);
   if (ride.running && !capture) next.prepare(year, ride.next && { ...ride.next, at: ride.foothold(ride.next.from) }, FINEST);
@@ -513,6 +520,7 @@ function show(f: StageFrame, dt: number, still = false): void {
   if (!still) visitor.update(dt, camera, blockers(), entered && !visitor.fly && !follow.leading && visitor.y < 2.2 ? points(f, visitor) : []); // first, or the modules choose what is in view for where he looked a frame ago
   const eye = camera.position, bare = !ride.running && f.men.some((m) => tooNear(m, f, eye)) ? { ...f, men: f.men.filter((m) => !tooNear(m, f, eye)) } : f; // nobody is seen from inside (F162), nor by a camera that stands still or flies (D385)
   const slack = ride.slack, now = story.running ? story.view(bare) : change.view(bare, visitor.z, visitor.x), seen = slack === undefined ? now : { ...now, slack }, below = story.below(bare), held = story.still(seen);
+  if (story.running && !story.inRoom && sims[year].reel) { const l = sims[year].reel!.passed(), m = modules.find((x) => x.id === "trace"); if (l.length && m && !broken.has(m)) for (const g of l) m.update(story.ways(g, story.view(g))); }
   for (const m of modules) {
     if (broken.has(m)) continue;
     const stands = held && (m.id === "men" || m.id === "cars") ? held : null; if (stands?.done) continue;
@@ -531,11 +539,11 @@ function show(f: StageFrame, dt: number, still = false): void {
 const pace = (): number => (follow.rate > 1 ? follow.rate : SPEEDS[speedI] * ahead);
 /** Speed that brings the plant's clock to where the ride has it. */
 const ridden = (dt: number) => Math.max(story.running ? 1e-4 : 0.02, (sims[year].origin + (story.running ? story.plant : ride.plant) * 1000 - sims[year].t) / 1000 / Math.max(dt, 1e-3));
-let last = 0, waited = 0;
+let last = 0, waited = 0; const cadence = new Cadence();
 const cpu: number[] = [];
 function loop(now: number): void {
-  const real = Math.min(0.25, last ? (now - last) / 1000 : 0.016), dt = Math.min(0.1, real); // the plant's clock stays right down to 4 frames a second
-  last = now;
+  const since = last ? (now - last) / 1000 : 0.016, due = !story.running || skipping || paused ? (cadence.forget(), since) : cadence.due(since); last = now; if (due === null) return; // even steps in the story (cadence.ts)
+  const real = Math.min(0.25, due), dt = Math.min(0.1, real); // the plant's clock stays right down to 4 frames a second
   if (!running || skipping) return;
   if (telling && !entered && ready) { if (++waited % 30 === 0) pipe.render(0, true); return; } // the hall stands behind the title; it is drawn twice a second all the same, or the GPU's driver puts its textures away and the first picture of the story stands until they are back (D429)
   const t0 = performance.now();
@@ -545,8 +553,8 @@ function loop(now: number): void {
   beside(dt);
   if (skipping) return;
   if (door.inside) { if (story.running) showTold(dt); else showRoom(dt); cpu.push(performance.now() - t0); if (cpu.length > 120) cpu.shift(); return steady(dt); }
-  hints(dt);
-  show(sims[year].tick(real, ride.running || story.running ? ridden(real) : pace() * change.pace, paused), dt);
+  hints(dt); if (story.running && sims[year].reel && !sims[year].reel!.begun) return;
+  show(story.running && sims[year].reel ? told(real, Math.max(1e-4, story.rate)) : sims[year].tick(real, ride.running || story.running ? ridden(real) : pace() * change.pace, paused), dt);
   cpu.push(performance.now() - t0);
   if (cpu.length > 120) cpu.shift();
   steady(dt);
@@ -569,7 +577,7 @@ function steady(dt: number): void {
     void pipe.passes().then((r) => { const l = r.slice(1); if (told && l.length) { governor.forget(); governor.note = ""; judged.judging = true; } l.forEach((x) => governor.measured(x.frame, (x.bloom ?? 0) + (x["curve and lens"] ?? 0))); }).catch(() => undefined).finally(() => (timing = false));
   }
   if (told && pipe.full && !judged.judging) return;
-  if (governor.frame({ dt, busy: cpu[cpu.length - 1] / 1000 })) quality();
+  if (governor.frame({ dt: story.running ? dt / cadence.steps : dt, busy: cpu[cpu.length - 1] / 1000 })) quality();
   if (governor.note) judged.judging = false;
 }
 function quality(): void {
@@ -755,6 +763,7 @@ function captureApi(): void {
       beside(dtMs / 1000);
       await skipping;
       if (door.inside) { (pipe.renderer as unknown as { _nodes: { nodeFrame: { update(): void } } })._nodes.nodeFrame.update(); return story.running ? showTold(dtMs / 1000) : showRoom(dtMs / 1000); }
+      if (story.running && sims[year].reel) { const s = sims[year], t = s.origin + story.plant * 1000; await s.reel!.until(t); (pipe.renderer as unknown as { _nodes: { nodeFrame: { update(): void } } })._nodes.nodeFrame.update(); return show(told(dtMs / 1000, Math.max(0.02, story.rate)), dtMs / 1000, false); }
       if (ride.running || story.running) {
         const s = sims[year], to = s.origin + (story.running ? story.plant : ride.plant) * 1000;
         const f = await s.stepTo(Math.max(s.t + 0.01, to), Math.max(0.02, story.running ? story.rate : ride.rate * change.pace), dtMs / 1000);
@@ -814,7 +823,7 @@ function captureApi(): void {
   room: door.inside ? { t: door.room!.t[year], moves: door.moves, pace: door.pace, wheel: wheel.on ? wheel.s : null, shot: wheel.on ? wheel.shot : story.running ? story.scene.room ?? null : null, fov: camera.fov } : null, warmth, cast: door.cast.done, told: door.told_, year, entered, paused, speed: SPEEDS[speedI] * ahead, t: sims[year].ready ? sims[year].t - sims[year].origin : 0, now: performance.now(), frame: frameNo, fly: visitor.fly, tour: tour.t, ride: ride.running ? { t: ride.t, plant: ride.plant, rate: ride.rate } : null, story: story.running ? { t: story.t, s: story.s, scene: story.scene.id, plant: story.plant, rate: story.rate, change: change.running } : null, hint: hinted, map: map.open ? { sheet: map.sheet } : null, trace: { on: overlay.on, shown: overlay.shown, drawn: overlay.drawn },
   hero: story.running ? lastFrame?.men.filter((m) => m.id === story.hero).map((m) => [m.x.toFixed(1), m.z.toFixed(1), m.y.toFixed(1)].join(" "))[0] : undefined,
   x: visitor.x, y: visitor.y, z: visitor.z, yaw: visitor.yaw, cpu: cpu.length ? cpu.reduce((a, b) => a + b, 0) / cpu.length : 0,
-  men: lastFrame?.men.slice(0, 40).map((m) => [m.x, m.z]) ?? [], backend: pipe.backend, gaps, info: pipe.info, governor: { level: governor.level - START_LEVEL, note: governor.note, scale: pipe.scale, settled: pipe.settled }, change: change.time, ahead: next.log,
+  men: lastFrame?.men.slice(0, 40).map((m) => [m.x, m.z]) ?? [], backend: pipe.backend, gaps, info: pipe.info, governor: { level: governor.level - START_LEVEL, note: governor.note, scale: pipe.scale, settled: pipe.settled, steps: cadence.steps }, change: change.time, ahead: next.log,
   follow: { own: follow.own, unit: follow.own[year], need: follow.need, mode: follow.mode, rate: follow.rate, step: follow.step, offer: follow.offer, words: follow.words(), hands: lastFrame?.men.filter((m) => m.handling?.carId === follow.own[year]).map((m) => ({ part: m.handling!.part, phase: m.handling!.phase, u: m.handling!.u })) ?? [] },
 });
 

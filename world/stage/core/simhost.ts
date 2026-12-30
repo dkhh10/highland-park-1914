@@ -8,6 +8,7 @@ import { freeze, thaw, type SeekAway, type Sought, type Wanted } from "./away";
 import type { Beats } from "./beat";
 import { Director, STAGE_EVENTS } from "./director";
 import { ofRecord } from "./record";
+import { Reel, type Film, type Plate, type Takes, type Word } from "./reel";
 
 const scenarios = import.meta.glob(["../../../sim/scenarios/slice2/chassis_A_sep1913.json", "../../../sim/scenarios/slice2/chassis_B.json"], { eager: true, import: "default" }) as Record<string, { id: string; paramTables: string[] }>;
 const tables = import.meta.glob("../../../sim/params/*.json", { eager: true, import: "default" }) as Record<string, ParamTable>;
@@ -44,7 +45,7 @@ export class YearSim {
   private readonly waiting = new Map<number, (r: Sought) => void>();
 
   constructor(readonly year: Year, private readonly seed = 1, private readonly worker: WorkerLike = spawnPlant(`sim-${year}`)) {
-    worker.addEventListener("message", ({ data }) => { const r = data as Sought; if (r.stage === "sought") { this.waiting.get(r.id)?.(r); this.waiting.delete(r.id); } });
+    worker.addEventListener("message", ({ data }) => { const r = data as Sought | Plate; if (r.stage === "plate") this.reel?.add(r); else if (r.stage === "sought") { this.waiting.get(r.id)?.(r); this.waiting.delete(r.id); } });
     this.client = new SimClient(worker);
     this.client.onEvents((e) => { for (const x of e) this.events.push(x); });
   }
@@ -101,6 +102,15 @@ export class YearSim {
     let n = 0; for (let t = was; (t = b.after(t, "step")) <= this.t + 0.01;) n++;
     const t0 = performance.now(), f = this.onBeats(b, speed, paused, dtWall); if (n > 1) this.cost += ((performance.now() - t0) / n - this.cost) * 0.3; return f;
   }
+
+  /** The story's plant plays ahead in its worker (reel.ts); while it does the page moves nobody itself. */
+  reel: Reel | null = null;
+  /** From where the last seek of this plant has left it. */
+  film(t: Takes): void { this.states = []; this.beats = null; this.reel = new Reel(t, (second) => this.worker.postMessage({ stage: "told", second } satisfies Word)); this.worker.postMessage({ stage: "reel", id: ++this.asked, year: this.year, ...t } satisfies Film); }
+  /** The story's picture at this moment of the plant (ms). */
+  told(t: number, speed: number, paused: boolean, dtWall: number): StageFrame { this.t = Math.max(this.t, Math.min(t, this.reel!.head)); return this.reel!.at(this.t, this.year, speed, paused, dtWall); }
+  /** The plant is the page's own again, as far as the worker has played it. */
+  async unreel(): Promise<void> { if (!this.reel) return; this.reel = null; const id = ++this.asked; this.taken(await new Promise<Sought>((ok) => { this.waiting.set(id, ok); this.worker.postMessage({ stage: "cut", id } satisfies Word); })); }
 
   private params: ParamTable[] = [];
   /** Everybody forgets where he went before; for a seek after which the men must walk as they always do. */
@@ -212,6 +222,9 @@ export class YearSim {
     while (this.busy) await new Promise((ok) => setTimeout(ok, 2)); // the live clock's last request is still on its way
     this.states = []; const id = ++this.asked, ask: SeekAway = { stage: "seek", id, year: this.year, origin: this.origin, ...how, trucks: "truckNo" in this.director.choreo ? this.director.choreo.truckNo : 0, guest: ((g: { x: number; z: number; guided?: boolean } | null) => g && { x: g.x, z: g.z, guided: g.guided })(this.director.choreo.guest) };
     const r = await new Promise<Sought>((ok) => { this.waiting.set(id, ok); this.worker.postMessage(ask); });
+    return this.taken(r);
+  }
+  private taken(r: Sought): number | null {
     if ("error" in r) throw new Error(r.error);
     const was = this.director;
     this.director = thaw(r.state); this.director.finest = was.finest; this.director.guest = was.choreo.guest;

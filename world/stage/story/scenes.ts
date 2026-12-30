@@ -111,9 +111,9 @@ const answer: Scene = {
 };
 /** Row 10. The next car, and the visitor stands on it: the chain carries him to the man, who fetches a wheel, lifts it on, runs its nut down and goes: the whole job, to its end (D478). He comes to him from behind the steering wheel, as one who sits in the car, and the eye stays steady (D482). */
 const ride: Scene = {
-  id: "ride", year: "1914", seconds: 8.8, even: true, low: true,
-  plant: { pace: [...passed(upTo(657.6, hall, floor, fit, answer)), ...stretches([[2.1, 38.4], [1.5, 11.6], 2.7, [1.3, 6.4], 0.8], HID, 0.4).slice(1)] }, unseen: HID, dissolve: 0.6,
-  camera: aboard(657, [[0, 247.15, 1.7, 0.7, 246.75, 1.0, -131.4, 50], [3.2, 247.15, 1.7, 0.7, 246.75, 1.0, -131.4, 50], [4.6, 247.15, 1.7, 0.4, 246.8, 0.98, -131.8, 50], [7.2, 247.15, 1.7, 0.4, 246.8, 0.98, -131.85, 50], [8.2, 247.15, 1.7, 0.4, 246.65, 1.25, -131.9, 52], [8.8, 247.15, 1.7, 0.4, 246.6, 1.3, -131.9, 52]]),
+  id: "ride", year: "1914", seconds: 10.2, even: true, low: true,
+  plant: { pace: [...passed(upTo(657.6, hall, floor, fit, answer)), ...stretches([[2.1, 38.4], [1.5, 11.6], 3.7, [0.6, 2.8], 1.9], HID, 0.3).slice(1)] }, unseen: HID, dissolve: 0.6,
+  camera: aboard(657, [[0, 247.15, 1.7, 0.7, 246.75, 1.0, -131.4, 50], [3.2, 247.15, 1.7, 0.7, 246.75, 1.0, -131.4, 50], [4.6, 247.15, 1.7, 0.4, 246.8, 0.98, -131.8, 50], [5.8, 247.15, 1.7, 0.4, 246.8, 0.98, -131.8, 50], [6.8, 247.15, 1.7, 0.4, 246.85, 0.86, -131.8, 40], [9.4, 247.15, 1.7, 0.4, 246.85, 0.86, -131.85, 40], [10.2, 247.15, 1.7, 0.4, 246.65, 1.2, -131.9, 50]]),
   words: [{ at: 0.5, big: "", small: "So why won\u2019t he eat his supper?", secs: 4.2 }],
 };
 /** Row 11. The visitor has gone; the next car comes, and the next, and the next. One eye that does not move, the same man, the same move, each picture of exactly the same length and begun at the same moment of his work: that is the beat (D502). Seconds of the plant at which he lifts the front wheel on the next three cars of his line. */
@@ -131,19 +131,19 @@ const pace: Scene = {
   camera: [[0, 248.6, 1.8, -145.4, 246.75, 1.2, -142.6, 46]],
   words: [{ at: 0.4, big: "", small: "Now the chain sets the pace.", secs: 3.7 }, { at: 4.3, big: "", small: "\u201cThe chain system you have is a slave driver.\u201d", secs: 3.6, as: "quote" }],
 };
-/** Row 13. Three finished cars are driven out into the light, one after the other. The man who walks a car off the chain is not shown (D456). */
+/** Row 13. One finished car turns before the eye and is driven out into the light. From the side of the door and not from the line on which all of them drive, or each goes into the one before it for the eye (D491, D507). The man who walks a car off the chain is not shown (D456). */
 const LINE = [hall, floor, fit, answer, ride, away, next, more] as const;
 const out: Scene = {
   id: "out", year: "1914", seconds: 10.2,
-  plant: { pace: passed(upTo(1246.4, ...LINE, pace)) }, unseen: HID, dissolve: 0.7,
-  camera: [[0, 236.8, 1.5, -187.4, 249.5, 1.5, -186.9, 42], [10.2, 238.4, 1.6, -187.2, 249.5, 1.5, -186.9, 46]],
+  plant: { pace: passed(upTo(1255.2, ...LINE, pace)) }, unseen: HID, dissolve: 0.7,
+  camera: [[0, 240.75, 1.5, -181.25, 249.5, 1.4, -185, 46], [10.2, 241.4, 1.6, -181.3, 249.5, 1.4, -185.2, 48]],
   words: [{ at: 0.5, big: "$5 a day", small: "More than double the lowest pay. January 1914.", secs: 5.2 }, { at: 5.8, big: "", small: "Next morning: ten thousand men at the gate.", secs: 4 }],
 };
-/** Rows 14 and 15. The last of them, from nearer. It goes out into the light, and the picture goes dark while the wife has the last word; then where her words are from. */
+/** Rows 14 and 15. And another, two minutes of the plant later, the same way from nearer. The last 18 s that pass unseen go slower, or a page with ten pictures a second finds the door empty (D491). It goes out into the light, and the picture goes dark while the wife has the last word; then where her words are from. */
 const last: Scene = {
   id: "last", year: "1914", seconds: 12.4,
-  plant: { pace: passed(upTo(1257.2, ...LINE, pace, out)) }, unseen: HID, dissolve: 0.5, dark: { at: 4.9, over: 2 },
-  camera: [[0, 240.4, 1.25, -187.5, 251.5, 1.2, -186.9, 40], [7, 241, 1.3, -187.4, 251.5, 1.2, -186.9, 40]],
+  plant: { pace: stretches([[0.3, upTo(1380.4, ...LINE, pace, out) - 18], [0.5, 18]], 0, 0.1) }, unseen: 0.8, dissolve: 0.5, dark: { at: 4.9, over: 2 },
+  camera: [[0, 241.6, 1.25, -182, 250.5, 1.2, -185.6, 40], [7, 242, 1.3, -182.1, 250.5, 1.2, -185.6, 40]],
   words: [
     { at: 1.3, big: "", small: "\u201cThat $5 a day is a blessing, a bigger one than you know.", secs: 4.3, as: "quote" },
     { at: 5.6, big: "", small: "But oh, they earn it.\u201d", secs: 2.6, as: "quote" },
