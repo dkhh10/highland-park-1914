@@ -29,7 +29,7 @@ export class Gate {
     uBefore.value = this.last >= 0 && Math.abs(s - this.last) < 0.25 ? this.last + START : s + START; uTime.value = s + START; this.last = s; const q = THREE.MathUtils.smoothstep(s, LIFT.from, LIFT.by); uMist.value = MIST[0] * (MIST[1] / MIST[0]) ** q; const e = along(EYES[this.view], s), v = [e[0] + FAR_EAST, e[1], e[2]], to = [e[3] + FAR_EAST, e[4], e[5]]; return { at: towards(v, to), fov: fitted(e[6], aspect) };
   }
   hide(): void { this.last = -1; }
-  dispose(): void { const seen = new Set<{ dispose(): void }>(); this.scene.traverse((o) => { const m = o as THREE.Mesh; if (m.geometry) seen.add(m.geometry); if (m.material) seen.add(m.material as THREE.Material); }); this.men.skin?.dispose(); for (const q of seen) q.dispose(); this.scene.clear(); }
+  dispose(): void { const seen = new Set<{ dispose(): void }>(); this.scene.traverse((o) => { const m = o as THREE.Mesh; if (m.geometry) seen.add(m.geometry); if (m.material) seen.add(m.material as THREE.Material); }); this.men.skin?.dispose(); for (const t of this.men.maps) t.dispose(); for (const q of seen) q.dispose(); this.scene.clear(); }
 }
 /** The men have stood here since three o'clock: their movements are under way at second 0. */
 const START = 40;

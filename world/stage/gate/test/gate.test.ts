@@ -3,7 +3,7 @@ import { crowd } from "../men";
 import { COUNT, CROWD, EYES, SECONDS } from "../place";
 
 describe("the men at the gate", () => {
-  const men = crowd("faces", 10);
+  const men = crowd("rail", 10);
   it("are as many as the narrator says, behind the gate and between the wall and the houses", () => {
     expect(men.length).toBe(COUNT);
     for (const m of men) { expect(m.x).toBeGreaterThan(CROWD.x0 - 0.3); expect(m.x).toBeLessThan(CROWD.x1 + 40); expect(m.z).toBeGreaterThan(CROWD.z0 - 0.3); expect(m.z).toBeLessThan(CROWD.z1 + 0.6); }

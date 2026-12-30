@@ -3,11 +3,13 @@ import * as THREE from "three/webgpu";
 import * as TSL from "three/tsl";
 import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
 import { gateLamps, lit, mist, noise, SNOW, uBefore, uTime } from "./light";
-import { COUNT, CROWD, EYES, FAR_EAST, GATE, type View } from "./place";
+import { moved, turned } from "./moves";
+import { maps, nearMaterial, type NearHead } from "./near";
+import { COUNT, CROWD, EYES, FAR_EAST, FIRST, GATE, type View } from "./place";
 type N = any;
-const { Fn, attribute, varying, float, vec2, vec3, vec4, uint, mix, sin, cos, smoothstep, texture, hash, positionWorld, positionPrevious, cameraPosition, modelViewProjection } = TSL as any;
+const { Fn, attribute, varying, float, vec2, vec3, vec4, uint, mix, smoothstep, texture, hash, positionWorld, positionPrevious, cameraPosition, modelViewProjection } = TSL as any;
 interface Head { scale: number; nv: number; ni: number; men: { name: string; layer: number; neck: [number, number, number]; low: number; lods: [v: number, nv: number, i: number, ni: number][] }[]; blocks: [number, number, number, number, string][] }
-export interface Man { x: number; z: number; turn: number; size: number; kind: number; seed: number; lod: number; far: number }
+export interface Man { x: number; z: number; turn: number; size: number; kind: number; seed: number; lod: number; far: number; /** One of the men before the eye (near.json), else -1. */ first: number }
 
 const rand = (a: number): number => { let t = (a * 0x6d2b79f5) | 0; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 /** Finest level up to so many metres from the eye. */
@@ -21,14 +23,20 @@ export function crowd(view: View, kinds: number): Man[] {
     const g = gap(Math.min(1, (x - CROWD.x0) / L), k), n = Math.floor(W / g);
     for (let i = 0; i < n && left > 0; i++, left--) {
       const s = row * 977 + i + 1, r = (q: number): number => rand(s * 8 + q), X = x + (r(0) - 0.5) * g * 0.62, Z = CROWD.z0 + (i + 0.5 + (row % 2) * 0.5 - 0.25 + (r(1) - 0.5) * 0.62) * (W / n), look = r(2), turn = -Math.PI / 2 + (look < 0.72 ? (r(3) - 0.5) * 0.7 : look < 0.93 ? (r(3) - 0.5) * 2.4 : (r(3) - 0.5) * 6) + Math.atan2(Z - 10, 40 + X) * -0.6, far = Math.min(...E.map((e) => Math.hypot(X - e[0], 1.5 - e[1], Z - e[2])));
-      let lod = 0; while (lod < 3 && far > LOD[lod]) lod++; out.push({ x: X, z: Z, turn, size: 0.93 + 0.12 * r(4) + 0.03 * (r(5) - 0.5), kind: Math.floor(r(6) * kinds) % kinds, seed: r(7), lod, far });
+      let lod = 0; while (lod < 3 && far > LOD[lod]) lod++; out.push({ x: X, z: Z, turn, size: 0.93 + 0.12 * r(4) + 0.03 * (r(5) - 0.5), kind: Math.floor(r(6) * kinds) % kinds, seed: r(7), lod, far, first: -1 });
     }
     x += g * 0.93; row++;
   }
-  if (view === "among") for (const m of out) { const d = Math.hypot(m.x - 3.2, m.z - 9.6); if (d < 1.5 && m.x < 4.6) { m.x = 3.2 + (m.x - 3.2) * 1; m.z += m.z < 9.6 ? -(1.2 - d * .5) : 1.2 - d * .5; } }
+  if (view === "rail") seat(out);
   // nobody has his twin beside him
   const near = out.filter((m) => m.far < 24); for (let i = 1; i < near.length; i++) for (let tries = 0; tries < kinds; tries++) { if (!near.slice(Math.max(0, i - 40), i).some((q) => q.kind === near[i].kind && Math.hypot(q.x - near[i].x, q.z - near[i].z) < 1.25)) break; near[i].kind = (near[i].kind + 1) % kinds; }
   return out;
+}
+
+/** The first rows before the eye: each place of FIRST is taken by the man of the crowd who stands nearest to it, so that they remain as many as they are. Nobody else stands in them. */
+function seat(out: Man[]): void {
+  const taken = new Set<Man>(); FIRST.forEach(([k, x, z, turn, size], i) => { let best: Man | null = null, b = 1e9; for (const m of out) { if (m.x > 6 || taken.has(m)) continue; const d = Math.hypot(m.x - x, m.z - z); if (d < b) { b = d; best = m; } } taken.add(best!); Object.assign(best!, { x, z, turn: -Math.PI / 2 + turn, size, first: k, seed: rand(9100 + i * 7) }); });
+  const firm = [...taken]; for (let n = 0; n < 30; n++) for (const m of out) if (m.x < 5 && !taken.has(m)) { for (const f of firm) { const dx = m.x - f.x, dz = m.z - f.z, d = Math.hypot(dx, dz) || 1e-3; if (d < 0.46) { m.x += (dx / d) * (0.47 - d); m.z += (dz / d) * (0.47 - d); } } if (m.x < CROWD.x0) m.x = CROWD.x0; }
 }
 
 async function heads(url: (p: string) => string, layers: number[]): Promise<THREE.DataArrayTexture> {
@@ -37,44 +45,45 @@ async function heads(url: (p: string) => string, layers: number[]): Promise<THRE
   const t = new THREE.DataArrayTexture(data, w, h, layers.length); t.colorSpace = THREE.SRGBColorSpace; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.anisotropy = 4; t.needsUpdate = true; return t;
 }
 
-/** How a man moves at a time: shifts his weight, stamps his feet against the cold, turns his head. */
-const moved = (p: N, t: N, who: N, neck: N): N => {
-  const seed = who.w, a = (k: number): N => seed.mul(k).fract(), q = p.toVar(), wave = (k: number, slow: number): N => sin(t.mul(a(k).mul(.5).add(.75)).mul(slow).add(a(k + 7.3).mul(6.283)));
-  // the head: from one side to the other with rests between, a little down
-  const yaw = wave(13.7, .9).mul(1.6).clamp(-1, 1).mul(a(31.1).mul(.42).add(.08)).add(a(17.9).sub(.5).mul(.5)), on = smoothstep(neck.y.sub(.03), neck.y.add(.045), q.y), c = cos(yaw.mul(on)), s = sin(yaw.mul(on)), d = q.xz.sub(neck.xz);
-  q.x.assign(neck.x.add(d.x.mul(c)).add(d.y.mul(s))); q.z.assign(neck.z.add(d.y.mul(c)).sub(d.x.mul(s))); q.y.subAssign(on.mul(q.z.sub(neck.z)).mul(a(23.3).mul(.34).sub(.20)));
-  // four in ten stamp: one foot, then the other, and the whole man goes with it
-  const stamps = smoothstep(.60, .62, a(41.7)), beat = t.mul(a(5.9).mul(.5).add(1.0)).add(a(9.1).mul(7)), foot = (k: number): N => { const f = beat.mul(.5).add(k).fract(); return smoothstep(0, .16, f).mul(smoothstep(.40, .24, f)); }, L = foot(0), R = foot(.5), low = smoothstep(.62, .12, q.y), left = smoothstep(-.03, .03, q.x);
-  q.y.addAssign(low.mul(mix(R, L, left)).mul(.085).mul(stamps)); q.z.addAssign(low.mul(smoothstep(.05, .45, q.y)).mul(mix(R, L, left)).mul(.05).mul(stamps));
-  const over = L.sub(R).mul(stamps).mul(-.022).add(wave(3.1, 1.3).mul(.011)), h = q.y; q.x.addAssign(over.mul(h)); q.z.addAssign(wave(7.7, 1.0).mul(.008).mul(h)); q.y.addAssign(smoothstep(.5, 1.0, h).mul(L.add(R).mul(stamps).mul(.014).add(wave(19.3, 2.1).mul(.0025))));
-  return q;
-};
 /** Coats, hats and scarves of the time: black, navy, brown and grey wool, few light ones (linear; estimates). */
 const WOOL = [[.021, .021, .024], [.030, .029, .031], [.026, .031, .044], [.052, .040, .030], [.066, .062, .058], [.040, .033, .027], [.085, .074, .058], [.034, .038, .036]], FELT = [[.022, .021, .022], [.052, .045, .036], [.034, .031, .030], [.080, .070, .056], [.040, .036, .040], [.10, .092, .080]];
 
 export class Men {
-  readonly group = new THREE.Group(); triangles = 0; skin: THREE.Texture | null = null;
+  readonly group = new THREE.Group(); triangles = 0; skin: THREE.DataArrayTexture | null = null; maps: THREE.DataArrayTexture[] = [];
   private constructor(readonly list: Man[], readonly mouths: Float32Array) {}
   static async load(url: (p: string) => string, view: View): Promise<Men> {
-    const r = await fetch(url("stage/gate/men.bin")); if (!r.ok) throw new Error("gate: no men"); const buf = await r.arrayBuffer(); await MeshoptDecoder.ready; const n = new DataView(buf).getUint32(0, true), h = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, n))) as Head, part = (b: Head["blocks"][number]): Uint8Array => { const o = new Uint8Array(b[2] * b[3]); (MeshoptDecoder as any).decodeGltfBuffer(o, b[2], b[3], new Uint8Array(buf, 4 + n + b[0], b[1]), b[4]); return o; };
+    const get = async (f: string): Promise<ArrayBuffer> => { const r = await fetch(url(`stage/gate/${f}`)); if (!r.ok) throw new Error(`gate: no ${f}`); return r.arrayBuffer(); }, [buf, buf2] = await Promise.all([get("men.bin"), get("near.bin"), MeshoptDecoder.ready]), [h, part] = opened<Head>(buf), h2 = opened<Head>(buf2)[0];
     const pos = new Int16Array(h.nv * 4), nrm = new Int8Array(h.nv * 4), uv = new Uint16Array(h.nv * 2), mat = new Uint8Array(h.nv * 4), idx = new Uint32Array(h.ni); let k = 0;
     for (const m of h.men) for (const [v0, , i0] of m.lods) { const v = part(h.blocks[k++]), i = new Uint32Array(part(h.blocks[k++]).buffer), s = new Int16Array(v.buffer), u = new Uint16Array(v.buffer), b = new Int8Array(v.buffer); for (let q = 0; q < v.length / 20; q++) { const o = v0 + q; for (let e = 0; e < 3; e++) pos[o * 4 + e] = s[q * 10 + e]; for (let e = 0; e < 4; e++) nrm[o * 4 + e] = b[q * 20 + 8 + e]; uv[o * 2] = u[q * 10 + 6]; uv[o * 2 + 1] = u[q * 10 + 7]; mat[o * 4] = v[q * 20 + 16]; } for (let q = 0; q < i.length; q++) idx[i0 + q] = i[q] + v0; }
     const A = { aPos: new THREE.BufferAttribute(pos, 4, true), aNrm: new THREE.BufferAttribute(nrm, 4, true), aUv: new THREE.BufferAttribute(uv, 2, true), aMat: new THREE.BufferAttribute(mat, 4) }, index = new THREE.BufferAttribute(idx, 1);
     const list = crowd(view, h.men.length), skin = await heads(url, h.men.map((m) => m.layer)), near = list.filter((m) => m.far < 48).sort((a, b) => a.far - b.far), mouths = new Float32Array(near.length * 4), out = new Men(list, mouths); out.skin = skin;
-    near.forEach((m, i) => { const q = h.men[m.kind].neck, c = Math.cos(m.turn), s = Math.sin(m.turn), z = q[2] + 0.13; mouths.set([m.x + (c * q[0] + s * z) * m.size, (q[1] + 0.09) * m.size, m.z + (c * z - s * q[0]) * m.size, m.seed], i * 4); });
+    near.forEach((m, i) => { const q = m.first >= 0 ? h2.men[m.first].neck : h.men[m.kind].neck, c = Math.cos(m.turn), s = Math.sin(m.turn), z = q[2] + 0.13; mouths.set([m.x + (c * q[0] + s * z) * m.size, (q[1] + 0.09) * m.size, m.z + (c * z - s * q[0]) * m.size, m.seed], i * 4); });
     const mats = [0, 1].map((fine) => material(h, skin, fine === 0));
     h.men.forEach((m, kind) => m.lods.forEach(([, , i0, ni], lod) => {
-      const who = list.filter((q) => q.kind === kind && q.lod === lod); if (!who.length) return; const g = new THREE.InstancedBufferGeometry(); for (const [q, a] of Object.entries(A)) g.setAttribute(q, a); g.setAttribute("position", A.aPos); g.setAttribute("normal", A.aNrm); g.setIndex(index); g.setDrawRange(i0, ni); g.instanceCount = who.length;
-      const a = new Float32Array(who.length * 4), b = new Float32Array(who.length * 4); who.forEach((q, i) => { a.set([q.x, q.z, q.turn, q.seed], i * 4); b.set([q.size, kind, m.neck[1], m.neck[2]], i * 4); }); g.setAttribute("iWho", new THREE.InstancedBufferAttribute(a, 4)); g.setAttribute("iBuild", new THREE.InstancedBufferAttribute(b, 4)); g.boundingSphere = new THREE.Sphere(new THREE.Vector3(FAR_EAST + 130, 1, 10), 200);
+      const who = list.filter((q) => q.first < 0 && q.kind === kind && q.lod === lod); if (!who.length) return; const g = body({ ...A, position: A.aPos, normal: A.aNrm }, index, i0, ni, who, kind, m.neck);
       const o = new THREE.Mesh(g, mats[lod === 0 ? 0 : 1]); o.name = `gate men ${m.name} ${lod}`; o.frustumCulled = false; o.matrixAutoUpdate = false; out.group.add(o); out.triangles += (ni / 3) * who.length;
     }));
+    await out.first(url, buf2, list);
     return out;
   }
+  private async first(url: (p: string) => string, buf: ArrayBuffer, list: Man[]): Promise<void> {
+    if (!list.some((m) => m.first >= 0)) return; const [h, part] = opened<Head & NearHead>(buf), n = h.nv, W = 36, all = new Uint8Array(n * W), idx = new Uint32Array(h.ni); let k = 0; for (const m of h.men) { const [v0, , i0] = m.lods[0]; all.set(part(h.blocks[k++]), v0 * W); const i = new Uint32Array(part(h.blocks[k++]).buffer); for (let q = 0; q < i.length; q++) idx[i0 + q] = i[q] + v0; }
+    const s8 = new THREE.InterleavedBuffer(new Int8Array(all.buffer), W), s16 = new THREE.InterleavedBuffer(new Int16Array(all.buffer), W / 2), small = (at: number): THREE.InterleavedBufferAttribute => new THREE.InterleavedBufferAttribute(s8, 4, at, true), kinds = new Uint8Array(n * 4); for (let i = 0; i < n; i++) for (let e = 0; e < 4; e++) kinds[i * 4 + e] = all[i * W + 16 + e];
+    const aPos = new THREE.InterleavedBufferAttribute(s16, 4, 0, true), aUv = new THREE.InterleavedBufferAttribute(s16, 2, 6, true), A: Record<string, THREE.BufferAttribute | THREE.InterleavedBufferAttribute> = { position: aPos, aPos, aUv, aNrm: small(8), aMat: new THREE.BufferAttribute(kinds, 4), aWay0: small(20), aWay1: small(24), aWay2: small(28), aWay3: small(32) }; A.normal = A.aNrm;
+    const [skin, bump, cloth] = (this.maps = await maps(url, h.men.map((m) => m.layer))), mat = nearMaterial(h, skin, bump, cloth, WOOL, FELT), index = new THREE.BufferAttribute(idx, 1);
+    h.men.forEach((m, kind) => { const who = list.filter((q) => q.first === kind); if (!who.length) return; const [, , i0, ni] = m.lods[0], g = body(A, index, i0, ni, who, kind, m.neck), o = new THREE.Mesh(g, mat); o.name = `gate first ${m.name}`; o.frustumCulled = false; o.matrixAutoUpdate = false; this.group.add(o); this.triangles += (ni / 3) * who.length; });
+  }
+}
+/** A file of men: its head, and what unpacks its blocks. */
+function opened<H extends Head>(buf: ArrayBuffer): [H, (b: Head["blocks"][number]) => Uint8Array] { const n = new DataView(buf).getUint32(0, true); return [JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, n))) as H, (b) => { const o = new Uint8Array(b[2] * b[3]); (MeshoptDecoder as any).decodeGltfBuffer(o, b[2], b[3], new Uint8Array(buf, 4 + n + b[0], b[1]), b[4]); return o; }]; }
+function body(A: Record<string, THREE.BufferAttribute | THREE.InterleavedBufferAttribute>, index: THREE.BufferAttribute, i0: number, ni: number, who: Man[], kind: number, neck: readonly number[]): THREE.InstancedBufferGeometry {
+  const g = new THREE.InstancedBufferGeometry(); for (const [q, a] of Object.entries(A)) g.setAttribute(q, a); g.setIndex(index); g.setDrawRange(i0, ni); g.instanceCount = who.length;
+  const a = new Float32Array(who.length * 4), b = new Float32Array(who.length * 4); who.forEach((q, i) => { a.set([q.x, q.z, q.turn, q.seed], i * 4); b.set([q.size, kind, neck[1], neck[2]], i * 4); }); g.setAttribute("iWho", new THREE.InstancedBufferAttribute(a, 4)); g.setAttribute("iBuild", new THREE.InstancedBufferAttribute(b, 4)); g.boundingSphere = new THREE.Sphere(new THREE.Vector3(FAR_EAST + 130, 1, 10), 200); return g;
 }
 
 function material(h: Head, skin: THREE.DataArrayTexture, fine: boolean): THREE.MeshBasicNodeMaterial {
   const m = new THREE.MeshBasicNodeMaterial({ name: fine ? "gate.men.near" : "gate.men", fog: false, side: fine ? THREE.DoubleSide : THREE.FrontSide }), who = attribute("iWho", "vec4") as N, build = attribute("iBuild", "vec4") as N, aPos = attribute("aPos", "vec4") as N, aNrm = attribute("aNrm", "vec4") as N, aMat = attribute("aMat", "uvec4") as N;
-  const vN = varying(vec4(0), "gManN") as N, vU = varying(vec4(0), "gManU") as N, vW = varying(vec4(0), "gManW") as N, vK = (varying(uint(0), "gManK") as N).setInterpolation("flat", "either"), neck = vec3(0, build.z, build.w), turn = (q: N): N => { const c = cos(who.z), s = sin(who.z); return vec3(q.x.mul(c).add(q.z.mul(s)), q.y, q.z.mul(c).sub(q.x.mul(s))); };
+  const vN = varying(vec4(0), "gManN") as N, vU = varying(vec4(0), "gManU") as N, vW = varying(vec4(0), "gManW") as N, vK = (varying(uint(0), "gManK") as N).setInterpolation("flat", "either"), neck = vec3(0, build.z, build.w), turn = (q: N): N => turned(q, who.z);
   m.positionNode = Fn(() => {
     const p = aPos.xyz.mul(h.scale).toVar(), who4 = who.toVar(), place = vec3(who.x.add(FAR_EAST), 0, who.y), at = (t: N): N => turn(moved(p, t, who4, neck)).mul(build.x).add(place);
     vN.assign(vec4(turn(aNrm.xyz), aNrm.w)); vU.assign(vec4(attribute("aUv", "vec2"), p.x, p.y)); vW.assign(vec4(who.w, build.y, build.x, p.z)); vK.assign(aMat.x); if (fine) (positionPrevious as N).assign(at(uBefore)); else (positionPrevious as N).assign(at(uBefore)); return at(uTime);
