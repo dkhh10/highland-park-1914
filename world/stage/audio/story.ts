@@ -46,7 +46,7 @@ export const MIX: Record<string, Mix> = {
   jolt: { bed: [[0, -2]], chain: [[0, 2]], cues: JOLT },
   stands: { bed: [[0, -3]], hands: 8, feet: 2, chain: still },
   /** The higher the eye, the more of the hall. */
-  wide: { bed: [[0, -3], [5, 0], [16, 3]], chain: [[0, 0], [16, -4]] },
+  wide: { bed: [[0, -3], [5, 0], [12.5, 3]], chain: [[0, 0], [12.5, -4]] },
   /** Cut off: only the chain, and his hands. */
   caught: { bed: [[0, -14]], hands: 4, chain: [[0, 4]] },
   source: { bed: [[0, -60]], chain: [[0, -40], [1.5, -26], [5, -14]] },

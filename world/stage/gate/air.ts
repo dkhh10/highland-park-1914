@@ -17,7 +17,7 @@ export function breath(mouths: Float32Array): THREE.Sprite {
   m.scaleNode = age.mul(-1.2).exp().oneMinus().mul(.46).add(.04); m.rotationNode = seed.mul(40).add(nr).add(age.mul(.3));
   const s7 = varying(seed) as N; m.colorNode = Fn(() => {
     const p = uv().sub(.5), r = p.length().mul(2), a = p.y.atan(p.x), rag = sin(a.mul(3).add(s7.mul(50))).mul(.12).add(sin(a.mul(5).add(s7.mul(90)).add(t.mul(3))).mul(.09)), body = smoothstep(1, 0, r.add(rag.mul(r))).pow(1.3), fade = smoothstep(.03, .34, t).mul(smoothstep(1, .38, t)).mul(t.lessThan(1).select(float(1), float(0)));
-    const P = positionWorld as N, light = vec3(...SKY.low).mul(.62).add(vec3(...SKY.mid).mul(.35)).add(gateLamps(P, vec3(-1, 0, 0), float(1), float(0), GATE.posts, GATE.post).mul(.5)); return vec4(mist(light, P), body.mul(fade).mul(.27));
+    const P = positionWorld as N, light = vec3(...SKY.low).mul(.62).add(vec3(...SKY.mid).mul(.35)).add(gateLamps(P, vec3(-1, 0, 0), float(1), float(0), GATE.posts, GATE.post).mul(.5)); return vec4(mist(light, P), body.mul(fade).mul(.16));
   })();
   const s = new THREE.Sprite(m as never); s.count = n * PUFFS; s.frustumCulled = false; s.name = "breath"; s.renderOrder = 3; return s;
 }

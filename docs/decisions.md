@@ -11285,7 +11285,7 @@ In the simulation the finished cars of 1913 leave by the same east door, so row 
 
 ### D534: row 9 goes up through the open roof (2026-12-29)
 
-Two ways were tried in stills. Under the ceiling (4.1 m) the eye cannot see more than its own bay: ceiling, a lamp and columns fill the picture. Through the roof, with the floors above left out as in the free flight, the line, the lines beside it, the yard and the new building are seen. The second is taken, and stops at 11 m over the middle of the hall: from 18 m the line was a thread between the yard and the machine shop, which is not built and is dark. Pace of life, no clock.
+Two ways were tried in stills. Under the ceiling (4.1 m) the eye cannot see more than its own bay: ceiling, a lamp and columns fill the picture. Through the roof, with the floors above left out as in the free flight, the line, the lines beside it, the yard and the new building are seen. The second is taken, and is still rising at the cut, at about 12 m over the middle of the hall, or the last seconds stood still: from 18 m the line was a thread between the yard and the machine shop, which is not built and is dark. Pace of life, no clock.
 
 ### D535: a clock instead of "time runs faster" (2026-12-29)
 
@@ -11295,9 +11295,9 @@ Two hands, no figures, the same in both years. Only the look from above in 1913 
 
 With the sound on the captions hold the years, the letter and the source. With the sound off (M, or `?captions=1`) the narrator's lines are written.
 
-### D537: row 10 from his level (2026-12-29)
+### D537: row 10 from behind his shoulder, beside the hub (2026-12-30)
 
-Three eyes were tried: over the dash (it hides him), from behind (no face, no next car), and from the car's other side at 1.5 m. The last: his face, both hands and the nut in one picture. The eye does not move for 14.4 s. Six seconds of the plant are passed over in the cut.
+First taken: from the car's other side at 1.5 m; there the tank and the dash covered much of the picture and the hand at the hub was hidden. Eight more eyes were tried. Taken is one 1.4 m behind him on his own side, at the height of his chest: his face from the side, the hand, the nut and the hub are open, nobody stands before him, and the next car comes in at the right edge. The eye does not move for 12 s. Ten seconds of the plant are passed over in the cut, so that the scene begins with the nut and not with the hold on the wheel.
 
 ### D538: what these rows do not say (2026-12-29)
 

@@ -36,10 +36,10 @@ const seen = (m: readonly [number, number], f: readonly [number, number]): [numb
 /** Where he puts the wheel on, 1913 and 1914. */
 export const STANDS = { "1913": [[245.49, -92.06], [0, -1]], "1914": [[246.59, -131.78], [1, 0]] } as const;
 const THEN = seen(...STANDS["1913"]), NOW = seen(...STANDS["1914"]);
-/** Row 3. He carries the wheel round the car and sets it on, in one picture and at the pace of life: he walks, and the eye must turn after him. */
+/** Row 3. He carries the wheel round the car and sets it on, in one picture and at the pace of life: he walks, and the eye must turn after him. It gives way by half a metre while others pass before him, and is in its place before the wheel is on. */
 const carry: Scene = {
   id: "carry", year: "1913", seconds: 9.8, plant: { pace: [[0, 1]] },
-  camera: ([[0, 244.6, 1.15, -95.3], [1.2, 245.4, 1.15, -95.3], [2.2, 246.4, 1.15, -95], [3.4, 246.5, 1.1, -93.6], [5, 246.4, 1.1, -92.1], [6.6, THEN[3], THEN[4], THEN[5]], [9.8, THEN[3], THEN[4], THEN[5]]] as const).map(([s, x, y, z]) => [s, THEN[0], THEN[1], THEN[2], x, y, z, MATCH.fov] as const),
+  camera: ([[0, 244.6, 1.15, -95.3, 0, 0.45, 0], [1.2, 245.4, 1.15, -95.3, 0, 0.45, 0], [2.2, 246.4, 1.15, -95, 0, 0.35, 0], [3.4, 246.5, 1.1, -93.6, 0.1, 0.15, -0.2], [5, 246.4, 1.1, -92.1, 0.35, 0, -0.5], [6, 245.75, THEN[4], -91.9, 0.35, 0, -0.5], [7.2, THEN[3], THEN[4], THEN[5], 0, 0, 0], [9.8, THEN[3], THEN[4], THEN[5], 0, 0, 0]] as const).map(([s, x, y, z, a, b, c]) => [s, THEN[0] + a, THEN[1] + b, THEN[2] + c, x, y, z, MATCH.fov] as const),
   words: [{ at: 0.3, big: "1913", small: "", secs: 7 }],
 };
 /** One look at others at the same work in the same minute: four men and a motor (D503). */
@@ -78,23 +78,23 @@ const jolt: Scene = { id: "jolt", year: "1914", seconds: 4.4, wide: true, plant:
 /** Row 8. He again, in the frame of row 3. He stands with the wheel, the car comes, the wheel goes on. One picture, at the pace of life, and neither he nor the eye takes a step. */
 const stands: Scene = { id: "stands", year: "1914", seconds: 11, plant: { pace: [[0, 1]] }, camera: [[0, ...NOW]] };
 /** Row 9. Without a cut the eye goes up and back from him: the next man, the whole line, the lines beside it, the plant. At the pace of life all the way, for nothing here may say how fast it goes (D534). */
-export const RISE: readonly Mark[] = [[0, ...NOW], [2.4, 247.7, 3.7, -135.6, 246.6, 0.9, -131, 46], [5, 246.4, 6.8, -141, 245.4, 0.4, -129.5, 52], [9, 244.6, 9.2, -152, 243.8, 0, -129, 53], [16, 243.4, 11, -161, 243.2, 0, -130, 55]];
-const wide: Scene = { id: "wide", year: "1914", seconds: 16, plant: { pace: [[0, 1]] }, camera: RISE, even: true };
-/** Row 10. A hard cut to him, near, and the eye is locked: he runs the nut down on the back wheel, and when he has done the next car is there. Six seconds of the plant are passed over in the cut. */
-export const NEAR: readonly Mark[] = [[0, 248.35, 1.55, -131.6, 246.75, 1.12, -130.3, 44]];
-const caught: Scene = { id: "caught", year: "1914", seconds: 14.4, unseen: CUT, plant: { pace: passed(upTo(863.2, rest, jolt, stands, wide), CUT) }, camera: NEAR, low: true, words: [{ at: 5, big: "", small: "\u201cThe chain system you have is a slave driver!\u201d", secs: 3.4, as: "quote" }] };
+export const RISE: readonly Mark[] = [[0, ...NOW], [2.4, 247.7, 3.7, -135.6, 246.6, 0.9, -131, 46], [5, 246.4, 6.8, -141, 245.4, 0.4, -129.5, 52], [8.6, 244.6, 9.2, -152, 243.8, 0, -129, 53], [15, 243.2, 13.5, -168, 243, 0, -132, 55]];
+const wide: Scene = { id: "wide", year: "1914", seconds: 12.5, plant: { pace: [[0, 1]] }, camera: RISE, even: true };
+/** Row 10. A hard cut to him, near, and the eye is locked: he runs the nut down on the back wheel, and when he has done the next car is there. Ten seconds of the plant are passed over in the cut. */
+export const NEAR: readonly Mark[] = [[0, 246.5, 1.25, -128.8, 247, 1.02, -130.15, 57]];
+const caught: Scene = { id: "caught", year: "1914", seconds: 12, unseen: CUT, plant: { pace: passed(upTo(864.5, rest, jolt, stands, wide), CUT) }, camera: NEAR, low: true, words: [{ at: 3.6, big: "", small: "\u201cThe chain system you have is a slave driver!\u201d", secs: 3.4, as: "quote" }] };
 /** Row 11. The gate (aside.ts). The plant rests from here on. */
-const gate: Scene = { id: "gate", aside: "gate", year: "1914", seconds: 14, plant: { pace: [[0, 0]] }, camera: NEAR, dark: { at: -1, over: 0.5 } };
+const gate: Scene = { id: "gate", aside: "gate", year: "1914", seconds: 11.5, plant: { pace: [[0, 0]] }, camera: NEAR, dark: { at: -1, over: 0.5 } };
 /** Row 12. The table again (aside.ts), or the dark; then where her words are from. */
 const cold: Scene = {
-  id: "cold", aside: "table_end", year: "1914", seconds: 12, plant: { pace: [[0, 0]] }, camera: NEAR, dark: { at: -1, over: 0.5 },
+  id: "cold", aside: "table_end", year: "1914", seconds: 10.6, plant: { pace: [[0, 0]] }, camera: NEAR, dark: { at: -1, over: 0.5 },
   words: [
     { at: 0.8, big: "", small: "\u201cThat $5 a day is a blessing, a bigger one than you know.", secs: 4.6, as: "quote" },
     { at: 5.4, big: "", small: "But oh, they earn it.\u201d", secs: 3.6, as: "quote" },
   ],
 };
-/** Row 13. In the dark the eye goes where a man can stand, for from here the visitor walks. */
-const source: Scene = { id: "source", year: "1914", seconds: 5, plant: { pace: [[0, 1]] }, camera: [[0, 241.6, 1.66, -181.3, 249.5, 1.4, -185.2, 48]], dark: { at: -1, over: 0.5 }, words: [{ at: 0.2, big: "", small: "From a letter to Henry Ford by the wife of a final assembler, 23 January 1914. The Henry Ford.", secs: 4.4, as: "credit" }] };
+/** Row 13. In the dark the eye goes to where he stood, one step behind him, for from here the visitor walks. */
+const source: Scene = { id: "source", year: "1914", seconds: 4.6, plant: { pace: [[0, 1]] }, camera: [[0, 245.5, 1.66, -132.6, 247.4, 0.9, -130.6, 58]], dark: { at: -1, over: 0.5 }, words: [{ at: 0.2, big: "", small: "From a letter to Henry Ford by the wife of a final assembler, 23 January 1914. The Henry Ford.", secs: 4, as: "credit" }] };
 export const SCENES: readonly Scene[] = [table, hands, carry, motor, walk, tangle, door, question, rest, jolt, stands, wide, caught, gate, cold, source];
 const no = (id: string): number => SCENES.findIndex((q) => q.id === id);
 /** The last scene that is moved on fixed beats: until the finished car is out of the door. */
