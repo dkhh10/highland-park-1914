@@ -1,5 +1,19 @@
 # Status
 
+## NEWEST (2026-12-30, morning): third cut
+
+Second cut joined (stage-letter 7b9b764c, film `build/clips/story_e4fe5733/`) and judged: **no clear win**, `docs/showpiece/critics/cut2-2026-12-30.md`. Smooth: pictures over 50 ms 149-173 to 1-7 a run. Red there: solid (hand trucks, F212), story row 5, through 1913, legs. Not on Dennis's page. New order: `docs/showpiece/script.md`, third version. All from 7b9b764c:
+
+| Part | Worktree, branch | Task |
+|---|---|---|
+| Third cut | stage-story, stage-cut3 | same shot in both years, both years in one picture, shorter and shorter cuts |
+| Rope | stage-end, stage-rope | the trial of summer 1913 as a picture of its own |
+| Gate | stage-faces, stage-gate2 | people first, then the mass |
+| Sound | stage-audio, stage-sound3 | hall, tick of the chain, music by `&music=` |
+| Table | stage-pops, stage-table2 | coat must read as a coat; not started |
+
+Then: join, film, blind critics against 7d9537a1 and e4fe5733, Fable, Dennis's page, long tests, merge.
+
 ## HANDOVER FOR A RESTART (2026-12-30, 05:15). Read this first; it replaces all older "next steps"
 
 **When Dennis says continue:** nothing starts by itself. All parts now meet in **stage-letter** (worktree stage-story).
