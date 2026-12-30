@@ -52,9 +52,12 @@ function plan(D: Float32Array, rows: number, body: string, side: "L" | "R", aim:
 }
 /** Arms are straight at this share of their length; beyond it a man leans. */
 const FULL = 0.985;
+/** What he leaned in the last picture (m sideways per m of height). He leans as soon as a hand needs it, but comes up again only in BACK seconds: when a hand lets go, his trunk sprang back by 9 cm between two pictures. Estimate. */
+export interface Rest { x: number; z: number }
+const BACK = 0.15;
 /** How far (m, level) he must lean at the shoulders so that both arms reach; he bends to it with his whole body, the feet stay. */
-export function lean(D: Float32Array, rows: number, bones: number, body: string, aims: { L: Aim | null; R: Aim | null }, most = 0.14): number {
-  let sum = 0;
+export function lean(D: Float32Array, rows: number, bones: number, body: string, aims: { L: Aim | null; R: Aim | null }, most = 0.14, rest: Rest | null = null, dt = 0): number {
+  let sum = 0, tx = 0, tz = 0; const tilt = (x: number, z: number): void => { tx += x; tz += z; for (let j = rows; j < rows + bones * 12; j += 12) for (let e = j; e < j + 4; e++) { D[e] += x * D[e + 4]; D[e + 8] += z * D[e + 4]; } };
   for (let i = 0; i < 2; i++) {
     let x = 0, z = 0, y = 1;
     for (const side of ["L", "R"] as const) {
@@ -62,8 +65,9 @@ export function lean(D: Float32Array, rows: number, bones: number, body: string,
       const k = Math.min(flat, (miss * d) / flat) / flat; if (hyp(v[0], v[2]) * k > hyp(x, z)) { x = v[0] * k; z = v[2] * k; y = q.S[1]; }
     }
     const l = hyp(x, z), k = l > most - sum ? (most - sum) / (l || 1) : 1; if (l * k < 0.0005) break; sum += l * k;
-    for (let j = rows; j < rows + bones * 12; j += 12) for (let e = j; e < j + 4; e++) { D[e] += ((x * k) / y) * D[e + 4]; D[e + 8] += ((z * k) / y) * D[e + 4]; }
+    tilt((x * k) / y, (z * k) / y);
   }
+  if (rest) { const k = Math.exp(-dt / BACK), x = rest.x * k, z = rest.z * k; if (hyp(x, z) > hyp(tx, tz)) tilt(x - tx, z - tz); rest.x = tx; rest.z = tz; }
   return sum;
 }
 /** By how much (m) his hips have to go down so that his arms reach these grips, when he leans by `give` at the shoulders as well. */

@@ -129,8 +129,8 @@ const SEAT = 0.45;
 export const FETCHED: ReadonlySet<string> = new Set(["tank", "dash", "radiator"]), BORNE: ReadonlySet<string> = new Set(["front_axle", "rear_axle", "frame", "motor"]), GUIDES: ReadonlySet<string> = new Set(["motor 3"]), LOW_DOWN: ReadonlySet<string> = new Set(["front_axle 0", "rear_axle 0", "rear_axle 1", "frame 0"]);
 /** Last frame of a clip that runs through once: its end never blends into its beginning. */
 const END = (clip: ClipName): number => 1 - 1 / Math.round(CLIPS[clip].seconds * 30);
-/** Seconds in which the nut comes out of the pocket, and the wrench out of it or back into it (estimate). */
-const POCKET = 0.5;
+/** Seconds in which the empty hand goes to the pocket, and the wrench comes out of it or back into it; and in which the nut is brought from there to the axle (estimates). */
+const POCKET = 0.5, NUT_OUT = 0.9;
 /** Seconds of one round of `wheel_hold`: from one foot to the other, a look along the line. As `idle` he stood quite still for 3 to 9 s, bent and on one hand (F44). Estimate. */
 const WAIT = 8;
 /** In these clips the hips go all their way in the middle of a phase (from, to: shares of it, read off the clips) and the man is still before and after: with a part that rises all the time his hips went at 2.3 m/s and his palms came 10 to 17 cm off it. The men of the trucks bend all the time the phase lasts. */
@@ -138,6 +138,17 @@ const BEND: Partial<Record<ClipName, Partial<Record<string, readonly [number, nu
 const bent = (clip: ClipName, h: Handling): number => { const u = Math.max(0, Math.min(1, h.u)), w = h.load ? BEND[clip]?.[h.phase] : undefined; if (!w) return u; const [p, q] = [0.08, 0.95], v = Math.max(0, Math.min(1, (u - p) / (q - p))), even = 0.5 * v + 0.5 * (0.5 - Math.sin(Math.asin(1 - 2 * v) / 3)) /* the clip's own way is slow, quick, slow: half of that is taken out */; return u < p ? (w[0] * u) / p : u > q ? w[1] + ((1 - w[1]) * (u - q)) / (1 - q) : w[0] + (w[1] - w[0]) * even; };
 /** One pass through a clip that has the phases of the table in it. */
 function once(clip: ClipName, h: Handling): Playing { const p = CLIPS[clip].phases?.[h.phase]; if (!p) return { clip, phase: 0 }; return { clip, phase: (p[0] + (p[1] - p[0]) * bent(clip, h)) * END(clip) }; }
+/**
+ * 1913: squatting at a hub 0.28 m lower he has his thigh where the pull of `wheel_wrench` ends (32 degrees below level), and hand and wrench went into it. He pulls short there: from the top to about 4 degrees
+ * above level and back. In each of the five rounds of the clip the way down (0 to PULL) stops at 0.16, and the way up goes on from 0.775, where the wrench has the same angle (D488; estimate).
+ */
+const ROUNDS = 5, PULL = 0.42;
+export function shortPull(phase: number): number { const k = Math.floor(phase * ROUNDS), c = phase * ROUNDS - k, w = c < PULL ? c / PULL : (c - PULL) / (1 - PULL); return (k + (c < PULL ? 0.16 * w * (2 - w) : 0.775 + 0.225 * w * w)) / ROUNDS; }
+/** Seconds the hands' clock has lost against the plant's since this phase began (`calm`). Counted from the opening of the ride, the wrench began anywhere in its round, not at the nut (D488). */
+const began = new Map<number, { of: string; behind: number; s: number }>();
+function lost(n: number, h: Handling, s: number): number {
+  if (calm.behind === null) return 0; const of = `${h.carId} ${h.at} ${h.phase}`; let g = began.get(n); if (!g || g.of !== of || s < g.s - 0.05) began.set(n, (g = { of, behind: calm.behind, s })); g.s = s; return (calm.behind - g.behind) / 1000;
+}
 function handles(h: Handling, n: number, t: number, moving: boolean): Playing | null {
   // the finished car of 1913: one at its left side, the others behind it; before it rolls they stand with their weight against it
   if (h.part === "car") { const who: ClipName = h.slot === 0 ? "push_car_side" : "push_car_rear"; return moving && h.phase === "move" ? steady(who, n, 0) : idle(`${who}_stand`, n, t); }
@@ -153,20 +164,20 @@ function handles(h: Handling, n: number, t: number, moving: boolean): Playing | 
   // the driver gets on (world/stage/board.ts)
   if (h.part === "driver") return once(h.at === "r" ? "board_r" : "board_l", h);
   if (!/^wheel/.test(h.part)) return null;
-  const side = (h.at[1] === "l") !== !!h.fore ? "l" : "r", lift: ClipName = `wheel_lift_${side}`, u = Math.max(0, Math.min(1, h.u)), s = (u * h.ms) / 1000, left = h.ms / 1000 - s;
+  const side = (h.at[1] === "l") !== !!h.fore ? "l" : "r", lift: ClipName = h.both ? `wheel_lift_${side}13` : `wheel_lift_${side}` /* 1913 by the spokes, 1914 by the tyre (D487) */, u = Math.max(0, Math.min(1, h.u)), s = (u * h.ms) / 1000, left = h.ms / 1000 - s;
   /** A short stretch at the hip pocket, k = the share of it that is done; `back` runs it the other way. */
   const pocket = (clip: ClipName, k: number, back = false): Playing => { const c = Math.max(0, Math.min(1, k)); return { clip, phase: (back ? 1 - c : c) * END(clip) }; };
-  /** Nut and wrench go round and round: while time runs fast they keep the pace of life, as all hands do (`calm`). */
-  const round = (clip: ClipName, from: number): Playing => ({ clip, phase: frac((s - from - (calm.behind ?? 0) / 1000) / CLIPS[clip].seconds) });
+  /** The wrench goes round and round: while time runs fast they keep the pace of life, as all hands do (`calm`). */
+  const pull = (phase: number): Playing => ({ clip: "wheel_wrench", phase: h.both ? shortPull(phase) : phase }), round = (from: number): Playing => pull(frac((s - from - lost(n, h, s)) / CLIPS.wheel_wrench.seconds));
   // 1913: the wheel in both hands from beside the car to the hub, which is as low as the wheel stood on the floor: he goes down to it as he came up with the wheel, and is down there when he lets go
   if (h.both) { const [a, b] = CLIPS[lift].phases!.lift, down = (k: number): Playing => ({ clip: lift, phase: (b - 0.53 * (b - a) * k) * END(lift) }); if (h.phase === "move") return moving ? steady("wheel_carry", n, 0) : down(0); if (h.phase === "seat") return down(Math.min(1, u / 0.7)); if (h.phase === "release") return down(1); }
   switch (h.phase) {
     case "reach": case "grip": return { clip: lift, phase: 0 };   // stands behind the wheel; the hand comes down on it
     case "roll": case "move": if (h.u >= 1) return { clip: `wheel_hold_${side}`, phase: frac(t / 1000 / WAIT + spread(n, 0)) };   // there already: he waits for the car, the hand on the tread, and shifts his weight
       return steady(`wheel_roll_${side}`, n, 0);   // the way moves his feet (`walk`)
-    case "start": return s < POCKET ? pocket("wheel_fetch", s / POCKET, true) : round("wheel_nut", POCKET);   // the nut from the pocket, then spun on
-    case "rundown": return s < POCKET ? pocket("wheel_fetch", s / POCKET) : s < 2 * POCKET ? pocket("wheel_draw", s / POCKET - 1) : round("wheel_wrench", 2 * POCKET);   // the empty hand to the pocket, back with the wrench
-    case "tighten": return left < POCKET ? pocket("wheel_draw", 1 - left / POCKET, true) : { clip: "wheel_wrench", phase: 0.385 + 0.4 * u };   // two slow pulls, the first the strongest
+    case "start": { const out = Math.min(NUT_OUT, 0.00045 * h.ms); return s < out ? pocket("wheel_fetch", (s / out - 0.35) / 0.65, true) /* a third of it his hand is in the pocket: else it turned back before it got there */ : pocket("wheel_nut", (s - out) / Math.max(0.1, h.ms / 1000 - out)); }   // the nut from the pocket, put on and started: once through, so that it begins with the nut before the axle (D488)
+    case "rundown": return s < POCKET ? pocket("wheel_fetch", s / POCKET) : s < 2 * POCKET ? pocket("wheel_draw", s / POCKET - 1) : round(2 * POCKET);   // the empty hand to the pocket, back with the wrench
+    case "tighten": return left < POCKET ? pocket("wheel_draw", 1 - left / POCKET, true) : pull(0.385 + 0.4 * u);   // two slow pulls, the first the strongest
     default: return once(lift, h);
   }
 }

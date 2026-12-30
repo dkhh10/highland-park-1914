@@ -13,7 +13,7 @@ import { looksFor } from "./looks";
 import { feet, plant, sink, standing, type Feet } from "./feet";
 import { ARM_BONES } from "./palm";
 import { heftPalm, isHefted, type Hefted } from "../heft";
-import { lean, reach, reachUp, stoop, type Aim, type Done } from "./reach";
+import { lean, reach, reachUp, stoop, type Aim, type Done, type Rest } from "./reach";
 import { FREE, holding, pushedTruck, type Palm } from "../handling";
 import { plankAt, underFoot } from "../hoist";
 import { stride, strideOf, type Stride } from "./stride";
@@ -25,8 +25,8 @@ import { IDLE, phaseOf, Waits } from "./waits";
 import { aside, keepStep, settle, settled, shuffles, steps, numberOf, playOf, STILL, walk, type ClipName, type Gait, type Settle, type Shuffle, type Side } from "./timing";
 
 /** Work at the nut of a wheel; how far he goes down for it at most (m) and how fast (time constant, s; estimates). */
-const AT_NUT: ReadonlySet<string> = new Set(["wheel_nut", "wheel_wrench", "wheel_fetch", "wheel_draw"]), LOWEST = 0.25, KNEES = 0.22;
-interface Man { n: number; cast: Cast; at: Placed; ch: Change; spot: Spot | null; gait: Gait; side: Side; shuffle: Shuffle; show: Settle; st: Stance; slot: number; frame: number; wait: number; plays: Play[]; /** Where his palms lie on a part, in his own axes, and how much of it still shows. */ aim: { L: Aim | null; R: Aim | null }; /** Height of his root when the grips were taken from the part (m). */ held: number; feet: Feet; legs: Stride; /** How far he is down in his knees for a low hub (m). */ low: number; /** and for a part that lies or goes lower than the clip has it (m). */ bow: number; /** The way he waits, kept for the moment in which he sets off, and where he looks. */ way: ClipName; gaze: Gaze }
+const AT_NUT: ReadonlySet<string> = new Set(["wheel_nut", "wheel_wrench", "wheel_fetch", "wheel_draw"]), LOWEST = 0.32, KNEES = 0.22;
+interface Man { n: number; cast: Cast; at: Placed; ch: Change; spot: Spot | null; gait: Gait; side: Side; shuffle: Shuffle; show: Settle; st: Stance; slot: number; frame: number; wait: number; plays: Play[]; /** Where his palms lie on a part, in his own axes, and how much of it still shows. */ aim: { L: Aim | null; R: Aim | null }; /** Height of his root when the grips were taken from the part (m). */ held: number; feet: Feet; legs: Stride; /** How far he is down in his knees for a low hub (m). */ low: number; /** What he leaned in the last picture. */ rest: Rest; /** and for a part that lies or goes lower than the clip has it (m). */ bow: number; /** The way he waits, kept for the moment in which he sets off, and where he looks. */ way: ClipName; gaze: Gaze }
 /** Men's height the frustum test and the shadow test use. */
 const TALL = 1.95, WIDE = 1.1;
 /** Inner face of the window wall, and the height below which light can come through it. */
@@ -110,7 +110,7 @@ export function createModule(load: (c: StageContext) => Promise<Crowd> = (c) => 
       cam.updateMatrixWorld(); fr.setFromProjectionMatrix(pv.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse), cam.coordinateSystem); crowd.begin(); const now = crowd.frame;
       const man = (p: ManPose): Man => {
         let m = men.get(p.id); if (m) return m;
-        const n = numberOf(p.id), cast = castOf(n, wardrobe, f.year); men.set(p.id, (m = { n, cast, at: { x: 0, y: 0, z: 0, heading: 0, scale: cast.scale, lx: 0, lz: 0, own: cast.own, wide: cast.wide }, ch: change(), spot: null, gait: { clip: "", phase: 0, x: p.x, z: p.z }, st: stance(), side: { across: 0, on: false }, shuffle: { on: false, x: 0, z: 0 }, show: settle(), slot: -1, frame: -9, wait: 0, plays: [], aim: { L: null, R: null }, held: 0, feet: feet(), legs: strideOf(), low: 0, bow: 0, way: "wait_shift", gaze: gaze() })); return m;
+        const n = numberOf(p.id), cast = castOf(n, wardrobe, f.year); men.set(p.id, (m = { n, cast, at: { x: 0, y: 0, z: 0, heading: 0, scale: cast.scale, lx: 0, lz: 0, own: cast.own, wide: cast.wide }, ch: change(), spot: null, gait: { clip: "", phase: 0, x: p.x, z: p.z }, st: stance(), side: { across: 0, on: false }, shuffle: { on: false, x: 0, z: 0 }, show: settle(), slot: -1, frame: -9, wait: 0, plays: [], aim: { L: null, R: null }, held: 0, feet: feet(), legs: strideOf(), low: 0, rest: { x: 0, z: 0 }, bow: 0, way: "wait_shift", gaze: gaze() })); return m;
       };
       waits.plan(f, (id) => { const c = castOf(numberOf(id), wardrobe, f.year); return { broad: c.scale * c.wide, tall: c.scale, apron: !!wardrobe.outfits[c.outfit].apron }; });
       for (const p of f.men) {
@@ -125,7 +125,11 @@ export function createModule(load: (c: StageContext) => Promise<Crowd> = (c) => 
           // he waits: in which way, where he leans, whom he turns to
           const way = IDLE.has(now_.clip) ? waits.of(p.id) : null; if (way) { m.way = way.clip; now_ = { clip: way.clip, phase: way.phase }; } else if (IDLE.has(now_.clip)) now_ = { clip: m.way, phase: phaseOf(m.way, m.n, f.t) };
           const name = aside(m.side, now_.clip, p.x - m.gait.x, p.z - m.gait.z, p.heading, since), clip = have(part.body, name);
-          if (!m.legs.on) m.legs.quick = m.gait.quick = 1; p.quick = m.gait.quick; walk(m.gait, p, name, since, f.speed, steps(m.side)); m.st.air = m.feet.air; stand(m.st, p, name, m.n, since, m.cast.scale, m.cast.wide, way);
+          if (!m.legs.on) m.legs.quick = m.gait.quick = 1; p.quick = m.gait.quick; walk(m.gait, p, name, since, f.speed, steps(m.side)); m.st.air = m.feet.air;
+          // the clips at the nut are made for the hubs of 1914 on the platform (0.66 m). In 1913 the car stands on the floor, its hubs 0.28 m lower: he goes down in his knees by that much, else only his arm did, straight down, and hand and wrench were in his thigh (F108)
+          const h_ = p.handling, bends = dev.feet && (lod < 3 || dev.all) && name !== "sit" && f.speed <= 2, nut = bends && h_?.both && AT_NUT.has(name) ? holding(h_, p, f.cars.find((c) => c.id === h_.carId) ?? null).y : NaN, deep = nut === nut ? Math.max(0, Math.min(LOWEST, CLIPS.wheel_nut.hand![1] * m.cast.scale + p.y - nut)) : 0;
+          // his arms and his place are for the height that is left when he is down: counted twice, he stood 19 cm nearer, his shoulder over the hub (D488)
+          stand(m.st, deep > 0 && p.target ? { ...p, target: [p.target[0], p.target[1] + deep, p.target[2]] } : p, name, m.n, since, m.cast.scale, m.cast.wide, way);
           const was = m.ch.clip; if (turn(m.ch, clip, since, now - m.frame <= crowd.keep)) m.spot = name === "sit" || was === "sit" ? { x: m.at.x, y: m.at.y, z: m.at.z, heading: m.at.heading } : null;
           if (!m.ch.from.length) m.spot = null;
           // feet are locked to the way really gone, hands to the clock
@@ -133,8 +137,7 @@ export function createModule(load: (c: StageContext) => Promise<Crowd> = (c) => 
           keepStep(m.ch.from, name, m.gait.phase);
           if ((!seen && !cast) || crowd.full) continue;
           const a = m.at, s = m.st, step = stepping(s, name), own = 1 - (step ? step.w : 0); a.x = s.x; const walks = CLIPS[name].speed > 0; a.y = p.y - (dev.feet && (lod < 3 || dev.all) && !walks ? sink(m.feet, false, since) : 0); a.z = s.z; a.heading = s.h; a.lx = s.lx; a.lz = s.lz; a.lift = Math.abs(s.lift) > 0.01 ? s.lift : 0; [a.sy, a.sz] = pivotOf(name); a.back = CLIPS[name].back; if (m.spot) climb(m.spot, a, left(m.ch), a);
-          // the clips at the nut are made for the hubs of 1914 on the platform (0.66 m). In 1913 the car stands on the floor, its hubs 0.28 m lower: he goes down in his knees by that much, else only his arm did, straight down, and hand and wrench were in his thigh (F108)
-          const plants = dev.feet && (lod < 3 || dev.all) && !m.spot && name !== "sit" && f.speed <= 2, h_ = p.handling, nut = plants && h_?.both && AT_NUT.has(name) ? holding(h_, p, f.cars.find((c) => c.id === h_.carId) ?? null).y : NaN, deep = nut === nut ? Math.max(0, Math.min(LOWEST, CLIPS.wheel_nut.hand![1] * a.scale + p.y - nut)) : 0;
+          const plants = bends && !m.spot;
           m.low = !plants ? 0 : now - m.frame > 6 ? deep : m.low + (deep - m.low) * (1 - Math.exp(-since / KNEES)); if (m.low < 5e-4) m.low = 0; a.y -= m.low;
           shares(m.ch, own, m.plays); if (step) m.plays.push({ clip: have(part.body, "walk"), phase: step.phase, w: step.w });
           slot = crowd.put(part.body, outfits[m.cast.outfit], a, m.plays, lod < 2 ? faceOf(m.n, wall, name, face, m.gaze) : null, m.cast.tints, lod < 3 || dev.all); before = now - m.frame <= every ? m.slot : slot; m.slot = slot; const gap = now - m.frame > 6; m.frame = now;
@@ -153,10 +156,10 @@ export function createModule(load: (c: StageContext) => Promise<Crowd> = (c) => 
           // at the nut his hand, and the tool in it, goes from the nut of the clip to the nut on the axle
           if (held?.right?.shift && CLIPS[name].hand) { const c = Math.cos(a.heading), z = Math.sin(a.heading), [hx, hy, hz] = s.hand, n = held.right.p; held.right.shift = [n[0] - a.x - (c * hx + z * hz) - (a.lx ?? 0) * hy, n[1] - a.y - hy, n[2] - a.z - (c * hz - z * hx) - (a.lz ?? 0) * hy]; }
           m.aim.L = aimAt(m.aim.L, held?.left ?? null, a, since, gap); m.aim.R = aimAt(m.aim.R, held?.right ?? null, a, since, gap); m.held = a.y;
-          if (dev.hands && (lod < 3 || dev.all)) { const o = slot * crowd.stride * 4, g = { L: m.aim.L && world(m.aim.L, a.heading), R: m.aim.R && world(m.aim.R, a.heading) }; if (g.L || g.R) lean(crowd.data, o, crowd.h.bones, part.body, g); for (const side of ["L", "R"] as const) { const e = g[side]; if (!e) continue; const done = reach(crowd.data, o, part.body, side, e, side === "R" ? crowd.h.bones - 1 : -1); dev.done?.(p, side, e.w, done); } }
+          if (dev.hands && (lod < 3 || dev.all)) { const o = slot * crowd.stride * 4, g = { L: m.aim.L && world(m.aim.L, a.heading), R: m.aim.R && world(m.aim.R, a.heading) }; const own_ = q?.both && !gap ? m.rest : null; if (!own_ || !g.L && !g.R) m.rest.x = m.rest.z = 0; if (g.L || g.R) lean(crowd.data, o, crowd.h.bones, part.body, g, undefined, own_, q?.phase === "start" ? since : Infinity /* only when he lets go of the wheel: while he carries it his legs went into it */); for (const side of ["L", "R"] as const) { const e = g[side]; if (!e) continue; const done = reach(crowd.data, o, part.body, side, e, side === "R" ? crowd.h.bones - 1 : -1); dev.done?.(p, side, e.w, done); } }
           if (lod < 2) { m.gaze.light = Math.max(0, Math.sin(a.heading + m.gaze.yaw)) * Math.max(0, 1 - Math.max(0, WALL - a.x - 4) / 14); eyes(crowd.data, slot * crowd.stride * 4, part.body, m.gaze, a, sees ?? (p.handling || (name in DOWN && CLIPS[name].speed <= 0) ? "hands" : null), since, gap); }
         }
-        const held = TOOLS[m.ch.clip as ClipName], tool = held && lod < 3 ? tools.get(held) : undefined; if (tool !== undefined && held === "rag") hang(crowd.data, slot * crowd.stride * 4, crowd.h.bones, part.body, m.at.heading, m.at.scale); if (tool !== undefined && seen) crowd.draw(tool, lod, slot, before);
+        const held = TOOLS[m.ch.clip as ClipName] ?? (m.ch.clip === "wheel_fetch" && p.handling?.phase === "start" ? "nut" : undefined) /* he brings it from his pocket */, tool = held && lod < 3 ? tools.get(held) : undefined; if (tool !== undefined && held === "rag") hang(crowd.data, slot * crowd.stride * 4, crowd.h.bones, part.body, m.at.heading, m.at.scale); if (tool !== undefined && seen) crowd.draw(tool, lod, slot, before);
         for (const q of [outfits[m.cast.outfit], heads[m.cast.head]]) { if (seen) crowd.draw(q, lod, slot, before); if (cast) crowd.draw(q, d < NEAR ? 2 : 3, slot, before, true); }
         if (seen) drawn++; if (cast) casters++;
       }
