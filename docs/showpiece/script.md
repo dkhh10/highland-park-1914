@@ -1,3 +1,23 @@
+# The letter: script, fifth version (31 Dec 2026)
+
+Why: `critics/cut4-2026-12-31.md`, a draw with the third cut, so no more polishing of rows 5, 7 and 10. Only changes against the fourth version.
+
+| # | s about | Picture | Voice |
+|---|---|---|---|
+| 1 | 11 | as now, shorter | as now |
+| 4+5 | 13 | **The door goes.** Eye clear of columns; when the men are gone the floor of lines stands, bright, full window, about 5 s, and the next sentence lies on it | N: And not only him. Every line is a man, walking. / And it was not enough. In May 1913 Ford told its dealers: no more orders. |
+| 6 | 8 | rope, as now | as now |
+| 7 | 5 | **One picture:** the floor of lines again, same eye. In silence the lines go out and 1914 stands in their place, at rest. Cut to the chain, near, still; on the jolt links and car start, in the same picture | N: On the fourteenth of January 1914, a chain took over. |
+| 8 | 9 | hand and axle, then the wheel goes on | as now |
+| 8b | 9 | brighter, wider; both figures together at least 3 s | N: One step, putting the chassis together, fell from twelve and a half hours of work to about an hour and a half. |
+| 9 | 10 | as now, shorter | as now |
+| 10 | 15 | **Another man, if the simulation has one who is hardly ever idle** at a place that can be seen (his look goes with the hero). The clock runs as now, then single fits, each cut shorter, to "slave driver" | as now; the question "So why won't he eat his supper?" lies on the hero at work or on many men, not on a bare back |
+
+- The busy share of the men is read from the simulation as it is and is only used to choose whom we watch. It is not told and not shown as history (D565).
+- "One step" answers the question why output did not rise eightfold.
+
+---
+
 # The letter: script, fourth version (31 Dec 2026)
 
 Only what changes against the third version below. Why: `critics/cut3-2026-12-31.md`. **The one idea: the pressure is seen.** He stands still and the cars come through him, one after another, without a cut.
