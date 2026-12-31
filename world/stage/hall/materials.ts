@@ -7,7 +7,8 @@ import * as TSL from "three/tsl";
 import type { HallAmbient } from "./ambient";
 import type { LayerTextures } from "./textures";
 import { pooledPosition } from "../core/pool";
-import { skyRadiance, uLamp, uLight, uSky, uSunDir } from "./sky";
+import { inPane } from "./lamps";
+import { skyRadiance, uBulb, uLamp, uLight, uSky, uSunDir } from "./sky";
 
 const {
   Fn, vec2, vec3, vec4, float, int, max, min, clamp, mix, fract, abs, dot, cross, sin, cos, exp, sqrt, floor, step, smoothstep, texture, attribute, uv, varying, dFdx, dFdy, fwidth,
@@ -249,7 +250,7 @@ export function makeMaterials(tx: HallTextures, hall: HallAmbient, roomBox: { x0
     const scat = Eo.mul(mix(0.012, 0.085, film)).div(Math.PI);
     const fres = pow(float(1).sub(abs(dot(positionViewDirection, normalViewGeometry))), 5).mul(0.92).add(0.06);
     const dir = positionViewDirection.negate().reflect(normalViewGeometry.mul(positionViewDirection.dot(normalViewGeometry).sign())).transformDirection((TSL as any).cameraWorldMatrix).add(vec3(0, r1.sub(0.5).mul(0.03), r2.sub(0.5).mul(0.03)));
-    const mirror = hall.radiance(P.sub(vec3(0.3, 0, 0)), dir.normalize(), float(0.12)).mul(fres);
+    const mirror = hall.radiance(P.sub(vec3(0.3, 0, 0)), dir.normalize(), float(0.12)).add(uBulb.mul(uLight).mul(select(uBulb.x.greaterThan(0), inPane(P, dir), 0)).mul(6)).mul(fres);
     // lowest row: obscured glass (S304 print of the John R facade): light, no view
     const obscured = Eo.mul(0.62).div(Math.PI).mul(mix(0.75, 1.08, wA.b)).mul(mix(1, 0.62, film));
     const colr = mix(vec3(1.0, 0.95, 0.84).mul(scat).mul(uSky).add(mirror.div(uLight)), vec3(1.0, 0.97, 0.88).mul(obscured).mul(uSky), low).mul(missing.oneMinus());

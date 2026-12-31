@@ -11607,3 +11607,9 @@ Between two pictures of the day up to an hour and a half of the plant is played 
 ### D594: the sound of the day
 
 The music ends with the figures, at the gate. The tick comes back with his face on the same grid and gets nearer through the shift while the hall goes down; his hands and the wheel lead. The plate is silent of both. Each short picture opens with the sound of a wheel taken up, set by the cut.
+
+### D595: lamplight for the night of his day (2026-12-31)
+
+The night was a flat brown: probes 1 m apart cannot hold the light under a lamp. Now what comes straight from the lamps is reckoned for every point (`hall/lamps.ts`, `underLamps`): all lamps of the layout and no others, dome over bulb, their gleam on metal and tyres, their reflection in the black panes, and shadows from the near shadow map, which looks straight down once no sun is needed (within 3.7 m of the window row's lamps). The baked lamp layer stays as what the room sends back, at 0.34 of its strength. No new file, nothing baked again.
+Choices of the picture, not facts: on the floor the lamps count 0.45 and with a harder edge, so that it falls into dark and the men stand out (lamps 10 ft apart give no true pools on a floor 11 ft below); lamplight a little redder; dark places are not helped by the eye; how far the picture is opened by the hour.
+Three of the fourteen moments moved, because the light hardly changes from 3:30 to 5:30: now 5:37, 5:54 and 6:15 for 4:57, 5:35 and 6:38. The light by the hour is unchanged. "Slave driver": there within 0.12 s, near white, on a darker ground. Words now also wait when the story waits for the plant: on a busy machine without plates they had gone before their picture came.

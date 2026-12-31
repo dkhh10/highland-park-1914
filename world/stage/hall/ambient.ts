@@ -7,7 +7,8 @@ import * as TSL from "three/tsl";
 import type { HallLayout } from "./constants";
 import { probeTextures, type ProbeGrid } from "./probes";
 import { uNoise } from "../core/sunshadow";
-import { skySoft, uLamp, uLight, uSky } from "./sky";
+import { underLamps } from "./lamps";
+import { skySoft, uBulb, uLamp, uLight, uSky } from "./sky";
 
 const { Fn, If, vec3, vec4, float, max, min, clamp, mix, fract, abs, dot, exp, texture3D, uniform, normalWorld, positionWorld, positionViewDirection, normalView, cameraWorldMatrix, roughness, pow, select, step, smoothstep, texture, ivec2, vec2, screenCoordinate, interleavedGradientNoise } = TSL as any;
 
@@ -121,7 +122,7 @@ export class HallAmbient {
     const bars = bar(zb.sub(0.6096), 0.3251, 0.034).mul(bar(hE.y.sub(0.9144), 0.5182, 0.034)).mul(mix(0.98, 0.86, clamp(bE.div(0.3), 0, 1)));
     const sky = mix(vec3(0.42, 0.4, 0.36).mul(uSky), skySoft(d, r.mul(r).mul(CONE / 2)), clamp(d.y.sub(0.09).div(r.mul(0.5).add(0.05)).add(0.5), 0, 1)).mul(0.66).mul(uLight);
     const lowRow = clamp(float(0.914 + 0.518).sub(hE.y).div(bE).add(0.5), 0, 1);
-    let hit = mix(solid, mix(sky, vec3(0.62, 0.6, 0.54).mul(uSky).mul(uLight), lowRow).mul(bars).mul(blocked && this.casters ? this.free(pos, d, r) : float(1)), open).toVar();
+    let hit = mix(solid, mix(sky, vec3(0.62, 0.6, 0.54).mul(uSky).mul(uLight), lowRow).mul(bars).mul(blocked && this.casters ? select(uBulb.x.greaterThan(0), float(1), this.free(pos, d, r)) : float(1)), open).toVar();
     // the sash of the west wall gives on the machine shop: a dim, even light (bake.py SHOP), shut where the shafts stand
     const tw = select(d.x.lessThan(-1e-4), min(tx, 200), float(200)).toVar(), hW = pos.add(d.mul(tw)).toVar(), bW = r.mul(r).mul(tw).mul(CONE).add(0.012).toVar(), yW = hW.z.negate().sub(R.y0);
     const part = (v: any, a: number, b: number) => clamp(min(v.add(bW.mul(0.5)), float(b)).sub(max(v.sub(bW.mul(0.5)), float(a))).div(bW), 0, 1);
@@ -154,6 +155,12 @@ export class HallAmbientNode extends (THREE as any).AnalyticLightNode {
     const hall = (this as any).light.hall as HallAmbient, ud = builder.material.userData;
     if (ud.noHallLight) return;
     const E = (ud.hallIrradiance ?? hall.irradiance(positionWorld.add(normalWorld.mul(0.12)), normalWorld)).toVar();
+    // the lamps of the evening, straight from under their shades; cars and men keep it off by their own hollows only
+    const shine = vec3(0).toVar(), Nl = normalWorld.toVar();
+    If(uBulb.x.greaterThan(0), () => {
+      const q = underLamps(positionWorld, Nl, positionViewDirection.negate().reflect(normalView).transformDirection(cameraWorldMatrix), roughness, hall.casters, ud.hallHollow ? 0.5 : 2.2, !!ud.hallGreyShine).toVar(), own = ud.hallHollow ?? float(1);
+      E.addAssign(uBulb.mul(uLight).mul(q.x).mul(own)); if (!ud.hallGreyShine) shine.assign(uBulb.mul(uLight).mul(q.y).mul(own));
+    });
     builder.context.irradiance.addAssign(E);
     // A dull surface sends back a mean of nearly all it faces, which is its irradiance; the room is looked up only where a
     // shape could still be told (measured by core: 0.46 ms of a frame at the 1914 start). Faded, so that no limit shows.
@@ -164,7 +171,7 @@ export class HallAmbientNode extends (THREE as any).AnalyticLightNode {
     });
     // The core's floor reflections take this share away again as one grey number (pipeline.ts, amb.a). A blue sky in
     // it would leave its blue behind and eat the red of the oiled floor, so the floor's sheen is grey as well.
-    builder.context.radiance.addAssign(ud.hallGreyShine ? vec3(dot(L, vec3(0.2126, 0.7152, 0.0722))) : L);
+    builder.context.radiance.addAssign(ud.hallGreyShine ? vec3(dot(L, vec3(0.2126, 0.7152, 0.0722))) : L.add(shine));
   }
 }
 let registered = false;

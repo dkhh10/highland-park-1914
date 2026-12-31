@@ -30,6 +30,8 @@ export const uLight = uniform(1);
 /** Another hour than that of the bake (hours.ts): sky and what it lights as a share of the baked, the sun out of doors, and the hanging lamps. */
 export const SUN_OUT = [11.7, 9.7, 7.2] as const;
 export const uSky = uniform(new THREE.Vector3(1, 1, 1)), uSunOut = uniform(new THREE.Vector3(...SUN_OUT)), uLamp = uniform(new THREE.Vector3());
+/** The hanging lamps themselves (lamps.ts, `underLamps`): what comes straight from them; `uLamp` is then what the room sends back of it. */
+export const uBulb = uniform(new THREE.Vector3());
 
 export function setSkySun(dir: THREE.Vector3): void {
   uSunDir.value.copy(dir).normalize();

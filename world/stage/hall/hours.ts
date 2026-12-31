@@ -6,7 +6,7 @@
 // the hall look east: from noon on no sun comes in, and what crosses the evening is the sky going out. Brightness of the sky and the hour at which the lamps are lit: estimates.
 import * as THREE from "three/webgpu";
 import { dayOfYear, SITE, sunDirectionWorld, sunPosition } from "../../src/lighting/sun";
-import { setSkySun, SUN_OUT, uLamp, uSky, uSunOut } from "./sky";
+import { setSkySun, SUN_OUT, uBulb, uLamp, uSky, uSunOut } from "./sky";
 import { place } from "./place";
 
 /** Central time is that of 90 degrees west. */
@@ -20,10 +20,13 @@ const at = (K: readonly (readonly number[])[], x: number): number[] => { let i =
 const LOG = LUX.map(([a, l]) => [a, Math.log(l)]);
 /** The lamps are lit at this hour, within a minute. One of them gives about 325 lumens below its shade (60 W, 500 lm, two thirds of it), 1 unit = 6,000 lux; and so many times more is shown: the
  *  camera, unlike an eye, does not open far enough for 15 lux. Colour as an eye sees it that is half used to it. Estimates. */
-export const LIT = 17.95, LAMP = 325 / 6000, SHOWN = 6, WARM = [1.1, 0.98, 0.82] as const;
+export const LIT = 17.95, LAMP = 325 / 6000, SHOWN = 6, WARM = [1.24, 0.96, 0.62] as const;
+
+/** Share of the baked light of the lamps that the room sends back and that comes from far lamps; the near ones are reckoned for every point (lamps.ts). Estimate. */
+const BACK = 0.34;
 
 /** How far the picture is opened beside what the eye would do by itself, by the hour: a bright room first, and from the evening on a little less light in every picture. A choice of the picture. */
-const OPEN: readonly [number, number][] = [[15.5, 2.2], [17.4, 1.8], [18.2, 1.35], [19.5, 1.35], [23.7, 0.8]];
+const OPEN: readonly [number, number][] = [[15.5, 2.2], [17.4, 1.8], [17.65, 1.15], [17.9, 0.62], [17.95, 0.62], [17.965, 1.5], [18.25, 1.6], [19.5, 1.75], [23.7, 1.45]];
 
 export const hours = {
   /** Hour by the clock; null: the morning of the hall's own bake. */ clock: null as number | null,
@@ -33,8 +36,8 @@ export const sunAt = (clock: number) => sunPosition({ dayOfYear: dayOfYear("1914
 /** Light of this hour into the uniforms; returns sky and lamps as shares of their bakes. */
 export function light(clock: number): { sky: number; lamp: number } {
   const p = sunAt(clock), h = p.altitudeDeg, sky = Math.exp(at(LOG, h)[0]) / 14000 * (h < -9 ? 0 : 1), [r, g, b] = at(TINT, h), [s, R, G, B] = at(SUN, h), k = Math.max(0, Math.min(1, (clock - LIT) * 60)), lamp = LAMP * SHOWN * k;
-  setSkySun(new THREE.Vector3(...sunDirectionWorld(p))); uSky.value.set(r, g, b).multiplyScalar(sky); uSunOut.value.set(R, G, B).multiplyScalar(10 * (h < -0.5 ? 0 : s)); uLamp.value.set(...WARM).multiplyScalar(lamp);
-  place.open.value = at(OPEN, clock)[0]; // haze: as bright as what lights it
-  place.haze.value.set(0.95, 1, 1.05).multiply(uSky.value).add(new THREE.Vector3(...WARM).multiplyScalar(lamp * 0.25)); return { sky, lamp };
+  setSkySun(new THREE.Vector3(...sunDirectionWorld(p))); uSky.value.set(r, g, b).multiplyScalar(sky); uSunOut.value.set(R, G, B).multiplyScalar(10 * (h < -0.5 ? 0 : s)); uBulb.value.set(...WARM).multiplyScalar(lamp); uLamp.value.copy(uBulb.value).multiplyScalar(BACK);
+  place.open.value = at(OPEN, clock)[0]; place.deep.value = 1 - k; // haze: as bright as what lights it
+  place.haze.value.set(0.95, 1, 1.05).multiply(uSky.value).add(new THREE.Vector3(...WARM).multiplyScalar(lamp * 0.05)); return { sky, lamp };
 }
-export function morning(dir: THREE.Vector3): void { setSkySun(dir); uSky.value.set(1, 1, 1); uSunOut.value.set(...SUN_OUT); uLamp.value.set(0, 0, 0); place.open.value = 1; place.haze.value.set(0.95, 1, 1.05); }
+export function morning(dir: THREE.Vector3): void { setSkySun(dir); uSky.value.set(1, 1, 1); uSunOut.value.set(...SUN_OUT); uLamp.value.set(0, 0, 0); uBulb.value.set(0, 0, 0); place.open.value = 1; place.deep.value = 1; place.haze.value.set(0.95, 1, 1.05); }

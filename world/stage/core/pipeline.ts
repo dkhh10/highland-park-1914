@@ -597,7 +597,7 @@ export class Pipeline {
       // The stores have a twentieth of the light of the windows. A single exposure shows one of them; so where the eye opens further
       // than at the windows, what is bright follows only in part, along a line that brings sky and glass to 4.7 - 0.35 a stop
       const wide = log2(e.div(AT_WINDOW)).clamp(0, 4.5).toVar(), x = way.negate(), slope = wide.mul(-0.35).add(4.68 - 0.9).div(wide.add(4.2));
-      const go = select(way.greaterThan(0), way.mul(this.local.dark.add(this.local.near.mul(ab.z)).add(this.local.deep.mul(wide.div(3.5)))).min(2.5), select(x.lessThan(1), x.mul(this.local.bright.negate()), x.sub(1).mul(slope).add(0.9).sub(x)));
+      const go = select(way.greaterThan(0), way.mul(this.local.dark.add(this.local.near.mul(ab.z)).add(this.local.deep.mul(wide.div(3.5)))).mul(place.deep).min(2.5), select(x.lessThan(1), x.mul(this.local.bright.negate()), x.sub(1).mul(slope).add(0.9).sub(x)));
       c.mulAssign(pow(2, go));
       if (traced) c.assign(over(c, this.tTrace.sample(p), e));
       c.assign(mix(c, tBloom.sample(p).rgb, u.bloomOn.mul(0.055).div(pow(2, wide))));

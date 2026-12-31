@@ -128,3 +128,5 @@ Mean irradiance at 1.5 m height without direct sun, in lux (probe grid, 1 unit =
 ## Another hour: the evening shift of 1914 (D591)
 
 For the story's day only. Two more layers, each with a light map (`lm_1914_eve`, `lmc_1914_eve`, `lm_1914_lamp`) and probes (`probes_1914_eve`, `probes_1914_lamp`; in one grid, lamps in the far half of z). `hours.clock` (hours.ts) is the hour, null the morning. `uSky` and `uLamp` weigh them; `place.open` opens the picture. No direct sun comes in after noon, so the core's sun is off. Make: `bake.py` steps `lm_eve pr_eve lm_lamp pr_lamp` (about 5 min), then `bake_pack.py --evening`.
+
+Since D595 `uLamp` is only what the room sends back of the lamps; `uBulb` is what comes straight from them, reckoned per point by `underLamps` (lamps.ts). While it burns, the near sun shadow map looks straight down (core/sunshadow.ts, `DOWN`) and gives their shadows. `place.deep` switches off the help for dark places.
