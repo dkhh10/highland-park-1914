@@ -17,13 +17,14 @@ export interface Takes {
 }
 export interface Film extends Takes { stage: "reel"; id: number; year: Year }
 /** The page is at this second of the story; or it needs no more, and wants the plant as it stands (answer: Sought, away.ts). */
-export type Word = { stage: "told"; second: number } | { stage: "cut"; id: number };
+export type Word = { stage: "told"; second: number } | { stage: "cut"; id: number }
+  /** Where the plates of this story lie as files (plates.ts), and the states: fetched at once, long before the film is ordered. */ | { stage: "files"; plates: string; states: string };
 /** Of a list: who is in it (when that has changed), all numbers one after the other, and who is otherwise than before. */
 interface Strip { ids?: (string | number)[]; n: Float32Array; news: [number, object][] }
 export interface Plate { stage: "plate"; t: number; men: Strip; cars: Strip; trucks: Strip; piles: Strip; chains: ChainState[]; events: StageEvent[]; finished: number; /** Of the time passed over at a cut: shown to nobody, but the ways on the floor are taken down from it. */ way?: boolean }
 
-/** So far ahead the worker plays (s of the story). A choice: long enough for a minute of the plant that is passed over, short enough for the memory. Twelve were too few where the hours of the plant that a floor from above shows are gone through on fixed beats: there the story stood still for 8 to 19 s. */
-const AHEAD = 32;
+/** So far ahead the worker plays (s of the story). A choice: long enough for a minute of the plant that is passed over, short enough for the memory. Twelve were too few where the hours of the plant that a floor from above shows are gone through on fixed beats: there the story stood still for 8 to 19 s. And longer than the plant ever rests while a table or a gate is shown: over a rest there is one take, and the next one lies this far away. */
+export const AHEAD = 32;
 /** Of what is passed over every so many ms of the plant are told, for the ways: a man does not turn two corners in less. A choice. */
 const WALKED = 900;
 const N = { men: 12, cars: 7, trucks: 5, piles: 0 } as const;
@@ -45,7 +46,7 @@ class Writer<T extends { id: string | number }> {
 class Rolled { private readonly m = new Map<string | number, number>(); add(l: readonly { id: string | number; rolled: number }[]): void { for (const q of l) if (q.rolled) this.m.set(q.id, (this.m.get(q.id) ?? 0) + q.rolled); } of(id: string | number): number { return this.m.get(id) ?? 0; } }
 
 export class Filming {
-  private k = 0; private walked = -Infinity; private until: number; private last: number; private readonly beats: Beats | null;
+  /** The take that comes next. */ k = 0; private walked = -Infinity; private until: number; private last: number; private readonly beats: Beats | null;
   private readonly cars_ = new Rolled(); private readonly trucks_ = new Rolled();
   private readonly men = new Writer<ManPose>(N.men, ({ x, y, z, heading, speed, progress, target, handling, heft, ...rest }, n, i) => {
     n.set([x, y, z, heading, speed, progress, target?.[0] ?? 0, target?.[1] ?? 0, target?.[2] ?? 0, handling?.u ?? 0, heft?.u ?? 0, heft?.phase ?? 0], i); const { u: _u, ...h } = handling ?? { u: 0 };

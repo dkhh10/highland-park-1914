@@ -4,10 +4,11 @@
 import { warmupMs, type Layout, type ParamTable, type SimEvent, type ViewState } from "../../../sim/src/index";
 import { SimClient, type WorkerLike } from "../../../sim/worker/client";
 import type { StageFrame, Year } from "../contract";
-import { freeze, thaw, type SeekAway, type Sought, type Wanted } from "./away";
+import { freeze, thaw, type From, type SeekAway, type Sought, type Wanted } from "./away";
 import type { Beats } from "./beat";
 import { Director, STAGE_EVENTS } from "./director";
 import { ofRecord } from "./record";
+import { named } from "./plates";
 import { Reel, type Film, type Plate, type Takes, type Word } from "./reel";
 
 const scenarios = import.meta.glob(["../../../sim/scenarios/slice2/chassis_A_sep1913.json", "../../../sim/scenarios/slice2/chassis_B.json"], { eager: true, import: "default" }) as Record<string, { id: string; paramTables: string[] }>;
@@ -45,7 +46,7 @@ export class YearSim {
   private readonly waiting = new Map<number, (r: Sought) => void>();
 
   constructor(readonly year: Year, private readonly seed = 1, private readonly worker: WorkerLike = spawnPlant(`sim-${year}`)) {
-    worker.addEventListener("message", ({ data }) => { const r = data as Sought | Plate; if (r.stage === "plate") this.reel?.add(r); else if (r.stage === "sought") { this.waiting.get(r.id)?.(r); this.waiting.delete(r.id); } });
+    worker.addEventListener("message", ({ data }) => { const r = data as Sought | Plate | From; if (r.stage === "plate") this.reel?.add(r); else if (r.stage === "from") this.read = r.file; else if (r.stage === "sought") { this.waiting.get(r.id)?.(r); this.waiting.delete(r.id); } });
     this.client = new SimClient(worker);
     this.client.onEvents((e) => { for (const x of e) this.events.push(x); });
   }
@@ -103,6 +104,10 @@ export class YearSim {
     const t0 = performance.now(), f = this.onBeats(b, speed, paused, dtWall); if (n > 1) this.cost += ((performance.now() - t0) / n - this.cost) * 0.3; return f;
   }
 
+  /** The plates of the story are read from the file, not played; null: not known yet. */
+  read: boolean | null = null;
+  /** The worker fetches the story's plates (plates.ts), `at` this address, while the plant is still being warmed up. */
+  files(at: (name: string) => string): void { this.worker.postMessage({ stage: "files", plates: at(named(this.year, "plates")), states: at(named(this.year, "states")) } satisfies Word); }
   /** The story's plant plays ahead in its worker (reel.ts); while it does the page moves nobody itself. */
   reel: Reel | null = null;
   /** From where the last seek of this plant has left it. */

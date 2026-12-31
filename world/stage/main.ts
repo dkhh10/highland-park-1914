@@ -458,7 +458,9 @@ function strolls(): void {
   if (on && KEYS) { $("hints").innerHTML = HINTS.walk; $("hints").classList.add("on"); } else hintOff();
 }
 /** The worker has not yet played the plant so far (reel.ts): the story waits for it, or he would be led after a man who is not there yet. */
-const lags = (dt: number): boolean => { const n = story.soon(dt), s = n && sims[n.year]; return !!s?.reel && !s.reel.has(s.origin + n!.plant * 1000); };
+const lags = (dt: number): boolean => { const n = story.soon(dt), s = n && sims[n.year], r = s?.reel; waits = r && !r.has(s!.origin + n!.plant * 1000) ? { played: Math.round((r.head - s!.origin) / 1000), wanted: Math.round(n!.plant) } : null; return waits !== null; };
+/** While the story waits for plates: how far they have come, and which one is wanted (s of the plant); for tools/stage_live.ts. */
+let waits: { played: number; wanted: number } | null = null;
 const giveWay = new GiveWay();
 /** The story's picture of the plant, played ahead (reel.ts); men go round a visitor who walks by himself. */
 const told = (dt: number, speed: number): StageFrame => { const s = sims[year], f = s.told(s.origin + story.plant * 1000, speed, paused, dt); return { ...f, men: giveWay.step(f.men, stroll?.met ? visitor : null, paused ? 0 : dt) }; };
@@ -667,6 +669,7 @@ async function boot(): Promise<void> {
   const bar = () => ($("bar").firstElementChild as HTMLElement).style.setProperty("width", `${Math.round(((part.a + part.b + part.m) / 3) * 100)}%`);
   const first = year, second: Year = year === "1913" ? "1914" : "1913";
   const mods = loadModules().then(() => { part.m = 1; bar(); });
+  if (telling && q.get("plates") !== "0") for (const y of yearsOf(SCENES)) sims[y].files((name) => assetUrl(`stage/story/${name}`)); // ?plates=0: the workers play them
   const s1 = sims[first].load((f) => { part.a = f; bar(); });
   const s2 = capture ? Promise.resolve() : sims[second].load((f) => { part.b = f; bar(); });
   await Promise.all([mods, s1]);
@@ -850,7 +853,7 @@ function captureApi(): void {
 
 /** Read-only state for the shell test (world/stage/core/test/shell.ui.ts). */
 (window as unknown as Record<string, unknown>).__stageLive = () => ({
-  room: door.inside ? { t: door.room!.t[year], moves: door.moves, pace: door.pace, wheel: wheel.on ? wheel.s : null, shot: wheel.on ? wheel.shot : story.running ? story.scene.room ?? null : null, fov: camera.fov } : null, warmth, cast: door.cast.done, told: door.told_, year, entered, paused, speed: SPEEDS[speedI] * ahead, t: sims[year].ready ? sims[year].t - sims[year].origin : 0, now: performance.now(), frame: frameNo, fly: visitor.fly, tour: tour.t, ride: ride.running ? { t: ride.t, plant: ride.plant, rate: ride.rate } : null, story: story.running ? { t: story.t, s: story.s, scene: story.scene.id, plant: story.plant, rate: story.rate, change: change.running } : null, hint: hinted, map: map.open ? { sheet: map.sheet } : null, trace: { on: overlay.on, shown: overlay.shown, drawn: overlay.drawn },
+  room: door.inside ? { t: door.room!.t[year], moves: door.moves, pace: door.pace, wheel: wheel.on ? wheel.s : null, shot: wheel.on ? wheel.shot : story.running ? story.scene.room ?? null : null, fov: camera.fov } : null, warmth, cast: door.cast.done, told: door.told_, year, entered, paused, speed: SPEEDS[speedI] * ahead, t: sims[year].ready ? sims[year].t - sims[year].origin : 0, now: performance.now(), frame: frameNo, fly: visitor.fly, tour: tour.t, ride: ride.running ? { t: ride.t, plant: ride.plant, rate: ride.rate } : null, story: story.running ? { t: story.t, s: story.s, scene: story.scene.id, plant: story.plant, rate: story.rate, change: change.running, waits, read: [sims["1913"].read, sims["1914"].read], total: SCENES.reduce((n, q) => n + q.seconds, 0) } : null, hint: hinted, map: map.open ? { sheet: map.sheet } : null, trace: { on: overlay.on, shown: overlay.shown, drawn: overlay.drawn },
   hero: story.running ? lastFrame?.men.filter((m) => m.id === story.hero).map((m) => [m.x.toFixed(1), m.z.toFixed(1), m.y.toFixed(1)].join(" "))[0] : undefined,
   x: visitor.x, y: visitor.y, z: visitor.z, yaw: visitor.yaw, cpu: cpu.length ? cpu.reduce((a, b) => a + b, 0) / cpu.length : 0,
   men: lastFrame?.men.slice(0, 40).map((m) => [m.x, m.z]) ?? [], backend: pipe.backend, gaps, info: pipe.info, governor: { level: governor.level - START_LEVEL, note: governor.note, scale: pipe.scale, settled: pipe.settled, steps: cadence.steps }, change: change.time, ahead: next.log,
