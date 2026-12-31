@@ -84,7 +84,7 @@ const both: Scene = {
 /** Row 9. From the same eye, now with men and cars again, first straight up, for the nearest column stands 1.3 m to the right, then through the open roof over the three lines, and no higher; from there on along them, against the run of the cars, so that car after car comes from under us and the rows go to the horizon (D549). It does not stop before the cut, and ends short of the beams that lie over the lines farther south. At the pace of life all the way, for nothing here may say how fast it goes (D534). */
 export const RISE: readonly Mark[] = [[0, ...ABOVE], [2.8, 240.7, 6.1, -117.0, 242.4, 0.4, -128.5, 57], [5.5, 244.2, 6.1, -111.8, 244.7, 0.5, -123.3, 51], [19.8, 244.9, 6.25, -86, 245.1, 0.5, -97, 50], [26, 244.9, 6.3, -74.8, 245.1, 0.5, -85.8, 50]];
 const wide: Scene = { id: "wide", year: "1914", seconds: 19.4, plant: { pace: [[0, 1]] }, camera: RISE, even: true, words: [ // history, as it is said (D564)
-  { at: 1.8, big: "168,220|248,307", small: "cars a year", secs: 7.6, as: "figures", come: [0, 4] },
+  { at: 1.8, big: "168,220|248,307", small: "cars a year", secs: 8.5, as: "figures", come: [0, 4.5] },
   { at: 12.7, big: "$550|$490", small: "touring car, list price", secs: 4.2, as: "figures", come: [0, 1.9] },
 ] };
 /** Row 10. The music is dead. His face, near, from where the car comes: he waits with the wheel and looks at it (chosen among seven eyes, D543). */

@@ -10,6 +10,7 @@ import { Beats } from "../../core/beat";
 import { BEATS, HERO, SCENES, SPAN, STANDS, WHEELS } from "../scenes";
 import { Story, clocksOf, stays } from "../story";
 import { Walk } from "../walk";
+import { FIRST } from "../aside";
 import { COLUMN_X, COLUMN_Z, HALL } from "../../core/plan";
 
 let night = 0;
@@ -108,6 +109,7 @@ describe("the heart: the same frame of the same man (D531, D534)", () => {
     const span = (v: number[]) => Math.max(...v) - Math.min(...v); console.log("shot X: man", span(went.carry).toFixed(2), span(went.stands).toFixed(2), "car", span(car.carry).toFixed(3), span(car.stands).toFixed(3), "hidden", (hid / n).toFixed(3));
     expect(far.carry[0] / far.stands[0]).toBeCloseTo(1, 1); expect(span(went.carry)).toBeGreaterThan(2); expect(span(went.stands)).toBeLessThan(0.5); expect(span(car.carry)).toBeLessThan(0.01); expect(span(car.stands)).toBeGreaterThan(0.15); expect(hid / n).toBeLessThan(0.05);
   }, 600000);
+  it("the push of the table goes on for as long as its scene (D563)", () => { expect(FIRST).toBe(scene("table").seconds); });
   it("row 8 begins near (D548): the same car and the same moment, the axle's end crosses a sixth of the picture towards his wheel, and only the eye is another after the cut", () => {
     const q = scene("stands"), n = q.first!, e = n.eye.slice(1); expect(n.secs).toBeGreaterThanOrEqual(3); expect(n.secs).toBeLessThanOrEqual(4); expect(q.seconds).toBeLessThanOrEqual(12.3); const at: number[] = [], hand: number[] = [], cars = new Set<string>();
     film("1914", ["stands"], (_i, s, f, m) => { if (!m.handling) return; cars.add(String(m.handling.carId)); if (s > n.secs) return; const c = f.cars.find((k) => k.id === m.handling!.carId)!; at.push(inPicture(e, 247.05, 0.65, c.z - 1.27).x); hand.push(m.x, m.z); });

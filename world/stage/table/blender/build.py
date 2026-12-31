@@ -203,19 +203,19 @@ n = N(chim); thin, shine, fr, lay = n.new("ShaderNodeBsdfTransparent"), n.new("S
 body = spline([(.062, .0), (.064, .006), (.050, .014), (.022, .030), (.014, .052), (.013, .085), (.018, .102), (.046, .118), (.066, .140), (.070, .164), (.060, .188), (.036, .206), (.022, .212)])
 L0 = Vector((LX, LY, TOP + .001)); gl = []
 gl.append(lathe("lamp font", [(0, .0)] + body + [(.019, .212)] + spline([(.030, .203), (.055, .186), (.0655, .164), (.0615, .141), (.043, .1225), (.014, .112), (0, .110)]), glass, front=True, at=L0))
-gl.append(lathe("oil", [(0, .1105)] + spline([(.014, .1125), (.043, .123), (.061, .1412), (.0645, .156)]) + [(0, .156)], keros, front=True, at=L0))
+gl.append(lathe("oil", [(0, .1105)] + (spline([(.014, .1125), (.043, .123), (.061, .1412), (.0645, .156)]) + [(0, .156)] if not COLD else spline([(.014, .1125), (.043, .123), (.0465, .1258)]) + [(0, .1258)]), keros, front=True, at=L0))
 collar = [(.0225, .208), (.0245, .210), (.0245, .220), (.021, .222), (.021, .226), (.033, .229), (.035, .234), (.035, .240), (.040, .243), (.040, .247), (.037, .249), (.037, .252)]
 lathe("burner", collar + [(.0355, .252), (.0355, .242), (.018, .240), (.0165, .256), (.0115, .268), (.0085, .268), (.0085, .2)], brass, front=True, at=L0)
 wire("wick key", [(.02, 0, .232), (.045, -.004, .231), (.062, -.006, .230)], .0016, brass, True, at=L0, rot=(0, 0, -.9)); k = lathe("wick wheel", [(0, -.001), (.0085, -.001), (.009, 0), (.0085, .001), (0, .001)], brass, 24, front=True, at=L0 + Matrix.Rotation(-.9, 3, 'Z') @ Vector((.063, -.006, .230)), rot=(0, math.pi / 2, -.9))
 cp = spline([(.0335, .249), (.0335, .262), (.041, .285), (.0445, .305), (.040, .330), (.030, .362), (.0245, .400), (.0235, .455), (.0250, .474)]); gl.append(lathe("chimney", cp + [(r - .0016, z) for r, z in reversed(cp)] + [cp[0]], chim, front=True, at=L0))
 for o in gl: o.visible_shadow = False; o.visible_diffuse = False
-FZ = .286 if not COLD else .279; fs = 1. if not COLD else .62
+FZ = .286 if not COLD else .277; fs = 1. if not COLD else .50
 flame = mat("flame", (0, 0, 0), 1); n = N(flame); s2 = n.new("ShaderNodeSeparateXYZ"); n.link(n.new("ShaderNodeTexCoord").outputs["Generated"], s2.inputs[0]); n.set("Emission Color", n.ramp(s2.outputs[2], (.0, (.05, .10, .35)), (.16, (.9, .32, .05)), (.42, (1., .62, .22)), (.9, (.95, .38, .07)))); n.b.inputs["Emission Strength"].default_value = .6 if not COLD else .45
 bm = bmesh.new(); bmesh.ops.create_uvsphere(bm, u_segments=32, v_segments=24, radius=1)
 for v in bm.verts:
     t = (v.co.z + 1) / 2; w = math.sin(math.pi * t ** .62) ** .8 if 0 < t < 1 else 0; a = math.atan2(v.co.y, v.co.x); v.co = Vector((math.cos(a) * w * (.0100 if not COLD else .0140), math.sin(a) * w * .0042, t * .046)) * (1, fs)[1] ; v.co.x += .0012 * math.sin(t * 5)
 blaze = obj("flame", bm, flame, front=True, at=L0 + Vector((0, 0, .268)), rot=(0, 0, .5)); blaze.lightgroup = "lamp"; blaze.visible_diffuse = False; blaze.visible_shadow = False; blaze.visible_glossy = False
-p = bpy.data.lights.new("lamp", 'POINT'); p.energy = 5.6 if not COLD else 3.1; p.color = (1, .56, .235) if not COLD else (1, .50, .18); p.shadow_soft_size = .011; lo = bpy.data.objects.new("lamp", p); lo.location = L0 + Vector((0, 0, FZ)); COL.objects.link(lo); lo.lightgroup = "lamp"
+p = bpy.data.lights.new("lamp", 'POINT'); p.energy = 5.6 if not COLD else 2.7; p.color = (1, .56, .235) if not COLD else (1, .50, .18); p.shadow_soft_size = .011; lo = bpy.data.objects.new("lamp", p); lo.location = L0 + Vector((0, 0, FZ)); COL.objects.link(lo); lo.lightgroup = "lamp"
 lo.visible_glossy = False
 p = bpy.data.lights.new("night", 'AREA'); p.energy = 1.1; p.color = (.42, .62, 1); p.shape = 'RECTANGLE'; p.size = .62; p.size_y = .9; no = bpy.data.objects.new("night", p); no.location = (xm, BACK - .03, zm); no.rotation_euler = (math.radians(-90), 0, 0); COL.objects.link(no); no.lightgroup = "cold"; no.visible_camera = False; no.visible_glossy = False; no.visible_transmission = False
 
@@ -225,8 +225,8 @@ ware = mat("ironstone", (.66, .62, .53), .16, Subsurface_Weight=.05, Coat_Weight
 pp = spline([(.0, .004), (.050, .004), (.066, .006), (.078, .017), (.085, .0265), (.100, .030), (.1175, .0345), (.1185, .0362), (.1165, .0368), (.099, .0325), (.083, .0295), (.075, .020), (.063, .0095), (.048, .0075), (0, .0075)], 6)
 lathe("plate", [(0, .0)] + [(.050, .0)] + pp[8:], ware, 160, front=True, at=(PX, PY, TOP + .001))
 gravy = mat("gravy", (.115, .042, .013), .13 if not COLD else .42, Subsurface_Weight=.15, Coat_Weight=.6 if not COLD else .05, Coat_Roughness=.08); gravy.node_tree.nodes["Principled BSDF"].inputs["Subsurface Radius"].default_value = (.004, .0015, .0006); n = N(gravy)
-fat = n.ramp(n.noise(42, 7, .62, dist=.8), (.43, 0.), (.53, 1.)); lean = n.ramp(n.noise(130, 5), (.35, (.075, .024, .007)), (.7, (.17, .066, .02)))
-if COLD: n.set("Base Color", n.mix(n.math("MULTIPLY", fat, .82), lean, (.50, .36, .21))); n.bump(n.math("ADD", fat, n.noise(220, 4)), .0006)
+fat = n.ramp(n.noise(42, 7, .62, dist=.8), *(((.43, 0.), (.53, 1.)) if not COLD else ((.36, 0.), (.47, 1.)))); lean = n.ramp(n.noise(130, 5), (.35, (.075, .024, .007)), (.7, (.17, .066, .02)))
+if COLD: n.set("Base Color", n.mix(n.math("MULTIPLY", fat, .95), lean, (.66, .57, .43))); n.bump(n.math("ADD", fat, n.noise(220, 4)), .0006)
 else: n.set("Base Color", lean); n.bump(n.noise(150, 5), .0007)
 random.seed(5)
 bm = bmesh.new(); R = .0855; bmesh.ops.create_grid(bm, x_segments=110, y_segments=110, size=1)
@@ -237,7 +237,7 @@ def food(name, a, b, wet, radius, bumpd=.0007, scale=70):
     m = mat(name, a, .22 if not COLD else .46, Subsurface_Weight=.55, Coat_Weight=(.55 if not COLD else .06), Coat_Roughness=.1); bs = m.node_tree.nodes["Principled BSDF"]; bs.inputs["Subsurface Radius"].default_value = radius; bs.inputs["Subsurface Scale"].default_value = 1.
     n = N(m); g = n.new("ShaderNodeNewGeometry"); sp = n.new("ShaderNodeSeparateXYZ"); n.link(g.outputs["Position"], sp.inputs[0]); up = n.math("SUBTRACT", sp.outputs[2], TOP + .031); soak = n.math("ADD", n.math("MULTIPLY", up, 55.), n.math("MULTIPLY", n.math("SUBTRACT", n.noise(60, 5), .5), 1.5))
     c = n.mix(n.ramp(n.noise(scale, 6), (.3, 0.), (.7, 1.)), a, b)
-    if COLD: c = n.mix(n.ramp(n.noise(48, 7, .6, dist=.6), (.44, 0.), (.60, .9 if name == 'meat' else .35)), c, (.44, .32, .19))      # grown cold: the fat stands white, the potatoes have gone grey
+    if COLD: c = n.mix(n.ramp(n.noise(48, 7, .6, dist=.6), (.40, 0.), (.55, .9 if name == 'meat' else .5)), c, (.60, .52, .40))      # grown cold: the fat stands white, the potatoes have gone grey
     n.set("Base Color", n.mix(n.ramp(soak, (.05, 1.), (.75, wet)), c, (.13, .048, .014))); n.bump(n.noise(scale * 2.2, 6, .65), bumpd); return m
 pot = food("potato", (.66, .47, .20), (.75, .58, .30), .06, (.006, .004, .0015)); car = food("carrot", (.62, .17, .018), (.70, .24, .03), .08, (.005, .0015, .0004)); meat = food("meat", (.15, .062, .030), (.25, .115, .06), .35, (.002, .0008, .0004), .0022, 95)
 sp = [("p", -.040, .022, .021, .4), ("p", .034, .036, .019, 1.2), ("p", .012, -.043, .020, 2.2), ("p", -.052, -.028, .016, 3.1), ("p", .060, -.012, .015, .2),
@@ -287,8 +287,8 @@ for i, (x, y, a, tilt) in enumerate(((-.030, -.030, .55, .0), (-.043, -.052, .30
 # a tin mug of coffee
 enam = mat("enamel", (.60, .60, .56), .2, Coat_Weight=.3); n = N(enam); n.set("Base Color", n.ramp(n.noise(75, 4, .5, dist=.4), (.40, (.17, .20, .24)), (.60, (.50, .52, .52)))); rimm = mat("chipped rim", (.03, .035, .05), .3)
 MX, MY = .262, .225; M0 = (MX, MY, TOP + .001); lathe("mug", [(0, .001), (.036, .001), (.0385, .003), (.040, .010), (.041, .078), (.0425, .080), (.0415, .0815), (.0395, .0795), (.0385, .010), (.036, .004), (0, .004)], enam, 80, front=True, at=M0); lathe("mug rim", [(.0418, .0785), (.0432, .0805), (.0418, .0822), (.0400, .0812), (.0402, .079), (.0418, .0785)], rimm, 80, front=True, at=M0)
-coffee = mat("coffee", (.010, .004, .0015), .05 if not COLD else .12); lathe("coffee", [(0, .066), (.0382, .066), (.0388, .0668)], coffee, 80, front=True, at=M0); wire("mug handle", [(.0395, 0, .068), (.058, 0, .070), (.068, 0, .052), (.060, 0, .030), (.0395, 0, .022)], .0042, enam, True, at=M0, rot=(0, 0, -.55))
-# ---------- what is his: dinner pail and cap on the table, the jacket on the chair, boots at the wall
+coffee = mat("coffee", (.010, .004, .0015) if not COLD else (.05, .03, .018), .05 if not COLD else .4); lathe("coffee", [(0, .066), (.0382, .066), (.0388, .0668)], coffee, 80, front=True, at=M0); wire("mug handle", [(.0395, 0, .068), (.058, 0, .070), (.068, 0, .052), (.060, 0, .030), (.0395, 0, .022)], .0042, enam, True, at=M0, rot=(0, 0, -.55))
+# ---------- what is his: dinner pail and cap on the table, the jacket on the chair
 tin = mat("tin", (.36, .35, .33), .38, 1.); n = N(tin); n.set("Roughness", n.ramp(n.noise(22, 8, .7), (.3, .26), (.7, .62))); n.set("Base Color", n.ramp(n.noise(14, 9, .7), (.34, (.13, .11, .095)), (.62, (.42, .41, .385)))); n.bump(n.noise(16, 4), .0018)
 QX, QY = -.075, .315
 def cap(at, rot):
@@ -297,28 +297,38 @@ def cap(at, rot):
         x, y, z = v.co; a = math.atan2(y, x); r = math.hypot(x, y); up = z > 0; w = .116 + .008 * math.cos(2 * a); seam = abs(math.sin(4 * a)) ** .35
         if up: Z = .052 * (1 - r ** 2.6) ** .75 * (1 + .25 * y) * (.94 + .06 * seam) + .010 * noise.noise(Vector((x * 2.1, y * 2.1, 3))) + .004 * noise.noise(Vector((x * 6, y * 6, 1)))
         else: Z = -.030 * (1 - r ** 6) ; r = r * .80 if r < .97 else r
-        k = (r / max(1e-6, math.hypot(x, y))) if r else 0; v.co = Vector((x * k * w, y * k * w * 1.06, Z + .030 - .010 * y))
+        if y < 0: y *= .74; Z = Z * (1 - .25 * r * abs(math.sin(a))) - (.012 * r if up else 0)    # laid down: the crown sinks towards the peak, which stands out from under it
+        k = (r / max(1e-6, math.hypot(x, v.co.y))) if r else 0; v.co = Vector((x * k * w, y * k * w * 1.06, Z + .030 - .010 * y))
     o = obj("cap", bm, wool, front=True, at=at, rot=rot); bm = bmesh.new(); bmesh.ops.create_grid(bm, x_segments=60, y_segments=24, size=1)
     for v in bm.verts:
-        a = v.co.x * 1.12 - math.pi / 2; t = (v.co.y + 1) / 2; r = .088 + t * .058 * math.cos(v.co.x * 1.35) ** .8; v.co = Vector((r * math.cos(a) * 1.02, r * math.sin(a), .016 - t * .010 - .016 * (v.co.x ** 2)))
+        a = v.co.x * 1.12 - math.pi / 2; t = (v.co.y + 1) / 2; r = .088 + t * .082 * math.cos(v.co.x * 1.35) ** .8; v.co = Vector((r * math.cos(a) * 1.02, r * math.sin(a), .016 - t * .010 - .016 * (v.co.x ** 2)))
     q = obj("peak", bm, wool, front=True, at=at, rot=rot); sd = q.modifiers.new("s", "SOLIDIFY"); sd.thickness = .0045; lump("button", (.0075, .0075, .004), wool, 1, .05, sub=3, at=Vector(at) + Vector((0, 0, .083)))
 if VIEW == "A": PAIL = (.49, .205)
 else: PAIL = (-.50, -.20)
 P0 = Vector((*PAIL, TOP + .001)); lathe("pail", [(0, 0), (.066, 0), (.068, .002), (.068, .006), (.0665, .008), (.0665, .030), (.0675, .0315), (.0665, .033), (.0665, .118), (.0690, .121)], tin, front=True, at=P0); lathe("pail lid", [(.0700, .112), (.0705, .122), (.0690, .126), (.050, .131), (.036, .133), (.0355, .135), (.0355, .160), (.034, .162), (0, .1625)], tin, front=True, at=P0)
-wire("bail", [(-.070, 0, .100), (-.074, .0, .108), (-.078, .045, .118), (-.045, .088, .112), (0, .098, .108), (.045, .088, .112), (.078, .045, .118), (.074, 0, .108), (.070, 0, .100)], .0017, tin, True, at=P0, rot=(0, 0, 2.6)); cap_at = (-.02, .0, 0)
-CAPAT = (-.115, .315) if VIEW == "A" else (-.42, -.02)
-# chair
+wire("bail", [(-.070, 0, .100), (-.074, .0, .108), (-.078, .045, .118), (-.045, .088, .112), (0, .098, .108), (.045, .088, .112), (.078, .045, .118), (.074, 0, .108), (.070, 0, .100)], .0017, tin, True, at=P0, rot=(0, 0, 2.6))
+CAPAT = (-.42, -.02)
+# chair: turned from the table as one leaves it, its bare half towards the lamp; the jacket hangs by its collar from the other post (D561)
 cr = Matrix.Translation((.10, .74, 0)) @ Matrix.Rotation(.30, 4, 'Z') if VIEW == "A" else Matrix.Translation((.20, .80, 0)) @ Matrix.Rotation(.45, 4, 'Z')
 ch = [o for o in load("painted_wooden_chair_02") if o.type == 'MESH'][0]; own = ch.matrix_world.copy(); ch.parent = None; ch.matrix_world = cr @ Matrix.Scale(.76, 4) @ own
 nt = ch.data.materials[0].node_tree; pb = nt.nodes["Principled BSDF"]; lk = pb.inputs["Base Color"].links; hs = nt.nodes.new("ShaderNodeHueSaturation"); hs.inputs["Saturation"].default_value = .7; hs.inputs["Value"].default_value = .62; nt.links.new(lk[0].from_socket, hs.inputs["Color"]); nt.links.new(hs.outputs[0], pb.inputs["Base Color"])
+HIS = [ch]
 if os.path.exists(JACKET):
-    Z = np.load(JACKET); nc = int((np.abs(Z["P"] - Z["R"]).sum(1) > 0).nonzero()[0].max()) + 1; bm = bmesh.new(); vs = [bm.verts.new(p) for p in Z["P"][:nc].tolist()]    # without the turned-back edge of the front: it came out torn
-    for f in Z["F"].tolist():
-        if max(f) < nc: bm.faces.new([vs[i] for i in f if i >= 0])
-    duck = mat("jacket cloth", rough=.9, Sheen_Weight=.25); n, c, nn = pic(duck, "poly_wool_herringbone", 4., (.27, .245, .23), .6, 1.5); n.set("Base Color", n.mix(n.ramp(n.noise(7, 6), (.35, .0), (.75, .6)), c, (.02, .016, .012)))
-    j = obj("jacket", bm, duck); j.matrix_world = cr; sd = j.modifiers.new("s", "SOLIDIFY"); sd.thickness = .0045; sb = j.modifiers.new("b", "SUBSURF"); sb.levels = sb.render_levels = 1
-if VIEW == "A": q = cr @ Matrix.Translation((-.215, .215, .925)) @ Euler((.42, -.30, .25)).to_matrix().to_4x4(); cap(q.translation, q.to_euler())
+    Z = np.load(JACKET); duck = mat("jacket cloth", rough=.9, Sheen_Weight=.25); n, c, nn = pic(duck, "poly_wool_herringbone", 4., (.27, .245, .23), .6, 1.5); n.set("Base Color", n.mix(n.ramp(n.noise(7, 6), (.35, .0), (.75, .6)), c, (.02, .016, .012)))
+    lining = mat("lining", (.20, .165, .12), .55, Sheen_Weight=.2); horn = mat("horn", (.03, .018, .010), .3)
+    for kind in (0, 1):                      # the coat, and what lies on it: collar, lapels, pocket flaps
+        bm = bmesh.new(); vs = [bm.verts.new(p) for p in Z["P"].tolist()]
+        for f, k in zip(Z["F"].tolist(), Z["K"].tolist()):
+            if k == kind: bm.faces.new([vs[i] for i in f if i >= 0])
+        bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context='VERTS')
+        j = obj("jacket" if not kind else "lapel", bm, duck); j.data.materials.append(lining if not kind else duck); j.matrix_world = cr; HIS.append(j)
+        sb = j.modifiers.new("b", "SUBSURF"); sb.levels = sb.render_levels = 1; sd = j.modifiers.new("s", "SOLIDIFY"); sd.thickness = .0035 if not kind else .0042; sd.offset = -1. if not kind else 0.; sd.material_offset = 1
+    for p in Z["B"].tolist(): bt = lathe("horn button", [(0, 0), (.009, 0), (.0105, .0015), (.0095, .003), (.006, .0022), (0, .0022)], horn, 32); bt.matrix_world = cr @ Matrix.Translation(p) @ Matrix.Rotation(math.pi / 2, 4, 'X'); HIS.append(bt)
+if VIEW == "A": cap((-.10, .285, TOP + .002), (0, 0, -1.7))     # laid on the edge of the table, its peak towards the lamp: on the post its shadow on the wall was a head
 else: cap((*CAPAT, TOP + .002), (0, 0, 2.2))
+if VIEW == "A":                              # one soft edge of the window's light along the chair and what hangs on it, and on nothing else
+    only = bpy.data.collections.new("his"); [only.objects.link(o) for o in HIS]
+    p = bpy.data.lights.new("edge", 'AREA'); p.energy = 9.; p.color = (.55, .70, 1); p.shape = 'RECTANGLE'; p.size = .5; p.size_y = .7; ed = bpy.data.objects.new("edge", p); ed.location = (-.75, 1.72, 1.75); ed.rotation_euler = (cr.translation + Vector((0, .15, .8)) - ed.location).to_track_quat('-Z', 'Y').to_euler(); COL.objects.link(ed); ed.lightgroup = "cold"; ed.visible_camera = ed.visible_glossy = ed.visible_transmission = False; ed.light_linking.receiver_collection = only
 def boot(at, rot):
     lea = bpy.data.materials.get("boot leather") or mat("boot leather"); 
     if not lea.node_tree.nodes.get("Image Texture"): pic(lea, "brown_leather", 5., (.22, .15, .10), .7, 1.5)

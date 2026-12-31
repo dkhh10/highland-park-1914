@@ -11503,3 +11503,21 @@ In the old sound track the links are heard unevenly, because time ran fast in se
 ### D560: the thin line at 4.8 kHz is real, and it is in the voices (2026-12-30)
 
 Every one of the 15 voice files has two steady whistles while it speaks, at 4800 and 9600 Hz, 9 to 14 dB over what is beside them. The render and the film's m4a have them equally strong, and between the words they are next to nothing (30 dB down): so neither the render nor the coding makes them, they come with the files. 4800 is a fifth of the 24 kHz at which the voice model speaks, and one sentence spoken anew has them in the raw 24 kHz output of the model, before any coding of ours: they are the model's own. Two narrow filters in the way of the voice take them out (`engine.ts`), also for lines spoken later. After it both places lie about 5 dB under their neighbours; the loudness of the voice does not change.
+
+### D561: the chair is empty, and is seen to be (2026-12-31; replaces the jacket and cap of D520)
+
+- **Fault:** two of four first-time viewers took the coat and cap on the chair for a man or a sack. The coat sat on the chair as on shoulders, without lapels, its opening was a dark hollow, and the cap was above it.
+- **Now:** the left half of the chair is bare (post, two rails, the wall seen through them). The jacket hangs by its collar from the other post, as from a peg, with collar, notched lapels, buttons, pocket flaps and a lighter lining. The cap lies on the edge of the table, its peak towards the lamp. A faint edge of the window's blue falls on chair and jacket alone (light linking): a studio light, not of the room.
+- **Tried and left:** the cap on the free post: clearly a cap, but its shadow on the wall was a round head over a coat. The cap in front on the cloth: in the way of the plate. The peak towards the viewer: the cap was taken for a loaf.
+- The jacket falls by Blender's own cloth now; what is laid on it (collar, lapels) is bound to the uncut cloth and goes with it, so nothing tears. The room stays imagined (D518), all of it `estimate`.
+
+### D562: how the end shows that nobody ate (2026-12-31)
+
+No steam; the flame half as high and the light lower; the oil in the glass burnt down to the bottom of the bowl; a pale skin of fat on the gravy, the coffee dull. Nothing has been moved. No clock, no caption.
+
+
+### D563: a slow push towards the empty chair (2026-12-31; replaces the 9 cm of D519)
+
+- The opening goes 42 cm towards the chair in 13 s, after a soft start of 2 s, and goes on while the scene does. A scene of another length gives its seconds: `open("opening", seconds)`; nothing else in the story changes.
+- For this the picture has four layers instead of two: the bare room; chair, jacket and table; what stands on the table; the light on the glass chimney, added to what is behind it (as a solid shape it carried a piece of wall and window along).
+- Looked at up to 48 cm: no tear. Further the cloth in front grows soft, since one picture serves for all, and highlights still do not wander.
