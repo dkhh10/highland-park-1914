@@ -12,7 +12,7 @@ import type { Past } from "./away";
 /** What is to be filmed, on the page's order: every moment of the plant (ms) at which a plate is made. */
 export interface Takes {
   t: Float64Array; /** How many times as fast as life the plant runs there; longest step of the choreography (s). */ rate: Float32Array; finest: Float32Array;
-  /** 0: only on the way, nobody sees it. */ seen: Uint8Array; /** Second of the story at which it is wanted. */ told: Float32Array;
+  /** 1: seen. 0: only on the way, nobody sees it. 2: neither, and no way on the floor is drawn of it (hours of the shift between two pictures of the day). */ seen: Uint8Array; /** Second of the story at which it is wanted. */ told: Float32Array;
   /** The first ones, up to the end of these, are steps on fixed beats. */ beats: { stretches: readonly Stretch[]; origin: number } | null;
 }
 export interface Film extends Takes { stage: "reel"; id: number; year: Year }
@@ -61,7 +61,7 @@ export class Filming {
   private state(t: number): void { const p = this.go(t); this.viewT = p.view.t; this.director.setView(p.view, p.events); }
   /** The next plate; null when nobody sees it. */
   next(): Plate | null {
-    const k = this.k++, { o, director: d } = this, t = o.t[k], b = this.beats, seen = o.seen[k] === 1, sent = seen || t >= this.walked + WALKED, roll = () => { this.cars_.add(d.choreo.cars); if ("trucks" in d.choreo) this.trucks_.add(d.choreo.trucks); };
+    const k = this.k++, { o, director: d } = this, t = o.t[k], b = this.beats, seen = o.seen[k] === 1, sent = seen || (o.seen[k] !== 2 && t >= this.walked + WALKED), roll = () => { this.cars_.add(d.choreo.cars); if ("trucks" in d.choreo) this.trucks_.add(d.choreo.trucks); };
     if (t > this.last + 0.01) {
       if (b && t <= b.end + 0.01) { while (this.viewT < t - 0.6) this.state(b.after(this.viewT, "state")); d.beat(t, sent); roll(); }
       else { if (t > this.viewT) this.state(t); d.finest = o.finest[k]; d.frame(t, o.rate[k], false, 0, roll); }

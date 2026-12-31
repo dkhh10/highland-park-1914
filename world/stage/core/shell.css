@@ -81,8 +81,8 @@ body.story #caption.quote.foot::before { top: -30px; bottom: calc(-1 * clamp(12p
 @media (min-aspect-ratio: 13/10) {
   body.story #caption.quote.right { left: auto; right: 2.5vw; bottom: clamp(16px, 5vh, 60px); width: 25.5vw; text-align: left; }
   /* the small clock stands in that corner: her words above it */
-  #hud:has(#dial.on) #caption.quote.right { bottom: calc(max(28px, env(safe-area-inset-bottom)) + clamp(64px, 7vw, 124px) + 3vh) !important; }
-  #hud:has(#dial.on) #caption.quote.right::before { bottom: calc(-1 * (max(28px, env(safe-area-inset-bottom)) + clamp(64px, 7vw, 124px) + 3vh)) !important; }
+  #hud:has(#dial.on) #caption.quote.right { bottom: calc(max(28px, env(safe-area-inset-bottom)) + var(--dial, clamp(64px, 7vw, 124px)) + 3vh) !important; }
+  #hud:has(#dial.on) #caption.quote.right::before { bottom: calc(-1 * (max(28px, env(safe-area-inset-bottom)) + var(--dial, clamp(64px, 7vw, 124px)) + 3vh)) !important; }
   body.story #caption.quote.right span { max-width: 15ch; margin: 0; font-size: clamp(24px, 4vw, 74px); }
   body.story #caption.quote.right::before { left: -9vw; right: -2.5vw; top: -110px; bottom: calc(-1 * clamp(16px, 5vh, 60px)); background: radial-gradient(farthest-side ellipse at 100% 100%, rgba(9, 7, 5, 0.92), rgba(9, 7, 5, 0.72) 55%, rgba(9, 7, 5, 0)); }
 }
@@ -148,8 +148,9 @@ body.led #years, body.led #time, body.led #trace, body.led #more, body.led #keys
 #lapse { position: absolute; right: 26px; bottom: max(28px, env(safe-area-inset-bottom)); display: flex; align-items: center; gap: 0.4em; padding: 0.22em 0.6em 0.26em; border-radius: 0.24em; background: rgba(14, 11, 8, 0.74); color: #fff; font-size: clamp(24px, 2.7vw, 50px); font-weight: 600; line-height: 1.1; font-variant-numeric: tabular-nums; opacity: 0; transition: opacity 0.25s ease; }
 #lapse.on { opacity: 1; }
 /* the clock of the story: two hands, no figures */
-#dial { position: absolute; right: 26px; bottom: max(28px, env(safe-area-inset-bottom)); width: clamp(64px, 7vw, 124px); opacity: 0; transition: opacity 0.3s ease; fill: none; stroke: #f3ead8; stroke-width: 3; stroke-linecap: round; }
+#dial { position: absolute; right: 26px; bottom: max(28px, env(safe-area-inset-bottom)); width: var(--dial, clamp(64px, 7vw, 124px)); opacity: 0; transition: opacity 0.3s ease; fill: none; stroke: #f3ead8; stroke-width: 3; stroke-linecap: round; }
 #dial.on { opacity: 1; }
+#hud:has(#dial.day) { --dial: clamp(80px, 11vw, 200px); } /* a real clock, which carries the day (D592) */
 #dial circle { fill: rgba(14, 11, 8, 0.74); }
 #dial line { stroke-width: 5; }
 body.lapsing #time { visibility: hidden; }

@@ -10,6 +10,8 @@ export interface ProbeGrid {
   data: [Uint16Array, Uint16Array, Uint16Array];
   /** One more volume: (qx, qy, qz, 0), what the two sides across each axis get together, as a share above c. */
   axes: Uint16Array;
+  /** Two grids one behind the other (along z): of the sky, and of the lamps. `n` is that of one. */
+  two?: boolean;
 }
 
 export function parseProbes(buf: ArrayBuffer, meta: { n: [number, number, number]; min: [number, number, number]; max: [number, number, number] }): ProbeGrid {
@@ -17,6 +19,12 @@ export function parseProbes(buf: ArrayBuffer, meta: { n: [number, number, number
   const all = new Uint16Array(buf);
   if (all.length !== len * 4) throw new Error(`probes: ${all.length} values, expected ${len * 4}`);
   return { ...meta, data: [all.slice(0, len), all.slice(len, 2 * len), all.slice(2 * len, 3 * len)], axes: all.slice(3 * len) };
+}
+
+/** Two grids in the same volumes. */
+export function bothProbes(a: ProbeGrid, b: ProbeGrid): ProbeGrid {
+  const join = (p: Uint16Array, q: Uint16Array): Uint16Array => { const o = new Uint16Array(p.length + q.length); o.set(p); o.set(q, p.length); return o; };
+  return { ...a, data: [0, 1, 2].map((k) => join(a.data[k], b.data[k])) as ProbeGrid["data"], axes: join(a.axes, b.axes), two: true };
 }
 
 /** Uniform grid used until a bake exists. */
@@ -28,7 +36,7 @@ export function flatProbes(min: [number, number, number], max: [number, number, 
 
 export function probeTextures(p: ProbeGrid): THREE.Data3DTexture[] {
   return [...p.data, p.axes].map((d) => {
-    const t = new THREE.Data3DTexture(d as Uint16Array<ArrayBuffer>, p.n[0], p.n[1], p.n[2]);
+    const t = new THREE.Data3DTexture(d as Uint16Array<ArrayBuffer>, p.n[0], p.n[1], p.n[2] * (p.two ? 2 : 1));
     t.format = THREE.RGBAFormat; t.type = THREE.HalfFloatType;
     t.minFilter = t.magFilter = THREE.LinearFilter;
     t.wrapS = t.wrapT = t.wrapR = THREE.ClampToEdgeWrapping;

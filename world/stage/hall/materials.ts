@@ -7,7 +7,7 @@ import * as TSL from "three/tsl";
 import type { HallAmbient } from "./ambient";
 import type { LayerTextures } from "./textures";
 import { pooledPosition } from "../core/pool";
-import { skyRadiance, uLight, uSunDir } from "./sky";
+import { skyRadiance, uLamp, uLight, uSky, uSunDir } from "./sky";
 
 const {
   Fn, vec2, vec3, vec4, float, int, max, min, clamp, mix, fract, abs, dot, cross, sin, cos, exp, sqrt, floor, step, smoothstep, texture, attribute, uv, varying, dFdx, dFdy, fwidth,
@@ -19,7 +19,7 @@ const {
 export const LAYER = { smooth: 0, board: 1, brick: 2, floorWorn: 3, floorPlain: 4, floorSmooth: 5, paving: 6, iron: 7, planks: 8, timber: 9, wool: 10, linen: 11, props: 12 } as const;
 
 export interface HallTextures { layers: LayerTextures; stain: THREE.Texture; noise: THREE.Texture; splat: THREE.Texture; lm: THREE.Texture; lmc: THREE.Texture; decals: THREE.Texture }
-export interface HallMaterials { masonry: THREE.Material; floor: THREE.Material; object: THREE.Material; glass: THREE.Material; decal: THREE.Material; glow: THREE.Material; uniforms: { lmRange: any; lmOn: any }; lmNodes: any[]; lmcNodes: any[]; splatNodes: any[] }
+export interface HallMaterials { masonry: THREE.Material; floor: THREE.Material; object: THREE.Material; glass: THREE.Material; decal: THREE.Material; glow: THREE.Material; uniforms: { lmRange: any; lmOn: any; lampRange: any }; lmNodes: any[]; lmcNodes: any[]; splatNodes: any[] }
 
 /** Rows of an instance (core/pool.ts): matrix, place on the light map or sign sheet, seed. */
 export const HALL_ROWS = ["iM0", "iM1", "iM2", "aLm", "aSeed"];
@@ -45,7 +45,7 @@ export function makeMaterials(tx: HallTextures, hall: HallAmbient, roomBox: { x0
   const n = (k: number, p: any, scale = 1) => N(k, p.div(sizes[k] * scale));
   const nz = (p: any, period: number) => texture(tx.noise, p.div(period));
   const nxy = (t: any) => t.xy.mul(2).sub(1);
-  const uniforms = { lmRange: uniform(1), lmOn: uniform(0) };
+  const uniforms = { lmRange: uniform(1), lmOn: uniform(0), /** Of the light of the lamps, which lies in the red channel of the evening's light map (hours.ts). */ lampRange: uniform(0) };
   const lmNodes: any[] = [], lmcNodes: any[] = [], splatNodes: any[] = [];
 
   const toWorld = (nv: any) => nv.transformDirection((TSL as any).cameraWorldMatrix), Nw = toWorld(normalViewGeometry); // one normal travels, not two
@@ -59,7 +59,7 @@ export function makeMaterials(tx: HallTextures, hall: HallAmbient, roomBox: { x0
   const lightmapped = (nDetailWorld: any, st: any) => {
     const t = texture(tx.lm, st); lmNodes.push(t);
     const h = texture(tx.lmc, st); lmcNodes.push(h);
-    const E = h.rgb.mul(2).mul(pow(t.g, LM_GAMMA)).mul(uniforms.lmRange).mul(uLight);
+    const E = h.rgb.mul(2).mul(pow(t.g, LM_GAMMA)).mul(uniforms.lmRange).mul(uSky).add(uLamp.mul(pow(t.r, LM_GAMMA)).mul(uniforms.lampRange)).mul(uLight);
     // no light map yet (a year not baked): a flat 1200 lux instead, so that the hall can still be built
     return mix(vec3(0.2).mul(uLight), E, uniforms.lmOn).mul(hall.relief(positionWorld.add(Nw.mul(0.2)), nDetailWorld, Nw));
   };
@@ -252,7 +252,7 @@ export function makeMaterials(tx: HallTextures, hall: HallAmbient, roomBox: { x0
     const mirror = hall.radiance(P.sub(vec3(0.3, 0, 0)), dir.normalize(), float(0.12)).mul(fres);
     // lowest row: obscured glass (S304 print of the John R facade): light, no view
     const obscured = Eo.mul(0.62).div(Math.PI).mul(mix(0.75, 1.08, wA.b)).mul(mix(1, 0.62, film));
-    const colr = mix(vec3(1.0, 0.95, 0.84).mul(scat).add(mirror.div(uLight)), vec3(1.0, 0.97, 0.88).mul(obscured), low).mul(missing.oneMinus());
+    const colr = mix(vec3(1.0, 0.95, 0.84).mul(scat).mul(uSky).add(mirror.div(uLight)), vec3(1.0, 0.97, 0.88).mul(obscured).mul(uSky), low).mul(missing.oneMinus());
     const al = mix(mix(float(1).sub(T.y), float(0.96), low), float(0), missing);
     glass.colorNode = vec4(colr.mul(uLight), al);
     glass.premultipliedAlpha = true; glass.blending = THREE.CustomBlending; glass.blendSrc = THREE.OneFactor; glass.blendDst = THREE.OneMinusSrcAlphaFactor; glass.blendSrcAlpha = THREE.ZeroFactor; glass.blendDstAlpha = THREE.OneFactor;
@@ -290,7 +290,7 @@ export function makeMaterials(tx: HallTextures, hall: HallAmbient, roomBox: { x0
     // soot and oil mist on the panes: even over a whole sash, thicker along the putty and low down
     const ed = min(min(st.x, st.x.oneMinus()).mul(0.32), min(st.y, st.y.oneMinus()).mul(0.52));
     const film = clamp(nz(P.zy, 3.3).g.mul(0.18).add(0.05).add(r1.sub(0.5).mul(0.09)).add(exp(ed.mul(-26)).mul(0.24)).add(smoothstep(1.5, 0.95, P.y).mul(0.08)).add(step(0.965, r2).mul(0.45)), 0.1, 0.92);
-    glow.colorNode = vec4(mix(vec3(L).mul(vec3(1.0, 1.0, 0.98)), vec3(0.050, 0.046, 0.039), film).mul(uLight), 1);
+    glow.colorNode = vec4(mix(vec3(L).mul(vec3(1.0, 1.0, 0.98)), vec3(0.050, 0.046, 0.039), film).mul(uSky.add(uLamp.mul(0.2))).mul(uLight), 1);
   }
   void [skyRadiance, instanceIndex, sqrt, cos, normalWorld, normalView, cameraViewMatrix, Fn, L];
   // walls are open shells: both faces must stop the sun

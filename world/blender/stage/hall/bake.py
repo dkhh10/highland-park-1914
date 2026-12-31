@@ -5,6 +5,8 @@ and is skipped next time (delete it, or pass --redo, to repeat it).
   tools/gpu_lock.sh hall-bake blender -b --factory-startup -t 4 -P world/blender/stage/hall/bake.py -- \
       --year 1914 --steps lm_sky,lm_sun,pr_sky,pr_sun [--samples 256] [--redo]
   python3 world/blender/stage/hall/bake_pack.py        (combine, denoise, dilate, encode)
+Two more layers for the evening shift of the story (D590), each with a light map and probes of its own: *_eve is the sky alone with the sun in the west, *_lamp are
+the hanging lamps, one unit of light each and white; the viewer gives both their strength and colour:  --steps lm_eve,pr_eve,lm_lamp,pr_lamp
 """
 import json, math, os, sys, time
 import bpy
@@ -23,6 +25,7 @@ KIT = json.load(open(f"{ROOT}/build/hall/kit/kit.json")); RAW = np.memmap(f"{ROO
 LAY = json.load(open(f"{ROOT}/assets/stage/hall/layout.json")); SET, LM = LAY["sets"][YEAR], LAY["lm"][YEAR]
 D = json.load(open(f"{ROOT}/build/hall/derived.json"))
 PX = LM["px"]; SUN = np.array(LAY["sun"][YEAR]["directionWorld"]); SUN = np.array([SUN[0], -SUN[2], SUN[1]])  # to plant axes
+EVE = np.array([-.933, .185, .306])  # plant axes: 15 April, 4:30 by the clock of Detroit in 1914 (Central time), sun.ts
 STEP = ""
 
 # reflectances (hall_light.md section 6)
@@ -125,7 +128,7 @@ def scene(img):
         p, _, _, _, f = place(name, rows, 0, False); sel = np.tile(low, len(rows))
         o = mesh(name, p, f[~sel]); o.data.materials.append(mg); o = mesh(name + "_low", p, f[sel]); o.data.materials.append(mo)
     if "glass_shop" in SET:  # borrowed light of the sawtooth shop behind the west sash (estimate, hall_light.md section 6)
-        def glow(nt): e = nt.nodes.new("ShaderNodeEmission"); e.inputs[0].default_value = (*SHOP, 1); e.inputs[1].default_value = 1. if STEP.endswith("sky") else 0.; return e.outputs[0]
+        def glow(nt): e = nt.nodes.new("ShaderNodeEmission"); e.inputs[0].default_value = (*SHOP, 1); e.inputs[1].default_value = 1. if STEP.endswith(("sky", "eve")) else 0.; return e.outputs[0]
         p, _, _, _, f = place("glass_shop", SET["glass_shop"], 0, False); o = mesh("shop", p, f); o.data.materials.append(mat("shop", glow))
     xe = LAY["x"][1]; ym = sum(LAY["y"]) / 2
     v = np.array([[xe + .5, ym - 400, -.05], [xe + 260, ym - 400, -.05], [xe + 260, ym + 400, -.05], [xe + .5, ym + 400, -.05]])
@@ -136,13 +139,17 @@ def scene(img):
 
 
 def lights(sc, kind):
-    if kind == "sky":
+    if kind == "lamp":
+        for name, cord in (("lamp", 1.), ("lamp_high", .14)):  # kit.py lamp(): the mouth of the dome
+            for q in SET.get(name, []):
+                l = bpy.data.lights.new("lamp", "AREA"); l.shape = "DISK"; l.size = .24; l.energy = 1; o = bpy.data.objects.new("lamp", l); o.location = (q[0], q[1], q[2] - (cord + .152) * q[5]); sc.collection.objects.link(o)
+    elif kind in ("sky", "eve"):
         w = bpy.data.worlds.new("sky"); sc.world = w; w.use_nodes = True; nt = w.node_tree; env = nt.nodes.new("ShaderNodeTexEnvironment"); bg = next(n for n in nt.nodes if n.type == "BACKGROUND")
         h, wd = 256, 512; im = bpy.data.images.new("sky", wd, h, float_buffer=True, is_data=True)
         # Cycles equirect: u = 0.5 - atan2(y, x) / 2pi, v = 0.5 + asin(z) / pi
         th = ((np.arange(h) + .5) / h - .5) * np.pi; ph = (.5 - (np.arange(wd) + .5) / wd) * 2 * np.pi
         T, PH = np.meshgrid(th, ph, indexing="ij"); d = np.stack([np.cos(T) * np.cos(PH), np.cos(T) * np.sin(PH), np.sin(T)], -1)
-        L = skylib.radiance(d.reshape(-1, 3), SUN).reshape(h, wd, 3); L[d[..., 2] < 0] = 0
+        L = skylib.radiance(d.reshape(-1, 3), SUN if kind == "sky" else EVE).reshape(h, wd, 3); L[d[..., 2] < 0] = 0
         im.pixels.foreach_set(np.dstack([L, np.ones((h, wd))]).astype("f4").ravel()); im.update(); im.pack()
         env.image = im; nt.links.new(env.outputs[0], bg.inputs[0]); bg.inputs[1].default_value = 1
         def portal(x, y, z, h, w):
@@ -158,7 +165,7 @@ def lights(sc, kind):
 
 def bake(sc, o, kind):
     bpy.ops.object.select_all(action="DESELECT"); o.select_set(True); bpy.context.view_layer.objects.active = o
-    b = sc.render.bake; b.use_pass_direct = kind == "sky"; b.use_pass_indirect = True; b.use_pass_color = False; b.margin = 0; b.use_clear = True
+    b = sc.render.bake; b.use_pass_direct = kind != "sun"; b.use_pass_indirect = True; b.use_pass_color = False; b.margin = 0; b.use_clear = True
     bpy.ops.object.bake(type="DIFFUSE")
 
 

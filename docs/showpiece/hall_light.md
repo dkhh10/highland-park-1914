@@ -124,3 +124,7 @@ Mean irradiance at 1.5 m height without direct sun, in lux (probe grid, 1 unit =
 |---|---|---|---|---|---|---|
 | 1913 | 150 | 150 | 250 | 380 | 870 | 2,140 |
 | 1914 | 180 | 130 | 200 | 280 | 670 | 1,780 |
+
+## Another hour: the evening shift of 1914 (D591)
+
+For the story's day only. Two more layers, each with a light map (`lm_1914_eve`, `lmc_1914_eve`, `lm_1914_lamp`) and probes (`probes_1914_eve`, `probes_1914_lamp`; in one grid, lamps in the far half of z). `hours.clock` (hours.ts) is the hour, null the morning. `uSky` and `uLamp` weigh them; `place.open` opens the picture. No direct sun comes in after noon, so the core's sun is off. Make: `bake.py` steps `lm_eve pr_eve lm_lamp pr_lamp` (about 5 min), then `bake_pack.py --evening`.

@@ -23,9 +23,9 @@ describe("the tick of the chain", () => {
     const v = chassis.params.find((q) => q.id === "chassis.B.chain.speed")!; expect(v.unit).toBe("in/min"); expect(CHAIN_SPEED).toBeCloseTo(((v.value as number) * 0.0254) / 60, 9);
     expect(BEAT).toBeCloseTo(CHAIN_PITCH / CHAIN_SPEED / 3, 9); expect(BAR).toBeCloseTo(2 * BEAT, 6);
   });
-  it("runs from the jolt to the end of row 10 and not a moment longer, in the present cut", () => {
+  it("runs from the jolt to the gate, not at the gate, and after it to the end of the day on the same grid; the music ends with the gate (D594), in the present cut", () => {
     const p = plan()!, sum = (from: string, to: string) => { const a = SCENES.findIndex((q) => q.id === from), b = SCENES.findIndex((q) => q.id === to); return SCENES.slice(a, b).reduce((s, q) => s + q.seconds, 0); }, end = SCENES[SCENES.findIndex((q, i) => q.aside && i > SCENES.findIndex((w) => w.id === "jolt"))].id;
-    const at = SCENES.find((q) => q.id === "jolt")!.jolt!; expect(p.end).toBeCloseTo(sum("jolt", end) - at, 6); expect(p.cut).toBeCloseTo(sum("jolt", "caught") - at, 6); holds(p, []);
+    const at = SCENES.find((q) => q.id === "jolt")!.jolt!; expect(end).toBe("gate"); expect(p.cut).toBeCloseTo(sum("jolt", "gate") - at, 6); expect(p.scenes.has("gate")).toBe(false); expect(p.scenes.get("caught")).toBeCloseTo(sum("jolt", "caught") - at, 6); expect(p.end).toBeCloseTo(sum("jolt", "cold") - at, 6); holds(p, []);
   });
 });
 describe("the music", () => {

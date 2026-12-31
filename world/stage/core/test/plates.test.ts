@@ -14,7 +14,7 @@ import { ofRecord } from "../record";
 import { AHEAD, Reel, type Plate } from "../reel";
 
 /** A short story of 1914: the line starts, he waits, then a cut over minutes of the plant to a wheel. */
-const id = (n: string) => SCENES.find((q) => q.id === n)!, SHORT = [{ ...id("rest"), seconds: 0.5 }, { ...id("jolt"), seconds: 2 }, { ...id("caught"), seconds: 1.5, plant: { pace: [[0, 1], [0.05, 1200], [0.1, 1], [0.11, 1]] as const } }];
+const id = (n: string) => SCENES.find((q) => q.id === n)!, SHORT = [{ ...id("rest"), seconds: 0.5 }, { ...id("jolt"), seconds: 2 }, { ...id("caught"), unseen: 0.1, seconds: 1.5, plant: { pace: [[0, 1], [0.05, 1200], [0.1, 1], [0.11, 1]] as const } }];
 const url = (b: Uint8Array): string => `data:application/octet-stream;base64,${Buffer.from(b).toString("base64")}`;
 async function told(year: Year, files: { plates: Uint8Array; states: Uint8Array } | null, until = Infinity): Promise<{ frames: StageFrame[]; passed: number; read: boolean | null; end: Extract<Sought, { state: unknown }>; on: () => unknown }> {
   const f = loadScenarioFiles(year === "1913" ? "chassis_A_sep1913" : "chassis_B", join(SCENARIO_DIR, "slice2")), answers: any[] = []; let r: Reel | null = null, read: boolean | null = null, cut: (s: any) => void = () => undefined;

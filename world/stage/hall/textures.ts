@@ -68,3 +68,11 @@ async function plainOf(url: string, opts: { srgb?: boolean; repeat?: boolean; an
 const layered = new Map<string, Promise<LayerTextures>>(), plain = new Map<string, Promise<THREE.Texture>>();
 export function loadLayers(files: string[], layers: LayerInfo[], srcPx: number, px: number, anisotropy: number): Promise<LayerTextures> { const k = `${files[0]} ${files.length} ${px}`; let t = layered.get(k); if (!t) layered.set(k, (t = layersOf(files, layers, srcPx, px, anisotropy))); return t; }
 export function loadPlain(url: string, opts: { srgb?: boolean; repeat?: boolean; aniso?: number; flipY?: boolean }): Promise<THREE.Texture> { const k = `${url} ${JSON.stringify(opts)}`; let t = plain.get(k); if (!t) plain.set(k, (t = plainOf(url, opts))); return t; }
+
+/** Two grey pictures of the same size as red and green of one texture: a light map with a second layer needs no texture more. */
+export async function twoGreys(red: string, green: string): Promise<THREE.Texture> {
+  const [a, b] = await Promise.all([red, green].map(async (u) => {
+    const r = await fetch(u); if (!r.ok) throw new Error(`${u}: ${r.status}`); const m = await createImageBitmap(await r.blob(), { premultiplyAlpha: "none", colorSpaceConversion: "none" }), c = new OffscreenCanvas(m.width, m.height).getContext("2d", { willReadFrequently: true })!; c.drawImage(m, 0, 0); return c.getImageData(0, 0, m.width, m.height);
+  })), d = new Uint8Array(a.width * a.height * 2); for (let i = 0; i < a.width * a.height; i++) { d[i * 2] = a.data[i * 4 + 1]; d[i * 2 + 1] = b.data[i * 4 + 1]; }
+  const t = new THREE.DataTexture(d, a.width, a.height, THREE.RGFormat, THREE.UnsignedByteType); t.minFilter = t.magFilter = THREE.LinearFilter; t.generateMipmaps = false; t.needsUpdate = true; return t;
+}

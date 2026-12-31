@@ -95,28 +95,31 @@ const wide: Scene = { id: "wide", year: "1914", seconds: 10.6, plant: { pace: [[
   { at: 0.4, big: "168,220|248,307", small: "cars a year", secs: 7.5, as: "figures", come: [0, 2.6], under: ["1912\u201313", "1913\u201314"], also: [5.9, "with about as many men"] },
   { at: 7.95, big: "$550|$490", small: "touring car, list price", secs: 2.6, as: "figures", come: [0, 0.4], under: ["August 1913", "August 1914"] },
 ] };
-/** Row 10 (D573). The music is dead. Near, his face over the wheel, at work: he bends, lifts it and sets it on, and the question is asked over that. */
-const FIT = [248.0, 1.5, -132.9, 246.75, 1.05, -131.75, 36] as const, ASKED = 1083.1;
-const before10 = (...more: readonly Scene[]): readonly Scene[] => [rest, jolt, stands, both, wide, ...more];
-const caught: Scene = { id: "caught", year: "1914", seconds: 3, unseen: CUT, dissolve: 0.02, plant: { pace: passed(upTo(ASKED, ...before10()), CUT) }, camera: [[0, ...FIT]], low: true };
-/** Then one locked frame, over the line and against its run: the cars come up from the far end, past him and through under the eye, and the small clock runs faster by steps, each twice the one before. He is shown as he is at that second, sharp, and the cars glide (`even`). Where he waits he is seen waiting (D253), so this is short: he works about a fifth of the time and waits two thirds, and nobody on the lines works much more than half of it (D573). At the third car it falls back to the pace of life, and he sets its wheel on. */
-export const CARS = [247.9, 2.35, -133.9, 246.8, 0.88, -131.0, 41] as const;
-/** Seconds of the plant at which the frame is back at the pace of life; how long life goes at both ends; the steps, seconds and how many times as fast as life (the last follows from the rest). */
-export const RUN = { back: 1334.7, before: 0.5, after: 2.3, steps: [[1.1, 15], [1.5, 30], [2.6, 60]], turn: 0.3 } as const;
-const cars: Scene = ((): Scene => {
-  const { back, before, after, steps, turn } = RUN, from = clocksOf(before10(caught)).at(-1)!.at(caught.seconds).plant, pace: Pace[] = [[0, 1], [before, 1]]; let s = before, was = 1, sum = 0;
-  steps.forEach(([secs, rate], i) => { const last = i === steps.length - 1, left = back - from - before - sum, r = last ? (left - (turn * (was + 1)) / 2) / secs : rate; pace.push([s + turn, r], [s + secs, r]); sum += (turn * (was + r)) / 2 + (secs - turn) * r; s += secs; was = r; });
-  pace.push([s + turn, 1]); return { id: "cars", year: "1914", seconds: s + after, even: true, clock: true, plant: { pace }, camera: [[0, ...CARS]], low: true };
-})();
-/** Then only the work, car after car, every piece clearly shorter than the one before and at the pace of life: the wheel comes up and goes on; what lies between two cars is passed over in the cut, as the note behind "?" says. The next five cars of his line, none left out. The second of the plant at which he sets the front wheel on, the length of the piece, and how long it goes on after that (s). */
-export const WHEELS: readonly (readonly [on: number, seconds: number, after: number])[] = [[1462.75, 2.5, 0.9], [1586.25, 1.9, 0.8], [1710.25, 1.4, 0.6], [1835, 1, 0.45], [1960.25, 0.75, 0.3]];
-export const LOCKED = [248, 1.6, -133.7, 246.75, 1.0, -131.75, 30] as const;
-const beats: Scene[] = []; WHEELS.forEach(([on, seconds, after], i) => beats.push({ id: `wheel${i + 1}`, year: "1914", seconds, unseen: CUT, dissolve: 0.02, plant: { pace: passed(upTo(on + after - seconds + CUT, ...before10(caught, cars, ...beats)), CUT) }, camera: [[0, ...LOCKED]], low: true, words: i === 2 ? [{ at: 0, big: "", small: "\u201cThe chain system you have is a slave driver!\u201d", secs: 3.1, as: "quote", place: "right" }] : undefined }));
-/** Row 11. The gate (aside.ts). The plant rests from here on. */
-const gate: Scene = { id: "gate", aside: "gate", year: "1914", seconds: 11.1, plant: { pace: [[0, 0]] }, camera: [[0, ...LOCKED]], dark: { at: -1, over: 0.5 } };
+/** Row 10. The gate (aside.ts), right after the figures. Behind it the plant goes on to the moment at which he is seen next, so that nothing of the way there shows after the cut. */
+export const DAYEYE = [245.75, 2.3, -134.1, 247.1, 0.9, -130.5, 45] as const;
+const ASKED = 1084.5;
+const gate: Scene = { id: "gate", aside: "gate", year: "1914", seconds: 11.1, plant: { pace: stretches([0.1, [10.5, upTo(ASKED, rest, jolt, stands, both, wide) - 0.6]]) }, camera: [[0, ...DAYEYE]], dark: { at: -1, over: 0.5 } };
+/** Row 11 (D590 to D594). Out of the ten thousand one: near, his face bent over the wheel, in the first minutes of his shift, and the question is asked over it. */
+const FACE = [248.0, 1.5, -132.9, 246.65, 1.36, -131.75, 24] as const;
+const before11 = (...more: readonly Scene[]): readonly Scene[] => [rest, jolt, stands, both, wide, gate, ...more];
+/** The evening shift of the car assemblers, 3:30 to 11:40 (S001 p. 60; docs/research/chassis_open.md): it begins with this second of the plant, and from then on its clock is the hall's. */
+export const SHIFT = { from: 1083, starts: 15.5, ends: 23 + 40 / 60 } as const;
+export const hourOf = (plant: number): number => SHIFT.starts + (plant - SHIFT.from) / 3600;
+const caught: Scene = { id: "caught", year: "1914", seconds: 3, plant: { pace: [[0, 1]] }, camera: [[0, ...FACE]], low: true, hour: () => hourOf(ASKED) };
+/** In this picture of the day her sentence begins. */
+const SAID = 7;
+/** Then one day, from one locked eye up the line: he, his few feet of floor, the next car. Pictures of the plant from the whole shift, each at the hour at which it is so in the simulation: at every one he sets a front wheel on, at the same place, but for one, at dusk, in which he stands and waits as the lamps are lit: he waits two thirds of his time (D565). In every picture time goes as in life; what lies between two is left out, as the note behind "?" says. The clock and the light run through all of them without a stop, right in the middle of each.
+ *  The second of the plant to which a picture runs from the moment that counts (the wheel is on its axle), its length, how long it goes on after that moment, and how long it comes through the one before (s). The short ones end before that moment, in the middle of the lift: so in each he heaves up another wheel. */
+export const DAY: readonly (readonly [on: number, seconds: number, after: number, through: number])[] = [
+  [1210.5, 4.5, 1.0, 0.02], [6335.5, 2.5, 0.7, 0.4], [8584.5, 1.9, 0.5, 0.36], [9904, 2.2, 1.0, 0.4], [12337.5, 1.5, 0.1, 0.24], [15460, 1.2, 0, 0.16], [18710.5, 1.0, -0.1, 0.1], [21961, 0.85, -0.2, 0.02], [24459.5, 0.7, -0.25, 0.02], [26711, 0.6, -0.3, 0.02], [28085.5, 0.5, -0.35, 0.02], [29209.5, 0.45, -0.35, 0.02], [29836.5, 0.4, -0.4, 0.02], [30336, 1.9, 0.12, 0.02],
+];
+/** Hour by the clock at second s of the day. */
+const RUNS = ((): readonly (readonly [number, number])[] => { let s = 0; const K: [number, number][] = [[0, hourOf(ASKED) + 0.02]]; for (const [on, seconds, after] of DAY) { K.push([s + seconds - after, hourOf(on)]); s += seconds; } K.push([s, SHIFT.ends]); return K; })();
+export const dayHour = (s: number): number => along(RUNS, s)[0];
+const day: Scene[] = []; { let from = 0; DAY.forEach(([on, seconds, after, dissolve], i) => { const at = from; from += seconds; day.push({ id: `day${i + 1}`, year: "1914", seconds, unseen: CUT, dissolve, clock: true, hour: (s) => dayHour(at + s), plant: { pace: passed(upTo(on + after - seconds + CUT, ...before11(caught, ...day)), CUT) }, camera: [[0, ...DAYEYE]], low: true, words: i === SAID ? [{ at: 0, big: "", small: "\u201cThe chain system you have is a slave driver!\u201d", secs: 3.3, as: "quote", place: "right" }] : undefined }); }); }
 /** Row 12. The table again (aside.ts), or the dark; then where her words are from. */
 const cold: Scene = {
-  id: "cold", aside: "table_end", year: "1914", seconds: 10.2, plant: { pace: [[0, 0]] }, camera: [[0, ...LOCKED]], dark: { at: -1, over: 0.5 },
+  id: "cold", aside: "table_end", year: "1914", seconds: 10.2, plant: { pace: [[0, 0]] }, camera: [[0, ...DAYEYE]], dark: { at: -1, over: 0.5 },
   words: [
     { at: 0.8, big: "", small: "\u201cThat $5 a day is a blessing, a bigger one than you know.", secs: 4.6, as: "quote", place: "foot" },
     { at: 5.4, big: "", small: "But oh, they earn it.\u201d", secs: 3.6, as: "quote", place: "foot" },
@@ -124,7 +127,7 @@ const cold: Scene = {
 };
 /** Row 13. In the dark the eye goes to where he stood, one step behind him, for from here the visitor walks. */
 const source: Scene = { id: "source", year: "1914", seconds: 4.3, plant: { pace: [[0, 1]] }, camera: [[0, 245.5, 1.66, -132.6, 247.4, 0.9, -130.6, 58]], dark: { at: -1, over: 0.5 }, words: [{ at: 0.2, big: "", small: "From a letter to Henry Ford by the wife of a final assembler, 23 January 1914. The Henry Ford.", secs: 4, as: "credit" }] };
-export const SCENES: readonly Scene[] = [table, hands, carry, walk, tangle, enough, rope, floor, rest, jolt, stands, both, wide, caught, cars, ...beats, gate, cold, source];
+export const SCENES: readonly Scene[] = [table, hands, carry, walk, tangle, enough, rope, floor, rest, jolt, stands, both, wide, gate, caught, ...day, cold, source];
 const no = (id: string): number => SCENES.findIndex((q) => q.id === id);
 /** The last scene that is moved on fixed beats: until the hall of 1913 is empty. */
 export const LAST = no("tangle");

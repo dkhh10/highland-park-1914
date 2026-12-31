@@ -7,7 +7,7 @@ import * as TSL from "three/tsl";
 import type { HallLayout } from "./constants";
 import { probeTextures, type ProbeGrid } from "./probes";
 import { uNoise } from "../core/sunshadow";
-import { skySoft, uLight } from "./sky";
+import { skySoft, uLamp, uLight, uSky } from "./sky";
 
 const { Fn, If, vec3, vec4, float, max, min, clamp, mix, fract, abs, dot, exp, texture3D, uniform, normalWorld, positionWorld, positionViewDirection, normalView, cameraWorldMatrix, roughness, pow, select, step, smoothstep, texture, ivec2, vec2, screenCoordinate, interleavedGradientNoise } = TSL as any;
 
@@ -23,30 +23,41 @@ export class HallAmbient {
   readonly uMin = uniform(new THREE.Vector3());
   readonly uSize = uniform(new THREE.Vector3(1, 1, 1));
   readonly uN = uniform(new THREE.Vector3(2, 2, 2));
+  /** The evening (hours.ts): the probes of sky and lamps lie one behind the other in the same volumes, so that no material needs another texture. 1: one grid, 0.5: two. */
+  readonly uHalf = uniform(1);
+  private readonly kept = new Map<ProbeGrid, THREE.Data3DTexture[]>();
   constructor(p: ProbeGrid, readonly room: AmbientRoom) {
-    this.tex = probeTextures(p).map((t) => texture3D(t));
+    this.tex = this.volumes(p).map((t) => texture3D(t));
     this.place(p);
   }
+  volumes(p: ProbeGrid): THREE.Data3DTexture[] { let t = this.kept.get(p); if (!t) this.kept.set(p, (t = probeTextures(p))); return t; }
   private place(p: ProbeGrid): void {
     this.uMin.value.set(...p.min);
     this.uSize.value.set(p.max[0] - p.min[0], p.max[1] - p.min[1], p.max[2] - p.min[2]);
     this.uN.value.set(...p.n);
   }
   set(p: ProbeGrid): void {
-    probeTextures(p).forEach((t, i) => { this.tex[i].value.dispose(); this.tex[i].value = t; });
+    this.volumes(p).forEach((t, i) => { this.tex[i].value = t; }); this.uHalf.value = p.two ? 0.5 : 1;
     this.place(p);
   }
   private uvw(pos: any): any {
     const g = clamp(pos.sub(this.uMin).div(this.uSize), 0, 1);
-    return g.mul(this.uN.sub(1)).add(0.5).div(this.uN);
+    return g.mul(this.uN.sub(1)).add(0.5).div(this.uN).mul(vec3(1, 1, this.uHalf));
   }
   /** Irradiance at world position pos on a surface with unit normal n. */
   irradiance(pos: any, n: any): any {
-    const q = this.uvw(pos), v = vec4(dot(this.tex[3].sample(q).level(0).xyz, n.mul(n)).add(1), n.x, n.y, n.z);
-    return max(vec3(dot(this.tex[0].sample(q).level(0), v), dot(this.tex[1].sample(q).level(0), v), dot(this.tex[2].sample(q).level(0), v)), 0).mul(uLight);
+    return Fn(() => {
+      const q = this.uvw(pos).toVar(), N = vec3(n).toVar(), v = vec4(dot(this.tex[3].sample(q).level(0).xyz, N.mul(N)).add(1), N.x, N.y, N.z).toVar();
+      const E = max(vec3(dot(this.tex[0].sample(q).level(0), v), dot(this.tex[1].sample(q).level(0), v), dot(this.tex[2].sample(q).level(0), v)), 0).mul(uSky).toVar();
+      If(uLamp.x.greaterThan(0), () => { const l = q.add(vec3(0, 0, 0.5)).toVar(); E.addAssign(max(dot(this.tex[1].sample(l).level(0), vec4(dot(this.tex[3].sample(l).level(0).xyz, N.mul(N)).add(1), N.x, N.y, N.z)), 0).mul(uLamp)); });
+      return E.mul(uLight);
+    })();
   }
   /** From the green channel and without the shares of the axes, one texture read instead of four: for walls and columns in blurred reflections. */
-  private grey(pos: any, n: any): any { return max(dot(this.tex[1].sample(this.uvw(pos)).level(0), vec4(1, n.x, n.y, n.z)), 0).mul(uLight).mul(vec3(1.05, 1, 0.88)); }
+  private grey(pos: any, n: any): any { return Fn(() => {
+    const q = this.uvw(pos).toVar(), v = vec4(1, vec3(n)).toVar(), E = max(dot(this.tex[1].sample(q).level(0), v), 0).mul(vec3(1.05, 1, 0.88)).mul(uSky).toVar();
+    If(uLamp.x.greaterThan(0), () => { E.addAssign(max(dot(this.tex[1].sample(q.add(vec3(0, 0, 0.5))).level(0), v), 0).mul(uLamp)); }); return E.mul(uLight);
+  })(); }
   /** How much more or less light a detail normal catches than the smooth surface: relief under light maps. */
   relief(pos: any, nDetail: any, nGeo: any): any {
     const q = this.uvw(pos), g = this.tex[1].sample(q).level(0);
@@ -108,15 +119,15 @@ export class HallAmbient {
     // sash bars, seen only in near-mirror reflections
     const bar = (v: any, pitch: number, w: number) => { const f = abs(fract(v.div(pitch)).sub(0.5)).mul(-1).add(0.5).mul(pitch); return mix(float(1), clamp(f.sub(w / 2).div(bE).add(0.5), 0, 1), clamp(float(pitch * 0.6).sub(bE).div(pitch * 0.6), 0, 1)); };
     const bars = bar(zb.sub(0.6096), 0.3251, 0.034).mul(bar(hE.y.sub(0.9144), 0.5182, 0.034)).mul(mix(0.98, 0.86, clamp(bE.div(0.3), 0, 1)));
-    const sky = mix(vec3(0.42, 0.4, 0.36), skySoft(d, r.mul(r).mul(CONE / 2)), clamp(d.y.sub(0.09).div(r.mul(0.5).add(0.05)).add(0.5), 0, 1)).mul(0.66).mul(uLight);
+    const sky = mix(vec3(0.42, 0.4, 0.36).mul(uSky), skySoft(d, r.mul(r).mul(CONE / 2)), clamp(d.y.sub(0.09).div(r.mul(0.5).add(0.05)).add(0.5), 0, 1)).mul(0.66).mul(uLight);
     const lowRow = clamp(float(0.914 + 0.518).sub(hE.y).div(bE).add(0.5), 0, 1);
-    let hit = mix(solid, mix(sky, vec3(0.62, 0.6, 0.54).mul(uLight), lowRow).mul(bars).mul(blocked && this.casters ? this.free(pos, d, r) : float(1)), open).toVar();
+    let hit = mix(solid, mix(sky, vec3(0.62, 0.6, 0.54).mul(uSky).mul(uLight), lowRow).mul(bars).mul(blocked && this.casters ? this.free(pos, d, r) : float(1)), open).toVar();
     // the sash of the west wall gives on the machine shop: a dim, even light (bake.py SHOP), shut where the shafts stand
     const tw = select(d.x.lessThan(-1e-4), min(tx, 200), float(200)).toVar(), hW = pos.add(d.mul(tw)).toVar(), bW = r.mul(r).mul(tw).mul(CONE).add(0.012).toVar(), yW = hW.z.negate().sub(R.y0);
     const part = (v: any, a: number, b: number) => clamp(min(v.add(bW.mul(0.5)), float(b)).sub(max(v.sub(bW.mul(0.5)), float(a))).div(bW), 0, 1);
     const shut = R.shut.map(([a, b]) => step(a, hW.z.negate()).mul(step(hW.z.negate(), b))).reduce((p: any, q: any) => p.add(q), float(0));
     const west = mix(part(fract(yW.div(R.bay)).mul(R.bay), 0.61, R.bay - 0.61), float(0.8), clamp(bW.sub(1.5).div(4), 0, 1)).mul(part(hW.y, 0.914, 3.505)).mul(clamp(d.x.mul(-12), 0, 1)).mul(shut.oneMinus());
-    hit = mix(hit, vec3(0.052, 0.050, 0.045).mul(uLight), west);
+    hit = mix(hit, vec3(0.052, 0.050, 0.045).mul(uSky.add(uLamp.mul(0.2))).mul(uLight), west);
     // columns between here and there; the light on the side they turn to us is taken from where we stand, one read for both rows
     const eC = this.grey(pos, vec3(d.x.sign().negate(), 0, 0)).div(Math.PI).toVar();
     for (const cx of R.rows) {

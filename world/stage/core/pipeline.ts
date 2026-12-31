@@ -11,6 +11,7 @@ import type { StageSun, StageTier, Year } from "../contract";
 import { dayOfYear, sunDirectionWorld, sunPosition } from "../../src/lighting/sun";
 import { FT, HALL, JOHN_R } from "./plan";
 import { place } from "../hall/place";
+import { hours } from "../hall/hours";
 import { overlay } from "./overlay";
 import { curveTexture, FROM, GRID, TO } from "./curve";
 import { poolStats } from "./pool";
@@ -197,8 +198,9 @@ export class Pipeline {
   setSun(): void {
     uSun.value.copy(this.sun.direction);
     this.sunLight.color.copy(this.sun.colour);
-    this.sunLight.intensity = this.sun.intensity;
-    this.u.sun.value.copy(this.sun.colour).multiplyScalar(this.sun.intensity);
+    const strong = hours.clock === null ? this.sun.intensity : 0; // from noon on none comes in through the windows of this hall, which look east
+    this.sunLight.intensity = strong;
+    this.u.sun.value.copy(this.sun.colour).multiplyScalar(strong);
     this.sunLight.position.copy(this.sun.direction).multiplyScalar(50).add(this.sunLight.target.position);
     this.shadow?.place(true);
   }
@@ -341,7 +343,7 @@ export class Pipeline {
       const tau = far.mul(0.007), glow = (s: number) => exp(float(HALL.maxX).sub(eye.x.add(ray.x.mul(far.mul(s)))).max(0).mul(-0.235)).mul(0.2).add(0.006), around = mix(float(1), clamp(place.light.div(Math.PI).div(glow(0)), 0.3, 1.5), place.inside), // between tall racks there is less of it than the mean of the hall
         amb = glow(0.15).add(glow(0.5)).add(glow(0.85)).div(3).mul(around);
       const T0 = exp(tau.negate());
-      L.addAssign(vec3(0.95, 1, 1.05).mul(amb).mul(T0.oneMinus()).mul(0.5).mul(inside));
+      L.addAssign(vec3(place.haze).mul(amb).mul(T0.oneMinus()).mul(0.5).mul(inside));
       return vec4(L, mix(1, T0, inside));
     })();
 
@@ -573,7 +575,7 @@ export class Pipeline {
       });
       // an eye between the darkest and the brightest place in the hall adapts by 80 %, not fully; two fifths to the place, which stays when he turns his head, the rest to what he looks at
       const part = (stop: any) => stop.mul(0.8).add(-3.4 * 0.2), stop = mix(part(sum.div(w)), part(log2(place.light.min(0.3).mul(AROUND))), this.local.place.mul(place.inside));
-      const want = clamp(float(MIDDLE).div(pow(2, stop)), 1.2, 80), old = this.tEye.load(ivec2(0)).r;
+      const want = clamp(float(MIDDLE).div(pow(2, stop)), 1.2, 80).mul(place.open), old = this.tEye.load(ivec2(0)).r;
       const rate = select(want.lessThan(old), float(2.2), float(1.1));
       return vec4(select(u.reset.greaterThan(0.5).or(old.lessThanEqual(0)), want, mix(old, want, exp(u.dt.mul(rate).negate()).oneMinus())), 0, 0, 1);
     })();

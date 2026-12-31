@@ -11587,3 +11587,23 @@ Row 1 is 10.7 s; "Her husband built his cars" is said over his hands. In row 8b 
 - **The free walk is not prepared in the background, as first proposed.** On a busy machine the worker would not have been ready at the end either, and it would have taken time from the pictures. Instead the whole state of simulation and choreography lies in a second file, every 5 s of the story, after every cut and at the end; the worker takes the one before the moment at which the story ends or is left; the last one of each year is made ready beforehand. So whoever leaves on the way finds the plant up to 5 s of the story before what he saw, where it used to be up to 32 s after it.
 - **When a file is not used:** the code of the worker is not the one it was played with (`tools/stage_source.ts`; the build and the dev server look), or the takes of the scenes are others (`keyOf`; the page looks), or it is not there. Then the worker plays as before, so a changed scene is seen at once. The build says so in one line. `?plates=0` has the workers play.
 - **The tool:** `stage_live.ts --story` is red when the story's own clock stands for more than 0.5 s, or when the whole story takes more than 1.5 s longer than its scenes.
+
+### D590: his day is the evening shift, 3:30 to 11:40 (2026-12-31)
+
+Rows 10 to 12 of script 6. Both shifts are sourced (S001 p. 60, 9 March 1914; `docs/research/chassis_open.md`). The hall's long windows look east: the sun leaves them before 11, so the day shift ends at 3:00 in flat daylight. The evening shift goes from daylight over dusk (sunset 6:03 by the clock, Central time then kept in Detroit) to lamplight, and home at midnight a cold plate is plain. Not stated anywhere: that the chassis lines ran both shifts in April, and a supper pause; the note behind "?" says both. Order now: figures, gate, his face with the question, the day, the plate.
+
+### D591: the hour of the light
+
+Light adds up, so two more bakes are enough for any hour: the sky with the sun in the west, and the hanging lamps (`bake.py`, steps `*_eve`, `*_lamp`; `bake_pack.py --evening`). `hall/hours.ts` weighs them by the height of the sun; men, cars, haze, street and sky follow. Estimates: brightness of the sky by sun height, its colour, lamps lit at 5:57, 325 lm each below the shade, shown six times brighter than that, their colour as a half adapted eye sees it, and the exposure by the hour (2.2 times down to 0.8). The morning light of all other scenes is unchanged.
+
+### D592: one frame, fourteen real moments, one clock
+
+`DAY` in `scenes.ts`: thirteen front wheels and one wait, taken from the simulation at plant times spread over the whole shift (seed 1; he fits 245 front wheels in it, always within 10 cm of the same place). Inside each picture time runs as in life; the clock and the light run through all of them without a stop and are right at the moment that counts. Pictures get shorter from 4.5 to 0.4 s; from the seventh on they show only the lift, or he would seem to crouch at one wheel all night; the last one is 1.9 s and is cut on the wheel. The wait lies at dusk, as the lamps are lit: he waits two thirds of the time (D565), and it is the one picture in which nothing hurries. The clock is a real one here, larger, without figures. Replaces the running cars and the five wheels (D567, D573).
+
+### D593: hours that nobody sees leave no ways
+
+Between two pictures of the day up to an hour and a half of the plant is played in steps of 2 s and not sent to the page (`Takes.seen` = 2); no way on the floor is drawn after it.
+
+### D594: the sound of the day
+
+The music ends with the figures, at the gate. The tick comes back with his face on the same grid and gets nearer through the shift while the hall goes down; his hands and the wheel lead. The plate is silent of both. Each short picture opens with the sound of a wheel taken up, set by the cut.
