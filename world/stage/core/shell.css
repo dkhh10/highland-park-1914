@@ -53,6 +53,8 @@ body.story #caption span { font-size: clamp(26px, 4.4vw, 80px); font-weight: 500
 #caption::before, #trace-note::before { content: ""; position: absolute; z-index: -1; top: calc(-1 * clamp(20px, 5vh, 56px)); bottom: -110px; pointer-events: none; }
 #caption::before { left: calc(-1 * clamp(20px, 4vw, 60px)); right: -45%; background: radial-gradient(farthest-side ellipse at 0 0, rgba(9, 7, 5, 0.86), rgba(9, 7, 5, 0.7) 45%, rgba(9, 7, 5, 0)); }
 body.story #caption::before { right: -30%; bottom: -130px; background: radial-gradient(farthest-side ellipse at 0 0, rgba(9, 7, 5, 0.92), rgba(9, 7, 5, 0.76) 50%, rgba(9, 7, 5, 0)); }
+/* where a sentence stands there alone, over the dark kitchen: not down to the flame of the lamp */
+body.story #caption:not(.low):not(.quote):has(> span:first-child)::before { bottom: -20px; }
 body.story #caption.low { top: auto; bottom: clamp(20px, 5vh, 56px); }
 /* a pair of figures as it is said (D564) */
 body.story #caption.figures { left: 0; right: 0; max-width: none; text-align: center; top: auto; bottom: clamp(16px, 5vh, 56px); }

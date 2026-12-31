@@ -74,7 +74,7 @@ const jolt: Scene = { id: "jolt", year: "1914", seconds: 4.2, wide: true, plant:
 /** Row 8 begins near (D548): the wheel he waits with, his hand on it, and the end of the axle, which comes to them at the pace of the chain, 72 inches a minute: seen from two metres and more that is a standing car. Half a metre of the world is in the picture; the eye is locked. */
 export const COMES = { secs: 4, eye: [0, 246.1, 0.95, -131.15, 247.1, 0.7, -131.74, 16] } as const;
 /** Row 8. Then, at the same moment, the shot of row 3 again. He stands with the wheel; the car comes along the windows until its axle is before him, and the wheel goes on. One picture, at the pace of life, and neither he nor the eye takes a step. */
-const stands: Scene = { id: "stands", year: "1914", seconds: 11.4, first: COMES, plant: { pace: [[0, 1]] }, camera: [[0, ...NOW]], lines: { record: 827.1, show: [1e6, 1], dusk: 0 } };
+const stands: Scene = { id: "stands", year: "1914", seconds: 11.2, first: COMES, plant: { pace: [[0, 1]] }, camera: [[0, ...NOW]], lines: { record: 827.1, show: [1e6, 1], dusk: 0 } };
 /** Row 8b. Both years in one picture (D476, D545): the empty floor of 1913 as it was kept at the end of row 4 and the floor of 1914 from the same eye. The ways of the men grow on both, by one rule; they stand for ways walked and for nothing else. The two figures are history and not the model's: the work of all men on one chassis (D564), each on its word. Then 1914 opens over the whole window. */
 const both: Scene = {
   id: "both", year: "1914", seconds: 8.8, wide: true, low: true, plant: { pace: stretches([0.2, [4.6, 212.7]]) }, camera: [[0, ...ABOVE]],

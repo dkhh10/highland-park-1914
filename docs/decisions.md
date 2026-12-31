@@ -11414,7 +11414,7 @@ Row 6 is the aside "rope" (D550 to D553), in two pieces: the turning drum (its s
 
 ### D547: row 9 goes past the columns, and on after its last figure (2026-12-31)
 
-In the first film of this cut the rising eye went through the head of the nearest column (a dark slab across the picture for a third of a second). It now goes up beside the columns first and over them after that; a test keeps 1.2 m from every column as long as the eye is lower than their heads. The scene lasts 19.4 s, 2.5 s of them after the last figure, so that the music can swell before it is cut dead; the eye goes on rising all the while. The whole story is 147.3 s; its limit went from 145 to 148 s for that.
+In the first film of this cut the rising eye went through the head of the nearest column (a dark slab across the picture for a third of a second). It now goes up beside the columns first and over them after that; a test keeps 1.2 m from every column as long as the eye is lower than their heads. The scene lasts 19.4 s, 2.5 s of them after the last figure, so that the music can swell before it is cut dead; the eye goes on rising all the while. The whole story was 147.3 s (147.9 s with D548); its limit went from 145 to 148 s for that.
 
 ### D548: row 8 begins near, for at its true pace a car seems to stand (2026-12-31)
 
