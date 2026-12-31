@@ -29,7 +29,7 @@ const table: Scene = {
 };
 /** Row 2. A hard cut: hands and a wheel. He takes it from the stack. */
 const hands: Scene = {
-  id: "hands", year: "1913", seconds: 3.9, plant: { pace: [[0, 1]] },
+  id: "hands", year: "1913", seconds: 5.1, plant: { pace: [[0, 1]] },
   camera: [[0, 245.7, 1.05, -130.5, 244.4, 0.75, -131.65, 34], [1.4, 245.7, 1.05, -130.5, 244.4, 0.8, -131.65, 34], [3.9, 245.7, 1.15, -130.4, 244.5, 1.1, -131.7, 38]],
   words: [{ at: 0, big: "1913", small: "", secs: 7 }],
 };
@@ -40,11 +40,11 @@ const shot = (x: number, z: number, turn: number): readonly [number, number, num
 export const STANDS = { "1913": [245.49, -128.63], "1914": [246.59, -131.78] } as const;
 const THEN = shot(243.0, -130.4, 0.25), NOW = shot(243.9, -130.4, -0.12);
 /** Row 3. He carries the wheel round the car and sets it on, in one picture and at the pace of life. */
-const carry: Scene = { id: "carry", year: "1913", seconds: 10.2, plant: { pace: [[0, 1]] }, camera: [[0, ...THEN]] };
+const carry: Scene = { id: "carry", year: "1913", seconds: 9, plant: { pace: [[0, 1]] }, camera: [[0, ...THEN]] };
 /** Then on foot to the next car. The time between, in which the second wheel goes on and other cars get theirs, is passed over in the cut. His line on the floor begins here. */
 const LEAVES = 1203;
 const walk: Scene = {
-  id: "walk", year: "1913", seconds: 4.3, unseen: CUT, plant: { pace: passed(upTo(LEAVES, table, hands, carry), CUT) },
+  id: "walk", year: "1913", seconds: 4.3, unseen: CUT, dissolve: 0.08, plant: { pace: passed(upTo(LEAVES, table, hands, carry), CUT) },
   camera: [[0, 240.95, 2.8, -103.5, 240.85, 0.95, -108.4, 46], [4.3, 240.95, 2.8, -111.3, 240.8, 0.9, -116.2, 50]],
   lines: { record: LEAVES + 0.2, show: [1.4, 1.2], dusk: 0 },
 };
@@ -53,7 +53,7 @@ const SLOW = 4.4;
 /** Row 4. Without a cut the eye goes up behind him and comes to rest; he goes on alone down the aisle and draws his line; then minutes pass, and the ways of all others join his. The small clock says that time runs. Then the men go and the lines stay. */
 const tangle: Scene = {
   id: "tangle", year: "1913", seconds: 9.6, wide: true, clock: true, keep: true,
-  plant: { pace: stretches([SLOW, [4.1, 207.5], 1], 0, 0.8) },
+  plant: { pace: stretches([SLOW, [4.1, 213.9], 1], 0, 0.8) },
   camera: [[0, 240.95, 2.8, -111.3, 240.8, 0.9, -116.2, 50], [3.8, ...ABOVE], [9.6, ...ABOVE]],
   lines: { show: [-1, 1], others: [1.7, 1.4], dusk: 0.9 }, empty: { at: 8.6, over: 0.35 },
 };
@@ -75,7 +75,7 @@ const jolt: Scene = { id: "jolt", year: "1914", seconds: 4.2, wide: true, plant:
 const stands: Scene = { id: "stands", year: "1914", seconds: 11.4, plant: { pace: [[0, 1]] }, camera: [[0, ...NOW]], lines: { record: 826.5, show: [1e6, 1], dusk: 0 } };
 /** Row 8b. Both years in one picture (D476, D545): the empty floor of 1913 as it was kept at the end of row 4 and the floor of 1914 from the same eye. On both the ways of the men grow from the same start at one clock, over the same length of the plant's time and by one rule. Then 1914 opens over the whole window. */
 const both: Scene = {
-  id: "both", year: "1914", seconds: 7.8, wide: true, low: true, plant: { pace: stretches([0.2, [4.6, 206]]) }, camera: [[0, ...ABOVE]],
+  id: "both", year: "1914", seconds: 7.8, wide: true, low: true, plant: { pace: stretches([0.2, [4.6, 212.7]]) }, camera: [[0, ...ABOVE]],
   lines: { bold: 2.4, show: [0.1, 0.2], others: [0, 0.1], dusk: 1 }, linesFade: { at: 7.3, over: 0.5 }, fill: { at: 1e6, over: 1 },
   beside: { grow: [0.7, 4.0], span: 0, same: "", says: ["The men walk.", "The cars come."], say: 3.4, open: { at: 7, over: 0.7 } },
 };

@@ -11281,7 +11281,7 @@ The empty hall of 1914 holds for five seconds; the chain takes hold and in the s
 
 ### D533: the door of 1913 (2026-12-29)
 
-In the simulation the finished cars of 1913 leave by the same east door, so row 5 is shown from a place where one can stand, at the pace of life and without a clock: the eye stands in an empty stand opposite, two cars go out, both by themselves: 2089 is in the door when the scene begins (0.3 s), 2059 comes along the windows, turns and goes out at 8.0 s (measured 30 Dec on e4fe5733 at 30, at 60 and at an uneven rate; the earlier "one car, 7.1 s" came from before the merge of stage-solid and the end of a seek in D541). The test asks for at least one car since the third cut (30 Dec): the row is about finished cars that leave by themselves; how many go out while the voice speaks is the plant's affair, and a fixed number would have to be changed with every other second shown. Which car came, and when, hung on the picture rate (at 30 a second another than at 60), so 1913 is now moved on set beats to the end of this scene; checked at 30, at 60 and at an uneven rate. No door is set beside another, and nothing is counted.
+In the simulation the finished cars of 1913 leave by the same east door, so row 5 is shown from a place where one can stand, at the pace of life and without a clock: the eye stands in an empty stand opposite, two cars go out, both by themselves: 2089 is in the door when the scene begins (0.3 s), 2059 comes along the windows, turns and goes out at 8.0 s (measured 30 Dec on e4fe5733 at 30, at 60 and at an uneven rate; the earlier "one car, 7.1 s" came from before the merge of stage-solid and the end of a seek in D541). The test asks for at least one car since the third cut (30 Dec): the row is about finished cars that leave by themselves; how many go out while the voice speaks is the plant's affair, and a fixed number would have to be changed with every other second shown. In the third cut the scene lies at another moment of the plant (1426.6 to 1437.6 s): of 220 s looked through the only eleven in which a car goes out and no truck runs through another before the eye (F212 is not cured, only not looked at here); one car goes out, 2063. Which car came, and when, hung on the picture rate (at 30 a second another than at 60), so 1913 is now moved on set beats to the end of this scene; checked at 30, at 60 and at an uneven rate. No door is set beside another, and nothing is counted.
 
 ### D534: row 9 goes up through the open roof (2026-12-29)
 
@@ -11382,7 +11382,7 @@ The second cut showed the wheel of 1913 and of 1914 from two different places, a
 
 ### D543: row 10, a locked frame and the next six cars (2026-12-30)
 
-His face, waiting; then one locked eye and six pieces of 4.2, 3.0, 2.1, 1.5, 1.05 and 0.75 s. Each ends just after the wheel is on. They are the next six cars of his line, none left out, and in each the plant goes at the pace of life. The cuts are cuts (0.03 s), not the dissolve by which D525 marks a longer leap of time: repetition is what is told. **The danger:** pieces that get shorter can be read as a chain that gets faster. It does not, and the note behind "?" says so. "Slave driver" is spoken over the last pieces.
+His face, waiting; then one locked eye and six pieces of 4.2, 3.0, 2.1, 1.5, 1.05 and 0.75 s. In each he lifts the wheel and sets it on; the shorter the piece, the nearer to that moment. They are the next six cars of his line, none left out, and in each the plant goes at the pace of life. The cuts are cuts (0.02 s), not the dissolve by which D525 marks a longer leap of time: repetition is what is told. **The danger:** pieces that get shorter can be read as a chain that gets faster. It does not, and the note behind "?" says so. "Slave driver" is spoken over the last pieces.
 
 ### D544: row 4, one man clearly seen, and the melting photographs again (2026-12-30; takes back D511, restores D526 and D453)
 
@@ -11391,7 +11391,7 @@ The eye of the two floors now looks down that aisle: it is the same for rows 4, 
 
 ### D545: row 8b, both years in one picture (2026-12-30; D476 again)
 
-The lines of both years begin at one moment and grow by one rule over the same length of the plant's time (`SPAN`, computed from the scenes; a test holds it). The empty floor of 1913 is the one the viewer saw at the end of row 4. D505 is counted again over this span: see there.
+The lines of both years begin at one moment and grow by one rule over the same length of the plant's time (`SPAN`, computed from the scenes; a test holds it). The empty floor of 1913 is the one the viewer saw at the end of row 4. Counted again over nearly this span by the rule of the lines (as D505): the men who build the cars walk about a ninth as far on the whole floor, our man a little under a fifth, a single man on average a little over a quarter. The sentence holds for the floor. No figure is shown.
 
 ### D546: how the rope stands in the story (2026-12-30)
 

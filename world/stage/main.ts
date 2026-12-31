@@ -443,6 +443,7 @@ const places = new Places(pipe, assetUrl, (what) => gaps.push(`place ${what}`));
 const placesForStory = (): Promise<void> => (q.get("places") === "0" ? Promise.resolve() : places.ready(SCENES.flatMap((s): AsideId[] => (s.aside ? [s.aside] : []))));
 function showPlace(dt: number): boolean {
   const s = story.scene, n = story.next; if (places.has(s.aside) && n && !n.aside && !n.dark && frameNo % 30 === 0) pipe.render(0, true); // drawn over at once: the hall's textures stay on the graphics chip (D429)
+  if (places.has(s.aside)) overlay.uShown.value = overlay.uDusk.value = 0; // the ways belong to the plant's floor, not to a staged one that is made of the same boards
   if (!places.picture(s.aside, camera, story.s, paused ? 0 : dt, s.pieces)) return false;
   for (const m of modules) if (m.id === "audio") m.update({ year, t: sims[year].t, speed: 1, paused, dt, men: [], cars: [], trucks: [], piles: [], chains: [], events: [], finished: 0, told: story.telling }); frameNo++; return true;
 }
