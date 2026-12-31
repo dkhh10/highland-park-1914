@@ -11521,3 +11521,13 @@ No steam; the flame half as high and the light lower; the oil in the glass burnt
 - The opening goes 42 cm towards the chair in 13 s, after a soft start of 2 s, and goes on while the scene does. A scene of another length gives its seconds: `open("opening", seconds)`; nothing else in the story changes.
 - For this the picture has four layers instead of two: the bare room; chair, jacket and table; what stands on the table; the light on the glass chimney, added to what is behind it (as a solid shape it carried a piece of wall and window along).
 - Looked at up to 48 cm: no tear. Further the cloth in front grows soft, since one picture serves for all, and highlights still do not wander.
+
+## The fourth cut: the pressure is seen (branch stage-cut4, 2026-12-31)
+
+### D567: row 10, car after car in one locked frame while the small clock runs (replaces D543)
+
+He is seen from behind his shoulder, looking to where the cars come from; no near face. Then one frame without a cut: the eye stands over his line, against its run, so that the cars come up from the far end, past him and through under the eye, and he is seen from the side. Life for 1.7 s, then 15, 30 and 59 times life, then at a stroke life again for "slave driver", at the front wheel of the third car after the first. Fixed: window, rails, floor.
+- **Eyes:** 17 in stills, 6 in moving pieces. From the side out of the hall the cars cross the whole picture, but he turns his back and is dark against the windows; from behind over the aisle the same; from low down other men stand before him.
+- **Ways to show time, three tried.** The melting photographs of D526: cars jump and melt, at the first one the line stood empty, he fades. A long exposure (0.12 s) over running time: cars become streaks from 30 times on and he a ghost. **Taken:** every picture sharp, as he is at that second (`even`). He stays a man who bends, gets up, waits, bends; the cars glide.
+- **What it does not say:** no count, no figure, no year. He waits for more than half of every round, and that is seen. The note behind "?" says that the film hurries and not the chain. The tick keeps its own beat.
+- Her words stand above the clock, which has the corner.

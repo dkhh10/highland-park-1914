@@ -72,6 +72,9 @@ body.story #caption.quote.foot { bottom: clamp(12px, 3vh, 40px); }
 body.story #caption.quote.foot::before { top: -30px; bottom: calc(-1 * clamp(12px, 3vh, 40px)); background: linear-gradient(transparent, rgba(9, 7, 5, 0.6) 35%, rgba(9, 7, 5, 0.75)); }
 @media (min-aspect-ratio: 13/10) {
   body.story #caption.quote.right { left: auto; right: 2.5vw; bottom: clamp(16px, 5vh, 60px); width: 25.5vw; text-align: left; }
+  /* the small clock stands in that corner: her words above it */
+  #hud:has(#dial.on) #caption.quote.right { bottom: calc(max(28px, env(safe-area-inset-bottom)) + clamp(64px, 7vw, 124px) + 3vh) !important; }
+  #hud:has(#dial.on) #caption.quote.right::before { bottom: calc(-1 * (max(28px, env(safe-area-inset-bottom)) + clamp(64px, 7vw, 124px) + 3vh)) !important; }
   body.story #caption.quote.right span { max-width: 15ch; margin: 0; font-size: clamp(24px, 4vw, 74px); }
   body.story #caption.quote.right::before { left: -9vw; right: -2.5vw; top: -110px; bottom: calc(-1 * clamp(16px, 5vh, 60px)); background: radial-gradient(farthest-side ellipse at 100% 100%, rgba(9, 7, 5, 0.92), rgba(9, 7, 5, 0.72) 55%, rgba(9, 7, 5, 0)); }
 }

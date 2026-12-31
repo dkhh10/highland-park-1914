@@ -7,7 +7,7 @@ import { numberOf } from "../../men/timing";
 import { overlay } from "../../core/overlay";
 import { along } from "../scene";
 import { Beats } from "../../core/beat";
-import { BEATS, HERO, SCENES, SPAN, STANDS, WHEELS } from "../scenes";
+import { BEATS, HERO, RUN, SCENES, SPAN, STANDS } from "../scenes";
 import { Story, clocksOf, stays } from "../story";
 import { Walk } from "../walk";
 import { FIRST } from "../aside";
@@ -26,8 +26,8 @@ describe("the clock of a scene", () => {
     });
   });
   it("leaves nothing out within a year of the hall", () => { for (let i = 1; i < SCENES.length; i++) if (SCENES[i].year === SCENES[i - 1].year) expect(C[i].at(0).plant).toBeCloseTo(C[i - 1].at(SCENES[i - 1].seconds).plant, 9); });
-  it("runs at the pace of life in everything that shows work or a door; only from above, in 1913, does it run faster, and there the clock is seen (D535)", () => {
-    SCENES.forEach((q, i) => { for (let t = (q.unseen ?? 0) + 0.01; t < q.seconds; t += 0.05) { if (q.jolt !== undefined && t < q.jolt + 0.55) continue; const r = C[i].at(t).rate; if (q.id === "tangle") expect(q.clock).toBe(true); else if (q.beside) expect(q.fill!.at).toBeGreaterThan(q.seconds); /* nobody is in the picture, only their ways grow */ else expect(r === 0 || Math.abs(r - 1) < 1e-6, `${q.id} ${t}`).toBe(true); } });
+  it("runs at the pace of life in everything that shows work or a door; only from above, in 1913, and in the locked frame of row 10 does it run faster, and there the clock is seen and the eye rests (D535, D567)", () => {
+    SCENES.forEach((q, i) => { for (let t = (q.unseen ?? 0) + 0.01; t < q.seconds; t += 0.05) { if (q.jolt !== undefined && t < q.jolt + 0.55) continue; const r = C[i].at(t).rate; if (q.id === "tangle" || q.id === "cars") expect(q.clock).toBe(true); else if (q.beside) expect(q.fill!.at).toBeGreaterThan(q.seconds); /* nobody is in the picture, only their ways grow */ else expect(r === 0 || Math.abs(r - 1) < 1e-6, `${q.id} ${t}`).toBe(true); } });
     const n = no("tangle"), q = SCENES[n]; for (let t = 0; t < q.seconds - 0.1; t += 0.05) if (C[n].at(t).rate > 6) along(q.camera as never, t + 0.05).forEach((v, k) => expect(Math.abs(v - along(q.camera as never, t)[k])).toBeLessThan(0.02));
   });
   it("1914 rests until the jolt, and the jolt is the cut into the full hall, from the same eye as the empty floors of both years (D532)", () => {
@@ -119,11 +119,16 @@ describe("the heart: the same frame of the same man (D531, D534)", () => {
   it("row 9: one move from the eye of the two floors, up and then along the lines against the run of the cars, never a cut, never at rest before the end (D549)", () => {
     let y = 0, z = -1e9; const q = scene("wide"); for (let s = 0; s <= q.seconds; s += 0.1) { const e = ends("wide", s); expect(e[1]).toBeGreaterThanOrEqual(y - 1e-9); expect(e[2]).toBeGreaterThanOrEqual(z - 1e-9); if (s > 6) { expect((e[2] - z) / 0.1, `at ${s.toFixed(1)} s`).toBeGreaterThan(1.5); expect(e[1]).toBeLessThan(7.5); expect(e[2]).toBeLessThan(-85); } [, y, z] = e; } expect(q.unseen).toBeUndefined();
     for (let s = 0; s <= q.seconds; s += 0.05) { const e = ends("wide", s); if (e[1] < 5.8 /* the heads end at the ceiling, 4.1 m (D534) */) for (const x of COLUMN_X) for (const c of COLUMN_Z) expect(Math.hypot(e[0] - x, e[2] - c), `a column at ${s.toFixed(2)} s`).toBeGreaterThan(1); } });
-  it("row 10 (D543): one locked frame, the next cars of his line and none left out, every piece clearly shorter than the one before, in each he lifts the wheel and sets it on, at the pace of life, and nobody before him", () => {
-    const ids = WHEELS.map((_, i) => `wheel${i + 1}`), did: Record<string, string[]> = {}, cars: number[] = []; let hid = 0, n = 0; ids.forEach((id, i) => { expect((scene(id).camera as unknown[]).length).toBe(1); expect(ends(id, 0)).toEqual(ends(ids[0], 0)); if (i) expect(scene(id).seconds).toBeLessThan(scene(ids[i - 1]).seconds * 0.8); });
-    const line: number[] = []; film("1914", ids, (id, s, f, m) => { const e = ends(id, s), h = m.handling; n++; if (hidden(e, m, f.men)) hid++; const d = (did[id] ??= []); if (h && d.at(-1) !== h.phase) d.push(h.phase); if (h && h.phase === "seat" && cars.at(-1) !== h.carId) cars.push(h.carId!); for (const c of f.cars) if (Math.abs(c.x - 247.8) < 0.4 && !line.includes(c.id)) line.push(c.id); });
-    for (const id of ids) { expect(did[id].join(" "), id).toMatch(/lift seat/); expect(did[id]).not.toContain("rundown"); } expect(cars.length).toBe(ids.length); expect(C[no(ids[0])].at(1).rate).toBe(1); expect(hid / n).toBeLessThan(0.05);
-    const inLine = line.sort((a, b) => a - b); cars.slice(1).forEach((c, i) => expect(inLine.indexOf(c)).toBe(inLine.indexOf(cars[i]) + 1));
+  it("row 10 (D567): one locked frame; the clock runs by steps, each clearly faster than the one before, and back to life at once; he sets the front wheels of the next cars of his line on, none left out, hidden by nobody, and every car goes evenly", () => {
+    const q = scene("cars"), k = C[no("cars")]; expect((q.camera as unknown[]).length).toBe(1); expect([q.clock, q.even, q.words!.length]).toEqual([true, true, 1]);
+    const top = RUN.steps.map(([secs], i) => k.at(RUN.before + RUN.steps.slice(0, i).reduce((a, w) => a + w[0], 0) + secs - 0.1).rate); top.forEach((r, i) => { if (i) expect(r / top[i - 1]).toBeGreaterThan(1.8); }); expect(top.at(-1)!).toBeLessThan(62);
+    const land = RUN.before + RUN.steps.reduce((a, w) => a + w[0], 0) + RUN.turn; expect(k.at(land).plant).toBeCloseTo(RUN.back, 3); expect(k.at(land + 0.01).rate).toBe(1); expect(q.words![0].at).toBeGreaterThanOrEqual(land); // her words at the pace of life
+    const cars: number[] = [], line: number[] = [], end: string[] = []; let hid = 0, n = 0, turned = false; const at = new Map<number, [z: number, t: number]>();
+    film("1914", ["cars"], (_id, s, f, m) => {
+      const e = ends("cars", s), h = m.handling; n++; if (hidden(e, m, f.men)) hid++; if (h?.part === "wheel_f" && cars.at(-1) !== h.carId) cars.push(h.carId!); if (s > land && h && end.at(-1) !== h.phase) end.push(h.phase); if (s > land && Math.cos(m.heading) < 0) turned = true;
+      for (const c of f.cars) if (Math.abs(c.x - 247.8) < 0.4 && c.z < -120 && c.z > -140) { if (!line.includes(c.id)) line.push(c.id); const w = at.get(c.id), t = k.at(s).plant; if (w && t - w[1] > 0.2) expect((c.z - w[0]) / (t - w[1]), `car ${c.id} at ${s.toFixed(2)}`).toBeCloseTo(-0.03048, 3); if (!w || t - w[1] > 0.2) at.set(c.id, [c.z, t]); }
+    });
+    expect(cars.length).toBe(4); const inLine = line.sort((a, b) => a - b); cars.slice(1).forEach((c, i) => expect(inLine.indexOf(c)).toBe(inLine.indexOf(cars[i]) + 1)); expect(end.join(" ")).toMatch(/regrip lift seat/); expect(turned).toBe(false); expect(hid / n).toBeLessThan(0.05);
   }, 600000);
   it("row 8b (D545): the ways of both years are taken down for the same length of the plant's time, and those of 1914 are there before they are drawn", () => {
     const b = scene("both"), k = no("both"), from = scene("stands").lines!.record!; expect(b.beside!.span).toBe(SPAN); expect(from).toBeLessThanOrEqual(C[no("stands")].at(0).plant); expect(SPAN).toBeGreaterThan(200);
