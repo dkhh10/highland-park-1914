@@ -8,7 +8,8 @@
 //   ... --rides 1 --memory --max 100 --dist dist/stage --renderer webgl2 --profile build/live/a.cpuprofile --trace build/live/a.trace.json (Chrome's own trace, with garbage collection and the time each thread really ran) --heap build/live/a.heapprofile (who allocates)
 //
 // A picture stands from one drawn frame to the next (its number, main.ts), at the times the browser gives. The exit code is 1 when one stands
-// longer than --max ms (100) or the GPU reports an error. Look at the load that is printed: with other work on the machine the numbers mean little.
+// longer than --max ms (100) or the GPU reports an error. With --story it is 1 too when the story's own clock stands for longer than --stand s (0.5) while pictures go on being drawn, or when the whole
+// story takes more than --over s (1.5) longer than its scenes are long: until 31 December the story stood for up to 97 s and this tool did not see it, for it timed pictures only (D580). Look at the load that is printed: with other work on the machine the numbers mean little.
 
 import { execFileSync } from "node:child_process";
 import { createReadStream, mkdirSync, statSync, writeFileSync } from "node:fs";
@@ -17,14 +18,17 @@ import { loadavg } from "node:os";
 import { dirname, extname, join, normalize, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright-core";
+import { SCENES } from "../world/stage/story/scenes";
 
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const arg = (n: string, d: string): string => { const i = process.argv.indexOf(`--${n}`); return i >= 0 && i + 1 < process.argv.length ? process.argv[i + 1] : d; };
 const has = (n: string) => process.argv.includes(`--${n}`);
 const DIST = resolve(REPO, arg("dist", "dist/stage")), RUNS = Number(arg("runs", "1")), RIDES = Number(arg("rides", "2")), MAX = Number(arg("max", "100")), STORY = has("story");
 const [W, H] = arg("size", "1600x900").split("x").map(Number);
-type Row = [at: number, frame: number, ride: number, year: string, plant: number, level: number];
-interface Live { frame: number; year: string; ride: { t: number; plant: number } | null; story: { t: number; plant: number } | null; governor: { level: number }; gaps: string[]; backend: string; ahead?: unknown }
+type Row = [at: number, frame: number, ride: number, year: string, plant: number, level: number, note: string, scene: string, waits: { played: number; wanted: number } | null];
+/** Stretches in which the story's own clock stands (s): from the first moment it was seen at a second of the story to the first at which it was seen farther. A page that hangs altogether is one too. */
+const standing = (rows: readonly Row[], least: number) => { const out: { scene: string; at: number; plant: number; seconds: number; waits: Row[8] }[] = []; let from = rows[0], waits: Row[8] = null; for (const x of rows) { waits ??= x[8]; if (x[2] > from[2] + 1e-6 || x === rows[rows.length - 1]) { const d = (x[0] - from[0]) / 1000; if (d > least) out.push({ scene: from[7], at: +from[2].toFixed(2), plant: +from[4].toFixed(1), seconds: +d.toFixed(1), waits }); from = x; waits = null; } } return out; };
+interface Live { frame: number; year: string; ride: { t: number; plant: number } | null; story: { t: number; plant: number; scene: string; total?: number; waits?: Row[8] } | null; governor: { level: number }; gaps: string[]; backend: string; ahead?: unknown }
 declare const window: Window & { __stageLive(): Live; __stageError?: string; __rows: Row[]; __over: boolean; __begins: number; __keys: string[]; __first?: number; __ready?: number; __gpu: { tex: number; buf: number } };
 
 const TYPES: Record<string, string> = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".wasm": "application/wasm", ".json": "application/json" };
@@ -90,7 +94,7 @@ for (let run = 1; run <= RUNS; run++) {
       await page.evaluate((s) => { (window as any).__why.until = s; }, Number(arg("until", "1e9")));
       await page.evaluate((what) => {
         const why = (window as any).__why; why.on = true; why.log.length = 0; window.__rows = []; window.__over = false; window.__begins = 0; let on = false; const t0 = performance.now();
-        const f = (t: number) => { const s = window.__stageLive(), R = what === "story" ? s.story : s.ride; if (!on && R) window.__begins = performance.now() - t0; on ||= !!R; if (R) window.__rows.push([t, s.frame, R.t, s.year, R.plant, s.governor.level, s.governor.note]); if ((on && !R) || (R && R.t > why.until) || performance.now() - t0 > 300_000) window.__over = true; else requestAnimationFrame(f); };
+        const f = (t: number) => { const s = window.__stageLive(), R = what === "story" ? s.story : s.ride; if (!on && R) window.__begins = performance.now() - t0; on ||= !!R; if (R) window.__rows.push([t, s.frame, R.t, s.year, R.plant, s.governor.level, s.governor.note, s.story?.scene ?? "", s.story?.waits ?? null]); if (s.story?.total) Object.assign(window, { __total: s.story.total, __read: s.story.read }); if ((on && !R) || (R && R.t > why.until) || performance.now() - t0 > 600_000) window.__over = true; else requestAnimationFrame(f); };
         requestAnimationFrame(f);
       }, STORY ? "story" : "ride");
       if (STORY) { await page.waitForTimeout(1000 * Number(arg("wait", "0"))); await page.click("#enter"); } else await page.keyboard.press("r");
@@ -116,6 +120,12 @@ for (let run = 1; run <= RUNS; run++) {
         worst: [...stood].sort((a, b) => b.ms - a.ms).slice(0, 12).map((s) => `${Math.round(s.ms)} ms at ${s.at} s (${s.year} ${s.plant})`), loads: [before, load()], level: [Math.min(...rows.map((x) => x[5])), Math.max(...rows.map((x) => x[5]))], moves: rows.filter((x, i) => i && x[5] !== rows[i - 1][5]).map((x) => [+x[2].toFixed(1), x[5], x[6]]), notes: rows.filter((x, i) => i && x[6] !== rows[i - 1][6]).map((x) => `${x[2].toFixed(1)} ${x[6]}`), levels: Object.fromEntries([...new Set(rows.map((x) => x[5]))].sort((p, q) => p - q).map((l) => [l, +(rows.filter((x) => x[5] === l).length / rows.length).toFixed(2)])),
         ...(has("memory") ? { peak } : {}), ahead: await page.evaluate(() => window.__stageLive().ahead), errors: errors.splice(0), gaps: await page.evaluate(() => window.__stageLive().gaps.filter((g) => /stopped|failed/.test(g))),
       };
+      if (STORY) {
+        const total = ((await page.evaluate(() => (window as any).__total)) as number | undefined) ?? SCENES.reduce((n, q) => n + q.seconds, 0), whole = !has("until"), stands = standing(rows, Number(arg("stand", "0.5"))), late = +(r.seconds - total).toFixed(1), fault = stands.length > 0 || (whole && Math.abs(late) > Number(arg("over", "1.5")));
+        Object.assign(r, { story: { plates: ((await page.evaluate(() => (window as any).__read)) as (boolean | null)[] | undefined)?.map((q) => (q ? "read" : "played")).join() ?? "played", nominal: +total.toFixed(1), took: r.seconds, ...(whole ? { late } : {}), stood: +stands.reduce((n, q) => n + q.seconds, 0).toFixed(1), stands } }); bad ||= fault;
+        for (const q of stands) console.log(`  STANDS ${q.seconds} s in "${q.scene}" at ${q.at} s, plant ${q.plant}${q.waits ? `: waits for plates, ${q.waits.played} played of ${q.waits.wanted}` : ""}`);
+        console.log(`  story: ${r.seconds} s, nominal ${total.toFixed(1)} s${whole ? `, ${late} s late` : ""}: ${fault ? "RED" : "ok"}`);
+      }
       all.push({ ...start, ...r, stood: stood.filter((s) => s.ms > 25).map((s) => [s.at, Math.round(s.ms)]) });
       bad ||= r.over100 > 0 || r.errors.length > 0 || r.gaps.length > 0;
       console.log(JSON.stringify(r));
