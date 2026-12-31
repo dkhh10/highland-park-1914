@@ -7,11 +7,11 @@ import { numberOf } from "../../men/timing";
 import { overlay } from "../../core/overlay";
 import { along } from "../scene";
 import { Beats } from "../../core/beat";
-import { BEATS, HERO, RUN, SCENES, SPAN, STANDS } from "../scenes";
+import { BEATS, HERO, RUN, SCENES, SPAN, STANDS, WHEELS } from "../scenes";
 import { Story, clocksOf, stays } from "../story";
 import { Walk } from "../walk";
 import { FIRST } from "../aside";
-import { COLUMN_X, COLUMN_Z, HALL } from "../../core/plan";
+import { COLUMN_X, COLUMN_Z } from "../../core/plan";
 
 let night = 0;
 const calls: string[] = [], C = clocksOf(SCENES), no = (id: string) => SCENES.findIndex((q) => q.id === id), scene = (id: string) => SCENES[no(id)], ends = (id: string, s: number) => along(scene(id).camera as never, s);
@@ -22,32 +22,31 @@ describe("the clock of a scene", () => {
     SCENES.forEach((q, n) => {
       const c = C[n]; let sum = c.at(0).plant, was = c.at(0);
       for (let i = 1; i <= q.seconds * 1000; i++) { const now = c.at(i / 1000); expect(now.plant).toBeGreaterThanOrEqual(was.plant); sum += (now.rate + was.rate) / 2000; was = now; }
-      expect(was.plant).toBeCloseTo(sum, 1); expect(was.rate, q.id).toBeCloseTo(/^(table|rope|rest|gate|cold)$/.test(q.id) ? 0 : 1, 5);
+      expect(was.plant).toBeCloseTo(sum, 1); expect(was.rate, q.id).toBeCloseTo(/^(table|enough|rope|floor|rest|gate|cold)$/.test(q.id) ? 0 : 1, 5);
     });
   });
   it("leaves nothing out within a year of the hall", () => { for (let i = 1; i < SCENES.length; i++) if (SCENES[i].year === SCENES[i - 1].year) expect(C[i].at(0).plant).toBeCloseTo(C[i - 1].at(SCENES[i - 1].seconds).plant, 9); });
-  it("runs at the pace of life in everything that shows work or a door; only from above, in 1913, and in the locked frame of row 10 does it run faster, and there the clock is seen and the eye rests (D535, D567)", () => {
+  it("runs at the pace of life in everything that shows work; only from above, in 1913, and in the locked frame of row 10 does it run faster, and there the clock is seen and the eye rests (D535, D567)", () => {
     SCENES.forEach((q, i) => { for (let t = (q.unseen ?? 0) + 0.01; t < q.seconds; t += 0.05) { if (q.jolt !== undefined && t < q.jolt + 0.55) continue; const r = C[i].at(t).rate; if (q.id === "tangle" || q.id === "cars") expect(q.clock).toBe(true); else if (q.beside) expect(q.fill!.at).toBeGreaterThan(q.seconds); /* nobody is in the picture, only their ways grow */ else expect(r === 0 || Math.abs(r - 1) < 1e-6, `${q.id} ${t}`).toBe(true); } });
     const n = no("tangle"), q = SCENES[n]; for (let t = 0; t < q.seconds - 0.1; t += 0.05) if (C[n].at(t).rate > 6) along(q.camera as never, t + 0.05).forEach((v, k) => expect(Math.abs(v - along(q.camera as never, t)[k])).toBeLessThan(0.02));
   });
-  it("1914 rests until the jolt, men and cars in the picture (D568); the empty floors of both years and the way up are seen from one eye", () => {
-    const n = no("jolt"), q = SCENES[n]; expect(C[n].at(q.jolt!).plant).toBe(scene("rest").plant.from); expect(q.dissolve).toBeUndefined(); expect([scene("rest").empty, scene("rest").fill, q.fill]).toEqual([undefined, undefined, undefined]); expect(scene("rest").seconds).toBeLessThanOrEqual(1.5);
-    // it does not look as if it hung: the eye goes on through the rest and over the jolt, without a leap
-    const s = story(), f = { men: [1], cars: [1] } as never; let was: number[] | null = null; s.start(no("rest")); for (let i = 0; i < 200; i++) { s.advance(1 / 60); const e = s.pose(f)!.at; expect(s.view(f).men.length).toBe(1); if (was) { const d = Math.hypot(e[0] - was[0], e[1] - was[1], e[2] - was[2]) * 60; expect(d).toBeGreaterThan(0.1); expect(d).toBeLessThan(0.8); } was = e; } s.stop(); s.start(no("rest")); expect(s.slack).toBeCloseTo(scene("rest").seconds + q.jolt!, 6); s.stop();
-    const top = ends("tangle", scene("tangle").seconds); for (const id of ["rope", "both", "wide"]) expect(ends(id, 0)).toEqual(top);
+  it("the turn (D575): the floor with the lines of 1913, then from the same eye 1914 at rest with men and cars, coming through it and not at a stroke; then near, still at rest; the jolt lies in that picture", () => {
+    const n = no("jolt"), q = SCENES[n], w = scene("rest"); expect(SCENES.slice(n - 3, n + 1).map((x) => x.id)).toEqual(["rope", "floor", "rest", "jolt"]); expect(C[n].at(q.jolt!).plant).toBe(w.plant.from); expect([w.empty, w.fill, q.fill, q.dissolve]).toEqual([undefined, undefined, undefined, undefined]); expect(w.dissolve).toBeGreaterThan(0.5); expect(w.linesFade!.at + w.linesFade!.over).toBeLessThanOrEqual(w.dissolve!);
+    const s = story(), f = { men: [1], cars: [1] } as never; s.start(no("floor")); s.advance(0.5); expect(s.view(f).men.length).toBe(0); s.advance(1); expect([s.scene.id, s.view(f).men.length]).toEqual(["rest", 1]); s.stop(); s.start(no("rest")); expect(s.slack).toBeCloseTo(w.seconds + q.jolt!, 6); s.stop();
+    const top = ends("tangle", scene("tangle").seconds); for (const id of ["enough", "rope", "floor", "rest", "both", "wide"]) expect(ends(id, 0)).toEqual(top);
   });
 });
 describe("the story", () => {
-  it("draws a year's ways only over that year", () => { const s = story(), lit = new Set<string>(); s.start(); for (let i = 0; i < 9999 && s.running; i++) { s.advance(1 / 60); if (s.running && overlay.on && overlay.uShown.value > 0.1) lit.add(s.scene.id); } expect([...lit]).toEqual(["walk", "tangle", "rope", "both"]); });
-  it("a window higher than wide sees as much of the floor across", () => { const s = story(), f = { men: [], cars: [] } as never; s.start(no("both")); s.advance(1); const a = s.pose(f)!.fov; s.aspect = 0.46; const b = s.pose(f)!.fov, w = (v: number, r: number) => Math.tan((v * Math.PI) / 360) * r; expect(a).toBeCloseTo(60, 6); expect(w(b, 0.46)).toBeCloseTo(w(60, 0.77), 6); s.stop(); });
+  it("draws a year's ways only over that year", () => { const s = story(), lit = new Set<string>(); s.start(); for (let i = 0; i < 9999 && s.running; i++) { s.advance(1 / 60); if (s.running && overlay.on && overlay.uShown.value > 0.1) lit.add(s.scene.id); } expect([...lit]).toEqual(["walk", "tangle", "enough", "rope", "floor", "both"]); });
+  it("a window higher than wide sees as much of the floor across", () => { const s = story(), f = { men: [], cars: [] } as never; s.start(no("both")); s.advance(1); const a = s.pose(f)!.fov; s.aspect = 0.46; const b = s.pose(f)!.fov, w = (v: number, r: number) => Math.tan((v * Math.PI) / 360) * r; expect(a).toBeCloseTo(54, 6); expect(w(b, 0.46)).toBeCloseTo(w(54, 0.77), 6); s.stop(); });
   it("plays through, is dark only where the table is still missing, shows an empty hall between the years, and leaves nothing switched on", () => {
     const s = story(), f = { men: [1], cars: [1], trucks: [1], piles: [1], events: [1] } as never; s.start(); let empty = 0, t = 0;
-    for (let i = 0; i < 9999 && s.running; i++) { s.advance(1 / 60); t += 1 / 60; if (!s.running) break; if (s.view(f).men.length === 0) { empty++; expect(["tangle", "rope", "both"]).toContain(s.scene.id); } expect(night, s.scene.id).toBe(/^(table|gate|cold|source)$/.test(s.scene.id) ? 1 : 0); }
-    for (const q of SCENES) for (const w of q.words ?? []) expect(/^[\u201c]|\u201d$/.test(w.small), w.small).toBe(w.as === "quote" || w.as === "notice"); // her words and the one sentence of the company, and nothing else, are set apart as quotations
+    for (let i = 0; i < 9999 && s.running; i++) { s.advance(1 / 60); t += 1 / 60; if (!s.running) break; if (s.view(f).men.length === 0) { empty++; expect(["tangle", "enough", "rope", "floor", "both"]).toContain(s.scene.id); } expect(night, s.scene.id).toBe(/^(table|gate|cold|source)$/.test(s.scene.id) ? 1 : 0); }
+    for (const q of SCENES) for (const w of q.words ?? []) expect(/^[\u201c]|\u201d$/.test(w.small), w.small).toBe(w.as === "quote"); // her words, and only hers, are set apart
     expect(calls.at(-1)).toBe("over true"); expect(t).toBeGreaterThan(120); expect(t).toBeLessThanOrEqual(148) /* 145 until 31 Dec: row 9 was given 2.5 s after its last figure, for the music to swell (D547) */; expect(night).toBe(0); expect(empty / 60).toBeGreaterThan(8);
     expect([overlay.on, overlay.kept, overlay.cars, overlay.shown, overlay.window, overlay.you, overlay.uDusk.value, overlay.builders]).toEqual([false, null, true, 0, 600, null, 0, false]);
   });
-  it("writes no number but five dollars, the years, the dates of the letter of the letter to the dealers and the four figures of D564 with their years and their meaning, no rate and not that one year was faster", () => { const may = ["$5 a day", "23 January 1914", "January 1914"], history = ["12½ hours", "August 1913", "1½ hours", "April 1914", "work per chassis, all men added together"]; for (const q of SCENES) { const b = q.beside; if (b) expect([b.same.text, ...b.says.flatMap((s) => [s.text, s.under])].sort()).toEqual([...history].sort()); } expect(SCENES.flatMap((q) => (q.words ?? []).filter((w) => w.as === "figures").map((w) => `${w.big} ${w.small}, ${w.under!.join("|")}${w.also ? `, ${w.also[1]}` : ""}`))).toEqual(["168,220|248,307 cars a year, 1912\u201313|1913\u201314, with about as many men", "$550|$490 touring car, list price, August 1913|August 1914"]); expect(SCENES.flatMap((q) => (q.words ?? []).filter((w) => w.as === "notice").flatMap((w) => w.under!))).toEqual(["Ford to its dealers, May\u00a01913"]); for (const q of SCENES) if (q.clock) for (const w of q.words ?? []) expect(`${w.big}${w.small}`).not.toMatch(/\d/); for (const q of SCENES) for (const w of (q.words ?? []).filter((w) => w.as !== "figures")) for (const t of [w.small, w.big.replace(/^191[34]$/, "")]) { let left = t.replace(/\u00a0/g, " "); for (const m of may) left = left.replace(m, ""); expect(left).not.toMatch(/\d|because|thanks|so that|faster|quicker than|per hour|minutes|twice|thousand|cars a/i); } });
+  it("writes no number but five dollars, the years, the date of the letter and the four figures of D564 with their years and their meaning, no rate and not that one year was faster", () => { const may = ["$5 a day", "23 January 1914", "January 1914"], history = ["12½ hours", "August 1913", "1½ hours", "April 1914", "work per chassis, all men added together"]; for (const q of SCENES) { const b = q.beside; if (b) expect([b.same.text, ...b.says.flatMap((s) => [s.text, s.under])].sort()).toEqual([...history].sort()); } expect(SCENES.flatMap((q) => (q.words ?? []).filter((w) => w.as === "figures").map((w) => `${w.big} ${w.small}, ${w.under!.join("|")}${w.also ? `, ${w.also[1]}` : ""}`))).toEqual(["168,220|248,307 cars a year, 1912\u201313|1913\u201314, with about as many men", "$550|$490 touring car, list price, August 1913|August 1914"]); for (const q of SCENES) if (q.clock) for (const w of q.words ?? []) expect(`${w.big}${w.small}`).not.toMatch(/\d/); for (const q of SCENES) for (const w of (q.words ?? []).filter((w) => w.as !== "figures")) for (const t of [w.small, w.big.replace(/^191[34]$/, "")]) { let left = t.replace(/\u00a0/g, " "); for (const m of may) left = left.replace(m, ""); expect(left).not.toMatch(/\d|because|thanks|so that|faster|quicker than|per hour|minutes|twice|thousand|cars a/i); } });
 });
 describe("the man below the floor (D429)", () => {
   it("is there whenever the hall is empty and never otherwise, under the floor and in the middle of the picture", () => {
@@ -104,7 +103,7 @@ describe("the heart: the same frame of the same man (D531, D534)", () => {
     const eye = (id: string) => { const c = scene(id).camera as unknown as number[][]; expect(c.length).toBe(1); return c[0].slice(1); }, at0 = (id: string) => scene(id).first?.secs ?? 0; eye("carry"); eye("stands");
     const went: Record<string, number[]> = {}, car: Record<string, number[]> = {}, far: Record<string, number[]> = {}; const axle: (Seen & { gap: number })[] = []; let hid = 0, n = 0;
     for (const [y, id] of [["1913", "carry"], ["1914", "stands"]] as const) film(y, [id], (_i, s, f, m) => {
-      if (s < at0(id)) return; const e = ends(id, s), p = inPicture(e, m.x, 1.1, m.z); for (const o of f.men) expect(Math.hypot(o.x - e[0], o.z - e[2]), `${o.id} walks through the eye at ${s.toFixed(1)} s of ${id}`).toBeGreaterThan(0.6); if (Math.abs(p.x) < 1.6) { (went[id] ??= []).push(p.x); n++; if (hidden(e, m, f.men)) hid++; } const h = m.handling; if (!h) return;
+      if (s < at0(id) + (scene(id).unseen ?? 0)) return; const e = ends(id, s), p = inPicture(e, m.x, 1.1, m.z); for (const o of f.men) expect(Math.hypot(o.x - e[0], o.z - e[2]), `${o.id} walks through the eye at ${s.toFixed(1)} s of ${id}`).toBeGreaterThan(0.6); if (Math.abs(p.x) < 1.6) { (went[id] ??= []).push(p.x); n++; if (hidden(e, m, f.men)) hid++; } const h = m.handling; if (!h) return;
       const c = f.cars.find((q) => q.id === h.carId)!; if (id === "stands") axle.push({ ...inPicture(e, 247.05, 0.65, c.z - 1.27), gap: c.z - 1.27 - m.z }); (car[id] ??= []).push(inPicture(e, c.x, 0.8, c.z).x); if (h.phase === "seat") { (far[id] ??= []).push(p.far); expect(Math.hypot(m.x - STANDS[y][0], m.z - STANDS[y][1])).toBeLessThan(0.1); }
     });
     const span = (v: number[]) => Math.max(...v) - Math.min(...v); console.log("shot X: man", span(went.carry).toFixed(2), span(went.stands).toFixed(2), "car", span(car.carry).toFixed(3), span(car.stands).toFixed(3), "hidden", (hid / n).toFixed(3));
@@ -121,24 +120,32 @@ describe("the heart: the same frame of the same man (D531, D534)", () => {
   it("row 9: one move from the eye of the two floors, up and then along the lines against the run of the cars, never a cut, never at rest before the end (D549)", () => {
     let y = 0, z = -1e9; const q = scene("wide"); for (let s = 0; s <= q.seconds; s += 0.1) { const e = ends("wide", s); expect(e[1]).toBeGreaterThanOrEqual(y - 1e-9); expect(e[2]).toBeGreaterThanOrEqual(z - 1e-9); if (s > 6) { expect((e[2] - z) / 0.1, `at ${s.toFixed(1)} s`).toBeGreaterThan(1.5); expect(e[1]).toBeLessThan(7.5); expect(e[2]).toBeLessThan(-85); } [, y, z] = e; } expect(q.unseen).toBeUndefined();
     for (let s = 0; s <= q.seconds; s += 0.05) { const e = ends("wide", s); if (e[1] < 5.8 /* the heads end at the ceiling, 4.1 m (D534) */) for (const x of COLUMN_X) for (const c of COLUMN_Z) expect(Math.hypot(e[0] - x, e[2] - c), `a column at ${s.toFixed(2)} s`).toBeGreaterThan(1); } });
-  it("row 10 (D567): one locked frame; the clock runs by steps, each clearly faster than the one before, and back to life at once; he sets the front wheels of the next cars of his line on, none left out, hidden by nobody, and every car goes evenly", () => {
-    const q = scene("cars"), k = C[no("cars")]; expect((q.camera as unknown[]).length).toBe(1); expect([q.clock, q.even, q.words!.length]).toEqual([true, true, 1]);
-    const top = RUN.steps.map(([secs], i) => k.at(RUN.before + RUN.steps.slice(0, i).reduce((a, w) => a + w[0], 0) + secs - 0.1).rate); top.forEach((r, i) => { if (i) expect(r / top[i - 1]).toBeGreaterThan(1.8); }); expect(top.at(-1)!).toBeLessThan(62);
-    const land = RUN.before + RUN.steps.reduce((a, w) => a + w[0], 0) + RUN.turn; expect(k.at(land).plant).toBeCloseTo(RUN.back, 3); expect(k.at(land + 0.01).rate).toBe(1); expect(q.words![0].at).toBeGreaterThanOrEqual(land); // her words at the pace of life
-    const cars: number[] = [], line: number[] = [], end: string[] = []; let hid = 0, n = 0, turned = false; const at = new Map<number, [z: number, t: number]>();
-    film("1914", ["cars"], (_id, s, f, m) => {
-      const e = ends("cars", s), h = m.handling; n++; if (hidden(e, m, f.men)) hid++; if (h?.part === "wheel_f" && cars.at(-1) !== h.carId) cars.push(h.carId!); if (s > land && h && end.at(-1) !== h.phase) end.push(h.phase); if (s > land && Math.cos(m.heading) < 0) turned = true;
-      for (const c of f.cars) if (Math.abs(c.x - 247.8) < 0.4 && c.z < -120 && c.z > -140) { if (!line.includes(c.id)) line.push(c.id); const w = at.get(c.id), t = k.at(s).plant; if (w && t - w[1] > 0.2) expect((c.z - w[0]) / (t - w[1]), `car ${c.id} at ${s.toFixed(2)}`).toBeCloseTo(-0.03048, 3); if (!w || t - w[1] > 0.2) at.set(c.id, [c.z, t]); }
+  it("row 10 (D573): he is at work when the question is asked; one locked frame in which the clock runs by steps, for not much more than five seconds, and back to life at once; then the next cars of his line, none left out, every piece clearly shorter; in each the wheel goes on, at the pace of life, hidden by nobody", () => {
+    const q = scene("cars"), k = C[no("cars")]; expect((q.camera as unknown[]).length).toBe(1); expect([q.clock, q.even, q.words]).toEqual([true, true, undefined]);
+    const top = RUN.steps.map(([secs], i) => k.at(RUN.before + RUN.steps.slice(0, i).reduce((a, w) => a + w[0], 0) + secs - 0.1).rate); top.forEach((r, i) => { if (i) expect(r / top[i - 1]).toBeGreaterThan(1.8); }); expect(top.at(-1)!).toBeLessThan(75);
+    const run = RUN.steps.reduce((a, w) => a + w[0], 0) + RUN.turn, land = RUN.before + run; expect(run).toBeLessThan(5.8); expect(k.at(land).plant).toBeCloseTo(RUN.back, 3); expect(k.at(land + 0.01).rate).toBe(1);
+    const ids = WHEELS.map((_, i) => `wheel${i + 1}`); WHEELS.forEach(([, secs], i) => { if (i) expect(secs / WHEELS[i - 1][1]).toBeLessThan(0.8); });
+    const cars: number[] = [], line: number[] = [], did = new Map<string, Set<string>>(), at = new Map<number, [z: number, t: number]>(); let hid = 0, n = 0;
+    film("1914", ["caught", "cars", ...ids], (id, s, f, m) => {
+      const e = ends(id, s), h = m.handling; n++; if (hidden(e, m, f.men)) hid++; for (const o of f.men) if (e[1] < 2.2) expect(Math.hypot(o.x - e[0], o.z - e[2]), `${o.id} at the eye of ${id}`).toBeGreaterThan(0.5);
+      if (h?.part === "wheel_f" && cars.at(-1) !== h.carId) cars.push(h.carId!); const life = id !== "cars" || s > land; if (life) { expect(["wait", "rest"], `${id} ${s.toFixed(2)}`).not.toContain(m.action); if (h) (did.get(id) ?? did.set(id, new Set()).get(id)!).add(h.phase); }
+      if (id === "cars") for (const c of f.cars) if (Math.abs(c.x - 247.8) < 0.4 && c.z < -120 && c.z > -140) { const w = at.get(c.id), t = k.at(s).plant; if (w && t - w[1] > 0.2) expect((c.z - w[0]) / (t - w[1]), `car ${c.id} at ${s.toFixed(2)}`).toBeCloseTo(-0.03048, 3); if (!w || t - w[1] > 0.2) at.set(c.id, [c.z, t]); }
+      for (const c of f.cars) if (Math.abs(c.x - 247.8) < 0.4 && c.z < -120 && c.z > -140 && !line.includes(c.id)) line.push(c.id);
     });
-    expect(cars.length).toBe(4); const inLine = line.sort((a, b) => a - b); cars.slice(1).forEach((c, i) => expect(inLine.indexOf(c)).toBe(inLine.indexOf(cars[i]) + 1)); expect(end.join(" ")).toMatch(/regrip lift seat/); expect(turned).toBe(false); expect(hid / n).toBeLessThan(0.05);
+    for (const id of ["caught", "cars", ...ids]) expect(did.get(id), id).toContain("seat"); expect(cars.length).toBe(3 + WHEELS.length); const inLine = line.sort((a, b) => a - b), first = inLine.indexOf(cars[0]); expect(cars).toEqual(inLine.slice(first, first + cars.length)); expect(hid / n).toBeLessThan(0.05);
+  }, 600000);
+  it("who is watched in row 10 (D573): nobody on the lines works more than about half the time; the man with the wheel a fifth to a third. A fact of the model, told nowhere", () => {
+    const p = new Plant("1914"), T: Record<string, { work: number; wait: number; n: number }> = {}; p.seek(999, 30, 0.1); for (let t = 1000; t < 1500; t += 1) for (const m of p.to(t).men) { const r = (T[m.id] ??= { work: 0, wait: 0, n: 0 }); r.n++; if (m.action === "work") r.work++; else if (m.action === "wait" || m.action === "rest") r.wait++; }
+    expect(Math.max(...Object.values(T).map((r) => r.work / r.n))).toBeLessThan(0.62); expect(Math.max(...Object.values(T).map((r) => 1 - r.wait / r.n))).toBeLessThan(0.7); const h = T[HERO["1914"]]; expect(h.work / h.n).toBeGreaterThan(0.15); expect(h.work / h.n).toBeLessThan(0.36);
   }, 600000);
   it("row 8b (D545): the ways of both years are taken down for the same length of the plant's time, and those of 1914 are there before they are drawn", () => {
-    const b = scene("both"), k = no("both"), from = scene("stands").lines!.record!; expect(b.beside!.span).toBe(SPAN); expect(from).toBeLessThanOrEqual(C[no("stands")].at(0).plant); expect(SPAN).toBeGreaterThan(200);
+    const b = scene("both"), k = no("both"), from = scene("jolt").lines!.record!; expect(b.beside!.span).toBe(SPAN); expect(from).toBeLessThanOrEqual(C[no("jolt")].at(scene("jolt").seconds).plant); expect(SPAN).toBeGreaterThan(200);
     for (let s = b.beside!.grow[0]; s <= b.beside!.grow[0] + b.beside!.grow[1]; s += 0.1) { const x = (s - b.beside!.grow[0]) / b.beside!.grow[1]; expect(C[k].at(s).plant - from).toBeGreaterThanOrEqual(SPAN * x * (0.35 + 0.65 * x)); }
   });
-  it("row 5: one finished car of 1913 goes out by this door while we look, by itself; not two, or the model's pace would look like history (D533, D564)", () => {
-    const out = new Set<number>(), seen = new Map<number, number>(); film("1913", ["door"], (_i, _s, f) => { for (const c of f.cars) if (c.stage === "driven_off") { const w = seen.get(c.id); if (w !== undefined && w < HALL.maxX && c.x >= HALL.maxX && Math.abs(c.z - HALL.door.z) < HALL.door.halfW) out.add(c.id); seen.set(c.id, c.x); } }); expect(out.size).toBe(1);
-  }, 600000);
+  it("row 5 (D574): the floor of lines stands for the whole sentence, nothing moves and no clock runs; no column stands between the eye and the aisle he walks", () => {
+    const q = scene("enough"), e = ends("enough", 0); expect(q.seconds).toBeGreaterThanOrEqual(5); expect([q.clock, q.words]).toEqual([undefined, undefined]); expect(q.lines!.dusk).toBeLessThanOrEqual(0.5); expect(q.keep).toBe(true);
+    for (let z = -121; z > -150; z -= 1) for (const x of COLUMN_X) for (const c of COLUMN_Z) { const dx = 240.9 - e[0], dz = z - e[2], u = ((x - e[0]) * dx + (c - e[2]) * dz) / (dx * dx + dz * dz); if (u > 0 && u < 1 && e[1] * (1 - u) < 4.2) expect(Math.hypot(x - e[0] - u * dx, c - e[2] - u * dz), `column ${c.toFixed(0)} before ${z}`).toBeGreaterThan(0.45); }
+  });
 });
 describe("one man in both years", () => {
   const b = readFileSync("assets/stage/men/crowd.bin"), w = wardrobeOf({ parts: JSON.parse(b.subarray(4, 4 + b.readUInt32LE(0)).toString()).parts } as never);

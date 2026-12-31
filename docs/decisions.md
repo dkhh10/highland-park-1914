@@ -11551,3 +11551,30 @@ After the near picture of his hand on the wheel the eye stands before him on the
 ### D572: the story is louder
 
 Voice, music and hall of the story go 4.6 dB up together before the limiter, whose ceiling stays; the free walk is as it was. The mix within the story does not change.
+
+### D573: row 10, who is watched, and how
+
+Seven of nine critics saw him stand idle. Measured in the model as it is (1914, plant seconds 1000 to 3000, seed 1, all 210 men; share of time at work / walking / waiting). These are facts about our model, not about 1914, and stand nowhere on the screen (D565).
+
+| who | work | walk | wait |
+|---|---|---|---|
+| drivers at the end of the lines (w82, w210) | 6 % | 57-58 % | 36-37 % |
+| carriers at the stock (w19 to w21) | 8-9 % | 53-54 % | 38 % |
+| radiator (w202, w74) | 47-52 % | 4-5 % | 44-48 % |
+| the busiest others standing at a line (w90, w26, w54, w55) | 49-52 % | 2 % | 46-49 % |
+| the man with the front wheel, our man (w66) | 21 % | 11 % | 68 % |
+| the other men with the front wheel (w130, w131, w194, w195, w67) | 23-24 % | 8-11 % | 65-68 % |
+
+Nobody is busy more than two thirds of the time, so no other man would look driven through a running clock. The man stays (rows 3, 8 and 10 show the same work), the running clock is short (5.5 s, 15, 30 and about 60 times, with two cars between), and it lands at the pace of life as he sets a wheel. Then the next five cars, none left out, only the setting of the wheel, at the pace of life, each piece shorter: 2.5, 1.9, 1.4, 1.0, 0.75 s. No clock runs there; the waiting that lies in the cuts must be named in the note behind "?". The question about the supper is asked over him at work, from the front.
+
+### D574: rows 4 and 5 are one floor; the door goes
+
+The eye of rows 4, 7, 8b and the start of 9 stands higher, through the open roof: under the ceiling the head of column A21 stood before the lines. When the men have gone the floor of lines stands bright for 6.9 s and carries the sentence about the dealers, which is spoken and no longer written. This replaces D533 (the door) and D571 (the card).
+
+### D575: row 7, the turn in one picture
+
+The floor with the lines of 1913, silent; the lines go out while 1914 comes through in the same frame (0.9 s), at rest; then near, still at rest, the chain in its trough under the front axle; the jolt starts chain and car in that picture. This replaces D568. Between the chain and the hand on the wheel about three seconds of the plant are passed over in the cut, in which he only stands.
+
+### D576: rows 1, 8b and 9
+
+Row 1 is 10.7 s; "Her husband built his cars" is said over his hands. In row 8b the hall stays brighter and both figures stand together for more than three seconds. Row 9 is 10.6 s and its first sentence begins on the last second of row 8b.

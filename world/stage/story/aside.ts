@@ -16,7 +16,7 @@ export interface Aside {
 }
 /** Each as a chunk of its own. As long as one is missing its scene shows what the scene itself says: the dark, or for the rope the empty hall. */
 /** Length of the first scene (s): the push of the table goes on through all of it. story.test.ts holds the two together. */
-export const FIRST = 13.6;
+export const FIRST = 10.7;
 export const ASIDES: Partial<Record<AsideId, (url: (path: string) => string) => Promise<Aside>>> = {
   table: async (url) => (await import("../table/index")).open("opening", FIRST)(url),
   table_end: async (url) => (await import("../table/index")).open("end")(url),
