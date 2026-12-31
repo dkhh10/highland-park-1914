@@ -1,8 +1,8 @@
 # Status
 
-## NEWEST: PAUSED (2026-12-31, 11:43, laptop closed). Read this first; it replaces the section below where they differ
+## NEWEST: RUNNING AGAIN (2026-12-31, after the pause of 11:43). Read this first; it replaces the section below where they differ
 
-Nothing runs except the two local page servers (5210 Dennis's page, 12960b9a; 5211 older viewer). Nothing pushed since a719fde6. Go on only when Dennis writes.
+The three agents named below go on from these commits. Local page servers: (5210 Dennis's page, 12960b9a; 5211 older viewer). Nothing pushed since a719fde6.
 
 | Part | Worktree, branch, commit | State | Next |
 |---|---|---|---|
