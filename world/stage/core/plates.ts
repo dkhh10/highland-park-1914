@@ -107,14 +107,15 @@ class Bound<H extends Head> {
   static of<H extends Head>(file: Uint8Array, key: string): Bound<H> | null { const n = new DataView(file.buffer, file.byteOffset).getUint32(0, true), head = JSON.parse(new TextDecoder().decode(file.subarray(4, 4 + n))) as H; return head.version === VERSION && head.key === key ? new Bound(head, file, 4 + n) : null; }
   piece(i: number): Promise<Uint8Array> { return unpack(this.file.subarray(this.from[i], this.from[i] + this.head.pieces[i])); }
 }
-/** The states of a year. The pool is unpacked as soon as they are there, unseen: it is most of the work, and nobody shall wait for it when he leaves the story. */
+/** The states of a year. As soon as they are there, and unseen, the pool is unpacked, which is most of the work, and the last state made ready: at the end of the story, and for a year that is told, nobody shall wait for them. */
 export class Stands {
-  private readonly pool: Promise<readonly Line[]>;
-  private constructor(private readonly f: Bound<States>) { this.pool = this.text(0).then((t) => JSON.parse(t) as Line[]); this.pool.catch(() => undefined); }
+  private readonly pool: Promise<readonly Line[]>; private readonly last: Promise<Stand>;
+  private constructor(private readonly f: Bound<States>) { this.pool = this.text(0).then((t) => JSON.parse(t) as Line[]); this.last = this.make(f.head.states.length - 1); this.last.catch(() => undefined); }
   static open(file: Uint8Array, key: string): Stands | null { const f = Bound.of<States>(file, key); return f && new Stands(f); }
   private async text(i: number): Promise<string> { return new TextDecoder().decode(await this.f.piece(i)); }
   /** The plant as it stood at this second of the story, or a few seconds before. */
-  async at(second: number): Promise<Stand> { const S = this.f.head.states; let i = 0; while (i < S.length - 1 && S[i + 1].told <= second + 0.25) i++; const [pool, own] = await Promise.all([this.pool, this.text(i + 1)]); return { t: S[i].t, viewT: S[i].viewT, ...(net(own, pool) as Pick<Stand, "state" | "snapshot">) }; }
+  async at(second: number): Promise<Stand> { const S = this.f.head.states; let i = 0; while (i < S.length - 1 && S[i + 1].told <= second + 0.25) i++; return i === S.length - 1 ? this.last : this.make(i); }
+  private async make(i: number): Promise<Stand> { const S = this.f.head.states, [pool, own] = await Promise.all([this.pool, this.text(i + 1)]); return { t: S[i].t, viewT: S[i].viewT, ...(net(own, pool) as Pick<Stand, "state" | "snapshot">) }; }
 }
 
 /** One year read from its file, in place of the choreography that plays (reel.ts, Filming): asked for plates in the same way. */

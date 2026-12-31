@@ -5,7 +5,7 @@ import { cpSync, createReadStream, existsSync, mkdirSync, statSync, writeFileSyn
 import { basename, extname, join, normalize, resolve } from "node:path";
 import { spawnSync } from "node:child_process";
 import { defineConfig, type Plugin } from "vite";
-import { BAKED, SHIPPED, bakedFits, isBaked, sourceHash } from "../../tools/stage_source";
+import { BAKED, SHIPPED, bakedFits, isBaked, sourceHash } from "../../tools/stage_source.ts";
 
 const REPO = resolve(import.meta.dirname, "..", "..");
 const BASIS = resolve(REPO, "node_modules/three/examples/jsm/libs/basis");
