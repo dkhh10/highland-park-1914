@@ -1,8 +1,8 @@
 # Status
 
-## NEWEST: PAUSED (2026-12-30, about 07:35, laptop closed). Read this first
+## NEWEST: RUNNING AGAIN (2026-12-31, 10:06; was paused since 30 Dec, 07:27). Read this first
 
-Second cut (stage-letter 7b9b764c, film `build/clips/story_e4fe5733/`) judged: **no clear win**, `docs/showpiece/critics/cut2-2026-12-30.md`; not on Dennis's page. Now the third cut after `docs/showpiece/script.md` (third version). Nothing of it is judged. All agents stopped; nothing starts by itself.
+Second cut (stage-letter 7b9b764c, film `build/clips/story_e4fe5733/`) judged: **no clear win**, `docs/showpiece/critics/cut2-2026-12-30.md`; not on Dennis's page. Now the third cut after `docs/showpiece/script.md` (third version). Nothing of it is judged. The four builders go on from the commits below. origin/showpiece = a719fde6.
 
 | Part | Worktree, branch, commit | State | Next |
 |---|---|---|---|
