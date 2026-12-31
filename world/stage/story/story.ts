@@ -63,9 +63,11 @@ export function clocksOf(scenes: readonly Scene[]): Clock[] {
 
 /** Does the scene before go on over the unseen beginning of this one (D523)? The picture used to stand still there for a quarter to half a second at every cut, which was seen as a hitch. Not where the floor before was empty, or another year. */
 export function lasts(scenes: readonly Scene[], i: number): boolean { const q = scenes[i], w = scenes[i - 1]; return !!q?.unseen && !!w && !w.room && !w.aside && !q.aside && w.year === q.year && !w.empty && !w.fill; }
+/** Pictures of even length may add up to a hair less than the cut: that is the cut, or one picture lay between two hours, with the cars of the one and the men of the other (s). */
+const HAIR = 1e-6;
 /** What is shown of the plant at second s of scene i: its own clock; but while the scene before goes on, that one's, as fast as it ended. */
 export function shownAt(scenes: readonly Scene[], clocks: readonly Clock[], i: number, s: number): { plant: number; rate: number } {
-  const q = scenes[i]; if (!lasts(scenes, i) || s >= q.unseen!) return clocks[i].at(s);
+  const q = scenes[i]; if (!lasts(scenes, i) || s >= q.unseen! - HAIR) return clocks[i].at(s);
   const e = clocks[i - 1].at(scenes[i - 1].seconds); return { plant: Math.min(e.plant + e.rate * s, clocks[i].at(q.unseen!).plant), rate: e.rate };
 }
 /** Over a gap of so many ms no ways are taken down any more. */
@@ -75,7 +77,7 @@ export function takesOf(scenes: readonly Scene[], year: Year, origin: number, be
   const C = clocksOf(scenes), FPS = 30, T: number[] = [], out = { t: [] as number[], rate: [] as number[], finest: [] as number[], seen: [] as number[], told: [] as number[] }; let sum = 0; for (const q of scenes) { T.push(sum); sum += q.seconds; }
   const B = beats && new Beats(beats, origin), end = B ? B.end : -Infinity, shown: { p: number; rate: number; told: number; cut: boolean; long: boolean }[] = [];
   scenes.forEach((q, i) => {
-    if (q.year !== year || q.room) return; const u = lasts(scenes, i) ? q.unseen! : 0, S = [0, ...(u ? [u - 1e-6, u] : []), q.seconds]; for (let k = 1; k < q.seconds * FPS; k++) S.push(k / FPS); S.sort((a, b) => a - b);
+    if (q.year !== year || q.room) return; const u = lasts(scenes, i) ? q.unseen! : 0, S = [0, ...(u ? [u - 2 * HAIR, u] : []), q.seconds]; for (let k = 1; k < q.seconds * FPS; k++) S.push(k / FPS); S.sort((a, b) => a - b);
     for (const s of S) { const p = shownAt(scenes, C, i, s); shown.push({ p: origin + p.plant * 1000, rate: Math.max(0.02, p.rate), told: T[i] + s, cut: (u > 0 && s === u) || (!u && !!q.unseen && s > 0 && s <= q.unseen), long: !!q.hour }); }
   });
   const put = (t: number, rate: number, told: number, seen: boolean, long = false): void => { const n = out.t.length; if (n && t <= out.t[n - 1] + 0.05) { if (seen) out.seen[n - 1] = 1; return; } out.t.push(t); out.rate.push(rate); out.finest.push(Math.max(FINEST, rate * 0.02)); out.told.push(told); out.seen.push(seen ? 1 : long ? 2 : 0); };
@@ -113,7 +115,7 @@ export class Story {
   get plant(): number { return shownAt(this.scenes, this.clocks, this.i, this.s).plant; }
   get rate(): number { return shownAt(this.scenes, this.clocks, this.i, this.s).rate; }
   /** The scene before, while it goes on over the beginning of this one (D523); second of it. */
-  private get tail(): Scene | null { return this.running && lasts(this.scenes, this.i) && this.s < this.scene.unseen! ? this.scenes[this.i - 1] : null; }
+  private get tail(): Scene | null { return this.running && lasts(this.scenes, this.i) && this.s < this.scene.unseen! - HAIR ? this.scenes[this.i - 1] : null; }
   private get at(): { q: Scene; s: number } { const t = this.tail; return t ? { q: t, s: t.seconds + this.s } : { q: this.scene, s: this.s }; }
   /** Year and second of the plant that the next picture wants, so many seconds from now; null: the room, or the end. */
   soon(dt: number): { year: Year; plant: number } | null { if (!this.running) return null; let i = this.i, s = this.s + dt; if (s >= this.scene.seconds) { i = this.after; s = 0; } const q = this.scenes[i]; return !q || q.room ? null : { year: q.year, plant: shownAt(this.scenes, this.clocks, i, s).plant }; }
