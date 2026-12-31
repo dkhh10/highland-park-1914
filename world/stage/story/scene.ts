@@ -11,7 +11,9 @@ export type Mark = readonly [s: number, x: number, y: number, z: number, toX: nu
 /** Seconds into the scene, and how many times as fast as life the plant runs there; in between it gathers and loses speed evenly. 0: the plant is at rest. */
 export type Pace = readonly [s: number, rate: number];
 
-export interface Words { at: number; big: string; small: string; secs: number; own?: string; /** Said instead when the room before it could not be shown. */ alone?: string; /** The words of the worker's wife: always shown, set apart as a quotation at the foot of the picture. Or the source at the end, small, in the middle of the dark (D501). */ as?: "quote" | "credit"; /** Where a quotation stands, when the foot of the picture is wanted otherwise: quite at the edge, or to the right. */ place?: "foot" | "right" }
+export interface Words { at: number; big: string; small: string; secs: number; own?: string; /** Said instead when the room before it could not be shown. */ alone?: string; /** The words of the worker's wife: always shown, set apart as a quotation at the foot of the picture. Or the source at the end, small, in the middle of the dark (D501). */ as?: "quote" | "credit" | /** two figures, "one|other", the way from one to the other; `come`: seconds after `at` at which each is there (D564) */ "figures"; come?: readonly [one: number, other: number]; /** Where a quotation stands, when the foot of the picture is wanted otherwise: quite at the edge, or to the right. */ place?: "foot" | "right" }
+/** A figure of one year, and small under it when; from this second on. */
+export interface Said { at: number; text: string; under: string }
 export interface Scene {
   id: string;
   year: Year;
@@ -41,8 +43,8 @@ export interface Scene {
   lines?: { bold?: number; record?: number; show: readonly [at: number, over: number]; others?: readonly [at: number, over: number]; dusk: number };
   /** When they go again. Those of the year before stay until then on the floor of the next. */
   linesFade?: { at: number; over: number };
-  /** Both years side by side (D476): the empty floor of 1913 as it was kept at the end of the scene that says `keep`, and the present one, from the same eye. The lines of both grow at one clock, from their first second to `span` seconds of the plant later, from `grow[0]` on, in `grow[1]` seconds. `same` is said of both, then `says` of each; from `open` on 1914 takes the whole window. Where no picture could be kept: the lines of this year only, with `words`. */
-  beside?: { grow: readonly [at: number, over: number]; span: number; same: string; says: readonly [string, string]; say: number; open: { at: number; over: number } };
+  /** Both years side by side (D476): the empty floor of 1913 as it was kept at the end of the scene that says `keep`, and the present one, from the same eye. The lines of both grow at one clock, from their first second to `span` seconds of the plant later, from `grow[0]` on, in `grow[1]` seconds. `says`: the figure of each half, `same`: what both mean, once under them; from `open` on 1914 takes the whole window. Where no picture could be kept: the lines of this year only, with `words`. */
+  beside?: { grow: readonly [at: number, over: number]; span: number; same: { at: number; text: string }; says: readonly [Said, Said]; open: { at: number; over: number } };
   /** The empty hall of this scene is kept for `beside`. */
   keep?: boolean;
   /** In a window higher than wide the picture is made wider, so that as much of the floor is seen across as is needed. */

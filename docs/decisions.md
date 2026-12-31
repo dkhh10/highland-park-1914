@@ -11281,7 +11281,7 @@ The empty hall of 1914 holds for five seconds; the chain takes hold and in the s
 
 ### D533: the door of 1913 (2026-12-29)
 
-In the simulation the finished cars of 1913 leave by the same east door, so row 5 is shown from a place where one can stand, at the pace of life and without a clock: the eye stands in an empty stand opposite, two cars go out, both by themselves: 2089 is in the door when the scene begins (0.3 s), 2059 comes along the windows, turns and goes out at 8.0 s (measured 30 Dec on e4fe5733 at 30, at 60 and at an uneven rate; the earlier "one car, 7.1 s" came from before the merge of stage-solid and the end of a seek in D541). The test asks for at least one car since the third cut (30 Dec): the row is about finished cars that leave by themselves; how many go out while the voice speaks is the plant's affair, and a fixed number would have to be changed with every other second shown. In the third cut the scene lies at another moment of the plant (1426.6 to 1437.6 s): of 220 s looked through the only eleven in which a car goes out and no truck runs through another before the eye (F212 is not cured, only not looked at here); one car goes out, 2063. Which car came, and when, hung on the picture rate (at 30 a second another than at 60), so 1913 is now moved on set beats to the end of this scene; checked at 30, at 60 and at an uneven rate. No door is set beside another, and nothing is counted.
+In the simulation the finished cars of 1913 leave by the same east door, so row 5 is shown from a place where one can stand, at the pace of life and without a clock: the eye stands in an empty stand opposite, two cars go out, both by themselves: 2089 is in the door when the scene begins (0.3 s), 2059 comes along the windows, turns and goes out at 8.0 s (measured 30 Dec on e4fe5733 at 30, at 60 and at an uneven rate; the earlier "one car, 7.1 s" came from before the merge of stage-solid and the end of a seek in D541). In the third cut the scene lies where exactly one car goes out, and the test asks for one again: two in a few seconds would show the model's pace as history (D564). In the third cut the scene lies at another moment of the plant (1426.6 to 1437.6 s): of 220 s looked through the only eleven in which a car goes out and no truck runs through another before the eye (F212 is not cured, only not looked at here); one car goes out, 2063. Which car came, and when, hung on the picture rate (at 30 a second another than at 60), so 1913 is now moved on set beats to the end of this scene; checked at 30, at 60 and at an uneven rate. No door is set beside another, and nothing is counted.
 
 ### D534: row 9 goes up through the open roof (2026-12-29)
 
@@ -11389,9 +11389,9 @@ His face, waiting; then one locked eye and six pieces of 4.2, 3.0, 2.1, 1.5, 1.0
 The cut goes to a moment in which he walks alone down the free aisle; the eye follows 3.5 m behind and 2.8 m up, a place from which nobody and no column comes between (computed for 54 eyes over 14 s), rises without a cut to the eye of the two floors, and he draws his line on the word. Then the photographs of D526 melt into each other. F222 (men who come and go at the wheels) returns with them; the lead chose that against a hall that stands still while the clock runs.
 The eye of the two floors now looks down that aisle: it is the same for rows 4, 7, 8b and the start of row 9.
 
-### D545: row 8b, both years in one picture (2026-12-30; D476 again)
+### D545: row 8b, both years in one picture (2026-12-30, words changed 2026-12-31; D476 again)
 
-The lines of both years begin at one moment and grow by one rule over the same length of the plant's time (`SPAN`, computed from the scenes; a test holds it). The empty floor of 1913 is the one the viewer saw at the end of row 4. Counted again over nearly this span by the rule of the lines (as D505): the men who build the cars walk about a ninth as far on the whole floor, our man a little under a fifth, a single man on average a little over a quarter. The sentence holds for the floor. No figure is shown.
+The lines of both years are drawn by one rule; the empty floor of 1913 is the one the viewer saw at the end of row 4. They stand for ways walked and nothing else. That both are taken down over the same span of the plant's time (`SPAN`, held by a test) is how they are drawn, not something the film says: the words "the same length of time" and "almost all the walking is gone" are gone, for the simulated lines do not match history in output or labour, and the picture may not say how fast they are. What stands under the years is history (D564).
 
 ### D546: how the rope stands in the story (2026-12-30)
 
@@ -11417,3 +11417,22 @@ Where in the hall it was; that the rope is tied to the middle of the front axle 
 ### D553: three compositions, and why this one
 
 Tried as stills: (1) beside the windlass, along the rope; (2) on the floor under the rope, the car from straight ahead; (3) with the front wheel, the rope going out of the picture. 1 explains the pull but keeps the car small; 2 has the strongest rope, but wheels seen from straight ahead do not show that they turn; 3 shows wheels and shadows best and not what pulls. Shown is a way from 1 to 3: the eye begins beside the turning drum and goes low along the rope to where the car comes up, a quarter from ahead, its wheel and the shadow of its wheel turning on the floor. The eye goes slower than the car.
+
+### D564: four figures of history in the film, and what they may mean (2026-12-31)
+
+Released by Dennis for the story only (his word to the lead, 31 Dec): they are nowhere in sim/, the parameters, the tests of the plant or the panel, and nothing in the simulation was touched for them.
+
+| Where | On screen | Meaning | Source |
+|---|---|---|---|
+| Row 8b | 12½ hours, August 1913 | work of all men together on one chassis, 12 h 28 min, average of the month | S001 p. 136 |
+| Row 8b | 1½ hours, April 1914 | the same, 1 h 33 min, a record day, 30 April 1914 | S001 p. 139 |
+| Row 9 | 168,220 to 248,307 cars a year | company years 1912-13 and 1913-14; other sources differ, all about half as many again | S120 ch. X |
+| Row 9 | $550 to $490 | touring car, list price, August 1913 and August 1914 | S429 p. 100, S430 p. 5 |
+
+"With about as many men": about 13,000 and 14,000 (S439 pp. 144 f., S120 ch. VIII).
+
+- **1½ hours is not a car every 93 minutes.** Under it stands "work per chassis, all men added together". An average is set beside a record day; the note says so.
+- **Not said, not suggested:** that the chain alone made the output, or that it made the price. Output had more than doubled the year before without it; "went on falling" is chosen for that.
+- **The model's pace is not shown as history.** No clock and no comparison of rates between the halves of row 8b; one car goes out by the door of 1913 (D533); the cuts of row 10 leave out time and the note says so (D543).
+- The visitor's sentence of row 9 (Julian Street) has made room for the figures.
+- With the sound off he reads the sentence that says the figures of row 9, and the figures themselves are left out there.

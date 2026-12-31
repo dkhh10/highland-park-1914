@@ -7,7 +7,7 @@ import { RATE, biquad, dB, gain, loudness, peak, read, writeWav, type Sig } from
 import { SCENES } from "../../world/stage/story/scenes";
 import { keyOf, placed, type Speaker } from "./key";
 
-interface Said { row: number; who: string; scene: string | null; at: number; text: string; file: string }
+interface Said { row: number; who: string; scene: string | null; at: number; text: string; /** Spelled for the voice, where it reads a word wrongly. After a change here take the line out of rendered.json. */ say?: string; file: string }
 const REPO = resolve(import.meta.dirname, "../.."), home = process.env.VOICE_HOME!, OUT = join(REPO, "assets/stage/voice"), arg = (n: string) => { const i = process.argv.indexOf(`--${n}`); return i > 0 ? process.argv[i + 1] : ""; };
 const table = JSON.parse(readFileSync(join(REPO, "world/stage/story/narration.json"), "utf8")) as { voices: string; lines: Said[] }, voices = JSON.parse(readFileSync(join(import.meta.dirname, "voices.json"), "utf8")) as Record<string, Record<string, Speaker>>;
 /** Loudness of one line in its file (mono; it plays on both sides, 3 dB more), and its highest peak (dBFS). */
@@ -22,7 +22,7 @@ function finish(file: string): Sig {
 /** Lines of both voices, each by its own. */
 function speak(lines: Said[], pair: Record<string, Speaker>): Sig[] { const out: Sig[] = []; for (const who of new Set(lines.map((l) => l.who))) { const own = lines.filter((l) => l.who === who); one(own, pair[who]).forEach((x, i) => { out[lines.indexOf(own[i])] = x; }); } return out; }
 function one(lines: Said[], voice: Speaker): Sig[] {
-  const job = join(tmp, "job.json"); writeFileSync(job, JSON.stringify({ model: join(home, "model"), out: tmp, voice, lines: lines.map((l) => ({ text: l.text, file: l.file.replace(/\.\w+$/, ".wav") })) }));
+  const job = join(tmp, "job.json"); writeFileSync(job, JSON.stringify({ model: join(home, "model"), out: tmp, voice, lines: lines.map((l) => ({ text: l.text, ...(l.say ? { say: l.say } : {}), file: l.file.replace(/\.\w+$/, ".wav") })) }));
   console.log(execFileSync(join(home, "env/bin/python"), ["-I", join(import.meta.dirname, "say.py"), job], { encoding: "utf8", stdio: ["ignore", "pipe", "inherit"] }).trim());
   return lines.map((l) => finish(join(tmp, l.file.replace(/\.\w+$/, ".wav"))));
 }

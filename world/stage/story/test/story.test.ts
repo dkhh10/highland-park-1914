@@ -119,8 +119,8 @@ describe("the heart: the same frame of the same man (D531, D534)", () => {
     const b = scene("both"), k = no("both"), from = scene("stands").lines!.record!; expect(b.beside!.span).toBe(SPAN); expect(from).toBeLessThanOrEqual(C[no("stands")].at(0).plant); expect(SPAN).toBeGreaterThan(200);
     for (let s = b.beside!.grow[0]; s <= b.beside!.grow[0] + b.beside!.grow[1]; s += 0.1) { const x = (s - b.beside!.grow[0]) / b.beside!.grow[1]; expect(C[k].at(s).plant - from).toBeGreaterThanOrEqual(SPAN * x * (0.35 + 0.65 * x)); }
   });
-  it("row 5: at least one finished car of 1913 goes out by this door while we look, by itself (D533)", () => {
-    const out = new Set<number>(), seen = new Map<number, number>(); film("1913", ["door"], (_i, _s, f) => { for (const c of f.cars) if (c.stage === "driven_off") { const w = seen.get(c.id); if (w !== undefined && w < HALL.maxX && c.x >= HALL.maxX && Math.abs(c.z - HALL.door.z) < HALL.door.halfW) out.add(c.id); seen.set(c.id, c.x); } }); expect(out.size).toBeGreaterThanOrEqual(1);
+  it("row 5: one finished car of 1913 goes out by this door while we look, by itself; not two, or the model's pace would look like history (D533, D564)", () => {
+    const out = new Set<number>(), seen = new Map<number, number>(); film("1913", ["door"], (_i, _s, f) => { for (const c of f.cars) if (c.stage === "driven_off") { const w = seen.get(c.id); if (w !== undefined && w < HALL.maxX && c.x >= HALL.maxX && Math.abs(c.z - HALL.door.z) < HALL.door.halfW) out.add(c.id); seen.set(c.id, c.x); } }); expect(out.size).toBe(1);
   }, 600000);
 });
 describe("one man in both years", () => {
