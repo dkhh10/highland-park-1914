@@ -11538,7 +11538,7 @@ No empty hall. From an eye down his line the men and cars of 1914 stand still fo
 
 ### D569: row 8 from the side of the axle (replaces the half of 1914 in D542)
 
-After the near picture of his hand on the wheel the eye stands before him on the side of the car: he stands, the car closes on him, he bends, and the wheel goes onto the axle. Pace of life, eye locked. The pair with row 3 (same height, lens and distance) is given up: the arrival was not to be seen from there. What stays of the pair: in 1913 he crosses the picture and the car stands, in 1914 he stands and the car comes.
+After the near picture of his hand on the wheel the eye stands before him on the side of the car: he stands, the car closes on him, he bends, and the wheel goes onto the axle. Pace of life, eye locked, over the line itself: from beside it, tried first, the man of the other side walked through the eye for four pictures; a test now forbids that. The pair with row 3 (same height, lens and distance) is given up: the arrival was not to be seen from there. What stays of the pair: in 1913 he crosses the picture and the car stands, in 1914 he stands and the car comes.
 
 ### D570: row 9, shorter, years at the figures
 
