@@ -11028,3 +11028,7 @@ The judge session scored the frozen prediction 103acb1: **check 2 fails, 2.9 of 
 4. Nothing is tuned to the targets. A repaired model is a new version with a new frozen prediction, and these targets are no longer unseen for the lead: the lead sets no chassis inputs. Whether to repair it, and by whom, is Dennis's decision.
 
 **Known cause, as the judge gives it:** 1913, the model's men are busy for a small part of the hours Ford paid; what filled the rest is not in the sources. 1914, the output follows almost by arithmetic from chain speed and an estimated distance between chassis.
+
+### D566: script 4; the clock may run openly in row 10 (2026-12-31)
+
+The third cut wins clearly (`showpiece/critics/cut3-2026-12-31.md`), but 9 of 9 say the coming cars are told and not seen. At the pace of life the line moves about 3 cm a second; two methods inside that limit failed (F229). So the ruling "no speed-up in rows 3, 8 and 10" falls for row 10: the small clock of row 4 runs in the picture and the cars come through him without a cut. Fable's other proposal, both years full screen on one clock, is **not** taken: it would show the model's pace of two years side by side (D565). The length limit of the story, 148 s, is the lead's own (row 9 longer on order).

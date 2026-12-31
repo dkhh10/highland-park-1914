@@ -1,3 +1,22 @@
+# The letter: script, fourth version (31 Dec 2026)
+
+Only what changes against the third version below. Why: `critics/cut3-2026-12-31.md`. **The one idea: the pressure is seen.** He stands still and the cars come through him, one after another, without a cut.
+
+| # | s about | Picture | Voice |
+|---|---|---|---|
+| 2 | | as now | N: The summer before, the work looked like this. The car stands still. Every part is carried to it by hand. |
+| 5 | 6-7 | The dealers' sentence in the italic of the letter, large, over the door of 1913, the hall behind it soft; short | N: And there were more buyers than cars. Ford wrote to its dealers: under no circumstances will we accept any more orders. ("May 1913" stands on screen) |
+| 7 | 4 | No empty hall. Men and cars of 1914 stand at rest about 1 s, sound gone; the jolt; everything starts | as now |
+| 8 | 9 | **From the axle side:** he stands, something fixed in front, the car closes on him, the wheel is seen going onto the axle | N: Now the car comes to him. |
+| 9 | 11 | The flight, shorter and only its best part. Years at the figures; "about as many men" on screen; the price only as figures under one short sentence | N: In one year Ford went from a hundred and sixty-eight thousand cars to two hundred and forty-eight thousand. With about as many men. / And the price kept falling. |
+| 10 | 15 | Music dead. From behind his shoulder or at his hands, not his face: he looks where the cars come from. Then **one locked frame, no cut, the small clock runs openly:** car after car comes through, he bends, rises, bends; the clock runs faster by steps. Back to the pace of life on "slave driver": he stands at the wheel, the next car is already there | as now |
+
+- The clock marks the speed-up, as in row 4. No count, no figure, no year beside another year while it runs (D565).
+- Only what the simulation has: he waits when he waits. Nobody gets work invented (D253).
+- The end of the 1913 trail walk, rope, row 8b, gate, table: untouched.
+
+---
+
 # The letter: script, third version (30 Dec 2026)
 
 The second version stands below and holds wherever this one says nothing. Why a third: `critics/cut2-2026-12-30.md`. The idea stays: in 1913 the car waits for the man, in 1914 nothing waits. **New rule: the change is seen by setting like beside like, and the pressure by repetition that gets shorter.**
