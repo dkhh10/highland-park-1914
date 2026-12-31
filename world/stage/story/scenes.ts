@@ -81,7 +81,7 @@ const both: Scene = {
 };
 /** Row 9. From the same eye, now with men and cars again, up through the open roof and back, the line to the horizon. At the pace of life all the way, for nothing here may say how fast it goes (D534). */
 export const RISE: readonly Mark[] = [[0, ...ABOVE], [2.6, 242.2, 4.6, -115.6, 242.4, 0.3, -127.5, 58], [6.4, 244.2, 7.4, -110.5, 243.4, 0.2, -129, 55], [17, 246.8, 13, -99, 244, 0, -133, 54]];
-const wide: Scene = { id: "wide", year: "1914", seconds: 17, plant: { pace: [[0, 1]] }, camera: RISE, even: true, words: [ // history, as it is said (D564)
+const wide: Scene = { id: "wide", year: "1914", seconds: 16.9, plant: { pace: [[0, 1]] }, camera: RISE, even: true, words: [ // history, as it is said (D564)
   { at: 1.8, big: "168,220|248,307", small: "cars a year", secs: 7.6, as: "figures", come: [4.4, 0] },
   { at: 12.7, big: "$550|$490", small: "touring car, list price", secs: 4.2, as: "figures", come: [0, 1.9] },
 ] };
