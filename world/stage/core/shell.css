@@ -59,7 +59,15 @@ body.story #caption.low { top: auto; bottom: clamp(20px, 5vh, 56px); }
 /* a pair of figures as it is said (D564) */
 body.story #caption.figures { left: 0; right: 0; max-width: none; text-align: center; top: auto; bottom: clamp(16px, 5vh, 56px); }
 body.story #caption.figures b { font-size: clamp(40px, 6.6vw, 124px); margin: 0; white-space: nowrap; font-variant-numeric: lining-nums; }
-body.story #caption.figures b span { display: inline; font: inherit; color: inherit; word-spacing: 0; }
+body.story #caption.figures b span { display: inline-flex; flex-direction: column; font: inherit; color: inherit; word-spacing: 0; }
+body.story #caption.figures b small { font-size: 0.44em; line-height: 1.25; color: #ffe2ae; }
+body.story #caption.figures b ~ span { margin: 0.1em auto 0; font-size: clamp(19px, 2.6vw, 50px); }
+body.story #caption.figures b ~ span + span { font-size: clamp(24px, 3.7vw, 70px); }
+/* a sentence of the company's letter to its dealers, over a picture gone soft (D571) */
+body.story #caption.notice { left: 0; right: 0; max-width: none; top: 50%; transform: translateY(-54%); text-align: center; }
+body.story #caption.notice span { font-family: "Didot", "Bodoni 72", "Playfair Display", Georgia, serif; font-style: italic; font-weight: 400; font-size: clamp(32px, 6.2vw, 118px); line-height: 1.12; max-width: 19ch; margin: 0 auto; color: #fff4dc; word-spacing: 0.06em; }
+body.story #caption.notice small { display: block; margin-top: 0.9em; font-style: normal; font-size: clamp(19px, 2.6vw, 50px); color: #ffe2ae; }
+body.story #caption.notice::before { content: none; }
 body.story #caption.figures i { font: 500 0.42em/1 inherit; font-style: italic; vertical-align: 0.14em; }
 body.story #caption.figures > span { max-width: none; font-size: clamp(21px, 3.3vw, 62px); }
 body.story #caption.figures::before { left: 0; right: 0; top: -90px; bottom: calc(-1 * clamp(16px, 5vh, 56px)); background: linear-gradient(transparent, rgba(9, 7, 5, 0.5) 45%, rgba(9, 7, 5, 0.68)); }

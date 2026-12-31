@@ -86,6 +86,9 @@ const KINDS: Record<Exclude<SteadyKind, "water">, { slots: LoopId[][]; rest: Loo
   murmur: { slots: [["murmurA"], ["murmurB"], ["murmurC"]], rest: ["murmurB", "murmurC"], hold: 6 },
 };
 
+/** The story as a whole, voice, music and hall alike: to about -16 LUFS, the limiter holds the peaks (D572). */
+const LOUD = 10 ** (4.6 / 20);
+
 export class Engine {
   readonly stats: EngineStats = { shots: {}, hrtf: 0, pan: 0, field: 0, drop: 0 };
   readonly out: GainNode;
@@ -117,6 +120,8 @@ export class Engine {
   speaks(on: boolean, now = this.ctx.currentTime): void { if (on !== this.spoke) { this.spoke = on; this.room.gain.setTargetAtTime(on ? CLEAR : 0, now, on ? 0.07 : 0.3); } }
   private readonly bed: GainNode; private readonly talk: GainNode; private bedOn = false; private rooms: Rooms | null = null;
   /** The story directs the sound: neither a cut nor a change of year shuts the hall. */
+  /** The whole mix before the limiter: a film is told louder than a hall is walked through (D572). */
+  private readonly loud: GainNode;
   private get directed(): boolean { return this.bedOn; }
   private pose: Pose = { x: 0, y: 1.6, z: 0, fx: 0, fy: 0, fz: -1 };
 
@@ -133,11 +138,11 @@ export class Engine {
     const lean = new BiquadFilterNode(ctx, { type: "highpass", frequency: 130, Q: 0.6 });
     const cut = new BiquadFilterNode(ctx, { type: "highpass", frequency: 32, Q: 0.6 });
     const master = new AudioWorkletNode(ctx, "hp-master", { numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [2], channelCount: 2, channelCountMode: "explicit", processorOptions: { ceiling: calm ? 0.5 : 0.82 } });
-    this.ear = new GainNode(ctx, { gain: 1 });
-    this.duck = new GainNode(ctx, { gain: 1 }); this.speech = new GainNode(ctx, { gain: 1 }); this.music = new GainNode(ctx, { gain: 1 }); this.music.connect(master); this.room = new BiquadFilterNode(ctx, { type: "peaking", frequency: 1700, Q: 0.5, gain: 0 });
+    this.ear = new GainNode(ctx, { gain: 1 }); this.loud = new GainNode(ctx, { gain: 1 }); this.loud.connect(master);
+    this.duck = new GainNode(ctx, { gain: 1 }); this.speech = new GainNode(ctx, { gain: 1 }); this.music = new GainNode(ctx, { gain: 1 }); this.music.connect(this.loud); this.room = new BiquadFilterNode(ctx, { type: "peaking", frequency: 1700, Q: 0.5, gain: 0 });
     // every line of the voices carries two steady whistles of the voice model, at a fifth and two fifths of its rate of 24 kHz, 10 to 14 dB over what is beside them (D560)
-    WHISTLES.reduce<AudioNode>((a, frequency) => a.connect(new BiquadFilterNode(ctx, { type: "notch", frequency, Q: frequency / 70 })), this.speech).connect(master);
-    this.world.connect(cut).connect(this.ear).connect(this.duck).connect(this.room).connect(master).connect(this.out).connect(ctx.destination);
+    WHISTLES.reduce<AudioNode>((a, frequency) => a.connect(new BiquadFilterNode(ctx, { type: "notch", frequency, Q: frequency / 70 })), this.speech).connect(this.loud);
+    this.world.connect(cut).connect(this.ear).connect(this.duck).connect(this.room).connect(this.loud); master.connect(this.out).connect(ctx.destination);
     const ir = bank.hall, buf = new AudioBuffer({ length: ir[0].length, numberOfChannels: 2, sampleRate: ctx.sampleRate });
     buf.copyToChannel(ir[0] as Float32Array<ArrayBuffer>, 0); buf.copyToChannel(ir[1] as Float32Array<ArrayBuffer>, 1);
     const hall = this.hall = new ConvolverNode(ctx, { buffer: buf, disableNormalization: true });
@@ -225,6 +230,7 @@ export class Engine {
   private told(s: ScoreOut, now: number): void {
     if (s.mixed) { (this.rooms ??= new Rooms(this.ctx, this.bank, this.world)).frame(s.mixed.rooms ?? {}, now); this.talk.gain.setTargetAtTime(10 ** ((s.mixed.talk ?? 0) / 20), now, 0.12); this.bed.gain.setTargetAtTime(BED * 10 ** (s.mixed.bed / 20), now, this.bedOn ? 0.12 : 0.6); if (!this.bedOn) this.ear.gain.setTargetAtTime(1, now, 0.3); }
     else if (this.bedOn) { this.bed.gain.setTargetAtTime(0, now, 0.5); this.rooms?.frame({}, now, 0.5); this.noiseAt = -1; }
+    if (this.bedOn !== !!s.mixed) this.loud.gain.setTargetAtTime(s.mixed ? LOUD : 1, now, s.mixed ? 0.02 : 0.5);
     this.bedOn = !!s.mixed;
   }
   /** Energy a second of the blows at a pace the ear can follow, and lately. */

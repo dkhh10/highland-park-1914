@@ -11531,3 +11531,23 @@ He is seen from behind his shoulder, looking to where the cars come from; no nea
 - **Ways to show time, three tried.** The melting photographs of D526: cars jump and melt, at the first one the line stood empty, he fades. A long exposure (0.12 s) over running time: cars become streaks from 30 times on and he a ghost. **Taken:** every picture sharp, as he is at that second (`even`). He stays a man who bends, gets up, waits, bends; the cars glide.
 - **What it does not say:** no count, no figure, no year. He waits for more than half of every round, and that is seen. The note behind "?" says that the film hurries and not the chain. The tick keeps its own beat.
 - Her words stand above the clock, which has the corner.
+
+### D568: row 7, the men of 1914 stand at rest and the jolt starts them (replaces the empty hall of 1914 in D532)
+
+No empty hall. From an eye down his line the men and cars of 1914 stand still for 1.1 s, in silence, with "1914"; then the chain takes hold, the picture shakes once (0.3 degrees, gone in 0.3 s) and all go on. The eye goes forward the whole time, so it does not look as if the film hung. He is in the middle with his wheel, which leads to row 8. The rest is a stop of the plant's time and not a stop of the plant: nobody is given a pose or work he has not got. The note behind "?" says that no such moment is on record.
+
+### D569: row 8 from the side of the axle (replaces the half of 1914 in D542)
+
+After the near picture of his hand on the wheel the eye stands before him on the side of the car: he stands, the car closes on him, he bends, and the wheel goes onto the axle. Pace of life, eye locked. The pair with row 3 (same height, lens and distance) is given up: the arrival was not to be seen from there. What stays of the pair: in 1913 he crosses the picture and the car stands, in 1914 he stands and the car comes.
+
+### D570: row 9, shorter, years at the figures
+
+12.6 s instead of 19.4. Up in 4.4 s, then the ride over the open lines. 168,220 and 248,307 with 1912-13 and 1913-14 under them, then "with about as many men" on the screen when it is said; $550 and $490 with August 1913 and August 1914 under "And the price kept falling." Sources and limits as in D564.
+
+### D571: row 5, the sentence to the dealers on the screen
+
+"Under no circumstances will we accept any more orders ..." large, in the italic of the letter, with "Ford to its dealers, May 1913" (S432), over the open door; the hall behind it goes soft and darker, by a filter on the canvas and only as long as the sentence stands. The dots stand for the rest of the sentence, which names the models and the time; the note gives them.
+
+### D572: the story is louder
+
+Voice, music and hall of the story go 4.6 dB up together before the limiter, whose ceiling stays; the free walk is as it was. The mix within the story does not change.

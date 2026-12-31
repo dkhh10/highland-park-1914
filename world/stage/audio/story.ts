@@ -61,7 +61,7 @@ export const MIX: Record<string, Mix> = {
   rope: { bed: [[0, -6]], rooms: { air: still }, cues: ROPE },
   /** Everything dies away, until only the still air of the hall is left. */
   question: { bed: [[0, -2], [0.4, HUSH], [1, -40]], rooms: { air: [[0, -10], [0.4, 0]] } }, rest: { bed: [[0, -40], [0.3, -60]], rooms: { air: still } },
-  /** The tick, alone in the empty hall. */
+  /** The first tick, and the men begin. */
   jolt: { bed: [[0, -8]], talk: -20, hum: 0, floor: [[0, -14]], rooms: { air: still }, chain: 0, wet: 0.5, cues: JOLT },
   /** Him again: tick and music lead, the hall of 1914 steps back behind them until the music is cut. */
   stands: { bed: [[0, -8]], ...NOW, floor: [[0, -12]], hands: 5, feet: 0, chain: 0, wet: 0.25 },
@@ -70,6 +70,8 @@ export const MIX: Record<string, Mix> = {
   wide: { bed: [[0, -8], [0.4, -6], [1, -4]], ...NOW, floor: [[0, -12], [0.7, -10]], chain: -1, wet: 0.3 },
   /** Cut off: only the tick, dry and near, and his hands. */
   caught: { bed: [[0, -9]], talk: -30, hum: -8, floor: [[0, -16]], rooms: { air: [[0, 3]] }, hands: 4, chain: 3, wet: 0.04 },
+  /** Car after car, time running: the tick keeps its own beat and nothing else of the hall hurries (D567). */
+  cars: { bed: [[0, -9]], talk: -30, hum: -8, floor: [[0, -16]], rooms: { air: [[0, 3]] }, hands: 4, chain: 3, wet: 0.04 },
   /** After the last word there is nothing at all, the one time in the film. */
   source: { bed: GONE },
 };

@@ -15,7 +15,7 @@ export interface StoryHand {
   place(s: Scene, plant: number): void;
   /** Into the room of the magnet wheels, to the year of this scene, or (null) back to the hall, to be followed by place(). At once. */
   room(s: Scene | null): void; /** The room is there, with everything its first pictures need. */ ready(): boolean;
-  words(big: string, small: string, seconds: number, own?: string, as?: string, come?: readonly [number, number]): void;
+  words(big: string, small: string, seconds: number, own?: string, as?: string, come?: readonly [number, number], under?: readonly string[], also?: readonly [number, string]): void;
   /** Keeps the empty floor as it is shown now. */ keep(): void; /** It is kept. */ kept(): boolean;
   /** Both years beside each other: how far the present one is open (0: half the window), how clearly the years, what is said of both and what is said of each are read; null: over. */
   beside(b: { open: number; years: number; same: number; one: number; two: number; text: readonly [same: string, one: string, when1: string, two: string, when2: string] } | null): void;
@@ -159,7 +159,7 @@ export class Story {
     if (q.fill && !this.filled && this.s >= q.fill.at) { this.filled = true; this.gone = false; this.hand.hold(); this.hand.cut(); this.through = { from: this.s, over: q.fill.over }; }
     if (this.through) { const a = (this.s - this.through.from) / this.through.over; if (a >= 1) { this.through = null; this.hand.release(); } else this.hand.reveal(soft(a)); }
     if (q.keep && !this.kept && this.gone && !this.through && this.s > q.empty!.at + q.empty!.over + 0.2) { this.kept = true; this.hand.keep(); }
-    const w = this.two ? undefined : q.words?.[this.said]; if (w && this.s >= w.at) { this.said++; this.hand.words(w.big, (!this.told && w.alone) || w.small, w.secs, this.own ? w.own : undefined, w.place ? `${w.as} ${w.place}` : w.as, w.come); }
+    const w = this.two ? undefined : q.words?.[this.said]; if (w && this.s >= w.at) { this.said++; this.hand.words(w.big, (!this.told && w.alone) || w.small, w.secs, this.own ? w.own : undefined, w.place ? `${w.as} ${w.place}` : w.as, w.come, w.under, w.also); }
     if (this.two) this.both(q.beside!); this.light(dt); if (q.dark) this.hand.dark(soft((this.s - q.dark.at) / q.dark.over)); else if (q.dawn) this.hand.dark(1 - soft((this.s - q.dawn.at) / q.dawn.over));
     this.hand.fast(!!q.clock || this.rate > FAST && q.jolt === undefined && !this.unseen && !q.beside /* its words say so */ && !(this.inRoom && this.s < (this.scene.dissolve ?? 1) / 2)); // not over the last picture of a slow scene (F198)
   }
