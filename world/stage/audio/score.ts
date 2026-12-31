@@ -9,6 +9,7 @@ import { LINES, ROOM } from "./acoustics";
 import { density, phrase, type Phrase } from "./phrases";
 import { Feet } from "./feet";
 import { SEEN, idle, strokes, type Hands } from "./strokes";
+import type { RoomId } from "./rooms";
 import { BESIDE_FAR, BESIDE_THE_CHAIN, LOOP_LEVEL, SHOTS, type ShotId } from "./sounds";
 
 /** Above this clock speed single blows give way to the bed. */
@@ -30,7 +31,7 @@ export interface ScoreOut {
   /** Seconds until the chain takes hold after a cut to 1914; undefined at all other times. */
   slack?: number;
   /** The guided story directs what is heard (audio/story.ts): how loud its bed is against the usual (dB). */
-  mixed?: { bed: number };
+  mixed?: { bed: number; /** The talk in it against the rest of it (dB). */ talk?: number; /** The place it is told in (rooms.ts), dB. */ rooms?: Partial<Record<RoomId, number>> };
   /** Clock above REAL_SPEED: nothing keeps a place of its own. */
   bed: boolean;
   /** Pace of the plant, 1 at its own speed or faster; below that while the clock comes to rest or wakes (change of year). */

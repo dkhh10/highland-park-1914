@@ -1,6 +1,7 @@
 // The narrator of the story (D498): one line after the other, each at its second of its scene, over the bed, which goes down by itself while he speaks. The lines stand in
 // story/narration.json, the files come from tools/voice.sh. He starts with the scene and then speaks on at his own pace; he waits while the story waits, and is gone when it is left.
 import table from "../story/narration.json";
+import type { Scene } from "../story/scene";
 import { SCENES } from "../story/scenes";
 import type { Told } from "./story";
 
@@ -9,7 +10,7 @@ export interface Line { row: number; who: string; scene: string | null; at: numb
 /** Those that have a scene, in the order in which they stand in the table, which need not be that of the scenes. */
 export const LINES: readonly Line[] = (table.lines as Line[]).filter((l) => l.scene !== null).sort((a, b) => order(a.scene) - order(b.scene) || a.at - b.at);
 /** Under speech everything else goes down by so much (dB), beginning so long before the first word (s), and comes back in about a second. */
-export const DUCK = -8;
+export const DUCK = -10;
 /** In a hush, so far: next to nothing. */
 export const GONE = -30;
 const AHEAD = 0.18, BREATH = 0.3;
@@ -25,6 +26,15 @@ export class Narrator {
   /** What was said and when, for tests and measurements. */
   readonly log: { row: number; who: string; t: number; from: number; seconds: number }[] = [];
   constructor(private readonly ctx: BaseAudioContext, private readonly out: AudioNode, private readonly duck: AudioParam, private readonly voice: readonly (AudioBuffer | null)[], private readonly lines: readonly Line[] = LINES) {}
+  /** The last word of the story has been said. */
+  get over(): boolean { return !this.now && !this.held && this.next >= this.lines.length; }
+  /** All lines of `who` in this scene have been said. */
+  done(scene: string, who: string): boolean { const l = this.lines, own = (i: number): boolean => l[i].scene === scene && l[i].who === who; return !(this.now && own(this.now.line)) && !(this.held && own(this.held.line)) && !l.some((_, i) => i >= this.next && own(i)); }
+  /** When each line is spoken, if nobody interrupts (s from the beginning of the first scene): it waits for its moment and for the end of the one before. */
+  times(scenes: readonly Scene[] = SCENES): { scene: string; from: number; till: number }[] {
+    const start = new Map<string, number>(); let t = 0, free = 0; for (const q of scenes) { start.set(q.id, t); t += q.seconds; }
+    return this.lines.flatMap((l, i) => { const a = start.get(l.scene ?? ""), b = this.voice[i]; if (a === undefined || !b) return []; const from = Math.max(a + l.at, free + AHEAD), till = from + b.duration; free = till + BREATH; return [{ scene: l.scene!, from, till }]; });
+  }
   get speaking(): number { return this.now && !this.rest ? this.now.line : -1; }
   frame(t: Told | undefined, now = this.ctx.currentTime): void {
     if (!t) { if (this.scene >= 0) this.stop(now); return; }

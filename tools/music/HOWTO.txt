@@ -1,0 +1,10 @@
+Music for rows 7 to 9 (D527 to D529). It cannot be judged by a machine: ears decide.
+Run, with one empty work folder WORK as the current folder and a Python that has numpy, scipy, soundfile, pedalboard:
+  python <repo>/tools/music/t_bach.py; python <repo>/tools/music/t_holst.py        finds the beats of the two recordings (bach_beats.npy, holst_beats.npy)
+  echo '{"t": 46.45}' > jolt.json                                                  second of the jolt in the old film; retape.mjs prints it
+  python <repo>/tools/music/make.py <main checkout>/build/clips <repo>/assets/stage/audio WORK [--only 1] [--alone]
+retape.mjs 1 writes the old film's tape with the chain on an even beat; tools/stage_audio_render.ts --tape makes grid/film.wav of it.
+Downloads (S455 to S457) lie in build/clips/stage-music/dl_holst, dl_bach, dl_vsco of the main checkout. No recording is in git.
+For the new cut: L in ours() holds the bars at which a layer enters; LAST and TUNE are counted from the end, so the piece can be any length from 13 bars on. A bar is 2.222 s.
+For the page (D558): stems.py writes assets/stage/music (four layers a piece and music.json) from the same work folder; film.ts puts the present sound with each piece into a film whose tape exists, the picture copied. --parts adds voice, music and hall each alone.
+Which piece plays: MUSIC in world/stage/audio/beat.ts, or &music=1, 2, 3 or 0 in the address. Chain speed changed: BAR here and in stems.py must follow (beat.test.ts says so).

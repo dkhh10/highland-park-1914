@@ -14,9 +14,12 @@ const BED = 0.13, BED_LOW = 2200, BED_HIGH = 170, BED_OF: [LoopId, number, numbe
 import type { Bank, Piece } from "./bank";
 import workletText from "./field.worklet.js?raw";
 import { KeptPlaces, LIMITS, RateCap, VoicePool } from "./limiter";
+import { Rooms } from "./rooms";
 import type { Ear, ScoreOut, Sound, Steady, SteadyKind } from "./score";
 import { LOOP_LEVEL, SHOTS, type LoopId, type ShotId } from "./sounds";
 
+const CLEAR = -8;
+const WHISTLES = [4800, 9600];
 /** Seconds between deciding and hearing a blow: room for one late frame. */
 const AHEAD = 0.05;
 /**
@@ -89,7 +92,7 @@ export class Engine {
   readonly field: AudioWorkletNode;
   private readonly world: GainNode; // everything that stands still when the plant's clock does
   private readonly dry: GainNode; private readonly wet: GainNode; // the hands of the shown year
-  private readonly hall: ConvolverNode;
+  readonly hall: ConvolverNode;
   private readonly hrtf: Slot[] = []; private readonly pans: Slot[] = [];
   private readonly pool = new VoicePool(LIMITS);
   private readonly cap = new RateCap(260, 90);
@@ -109,8 +112,10 @@ export class Engine {
   private noiseAt = -1;
   private readonly ear: GainNode;
   /** Everything but the narrator goes through the one, he through the other (audio/voice.ts). */
-  readonly duck: GainNode; readonly speech: GainNode;
-  private readonly bed: GainNode; private bedOn = false;
+  readonly duck: GainNode; readonly speech: GainNode; /** The music goes past what makes the hall small under a voice: it makes room by itself (beat.ts). */ readonly music: GainNode; private readonly room: BiquadFilterNode; private spoke = false;
+  /** While somebody speaks everything else also makes room in the middle, where words live: so the hall may be felt and every word stays clear (D559). */
+  speaks(on: boolean, now = this.ctx.currentTime): void { if (on !== this.spoke) { this.spoke = on; this.room.gain.setTargetAtTime(on ? CLEAR : 0, now, on ? 0.07 : 0.3); } }
+  private readonly bed: GainNode; private readonly talk: GainNode; private bedOn = false; private rooms: Rooms | null = null;
   /** The story directs the sound: neither a cut nor a change of year shuts the hall. */
   private get directed(): boolean { return this.bedOn; }
   private pose: Pose = { x: 0, y: 1.6, z: 0, fx: 0, fy: 0, fz: -1 };
@@ -121,7 +126,7 @@ export class Engine {
     return new Engine(ctx, bank, calm);
   }
 
-  private constructor(readonly ctx: BaseAudioContext, private readonly bank: Bank, private readonly calm: boolean) {
+  private constructor(readonly ctx: BaseAudioContext, readonly bank: Bank, private readonly calm: boolean) {
     this.out = new GainNode(ctx, { gain: 1 });
     this.world = new GainNode(ctx, { gain: 1 });
     // a slab and panes give way at low frequencies: the hall does not carry rumble (estimate)
@@ -129,8 +134,10 @@ export class Engine {
     const cut = new BiquadFilterNode(ctx, { type: "highpass", frequency: 32, Q: 0.6 });
     const master = new AudioWorkletNode(ctx, "hp-master", { numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [2], channelCount: 2, channelCountMode: "explicit", processorOptions: { ceiling: calm ? 0.5 : 0.82 } });
     this.ear = new GainNode(ctx, { gain: 1 });
-    this.duck = new GainNode(ctx, { gain: 1 }); this.speech = new GainNode(ctx, { gain: 1 }); this.speech.connect(master);
-    this.world.connect(cut).connect(this.ear).connect(this.duck).connect(master).connect(this.out).connect(ctx.destination);
+    this.duck = new GainNode(ctx, { gain: 1 }); this.speech = new GainNode(ctx, { gain: 1 }); this.music = new GainNode(ctx, { gain: 1 }); this.music.connect(master); this.room = new BiquadFilterNode(ctx, { type: "peaking", frequency: 1700, Q: 0.5, gain: 0 });
+    // every line of the voices carries two steady whistles of the voice model, at a fifth and two fifths of its rate of 24 kHz, 10 to 14 dB over what is beside them (D560)
+    WHISTLES.reduce<AudioNode>((a, frequency) => a.connect(new BiquadFilterNode(ctx, { type: "notch", frequency, Q: frequency / 70 })), this.speech).connect(master);
+    this.world.connect(cut).connect(this.ear).connect(this.duck).connect(this.room).connect(master).connect(this.out).connect(ctx.destination);
     const ir = bank.hall, buf = new AudioBuffer({ length: ir[0].length, numberOfChannels: 2, sampleRate: ctx.sampleRate });
     buf.copyToChannel(ir[0] as Float32Array<ArrayBuffer>, 0); buf.copyToChannel(ir[1] as Float32Array<ArrayBuffer>, 1);
     const hall = this.hall = new ConvolverNode(ctx, { buffer: buf, disableNormalization: true });
@@ -154,9 +161,9 @@ export class Engine {
     this.hum = new Loop(ctx, bank, ["hum"], this.world, hall);
     this.shop = new Loop(ctx, bank, ["shop"], this.world, hall);
     this.street = new Loop(ctx, bank, ["street"], this.world, hall);
-    this.bed = new GainNode(ctx, { gain: 0 });
-    const dull = new BiquadFilterNode(ctx, { type: "lowpass", frequency: BED_LOW, Q: 0.5 }), thin = new BiquadFilterNode(ctx, { type: "highpass", frequency: BED_HIGH, Q: 0.6 }); dull.connect(thin).connect(this.bed); this.bed.connect(this.world); const far = new GainNode(ctx, { gain: 0.35 }); this.bed.connect(far).connect(hall);
-    for (const [id, rate, side, begin] of BED_OF) { const p = bank.loops[id], src = new AudioBufferSourceNode(ctx, { buffer: bank.buffer, loop: true, loopStart: p.at, loopEnd: p.at + p.len, playbackRate: rate }), g = new GainNode(ctx, { gain: id === "shop" ? 1 : 0.6 }), pan = new StereoPannerNode(ctx, { pan: side }); src.connect(g).connect(pan).connect(dull); src.start(0, p.at + p.len * begin); }
+    this.bed = new GainNode(ctx, { gain: 0 }); this.talk = new GainNode(ctx, { gain: 1 });
+    const dull = new BiquadFilterNode(ctx, { type: "lowpass", frequency: BED_LOW, Q: 0.5 }), thin = new BiquadFilterNode(ctx, { type: "highpass", frequency: BED_HIGH, Q: 0.6 }); dull.connect(thin).connect(this.bed); this.talk.connect(dull); this.bed.connect(this.world); const far = new GainNode(ctx, { gain: 0.35 }); this.bed.connect(far).connect(hall);
+    for (const [id, rate, side, begin] of BED_OF) { const p = bank.loops[id], src = new AudioBufferSourceNode(ctx, { buffer: bank.buffer, loop: true, loopStart: p.at, loopEnd: p.at + p.len, playbackRate: rate }), g = new GainNode(ctx, { gain: id === "shop" ? 1 : 0.6 }), pan = new StereoPannerNode(ctx, { pan: side }); src.connect(g).connect(pan).connect(id === "shop" ? dull : this.talk); src.start(0, p.at + p.len * begin); }
     this.hum.src[0].playbackRate.value = 0.3;
     this.hum.jump(0, (LINES.x[0] + LINES.x[2]) / 2, 2.2, LINES.driveZ);
   }
@@ -216,8 +223,8 @@ export class Engine {
   }
 
   private told(s: ScoreOut, now: number): void {
-    if (s.mixed) { this.bed.gain.setTargetAtTime(BED * 10 ** (s.mixed.bed / 20), now, this.bedOn ? 0.12 : 0.6); if (!this.bedOn) this.ear.gain.setTargetAtTime(1, now, 0.3); }
-    else if (this.bedOn) { this.bed.gain.setTargetAtTime(0, now, 0.5); this.noiseAt = -1; }
+    if (s.mixed) { (this.rooms ??= new Rooms(this.ctx, this.bank, this.world)).frame(s.mixed.rooms ?? {}, now); this.talk.gain.setTargetAtTime(10 ** ((s.mixed.talk ?? 0) / 20), now, 0.12); this.bed.gain.setTargetAtTime(BED * 10 ** (s.mixed.bed / 20), now, this.bedOn ? 0.12 : 0.6); if (!this.bedOn) this.ear.gain.setTargetAtTime(1, now, 0.3); }
+    else if (this.bedOn) { this.bed.gain.setTargetAtTime(0, now, 0.5); this.rooms?.frame({}, now, 0.5); this.noiseAt = -1; }
     this.bedOn = !!s.mixed;
   }
   /** Energy a second of the blows at a pace the ear can follow, and lately. */

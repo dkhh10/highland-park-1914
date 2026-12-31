@@ -44,7 +44,7 @@ const carry: Scene = { id: "carry", year: "1913", seconds: 9, plant: { pace: [[0
 /** Then on foot to the next car. The time between, in which the second wheel goes on and other cars get theirs, is passed over in the cut. His line on the floor begins here. */
 const LEAVES = 1203;
 const walk: Scene = {
-  id: "walk", year: "1913", seconds: 4.3, unseen: CUT, dissolve: 0.08, plant: { pace: passed(upTo(LEAVES, table, hands, carry), CUT) },
+  id: "walk", year: "1913", seconds: 4.3, unseen: CUT, dissolve: 0.02, plant: { pace: passed(upTo(LEAVES, table, hands, carry), CUT) },
   camera: [[0, 240.95, 2.8, -103.5, 240.85, 0.95, -108.4, 46], [4.3, 240.95, 2.8, -111.3, 240.8, 0.9, -116.2, 50]],
   lines: { record: LEAVES + 0.2, show: [1.4, 1.2], dusk: 0 },
 };
@@ -79,15 +79,15 @@ const both: Scene = {
   lines: { bold: 2.4, show: [0.1, 0.2], others: [0, 0.1], dusk: 1 }, linesFade: { at: 8.3, over: 0.5 }, fill: { at: 1e6, over: 1 },
   beside: { grow: [0.7, 4.0], span: 0, same: { at: 4.4, text: "work per chassis, all men added together" }, says: [{ at: 3.2, text: "12\u00bd hours", under: "August 1913" }, { at: 5.4, text: "1\u00bd hours", under: "April 1914" }], open: { at: 8, over: 0.7 } },
 };
-/** Row 9. From the same eye, now with men and cars again, up through the open roof and back, the line to the horizon. At the pace of life all the way, for nothing here may say how fast it goes (D534). */
-export const RISE: readonly Mark[] = [[0, ...ABOVE], [2.6, 242.2, 4.6, -115.6, 242.4, 0.3, -127.5, 58], [6.4, 244.2, 7.4, -110.5, 243.4, 0.2, -129, 55], [17, 246.8, 13, -99, 244, 0, -133, 54]];
-const wide: Scene = { id: "wide", year: "1914", seconds: 16.9, plant: { pace: [[0, 1]] }, camera: RISE, even: true, words: [ // history, as it is said (D564)
+/** Row 9. From the same eye, now with men and cars again, first straight up, for the nearest column stands 1.3 m to the right, then over them through the open roof and back, the line to the horizon. At the pace of life all the way, for nothing here may say how fast it goes (D534). */
+export const RISE: readonly Mark[] = [[0, ...ABOVE], [2.8, 240.4, 6.5, -117.4, 241.4, 0.3, -129, 58], [7.4, 242.6, 8.8, -110.5, 242.8, 0.2, -129.5, 55], [20.4, 247.2, 14.6, -95.5, 244, 0, -131, 54]];
+const wide: Scene = { id: "wide", year: "1914", seconds: 19.4, plant: { pace: [[0, 1]] }, camera: RISE, even: true, words: [ // history, as it is said (D564)
   { at: 1.8, big: "168,220|248,307", small: "cars a year", secs: 7.6, as: "figures", come: [4.4, 0] },
   { at: 12.7, big: "$550|$490", small: "touring car, list price", secs: 4.2, as: "figures", come: [0, 1.9] },
 ] };
 /** Row 10. The music is dead. His face, near, from where the car comes: he waits with the wheel and looks at it (chosen among seven eyes, D543). */
 const WAITS = 1078.5;
-const caught: Scene = { id: "caught", year: "1914", seconds: 2.9, unseen: CUT, plant: { pace: passed(Math.max(0.1, upTo(WAITS, rest, jolt, stands, both, wide)), CUT) }, camera: [[0, 247.5, 1.42, -130.9, 246.64, 1.58, -132.25, 31]], low: true };
+const caught: Scene = { id: "caught", year: "1914", seconds: 2.9, unseen: CUT, dissolve: 0.02, plant: { pace: passed(Math.max(0.1, upTo(WAITS, rest, jolt, stands, both, wide)), CUT) }, camera: [[0, 247.5, 1.42, -130.9, 246.64, 1.58, -132.25, 31]], low: true };
 /** Then one locked frame: a wheel goes on; cut, the next car; cut, the next; every piece clearly shorter than the one before (D543). In each he lifts the wheel and sets it on, so that the beat is the wheel; what lies between two cars is passed over in the cut. These are the next six cars of his line, none left out. Inside every piece the plant goes at the pace of life. */
 export const LOCKED = [248.6, 1.35, -132.9, 246.7, 1.05, -131.8, 36] as const;
 /** The second of the plant at which he sets the front wheel on, the length of the piece, and how long it goes on after that moment (s). */

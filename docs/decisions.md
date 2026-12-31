@@ -11397,6 +11397,10 @@ The lines of both years are drawn by one rule; the empty floor of 1913 is the on
 
 Row 6 is the aside "rope" (D550 to D553), in two pieces: the turning drum (its seconds 0 to 2.6), then a cut to the car coming up (5 to 12). Between them the leg of the windlass crossed the picture for two seconds. The question is asked over the drum, the sentence of the rope is said over rope and car. If the picture cannot be loaded, the scene shows the empty hall with the ways of 1913. The note behind "?" says that it is staged.
 
+### D547: row 9 goes past the columns, and on after its last figure (2026-12-31)
+
+In the first film of this cut the rising eye went through the head of the nearest column (a dark slab across the picture for a third of a second). It now goes up beside the columns first and over them after that; a test keeps 1.2 m from every column as long as the eye is lower than their heads. The scene lasts 19.4 s, 2.5 s of them after the last figure, so that the music can swell before it is cut dead; the eye goes on rising all the while. The whole story is 147.3 s; its limit went from 145 to 148 s for that.
+
 ## The rope trial as a picture of its own (world/stage/rope, 2026-12-30)
 
 ### D550: a staged picture, not the simulation; what is known of it
@@ -11436,3 +11440,43 @@ Released by Dennis for the story only (his word to the lead, 31 Dec): they are n
 - **The model's pace is not shown as history.** No clock and no comparison of rates between the halves of row 8b; one car goes out by the door of 1913 (D533); the cuts of row 10 leave out time and the note says so (D543).
 - The visitor's sentence of row 9 (Julian Street) has made room for the figures.
 - With the sound off he reads the sentence that says the figures of row 9, and the figures themselves are left out there.
+
+### D527: three pieces for the gain, all on the beat of the chain (2026-12-29)
+
+Script rows 7 to 9: the music begins on the chain's first clank, gains a layer with each widening and is cut dead in the middle of a bar. One line of the simulated chain seats a link every 3.33 s, the three lines together one every 1.11 s on average: two quarters at 108, a bar of 2.22 s. All three samples run on that. (1) Ours, `tools/music/make.py`: an orchestra of free single notes (S457) and the shop's own blows; the bass climbs from D over F sharp, G, G sharp, A, B to C and falls to a low A; the tune climbs with it; everybody stops for an eighth before the widest picture; the last chord is not resolved. (2) Holst's Chaconne (S455), its long rise over one held bass note, about 8 per cent faster than played. (3) Bach's Prelude in D (S456), which the pianist plays at 108 to 110 anyway; bars 20 to 32, with a dark start, a lower octave and blows of the shop added by us. Not taken: ragtime, a hymn, a period recording (the new script rules them out).
+
+### D528: how the samples are levelled and checked (2026-12-29)
+
+Each piece alone lasts 27.5 s, then the chain runs on alone; all three have -16 LUFS. Under the old film the music goes down for every line so far that the voice stands about 10 dB over it between 300 and 4000 Hz. Measured: nothing of the music before the jolt or after the cut (83.95 s), no clipping, notes on the beat. Nobody has listened: whether it thrills, and whether the played samples sound real, is for the owner's ear. In the old film the cut falls right after a sentence, while the music is still held down for the voice; so it is felt less than in the pieces alone. In the new cut the music should stop before he speaks.
+
+### D529: the old film's chain is put on an even beat for the samples (2026-12-29)
+
+In the old sound track the links are heard unevenly, because time ran fast in several scenes; under music that sounds like a mistake. For the samples the links after the jolt were set 1.11 s apart (`tools/music/retape.mjs`), everything else is as before, but for the newer wording of row 9 ("Most of the walking is gone"). For the page: in rows 7 to 9 time runs at the pace of life, but the three lines are a third of a link apart only roughly (`LINE_PHASE`, an estimate), up to about 80 ms off the beat. If music is chosen, set it to exact thirds. The music is not in the page yet; the cut will change first.
+
+### D557: the tick of the chain is the motif, and what it may mean (2026-12-30)
+
+- **One even tick from the jolt to the end of row 10.** It is alone in the empty hall (row 7), carries the music (rows 8 and 9), stays alone, dry and near, when the music is cut dead (row 10), and ends with the cut to the gate or the table. `world/stage/audio/beat.ts`; replaces the thinned links of D497, which came 1.1 to 3.3 s apart.
+- **What it is:** a link of 4 inches running onto its sprocket. Chain of the assembling line 72 inches a minute (S001 p. 142, `chassis.B.chain.speed`; confidence high, but the page does not say for which month of 1914), pitch 4 inches (estimate, `facts_cars.md`): 3.33 s a line. Three lines, taken as evenly shared: a tick every 1.111 s. That they share it evenly is a choice for the ear.
+- **What it is not:** a car, a rate, a pace of work. At this tick the chain creeps 4 inches on one line. No text may set a number of cars beside it. It keeps its pace while the picture lets time run fast (both years side by side), so there it stands for nothing but the motif.
+- A test ties it to the parameter: whoever changes the chain speed changes the tick, and then the music must be made again.
+
+### D558: the music hangs on scenes, not on seconds (2026-12-30)
+
+- **Each piece is shipped as four layers** (`assets/stage/music`, 1.8 MB a piece, only the chosen one is loaded; made by `tools/music/stems.py`). The page begins the piece so many bars before its end as the cut leaves room for: the climax always falls on row 10. It answers the last word of the first scene after the jolt ("Now the car comes to him."), on the first tick or the second, so that the cut falls between a quarter and three quarters of a bar; where that would leave too little of it, it begins with the scene. A layer comes in on the first bar of each following scene; the last one comes when the last word before the cut is over, stands whole for at least one bar (without words for two), and swells by 2 dB to the cut. The lengths of the lines are read from the voice files, so another wording moves it by itself. Tested with over a thousand lengths of cut.
+- **One tempo:** a bar is two ticks. Ours and Bach have four quarters in it; Holst has three, so there the tick goes two against three. All meet on every bar line.
+- **Choice:** the constant `MUSIC` in `beat.ts` (1 ours, 2 Holst, 3 Bach, 0 none), or `&music=` in the address. The owner has not chosen; 1 stands until he does.
+- **Changed against the samples of D527:** ours has the same notes, but the layers are fixed, so the breath before the widest place is gone; a run of the timpani leads into each layer instead. The first layer already has the tune and the pulse; of Holst and Bach it is the whole recording, held on an even line and raised between 500 and 3500 Hz. Then come violins, brass, iron and an octave above; in the recordings drums, an octave below and above, iron, all added by us.
+- **It has to be noticed (2026-12-31).** The owner heard the first version in a train and noticed no music: the entry was bass at -26 LUFS, begun under a sentence, and under a voice it went through four reductions, some 26 dB in all. Now the entry stands at -18.6 LUFS with nobody speaking; the music goes past what makes the hall small under a voice and dips by itself to -34 LUFS, about 11 dB under the words, whichever layer has come in; and the hall steps back in rows 8 and 9 (floor and bed 5 to 7 dB lower).
+- **Bookend:** one bare phrase of the same tune by one instrument (ours a horn; Holst the ground as low brass alone plays it at the beginning of the recording; Bach the first bars of the piano). It follows her last word at the first table and is broken off by the cut to the factory; it comes once more over the source card, never sooner than 2.4 s after the last word, and there it ends by itself. Holst is about 8 per cent faster than played.
+
+### D559: the hall of 1913 is felt, and a pause is a room (2026-12-30)
+
+- **1913:** behind the man the blows of the simulated hall are heard, each at its moment and side. All two hundred a second together were a rushing without a single blow in it (measured), so of those that ring one is taken at a time, 0.12 to 0.52 s apart as they happen to fall, and of steps and rustle three in twenty. **1914:** the same rule, much quieter, with less talk, and the tick over it. Which ones are left out is a choice of the mix; none is invented.
+- **Under a voice** everything else goes down by 10 dB (8 before) and also makes room in the middle (8 dB at 1700 Hz). The voices themselves are as loud as they were.
+- **Rooms** (`rooms.ts`): lamp, air of the empty hall, wind and crowd at the gate, yard. Only after the last word there is nothing at all, for 2.4 s at least; then the bare phrase (D558).
+- **The rope (row 6)** has a sound made of what is there: creak, ratchet, wood, unevenly spaced. Not heard under a picture yet.
+- A scene that `story.ts` does not know sounds like the one before it, a place of its own like table or gate, so a new cut never falls silent.
+
+### D560: the thin line at 4.8 kHz is real, and it is in the voices (2026-12-30)
+
+Every one of the 15 voice files has two steady whistles while it speaks, at 4800 and 9600 Hz, 9 to 14 dB over what is beside them. The render and the film's m4a have them equally strong, and between the words they are next to nothing (30 dB down): so neither the render nor the coding makes them, they come with the files. 4800 is a fifth of the 24 kHz at which the voice model speaks, and one sentence spoken anew has them in the raw 24 kHz output of the model, before any coding of ours: they are the model's own. Two narrow filters in the way of the voice take them out (`engine.ts`), also for lines spoken later. After it both places lie about 5 dB under their neighbours; the loudness of the voice does not change.
