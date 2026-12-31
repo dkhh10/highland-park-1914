@@ -93,8 +93,8 @@ const both: Scene = {
 /** Row 9 (D605, D549). A hard cut, and 1914 is there with everybody in it: the eye is on its way already, through the open roof along the three lines, against the run of the cars, so that car after car comes from under us and the rows go to the horizon. The dark aisle stays at the left, and there the figures stand, so that no man has to be looked for behind them. At the pace of life all the way, for nothing here may say how fast it goes (D534). */
 export const RISE: readonly Mark[] = [[-3, 240.7, 7.2, -119.5, 241.9, 0.4, -130.5, 52], [9.4, 241.0, 7.3, -96, 242.2, 0.4, -107.2, 50], [14, 241.0, 7.35, -88, 242.2, 0.4, -99, 50]];
 const wide: Scene = { id: "wide", year: "1914", seconds: 9.4, dissolve: 0.02, plant: { pace: [[0, 1]] }, camera: RISE, even: true, light: [[0, 1.35]], lines: { show: [1e6, 1], dusk: 0 }, words: [ // history, as it is said (D564, D570)
-  { at: 0.05, big: "168,220|248,307", small: "cars a year", secs: 7.1, as: "figures", come: [0, 2.4], under: ["1912\u201313", "1913\u201314"], also: [5.0, "with about as many men"] },
-  { at: 7.2, big: "$550|$490", small: "touring car, list price", secs: 2.6, as: "figures", come: [0, 0.4], under: ["August 1913", "August 1914"] },
+  { at: 0.05, big: "168,220|248,307", small: "cars a year", secs: 6.85, as: "figures", come: [0, 2.4], under: ["1912\u201313", "1913\u201314"], also: [5.0, "with about as many men"] },
+  { at: 6.9, big: "$550|$490", small: "touring car, list price", secs: 2.45, as: "figures", come: [0, 0.4], under: ["August 1913", "August 1914"] },
 ] };
 /** Row 10 (D573). The music is dead. Near, his face over the wheel, at work: he bends, lifts it and sets it on, and the question is asked over that. */
 const FIT = [248.0, 1.5, -132.9, 246.75, 1.05, -131.75, 36] as const, ASKED = 1083.1;
