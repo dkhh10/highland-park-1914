@@ -1,19 +1,14 @@
 # Status
 
-## NEWEST: RUNNING AGAIN (2026-12-31, after the pause of 11:43). Read this first; it replaces the section below where they differ
+## NEWEST (2026-12-31, 15:35): third cut wins, fourth being built. Read this first
 
-The three agents named below go on from these commits. Local page servers: (5210 Dennis's page, 12960b9a; 5211 older viewer). Nothing pushed since a719fde6.
+- **Third cut** stage-cut3 bd114def (worktree stage-story), film `build/clips/cut3_bd114def/`, 148 s, music 1: **clearly liked better, 4 of 4 blind**; clearer than the second cut (2 of 2), a little less clear than 7d9537a1 (2 of 2). Verdict: `docs/showpiece/critics/cut3-2026-12-31.md`. Sound 740678fc, gate 59f51f06, table a5bdc982, rope are in it.
+- **On Dennis's page** http://127.0.0.1:5210/?story=1 since 15:35, page loads without errors; copy `build/keep_1231/dennis_walk`, the old 12960b9a beside it in the scratchpad. Live, two runs, load 94 to 150: pictures over 50 ms 41 and 9 (12960b9a: 149 to 173), longest 133 ms at the cut at 28 s.
+- **Fourth cut** (script 4, D566) running: worktree stage-pops, branch stage-cut4, one builder. Rows 10, 8, 7, 9, 5: the cars and the pressure must be seen. Then viewers again (script `story-viewers-8`, pictures `view_s8` in the scratchpad), Fable, page.
+- Red: `solid` in 1913 (9 cm at 21.6-23.8 s, 11 cm at 16.7-17.2 s). Not run on the third cut: the long tests; not merged into showpiece. Source entry S120 ch. X (cars a year) is missing in `docs/sources.md`.
+- Nothing pushed since a719fde6. Next free decision for the lead after the builder's: see decisions.md (builder takes D567 on).
 
-| Part | Worktree, branch, commit | State | Next |
-|---|---|---|---|
-| Third cut | stage-story, stage-cut3 b9caaa88 | figures (D564) and one car at the door are in; film stopped at its start: `build/clips/cut3_b9caaa88/story.mp4` is a broken fragment | film again, then look at it |
-| Sound | stage-audio, stage-sound3 0c58ee34 | louder music and bare phrase at both tables committed; `build/clips/sound_0c58ee34/` music_1, 2, 3.mp4 are written, not looked at or listened to by the lead; build and full audio tests were stopped, no result | audio tests, build, `music.ui.ts` |
-| Table | stage-pops, stage-table2 33996a1b | WIP, unreviewed; bake stopped while waiting in the queue; decisions D561 to D563 perhaps not all written | bake, look, 13 s push |
-| Rope, gate | dc395bf0, 59f51f06 | done | join |
-
-Temporary files kept: `build/keep_1231/` (cut3, table2, sound3). Agents stopped: story a7591fb5efaf73374, sound a5af5e8056e9cfc55, table a7f1d89fd0866a932 (can be resumed by message). Then as below: join, film, blind critics, Fable, Dennis's page, long tests, merge.
-
-**31 Dec, afternoon.** Third cut with sound: stage-cut3 94c14269, film `build/clips/cut3_94c14269/` (147 s), looked at by the lead: clear step, rows 6, 7, 8b, 10 strong. Sound 740678fc done and joined; live music test passes with music 1. Ordered from the story agent: near shot of the moving car in row 8 (in the wide shot it moves 5 % of the picture in 11 s), rise stays low over the line and says the years in order, gate2 joined. Table still being baked. Then critics.
+**Open for Dennis:** which music (1, 2, 3, none; default 1); later: repair the chassis model or leave it (D565).
 
 ## Before the pause: running again (2026-12-31, 10:06)
 
