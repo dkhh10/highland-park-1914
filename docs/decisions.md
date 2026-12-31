@@ -11016,3 +11016,15 @@ Now half of the time about 30 degrees, supports 40 to 50; at the reach 45 to 60.
 ### D441: a change of pace is spread over the pictures (2026-12-28)
 
 **Cause of the hitch:** with the pace of time the step between two postures changed, and with it the grid of all men at once: each needed two new postures in the same picture. Now every man goes from the posture he is shown in to the next one, at most 7 men a picture get a new one (14 when time runs fast, where one costs a quarter), those who have waited longest first. Who has to wait stands a moment longer; his hands stay at their work (D439).
+
+### D565: the simulation did not predict the chassis line; what follows (2026-12-31)
+
+The judge session scored the frozen prediction 103acb1: **check 2 fails, 2.9 of 100 (pass is 60).** The model even has the direction wrong: more labour per chassis in 1914 than in 1913, and fewer cars an hour. Another choice of target does not save it (27.4). Report: `docs/judge_report.md` (Dennis's session). Dennis released it to the lead and its film figures for the story on 31 Dec.
+
+**Follows now**
+1. No output, rate or labour of the simulated chassis lines is shown or told as history, in the story, the walk or the papers. The story's figures come from printed sources only (D564) and stand in no simulation code or config.
+2. In the story the two years are never compared on one clock of the model. Its lines show where men walk, nothing about pace.
+3. Goal 2 of CLAUDE.md ("see the productivity jump happen on its own") is **not met**. The walk may not suggest it is.
+4. Nothing is tuned to the targets. A repaired model is a new version with a new frozen prediction, and these targets are no longer unseen for the lead: the lead sets no chassis inputs. Whether to repair it, and by whom, is Dennis's decision.
+
+**Known cause, as the judge gives it:** 1913, the model's men are busy for a small part of the hours Ford paid; what filled the rest is not in the sources. 1914, the output follows almost by arithmetic from chain speed and an estimated distance between chassis.

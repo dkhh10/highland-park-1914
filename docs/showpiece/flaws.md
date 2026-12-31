@@ -272,3 +272,4 @@ A moment is **done** only when a fresh critic has checked it in motion or in den
 | F231 | Gate 102 to 114 s: grey carpet, nearly still (5 of 5, critics/cut2-2026-12-30.md) | not yet proven | none yet | 0 | no |
 | F232 | Table: coat on the chair taken for a man or a lump (2 of 4, critics/cut2-2026-12-30.md) | not yet proven | none yet | 0 | no |
 | F233 | Lapse as one standing photograph looks like a hang (2 of 2 blind, clearly) | D511: men stand while the clock runs | back to D526 | 0 | no |
+| F234 | Music not noticed (Dennis, 31 Dec, sound_26da5d07, on a noisy train) | measured: plain for about 12 of 24 s, entry near -40 dB above 300 Hz, pushed down under the voice | being made anew | 0 | no |

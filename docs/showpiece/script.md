@@ -11,8 +11,8 @@ The second version stands below and holds wherever this one says nothing. Why a 
 | 6 | 48-57 | **The rope:** one chassis pulled over the floor by a rope, men walking with it, low eye, taut rope in front | N: What if the work came to the men? That summer they tied a car to a rope ... | rope, wood, one windlass |
 | 7 | 57-62 | Empty hall of 1914, about 2 s, then the jolt | N: On the fourteenth of January 1914, a chain took over. | the tick of the chain, alone |
 | 8 | 62-71 | **Shot X again:** same height, lens, distance as 1913. He stands, the car comes. A fixed thing in front shows that it moves | N: Now the car comes to him. | music comes in on the tick |
-| 8b | 71-79 | Both years in one picture, the same floor, the lines grow together | N: The same floor, the same length of time. Almost all the walking is gone. | one layer more |
-| 9 | 79-88 | Without a cut up and out, the line to the horizon | N: A visitor wrote: ... (figures here, if released) | full |
+| 8b | 71-79 | Both years in one picture, the same floor, the lines grow together | N: The work to put one chassis together fell from twelve and a half hours to about an hour and a half. (big: 12½ / 1½ hours; D564) | one layer more |
+| 9 | 79-88 | Without a cut up and out, the line to the horizon | N: That year Ford built 248,000 cars. The year before, 168,000. With about as many men. / And the price went on falling, from $550 to $490. (D564) | full |
 | 10 | 88-102 | Music dead. His face, near. Then one locked frame: a wheel on; cut, the next car; cut, the next; every time shorter | N: So why won't he eat his supper? N: The men used to set the pace. Now the chain does. W: The chain system you have is a slave driver! | only the tick, dry |
 | 11 | 102-113 | The gate, near the bars: faces and breath, then the mass behind | N: That same month ... at the gate. | low crowd, wind |
 | 12-13 | 113-127 | The table, cold; source | as before | lamp; true silence after the last word |
