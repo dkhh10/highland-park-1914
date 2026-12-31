@@ -277,3 +277,4 @@ A moment is **done** only when a fresh critic has checked it in motion or in den
 | F236 | Third cut 42 to 52 s: the door does not show the orders refused (7 of 9) | the picture shows output, the words speak of buyers | script 4, row 5 | 0 | no |
 | F237 | Third cut 63 to 65 s: men and cars pop into the empty hall (5 of 9) | hard cut from an empty to a full floor from the same eye (D532) | script 4, row 7 | 0 | no |
 | F238 | Third cut 107 to 110 s: his face like a doll (4 of 9) | not yet proven | script 4, row 10: no face | 0 | no |
+| F239 | Live page: the story stands still at the cut at 28 s, 97 s long under load (Dennis, 31 Dec; reproduced) | the story waits for the worker, which must step through 384 s of plant passed over at the cut; row 10 passes over 125 s six times | bake the plates (stage-reel) | 0 | no |
