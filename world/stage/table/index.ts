@@ -20,16 +20,16 @@ const DIR = "stage/table/";
 const LIFT = 0.62;
 type Three = readonly [number, number, number];
 /** The eye goes from the first place to the second, from the eye of the picture made (m: across, up, into the picture), at one pace after a soft start; `look`: how far the point it looks at goes with it (m: across, up, back).
- *  `opening` is a slow push towards the empty chair (D563): PUSH m in TABLE_SECONDS.opening; a scene of another length gives its own seconds to open(). Choice: at most what the pictures bear, PUSH_MOST. */
-const PUSH = 0.42; export const PUSH_MOST = 0.6;
+ *  `opening` is a slow push towards the empty chair (D563): PUSH m in TABLE_SECONDS.opening; a scene of another length gives its own seconds to open(). PUSH_MOST was looked at and shows no tear; beyond it the cloth in front grows soft. */
+const PUSH = 0.42; export const PUSH_MOST = 0.48;
 const WAY: Record<TablePart, { from: Three; to: Three; look: Three }> = { opening: { from: [-0.030, 0.006, -0.055], to: [0.015, 0, PUSH], look: [0.03, 0.02, -0.30] }, end: { from: [0.012, -0.002, 0.030], to: [-0.012, 0.004, -0.050], look: [0, 0, 0] } };
 /** Part of the way gone at second s of L: it sets off softly in the first 2 s, and goes on while the scene does. */
 const gone = (s: number, L: number): number => { const t = Math.max(0, Math.min(s, L * 1.15)), a = 2; return (t < a ? (t * t) / (2 * a) : t - a / 2) / (L - a / 2); };
 
 interface Part { at: number; points: number; indices: number; wide: 2 | 4; low: [number, number, number]; size: [number, number, number] }
 interface Plan { eye: [number, number, number]; to: [number, number, number]; fov: number; aspect: number; margin: number; plate: [number, number, number]; mug: [number, number, number]; flame: [number, number, number]; parts: Part[] }
-/** The layers, from far to near: the bare room; his chair with what hangs on it; what stands on the table. */
-const LAYERS = ["room", "chair", "things"] as const; type Maps = THREE.Texture[];
+/** The layers, from far to near: the bare room; his chair with what hangs on it, and the table; what stands on it; the light on the glass chimney of the lamp, which is added to what is seen through it. */
+const LAYERS = ["room", "chair", "things", "glass"] as const, GLASS = 3; type Maps = THREE.Texture[];
 const soft = (x: number): number => { const k = Math.max(0, Math.min(1, x)); return k * k * (3 - 2 * k); };
 
 export class Table {
@@ -48,8 +48,8 @@ export class Table {
   }
   private async load(renderer: THREE.WebGPURenderer): Promise<void> {
     const t0 = performance.now(); this.weight.bytes = 0;
-    const [plan, bin, ...maps] = await Promise.all([this.file("table.json").then((q) => q.text()).then((q) => JSON.parse(q) as Plan), this.file("table.bin").then((q) => q.arrayBuffer()), ...["night", ...this.parts].flatMap((n) => LAYERS.map((k) => this.picture(`${n}_${k}`)))] as const) as [Plan, ArrayBuffer, ...THREE.Texture[]];
-    this.plan = plan; const of = (i: number): Maps => maps.slice(i * LAYERS.length, (i + 1) * LAYERS.length); this.maps = { night: of(0) }; this.parts.forEach((k, i) => { this.maps![k] = of(i + 1); });
+    const [plan, bin, ...maps] = await Promise.all([this.file("table.json").then((q) => q.text()).then((q) => JSON.parse(q) as Plan), this.file("table.bin").then((q) => q.arrayBuffer()), ...["night", ...this.parts].flatMap((n) => LAYERS.slice(0, n === "night" ? GLASS : 4).map((k) => this.picture(`${n}_${k}`)))] as const) as [Plan, ArrayBuffer, ...THREE.Texture[]];
+    this.plan = plan; const of = (i: number): Maps => maps.slice(GLASS + i * 4, GLASS + (i + 1) * 4); this.maps = { night: maps.slice(0, GLASS) }; this.parts.forEach((k, i) => { this.maps![k] = of(i); });
     const from = new THREE.PerspectiveCamera(plan.fov, plan.aspect, 0.1, 20); from.coordinateSystem = THREE.WebGPUCoordinateSystem; from.position.set(...plan.eye); from.lookAt(...plan.to); from.updateMatrixWorld(); from.updateProjectionMatrix(); this.u.throwing.value.multiplyMatrices(from.projectionMatrix, from.matrixWorldInverse);
     plan.parts.forEach((p, i) => this.scene.add(this.shape(bin, p, i)));
     this.steam(plan.plate, 0.17, 0.46, 1, 0); this.steam(plan.mug, 0.06, 0.24, 0.55, 7.3);
@@ -59,9 +59,9 @@ export class Table {
   private shape(bin: ArrayBuffer, p: Part, layer: number): THREE.Mesh {
     const g = new THREE.BufferGeometry(), q = new Uint16Array(bin, p.at, p.points * 3), v = new Float32Array(q.length); for (let i = 0; i < q.length; i++) v[i] = p.low[i % 3] + (q[i] / 65535) * p.size[i % 3];
     const at = p.at + Math.ceil((p.points * 6) / 4) * 4; g.setAttribute("position", new THREE.BufferAttribute(v, 3)); g.setIndex(new THREE.BufferAttribute(p.wide === 2 ? new Uint16Array(bin, at, p.indices) : new Uint32Array(bin, at, p.indices), 1));
-    const m = new THREE.MeshBasicNodeMaterial({ side: THREE.DoubleSide, fog: false, toneMapped: false }), c = this.u.throwing.mul(vec4(positionWorld, 1)), w = c.xy.div(c.w).mul(0.5).add(0.5);
-    const lit = texture(this.maps![this.parts[0]]![layer], w), night = texture(this.maps!.night[layer], w), back = (t: any): any => sRGBTransferEOTF(t.rgb.pow(vec3(1 / LIFT))); this.nodes.push({ node: lit, layer });
-    m.colorNode = back(lit).mul(this.u.lamp).add(back(night).mul(this.u.night)); this.things.push(g, m); const o = new THREE.Mesh(g, m); o.frustumCulled = false; return o;
+    const m = new THREE.MeshBasicNodeMaterial({ side: layer === GLASS ? THREE.FrontSide : THREE.DoubleSide, fog: false, toneMapped: false, ...(layer === GLASS ? { transparent: true, depthWrite: false, blending: THREE.AdditiveBlending } : {}) }), c = this.u.throwing.mul(vec4(positionWorld, 1)), w = c.xy.div(c.w).mul(0.5).add(0.5);
+    const lit = texture(this.maps![this.parts[0]]![layer], w), night = layer === GLASS ? null : texture(this.maps!.night[layer], w), back = (t: any): any => sRGBTransferEOTF(t.rgb.pow(vec3(1 / LIFT))); this.nodes.push({ node: lit, layer });
+    m.colorNode = night ? back(lit).mul(this.u.lamp).add(back(night).mul(this.u.night)) : back(lit).mul(this.u.lamp); this.things.push(g, m); const o = new THREE.Mesh(g, m); o.frustumCulled = false; return o;
   }
   /** Steam over something hot: thin veils that rise, turn and tear, lit by the lamp from the side. */
   private steam(at: [number, number, number], width: number, height: number, much: number, seed: number): void {

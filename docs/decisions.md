@@ -11375,3 +11375,21 @@ From 14 times life on men are shown as single photographs of half a second (D453
 - **Now:** men, cars and everything with them stand still in one single photograph from the moment time runs twenty times as fast as life (the eye has just come to rest) until the hall is emptied or the scene ends, about four seconds, and only the lines grow. Everybody is in it, also who walks. Nothing comes or goes; the hall is fuller than with D489. `stays` and the dissolve between photographs are gone.
 - **Why twenty:** the jolt of the chains reaches 6 for a moment and must not stop the men. At 7 the photograph was taken while two hand trucks passed through each other, and held that for 5.7 s; at 20 they have parted. Their passing before it is still seen for a second (44 px s, 30 allowed; F212).
 - **Price:** the men stand while the sign says that time runs faster. It is true of the lines only.
+
+### D561: the chair is empty, and is seen to be (2026-12-31; replaces the jacket and cap of D520)
+
+- **Fault:** two of four first-time viewers took the coat and cap on the chair for a man or a sack. The coat sat on the chair as on shoulders, without lapels, its opening was a dark hollow, and the cap was above it.
+- **Now:** the left half of the chair is bare (post, two rails, the wall seen through them). The jacket hangs by its collar from the other post, as from a peg, with collar, notched lapels, buttons, pocket flaps and a lighter lining. The cap lies on the edge of the table, its peak towards the lamp. A faint edge of the window's blue falls on chair and jacket alone (light linking): a studio light, not of the room.
+- **Tried and left:** the cap on the free post: clearly a cap, but its shadow on the wall was a round head over a coat. The cap in front on the cloth: in the way of the plate. The peak towards the viewer: the cap was taken for a loaf.
+- The jacket falls by Blender's own cloth now; what is laid on it (collar, lapels) is bound to the uncut cloth and goes with it, so nothing tears. The room stays imagined (D518), all of it `estimate`.
+
+### D562: how the end shows that nobody ate (2026-12-31)
+
+No steam; the flame half as high and the light lower; the oil in the glass burnt down to the bottom of the bowl; a pale skin of fat on the gravy, the coffee dull. Nothing has been moved. No clock, no caption.
+
+
+### D563: a slow push towards the empty chair (2026-12-31; replaces the 9 cm of D519)
+
+- The opening goes 42 cm towards the chair in 13 s, after a soft start of 2 s, and goes on while the scene does. A scene of another length gives its seconds: `open("opening", seconds)`; nothing else in the story changes.
+- For this the picture has four layers instead of two: the bare room; chair, jacket and table; what stands on the table; the light on the glass chimney, added to what is behind it (as a solid shape it carried a piece of wall and window along).
+- Looked at up to 48 cm: no tear. Further the cloth in front grows soft, since one picture serves for all, and highlights still do not wander.

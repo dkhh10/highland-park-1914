@@ -226,7 +226,7 @@ pp = spline([(.0, .004), (.050, .004), (.066, .006), (.078, .017), (.085, .0265)
 lathe("plate", [(0, .0)] + [(.050, .0)] + pp[8:], ware, 160, front=True, at=(PX, PY, TOP + .001))
 gravy = mat("gravy", (.115, .042, .013), .13 if not COLD else .42, Subsurface_Weight=.15, Coat_Weight=.6 if not COLD else .05, Coat_Roughness=.08); gravy.node_tree.nodes["Principled BSDF"].inputs["Subsurface Radius"].default_value = (.004, .0015, .0006); n = N(gravy)
 fat = n.ramp(n.noise(42, 7, .62, dist=.8), *(((.43, 0.), (.53, 1.)) if not COLD else ((.36, 0.), (.47, 1.)))); lean = n.ramp(n.noise(130, 5), (.35, (.075, .024, .007)), (.7, (.17, .066, .02)))
-if COLD: n.set("Base Color", n.mix(n.math("MULTIPLY", fat, .92), lean, (.58, .47, .33))); n.bump(n.math("ADD", fat, n.noise(220, 4)), .0006)
+if COLD: n.set("Base Color", n.mix(n.math("MULTIPLY", fat, .95), lean, (.66, .57, .43))); n.bump(n.math("ADD", fat, n.noise(220, 4)), .0006)
 else: n.set("Base Color", lean); n.bump(n.noise(150, 5), .0007)
 random.seed(5)
 bm = bmesh.new(); R = .0855; bmesh.ops.create_grid(bm, x_segments=110, y_segments=110, size=1)
@@ -237,7 +237,7 @@ def food(name, a, b, wet, radius, bumpd=.0007, scale=70):
     m = mat(name, a, .22 if not COLD else .46, Subsurface_Weight=.55, Coat_Weight=(.55 if not COLD else .06), Coat_Roughness=.1); bs = m.node_tree.nodes["Principled BSDF"]; bs.inputs["Subsurface Radius"].default_value = radius; bs.inputs["Subsurface Scale"].default_value = 1.
     n = N(m); g = n.new("ShaderNodeNewGeometry"); sp = n.new("ShaderNodeSeparateXYZ"); n.link(g.outputs["Position"], sp.inputs[0]); up = n.math("SUBTRACT", sp.outputs[2], TOP + .031); soak = n.math("ADD", n.math("MULTIPLY", up, 55.), n.math("MULTIPLY", n.math("SUBTRACT", n.noise(60, 5), .5), 1.5))
     c = n.mix(n.ramp(n.noise(scale, 6), (.3, 0.), (.7, 1.)), a, b)
-    if COLD: c = n.mix(n.ramp(n.noise(48, 7, .6, dist=.6), (.40, 0.), (.55, .9 if name == 'meat' else .5)), c, (.52, .43, .31))      # grown cold: the fat stands white, the potatoes have gone grey
+    if COLD: c = n.mix(n.ramp(n.noise(48, 7, .6, dist=.6), (.40, 0.), (.55, .9 if name == 'meat' else .5)), c, (.60, .52, .40))      # grown cold: the fat stands white, the potatoes have gone grey
     n.set("Base Color", n.mix(n.ramp(soak, (.05, 1.), (.75, wet)), c, (.13, .048, .014))); n.bump(n.noise(scale * 2.2, 6, .65), bumpd); return m
 pot = food("potato", (.66, .47, .20), (.75, .58, .30), .06, (.006, .004, .0015)); car = food("carrot", (.62, .17, .018), (.70, .24, .03), .08, (.005, .0015, .0004)); meat = food("meat", (.15, .062, .030), (.25, .115, .06), .35, (.002, .0008, .0004), .0022, 95)
 sp = [("p", -.040, .022, .021, .4), ("p", .034, .036, .019, 1.2), ("p", .012, -.043, .020, 2.2), ("p", -.052, -.028, .016, 3.1), ("p", .060, -.012, .015, .2),
