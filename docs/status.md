@@ -14,7 +14,11 @@ Second cut (stage-letter 7b9b764c, film `build/clips/story_e4fe5733/`) judged: *
 
 Then: join, film, blind critics against 7d9537a1 and e4fe5733 (script `build/keep_1230/story-viewers-7-*.js`), Fable, Dennis's page, long tests, merge. Known error: tsc in story/story.ts:153 ("credit foot"), fixed perhaps in stage-cut3. Temporary files kept: `build/keep_1230/` (gate2, table2), `build/keep_1229/`.
 
-**Open for Dennis:** music (default 1); may the lead read `docs/judge_report.md` and use its figures.
+**Figures (31 Dec):** the judge session sent the lead a short list for the film (work per chassis, cars a year, men, price) and says Dennis agreed there. Dennis has not said so in the lead's own session yet, so nothing uses them. The values are deliberately NOT written here: builders read this file and it is public. The lead has now seen them, so the lead sets no more simulation inputs or tolerances for the chassis lines (they are frozen, D108). `docs/judge_report.md` and `eval_private/` stay unread.
+
+**Done on 31 Dec:** gate 59f51f06 (`build/clips/gate_59f51f06/`), looked at by the lead: clearly better, no critic yet. Music of 26da5d07 was too faint (Dennis did not notice it; measured): being made louder, with a bare phrase at both tables.
+
+**Open for Dennis:** music (default 1); his own word that the four figures may be used in the film.
 
 ## HANDOVER FOR A RESTART (2026-12-30, 05:15). Read this first; it replaces all older "next steps"
 
