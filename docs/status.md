@@ -13,6 +13,8 @@ The three agents named below go on from these commits. Local page servers: (5210
 
 Temporary files kept: `build/keep_1231/` (cut3, table2, sound3). Agents stopped: story a7591fb5efaf73374, sound a5af5e8056e9cfc55, table a7f1d89fd0866a932 (can be resumed by message). Then as below: join, film, blind critics, Fable, Dennis's page, long tests, merge.
 
+**31 Dec, afternoon.** Third cut with sound: stage-cut3 94c14269, film `build/clips/cut3_94c14269/` (147 s), looked at by the lead: clear step, rows 6, 7, 8b, 10 strong. Sound 740678fc done and joined; live music test passes with music 1. Ordered from the story agent: near shot of the moving car in row 8 (in the wide shot it moves 5 % of the picture in 11 s), rise stays low over the line and says the years in order, gate2 joined. Table still being baked. Then critics.
+
 ## Before the pause: running again (2026-12-31, 10:06)
 
 Second cut (stage-letter 7b9b764c, film `build/clips/story_e4fe5733/`) judged: **no clear win**, `docs/showpiece/critics/cut2-2026-12-30.md`; not on Dennis's page. Now the third cut after `docs/showpiece/script.md` (third version). Nothing of it is judged. The four builders go on from the commits below. origin/showpiece = a719fde6.
