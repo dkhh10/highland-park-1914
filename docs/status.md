@@ -1,6 +1,19 @@
 # Status
 
-## NEWEST: RUNNING AGAIN (2026-12-31, 10:06; was paused since 30 Dec, 07:27). Read this first
+## NEWEST: PAUSED (2026-12-31, 11:43, laptop closed). Read this first; it replaces the section below where they differ
+
+Nothing runs except the two local page servers (5210 Dennis's page, 12960b9a; 5211 older viewer). Nothing pushed since a719fde6. Go on only when Dennis writes.
+
+| Part | Worktree, branch, commit | State | Next |
+|---|---|---|---|
+| Third cut | stage-story, stage-cut3 b9caaa88 | figures (D564) and one car at the door are in; film stopped at its start: `build/clips/cut3_b9caaa88/story.mp4` is a broken fragment | film again, then look at it |
+| Sound | stage-audio, stage-sound3 0c58ee34 | louder music and bare phrase at both tables committed; `build/clips/sound_0c58ee34/` music_1, 2, 3.mp4 are written, not looked at or listened to by the lead; build and full audio tests were stopped, no result | audio tests, build, `music.ui.ts` |
+| Table | stage-pops, stage-table2 33996a1b | WIP, unreviewed; bake stopped while waiting in the queue; decisions D561 to D563 perhaps not all written | bake, look, 13 s push |
+| Rope, gate | dc395bf0, 59f51f06 | done | join |
+
+Temporary files kept: `build/keep_1231/` (cut3, table2, sound3). Agents stopped: story a7591fb5efaf73374, sound a5af5e8056e9cfc55, table a7f1d89fd0866a932 (can be resumed by message). Then as below: join, film, blind critics, Fable, Dennis's page, long tests, merge.
+
+## Before the pause: running again (2026-12-31, 10:06)
 
 Second cut (stage-letter 7b9b764c, film `build/clips/story_e4fe5733/`) judged: **no clear win**, `docs/showpiece/critics/cut2-2026-12-30.md`; not on Dennis's page. Now the third cut after `docs/showpiece/script.md` (third version). Nothing of it is judged. The four builders go on from the commits below. origin/showpiece = a719fde6.
 
