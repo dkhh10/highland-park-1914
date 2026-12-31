@@ -7,7 +7,7 @@ import * as THREE from "three/webgpu";
 import * as TSL from "three/tsl";
 import type { Year } from "../contract";
 import type { HallLayout } from "./constants";
-import { skyRadiance, uLight, uSunDir } from "./sky";
+import { skyRadiance, uLight, uSky, uSunDir, uSunOut } from "./sky";
 import type { LayerTextures } from "./textures";
 import { HALL_ROWS } from "./materials";
 import { SOFFIT } from "./instances";
@@ -106,7 +106,9 @@ function daylit(alb: any, N: any, ao: any, sun: any, spec: any = float(0)): any 
   const P = positionWorld, v = P.sub(cameraPosition), d = v.length(), haze = clamp(float(1).sub(exp(d.sub(40).max(0).div(-330))), 0, 0.93);
   // coal smoke of a morning: the distance takes the colour of the sky low down behind it, so far things melt instead of standing out
   const air = skyRadiance(vec3(v.x, v.y.max(0).add(d.mul(0.045)), v.z).normalize()).mul(0.80);
-  const E = vec3(2.05, 2.3, 2.75).mul(N.y.mul(0.5).add(0.5)).add(vec3(0.62, 0.57, 0.48).mul(float(1).sub(N.y).mul(0.5))).mul(ao).add(vec3(11.7, 9.7, 7.2).mul(max(dot(N, uSunDir), 0)).mul(sun));
+  // in the afternoon the plant itself, four storeys high, throws its shadow over street and yard
+  const own = select(uSunDir.x.lessThan(-0.01), smoothstep(-1, 1, P.y.sub(17).add(P.x.sub(249.9).max(0).mul(uSunDir.y.max(0)).div(uSunDir.x.negate().max(0.01)))), float(1));
+  const E = vec3(2.05, 2.3, 2.75).mul(N.y.mul(0.5).add(0.5)).add(vec3(0.62, 0.57, 0.48).mul(float(1).sub(N.y).mul(0.5))).mul(ao).mul(uSky).add(uSunOut.mul(max(dot(N, uSunDir), 0)).mul(sun).mul(own));
   return vec4(mix(alb.mul(E).div(Math.PI).add(spec), air, haze).mul(uLight).mul(uOutside), 1);
 }
 
@@ -125,7 +127,7 @@ export function extMaterial(L: LayerTextures, noise: THREE.Texture): THREE.Mater
   c = mix(c, vec3(lum(c)).mul(vec3(1.15, 0.98, 0.86)), paint.mul(seed.mul(0.35).add(0.15)));
   c = c.mul(mix(1, 0.62, smoothstep(0.48, 0.70, run).mul(mk.z)));
   c = mix(c, vec3(0.115, 0.095, 0.072), smoothstep(1.9, 0.4, P.y).mul(w.g.mul(0.7).add(0.15)).mul(mk.z)); c = mix(c, vec3(0.055, 0.05, 0.045), smoothstep(0.5, 0.95, N0.y).mul(0.4).mul(mk.z));
-  const V = cameraPosition.sub(P).normalize(), H = V.add(uSunDir).normalize(), spec = vec3(11.7, 9.7, 7.2).mul(max(dot(N, H), 0).pow(40)).mul(0.05).mul(max(dot(N, uSunDir), 0));
+  const V = cameraPosition.sub(P).normalize(), H = V.add(uSunDir).normalize(), spec = uSunOut.mul(max(dot(N, H), 0).pow(40)).mul(0.05).mul(max(dot(N, uSunDir), 0));
   m.colorNode = daylit(c, N, mk.x.mul(sN.a).mul(mix(float(0.42), float(1), smoothstep(-0.1, 1.5, P.y.add(N0.y.max(0).mul(2))))), 1, spec);
   m.positionNode = pooledPosition(HALL_ROWS);
   return m;
@@ -177,7 +179,7 @@ function groundMaterial(L: LayerTextures, noise: THREE.Texture, stain: THREE.Tex
   })() : float(1);
   const sun = mix(float(0.75), mix(sh.r, sh.g, year), inside).mul(driven), ao = mix(float(1), sh.b, inside);
   const V = cameraPosition.sub(P).normalize(), R = V.negate().reflect(N), F = float(1).sub(max(dot(N, V), 0)).pow(5).mul(0.9).add(0.04), gl = max(damp.mul(0.40).add(0.05), pool);
-  const spec = skyRadiance(vec3(R.x, R.y.abs().add(0.03), R.z)).mul(F).mul(gl).add(vec3(11.7, 9.7, 7.2).mul(max(dot(N, V.add(uSunDir).normalize()), 0).pow(mix(float(18), float(160), damp).add(pool.mul(1400)))).mul(sun).mul(mix(float(0.03), float(0.5), damp).add(pool.mul(6))).mul(F.add(0.05)));
+  const spec = skyRadiance(vec3(R.x, R.y.abs().add(0.03), R.z)).mul(F).mul(gl).add(uSunOut.mul(max(dot(N, V.add(uSunDir).normalize()), 0).pow(mix(float(18), float(160), damp).add(pool.mul(1400)))).mul(sun).mul(mix(float(0.03), float(0.5), damp).add(pool.mul(6))).mul(F.add(0.05)));
   void [wob, rough, step];
   m.colorNode = daylit(c, N, ao.mul(pn.a.mul(0.5).add(0.5)), sun, spec);
   return m;
@@ -188,7 +190,7 @@ export function buildExterior(l: HallLayout, noise: THREE.Texture, layers: Layer
   const away = positionWorld.sub(cameraPosition).normalize();
   // thin smoke and cloud, stretched along the horizon
   const cl = texture(noise, vec2(away.z.div(away.y.max(0.03).add(0.12)).mul(0.16), away.x.div(away.y.max(0.03).add(0.12)).mul(0.23))), veil = smoothstep(0.42, 0.75, cl.r).mul(smoothstep(0.02, 0.2, away.y));
-  sky.colorNode = mix(skyRadiance(away), vec3(1.15, 1.12, 1.06), veil.mul(0.28)).mul(uLight).mul(uOutside);
+  sky.colorNode = mix(skyRadiance(away), vec3(1.15, 1.12, 1.06).mul(uSky), veil.mul(0.28)).mul(uLight).mul(uOutside);
   const dome = new THREE.Mesh(new THREE.SphereGeometry(390, 48, 24), sky);
   dome.renderOrder = 4; dome.frustumCulled = false;
 
@@ -213,7 +215,7 @@ export function buildExterior(l: HallLayout, noise: THREE.Texture, layers: Layer
     const panes = smoothstep(0.42, 0.38, abs(fract(farA.div(4.88)).sub(0.5))).mul(smoothstep(0.55, 0.7, farY)).mul(smoothstep(2.6, 2.4, farY)).mul(step(0.08, abs(fract(farA.div(0.9)).sub(0.5))).mul(0.3).add(0.7));
     const ceil = exp(into.div(-3.2)).mul(0.17).add(0.018).mul(select(W.y.greaterThan(0), float(1), float(0.55))).mul(step(0.10, fract(farA.div(2.44))).mul(0.35).add(0.65));
     const room = mix(ceil, panes.mul(0.62).add(0.02), step(tb, tc)).mul(max(post(3), post(6)).mul(-0.85).add(1));
-    const glint = vec3(1, 0.96, 0.88).mul(room).mul(mix(film.mul(-0.55).add(0.95), 1, open.mul(0.5))).mul(F.oneMinus()).add(sheen).mul(isSash).mul(bars.oneMinus());
+    const glint = vec3(1, 0.96, 0.88).mul(uSky).mul(room).mul(mix(film.mul(-0.55).add(0.95), 1, open.mul(0.5))).mul(F.oneMinus()).add(sheen).mul(isSash).mul(bars.oneMinus());
     const br = texture(layers.albedo, vec2(along, P.y).div(layers.layers[2].size)).depth(int(2)).rgb, course = mix(float(1), dot(br, vec3(0.3, 0.5, 0.2)).div(0.17), step(0.5, a.w).mul(N.y.abs().oneMinus()).mul(0.7));
     // soot under sills and copings, streaked by rain
     const streak = texture(noise, vec2(along.div(1.7), P.y.div(19))).g, alb = mix(a.xyz.mul(course).mul(mix(1, 0.62, smoothstep(0.45, 0.7, streak))), mix(vec3(0.052, 0.050, 0.045).mul(film.mul(film)).mul(1.4), vec3(0.075, 0.072, 0.066), bars), isSash).mul(mix(0.72, 1.24, g));
@@ -245,7 +247,7 @@ export function buildExterior(l: HallLayout, noise: THREE.Texture, layers: Layer
   // the storeys above the hall (four in all, brick with continuous piers and an overhanging cornice: S004; heights: estimate). Seen from the street only, so gone when the roof is open
   const upper = new Boxes(), XO = l.x[1] / FT + 1.35; upper.mill([l.x[0] / FT, XO], [l.y[0] / FT - 1.3, l.y[1] / FT + 1.3], [13, 12.6, 12.6], [0.165, 0.092, 0.066], { bay: 20, pier: 2.6, sill: 2.8, head: 1.7, z0: 13.5 }).add([l.x[0] / FT, XO + 2.2], [l.y[0] / FT - 3, l.y[1] / FT + 3], [54.6, 55.8], [0.27, 0.255, 0.23]);
   upper.mill([700, 818.5], [772, 868], [18], BR); // the old plant goes on to Y 868 (S106 p.20); form: estimate
-  const table = new Boxes(), tm = new THREE.MeshBasicNodeMaterial({ name: "hall_table" }); tm.colorNode = vec3(0.045, 0.044, 0.042).mul(uLight).mul(uOutside);
+  const table = new Boxes(), tm = new THREE.MeshBasicNodeMaterial({ name: "hall_table" }); tm.colorNode = vec3(0.045, 0.044, 0.042).mul(uSky).mul(uLight).mul(uOutside);
   // round the hall there is only a dark table: the machine shop to the west and the plant beyond are not built, and a view from above should not show sky there
   for (const [X, Y] of [[[-1700, l.x[0] / FT], [-900, 1900]], [[l.x[0] / FT, 818], [-900, l.y[0] / FT]], [[l.x[0] / FT, 818], [l.y[1] / FT, 1900]]] as [[number, number], [number, number]][]) table.add(X, Y, [-1, -0.4], [0, 0, 0]);
   // wires between the poles, 118 ft apart
@@ -254,7 +256,7 @@ export function buildExterior(l: HallLayout, noise: THREE.Texture, layers: Layer
   const wg = new THREE.BufferGeometry(); wg.setAttribute("position", new THREE.Float32BufferAttribute(wp, 3));
   const wm = new THREE.LineBasicNodeMaterial({ name: "hall_wires", transparent: true, depthWrite: false }), wd = positionWorld.sub(cameraPosition).length();
   // one pixel wide at any distance: the wire's share of that pixel goes into its opacity
-  wm.colorNode = vec3(0.05, 0.05, 0.055).mul(uLight); wm.opacityNode = clamp(float(16).div(wd), 0.10, 0.85);
+  wm.colorNode = vec3(0.05, 0.05, 0.055).mul(uSky).mul(uLight); wm.opacityNode = clamp(float(16).div(wd), 0.10, 0.85);
   const wires = new THREE.LineSegments(wg, wm); wires.name = "street_wires"; wires.renderOrder = 5; wires.frustumCulled = false;
   void rnd;
   const o = both.mesh(mat, "street"); o.frustumCulled = false;

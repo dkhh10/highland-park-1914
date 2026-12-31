@@ -7,6 +7,7 @@ import * as THREE from "three/webgpu";
 import * as TSL from "three/tsl";
 import { HALL, JOHN_R, FT } from "./plan";
 import { SHADOW_LAYER } from "./pool";
+import { uBulb } from "../hall/sky";
 
 const { Fn, If, Loop, float, int, ivec2, vec2, vec3, vec4, uniform, texture, positionWorld, screenCoordinate, interleavedGradientNoise, select } = TSL as any;
 const W = THREE as any;
@@ -14,10 +15,13 @@ const W = THREE as any;
 const CLEAR = JOHN_R.clearHeight * FT;
 /** Sun outside over sun behind the glass (hall_light.md section 3: 10 against 7). */
 const OUTSIDE = 10 / 7;
+/** By lamplight no sun comes in, and the near map looks straight down from under the shades instead: how high everything stands, for the shadows of the lamps (hall/lamps.ts). Middle and width across the hall, height (m). */
+export const DOWN = { x: 245.3, w: 7.4, y: 3.15 };
 /** Looks for a caster at so many places: with six, a thin shadow was found or missed from pixel to pixel. */
 const SEEK = 10;
 /** Width of the one map of the plain path (m), and the share of the window wall that is glass: the sun's mean where no map reaches (estimate). */
 const PLAIN = 60, GLASS = 0.55;
+const DOWN_ = new THREE.Vector3(0, 1, 0);
 const TAN = Math.tan((0.53 / 2) * (Math.PI / 180));
 
 export const uNoise = uniform(0);
@@ -141,22 +145,25 @@ export class SunShadowNode extends (W.ShadowBaseNode as { new (l: unknown): any 
 
   /** Places both maps; call once per frame before rendering. */
   place(force = false): void {
-    const d = uSun.value as THREE.Vector3;
+    const lamps = uBulb.value.x > 0 && !this.plain, sun = uSun.value as THREE.Vector3;
+    this.maps.forEach((m, i) => {
+    const down = lamps && i === 0, d = down ? DOWN_ : sun;
     this.up.set(-d.y, d.x, 0).normalize();
     const right = new THREE.Vector3().crossVectors(this.up, d).normalize();
     const f = new THREE.Vector3();
     this.view.getWorldDirection(f);
     const e = this.view.matrixWorld.elements, cz = e[14] + f.z * 9;
-    this.maps.forEach((m, i) => {
       if (!m.light.parent) this.sunLight.parent!.add(m.light, m.light.target);
       // the middle of the band: at the wall between floor and soffit; the street hangs below it
       const c = new THREE.Vector3(HALL.maxX, CLEAR / 2, i === 0 ? Math.max(HALL.northZ + m.w / 2 - 3, Math.min(HALL.southZ - m.w / 2 + 3, cz)) : (HALL.southZ + HALL.northZ) / 2);
       if (i === 1) c.addScaledVector(this.up, -(m.h - 3.7) / 2);
+      if (down) c.set(DOWN.x, 0, c.z);
+      const cam = m.light.shadow.camera as THREE.OrthographicCamera, half = down ? DOWN.w / 2 : m.h / 2; if (cam.top !== half) { cam.top = half; cam.bottom = -half; cam.updateProjectionMatrix(); }
       // whole texels only, or edges crawl when the visitor walks
-      const tx = m.w / m.node.shadow.mapSize.x, ty = m.h / m.node.shadow.mapSize.y;
+      const tx = m.w / m.node.shadow.mapSize.x, ty = 2 * half / m.node.shadow.mapSize.y;
       const u = c.dot(right), v = c.dot(this.up);
       c.addScaledVector(right, Math.round(u / tx) * tx - u).addScaledVector(this.up, Math.round(v / ty) * ty - v);
-      m.light.position.copy(c).addScaledVector(d, i === 0 ? 7 : 28);
+      m.light.position.copy(c).addScaledVector(d, down ? DOWN.y : i === 0 ? 7 : 28);
       m.light.target.position.copy(c);
       m.light.updateMatrixWorld(); m.light.target.updateMatrixWorld();
       const s = m.light.shadow;

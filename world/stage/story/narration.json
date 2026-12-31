@@ -16,8 +16,8 @@
     {"row": 9, "who": "N", "scene": "both", "at": 4.95, "text": "In one year Ford went from a hundred and sixty-eight thousand cars to two hundred and forty-eight thousand. With about as many men.", "file": "09na.m4a"},
     {"row": 9, "who": "N", "scene": "wide", "at": 7.45, "text": "And the price kept falling.", "file": "09nb.m4a"},
     {"row": 10, "who": "N", "scene": "caught", "at": 0.6, "text": "So why won't he eat his supper?", "file": "10na.m4a"},
-    {"row": 10, "who": "N", "scene": "cars", "at": 0.4, "text": "The men used to set the pace. Now the chain does.", "file": "10nb.m4a"},
-    {"row": 10, "who": "W", "scene": "wheel3", "at": 0.1, "text": "The chain system you have is a slave driver!", "file": "10w.m4a"},
+    {"row": 10, "who": "N", "scene": "day1", "at": 0.5, "text": "The men used to set the pace. Now the chain does.", "file": "10nb.m4a"},
+    {"row": 10, "who": "W", "scene": "day8", "at": 0.1, "text": "The chain system you have is a slave driver!", "file": "10w.m4a"},
     {"row": 11, "who": "N", "scene": "gate", "at": 0.6, "text": "That same month Ford more than doubled the lowest pay, to five dollars a day. The next morning, ten thousand men stood at the gate.", "file": "11n.m4a"},
     {"row": 12, "who": "W", "scene": "cold", "at": 0.9, "text": "That five dollars a day is a blessing. A bigger one than you know. But oh, they earn it.", "file": "12w.m4a"}
   ]

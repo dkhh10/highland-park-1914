@@ -5,7 +5,7 @@ import type { StageFrame } from "../contract";
 import type { ScoreOut, Sound } from "./score";
 import type { Pose } from "./engine";
 import type { Scene } from "../story/scene";
-import { SCENES } from "../story/scenes";
+import { DAY, SCENES } from "../story/scenes";
 import { heard } from "./acoustics";
 import type { RoomId } from "./rooms";
 import type { ShotId } from "./sounds";
@@ -71,10 +71,10 @@ export const MIX: Record<string, Mix> = {
   split: BOTH, both: BOTH,
   /** The higher the eye, the more of the hall. */
   wide: { bed: [[0, -8], [0.4, -6], [1, -4]], ...NOW, floor: [[0, -12], [0.7, -10]], chain: -1, wet: 0.3 },
-  /** Cut off: only the tick, dry and near, and his hands. */
+  /** After the gate: only the tick, dry and near, and his hands. */
   caught: { bed: [[0, -9]], talk: -30, hum: -8, floor: [[0, -16]], rooms: { air: [[0, 3]] }, hands: 4, chain: 3, wet: 0.04 },
-  /** Car after car, time running: the tick keeps its own beat and nothing else of the hall hurries (D567). */
-  cars: { bed: [[0, -9]], talk: -30, hum: -8, floor: [[0, -16]], rooms: { air: [[0, 3]] }, hands: 4, chain: 3, wet: 0.04 },
+  /** His day (D594): the same from beginning to end, the tick on its own beat; the hall behind it goes down as the light does, and what is left is the tick, his hands and the wheel on its axle. The short pictures begin after he has taken the wheel up: its sound is set by the cut. */
+  ...Object.fromEntries(DAY.map(([, seconds, after], i): [string, Mix] => { const u = i / (DAY.length - 1); return [`day${i + 1}`, { bed: [[0, -7 - 9 * u]], talk: -30, hum: -8 + 5 * u, ...(seconds > 1 ? { floor: [[0, -14 - 6 * u]] } : {}), rooms: { air: [[0, 3]] }, hands: 5 + 2 * u, chain: 2 + 4 * u, wet: 0.04 + 0.1 * u, ...(after <= 0 ? { cues: [{ at: 0.03, shot: "wheel", level: 82 + 4 * u, who: (i * 0.37) % 1 }] } : {}) }]; })),
   /** After the last word there is nothing at all, the one time in the film. */
   source: { bed: GONE },
 };

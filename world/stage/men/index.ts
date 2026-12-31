@@ -5,6 +5,8 @@ import * as THREE from "three/webgpu";
 import type { ManPose, StageContext, StageFrame, StageModule } from "../contract";
 import { FT, HALL, JOHN_R } from "../core/plan";
 import { SHADOW_LAYER } from "../core/pool";
+import { DOWN as BELOW } from "../core/sunshadow";
+import { uBulb } from "../hall/sky";
 import { castOf, type Cast, type Wardrobe } from "./cast";
 import { CLIPS } from "./clipdata";
 import { Crowd, KEEP, lodAt, type Placed, type Play } from "./crowd";
@@ -94,7 +96,7 @@ export function createModule(load: (c: StageContext) => Promise<Crowd> = (c) => 
   const waits = new Waits(), men = new Map<string, Man>(), fr = new THREE.Frustum(), pv = new THREE.Matrix4(), ball = new THREE.Sphere();
   let ctx: StageContext, crowd: Crowd, outfits: number[] = [], heads: number[] = [], drawn = 0, casters = 0, wall = 0, clock = NaN; let wardrobe: Wardrobe; const face = new Float32Array(12), tools = new Map<string, number>();
   /** Can the sun through the window wall reach this man, near enough to the visitor that his shadow is seen? */
-  const lit = (p: ManPose): boolean => { const s = ctx.sun.direction, d = Math.max(0, WALL - p.x - 0.5) / s.x; return p.x > WALL ? false : d * s.y < WINDOW_TOP; };
+  const lit = (p: ManPose): boolean => { if (uBulb.value.x > 0) return Math.abs(p.x - BELOW.x) < BELOW.w / 2 + 0.4; const s = ctx.sun.direction, d = Math.max(0, WALL - p.x - 0.5) / s.x; return p.x > WALL ? false : d * s.y < WINDOW_TOP; };
   /** A clip the file does not hold yet falls back to the nearest one it has. */
   const have = (body: string, clip: string): string => { const c = crowd.bodies.get(body)!.h.clips; return c[clip] ? clip : Object.keys(c)[0]; };
 

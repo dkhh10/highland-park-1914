@@ -65,6 +65,8 @@ export interface Scene {
   even?: boolean;
   /** The small clock is in the picture as long as this scene, and shows how time runs. */
   clock?: boolean;
+  /** Another hour than the hall's morning: the hour by the clock at second s of the scene (hall/hours.ts). The small clock then shows it as a clock does. */
+  hour?: (s: number) => number;
   /** 1914: when the chains take hold (s); until then the line is at rest, and so is its sound. */
   jolt?: number;
 }

@@ -29,7 +29,9 @@ export function plan(scenes: readonly Scene[] = SCENES, cutAt = "caught", said: 
   const j = scenes.findIndex((q) => q.jolt !== undefined); if (j < 0) return null;
   const to = scenes.findIndex((q, i) => i > j && (!!q.aside || q.year !== scenes[j].year || mixOf(q.id, scenes).chain === undefined)), last = to < 0 ? scenes.length : to, found = scenes.findIndex((q) => q.id === cutAt), dead = found > j && found < last ? found : last;
   const map = new Map<string, number>(); let t = -scenes[j].jolt!; const start: number[] = []; for (let i = j; i < last; i++) { start.push(t); map.set(scenes[i].id, t); t += scenes[i].seconds; }
-  const cut = dead < last ? start[dead - j] : t, wide = start.slice(1, dead - j); if (!wide.length) return { scenes: map, end: t, from: cut, cut, layers: [], swell: cut, bar: table.bars };
+  // after a place of its own the tick comes back on the same grid; the music does not
+  let stop = t, u = t; for (let i = last; i < scenes.length && scenes[i].year === scenes[j].year; i++) { if (!scenes[i].aside && mixOf(scenes[i].id, scenes).chain !== undefined) { map.set(scenes[i].id, u); stop = u + scenes[i].seconds; } u += scenes[i].seconds; }
+  const cut = dead < last ? start[dead - j] : t, wide = start.slice(1, dead - j); if (!wide.length) return { scenes: map, end: stop, from: cut, cut, layers: [], swell: cut, bar: table.bars };
   // it answers the last word of its first scene and does not begin under it, if there is room for that
   const zero = scenes.slice(0, j).reduce((a, q) => a + q.seconds, scenes[j].jolt!), end0 = wide[1] ?? cut, quiet = Math.max(wide[0], ...said.map((l) => (l.from - zero < end0 ? l.till - zero + AFTER : 0))), begin = cut - quiet > 5 * BAR && quiet < end0 ? quiet : wide[0];
   let from = Math.ceil((begin - 0.05) / BEAT) * BEAT; const part = (x: number): number => { const v = (cut - x) / BAR; return v - Math.floor(v); };
@@ -40,7 +42,7 @@ export function plan(scenes: readonly Scene[] = SCENES, cutAt = "caught", said: 
   // the last comes with the end of the last word, to the widest picture, and stands whole for one bar at least, without words for two; each of the others for one before the next
   const word = Math.max(-Infinity, ...said.map((l) => (l.from - zero < cut ? l.till - zero : -Infinity))), spoken = word > wide[wide.length - 1], z4 = spoken ? Math.max(whole - 4, Math.min(whole - 1, Math.ceil((word - from) / BAR - 0.15))) : whole - 2; if (spoken) at[LAYERS - 1] = z4;
   for (let i = LAYERS - 1; i > 0; i--) at[i] = Math.max(0, Math.min(at[i], i === LAYERS - 1 ? z4 : at[i + 1] - 1));
-  return { scenes: map, end: t, from, cut, layers: at.map((b) => from + b * BAR), swell: spoken ? Math.min(word, cut) : cut, bar: table.bars - 1 - whole };
+  return { scenes: map, end: stop, from, cut, layers: at.map((b) => from + b * BAR), swell: spoken ? Math.min(word, cut) : cut, bar: table.bars - 1 - whole };
 }
 
 export interface Song { buffer: AudioBuffer; /** What the decoder put before the beginning (s). */ late: number; piece: number }
