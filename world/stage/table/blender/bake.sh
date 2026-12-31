@@ -1,6 +1,6 @@
 #!/bin/sh
 # Makes assets/stage/table/ anew: pictures in Cycles on this Mac (`render run --here`, no cost), then webp. Uses the CC0 files fetched by get.py into WORK/dl.
-#   world/stage/table/blender/bake.sh WORK [width height samples]        about TIME minutes at 2640 1584 112
+#   world/stage/table/blender/bake.sh WORK [width height samples]        about 25 minutes at 2640 1584 112
 set -eu
 here=$(cd "$(dirname "$0")" && pwd); repo=$(cd "$here/../../../.." && pwd); work=$1; w=${2:-2640}; h=${3:-1584}; n=${4:-112}; out="$repo/assets/stage/table"; mkdir -p "$work/bake" "$out"; cd "$work/bake"
 cp "$here"/*.py "$here/jacket.npz" .; [ -e dl ] || cp -Rc ../dl dl; [ -e empty.blend ] || blender -b --factory-startup --python-expr "import bpy; bpy.ops.wm.save_as_mainfile(filepath='$PWD/empty.blend')" > /dev/null
