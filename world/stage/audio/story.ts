@@ -55,9 +55,11 @@ export const MIX: Record<string, Mix> = {
   motor: { ...THEN, floor: [[0, 6]] },
   walk: { ...THEN, hands: 0, feet: 18 },
   /** The ways of all others come, and with them their feet, at the pace of life, more and more until they are one murmur. */
-  tangle: { ...THEN, bed: [[0, 0], [0.9, 6]], feet: 15, many: { from: 0.22, level: 9 } },
-  /** The men have gone: the still air of the hall, under the sentence and once more before the turn. */
-  enough: { bed: [[0, -10], [0.3, -40]], rooms: { air: still } }, floor: { bed: GONE, rooms: { air: still } },
+  tangle: { ...THEN, bed: [[0, 0], [0.86, 6], [0.93, -16]], feet: 15, many: { from: 0.22, level: 9 } },
+  /** The door of 1913: yard and wind, and the motor of the car that goes out. */
+  door: { bed: [[0, -7]], motor: [[0, 6]], rooms: { yard: [[0, 2]], wind: [[0, -6]] } },
+  /** The light goes, nobody is there: the still air of the hall, before the turn. */
+  floor: { bed: GONE, rooms: { air: still } },
   /** The rope (S001 p. 136): it creaks, wood knocks, one windlass turns, by hand and so without a beat. */
   rope: { bed: [[0, -6]], rooms: { air: still }, cues: ROPE },
   /** Everything dies away, until only the still air of the hall is left. */

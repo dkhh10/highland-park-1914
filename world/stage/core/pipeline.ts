@@ -83,6 +83,8 @@ export function skin(m: THREE.Material): void {
   m.blending = THREE.CustomBlending; m.blendSrc = THREE.SrcAlphaFactor; m.blendDst = THREE.OneMinusSrcAlphaFactor; m.blendSrcAlpha = THREE.ZeroFactor; m.blendDstAlpha = THREE.OneMinusSrcAlphaFactor;
 }
 
+/** So much brighter than it is is the half of 1914 beside that of 1913: its floor is darker with oil, and the lines on it could not be read at a glance. A choice of the picture (D605). */
+const NEWER = 1.2;
 export class Pipeline {
   static lean = !/heavy/.test(typeof location === "undefined" ? "" : location.search);
   readonly renderer: THREE.WebGPURenderer;
@@ -526,7 +528,7 @@ export class Pipeline {
     const store = Fn(() => vec4(this.tStore.sample(uv()).level(0).rgb, viewZ(depthAt(uv()).min(0.99999)).negate()))();
     const beside = Fn(() => {
       const p = uv(), P = this.p, along_ = select(P.tall.greaterThan(0.5), p.y, p.x).toVar(), old = p.add(P.first).sub(0.5).mul(overlay.uStill).add(0.5).toVar();
-      const inside = old.x.greaterThan(0).and(old.x.lessThan(1)).and(old.y.greaterThan(0)).and(old.y.lessThan(1)), edge = select(P.tall.greaterThan(0.5), u.out.y, u.out.x), seam = smoothstep(0, float(1.5).div(edge), abs(along_.sub(P.at)).sub(float(0.0012))), c = select(along_.lessThan(P.at), tStill.sample(old).level(0).rgb.mul(select(inside, float(1), float(0.1))), this.tBeside.sample(p.add(P.second)).level(0).rgb);
+      const inside = old.x.greaterThan(0).and(old.x.lessThan(1)).and(old.y.greaterThan(0)).and(old.y.lessThan(1)), edge = select(P.tall.greaterThan(0.5), u.out.y, u.out.x), seam = smoothstep(0, float(1.5).div(edge), abs(along_.sub(P.at)).sub(float(0.0012))), c = select(along_.lessThan(P.at), tStill.sample(old).level(0).rgb.mul(select(inside, float(1), float(0.1))), this.tBeside.sample(p.add(P.second)).level(0).rgb.mul(NEWER));
       return vec4(c.mul(select(P.at.greaterThan(0.001), seam, float(1))), 1);
     })();
     // ---------------------------------------------------------- bloom, the eye, the curve
@@ -596,9 +598,9 @@ export class Pipeline {
       // than at the windows, what is bright follows only in part, along a line that brings sky and glass to 4.7 - 0.35 a stop
       const wide = log2(e.div(AT_WINDOW)).clamp(0, 4.5).toVar(), x = way.negate(), slope = wide.mul(-0.35).add(4.68 - 0.9).div(wide.add(4.2));
       const go = select(way.greaterThan(0), way.mul(this.local.dark.add(this.local.near.mul(ab.z)).add(this.local.deep.mul(wide.div(3.5)))).min(2.5), select(x.lessThan(1), x.mul(this.local.bright.negate()), x.sub(1).mul(slope).add(0.9).sub(x)));
-      c.mulAssign(pow(2, go));
+      c.mulAssign(pow(2, go).mul(overlay.uLight as any));
       if (traced) c.assign(over(c, this.tTrace.sample(p), e));
-      c.assign(mix(c, tBloom.sample(p).rgb, u.bloomOn.mul(0.055).div(pow(2, wide))));
+      c.assign(mix(c, tBloom.sample(p).rgb.mul((overlay.uLight as any).min(1)), u.bloomOn.mul(0.055).div(pow(2, wide))));
       c.mulAssign(mix(float(1), float(1).div(pow(r2.mul(0.55).add(1), 2)), u.lensOn));
       const s = tCurve.sample(log2(c.mul(e).max(0).add(2 ** FROM)).sub(FROM).div(TO - FROM).mul((GRID - 1) / GRID).add(0.5 / GRID)).level(0).rgb;
       const g = hash(screenCoordinate.x.add(screenCoordinate.y.mul(4096)).add(uNoise.mul(7919))).sub(0.5);
@@ -735,7 +737,7 @@ export class Pipeline {
   }
   /** Which part of the window and of the picture each year has. A window higher than wide has one year above the other. */
   private panes(k: number): void {
-    const c = this.camera, P = this.p, tall = c.aspect < 1, high = Math.tan((c.fov * Math.PI) / 360), at = 0.5 * (1 - k), from = tall ? 0.31 : Math.max(0, 0.25 - 0.06 / c.aspect), v = (x: number, to: THREE.Vector2) => (tall ? to.set(0, x) : to.set(x, 0));
+    const c = this.camera, P = this.p, tall = c.aspect < 1, high = Math.tan((c.fov * Math.PI) / 360), at = 0.5 * (1 - k), from = tall ? 0.31 : Math.max(0, 0.34 - 0.12 / c.aspect), v = (x: number, to: THREE.Vector2) => (tall ? to.set(0, x) : to.set(x, 0));
     P.at.value = at; P.tall.value = +tall; v(from, P.first.value); v((from - 0.5) * (1 - k), P.second.value); overlay.uStill.value.set((high * c.aspect) / this.stillSpan.x, high / this.stillSpan.y);
     const a = overlay.panes["1913"], b = overlay.panes["1914"]; a.kept.value = 1; a.move.value.copy(P.first.value); b.move.value.copy(P.second.value); a.from.value.set(-1, -1); b.to.value.set(2, 2); if (tall) { a.to.value.set(2, at); b.from.value.set(-1, at); } else { a.to.value.set(at, 2); b.from.value.set(at, -1); }
   }

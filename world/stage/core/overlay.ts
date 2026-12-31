@@ -44,6 +44,8 @@ export const overlay = {
   uShown: uniform(0),
   /** How far the hall goes dim for them; as much as they are shown, unless the story says otherwise. */
   uDusk: uniform(0) as { value: number },
+  /** The story: so bright is the whole picture (1: as the eye has it), the lines excepted: they are light themselves (scene.ts, `light`). */
+  uLight: uniform(1) as { value: number },
   /** The story: where the visitor himself walks, for his own line; null: he draws none. */
   you: null as { x: number; z: number } | null,
   /** Draw everything once, whether there is anything to see or not: before the visitor walks in, so that nothing is built when the first line appears. */

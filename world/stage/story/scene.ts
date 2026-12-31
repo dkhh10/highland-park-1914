@@ -57,6 +57,8 @@ export interface Scene {
   low?: boolean;
   /** The picture goes dark, and the story ends in the dark: from when, and in how long (D406). */
   dark?: { at: number; over: number };
+  /** How bright the picture is at these seconds (1: as the eye has it), smoothly from one to the next; the lines on the floor keep their own light. For a hall in which the light goes out and comes up again on another year: so nobody is seen through anybody (D600). Also in a place of its own. */
+  light?: readonly (readonly [s: number, much: number])[];
   /** It begins in the dark; the picture comes: from when, and in how long. */
   dawn?: { at: number; over: number };
   /** However fast time runs, men and cars go evenly and are not shown as single photographs (D453): for a picture in which one car is followed. */

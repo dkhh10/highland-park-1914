@@ -11587,3 +11587,30 @@ Row 1 is 10.7 s; "Her husband built his cars" is said over his hands. In row 8b 
 - **The free walk is not prepared in the background, as first proposed.** On a busy machine the worker would not have been ready at the end either, and it would have taken time from the pictures. Instead the whole state of simulation and choreography lies in a second file, every 5 s of the story, after every cut and at the end; the worker takes the one before the moment at which the story ends or is left; the last one of each year is made ready beforehand. So whoever leaves on the way finds the plant up to 5 s of the story before what he saw, where it used to be up to 32 s after it.
 - **When a file is not used:** the code of the worker is not the one it was played with (`tools/stage_source.ts`; the build and the dev server look), or the takes of the scenes are others (`keyOf`; the page looks), or it is not there. Then the worker plays as before, so a changed scene is seen at once. The build says so in one line. `?plates=0` has the workers play.
 - **The tool:** `stage_live.ts --story` is red when the story's own clock stands for more than 0.5 s, or when the whole story takes more than 1.5 s longer than its scenes.
+
+### D600: light instead of see-through men (2026-12-31)
+
+A scene can now say how bright its picture is (`light`, scene.ts; `uLight`): the hall gets darker or brighter, the lines on the floor do not. It replaces the dissolve from 1913 to 1914, in which men and cars were seen through one another. Where fast time ends within a scene, the last photograph melts into the living men.
+
+### D601: row 4, the lines grow while the men still walk
+
+The empty floor with its lines stood for 7 s under the words about the dealers. Now minutes pass, the lines of all men come, time runs as in life again and the men walk among the lines for about 2 s; then they go and the finished floor stands alone for less than 1 s. The scene `enough` is gone.
+
+### D602: row 5, the door comes back (replaces D574 and D571 in this)
+
+The scene of commit 6b44bbc1 without its quote card, 7.7 s at the pace of life: one finished chassis goes out while we look. Seen from here the next car in the yard stands behind the one that goes out for 3 s; `solid.test.ts` counts that (801 against 200) and is red for it. Looked at picture by picture it is a car behind a car; an earlier moment of the plant let the car leave at once and had its own faults. The refusal is spoken only: "And still there were more buyers than cars. In May 1913 Ford told its dealers: no more orders."
+
+### D603: row 7, the turn (replaces D575)
+
+The light goes out over the rope. The lines of 1913 stand once more, go out, the bare floor stands for a breath, and its light goes, too. The light comes up over 1914 from the same eye, at rest, about 2 s to look at. Nobody is seen through anybody.
+
+### D604: row 7, the chain near, and never faster than it is
+
+At the jolt the chain used to start faster than its pace. No longer: from rest to the pace of life at a stroke. The eye is 0.5 m from the chain, at a dog that pushes an axle; a bolt of the wooden trough and a bracket stand still in the picture and links pass them. About 100 eyes were compared; farther ones showed no movement at the true pace.
+
+### D605: rows 8b and 9, brighter, and the cause of the pop
+
+- **Cause of the pop at 76.3 s of the fifth cut:** `both` empties the hall for the whole scene (`fill` never comes) and `wide` does not, in the same picture: on its first frame all men and cars were there at once. Now the split picture ends with a hard cut to another eye that is already flying.
+- The split picture is brighter, and the half of 1914 is 1.2 times brighter than it is, as its oily floor swallowed the lines. "Work per chassis, all men added together" stands under each figure.
+- The flight is 9.4 s and brighter; its figures stand one above the other over the dark aisle on the left, each with its year.
+- **Dropped: one man's way in place of all.** In the simulation w38 walks 100 m in 1913 and w66 20 m in 1914 in the same time, but his way of 1913 is one straight line down the aisle and that of 1914 a small knot: it reads as the opposite.
