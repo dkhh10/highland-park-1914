@@ -11416,6 +11416,14 @@ Row 6 is the aside "rope" (D550 to D553), in two pieces: the turning drum (its s
 
 In the first film of this cut the rising eye went through the head of the nearest column (a dark slab across the picture for a third of a second). It now goes up beside the columns first and over them after that; a test keeps 1.2 m from every column as long as the eye is lower than their heads. The scene lasts 19.4 s, 2.5 s of them after the last figure, so that the music can swell before it is cut dead; the eye goes on rising all the while. The whole story is 147.3 s; its limit went from 145 to 148 s for that.
 
+### D548: row 8 begins near, for at its true pace a car seems to stand (2026-12-31)
+
+In the shot of D542, six metres wide, the car went 5 per cent of the picture in eleven seconds: one saw a man wait beside a standing car. The chain is not made faster (72 inches a minute, S001 p. 142). Row 8 now opens for 4 s on half a metre: his hand on the waiting wheel and the end of the front axle that comes to it. Among nine eyes in stills and three in moving pieces the one was taken in which the bright end of the axle closes the gap to the tyre; from above the gap is seen but not the car, from low down the axle is before other wheels. Then a hard cut at the same moment to the shot of D542. "Now the car comes to him" is said over the near picture; the wide one waits 2.4 s instead of 6 until he moves.
+
+### D549: row 9 rides along the lines instead of rising out of the hall (2026-12-31; replaces the way of D534 and D547, their pace stays)
+
+From 12 m the cars were dots between dark floor and yard. The eye now goes up only until the rows are seen to the horizon (6.4 m) and then along them, against the run of the cars, at about 1.8 m a second, until the cut. Farther south beams over the lines would hide the cars in the last three seconds; the ride ends short of them. Its speed is the camera's, not the plant's, which runs as in life. The years are said and shown in their order: 168,220, then 248,307.
+
 ## The rope trial as a picture of its own (world/stage/rope, 2026-12-30)
 
 ### D550: a staged picture, not the simulation; what is known of it

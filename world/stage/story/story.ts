@@ -88,7 +88,7 @@ export class Story {
   /** Scene, seconds in it, seconds since the beginning. */
   i = -1; s = 0; t = 0;
   readonly clocks: Clock[];
-  private gone = false; private said = 0; private through: { from: number; over: number } | null = null; private filled = false; private emptied = false; private recorded = false;
+  private gone = false; private said = 0; private through: { from: number; over: number } | null = null; private filled = false; private emptied = false; private recorded = false; private nearer = false;
   /** Where the eye was in the picture before, and when this scene began; the plant's second at which this year began, and how long it has been seen since. */
   private last: { at: Pose; fov: number } | null = null; private entry: { at: Pose; fov: number } | null = null; private seen = { from: 0, s: 0 };
   constructor(readonly scenes: readonly Scene[], private readonly hand: StoryHand) { this.clocks = clocksOf(scenes); }
@@ -139,7 +139,7 @@ export class Story {
     this.hand.release(); this.hand.dark(0); this.hand.fast(false); this.hand.over(finished, inside, shot);
   }
   private go(i: number): void {
-    const was = this.running ? this.scene : null; this.i = i; this.s = 0; this.said = 0; this.emptied = this.filled = this.recorded = this.kept = false; const q = this.scene, from = this.plant; this.gone = !!q.fill && !q.empty; this.entry = this.last;
+    const was = this.running ? this.scene : null; this.i = i; this.s = 0; this.said = 0; this.emptied = this.filled = this.recorded = this.kept = this.nearer = false; const q = this.scene, from = this.plant; this.gone = !!q.fill && !q.empty; this.entry = this.last;
     this.turned = !this.tail; if (!this.turned) { this.through = null; this.hand.release(); } else if (was && q.dissolve) { this.hand.hold(); this.through = { from: q.unseen ?? 0, over: q.dissolve }; if (!q.join && was.year === q.year) this.hand.cut(); } else { this.through = null; this.hand.release(); }
     if (was?.dark && !q.dark) this.hand.dark(0);
     this.back = !!was?.room; if (q.room) { this.told = true; return this.hand.room(q); } if (was?.room) this.hand.room(null);
@@ -154,6 +154,7 @@ export class Story {
     if (this.s >= this.scene.seconds) { if (!this.next) return this.stop(true); this.go(this.after); }
     const q = this.scene;
     if (!this.turned && !this.tail) { this.turned = true; this.hand.hold(); this.hand.cut(); this.through = { from: q.unseen!, over: seamOf(this.scenes, this.clocks, this.i) }; }
+    if (q.first && !this.nearer && this.s >= q.first.secs) { this.nearer = true; this.hand.hold(); this.hand.cut(); this.through = { from: this.s, over: 0.02 }; }
     if (q.empty && !this.emptied && this.s >= q.empty.at) { this.emptied = this.gone = true; this.hand.hold(); this.hand.cut(); this.through = { from: this.s, over: q.empty.over }; }
     if (q.fill && !this.filled && this.s >= q.fill.at) { this.filled = true; this.gone = false; this.hand.hold(); this.hand.cut(); this.through = { from: this.s, over: q.fill.over }; }
     if (this.through) { const a = (this.s - this.through.from) / this.through.over; if (a >= 1) { this.through = null; this.hand.release(); } else this.hand.reveal(soft(a)); }
@@ -189,7 +190,7 @@ export class Story {
   ways(f: StageFrame, seen: StageFrame): StageFrame { return this.gone && !this.scene.beside ? seen : f; }
   /** The eye, for the picture that is about to be made; null: the visitor walks. `now`: where it is. */
   pose(f: StageFrame, now?: { at: Pose; fov: number }): { at: Pose; fov: number } | null {
-    const { q, s } = this.at, c = q.camera; if (!c) { if (now) this.last = now; return null; }
+    const { q, s } = this.at, c = q.first && s < q.first.secs ? [q.first.eye] : q.camera; if (!c) { if (now) this.last = now; return null; }
     const v = typeof c === "function" ? null : along(c, s), to = v ? { at: towards(v.slice(0, 3), v.slice(3, 6)), fov: v[6] } : (c as (s: number, f: StageFrame) => { at: Pose; fov: number })(s, f), j = this.scene.join, e = this.entry;
     if (j && e && this.s < j) { const k = soft(this.s / j), m = (a: number, b: number) => a + (b - a) * k, turn = (a: number, b: number) => a + (((((b - a + Math.PI) % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI)) - Math.PI) * k; return (this.last = { at: [m(e.at[0], to.at[0]), m(e.at[1], to.at[1]), m(e.at[2], to.at[2]), turn(e.at[3], to.at[3]), m(e.at[4], to.at[4])], fov: m(e.fov, to.fov) }); }
     return (this.last = this.broad(to));

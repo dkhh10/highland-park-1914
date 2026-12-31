@@ -60,7 +60,7 @@ body.story #caption.figures b { font-size: clamp(40px, 6.6vw, 124px); margin: 0;
 body.story #caption.figures b span { display: inline; font: inherit; color: inherit; word-spacing: 0; }
 body.story #caption.figures i { font: 500 0.42em/1 inherit; font-style: italic; vertical-align: 0.14em; }
 body.story #caption.figures > span { max-width: none; font-size: clamp(21px, 3.3vw, 62px); }
-body.story #caption.figures::before { left: 0; right: 0; top: -90px; bottom: calc(-1 * clamp(16px, 5vh, 56px)); background: linear-gradient(transparent, rgba(9, 7, 5, 0.72) 45%, rgba(9, 7, 5, 0.88)); }
+body.story #caption.figures::before { left: 0; right: 0; top: -90px; bottom: calc(-1 * clamp(16px, 5vh, 56px)); background: linear-gradient(transparent, rgba(9, 7, 5, 0.5) 45%, rgba(9, 7, 5, 0.68)); }
 /* the words of the worker's wife: another voice, so another face and place; the source at the end: small, on the dark (D501) */
 body.story #caption.quote, body.story #caption.credit { left: 0; right: 0; max-width: none; text-align: center; }
 body.story #caption.quote { top: auto; bottom: clamp(28px, 9vh, 100px); }

@@ -71,18 +71,20 @@ const rest: Scene = { id: "rest", year: "1914", seconds: 2, wide: true, plant: {
 const JOLT = 0.02, REST: Pace[] = [[0, 0], [JOLT, 0], [JOLT + 0.04, 6], [JOLT + 0.14, 6], [JOLT + 0.2, 0.4], [JOLT + 0.5, 1]];
 /** The jolt, and with it, by a hard cut from the same eye, the hall is full and the line runs (D532). */
 const jolt: Scene = { id: "jolt", year: "1914", seconds: 4.2, wide: true, plant: { pace: REST }, jolt: JOLT, camera: [[0, ...ABOVE]], words: [{ at: 0.1, big: "1914", small: "", secs: 4 }] };
-/** Row 8. The shot of row 3 again. He stands with the wheel; the car comes along the windows until its axle is before him, and the wheel goes on. One picture, at the pace of life, and neither he nor the eye takes a step. */
-const stands: Scene = { id: "stands", year: "1914", seconds: 10.8, plant: { pace: [[0, 1]] }, camera: [[0, ...NOW]], lines: { record: 827.1, show: [1e6, 1], dusk: 0 } };
+/** Row 8 begins near (D548): the wheel he waits with, his hand on it, and the end of the axle, which comes to them at the pace of the chain, 72 inches a minute: seen from two metres and more that is a standing car. Half a metre of the world is in the picture; the eye is locked. */
+export const COMES = { secs: 4, eye: [0, 246.1, 0.95, -131.15, 247.1, 0.7, -131.74, 16] } as const;
+/** Row 8. Then, at the same moment, the shot of row 3 again. He stands with the wheel; the car comes along the windows until its axle is before him, and the wheel goes on. One picture, at the pace of life, and neither he nor the eye takes a step. */
+const stands: Scene = { id: "stands", year: "1914", seconds: 11.4, first: COMES, plant: { pace: [[0, 1]] }, camera: [[0, ...NOW]], lines: { record: 827.1, show: [1e6, 1], dusk: 0 } };
 /** Row 8b. Both years in one picture (D476, D545): the empty floor of 1913 as it was kept at the end of row 4 and the floor of 1914 from the same eye. The ways of the men grow on both, by one rule; they stand for ways walked and for nothing else. The two figures are history and not the model's: the work of all men on one chassis (D564), each on its word. Then 1914 opens over the whole window. */
 const both: Scene = {
   id: "both", year: "1914", seconds: 8.8, wide: true, low: true, plant: { pace: stretches([0.2, [4.6, 212.7]]) }, camera: [[0, ...ABOVE]],
   lines: { bold: 2.4, show: [0.1, 0.2], others: [0, 0.1], dusk: 1 }, linesFade: { at: 8.3, over: 0.5 }, fill: { at: 1e6, over: 1 },
   beside: { grow: [0.7, 4.0], span: 0, same: { at: 4.4, text: "work per chassis, all men added together" }, says: [{ at: 3.2, text: "12\u00bd hours", under: "August 1913" }, { at: 5.4, text: "1\u00bd hours", under: "April 1914" }], open: { at: 8, over: 0.7 } },
 };
-/** Row 9. From the same eye, now with men and cars again, first straight up, for the nearest column stands 1.3 m to the right, then over them through the open roof and back, the line to the horizon. At the pace of life all the way, for nothing here may say how fast it goes (D534). */
-export const RISE: readonly Mark[] = [[0, ...ABOVE], [2.8, 240.4, 6.5, -117.4, 241.4, 0.3, -129, 58], [7.4, 242.6, 8.8, -110.5, 242.8, 0.2, -129.5, 55], [20.4, 247.2, 14.6, -95.5, 244, 0, -131, 54]];
+/** Row 9. From the same eye, now with men and cars again, first straight up, for the nearest column stands 1.3 m to the right, then through the open roof over the three lines, and no higher; from there on along them, against the run of the cars, so that car after car comes from under us and the rows go to the horizon (D549). It does not stop before the cut, and ends short of the beams that lie over the lines farther south. At the pace of life all the way, for nothing here may say how fast it goes (D534). */
+export const RISE: readonly Mark[] = [[0, ...ABOVE], [2.8, 240.7, 6.1, -117.0, 242.4, 0.4, -128.5, 57], [5.5, 244.2, 6.1, -111.8, 244.7, 0.5, -123.3, 51], [19.8, 244.9, 6.25, -86, 245.1, 0.5, -97, 50], [26, 244.9, 6.3, -74.8, 245.1, 0.5, -85.8, 50]];
 const wide: Scene = { id: "wide", year: "1914", seconds: 19.4, plant: { pace: [[0, 1]] }, camera: RISE, even: true, words: [ // history, as it is said (D564)
-  { at: 1.8, big: "168,220|248,307", small: "cars a year", secs: 7.6, as: "figures", come: [4.4, 0] },
+  { at: 1.8, big: "168,220|248,307", small: "cars a year", secs: 7.6, as: "figures", come: [0, 4] },
   { at: 12.7, big: "$550|$490", small: "touring car, list price", secs: 4.2, as: "figures", come: [0, 1.9] },
 ] };
 /** Row 10. The music is dead. His face, near, from where the car comes: he waits with the wheel and looks at it (chosen among seven eyes, D543). */

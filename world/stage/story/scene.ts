@@ -23,6 +23,8 @@ export interface Scene {
   plant: { from?: number; pace: readonly Pace[]; lead?: [secs: number, step: number] };
   /** The way of the eye; or a function of the picture, to go along with somebody; or null: the visitor walks, from where he is, by himself or led along with the hero (walk.ts). He may always turn his head. Left out: `room`. */
   camera?: readonly Mark[] | ((s: number, f: StageFrame) => { at: Pose; fov: number }) | null;
+  /** Another eye for the first `secs` seconds, locked; then a hard cut to `camera`, at the same moment: the plant goes on without a gap (D548). */
+  first?: { secs: number; eye: Mark };
   /** This scene is not in the hall but in the room of the flywheel magneto line: picture, eye and clock are those of magneto/wheel.ts. The hall stays as it was left; what is written about lines, men and cars does not apply. Left out when the room is not ready (D449). */
   room?: ShotId;
   /** This scene is in a place of its own that makes its whole picture itself (aside.ts). While that is not there the scene is shown as the rest of it says. */
