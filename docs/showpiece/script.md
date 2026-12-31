@@ -1,3 +1,22 @@
+# The letter: script, sixth version (31 Dec 2026)
+
+Why: `critics/cut5-2026-12-31.md`: clear now, but not loved. Two rounds without a clear win, so the last third is told anew: **the gate comes first, then the day, then the plate.** Only changes against the fifth version.
+
+| # | s about | Picture | Voice |
+|---|---|---|---|
+| 4 | 9 | the lines grow while the men still walk; the finished floor stands 2 s at most | as now |
+| 5 | 6 | **the bright door is back** (fourth cut, no card, no blur): men and a finished chassis on the way out | N: And still there were more buyers than cars. In May 1913 Ford told its dealers: no more orders. |
+| 7 | 8 | lines go out first, then 1914 stands, 2 s to look at; chain nearer still, so that links are seen to pass something fixed | as now |
+| 8b, 9 | 17 | brighter; no man or car there from one frame to the next | as now |
+| 10 | 11 | **the gate** (was row 11) | That same month Ford more than doubled the lowest pay ... at the gate. |
+| 11 | 20 | **One day.** From the gate to his face. Then one locked frame up the line: he, his square of floor, the next car always coming. The clock runs openly through a whole shift; the sunlight crosses the floor; wheel after wheel. Pictures of him fitting follow each other faster, the light always later. No figure, no other year | N: So why won't he eat his supper? / The men used to set the pace. Now the chain does. / W: The chain system you have is a slave driver! |
+| 12 | 10 | cut from the last light straight to the lamp and the cold plate | as now |
+
+- The shift is a sourced one (`docs/research/chassis_open.md`: car assemblers 6:30 to 3:00 and 3:30 to 11:40, March 1914). The sun stands where it stood at that hour. If the day shift does not end in low light, the evening shift does: choose by the truth, not by the look.
+- What is left out between the pictures is said behind "?"; the clock shows that hours pass. He is never shown busier than the simulation has him in what is played through; picked moments are picked moments.
+
+---
+
 # The letter: script, fifth version (31 Dec 2026)
 
 Why: `critics/cut4-2026-12-31.md`, a draw with the third cut, so no more polishing of rows 5, 7 and 10. Only changes against the fourth version.
