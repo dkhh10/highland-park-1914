@@ -11790,7 +11790,7 @@ No music after the gate. The tick of the chain goes on its even beat, the same i
 
 ### D665: the light after a cut, and his line from the first step (row 3)
 
-- **Cause, measured picture by picture.** At a cut the eye is set at once to what the meter reads. But in that first picture the dissolve has only begun, and what is shown, and was metered, is still the held picture of the scene before. So behind the cut to row 3 the eye stood at 2.0 where 10 to 12 is right, and needed two seconds to open. Now the meter looks at the new scene in that picture: 13.2, then 12.7 to 12.2 on the way up. This holds for every cut with a dissolve in the hall.
+- **Cause, measured picture by picture.** At a cut the eye is set at once to what the meter reads. But in that first picture the dissolve has only begun, and what is shown, and was metered, is still the held picture of the scene before. So behind the cut to row 3 the eye stood at 2.0 where 10 to 12 is right, and needed two seconds to open. Now the eye stays as it is while the old picture stands and is set at once in the picture in which the new scene is first seen. Measured at nine cuts: each has its light from the first or second picture on. This holds for every cut of a picture or two in the hall; longer dissolves are as before. Tried first and dropped: to let the meter look at the new scene at once; then the old picture stood for one picture in the light of the new one, a dark flash before the yard.
 - A second, small cause of the same kind: the hall asked how light it is at the eye with the eye's place in the picture before. Mended too; alone it changed almost nothing.
 - His line is there from 0.1 s after the cut instead of 0.7 s; before, the yellow came when one had already looked for him elsewhere.
 
