@@ -101,7 +101,7 @@ export const DAYEYE = [245.75, 2.3, -134.1, 247.1, 0.9, -130.5, 45] as const;
 const ASKED = 1078.5;
 const gate: Scene = { id: "gate", aside: "gate", year: "1914", seconds: 12.9, plant: { pace: stretches([0.1, [12.3, upTo(ASKED, rest, jolt, stands, both, wide) - 0.6]]) }, camera: [[0, ...DAYEYE]], dark: { at: -1, over: 0.5 } };
 /** Row 11 (D590 to D594). Out of the ten thousand one: near, in the first minutes of his shift, with the first wheel in his hands; he looks down at it, and the question is asked over his face (D614: the eye of the third cut, nearer). */
-const FACE = [247.5, 1.44, -130.9, 246.5, 1.535, -132.3, 27] as const;
+const FACE = [247.5, 1.44, -130.9, 246.5, 1.58, -132.3, 23.5] as const;
 const before11 = (...more: readonly Scene[]): readonly Scene[] => [rest, jolt, stands, both, wide, gate, ...more];
 /** The evening shift of the car assemblers, 3:30 to 11:40 (S001 p. 60; docs/research/chassis_open.md): it begins with this second of the plant, and from then on its clock is the hall's. */
 export const SHIFT = { from: 1077, starts: 15.5, ends: 23 + 40 / 60 } as const;
