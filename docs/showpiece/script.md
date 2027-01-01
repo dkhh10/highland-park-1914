@@ -1,3 +1,17 @@
+# The letter: script, eighth version (1 Jan 2027)
+
+Why: `critics/cut9-2027-01-01.md`. Only what changes. **The one idea: the pressure is the waiting. He cannot start the car, hurry it or leave.** That is what the simulation shows, so it needs no excuse.
+
+| # | s about | Picture |
+|---|---|---|
+| 4, 5 | 15 | One clear movement, no column through the picture, then the eye rests while the lines grow; shorter |
+| 6 | 6-7 | The rope from the side or at a slant: rope, crawl and the men's work are seen; nobody smeared |
+| 7 | 7-8 | **The turn held:** web of 1913, then 1914 in the same view, and over it the ways of the men of 1914, short, in the same colour. Then the chain |
+| 8b, 9 | 14 | Fewer cards: hours, hours, cars, cars; the price smaller or in the last picture of the cars |
+| 10, 11 | 20 | **At his station, near, in true time (10 to 13 s):** he sets the wheel, straightens, looks up the line; the next car creeps up; he waits for it with the next wheel in his hands. "The men used to set the pace. Now the chain does." Then the clock opens: his way, scored over and over, into the night; the men fade, they do not vanish |
+
+---
+
 # The letter: script, seventh version (1 Jan 2027)
 
 Why: `critics/cut8-2027-01-01.md`. Only what changes. Words stay unless said here.
