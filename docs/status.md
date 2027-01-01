@@ -1,10 +1,11 @@
 # Status
 
-## NEWEST (2027-01-01, evening): ninth cut on the page and in showpiece. Read this first
+## NEWEST (2027-01-01, evening): eleventh cut on the page and in showpiece. Read this first
 
+- **Eleventh cut** b91511ae/0f8fbc11, film `build/clips/cut11_b91511ae/story.mp4`, 139.7 s: **liked and clearer 4 of 4 against the ninth** (2 clearly, 2 slightly); Fable: not ready, the middle (`showpiece/critics/cut11-2027-01-01.md`). On the page 5210: no errors, 0 s stood. Merged, not pushed. Red: `solid` (7 entries, no overlap in depth among the cars; 2 new, in `price`). Long tests not run since cut 7.
+- **Now waiting for Dennis's own eyes and ears.** Next, if he wants more: fewer number cards, 1914 from above brighter, the near side view of the wheel back.
 - **Ninth cut** ff767e2e, film `build/clips/cut9_ff767e2e/story.mp4`, 135.5 s: liked better than the eighth 4 of 4 (slightly), clearer 3 of 4; Fable: frame and ending ready, the middle not (`showpiece/critics/cut9-2027-01-01.md`). On the page 5210: no errors, 0 s stood. Merged, not pushed. Red: `solid` (6 places: 4 no collision, 2 known).
 - **Tenth cut** 11c0e098 (branch stage-station, worktree stage-story), film `build/clips/cut10_11c0e098/`, 134.9 s: **a draw with the ninth, 2 to 2** (`showpiece/critics/cut10-2027-01-01.md`). Not on the page, not merged. Live run 0 s stood; `solid` 5 entries red (ninth: 6).
-- **Eleventh cut being built** after script 9: branch stage-frame from 11c0e098, worktree stage-story, one builder, D680s. Then blind against the ninth; only if clearly liked: page, merge. **Then wait for Dennis's own eyes and ears.**
 - Earlier today: cut 7 (draw with 6), cut 8 (4 of 4 against 7); verdicts in `showpiece/critics/`. Long tests after the merge of cut 7: 571 of 590; of the 19 red, 10 are as red before the merge, 9 in files known as red.
 
 **Open for Dennis:** does it run smoothly; which music; later: repair the chassis model or leave it (D565).
