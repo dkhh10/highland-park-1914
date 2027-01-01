@@ -18,8 +18,8 @@ const ABOVE = [240.0, 7.2, -116.5, 240.9, 0.3, -127, 54] as const;
 const OVER = [242.0, 5.2, -129.3, 246.3, 0.6, -131.8, 46] as const, STAYS = [242.1, 5.5, -130.1, 246.2, 0.4, -131.7, 42] as const;
 
 /** So long a held picture hides the plant's time that is passed over (s); at a hard cut only a moment. */
-const HID = 0.25, CUT = 0.1;
-const passed = (on: number, hid = HID): Pace[] => stretches([[hid, on]], 0, 0.05);
+const HID = 0.25, CUT = 0.1, /** And at one into the other year, where the picture before cannot go on over it: one or two pictures. */ LEAP = 0.04;
+const passed = (on: number, hid = HID): Pace[] => stretches([[hid, on]], 0, hid / 2);
 /** Seconds of the plant that are to be passed over: the scenes of this year before end somewhere: `to` is where the next begins. */
 const upTo = (to: number, ...before: readonly Scene[]): number => to - clocksOf(before).at(-1)!.at(before.at(-1)!.seconds).plant;
 
@@ -56,59 +56,54 @@ const walk: Scene = {
 };
 /** For so long it goes on at the pace of life (s); from here on time runs fast, and no longer on beats. */
 const SLOW = 4.2;
-/** Row 4 (D601). Without a cut the eye goes up behind him and comes to rest; he goes on alone down the aisle and draws his line; then minutes pass, and the ways of all others join his. The small clock says that time runs. Then it runs as in life again, and the men walk and work among all their lines; at last they go, and for a second the lines stand alone. */
+/** Row 4 (D601). Without a cut the eye goes up behind him and comes to rest; he goes on alone down the aisle and draws his line; then minutes pass, and the ways of all others join his. The small clock says that time runs. Then it runs as in life again, and the men walk and work among all their lines. They do not go any more: the next row goes on in this picture (D650). */
 const tangle: Scene = {
-  id: "tangle", year: "1913", seconds: 10.3, wide: true, clock: true,
-  plant: { pace: stretches([SLOW, [3.4, 212.2], 2.7], 0, 0.8) },
-  camera: [[0, 240.95, 2.8, -111.3, 240.8, 0.9, -116.2, 50], [3.8, ...ABOVE], [10.3, ...ABOVE]],
-  lines: { bold: 2.2, show: [-1, 1], others: [1.7, 1.4], dusk: 0.45 }, empty: { at: 9.1, over: 0.35 },
+  id: "tangle", year: "1913", seconds: 9.1, wide: true, clock: true,
+  plant: { pace: stretches([SLOW, [3.4, 214.7], 1.5], 0, 0.8) },
+  camera: [[0, 240.95, 2.8, -111.3, 240.8, 0.9, -116.2, 50], [3.8, ...ABOVE], [9.1, ...ABOVE]],
+  lines: { bold: 2.2, show: [-1, 1], others: [1.7, 1.4], dusk: 0.45 }, empty: { at: 1e6, over: 0.35 },
 };
-/** Row 5 (D602, D533). The door by which finished cars leave, in 1913: this wall, this door and these moments are the simulation's, at the pace of life. The eye stands in an empty stand opposite. Nothing is helped along, no clock runs and nothing is written. */
-const DOOR = [[0, 242.6, 1.6, -188.5, 250.5, 1.2, -188.3, 45], [11, 243.0, 1.6, -188.4, 250.5, 1.2, -187.5, 44]] as const;
-const door: Scene = { id: "door", year: "1913", seconds: 8, plant: { pace: [[0, 1]] }, camera: DOOR, lines: { show: [1e6, 1], dusk: 0 } };
+/** Row 5 (D650). "Too slow" in one picture, without a cut and without a new place: at the pace of life the eye comes down out of the web and in among the cars, which stand half finished on both sides as far as one sees, and between them the men walk on their lines. The roof is open there; the eye stays over the heads of the columns. */
+const late: Scene = { id: "late", year: "1913", seconds: 7.7, wide: true, plant: { pace: [[0, 1]] }, camera: [[0, ...ABOVE], [5.2, 240.3, 5.4, -128.6, 241.8, 0.3, -137, 49], [10, 240.4, 5.2, -132.4, 242, 0.3, -140.4, 48]], lines: { bold: 2.2, show: [-1, 1], others: [-1, 1], dusk: 0.3 }, light: [[0, 1], [5, 1.35]] };
 /** Row 6. The rope (aside.ts, id "rope"): a staged picture like the table and the gate: first the turning drum, over which the question is asked; then a cut, past the leg of the windlass, to the car that comes up (D546). If it is not there: the hall without men and with all their ways, over which the question was asked before. */
 const rope: Scene = {
   id: "rope", aside: "rope", pieces: [[0, 0], [2.4, 5]], year: "1913", seconds: 8.6, wide: true, plant: { pace: [[0, 0]] }, camera: [[0, ...ABOVE]], fill: { at: 1e6, over: 1 },
   lines: { bold: 1.6, show: [-1, 0.5], others: [-1, 0.5], dusk: 1 },
 };
-/** Row 7 (D611). The turn is two cuts in one view. From the rope to the bright floor with the lines of 1913, from the eye of row 4, at once. This is the floor that is kept for row 8b. */
-const floor: Scene = { id: "floor", year: "1913", seconds: 1.5, wide: true, keep: true, plant: { pace: [[0, 0]] }, camera: [[0, ...ABOVE]], fill: { at: 1e6, over: 1 }, light: [[0, 1.1]], lines: { bold: 2.2, show: [-1, 0.5], others: [-1, 0.5], dusk: 0 } };
+/** Row 7 (D611). The turn is two cuts in one view. From the rope to the bright floor with the lines of 1913, from the eye of row 4, at once. */
+const floor: Scene = { id: "floor", year: "1913", seconds: 1.2, wide: true, plant: { pace: [[0, 0]] }, camera: [[0, ...ABOVE]], fill: { at: 1e6, over: 1 }, light: [[0, 1.1]], lines: { bold: 2.2, show: [-1, 0.5], others: [-1, 0.5], dusk: 0 } };
 /** Then, from one picture to the next, 1914 stands where the lines were, at rest: men, cars and chains as they are at that second. Nothing goes dark and nobody is seen through anybody. */
 const FIRST14 = 823.4;
-const rest: Scene = { id: "rest", year: "1914", seconds: 1.6, wide: true, plant: { from: FIRST14, pace: [[0, 0]] }, camera: [[0, ...ABOVE]], light: [[0, 1.2]], lines: { show: [1e6, 1], dusk: 0 }, words: [{ at: 0, big: "1914", small: "", secs: 2.6 }] };
+const rest: Scene = { id: "rest", year: "1914", seconds: 2.4, wide: true, plant: { from: FIRST14, pace: [[0, 0]] }, camera: [[0, ...ABOVE]], light: [[0, 1.2]], lines: { show: [1e6, 1], dusk: 0 }, words: [{ at: 0, big: "1914", small: "", secs: 3.3 }] };
 /** When the chains take hold (s into the scene): from rest to their pace at a stroke, and never faster than they go (D604). */
-const JOLT = 0.7, REST: Pace[] = [[0, 0], [JOLT, 0], [JOLT + 0.04, 1]];
+const JOLT = 0.4, REST: Pace[] = [[0, 0], [JOLT, 0], [JOLT + 0.04, 1]];
 /** The blow of the jolt goes through the floor and the eye: a third of a degree, gone in a third of a second. A choice of the picture. */
 const blow = (s: number): number => (s < 0 ? 0 : 0.006 * Math.exp(-s / 0.11) * Math.sin(s * 2 * Math.PI * 8));
-/** Then near, and still at rest (D612): a car from behind, its axle and both its wheels; between the rails the chain in its wooden trough, and the dog that sits on it and pushes the axle. On the jolt all of it starts, in this picture, past the joints and bolts of the trough, which stand: so its true pace, 72 inches a minute, is seen and what it is for. */
-export const CHAIN = [247.5, 0.8, -135.5, 247.86, 0.47, -136.6, 47] as const;
-const jolt: Scene = { id: "jolt", year: "1914", seconds: 3.5, plant: { pace: REST }, jolt: JOLT, camera: (s) => { const at = towards(CHAIN.slice(0, 3), CHAIN.slice(3, 6)); at[4] -= blow(s - JOLT); return { at, fov: CHAIN[6] }; }, light: [[0, 1.3]], lines: { record: FIRST14 + 0.05, show: [1e6, 1], dusk: 0 } };
-/** Row 8 begins near (D548): the wheel he waits with, his hand on it, and the end of the axle, which comes to them at the pace of the chain, 72 inches a minute: seen from two metres and more that is a standing car. Half a metre of the world is in the picture; the eye is locked. */
-export const COMES = { secs: 2, eye: [0, 246.1, 0.95, -131.15, 247.1, 0.7, -131.74, 16] } as const;
-/** Row 8 (D569). Then, at the same moment, from the side of the axle, over the rail of the line, which stands: he with the wheel before us, the car closes on him from the left until its axle is before the wheel, and he sets it on. One locked picture, at the pace of life. */
+/** Then near, and still at rest (D651): the chain in its wooden trough, a hand's breadth of it. On the jolt its rollers start past the grain and the bolts of the trough, which stand: so its true pace, 72 inches a minute, is seen. And the eye goes slowly along with it and looks up: to the dog that sits on the chain, the axle it pushes, the car. */
+export const CHAIN: readonly Mark[] = [[0, 247.6, 0.7, -135.36, 247.83, 0.42, -135.71, 32], [0.9, 247.6, 0.7, -135.38, 247.83, 0.42, -135.75, 32], [3.9, 247.5, 0.86, -135.62, 247.86, 0.56, -136.72, 50]];
+const jolt: Scene = { id: "jolt", year: "1914", seconds: 3.9, plant: { pace: REST }, jolt: JOLT, camera: (s) => { const v = along(CHAIN, s), at = towards(v.slice(0, 3), v.slice(3, 6)); at[4] -= blow(s - JOLT); return { at, fov: v[6] }; }, light: [[0, 1.3]] };
+/** Row 8 (D569, D651). From the side of the axle, over the rail of the line, which stands: he with the wheel before us, the car closes on him from the left until its axle is before the wheel, and he sets it on. One locked picture, at the pace of life. */
 export const AXLE = [248, 1.6, -133.7, 246.9, 0.92, -131.6, 40] as const;
-/** Seconds of the plant: the near picture begins; the wheel is on. The time before, in which he only stands, is passed over in the cut from the chain: so he bends a second after the cut to him and does not look like a picture that hangs (D569). */
-const NEAR8 = 830.95, DONE = 838.3;
-const stands: Scene = { id: "stands", year: "1914", seconds: CUT + DONE - NEAR8, unseen: CUT, dissolve: 0.02, first: COMES, plant: { pace: passed(NEAR8 - (FIRST14 + new Clock(0, REST).at(jolt.seconds).plant), CUT) }, camera: [[0, ...AXLE]], lines: { show: [1e6, 1], dusk: 0 } };
-/** Row 8b. Both years in one picture (D476, D545): the empty floor of 1913 as it was kept at the end of row 4 and the floor of 1914 from the same eye. The ways of the men grow on both, by one rule; they stand for ways walked and for nothing else. The two figures are history and not the model's: the work of all men on one chassis (D564), each on its word, and under each what it is. A cut ends it: before D605 1914 opened over the whole window, empty, and its men and cars were there from one picture to the next. */
-const both: Scene = {
-  id: "both", year: "1914", seconds: 6.7, wide: true, low: true, dissolve: 0.02, plant: { pace: stretches([0.1, [3.7, 213]]) }, camera: [[0, ...ABOVE]], light: [[0, 1.35]],
-  lines: { bold: 3.2, show: [-1, 0.5], others: [-1, 0.5], dusk: 0 }, fill: { at: 1e6, over: 1 },
-  beside: { grow: [0.2, 3.2], span: 0, same: { at: 0.9, text: "work per chassis, all men added together" }, says: [{ at: 0.7, text: "12\u00bd hours", under: "August 1913" }, { at: 2.9, text: "1\u00bd hours", under: "April 1914" }], open: { at: 1e6, over: 1 } },
-};
-/** Row 9 (D605, D549). A hard cut, and 1914 is there with everybody in it: the eye is on its way already, through the open roof along the three lines, against the run of the cars, so that car after car comes from under us and the rows go to the horizon. The dark aisle stays at the left, and there the figures stand, so that no man has to be looked for behind them. At the pace of life all the way, for nothing here may say how fast it goes (D534). */
-export const RISE: readonly Mark[] = [[-3, 240.7, 7.2, -119.5, 241.9, 0.4, -130.5, 52], [10.6, 241.0, 7.3, -96, 242.2, 0.4, -107.2, 50], [15.2, 241.0, 7.35, -88, 242.2, 0.4, -99, 50]];
-const wide: Scene = { id: "wide", year: "1914", seconds: 10.6, dissolve: 0.02, plant: { pace: [[0, 1]] }, camera: RISE, even: true, light: [[0, 1.35]], lines: { show: [1e6, 1], dusk: 0 }, words: [ // history, as it is said (D564, D570)
-  { at: 0.05, big: "168,220|248,307", small: "cars a year", secs: 6.85, as: "figures", come: [0, 2.4], under: ["1912\u201313", "1913\u201314"], also: [5.0, "with about as many men"] },
-  { at: 6.9, big: "$550|$490", small: "touring car, list price", secs: 3.65, as: "figures", come: [0, 0.15], under: ["August 1913", "August 1914"] },
-] };
+/** Seconds of the plant: the picture begins as he bends; the wheel is on. The time before, in which he only stands, is passed over in the cut from the chain. */
+const BENDS = 833.1, DONE = 838.3;
+const stands: Scene = { id: "stands", year: "1914", seconds: CUT + DONE - BENDS, unseen: CUT, dissolve: 0.02, plant: { pace: passed(upTo(BENDS, rest, jolt), CUT) }, camera: [[0, ...AXLE]] };
+/** Rows 8b and 9 (D652). The figures, each alone, large, in the middle of a whole picture full of life, at the pace of life, each year's over its own year as far as it can be (1912\u201313 over the autumn of 1913). They are history and not the model's (D564): the work of all men on one chassis, cars a year, the list price. What is seen is a moment of the plant and not that figure; one car goes out of the door for each, so that no pace is shown (D533). First the crowded floor of 1913 and the line of 1914, from the same place at the windows, the eye going slowly along. */
+const ALONG = (z: number, secs: number): readonly Mark[] => [[-2, 246.3, 2.75, z + 1, 244.7, 2.35, z - 13, 48], [secs + 2, 246.3, 2.75, z - 1.5, 244.7, 2.35, z - 15.5, 48]];
+const then13: Scene = { id: "then13", year: "1913", seconds: 3.2, plant: { pace: [[0, 1]] }, camera: ALONG(-130, 3.2), even: true, light: [[0, 1.4]], words: [{ at: 0, big: "12\u00bd|hours", small: "work per chassis, all men added together", secs: 9, as: "figure", under: ["August 1913"] }] };
+const now14: Scene = { id: "now14", year: "1914", seconds: 3.4, plant: { pace: [[0, 1]] }, camera: ALONG(-109, 3.4), even: true, light: [[0, 1.4]], words: [{ at: 0, big: "1\u00bd|hours", small: "work per chassis, all men added together", secs: 9, as: "figure", under: ["April 1914"] }] };
+/** Then the door by which finished cars leave, from the yard: one of 1913, pushed; one of 1914, driven; and another for the price. */
+const YARD = [261, 1.7, -182.2, 250.5, 2.6, -187.3, 42] as const;
+const OUT13 = 1457.9, OUT14 = 874.9;
+const out13: Scene = { id: "out13", year: "1913", seconds: 3.2, unseen: LEAP, dissolve: 0.02, plant: { pace: passed(upTo(OUT13, table, hands, carry, walk, tangle, late, rope, floor, then13), LEAP) }, camera: [[0, ...YARD]], words: [{ at: LEAP + 0.02, big: "168,220", small: "cars a year", secs: 9, as: "figure", under: ["1912\u201313"] }] };
+const out14: Scene = { id: "out14", year: "1914", seconds: 4.6, unseen: LEAP, dissolve: 0.02, plant: { pace: passed(upTo(OUT14, rest, jolt, stands, now14), LEAP) }, camera: [[0, ...YARD]], words: [{ at: LEAP + 0.02, big: "248,307", small: "cars a year", secs: 9, as: "figure", under: ["1913\u201314"], also: [2.6, "with about as many men"] }] };
+const price: Scene = { id: "price", year: "1914", seconds: 4.1, plant: { pace: [[0, 1]] }, camera: [[0, ...YARD]], words: [{ at: 0, big: "$550", small: "touring car, list price", secs: 9, as: "figure", under: ["August 1913"] }, { at: 1.9, big: "$490", small: "touring car, list price", secs: 9, as: "figure", under: ["August 1914"] }] };
 /** Row 10. The gate (aside.ts), right after the figures. Behind it the plant goes on to the moment at which he is seen next, so that nothing of the way there shows after the cut. */
 export const DAYEYE = [246.6, 4.6, -135.8, 246.3, 0.9, -129.8, 42] as const;
 const ASKED = 1078.5;
-const gate: Scene = { id: "gate", aside: "gate", year: "1914", seconds: 12.9, plant: { pace: stretches([0.1, [12.3, upTo(ASKED, rest, jolt, stands, both, wide) - 0.6]]) }, camera: [[0, ...DAYEYE]], dark: { at: -1, over: 0.5 } };
+const gate: Scene = { id: "gate", aside: "gate", year: "1914", seconds: 12.9, plant: { pace: stretches([0.1, [12.3, upTo(ASKED, rest, jolt, stands, now14, out14, price) - 0.6]]) }, camera: [[0, ...DAYEYE]], dark: { at: -1, over: 0.5 } };
 /** Row 11 (D590 to D594). Out of the ten thousand one: near, in the first minutes of his shift, with the first wheel in his hands; he looks down at it, and the question is asked over his face (D614: the eye of the third cut, nearer). */
 const FACE = [247.5, 1.44, -130.9, 246.5, 1.58, -132.3, 23.5] as const;
-const before11 = (...more: readonly Scene[]): readonly Scene[] => [rest, jolt, stands, both, wide, gate, ...more];
+const before11 = (...more: readonly Scene[]): readonly Scene[] => [rest, jolt, stands, now14, out14, price, gate, ...more];
 const caught: Scene = { id: "caught", year: "1914", seconds: 3, plant: { pace: [[0, 1]] }, camera: [[0, ...FACE]], low: true, hour: () => hourOf(ASKED) };
 /** Row 11, the day (D640). One locked eye above the men's heads, up the line: he, his few feet of floor, the cars that come. First a moment at the pace of life; then photographs, thirty in a second, in which the line goes on evenly and the hours leap: some run on in the same minutes, then the next ones are taken one or more cars later, where the men stand as nearly as can be as in the one before (day.ts; tools/stage_stream.ts). Nobody's pose, time or order is changed. While the wife speaks he is at his wheels. */
 const SHOWN: readonly number[] = stream.flows, SCORED: readonly number[] = stream.scored;
@@ -134,16 +129,13 @@ const cold: Scene = {
 };
 /** Row 13. In the dark the eye goes to where he stood, one step behind him, for from here the visitor walks. */
 const source: Scene = { id: "source", year: "1914", seconds: 4.3, plant: { pace: [[0, 1]] }, camera: [[0, 245.5, 1.66, -132.6, 247.4, 0.9, -130.6, 58]], dark: { at: -1, over: 0.5 }, words: [{ at: 0.2, big: "", small: "From a letter to Henry Ford by the wife of a final assembler, 23 January 1914. The Henry Ford.", secs: 4, as: "credit" }] };
-export const SCENES: readonly Scene[] = [table, hands, carry, walk, tangle, door, rope, floor, rest, jolt, stands, both, wide, gate, caught, ...day, cold, source];
+export const SCENES: readonly Scene[] = [table, hands, carry, walk, tangle, late, rope, floor, rest, jolt, stands, then13, now14, out13, out14, price, gate, caught, ...day, cold, source];
 const no = (id: string): number => SCENES.findIndex((q) => q.id === id);
-/** The last scene that is moved on fixed beats: until the finished car is out of the door. */
-export const LAST = no("door");
-/** Up to there everybody is moved on fixed beats, on every machine the same: which finished car comes to the door, and when, hung on how many pictures a second were made (at 30 another than at 60). What passes unseen or fast goes in longer steps, or the picture stood for half a second. */
+/** The last scene that is moved on fixed beats: the web and the way down into it. */
+export const LAST = no("late");
+/** Up to there everybody is moved on fixed beats, on every machine the same. What passes unseen or fast goes in longer steps, or the picture stood for half a second. */
 export const BEATS: readonly Stretch[] = ((c) => {
   const out: Stretch[] = []; for (let i = 0; i <= LAST; i++) for (let s = 0; s < SCENES[i].seconds; s += 0.05) { const fast = c[i].at(s).rate > 3, l = out[out.length - 1]; if (!l || (l.step > 0.1) !== fast) { const from = +c[i].at(s).plant.toFixed(2); if (l) l.to = from; out.push({ from, to: Infinity, ...(fast ? { step: 0.5, state: 0.5 } : { step: 1 / 30, state: 0.1 }) }); } }
   out[out.length - 1].to = c[LAST].at(SCENES[LAST].seconds).plant; return out;
 })(clocksOf(SCENES));
 
-/** The ways are taken down for the same length of the plant's time in both years: in 1913 from when he walks off until the hall empties, in 1914 for as long. */
-export const SPAN = ((c) => c[no("tangle")].at(tangle.empty!.at).plant - walk.lines!.record!)(clocksOf(SCENES));
-both.beside!.span = SPAN;

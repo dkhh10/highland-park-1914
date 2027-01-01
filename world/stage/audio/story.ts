@@ -47,6 +47,8 @@ const ROPE: readonly Cue[] = ([[0.3, "squeak", 80, 0.2], [0.9, "knock", 82, 0.6]
 /** His day in photographs (D620): in which the line comes to where he sets a wheel on its axle, twice for every car, that is heard; louder towards the night. Seconds of the line after the first photograph (the first car's wheels, 1085.75 and 1107 s of the plant). */
 const wheels = (from: number, till: number, loud: number, more: number): readonly Cue[] => { const out: Cue[] = [], q = (s: number, w: number): number => Math.floor((line(s) - (w - DAY.from)) / CAR); for (let s = from + DAY.each; s < till; s += DAY.each) for (const w of [1085.75, 1107]) if (q(s, w) > q(s - DAY.each, w)) out.push({ at: s - from + 0.01, shot: "wheel", level: loud + (more * (s - from)) / (till - from), who: (s * 0.37 + (w > 1100 ? 0.5 : 0)) % 1 }); return out; };
 const WHEELS = wheels(0, DAY.flows, 80, 5), SCORED = wheels(DAY.flows, DAY.flows + DAY.scored, 84, 0);
+/** So quiet that it is not there. */
+const NONE = -80, YARD: Mix = { bed: [[0, -14]], ...NOW, rooms: { yard: [[0, 0]], wind: [[0, -8]] }, chain: -4, wet: 0.3 };
 /** The two years in one picture, time running fast. */
 const BOTH: Mix = { bed: [[0, -8]], ...NOW, chain: -1, wet: 0.25 };
 export const MIX: Record<string, Mix> = {
@@ -59,9 +61,9 @@ export const MIX: Record<string, Mix> = {
   motor: { ...THEN, floor: [[0, 6]] },
   walk: { ...THEN, hands: 0, feet: 18 },
   /** The ways of all others come, and with them their feet, at the pace of life, more and more until they are one murmur. */
-  tangle: { ...THEN, bed: [[0, 0], [0.86, 6], [0.93, -16]], feet: 15, many: { from: 0.22, level: 9 } },
-  /** The door of 1913: yard and wind, and the motor of the car that goes out. */
-  door: { bed: [[0, -7]], motor: [[0, 6]], rooms: { yard: [[0, 2]], wind: [[0, -6]] } },
+  tangle: { ...THEN, bed: [[0, 0], [0.86, 6]], feet: 15, many: { from: 0.22, level: 9 } },
+  /** Down in among them: the murmur of feet goes on and makes room for the voice; nothing breaks off before the cut (D650). */
+  late: { ...THEN, bed: [[0, 6], [0.25, 0], [1, 0]], many: { from: 0, level: 6 } },
   /** The light goes, nobody is there: the still air of the hall, before the turn. */
   floor: { bed: GONE, rooms: { air: still } },
   /** The rope (S001 p. 136): it creaks, wood knocks, one windlass turns, by hand and so without a beat. */
@@ -72,9 +74,11 @@ export const MIX: Record<string, Mix> = {
   jolt: { bed: [[0, -8]], talk: -20, hum: 0, floor: [[0, -14]], rooms: { air: still }, chain: 0, wet: 0.5, cues: JOLT },
   /** Him again: tick and music lead, the hall of 1914 steps back behind them until the music is cut. */
   stands: { bed: [[0, -8]], ...NOW, floor: [[0, -12]], hands: 5, feet: 0, chain: 0, wet: 0.25 },
-  split: BOTH, both: BOTH,
-  /** The higher the eye, the more of the hall. */
-  wide: { bed: [[0, -8], [0.4, -6], [1, -4]], ...NOW, floor: [[0, -12], [0.7, -10]], chain: -1, wet: 0.3 },
+  split: BOTH,
+  /** The figures (D652): music and its beat go on through the pictures of both years; the tick of the chain itself is heard only over 1914. */
+  then13: { ...THEN, bed: [[0, -6]], talk: 0, chain: NONE, wet: 0 }, now14: { bed: [[0, -6]], ...NOW, floor: [[0, -11]], chain: -1, wet: 0.3 },
+  /** The yard before the door, and the motor of the car that is driven out. */
+  out13: { bed: [[0, -14]], rooms: { yard: [[0, 0]], wind: [[0, -8]] }, chain: NONE, wet: 0 }, out14: { ...YARD, motor: [[0, 4]] }, price: { ...YARD, motor: [[0, 4]] },
   /** After the gate: only the tick, dry and near, and his hands. */
   caught: { bed: [[0, -9]], talk: -30, hum: -8, floor: [[0, -16]], rooms: { air: [[0, 3]] }, hands: 4, chain: 3, wet: 0.04 },
   /** His day (D594): the same from beginning to end, the tick on its own beat; the hall behind it goes down as the light does, and what is left is the tick, his hands and the wheel on its axle. In the photographs of it the sound of the wheel is set by the picture. */
