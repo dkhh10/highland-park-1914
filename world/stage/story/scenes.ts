@@ -3,6 +3,7 @@
 import { along, stretches, towards, Clock, type Mark, type Pace, type Scene } from "./scene";
 import type { Stretch } from "../core/beat";
 import { clocksOf } from "./story";
+import stream from "./stream.json";
 
 /** One man for both years: his number in the plant of 1913 and in that of 1914, and whose looks (number and year) he has, chosen so that he is known again from the ceiling: light shirt, light braces, dark trousers, cap. Both numbers put wheels on, within three metres of the same spot. That they are one man is told, not known. */
 export const HERO = { "1913": "w38", "1914": "w66", looks: [157, "1914"] } as const;
@@ -107,24 +108,25 @@ const before11 = (...more: readonly Scene[]): readonly Scene[] => [rest, jolt, s
 export const SHIFT = { from: 1077, starts: 15.5, ends: 23 + 40 / 60 } as const;
 export const hourOf = (plant: number): number => SHIFT.starts + (plant - SHIFT.from) / 3600;
 const caught: Scene = { id: "caught", year: "1914", seconds: 3, plant: { pace: [[0, 1]] }, camera: [[0, ...FACE]], low: true, hour: () => hourOf(ASKED) };
-/** Row 11, the day (D613). One locked eye up the line: he, his few feet of floor, the next car. First time is made to run before our eyes, in one take, nothing left out: three cars come to him, two of them go by, and at the third it is back at the pace of life as he takes its wheel up. Men are shown as they are at that second, sharp, and the cars glide (`even`). Seconds of the plant at which it is back; how long life goes at both ends; the steps, seconds and how many times as fast as life (the last follows from the rest). */
-export const RUN = { back: 1335.9, before: 0.25, after: 1.5, steps: [[0.6, 25], [3.75, 60]], turn: 0.3 } as const;
-const run: Scene = ((): Scene => {
-  const { back, before, after, steps, turn } = RUN, from = clocksOf(before11(caught)).at(-1)!.at(caught.seconds).plant, pace: Pace[] = [[0, 1], [before, 1]]; let s = before, was = 1, sum = 0;
-  steps.forEach(([secs, rate], i) => { const last = i === steps.length - 1, r = last ? (back - from - before - sum - (turn * (was + 1)) / 2) / secs : rate; pace.push([s + turn, r], [s + secs, r]); sum += (turn * (was + r)) / 2 + (secs - turn) * r; s += secs; was = r; });
-  pace.push([s + turn, 1]); const c = new Clock(from, pace); return { id: "day1", year: "1914", seconds: s + turn + after, even: true, clock: true, hour: (t) => hourOf(c.at(t).plant), plant: { pace }, camera: [[0, ...DAYEYE]], low: true };
-})();
-/** In this picture after it her sentence begins. */
-const SAID = 6;
-/** Then pictures of the plant from the whole shift, each at the hour at which it is so in the simulation: at every one he sets a front wheel on, at the same place, but for one, at dusk, in which he stands and waits as the lamps are lit: he waits two thirds of his time (D565). In every picture time goes as in life; what lies between two is left out, as the note behind "?" says: clean cuts. The clock and the light run through all of them without a stop, right in each at the moment that counts, and the hours are chosen so that the clock goes round in one even sweep.
- *  The second of the plant to which a picture runs from the moment that counts (the wheel is on its axle), its length, and how long it goes on after that moment (s). The short ones end before that moment, in the middle of the lift: so in each he heaves up another wheel. */
-export const DAY: readonly (readonly [on: number, seconds: number, after: number])[] = [
-  [3461.75, 1.9, 0.8], [7335.75, 1.65, 0.6], [9904, 1.7, 0.95], [14086.2, 1.35, 0.1], [16834.8, 1.15, 0], [19210.2, 1, -0.1], [21336.2, 0.85, -0.2], [22961.8, 0.7, -0.25], [24459.8, 0.6, -0.3], [25710.8, 0.5, -0.35], [26584.8, 0.42, -0.38], [30085.8, 1.9, 0.12],
-];
-/** Hour by the clock at second s of the pictures after the run. */
-const RUNS = ((): readonly (readonly [number, number])[] => { let s = 0; const K: [number, number][] = [[0, run.hour!(run.seconds)]]; for (const [on, seconds, after] of DAY) { K.push([s + seconds - after, hourOf(on)]); s += seconds; } K.push([s, SHIFT.ends]); return K; })();
-export const dayHour = (s: number): number => along(RUNS, s)[0];
-const day: Scene[] = [run]; { let from = 0; DAY.forEach(([on, seconds, after], i) => { const at = from; from += seconds; day.push({ id: `day${i + 2}`, year: "1914", seconds, unseen: CUT, dissolve: 0.02, clock: true, hour: (s) => dayHour(at + s), plant: { pace: passed(upTo(on + after - seconds + CUT, ...before11(caught, ...day)), CUT) }, camera: [[0, ...DAYEYE]], low: true, words: i === SAID ? [{ at: 0, big: "", small: "\u201cThe chain system you have is a slave driver!\u201d", secs: 3.3, as: "quote", place: "right" }] : undefined }); }); }
+/** Row 11, the day (D620). One locked eye up the line: he, his few feet of floor, the cars that come. First a moment at the pace of life; then photographs, `each` seconds long, in which the line goes on by the same bit every time. The first `open` of them leave no car out; then each is taken one or more cars later, at the same place of the line, so that the cars go by in one even movement while the hours leap. Which cars: tools/stage_stream.ts, chosen so that the men stand as nearly as can be as in the picture before; nobody's pose, time or order is changed, and his waiting has its true share. At the end the pace of life again, as he sets on one of the last wheels of the shift. */
+export const STREAM = {
+  each: 0.1, pictures: 166, open: 30, /** The line brings the next car to the same place in so many seconds (3.81 m at 6 ft a minute). */ round: 125,
+  from: ASKED + 3 + 0.9, to: 30458.1, /** Rounds of the line that are to be seen; photographs in which it gathers speed. */ turns: 6, gathers: 14,
+  /** Farthest a photograph lies from the even sweep of the clock, and most cars between two (rounds). */ loose: 3, most: 5,
+  /** Seconds of the line from the first photograph to each. */
+  steps(): number[] { const { pictures: n, gathers: g, turns, round, from, to } = STREAM, all = turns * round + ((((to - from) % round) + round) % round), w = Array.from({ length: n }, (_, k) => (k === 0 ? 0 : Math.min(1, 0.12 + (0.88 * k) / g))), sum = w.reduce((a, b) => a + b, 0); let on = 0; return w.map((x) => (on += (x * all) / sum)); },
+  /** Share of the shift that has been leapt over at photograph k: it gathers speed, and then does not slacken. */
+  leapt(k: number): number { const { pictures: n, open } = STREAM, E = 16, x = Math.max(0, k - open), all = n - 1 - open - E / 2; return x < E ? (x * x) / (2 * E) / all : (x - E / 2) / all; },
+} as const;
+const SHOWN: readonly number[] = stream, LASTS = 1.9, SAYS = 11.5;
+const begins: Scene = { id: "day1", year: "1914", seconds: 0.9, clock: true, hour: (s) => hourOf(STREAM.from - 0.9 + s), plant: { pace: [[0, 1]] }, camera: [[0, ...DAYEYE]], low: true };
+const flows: Scene = {
+  id: "day2", year: "1914", seconds: SHOWN.length * STREAM.each, clock: true, plant: { pace: [], shots: { each: STREAM.each, at: SHOWN } }, camera: [[0, ...DAYEYE]], low: true,
+  hour: (s) => { const u = Math.max(0, Math.min(SHOWN.length - 1, s / STREAM.each)), k = Math.min(SHOWN.length - 2, Math.floor(u)); return hourOf(SHOWN[k] + (SHOWN[k + 1] - SHOWN[k]) * (u - k)); },
+  words: [{ at: SAYS, big: "", small: "\u201cThe chain system you have is a slave driver!\u201d", secs: 3.3, as: "quote", place: "right" }],
+};
+const ends: Scene = { id: "day3", year: "1914", seconds: LASTS, clock: true, hour: (s) => hourOf(SHOWN[SHOWN.length - 1] + s), plant: { pace: [[0, 1]] }, camera: [[0, ...DAYEYE]], low: true };
+const day: readonly Scene[] = [begins, flows, ends];
 /** Row 12. The table again (aside.ts), or the dark; then where her words are from. */
 const cold: Scene = {
   id: "cold", aside: "table_end", year: "1914", seconds: 10.2, plant: { pace: [[0, 0]] }, camera: [[0, ...DAYEYE]], dark: { at: -1, over: 0.5 },

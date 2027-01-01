@@ -6,7 +6,7 @@ import { overlay } from "../core/overlay";
 import { FINEST } from "../core/ride";
 import { Beats, type Stretch } from "../core/beat";
 import type { Takes } from "../core/reel";
-import { Clock, along, towards, type Pose, type Scene } from "./scene";
+import { Clock, Shots, along, towards, type Pose, type Scene } from "./scene";
 
 export interface StoryHand {
   /** Keeps the picture shown last; then the share of the new one; then done with it. */
@@ -60,7 +60,7 @@ const soft = (x: number) => { const q = Math.max(0, Math.min(1, x)); return q * 
 
 /** The clocks of all scenes: one that names no second of the plant goes on where the one before it ends; the room has a plant of its own. */
 export function clocksOf(scenes: readonly Scene[]): Clock[] {
-  let end = 0; return scenes.map((q) => { const c = new Clock(q.plant.from ?? end, q.plant.pace); if (!q.room) end = c.at(q.seconds).plant; return c; });
+  let end = 0; return scenes.map((q) => { const c = q.plant.shots ? new Shots(q.plant.shots.each, q.plant.shots.at) : new Clock(q.plant.from ?? end, q.plant.pace); if (!q.room) end = c.at(q.seconds).plant; return c; });
 }
 
 /** Does the scene before go on over the unseen beginning of this one (D523)? The picture used to stand still there for a quarter to half a second at every cut, which was seen as a hitch. Not where the floor before was empty, or another year. */
@@ -74,19 +74,22 @@ export function shownAt(scenes: readonly Scene[], clocks: readonly Clock[], i: n
 }
 /** Over a gap of so many ms no ways are taken down any more. */
 const LONG = 600_000;
+/** Before a photograph everybody goes in steps of SHORT for the last LEAD seconds of the plant, so that he stands in it as he would if nothing had been passed over; the photograph itself is two plates HAIR2 apart, for the page blends between two. */
+const LEAD = 8, SHORT = 0.5, HAIR2 = 0.02;
 /** What of a year's plant is to be filmed for the story (core/reel.ts), thirty plates for each of its seconds. As long as there are fixed beats every one of them is a step, and nothing else: the ways of the men stay as they were. */
 export function takesOf(scenes: readonly Scene[], year: Year, origin: number, beats: readonly Stretch[] | null): Takes {
   const C = clocksOf(scenes), FPS = 30, T: number[] = [], out = { t: [] as number[], rate: [] as number[], finest: [] as number[], seen: [] as number[], told: [] as number[] }; let sum = 0; for (const q of scenes) { T.push(sum); sum += q.seconds; }
-  const B = beats && new Beats(beats, origin), end = B ? B.end : -Infinity, shown: { p: number; rate: number; told: number; cut: boolean; long: boolean }[] = [];
+  const B = beats && new Beats(beats, origin), end = B ? B.end : -Infinity, shown: { p: number; rate: number; told: number; cut: boolean; long: boolean; photo?: boolean }[] = [];
   scenes.forEach((q, i) => {
-    if (q.year !== year || q.room) return; const u = lasts(scenes, i) ? q.unseen! : 0, S = [0, ...(u ? [u - 2 * HAIR, u] : []), q.seconds]; for (let k = 1; k < q.seconds * FPS; k++) S.push(k / FPS); S.sort((a, b) => a - b);
+    if (q.year !== year || q.room) return; const P = q.plant.shots; if (P) { P.at.forEach((p, k) => { for (const h of [0, HAIR2]) shown.push({ p: origin + (p + h) * 1000, rate: 1, told: T[i] + k * P.each, cut: h === 0, long: true, photo: true }); }); return; }
+    const u = lasts(scenes, i) ? q.unseen! : 0, S = [0, ...(u ? [u - 2 * HAIR, u] : []), q.seconds]; for (let k = 1; k < q.seconds * FPS; k++) S.push(k / FPS); S.sort((a, b) => a - b);
     for (const s of S) { const p = shownAt(scenes, C, i, s); shown.push({ p: origin + p.plant * 1000, rate: Math.max(0.02, p.rate), told: T[i] + s, cut: (u > 0 && s === u) || (!u && !!q.unseen && s > 0 && s <= q.unseen), long: !!q.hour }); }
   });
   const put = (t: number, rate: number, told: number, seen: boolean, long = false): void => { const n = out.t.length; if (n && t <= out.t[n - 1] + 0.05) { if (seen) out.seen[n - 1] = 1; return; } out.t.push(t); out.rate.push(rate); out.finest.push(Math.max(FINEST, rate * 0.02)); out.told.push(told); out.seen.push(seen ? 1 : long ? 2 : 0); };
   put(shown[0].p, shown[0].rate, shown[0].told, true);
   if (B) for (let t = B.after(shown[0].p, "step"), k = 0; ; t = B.after(t, "step")) { while (k < shown.length - 1 && shown[k].p < t) k++; const before = B.after(t, "step") - t; put(t, shown[k].rate, shown[k].told, !shown[k].cut || t > shown[k].p - before || t - (shown[k - 1]?.p ?? t) < before * 1.01); if (t >= end - 0.01) break; }
   // passed over: on the way there everybody goes in steps of half a second, seen by nobody
-  let was = Math.max(end, shown[0].p); for (const q of shown) { if (q.p <= was) continue; if (q.cut) for (let t = was + 2000, long = q.long && q.p - was > LONG; t < q.p - 50; t += 2000) put(t, 60, q.told, false, long); put(q.p, q.rate, q.told, true); was = q.p; }
+  let was = Math.max(end, shown[0].p); for (const q of shown) { if (q.p <= was) continue; if (q.cut && q.photo) { for (let t = was; ; ) { const left = q.p - t; t += left > LEAD * 1000 + 2000 ? 2000 : SHORT * 1000; if (t >= q.p - 50) break; put(t, t < q.p - LEAD * 1000 ? 60 : 4, q.told, false, true); } } else if (q.cut) for (let t = was + 2000, long = q.long && q.p - was > LONG; t < q.p - 50; t += 2000) put(t, 60, q.told, false, long); put(q.p, q.rate, q.told, true); was = q.p; }
   return { t: Float64Array.from(out.t), rate: Float32Array.from(out.rate), finest: Float32Array.from(out.finest), seen: Uint8Array.from(out.seen), told: Float32Array.from(out.told), beats: beats && { stretches: beats, origin } };
 }
 
@@ -138,7 +141,7 @@ export class Story {
     for (const q of this.scenes.slice(this.i + 1)) { if (q.year !== this.scene.year) break; if (q.jolt !== undefined) return wait + q.jolt; wait += q.seconds; } return undefined;
   }
 
-  start(at = 0): void { this.t = 0; this.own = false; overlay.window = 3600; overlay.shown = overlay.uDusk.value = 0; overlay.on = false; overlay.kept = overlay.till = null; overlay.cars = false; overlay.builders = true; this.two = false; this.last = this.hall = null; this.told = false; this.go(at); }
+  start(at = 0): void { this.t = 0; this.idle = null; this.own = false; overlay.window = 3600; overlay.shown = overlay.uDusk.value = 0; overlay.on = false; overlay.kept = overlay.till = null; overlay.cars = false; overlay.builders = true; this.two = false; this.last = this.hall = null; this.told = false; this.go(at); }
   stop(finished = false): void {
     if (!this.running) return;
     const inside = this.inRoom, shot = this.running ? this.scene.room : undefined; this.i = -1; Object.assign(overlay, { on: false, shown: 0, window: 600, cars: true, builders: false, kept: null, till: null, you: null }); if (this.two) this.hand.beside(null); this.two = false; overlay.uShown.value = overlay.uDusk.value = overlay.uOne.value = 0; overlay.uBold.value = overlay.uLight.value = 1;
@@ -211,12 +214,17 @@ export class Story {
     const e = this.last?.at, m = f.men[0]; if (!this.running || !this.gone || !e || !m || e[4] > -0.05) return null;
     const far = (e[1] + DEEP) / Math.tan(-e[4]); return { id: "w9999", x: e[0] - Math.sin(e[3]) * far, y: -DEEP, z: e[2] - Math.cos(e[3]) * far, heading: 0, speed: 0, action: "wait", reach: "waist", op: null, progress: -1, target: null, carrying: null };
   }
+  private photo = -1; private still_ = 0; /** The picture made now is the first of another photograph (D620). */ turns = false;
+  /** Those who wait do it on a clock of their own once there are photographs: how a man waits is no fact of the simulation (men/waits.ts), and by the plant's clock he would stand otherwise in every one of them (ms, added to the story's). */
+  private idle: number | null = null;
   private taken: { f: StageFrame; at: number; n: number } | null = null; private plates: StageFrame[] = [];
   /** The light goes over from one single photograph to the next in about three times so long (s, a time constant; pipeline, `shutter`); 0: no photographs are shown. */
   get soft(): number { return this.taken ? SOFT : 0; }
   /** The picture of men and cars that stands now, while time runs very fast; null: they go with the clock. `done`: they were drawn twice as they are, so nothing of them moves any more and there is nothing to do. `f`: from view().
    *  Once begun it goes on until the hall is emptied, or whoever was left out would come back for a moment. */
   still(f: StageFrame): { f: StageFrame; done: boolean } | null {
+    const shots = this.running && !this.tail ? this.clocks[this.i] : null; this.turns = false;
+    if (shots instanceof Shots) { const no = shots.no(this.s), n = this.photo === no ? ++this.still_ : (this.still_ = 0); this.photo = no; this.turns = n === 0; return { f: { ...f, speed: 1, dt: n ? 1e-3 : 2.5, anew: n === 0 }, done: n > 1 }; } this.photo = -1;
     if (!this.running || this.gone || this.inRoom || this.unseen || this.at.q.even || !this.at.q.camera || (this.rate < LAPSE && !(this.taken && this.scene.empty))) { this.taken = null; this.plates.length = 0; return null; }
     if (!this.taken || this.t - this.taken.at >= STEP - 1e-6) {
       this.plates.push({ ...f, men: f.men.map((m) => ({ ...m, handling: m.handling && { ...m.handling }, target: m.target && [...m.target] })), cars: f.cars.map((c) => ({ ...c })), trucks: f.trucks.map((q) => ({ ...q })), piles: f.piles.map((q) => ({ ...q })) }); if (this.plates.length > 3) this.plates.shift();
@@ -232,6 +240,7 @@ export class Story {
   get telling(): StageFrame["told"] { return this.running ? { scene: this.scene.id, s: this.s, rate: this.s < (this.scene.unseen ?? 0) ? 0 : this.rate, hero: this.hero } : undefined; }
   /** What of the plant is shown. */
   view(f: StageFrame): StageFrame {
+    if (this.scene.aside) this.idle = null; else if (this.scene.plant.shots) this.idle ??= f.t - this.t * 1000; if (this.idle !== null) f = { ...f, idle: this.idle + this.t * 1000 };
     const slack = this.slack, h = f.men.find((m) => m.id === this.hero)?.handling, told = { ...this.telling!, hand: h ? h.phase : undefined }, g = slack === undefined ? { ...f, told } : { ...f, slack, told }, e = this.last?.at; if (!this.gone) return e && this.at.q.camera && this.rate > FAST && !this.unseen ? { ...g, men: g.men.filter((m) => Math.hypot(m.x - e[0], m.z - e[2]) > NEAR || e[1] > 2.2) } : g;
     return { ...g, men: [], cars: [], trucks: [], piles: [], events: [], bare: true };
   }
