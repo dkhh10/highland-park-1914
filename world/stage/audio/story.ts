@@ -5,7 +5,7 @@ import type { StageFrame } from "../contract";
 import type { ScoreOut, Sound } from "./score";
 import type { Pose } from "./engine";
 import type { Scene } from "../story/scene";
-import { DAY, line, ROUND as CAR } from "../story/day";
+import { DAY, line, onward, ROUND as CAR, TURNS } from "../story/day";
 import { SCENES } from "../story/scenes";
 import { heard } from "./acoustics";
 import type { RoomId } from "./rooms";
@@ -44,9 +44,9 @@ const JOLT: readonly Cue[] = [
 /** 1913: a floor of men. 1914: fewer steps, less talk, and all of it behind one beat (D557, D559). */
 const THEN = { bed: [[0, 0]] as Way, talk: 9, floor: [[0, 5]] as Way }, NOW = { talk: -14, hum: 0 };
 const ROPE: readonly Cue[] = ([[0.3, "squeak", 80, 0.2], [0.9, "knock", 82, 0.6], [1.25, "brace", 78, 0.4], [2.2, "squeak", 82, 0.7], [2.5, "knock", 80, 0.1], [3.35, "brace", 78, 0.4], [3.9, "knock", 83, 0.8], [4.9, "squeak", 81, 0.4], [5.15, "brace", 79, 0.4], [6.2, "knock", 81, 0.3], [6.6, "squeak", 82, 0.9], [7.4, "brace", 78, 0.4], [8.3, "knock", 82, 0.6], [8.7, "squeak", 80, 0.2]] as const).map(([at, shot, level, who]) => ({ at, shot, level, who }));
-/** His day in photographs (D620): in which the line comes to where he sets a wheel on its axle, twice for every car, that is heard; louder towards the night. Seconds of the line after the first photograph (1740.3 and 1835.5 s of the plant). */
-const wheels = (from: number, till: number, loud: number, more: number): readonly Cue[] => { const out: Cue[] = [], q = (s: number, w: number): number => Math.floor((line(s) - (w - DAY.from)) / CAR); for (let s = from + DAY.each; s < till; s += DAY.each) for (const w of [1740.3, 1835.5]) if (q(s, w) > q(s - DAY.each, w)) out.push({ at: s - from + 0.01, shot: "wheel", level: loud + (more * (s - from)) / (till - from), who: (s * 0.37 + (w > 1800 ? 0.5 : 0)) % 1 }); return out; };
-const SCORED = wheels(0, DAY.men, 84, 0);
+/** His day in photographs (D620, D681): in which the line comes to where he sets a wheel on its axle, twice for every car, that is heard; louder towards the night. `on`: seconds of the line since the first photograph; `marks`: seconds after it at which he sets a front and a back wheel on, in one round. */
+const wheels = (on: (s: number) => number, till: number, marks: readonly number[], loud: number, more: number): readonly Cue[] => { const out: Cue[] = [], q = (s: number, w: number): number => Math.floor((on(s) - w) / CAR); for (let s = DAY.each; s < till; s += DAY.each) marks.forEach((w, i) => { if (q(s, w) > q(s - DAY.each, w)) out.push({ at: s + 0.01, shot: "wheel", level: loud + (more * s) / till, who: (s * 0.37 + 0.5 * i) % 1 }); }); return out; };
+const SCORED = wheels(line, DAY.men, [10.5, 108.3], 84, 0), SHIFT = wheels(onward, TURNS.runs, [1.2, 22.3], 84, 4);
 /** So quiet that it is not there. */
 const NONE = -80, YARD: Mix = { bed: [[0, -14]], ...NOW, rooms: { yard: [[0, 0]], wind: [[0, -8]] }, chain: -4, wet: 0.3 };
 /** The two years in one picture, time running fast. */
@@ -74,18 +74,19 @@ export const MIX: Record<string, Mix> = {
   jolt: { bed: [[0, -8]], talk: -20, hum: 0, floor: [[0, -14]], rooms: { air: still }, chain: 0, wet: 0.5, cues: JOLT },
   /** Him again: tick and music lead, the hall of 1914 steps back behind them until the music is cut. */
   stands: { bed: [[0, -8]], ...NOW, floor: [[0, -12]], hands: 5, feet: 0, chain: 0, wet: 0.25 },
+  nears: { bed: [[0, -8]], ...NOW, floor: [[0, -12]], chain: 0, wet: 0.25 },
   split: BOTH,
   /** The figures (D652): music and its beat go on through the pictures of both years; the tick of the chain itself is heard only over 1914. */
   then13: { ...THEN, bed: [[0, -6]], talk: 0, chain: NONE, wet: 0 }, now14: { bed: [[0, -6]], ...NOW, floor: [[0, -11]], chain: -1, wet: 0.3 },
   /** The yard before the door, and the motor of the car that is driven out. */
-  out13: { bed: [[0, -14]], rooms: { yard: [[0, 0]], wind: [[0, -8]] }, chain: NONE, wet: 0 }, out14: { ...YARD, motor: [[0, 4]] },
+  out13: { bed: [[0, -14]], rooms: { yard: [[0, 0]], wind: [[0, -8]] }, chain: NONE, wet: 0 }, out14: { ...YARD, motor: [[0, 4]] }, price: { ...YARD, motor: [[0, 4]] },
   /** After the gate: only the tick, dry and near, and his hands. */
   caught: { bed: [[0, -9]], talk: -30, hum: -8, floor: [[0, -16]], rooms: { air: [[0, 3]] }, hands: 4, chain: 3, wet: 0.04 },
   /** At his station (D662), in true time: the tick of the chain on its own beat and nearest of all, then his hands and steps; the hall behind is held down but never gone, and the still air of the place under it, so that his waiting is heard and is no hole. */
-  station: { bed: [[0, -6]], talk: -30, hum: -5, floor: [[0, -12]], rooms: { air: [[0, 3]] }, hands: 7, feet: 8, chain: 3, wet: 0.06 },
-  idles: { bed: [[0, 0]], talk: -24, hum: 3, floor: [[0, -7]], rooms: { air: [[0, 6]] }, hands: 5, feet: 8, chain: 1, wet: 0.06 },
-  waits: { bed: [[0, 0]], talk: -24, hum: 5, floor: [[0, -7]], rooms: { air: [[0, 6]] }, hands: 5, chain: 2, wet: 0.1 },
-  comes: { bed: [[0, 0]], talk: -24, hum: 3, floor: [[0, -7]], rooms: { air: [[0, 6]] }, hands: 8, feet: 10, chain: 1, wet: 0.06 },
+  sets: { bed: [[0, -6], [1, 0]], talk: -30, hum: -3, floor: [[0, -12], [1, -7]], rooms: { air: [[0, 3], [1, 6]] }, hands: 7, feet: 8, chain: 3, wet: 0.06 },
+  /** The hours run: the same tick on the same beat, and every wheel he sets on (D681). */
+  shift: { bed: [[0, 0]], talk: -24, hum: 5, floor: [[0, -7]], rooms: { air: [[0, 6]] }, chain: 3, wet: 0.1, cues: SHIFT },
+  still: { bed: [[0, 0]], talk: -24, hum: 3, floor: [[0, -7]], rooms: { air: [[0, 6]] }, hands: 8, feet: 10, chain: 1, wet: 0.06 },
   /** From above the hall is further off; when the men have gone only its still air is left. */
   scored: { bed: [[0, -14], [0.53, -14], [0.59, -60]], talk: -30, hum: -3, floor: [[0, -18], [0.53, -20], [0.59, -60]], rooms: { air: [[0, 3]] }, hands: 5, chain: 5, wet: 0.16, cues: SCORED },
   /** After the last word there is nothing at all, the one time in the film. */

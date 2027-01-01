@@ -9,7 +9,7 @@ const arg = (n: string, d = ""): string => { const i = process.argv.indexOf("--"
 const server = await createServer({ configFile: resolve(REPO, "world/stage/vite.config.ts"), logLevel: "error", server: { port: 0, host: "127.0.0.1", hmr: false, watch: null } }); await server.listen(); const { browser } = await launchChrome(true), page = await browser.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: 1 }); let bad = false;
 page.on("console", (m) => { const t = m.text(); if (!/vite|DevTools/.test(t)) console.log("[page]", t.slice(0, 1200)); }); page.on("pageerror", (e) => { bad = true; console.log("[error]", String(e.stack ?? e).slice(0, 1500)); });
 try {
-  for (const view of arg("view", "side").split(",")) {
+  for (const view of arg("view", "along").split(",")) {
     await page.goto(`${server.resolvedUrls!.local[0]}rope/index.html?still=1&view=${view}&w=${W}&h=${H}${arg("q") ? "&" + arg("q") : ""}`); for (let i = 0; i < 900 && !bad && !(await page.evaluate(() => Boolean(window.__rope?.ready))); i++) await page.waitForTimeout(200); if (bad || !(await page.evaluate(() => Boolean(window.__rope?.ready)))) throw new Error("page failed");
     console.log(view, "ready in", await page.evaluate(() => Math.round(window.__rope.loaded)), "ms", JSON.stringify(await page.evaluate(() => window.__rope.aside.rope.men.stats())));
     if (arg("js")) await page.evaluate(arg("js"));

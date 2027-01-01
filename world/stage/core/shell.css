@@ -94,6 +94,9 @@ body.story #caption.quote, body.story #caption.credit { left: 0; right: 0; max-w
 body.story #caption.quote { top: auto; bottom: clamp(28px, 9vh, 100px); }
 body.story #caption.quote span { font-family: "Didot", "Bodoni 72", "Playfair Display", Georgia, serif; font-style: italic; font-weight: 400; font-size: clamp(28px, 4.6vw, 84px); line-height: 1.16; max-width: 27ch; margin: 0 auto; color: #ffe2ae; word-spacing: 0.06em; }
 body.story #caption.quote::before { left: 0; right: 0; top: -90px; bottom: calc(-1 * clamp(28px, 9vh, 100px)); background: linear-gradient(transparent, rgba(9, 7, 5, 0.78) 45%, rgba(9, 7, 5, 0.9)); }
+body.story #caption.quote.head { top: clamp(10px, 2.6vh, 36px); bottom: auto; } /* one line over the ceiling: at the foot it would lie on his hands and the wheel (D681) */
+body.story #caption.quote.head span { max-width: none; font-size: clamp(24px, 4.2vw, 76px); }
+body.story #caption.quote.head::before { top: -40px; bottom: -50px; background: linear-gradient(rgba(9, 7, 5, 0.8), rgba(9, 7, 5, 0.62) 55%, transparent); }
 body.story #caption.quote.foot { bottom: clamp(12px, 3vh, 40px); }
 body.story #caption.quote.foot::before { top: -30px; bottom: calc(-1 * clamp(12px, 3vh, 40px)); background: linear-gradient(transparent, rgba(9, 7, 5, 0.6) 35%, rgba(9, 7, 5, 0.75)); }
 @media (min-aspect-ratio: 13/10) {
