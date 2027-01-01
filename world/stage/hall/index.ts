@@ -22,6 +22,8 @@ interface LightFile {
   probes: { n: [number, number, number]; min: [number, number, number]; max: [number, number, number] };
 }
 
+/** So much of the haze of the evening is left for an eye above the ceiling (a choice of the picture). */
+const ABOVE_HAZE = 0.12;
 export function createHall(): StageModule & { stats(): { draws: number; tris: number }; force(): void } {
   let ctx: StageContext, layout: HallLayout, hall: HallAmbient, mats: HallMaterials, ext: Exterior, light: LightFile | null = null;
   const fields: Partial<Record<Year, PartField>> = {}, lm: Partial<Record<Year, THREE.Texture>> = {}, lmc: Partial<Record<Year, THREE.Texture>> = {}, splat: Partial<Record<Year, THREE.Texture>> = {}, probes: Partial<Record<Year, ProbeGrid>> = {};
@@ -123,6 +125,7 @@ export function createHall(): StageModule & { stats(): { draws: number; tris: nu
       const e = ctx.camera.matrixWorld.elements, p = probes[year], x = THREE.MathUtils;
       // through the wall and the open roof it fades within a metre and a half
       place.inside.value = p ? x.smoothstep(layout.x[1] + 0.5 - e[12], 0, 1.5) * x.smoothstep(e[12] - layout.x[0] + 0.5, 0, 1.5) * x.smoothstep(layout.clear + 0.8 - e[13], 0, 0.8) : 0;
+      if (now) place.haze.value.multiplyScalar(ABOVE_HAZE + (1 - ABOVE_HAZE) * place.inside.value); // his day is seen from above (D640): through all that lit air line and men lay behind a grey veil
       const about = (g: ProbeGrid): number => sampleProbes(g, e[12], Math.min(e[13], 1.7), e[14]).reduce((a, q, i) => a + q[0] * [0.2126, 0.7152, 0.0722][i], 0);
       if (p) place.light.value = Math.max(0.004, now && evening ? about(evening.eve) * now.sky + about(evening.lamp) * now.lamp : about(p)) * uLight.value;
     },

@@ -6,6 +6,7 @@ import { overlay } from "../core/overlay";
 import { FINEST } from "../core/ride";
 import { Beats, type Stretch } from "../core/beat";
 import type { Takes } from "../core/reel";
+import { wayFrom } from "./knot";
 import { Clock, Shots, along, towards, type Pose, type Scene } from "./scene";
 
 export interface StoryHand {
@@ -58,9 +59,9 @@ export const MANY = 0.85;
 const soft2 = (x: number) => { const q = Math.max(0, Math.min(1, x)); return q * (0.35 + 0.65 * q) ; };
 const soft = (x: number) => { const q = Math.max(0, Math.min(1, x)); return q * q * (3 - 2 * q); };
 
-/** The clocks of all scenes: one that names no second of the plant goes on where the one before it ends; the room has a plant of its own. */
+/** The clocks of all scenes: one that names no second of the plant goes on where the one before it of the same year ends (D652: 1913 and 1914 by turns); the room has a plant of its own. */
 export function clocksOf(scenes: readonly Scene[]): Clock[] {
-  let end = 0; return scenes.map((q) => { const c = q.plant.shots ? new Shots(q.plant.shots.each, q.plant.shots.at) : new Clock(q.plant.from ?? end, q.plant.pace); if (!q.room) end = c.at(q.seconds).plant; return c; });
+  const end: Partial<Record<Year, number>> = {}; return scenes.map((q) => { const c = q.plant.shots ? new Shots(q.plant.shots.each, q.plant.shots.at) : new Clock(q.plant.from ?? end[q.year] ?? 0, q.plant.pace); if (!q.room) end[q.year] = c.at(q.seconds).plant; return c; });
 }
 
 /** Does the scene before go on over the unseen beginning of this one (D523)? The picture used to stand still there for a quarter to half a second at every cut, which was seen as a hitch. Not where the floor before was empty, or another year. */
@@ -93,6 +94,8 @@ export function takesOf(scenes: readonly Scene[], year: Year, origin: number, be
   return { t: Float64Array.from(out.t), rate: Float32Array.from(out.rate), finest: Float32Array.from(out.finest), seen: Uint8Array.from(out.seen), told: Float32Array.from(out.told), beats: beats && { stretches: beats, origin } };
 }
 
+/** So much of the plant (s) lies between two photographs of other minutes: then nothing of the picture before is carried over. */
+const LEAPT = 20;
 export class Story {
   /** Scene, seconds in it, seconds since the beginning. */
   i = -1; s = 0; t = 0;
@@ -144,7 +147,7 @@ export class Story {
   start(at = 0): void { this.t = 0; this.idle = null; this.own = false; overlay.window = 3600; overlay.shown = overlay.uDusk.value = 0; overlay.on = false; overlay.kept = overlay.till = null; overlay.cars = false; overlay.builders = true; this.two = false; this.last = this.hall = null; this.told = false; this.go(at); }
   stop(finished = false): void {
     if (!this.running) return;
-    const inside = this.inRoom, shot = this.running ? this.scene.room : undefined; this.i = -1; Object.assign(overlay, { on: false, shown: 0, window: 600, cars: true, builders: false, kept: null, till: null, you: null }); if (this.two) this.hand.beside(null); this.two = false; overlay.uShown.value = overlay.uDusk.value = overlay.uOne.value = 0; overlay.uBold.value = overlay.uLight.value = 1;
+    const inside = this.inRoom, shot = this.running ? this.scene.room : undefined; this.i = -1; Object.assign(overlay, { on: false, shown: 0, window: 600, cars: true, builders: false, kept: null, till: null, you: null }); if (this.two) this.hand.beside(null); this.two = false; overlay.uShown.value = overlay.uDusk.value = overlay.uOne.value = overlay.uKnotOn.value = 0; overlay.uBold.value = overlay.uLight.value = 1;
     this.hand.release(); this.hand.dark(0); this.hand.fast(false); this.hand.over(finished, inside, shot);
   }
   private go(i: number): void {
@@ -180,6 +183,7 @@ export class Story {
     this.hand.beside({ open: soft((s - b.open.at) / b.open.over), years: up(0.4) * gone, same: up(b.same.at) * gone, one: up(b.says[0].at) * gone, two: up(b.says[1].at) * gone, text: [b.same.text, b.says[0].text, b.says[0].under, b.says[1].text, b.says[1].under] });
   }
   private light(dt: number): void {
+    const K = this.running ? this.scene.knot : undefined; if (K) { overlay.knot ??= wayFrom(this.clocks[this.i].at(0).plant); overlay.uKnot.value = this.plant; overlay.uBold.value = K.bold[0] + (K.bold[1] - K.bold[0]) * Math.min(1, this.s / K.over); } overlay.uKnotOn.value = K ? 1 : 0;
     const two = this.running ? this.scene.beside : undefined; overlay.till = two ? two.span * soft2((this.s - two.grow[0]) / two.grow[1]) : null;
     if (this.inRoom) { overlay.shown = overlay.uShown.value = 0; overlay.uDusk.value *= Math.exp(-dt * 4); return; } // the ways wait in the hall
     const flows = !!this.scene.empty && !this.scene.unseen; // one picture with the scene before, without a cut: the lines grow wider in it, not at a stroke
@@ -224,7 +228,7 @@ export class Story {
    *  Once begun it goes on until the hall is emptied, or whoever was left out would come back for a moment. */
   still(f: StageFrame): { f: StageFrame; done: boolean } | null {
     const shots = this.running && !this.tail ? this.clocks[this.i] : null; this.turns = false;
-    if (shots instanceof Shots) { const no = shots.no(this.s), n = this.photo === no ? ++this.still_ : (this.still_ = 0); this.photo = no; this.turns = n === 0; return { f: { ...f, speed: 1, dt: n ? 1e-3 : 2.5, anew: n === 0 }, done: n > 1 }; } this.photo = -1;
+    if (shots instanceof Shots && !this.gone) { const no = shots.no(this.s), n = this.photo === no ? ++this.still_ : (this.still_ = 0); this.turns = n === 0 && (this.photo < 0 || Math.abs(shots.shots[no] - shots.shots[this.photo]) > LEAPT); this.photo = no; return { f: { ...f, speed: 1, dt: n ? 1e-3 : 2.5, anew: n === 0 }, done: n > 1 }; } this.photo = -1;
     if (!this.running || this.gone || this.inRoom || this.unseen || this.at.q.even || !this.at.q.camera || (this.rate < LAPSE && !(this.taken && this.scene.empty))) { this.taken = null; this.plates.length = 0; return null; }
     if (!this.taken || this.t - this.taken.at >= STEP - 1e-6) {
       this.plates.push({ ...f, men: f.men.map((m) => ({ ...m, handling: m.handling && { ...m.handling }, target: m.target && [...m.target] })), cars: f.cars.map((c) => ({ ...c })), trucks: f.trucks.map((q) => ({ ...q })), piles: f.piles.map((q) => ({ ...q })) }); if (this.plates.length > 3) this.plates.shift();

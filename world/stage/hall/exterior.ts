@@ -8,6 +8,7 @@ import * as TSL from "three/tsl";
 import type { Year } from "../contract";
 import type { HallLayout } from "./constants";
 import { skyRadiance, uLight, uSky, uSunDir, uSunOut } from "./sky";
+import { hours } from "./hours";
 import type { LayerTextures } from "./textures";
 import { HALL_ROWS } from "./materials";
 import { SOFFIT } from "./instances";
@@ -184,6 +185,8 @@ function groundMaterial(L: LayerTextures, noise: THREE.Texture, stain: THREE.Tex
   m.colorNode = daylit(c, N, ao.mul(pn.a.mul(0.5).add(0.5)), sun, spec);
   return m;
 }
+/** From this hour on the cars parked in the yard are not drawn: they are lit for the day, and from above they stood as white scribbles in the black of the evening. */
+const DUSK = 17.7;
 export function buildExterior(l: HallLayout, noise: THREE.Texture, layers: LayerTextures, stain: THREE.Texture, shade: THREE.Texture, yardMap: THREE.Texture, sunMap: SunMap | null, car: THREE.Object3D | null): Exterior {
   const group = new THREE.Group(); group.name = "hall_exterior";
   const sky = new THREE.MeshBasicNodeMaterial({ side: THREE.BackSide, depthWrite: false, fog: false });
@@ -269,6 +272,6 @@ export function buildExterior(l: HallLayout, noise: THREE.Texture, layers: Layer
     setYear(y) { year.value = y === "1914" ? 1 : 0; sites["1913"].visible = y === "1913"; sites["1914"].visible = y === "1914"; },
     update(camera) {
       const h = camera.position.y, t = Math.max(0, Math.min(1, (h - SOFFIT) / 3)); uOutside.value = 1 - 0.72 * t * t * (3 - 2 * t);
-      parked?.update(camera); if (parked) parked.group.visible = h < SOFFIT + 3; dome.position.copy(camera.position); up.visible = h < SOFFIT; tb.visible = !up.visible; // the dome goes with the eye, inside the far plane
+      parked?.update(camera); if (parked) parked.group.visible = h < SOFFIT + 3 && !(hours.clock !== null && hours.clock >= DUSK); dome.position.copy(camera.position); up.visible = h < SOFFIT; tb.visible = !up.visible; // the dome goes with the eye, inside the far plane
     } };
 }

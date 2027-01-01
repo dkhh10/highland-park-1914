@@ -11720,3 +11720,41 @@ He stands 7.5 percent of the width further left and 4 percent lower than the eye
 ### D633: only this shot
 
 His other near shots (10.7 to 25 s, 62 to 70 s) stay live: there he walks and handles parts, each would need its own take and its hands would have to meet live parts. Not done, not claimed. If pose, place or eye of `caught` change, the take must be made again: `tools/face_dump.ts`, `prep.py`, `plate.py`, `pack.py`.
+
+### D640: row 11, his day from a higher eye; the photographs run on and seldom leap (2027-01-01, ninth cut; replaces the eye, the choice of cars and the end of D620 to D622)
+
+- **The eye** stands at 4.7 m over the line, above the men and the lamps, and looks up the line. Nobody can come near it, so no head fills the lower edge; he is never out of the picture; five cars and more are seen behind one another. Tried: 3.5 m (a lamp hangs in the picture), 5.5 m (he is lost among the men). The lit haze is thinned to an eighth for an eye above the ceiling, a choice of the picture.
+- **Why the men jerked:** every one of the ten photographs in a second was of another car. Now there are thirty in a second, and they run on in the same minutes for half a second and more; 13 times in the take the next one is of a later car at the same place of the line, at the place where the men jump least (`tools/stage_stream.ts`; the plan is `story/day.ts`). While they run on, the picture before is carried over as in running time: the chassis have velocities and stay crisp, the men get the soft edges of a long exposure. At a leap nothing is carried over.
+- **Price:** the clock goes evenly, the photographs lie up to 7 minutes beside it. Said in the note.
+- **"Slave driver":** the line comes to his first wheel as the wife begins, and goes by at 16 instead of 67 times life for these three seconds, in which he sets on both wheels of one car. Here the photographs are chosen for what he does, which D620 had ruled out. He waits in 46 % of the first take and 4 % of these three seconds, against 61 % before them and about two thirds in the shift. Said in the note.
+- **Dusk:** the first take ends at 17:42, before the lamps, so no car sinks into black.
+
+### D641: the end of his day is his way, scored into the floor
+
+- In place of a last moment of life: a cut to an eye above him, which goes up and back to exactly the view from which the web of 1913 was seen, while the last light goes, the lamps are lit and the clock runs to 11:38. His way from 17:42 on, every step the simulation has of him (`story/way14.json`, `story/knot.ts`), is drawn into the floor as it is walked, in the yellow that was his in 1913: first once round, then over and over; each stroke adds its light. Then the men go, as in 1913, the hall goes dim and it is there alone. No figure, no 1913, no other man's line.
+- It is a loop of 1.2 by 3.8 m, from the stack of wheels to the two places where he sets them on. For the first second the photographs leave nothing out and the line follows his feet; then the hours run away.
+- **Is it understood?** One fresh viewer (Sonnet; stills of the web of 1913 and of this scene, the scene before it was missing by mistake; asked what the yellow shape is and whose) said that it is the way of the man in the white shirt and that "his ground has shrunk to a few short loops in one spot"; 8 of 10 sure that it is a walked way, 7 that it is his. It called the last stills a smear and too dark: the strokes were made thinner, so that the loops stay apart to the end, the hall lighter, the last look 0.3 s shorter (not asked again).
+- The emptied hall and the dimming are the film's. The cars parked in the yard are not drawn from 17:42 on: they are lit for the day and stood as white scribbles in the black.
+
+### D642: nearer at the end of his day, and a dusk that is seen (after the lead's look at a3e3caad; changes the eyes of D640 and D641)
+
+- **"scored":** from the view of the web of 1913 his way was a speck beside a bright empty aisle, so that view is given up. The eye stands at 5.2 to 5.5 m in the aisle between the lines and looks to the windows: his way lies across the picture, two fifths of its width, before the line he works at. It only drifts. Five eyes were compared as stills. In this view the lamps mirrored in the floor are pale blotches beside the line; the reflection of the floor is off in this scene.
+- **Dusk:** from 0.85 s on the clock goes by at 0.38 hours a second (17:43 to 18:28), so the lamps come on at 1.4 s before windows that are blue until about 2.9 s; then the hours run to 23:38 in one second. The men go at 3.85 s, his way is alone for the last 3 s. The length of the row is the same.
+- **"day1", "day2":** the eye stands over the line and not beside it (246.6, 4.6, -135.8, 42 degrees): the line goes up the middle, the windows take a fifth instead of a third, he is a sixth larger. Eight eyes were compared as stills.
+
+### D650: row 5, "too slow" is the web itself, from near (2027-01-01, ninth cut; replaces D602 and the door)
+
+Four rounds of critics: the door does not say that they could not build fast enough. Three ideas were compared in stills: (a) the web with men and half-finished cars, from above and from near; (b) him at the next bare frames, a row of frames behind him, five eyes at five moments: the row is seen end-on, and beside it men stand with folded arms, as the model has them, which says "idle" and not "too slow"; (c) rows of bare frames from between the rows: columns and backs. Chosen (a): without a cut the eye comes down out of the web and in among the cars, half finished on both sides as far as one sees, and the men walk on their lines between them. The men no longer vanish at the end of row 4; the floor of lines alone is seen once only, after the rope (D611). Pace of life, no clock.
+
+### D651: rows 7 and 8, the eye goes along with the chain (replaces the eye of D612 and the hand of D548)
+
+The chain keeps its 72 inches a minute. The eye begins a hand's breadth over it, where a roller needs about a second for its own length past the grain of the trough, then goes slowly along and looks up: the dog, the axle, both wheels. The date is now said over the first sight of 1914 (2.4 s instead of 1.6), "a chain took over" over the chain. The still hand on the tyre is gone; he is seen from the axle side and bends half a second after the cut.
+
+### D652: rows 8b and 9, one figure at a time over a picture full of life (replaces D545, D549, D570 and D605 in this)
+
+Seven of eight critics: empty floors, small type, a slide show. Now each figure of D564 stands alone in the upper half of the window, 22.4 percent of its width high in type (before: 7.4), its year above it, what it is under it; the lower half belongs to the plant. 12 1/2 hours over the floor of 1913, 1 1/2 over the line of 1914, from the same place at the windows, the eye going on; 168,220 and 248,307 over the door from the yard, 1913 and 1914 from one eye; $550 and $490 there too. It changes at the cut, without a fade.
+- **Not the model's pace (D533, D564).** No clock. Nobody counts: one car is let go in the picture of 1913, one in each of 1914 (they leave in threes, because the three lines let go together; the rest of the round of two minutes is not shown). The note behind "?" says that the pictures do not show the figures, and that the autumn of 1913 stands under the year 1912-13 and April 1914 under the prices.
+- **Not the chain alone.** Words as in D564 and D570.
+- The years take turns; each goes on where it was left (`clocksOf` keeps one end for each year). The music goes on through the pictures of 1913, the tick of the chain is silent there.
+- "Both years in one picture" (D476, D545) is no longer used by the film. Its code in the player and the pipeline is left in place.
+- **Trucks (joined cut).** The fast stretch of the web passes 2.5 s more of the plant (214.7 s instead of 212.2): so the truck that stood in a car at the start of row 5 and the two trucks behind the car at the door of 1913 are no longer seen in one another. The order and times of the plant are as they were.
