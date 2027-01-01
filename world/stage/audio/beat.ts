@@ -130,6 +130,6 @@ export class Beat {
   }
   private hush(now: number): void { const g = this.gate; if (!g) return; this.gate = null; g.gain.cancelScheduledValues(now); g.gain.setTargetAtTime(0, now, 0.012); for (const s of this.playing) try { s.stop(now + 0.1); } catch { /* it has ended already */ } this.playing = []; }
   /** The scenes of the tick are over, or the story was left: both end with the picture. */
-  private end(now: number): void { this.hush(now); this.origin = null; for (const g of [this.tick.gain, this.send.gain]) { g.cancelScheduledValues(now); g.setTargetAtTime(0, now, 0.006); } }
+  private end(now: number): void { this.hush(now); this.origin = null; while (this.log.ticks.at(-1)! > now) this.log.ticks.pop(); /* given to the clock already, but not heard */ for (const g of [this.tick.gain, this.send.gain]) { g.cancelScheduledValues(now); g.setTargetAtTime(0, now, 0.006); } }
   pause(on: boolean, now = this.ctx.currentTime): void { if (on === this.rest) return; this.rest = on; if (on) { this.end(now); this.drop(now, 0.05); } }
 }
