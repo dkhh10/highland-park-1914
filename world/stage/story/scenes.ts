@@ -4,7 +4,7 @@ import { along, stretches, towards, Clock, type Mark, type Pace, type Scene } fr
 import type { Stretch } from "../core/beat";
 import { clocksOf } from "./story";
 import stream from "./stream.json";
-import { DAY, hourOf, SHIFT, sweep } from "./day";
+import { DAY, hourOf, sweep } from "./day";
 export { DAY, hourOf, SHIFT } from "./day";
 
 /** One man for both years: his number in the plant of 1913 and in that of 1914, and whose looks (number and year) he has, chosen so that he is known again from the ceiling: light shirt, light braces, dark trousers, cap. Both numbers put wheels on, within three metres of the same spot. That they are one man is told, not known. */
@@ -14,8 +14,8 @@ export const HEADING: readonly [number, number] = [-0.37, -0.28];
 /** From here the hall is seen from above, in both years: through the open roof, over the free aisle behind the first row of columns, where the men of 1913 walk from car to car. From below the ceiling the head of column A21 stood before the lines (chosen among six eyes, D574; before: D544). */
 const ABOVE = [240.0, 7.2, -116.5, 240.9, 0.3, -127, 54] as const;
 
-/** Beside his few metres of floor, from the aisle between the two lines towards the windows, above all heads: at the end of his day the eye drifts from the first to the second (D642). */
-const OVER = [242.0, 5.2, -129.3, 246.3, 0.6, -131.8, 46] as const, STAYS = [242.1, 5.5, -130.1, 246.2, 0.4, -131.7, 42] as const;
+/** The end of his day (D642, D663): first near him in the aisle between the two lines, so that one sees his feet draw the line; then up and back, above all heads, his few metres of floor across the picture before the line and the windows. */
+const BESIDE = [243.9, 4.4, -130.8, 246.0, 0.3, -131.5, 46] as const, STAYS = [242.1, 5.5, -130.1, 246.2, 0.4, -131.7, 42] as const;
 
 /** So long a held picture hides the plant's time that is passed over (s); at a hard cut only a moment. */
 const HID = 0.25, CUT = 0.1, /** And at one into the other year, where the picture before cannot go on over it: one or two pictures. */ LEAP = 0.04;
@@ -105,23 +105,33 @@ const gate: Scene = { id: "gate", aside: "gate", year: "1914", seconds: 12.9, pl
 const FACE = [247.5, 1.44, -130.9, 246.5, 1.58, -132.3, 23.5] as const;
 const before11 = (...more: readonly Scene[]): readonly Scene[] => [rest, jolt, stands, now14, out14, price, gate, ...more];
 const caught: Scene = { id: "caught", year: "1914", seconds: 3, plant: { pace: [[0, 1]] }, camera: [[0, ...FACE]], low: true, hour: () => hourOf(ASKED) };
-/** Row 11, the day (D640). One locked eye above the men's heads, up the line: he, his few feet of floor, the cars that come. First a moment at the pace of life; then photographs, thirty in a second, in which the line goes on evenly and the hours leap: some run on in the same minutes, then the next ones are taken one or more cars later, where the men stand as nearly as can be as in the one before (day.ts; tools/stage_stream.ts). Nobody's pose, time or order is changed. While the wife speaks he is at his wheels. */
-const SHOWN: readonly number[] = stream.flows, SCORED: readonly number[] = stream.scored;
-const DAYLIGHT = 1.15;
-const begins: Scene = { id: "day1", year: "1914", seconds: 0.9, clock: true, hour: (s) => hourOf(DAY.from - 0.9 + s), light: [[0, DAYLIGHT]], plant: { pace: [[0, 1]] }, camera: [[0, ...DAYEYE]], low: true };
-const flows: Scene = {
-  id: "day2", year: "1914", seconds: DAY.flows, clock: true, plant: { pace: [], shots: { each: DAY.each, at: SHOWN } }, camera: [[0, ...DAYEYE]], light: [[0, DAYLIGHT]], low: true, hour: (s) => hourOf(sweep(s)),
-  words: [{ at: DAY.says[0], big: "", small: "\u201cThe chain system you have is a slave driver!\u201d", secs: 3.3, as: "quote", place: "right" }],
+/** Row 11, at his station (D660 to D662), near him. At the pace of life he tightens the last nut of a wheel; the eye is behind his shoulder. */
+export const NEAR = [245.7, 1.2, -131.5, 246.95, 0.75, -129.9, 40] as const;
+const TIGHT = 1242.6, UP = 1244.3, hourNow = (): number => hourOf(TIGHT); // the light does not change in these two minutes
+const station: Scene = { id: "station", year: "1914", seconds: CUT + UP - TIGHT, unseen: CUT, dissolve: 0.02, hour: hourNow, plant: { pace: passed(TIGHT - ASKED - 3, CUT) }, camera: [[0, ...NEAR]], low: true };
+/** Then he stands at his place and has nowhere to go: his back, the chain, and up the line the next car. First at the pace of life. */
+export const BEHIND = [246.0, 1.25, -133.2, 247.0, 1.04, -130.2, 43] as const;
+const STANDS14 = 1246.0, IDLE = 1247.9, GOES = 1319.2;
+const idles: Scene = { id: "idles", year: "1914", seconds: CUT + IDLE - STANDS14, unseen: CUT, dissolve: 0.02, hour: hourNow, plant: { pace: passed(STANDS14 - UP, CUT) }, camera: [[0, ...BEHIND]], low: true };
+/** In the same picture seventy seconds in which he stands and the car creeps up to him, with the small clock: photographs, thirty in a second, none left out. Nothing of it is made up: so he waits at every car. Time gathers speed and keeps it. */
+const WAITS = 2.6, run = (s: number): number => { const R = 0.6, v = (GOES - IDLE - R / 2) / (WAITS - R / 2), u = Math.min(s, R); return IDLE + s + ((v - 1) * u * u) / (2 * R) + (v - 1) * Math.max(0, s - R); };
+const waits: Scene = { id: "waits", year: "1914", seconds: WAITS, hour: hourNow, watch: true, plant: { pace: [], shots: { each: DAY.each, at: Array.from({ length: Math.round(WAITS / DAY.each) }, (_, k) => +run(k * DAY.each).toFixed(3)) } }, camera: [[0, ...BEHIND]], low: true };
+/** Again at the pace of life: he holds the next wheel and still waits. When the axle is there he bends again, and the wife has the word. */
+export const WITH = [245.5, 1.25, -133.9, 246.85, 0.92, -131.2, 43] as const;
+const HOLDS = 1330.2, ON = 1337.0;
+const comes: Scene = {
+  id: "comes", year: "1914", seconds: CUT + ON - HOLDS, unseen: CUT, dissolve: 0.02, hour: hourNow, plant: { pace: passed(HOLDS - run(WAITS - DAY.each), CUT) }, camera: [[0, ...WITH]], low: true,
+  words: [{ at: 3.9, big: "", small: "\u201cThe chain system you have is a slave driver!\u201d", secs: 3.1, as: "quote", place: "right" }],
 };
-/** The end of it (D641), near him, from the side: his way lies across the picture, before the line and the windows, and nobody stands between it and the eye. The eye only drifts. The windows go blue, the lamps come on, it is night; meanwhile his way is scored into the floor, over and over, from this hour to the end of the shift, and nobody else's. Then the men go, as they went in 1913, and it is there alone. Nothing is said and nothing is set beside it. */
+/** The end of it (D641, D663): he goes for the next wheel, and his way is drawn into the floor as he walks it. Then the eye goes up and the hours run away: the windows go blue, the lamps come on, it is night; his way is scored over and over, to the end of the shift, and nobody else's. Then the men fade, and it is there alone. Nothing is said and nothing is set beside it. */
 const scored: Scene = {
-  id: "scored", year: "1914", seconds: DAY.alone, wide: true, clock: true, light: [[0, 1.4], [1.3, 1.1], [3.9, 1.1], [5.2, 0.55]], plant: { pace: [], shots: { each: DAY.each, at: SCORED } }, hour: (s) => hourOf(sweep(DAY.flows + s)),
-  camera: [[0, ...OVER], [5.6, ...STAYS], [DAY.alone, ...STAYS]], knot: { bold: [1.3, 1.5], over: DAY.scored }, empty: { at: DAY.scored, over: 0.2 },
+  id: "scored", year: "1914", seconds: DAY.alone, wide: true, clock: true, light: [[0, 1.15], [2.4, 1.1], [DAY.men, 1.1], [DAY.men + 1.1, 0.55]], plant: { pace: [], shots: { each: DAY.each, at: stream.scored } }, hour: (s) => hourOf(sweep(s)),
+  camera: [[0, ...BESIDE], [1.2, ...BESIDE], [3.4, ...STAYS], [DAY.alone, ...STAYS]], knot: { bold: [2.6, 1.5], over: 2.6 }, empty: { at: DAY.men, over: 0.7 },
 };
-const day: readonly Scene[] = [begins, flows, scored];
+const day: readonly Scene[] = [station, idles, waits, comes, scored];
 /** Row 12. The table again (aside.ts), or the dark; then where her words are from. */
 const cold: Scene = {
-  id: "cold", aside: "table_end", year: "1914", seconds: 10.2, plant: { pace: [[0, 0]] }, camera: [[0, ...DAYEYE]], dark: { at: -1, over: 0.5 },
+  id: "cold", aside: "table_end", year: "1914", seconds: 10.2, plant: { pace: [[0, 0]] }, camera: [[0, ...STAYS]], dark: { at: -1, over: 0.5 },
   words: [
     { at: 0.8, big: "", small: "\u201cThat $5 a day is a blessing, a bigger one than you know.", secs: 4.6, as: "quote", place: "foot" },
     { at: 5.4, big: "", small: "But oh, they earn it.\u201d", secs: 3.6, as: "quote", place: "foot" },

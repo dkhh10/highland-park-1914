@@ -69,6 +69,8 @@ export interface Scene {
   clock?: boolean;
   /** Another hour than the hall's morning: the hour by the clock at second s of the scene (hall/hours.ts). The small clock then shows it as a clock does. */
   hour?: (s: number) => number;
+  /** And yet the small clock is a stopwatch, as over 1913: its long hand goes round once in a minute of the plant (D661). */
+  watch?: boolean;
   /** 1914: when the chains take hold (s); until then the line is at rest, and so is its sound. */
   jolt?: number;
 }

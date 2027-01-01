@@ -44,9 +44,9 @@ const JOLT: readonly Cue[] = [
 /** 1913: a floor of men. 1914: fewer steps, less talk, and all of it behind one beat (D557, D559). */
 const THEN = { bed: [[0, 0]] as Way, talk: 9, floor: [[0, 5]] as Way }, NOW = { talk: -14, hum: 0 };
 const ROPE: readonly Cue[] = ([[0.3, "squeak", 80, 0.2], [0.9, "knock", 82, 0.6], [1.25, "brace", 78, 0.4], [2.2, "squeak", 82, 0.7], [2.5, "knock", 80, 0.1], [3.35, "brace", 78, 0.4], [3.9, "knock", 83, 0.8], [4.9, "squeak", 81, 0.4], [5.15, "brace", 79, 0.4], [6.2, "knock", 81, 0.3], [6.6, "squeak", 82, 0.9], [7.4, "brace", 78, 0.4], [8.3, "knock", 82, 0.6], [8.7, "squeak", 80, 0.2]] as const).map(([at, shot, level, who]) => ({ at, shot, level, who }));
-/** His day in photographs (D620): in which the line comes to where he sets a wheel on its axle, twice for every car, that is heard; louder towards the night. Seconds of the line after the first photograph (the first car's wheels, 1085.75 and 1107 s of the plant). */
-const wheels = (from: number, till: number, loud: number, more: number): readonly Cue[] => { const out: Cue[] = [], q = (s: number, w: number): number => Math.floor((line(s) - (w - DAY.from)) / CAR); for (let s = from + DAY.each; s < till; s += DAY.each) for (const w of [1085.75, 1107]) if (q(s, w) > q(s - DAY.each, w)) out.push({ at: s - from + 0.01, shot: "wheel", level: loud + (more * (s - from)) / (till - from), who: (s * 0.37 + (w > 1100 ? 0.5 : 0)) % 1 }); return out; };
-const WHEELS = wheels(0, DAY.flows, 80, 5), SCORED = wheels(DAY.flows, DAY.flows + DAY.scored, 84, 0);
+/** His day in photographs (D620): in which the line comes to where he sets a wheel on its axle, twice for every car, that is heard; louder towards the night. Seconds of the line after the first photograph (1740.3 and 1835.5 s of the plant). */
+const wheels = (from: number, till: number, loud: number, more: number): readonly Cue[] => { const out: Cue[] = [], q = (s: number, w: number): number => Math.floor((line(s) - (w - DAY.from)) / CAR); for (let s = from + DAY.each; s < till; s += DAY.each) for (const w of [1740.3, 1835.5]) if (q(s, w) > q(s - DAY.each, w)) out.push({ at: s - from + 0.01, shot: "wheel", level: loud + (more * (s - from)) / (till - from), who: (s * 0.37 + (w > 1800 ? 0.5 : 0)) % 1 }); return out; };
+const SCORED = wheels(0, DAY.men, 84, 0);
 /** So quiet that it is not there. */
 const NONE = -80, YARD: Mix = { bed: [[0, -14]], ...NOW, rooms: { yard: [[0, 0]], wind: [[0, -8]] }, chain: -4, wet: 0.3 };
 /** The two years in one picture, time running fast. */
@@ -81,9 +81,11 @@ export const MIX: Record<string, Mix> = {
   out13: { bed: [[0, -14]], rooms: { yard: [[0, 0]], wind: [[0, -8]] }, chain: NONE, wet: 0 }, out14: { ...YARD, motor: [[0, 4]] }, price: { ...YARD, motor: [[0, 4]] },
   /** After the gate: only the tick, dry and near, and his hands. */
   caught: { bed: [[0, -9]], talk: -30, hum: -8, floor: [[0, -16]], rooms: { air: [[0, 3]] }, hands: 4, chain: 3, wet: 0.04 },
-  /** His day (D594): the same from beginning to end, the tick on its own beat; the hall behind it goes down as the light does, and what is left is the tick, his hands and the wheel on its axle. In the photographs of it the sound of the wheel is set by the picture. */
-  day1: { bed: [[0, -7]], talk: -30, hum: -8, floor: [[0, -14]], rooms: { air: [[0, 3]] }, hands: 5, chain: 2, wet: 0.04 },
-  day2: { bed: [[0, -7], [1, -16]], talk: -30, hum: -4, floor: [[0, -14], [1, -20]], rooms: { air: [[0, 3]] }, hands: 6, chain: 4, wet: 0.08, cues: WHEELS },
+  /** At his station (D662), in true time: the tick of the chain on its own beat and nearest of all, then his hands and steps; the hall behind is held down but never gone, and the still air of the place under it, so that his waiting is heard and is no hole. */
+  station: { bed: [[0, -6]], talk: -30, hum: -5, floor: [[0, -12]], rooms: { air: [[0, 3]] }, hands: 7, feet: 8, chain: 3, wet: 0.06 },
+  idles: { bed: [[0, 0]], talk: -24, hum: 3, floor: [[0, -7]], rooms: { air: [[0, 6]] }, hands: 5, feet: 8, chain: 1, wet: 0.06 },
+  waits: { bed: [[0, 0]], talk: -24, hum: 5, floor: [[0, -7]], rooms: { air: [[0, 6]] }, hands: 5, chain: 2, wet: 0.1 },
+  comes: { bed: [[0, 0]], talk: -24, hum: 3, floor: [[0, -7]], rooms: { air: [[0, 6]] }, hands: 8, feet: 10, chain: 1, wet: 0.06 },
   /** From above the hall is further off; when the men have gone only its still air is left. */
   scored: { bed: [[0, -14], [0.53, -14], [0.59, -60]], talk: -30, hum: -3, floor: [[0, -18], [0.53, -20], [0.59, -60]], rooms: { air: [[0, 3]] }, hands: 5, chain: 5, wet: 0.16, cues: SCORED },
   /** After the last word there is nothing at all, the one time in the film. */

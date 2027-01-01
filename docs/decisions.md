@@ -11758,3 +11758,25 @@ Seven of eight critics: empty floors, small type, a slide show. Now each figure 
 - The years take turns; each goes on where it was left (`clocksOf` keeps one end for each year). The music goes on through the pictures of 1913, the tick of the chain is silent there.
 - "Both years in one picture" (D476, D545) is no longer used by the film. Its code in the player and the pipeline is left in place.
 - **Trucks (joined cut).** The fast stretch of the web passes 2.5 s more of the plant (214.7 s instead of 212.2): so the truck that stood in a car at the start of row 5 and the two trucks behind the car at the door of 1913 are no longer seen in one another. The order and times of the plant are as they were.
+
+### D660: row 11, at his station, from near (2027-01-01, tenth cut; replaces "day1" and "day2" and with them D620 to D622 and D640)
+
+- **The idea:** the pressure is the waiting. In the simulated shift he works a third of the time and waits two thirds; no work is invented. He finishes a wheel, stands, and has nowhere to go until the chain has brought the next car.
+- **The stretch:** the round of 1242.6 to 1337.0 s of the plant, one car. "station" (1.8 s): his back, his hands at the last nut. "idles" (2.0 s): he stands at his place, the chain and the next car before him. "waits" (2.6 s): D661. "comes" (6.9 s): he holds the next wheel, still waits for four seconds, and bends when the axle is there; "slave driver" begins as he bends.
+- **The eye** is 1.3 to 3 m from him, at the height of his shoulder or lower, behind him and up the line. He fills more than half the height of the picture, his face is turned away or in profile under the cap (the live man has the older head). About twenty eyes were compared as stills. Dropped: the eye over the chain (dashboards fill the foreground, he sinks out of the picture when he bends); one eye for all four scenes (after the wheel he walks towards it, face on, three seconds after the near face): hence the cut from 1244.3 to 1246.0 s.
+- **The high stream of cars is gone altogether.** It said less than these thirteen seconds, and made him small again.
+- **The drawn face (D630)** ended with its scene, but the cut shows the scene before for a tenth of a second more: three pictures of the other head. The drawn face now stays as long as its scene is shown (`Story.showing`).
+
+### D661: 71 seconds of waiting in 2.6, openly
+
+Between the wheel and the next one he stands for 74.5 s. Shown at the pace of life that is the whole film's patience; cut out, nobody would know of it. So it runs through in the same picture, with the small clock as a stopwatch (`Scene.watch`), as photographs, thirty in a second, none left out: he stands, the finished car leaves the picture and the next one creeps up by 2.1 m. His stance does not run faster (waits.ts), which is an estimate like all ways of waiting. His way to the stack is then left out in a cut.
+
+### D662: the sound of his waiting
+
+No music after the gate. The tick of the chain goes on its even beat, the same in true time and in the time that runs through faster; measured, it lies 2 to 4 dB under the wife's words (−16 to −18 against −12 to −15 LUFS, momentary). Between two ticks the hall (bed, drive of the chain, held-down blows, still air) stands at −29 to −31, some 5 dB above the first mix of these scenes, so that the four seconds without words are a place and not a hole; his steps and hands are in front, the wheel is heard when it is lifted and set on. Nothing is added that the simulation does not have, no breath and no heart.
+
+### D663: "scored" begins at his feet, and the men fade (changes D641, D642; F248)
+
+- For the first 1.7 s the eye is near, 4.4 m up and steeply over him: he goes to the stack and back to the line with the wheel, 7.8 s of the plant at 4.6 times life, and the line comes out from under his feet. Then the eye goes up and back to the view of D642 while the hours run.
+- It begins at 15:41, not 17:42: the clock goes on where it was, and his way is that of almost the whole shift. Out of 27 rounds of the first hour this one was taken because nobody stands between the eye and him.
+- The men, cars and stacks fade in 0.7 s over a picture that stands, with the eye at rest, instead of 0.2 s; then his way is alone for 2.3 s.

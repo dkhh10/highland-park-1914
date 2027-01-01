@@ -125,6 +125,8 @@ export class Story {
   /** The scene before, while it goes on over the beginning of this one (D523); second of it. */
   private get tail(): Scene | null { return this.running && lasts(this.scenes, this.i) && this.s < this.scene.unseen! - HAIR ? this.scenes[this.i - 1] : null; }
   private get at(): { q: Scene; s: number } { const t = this.tail; return t ? { q: t, s: t.seconds + this.s } : { q: this.scene, s: this.s }; }
+  /** Whose picture is shown, and which second of it: the scene before, while it goes on over the beginning of this one. His drawn face (D630) ended with its own scene, and the man of the hall stood there for three pictures (D660). */
+  get showing(): { id: string; s: number } { const { q, s } = this.at; return { id: q.id, s }; }
   /** Year and second of the plant that the next picture wants, so many seconds from now; null: the room, or the end. */
   soon(dt: number): { year: Year; plant: number } | null { if (!this.running) return null; let i = this.i, s = this.s + dt; if (s >= this.scene.seconds) { i = this.after; s = 0; } const q = this.scenes[i]; return !q || q.room ? null : { year: q.year, plant: shownAt(this.scenes, this.clocks, i, s).plant }; }
   /** The visitor walks. */
@@ -238,6 +240,8 @@ export class Story {
   }
   /** Hour by the clock in the picture (Scene.hour); null: the morning of the hall. */
   get hour(): number | null { if (!this.running) return null; const { q, s } = this.at; return q.hour ? q.hour(s) : null; }
+  /** What the small clock shows; null: seconds and minutes of the plant. */
+  get dial(): number | null { return this.running && this.at.q.watch ? null : this.hour; }
   /** Hours that pass in this second of the picture. */
   get hurry(): number { if (!this.running) return 0; const { q, s } = this.at; return q.hour ? (q.hour(s + 0.05) - q.hour(s)) / 0.05 : 0; }
   /** For the sound: where the story is. */
