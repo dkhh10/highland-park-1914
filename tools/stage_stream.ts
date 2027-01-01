@@ -2,9 +2,9 @@
 //
 //   npx tsx tools/stage_stream.ts            plays the whole shift once (some ten minutes) into build/stream/, then chooses
 //
-// The chain never stands still: a car's place comes back every ROUND seconds. Picture k shows the line STEP seconds of its round further on than picture k-1, but as it was one or more cars
-// later. So the cars go by in one even movement while the hours leap. For every picture several cars would do; that one is taken in which the men stand most nearly as in the picture before
-// (our man first, the near before the far). No pose, time, crew or order is changed, and no picture is taken for what he does in it: he waits as large a share of them as he waits in the shift.
+// The chain never stands still: a car's place comes back every ROUND seconds. The pictures run on thirty a second, and the line with them; now and then they leap by whole rounds to a later
+// hour (D640), so the line goes on evenly through the leap. The way with the fewest and least visible leaps is taken: near the clock, the men standing most nearly as before (our man first),
+// nobody between the eye and him. While his wife speaks, pictures in which he waits are avoided; what that leaves out is said in STORY_NOTE. No pose, time, crew or order is changed.
 import { createReadStream, createWriteStream, existsSync, mkdirSync, renameSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { createInterface } from "node:readline";
@@ -36,6 +36,8 @@ function unlike(a: Seen, b: Seen, e: Eye): number {
   }
   return sum;
 }
+/** Another man stands between the eye and him. */
+const covered = (s: Seen, e: Eye): boolean => { const m = s.men.get(US)!, dx = m[1] - e[0], dz = m[2] - e[2], d2 = dx * dx + dz * dz; for (const [id, o] of s.men) { if (id === US) continue; const u = ((o[1] - e[0]) * dx + (o[2] - e[2]) * dz) / d2; if (u > 0.1 && u < 0.9 && Math.hypot(o[1] - e[0] - u * dx, o[2] - e[2] - u * dz) < 0.25) return true; } return false; };
 const idle = (s: Seen): boolean => { const m = s.men.get(US)!; return m[4] === "wait" && !m[6]; };
 
 if (!existsSync(SEEN)) await play(Math.floor(DAY.from) - 1, Math.ceil(SHIFT.from + (SHIFT.ends - SHIFT.starts) * 3600) + 1);
@@ -58,7 +60,7 @@ const seen = (k: number, c: number): Seen => { const s = need.get(key(at(k, c)))
 const LEAP = Number(process.env.LEAP ?? 2), says = (k: number): boolean => sec(k) >= DAY.says[0] && sec(k) <= DAY.says[1];
 let best = new Map<number, { cost: number; way: number[] }>([[0, { cost: 0, way: [0] }]]);
 for (let k = 1; k < N; k++) {
-  const now = new Map<number, { cost: number; way: number[] }>(); for (const c of cand(k)) { const own = 0.5 * ((c - want(k)) / loose(k)) ** 2 + (says(k) && idle(seen(k, c)) ? 6 : says(k) && seen(k, c).men.get(US)![4] === "wait" ? 1.5 : 0) /* he stands and holds a wheel */ + (k >= nA && sec(k - nA) < DAY.once && c !== Math.round(want(nA)) ? 99 : 0); for (const [b, w] of best) { if (c < b) continue; const cost = w.cost + own + (c === b ? 0 : LEAP + unlike(seen(k - 1, b), seen(k, c), eye(k))), old = now.get(c); if (!old || cost < old.cost) now.set(c, { cost, way: [...w.way, c] }); } }
+  const now = new Map<number, { cost: number; way: number[] }>(); for (const c of cand(k)) { const own = 0.5 * ((c - want(k)) / loose(k)) ** 2 + (says(k) && idle(seen(k, c)) ? 6 : says(k) && seen(k, c).men.get(US)![4] === "wait" ? 1.5 : 0) /* he stands and holds a wheel */ + (k < nA && covered(seen(k, c), eye(k)) ? 1 : 0) + (k >= nA && sec(k - nA) < DAY.once && c !== Math.round(want(nA)) ? 99 : 0); for (const [b, w] of best) { if (c < b) continue; const cost = w.cost + own + (c === b ? 0 : LEAP + unlike(seen(k - 1, b), seen(k, c), eye(k))), old = now.get(c); if (!old || cost < old.cost) now.set(c, { cost, way: [...w.way, c] }); } }
   if (!now.size) throw new Error(`no way on at picture ${k}`); best = now;
 }
 const way = [...best.values()].reduce((a, b) => (b.cost < a.cost ? b : a)).way, out = way.map((c, k) => +at(k, c).toFixed(2)), cuts = way.filter((c, k) => k && c !== way[k - 1]).length, waits = way.map((c, k) => idle(seen(k, c)));
