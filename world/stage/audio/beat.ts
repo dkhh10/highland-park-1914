@@ -56,6 +56,13 @@ export async function loadSong(ctx: BaseAudioContext, url: (path: string) => str
 const LOUD = 0, UNDER = -34, SWELL = 2;
 /** The bare phrase: it begins so long after her last word at the first table, and so long after the last word of all (s). That one true silence belongs to the word. */
 const REPLY = 0.2, SILENCE = 2.4;
+/** At the first table the tune is played to where it has come home, and its last note rings on over the cut to the factory (D691): so long until it has died away by 60 dB (s), and how loud the ring is against the horn (dB). Gone before the narrator speaks again. */
+const RING = 4, WET = 1;
+function ring(ctx: BaseAudioContext): AudioBuffer {
+  const R = ctx.sampleRate, n = Math.round(RING * R), out = new AudioBuffer({ length: n, numberOfChannels: 2, sampleRate: R }); let a = 19140114;
+  for (let c = 0; c < 2; c++) { const x = new Float32Array(n); let low = 0; for (let i = 0; i < n; i++) { a = (Math.imul(a, 1664525) + 1013904223) | 0; const t = i / R; low += 0.3 * (a / 2147483648 - low); x[i] = low * Math.min(1, t / 0.03) * 10 ** ((-3 * t) / RING); } out.copyToChannel(x, c); }
+  return out;
+}
 /** A sound is decided so long before it is heard (s), as in the engine; ticks are given to the audio clock this far ahead. */
 const AHEAD = 0.05, LOOK = 0.15;
 /** Picture and sound may drift apart by so much before tick and music are set anew (s): they stay together with each other in any case. */
@@ -67,7 +74,7 @@ interface Piece1 { layers: (Part & { from: number })[]; /** Loudness once each l
 export class Beat {
   private origin: number | null = null; private n = 0; private rest = false;
   private readonly tick: GainNode; private readonly send: GainNode; private readonly bus: GainNode; private readonly under: GainNode; private readonly body: AudioBuffer;
-  private playing: AudioBufferSourceNode[] = []; private gate: GainNode | null = null; private dip = 0; private bare: { scene: string; src: AudioBufferSourceNode; gain: GainNode } | null = null; private played = ""; private since: number | null = null; private last: number | null = null; private heard: Narrator | null = null;
+  private playing: AudioBufferSourceNode[] = []; private gate: GainNode | null = null; private dip = 0; private bare: { scene: string; src: AudioBufferSourceNode; gain: GainNode; /** Until then it may ring on into the next scene (audio time). */ till: number } | null = null; private played = ""; private since: number | null = null; private last: number | null = null; private heard: Narrator | null = null;
   /** For tests and measurements: audio time of every tick, and of what the music did. */
   readonly log: { ticks: number[]; music: { what: string; t: number }[] } = { ticks: [], music: [] };
   song: Song | null = null;
@@ -95,16 +102,16 @@ export class Beat {
     if (speaking && t) { const s0 = this.p?.scenes.get(t.scene), s = s0 === undefined ? 0 : s0 + t.s + 0.2, k = this.p && s0 !== undefined ? this.p.layers.filter((a) => a <= s).length : 0; dip = Math.min(0, UNDER - LOUD - (this.bare ? q.bare.level : q.whole[Math.max(0, k - 1)])); }
     if (dip === this.dip) return; this.under.gain.cancelScheduledValues(now); this.under.gain.setTargetAtTime(10 ** (dip / 20), now, dip < this.dip ? 0.08 : 0.16); this.dip = dip;
   }
-  /** The tune once, by one instrument: after her words at the first table, broken off by the cut to the factory; and at the very end, when the silence after the last word has been long enough. */
+  /** The tune once, by one instrument: after her words at the first table, to where it has come home, its last note ringing on over the cut to the factory; and at the very end, when the silence after the last word has been long enough. */
   private phrase(t: Told | undefined, voice: Narrator | null, now: number): void {
-    if (!t || (this.bare && this.bare.scene !== t.scene)) { this.drop(now, t ? 0.004 : 0.1); if (!t) { this.played = ""; this.since = null; } }
+    if (!t || (this.bare && this.bare.scene !== t.scene && now > this.bare.till)) { this.drop(now, t ? 0.004 : 0.1); if (!t) { this.played = ""; this.since = null; } }
     if (!voice?.over) this.last = null; else this.last ??= now;
     const q = this.piece, i = t ? SCENES.findIndex((a) => a.id === t.scene) : -1, scene = SCENES[i]; if (!t || !q || !voice || this.rest || !scene || this.played === t.scene) return;
     const first = scene.aside === "table" && voice.done(t.scene, "W"), last = i === SCENES.length - 1 && voice.over; if (last || first) this.since ??= now; else { this.since = null; return; }
     if (last ? now - this.last! < SILENCE : now - this.since < REPLY) return;
-    const left = scene.seconds - t.s, src = new AudioBufferSourceNode(this.ctx, { buffer: this.song!.buffer }), gain = new GainNode(this.ctx), at = now + 0.02, home = Math.min(q.bare.home, left - 0.1), long = last ? home : Math.min(q.bare.len, left); if (long < 0.6) return;
-    src.connect(gain).connect(this.bus); src.start(at, q.bare.at + this.song!.late, long + 0.1); this.bare = { scene: t.scene, src, gain }; this.played = t.scene; this.log.music.push({ what: first ? "phrase" : "phrase again", t: at });
-    if (last) gain.gain.setTargetAtTime(0, at + long - 0.45, 0.13); else { gain.gain.setValueAtTime(1, at + long - 0.006); gain.gain.linearRampToValueAtTime(0, at + long); }
+    const left = scene.seconds - t.s, src = new AudioBufferSourceNode(this.ctx, { buffer: this.song!.buffer }), gain = new GainNode(this.ctx), at = now + 0.02, home = Math.min(q.bare.home, left - 0.1), long = home; if (long < 0.6) return;
+    src.connect(gain).connect(this.bus); if (first) { const room = new ConvolverNode(this.ctx, { buffer: ring(this.ctx) }), last = new GainNode(this.ctx, { gain: 0 }); last.gain.setValueAtTime(0, at + long - 0.9); last.gain.linearRampToValueAtTime(1, at + long - 0.5); /* only its last note, or it would swell under the narrator */ gain.connect(last).connect(room).connect(new GainNode(this.ctx, { gain: 10 ** (WET / 20) })).connect(this.bus); } src.start(at, q.bare.at + this.song!.late, long + 0.1); this.bare = { scene: t.scene, src, gain, till: first ? at + long + RING : 0 }; this.played = t.scene; this.log.music.push({ what: first ? "phrase" : "phrase again", t: at });
+    if (last) gain.gain.setTargetAtTime(0, at + long - 0.45, 0.13); else gain.gain.setTargetAtTime(0, at + long - 0.3, 0.1);
   }
   private drop(now: number, tau: number): void { const b = this.bare; if (!b) return; this.bare = null; b.gain.gain.cancelScheduledValues(now); b.gain.gain.setTargetAtTime(0, now, tau); try { b.src.stop(now + 6 * tau); } catch { /* it has ended already */ } }
   private say(when: number, n: number): void {

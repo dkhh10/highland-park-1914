@@ -71,14 +71,16 @@ body.story #caption.notice::before { content: none; }
 body.story #caption.figures i { font: 500 0.42em/1 inherit; font-style: italic; vertical-align: 0.14em; }
 body.story #caption.figures > span { max-width: none; font-size: clamp(21px, 3.3vw, 62px); }
 body.story #caption.figures::before { left: 0; right: 0; top: -90px; bottom: calc(-1 * clamp(16px, 5vh, 56px)); background: linear-gradient(transparent, rgba(9, 7, 5, 0.5) 45%, rgba(9, 7, 5, 0.68)); }
-/* in a window wider than high they stand one below the other at the left, over the dark aisle, and the men and cars of row 9 are free (D605) */
+/* in a window wider than high they stand side by side over ceiling or wall, and the men and cars below are free (D690) */
 @media (min-aspect-ratio: 1/1) {
-  body.story #caption.figures { right: auto; width: 34vw; padding-left: 4vw; text-align: left; top: 50%; bottom: auto; transform: translateY(-50%); display: flex; flex-direction: column; }
-  body.story #caption.figures b { font-size: clamp(40px, 7.4vw, 140px); display: flex; flex-direction: column; gap: 0.1em; }
-  body.story #caption.figures b span { display: flex; line-height: 1; } body.story #caption.figures b i { display: none; }
-  body.story #caption.figures b ~ span { margin: 0 0 0.35em; order: -1; }
-  body.story #caption.figures b ~ span + span { order: 0; margin: 0.5em 0 0; font-size: clamp(22px, 2.9vw, 56px); }
-  body.story #caption.figures::before { left: 0; right: -10vw; top: -60vh; bottom: -60vh; background: linear-gradient(to right, rgba(9, 7, 5, 0.55), rgba(9, 7, 5, 0.36) 60%, transparent); }
+  body.story #caption.figures { top: 0; bottom: auto; padding-top: 1.6vw; }
+  body.story #caption.figures b { font-size: 11.5vw; line-height: 0.9; display: flex; justify-content: center; align-items: flex-end; gap: 2.4vw; color: #fff8ea; text-shadow: 0 0.15vw 0.4vw rgba(0, 0, 0, 0.7), 0 0.2vw 2vw rgba(0, 0, 0, 0.55); }
+  body.story #caption.figures b span { flex-direction: column-reverse; align-items: center; }
+  body.story #caption.figures b small { font: 500 2.5vw/1.5 "Gill Sans", "Gill Sans Nova", "Avenir Next", "Segoe UI", sans-serif; letter-spacing: 0.04em; }
+  body.story #caption.figures b i { font-size: 4.4vw; line-height: 1; padding-bottom: 1.2vw; vertical-align: 0; }
+  body.story #caption.figures b ~ span { margin: 1.5vw auto 0; font-size: 2.9vw; }
+  body.story #caption.figures b ~ span + span { margin-top: 0.1vw; font-size: 2.9vw; }
+  body.story #caption.figures::before { top: 0; bottom: -6vw; background: linear-gradient(rgba(9, 7, 5, 0.62), rgba(9, 7, 5, 0.5) 60%, transparent); }
 }
 /* one figure of history over a whole picture of the plant (D652): the numeral three times as large as the pairs above, in the upper half, over ceiling or wall; the lower half belongs to the men and the cars */
 body.story #caption.figure { inset: 0; max-width: none; padding-top: 1.2vw; text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; }

@@ -12,7 +12,6 @@ One row per third-party asset that a shipped file is derived from.
 | his face from near (`assets/stage/face/caught.bin`, D630) | own work, drawn in Blender Cycles from the crowd's head 5: ICT-FaceKit mesh, eyes and expressions (MIT), MakeHuman skin maps (CC0), own pores, hairs and cloth | as its parts | world/blender/stage/face | The man in the scene "caught"; invented, no portrait |
 | CMU Graphics Lab Motion Capture Database, trials 08_01, 18_08, 35_01, 40_10, 62_01, 62_07, 62_24, 62_25 and 115_08, in the BVH conversion by B. Hahne (cgspeed) | Carnegie Mellon University | Free for all uses, results may be redistributed | http://mocap.cs.cmu.edu , https://github.com/una-dinosauria/cmu-mocap | Trunk and leg motion of the clips |
 | CMU Graphics Lab Motion Capture Database, trials 19_08, 77_02, 82_08, 111_28 and 113_21, same conversion (fetched 2026-12-26); 18_08 again | Carnegie Mellon University | Free for all uses, results may be redistributed | http://mocap.cs.cmu.edu , https://github.com/una-dinosauria/cmu-mocap | The ways of waiting (`waitclips.py`) |
-| CMU Graphics Lab Motion Capture Database, trials 26_11, 62_05, 69_71, 69_73, 69_75, 70_05, 74_08, 79_25, 81_10, 115_02, 115_06, 134_06, 137_40, 143_11 and 143_13, same conversion (fetched 2026-12-23) | Carnegie Mellon University | Free for all uses, results may be redistributed | http://mocap.cs.cmu.edu , https://github.com/una-dinosauria/cmu-mocap | Being tried for the handling clips (lift, set down, roll, push); the ones not used will be struck off |
 | Poly Haven textures rough_linen, poly_wool_herringbone, hessian_380, stretch_poplin | colormass, Rico Cilliers | CC0 1.0 | https://polyhaven.com/a/rough_linen (and the other names) | Weave of shirts, wool, apron duck |
 | Poly Haven texture denim_fabric_06 | Greg Zaal, Rico Cilliers | CC0 1.0 | https://polyhaven.com/a/denim_fabric_06 | Weave of the brace web |
 | Poly Haven texture fabric_leather_02 | Rob Tuytel | CC0 1.0 | https://polyhaven.com/a/fabric_leather_02 | Boot leather grain |
@@ -21,6 +20,32 @@ Requested acknowledgement: "The data used in this project was obtained from moca
 database was created with funding from NSF EIA-0196217."
 
 The MIT licence text of ICT-FaceKit must ship with the site (site credits page).
+
+Licence of ICT-FaceKit:
+
+```
+MIT License
+
+Copyright (c) 2020 USC Institute for Creative Technologies
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
 
 ## Hall (`assets/stage/hall/`)
 
@@ -99,3 +124,47 @@ the recordings themselves are not in this repository. No recording is of Highlan
 
 Made by the script, no recording: drive hum, shop next door, water, bodies of heavy blows, ring of axle and frame,
 reverberation of the hall.
+
+## Supper table (`assets/stage/table/`), gate (`assets/stage/gate/`), rope
+
+The table is a picture drawn in Blender by `world/stage/table/blender/`. Scans from Poly Haven, all CC0 1.0:
+
+| Asset | Author |
+|---|---|
+| painted_wooden_chair_02 | Kirill Sannikov |
+| hamburger_buns (the bread) | Alexander Shulha |
+| painted_plaster_wall | Amal Kumar |
+| wood_floor_worn | Dimitrios Savva |
+| kitchen_wood, brown_leather | Rob Tuytel |
+| poly_wool_herringbone | colormass, Rico Cilliers |
+
+Everything else on the table, and the gate and the rope scene, is our own work from the men, hall and cars above.
+
+## Music (`assets/stage/music/`)
+
+| Piece | What it is | Licence |
+|---|---|---|
+| music_1, **the one in the film** | our own piece (`tools/music/make.py`), played on single notes of VSCO 2 Community Edition, recorded by Sam Gossner and Simon Dalzell (Versilian Studios, Ivy Audio), https://github.com/sgossner/VSCO-2-CE | samples CC0 1.0 (S457); piece ours |
+| music_2, not in the film | Holst, First Suite in E flat, Chaconne; United States Marine Band, cond. Frederick Fennell, 1997; with our additions | recording: work of the US government (S455) |
+| music_3, not in the film | Bach, Prelude BWV 850, Kimiko Ishizaka, Open Well-Tempered Clavier; with our additions | CC0 1.0 (S456) |
+
+## Voices (`assets/stage/voice/`)
+
+Computer voices, no person: Kokoro-82M (https://huggingface.co/hexgrad/Kokoro-82M), Apache-2.0, run on this Mac; each voice is a mean of two
+of the model's own. The model is not shipped.
+
+## Words quoted in the film
+
+| Words | From | Rights |
+|---|---|---|
+| The worker's wife | Letter to Henry Ford, 23 January 1914, The Henry Ford, 64.167.1.94 (S437) | **Unpublished manuscript of an unknown writer, public-domain status not confirmed.** Three short, sourced quotations; no picture of the letter. Ask the museum before wide publication. |
+| "Under no circumstances will we accept any more orders ..." | Ford's letter to dealers, printed in The Watchman and Southron, 14 May 1913, p. 5 (S432) | Public domain in the United States (published before 1931) |
+
+## Lettering
+
+Didot and Gill Sans as macOS has them; only the picture of the letters is in the film, no font file ships. Another machine shows its own fonts on the page.
+
+## Rights check of the film (2027-01-01)
+
+Went through scene by scene: table, hall of both years, men, face, cars, rope, gate, figures, sound, voices, music. No archive photograph, scan or film is in
+the picture, and no recording of unknown rights in the sound. Open: the letter, above. Ford's name is used to tell history; the film is not by or for the company and the credits say so.

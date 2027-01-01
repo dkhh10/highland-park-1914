@@ -11861,3 +11861,12 @@ The finished web is held 1.9 s instead of 3. While "no more orders" is said, the
 ### D686: row 9, the price is a pair of its own (replaces D675)
 
 3.6 s: $550, August 1913, then $490, August 1914, over the cars at the door, as the other figures. "with about as many men" stands in one line with "cars a year".
+
+### D690: row 9, three pairs of figures instead of six cards (2027-01-01, last round; replaces D652 and D686 in part)
+
+Six large cards, each gone with its picture, looked like a slide show. Now each pair is one card that stands over the cut: 12½ over the hall of 1913, and with the cut to 1914 "to 1½" joins it; so for the cars a year; the price as one card over the door. Half as large, over ceiling or wall, men and cars free. Pictures, times and narration as before.
+- The view of 1914 from above is about twice as bright (`light` 2.1 to 1.9 instead of 1.2 to 0.9). Lines and dusk are still drawn as those of 1913.
+
+### D691: the horn at the first table plays to the end of its phrase (Dennis, 2027-01-01; replaces that part of the bookend in D558)
+
+It was broken off in the middle of a note by the cut to the factory. Now it stops where the tune has come home (3.85 s), and its last note rings on over the cut. Measured around that note (590 Hz): before, a fall within one picture at 10.7 s; now evenly from -31 dB at 9.8 s to -55 dB at 11.0 s. No louder under the narrator than before by more than a few dB, and only on the last note. The hard stop of the music before "So why won't he eat his supper?" stays.

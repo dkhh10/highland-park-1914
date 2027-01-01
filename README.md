@@ -11,9 +11,31 @@ build. It is planned, researched and built by Claude agents under the rules in
 
 ## Status
 
-Early. Phase 0 (research) is done; Phase 1 (scorer first) is in progress. There is no 3D
-world and no running simulation yet. The current state, measured scores and next steps are
-always in [`docs/status.md`](docs/status.md).
+January 2027. The plant can be walked in the browser in both years, and a guided story of a little
+over two minutes runs in it: a letter from the wife of a Ford worker, the change from 1913 to 1914,
+and what it did to the work. The story is also being released as a film.
+
+What holds and what does not:
+
+- Men, cars and parts move as the simulation has them. Some scenes are staged (the supper table, the
+  rope trial, the gate) and the story's own notes say so.
+- **The simulated chassis lines do not reproduce the historical jump in output.** The prediction for
+  them, made without tuning, failed its test (2.9 of 100, 60 needed). The figures in the film are
+  historical ones from sources, not results of the simulation.
+- Next to period photographs the pictures are still easily told apart.
+
+Scores, open points and next steps: [`docs/status.md`](docs/status.md).
+
+## Run it
+
+Node and a browser with WebGPU (built and tested with Chrome on an Apple-silicon Mac only):
+
+```
+npm install
+npx tsx tools/stage_bake.ts
+npx vite build -c world/stage/vite.config.ts
+npx vite preview -c world/stage/vite.config.ts      # then open the address it prints, with ?story=1
+```
 
 ## Where to look
 
@@ -23,6 +45,8 @@ always in [`docs/status.md`](docs/status.md).
 - [`docs/research/`](docs/research/): research on the magneto line, chassis assembly,
   architecture and the metric evidence.
 - [`sim/params/`](sim/params/): cited parameter tables (inputs only).
+- [`docs/showpiece/script.md`](docs/showpiece/script.md): the story, row by row;
+  [`docs/showpiece/credits.md`](docs/showpiece/credits.md): credits and licences of everything seen and heard.
 - [`docs/quality_checklist.md`](docs/quality_checklist.md): how the result is scored.
 - [`docs/reference/photo_index.md`](docs/reference/photo_index.md): public-domain period
   photographs with estimated camera positions.
@@ -31,6 +55,8 @@ always in [`docs/status.md`](docs/status.md).
 
 - **Code** (`sim/`, `scorer/`, `world/`, `ui/`, scripts, configuration): MIT, see
   [`LICENSE`](LICENSE).
+- **Third-party assets** of the walkthrough and the film: see
+  [`docs/showpiece/credits.md`](docs/showpiece/credits.md).
 - **Text, research, data tables and original 3D assets** (`docs/`, `sim/params/`,
   `assets/`, `renders/`): Creative Commons Attribution 4.0 International, see
   [`LICENSE-CC-BY-4.0.txt`](LICENSE-CC-BY-4.0.txt).
