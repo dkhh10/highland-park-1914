@@ -114,11 +114,13 @@ const gate: Scene = { id: "gate", aside: "gate", year: "1914", seconds: 12.9, pl
 const FACE = [247.5, 1.44, -130.9, 246.5, 1.58, -132.3, 23.5] as const;
 const caught: Scene = { id: "caught", year: "1914", seconds: 3, plant: { pace: [[0, 1]] }, camera: [[0, ...FACE]], low: true, hour: () => hourOf(ASKED) };
 /** Row 10 of the ninth script (D681): that picture a third time, and it does not leave him for the whole shift. Without a gap after his face: the axle is there, he bends and sets the wheel on, at the pace of life. */
-const sets: Scene = { id: "sets", year: "1914", seconds: TURNS.life, hour: () => hourOf(ASKED), plant: { pace: [[0, 1]] }, camera: [[0, ...SAME]], light: [[0, 1.3]], low: true };
+/** The man whose place is right before this eye: of him only the cap would be seen, in the corner (D681). */
+const CAP = { ids: ["w70"], till: 99 };
+const sets: Scene = { id: "sets", year: "1914", seconds: TURNS.life, hour: () => hourOf(ASKED), plant: { pace: [[0, 1]] }, camera: [[0, ...SAME]], light: [[0, 1.1]], low: true, without: CAP };
 /** Then, in the same picture, the hours run: photographs, thirty in a second (stream.json, "shift"); car after car comes to him, he bends, waits, bends; the day goes and the lamps come on. */
-const shift: Scene = { id: "shift", year: "1914", seconds: TURNS.runs, clock: true, hour: turning, plant: { pace: [], shots: { each: DAY.each, at: stream.shift } }, camera: [[0, ...SAME]], light: [[0, 1.3], [5.2, 1.3], [TURNS.runs, 1.7]], low: true };
+const shift: Scene = { id: "shift", year: "1914", seconds: TURNS.runs, clock: true, hour: turning, plant: { pace: [], shots: { each: DAY.each, at: stream.shift } }, camera: [[0, ...SAME]], light: [[0, 1.1], [4, 1.3], [TURNS.runs, 1.7]], low: true, without: CAP };
 /** And at the pace of life again, in the same picture, hours later: the next wheel. The wife has the word as he bends. */
-const still: Scene = { id: "still", year: "1914", seconds: TURNS.last, hour: () => hourOf(TURNS.to), plant: { pace: [[0, 1]] }, camera: [[0, ...SAME]], light: [[0, 1.7]], low: true, words: [{ at: 0.3, big: "", small: "\u201cThe chain system you have is a slave driver!\u201d", secs: 3.1, as: "quote", place: "head" }] };
+const still: Scene = { id: "still", year: "1914", seconds: TURNS.last, hour: () => hourOf(TURNS.to), plant: { pace: [[0, 1]] }, camera: [[0, ...SAME]], light: [[0, 1.7]], low: true, without: CAP, words: [{ at: 0.3, big: "", small: "\u201cThe chain system you have is a slave driver!\u201d", secs: 3.1, as: "quote", place: "head" }] };
 /** The end of it (D641, D663): he goes for the next wheel, and his way is drawn into the floor as he walks it. Then the eye goes up and the hours run away; his way is scored over and over, to the end of the shift, and nobody else's. Then the men fade, and it is there alone. Nothing is said and nothing is set beside it. */
 const scored: Scene = {
   id: "scored", year: "1914", seconds: DAY.alone, wide: true, clock: true, light: [[0, 1.15], [2.4, 1.1], [DAY.men, 1.1], [DAY.men + 1.1, 0.55]], plant: { pace: [], shots: { each: DAY.each, at: stream.scored } }, hour: (s) => hourOf(sweep(s)),

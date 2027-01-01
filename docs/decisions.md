@@ -11837,6 +11837,7 @@ On "Now the car comes to him" the picture of `carry` returns: same height, dista
 
 4 s (3.6) as in life; 8.4 s photographs, half past three to ten to seven; 3.4 s as in life, in which he bends and she speaks. The eye does not move.
 - The line goes on evenly in the picture. The photographs leap over whole rounds of the line (125 s), so that the next car stands where the last one stood; `tools/stage_stream.ts` chooses the rounds so that men jump least, and lets a leap fall only where he stands and waits. Seven leaps over 94 rounds; farthest from the clock 23 minutes.
+- The man at the radiator cap (w70) stands 1.2 m before the eye and would show only his cap in the corner; he is left out of these three scenes, and the note says so.
 - Her words stand at the head of the picture in this one scene: at the foot they lay on his hands and the wheel.
 - **He waits in about half of the pictures, not in six of ten moments.** Evenly run, he would stand still for most of the time and the picture would say idleness. So the time in which he only stands runs faster (62 times life) than that in which he works (36 times). The note says so, and that the simulation has him waiting for two thirds of the shift.
 
