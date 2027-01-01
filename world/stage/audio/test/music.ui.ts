@@ -16,7 +16,7 @@ try {
   const until = async (id: string, s = 0) => { const t0 = Date.now(); for (;;) { const l = await live(); if (l.scene === id && l.s >= s) return l; if (Date.now() - t0 > 240_000) throw new Error(`${id} has not come, now ${l.scene} ${l.s}`); await page.waitForTimeout(60); } };
   let a = await until("hands", 0.3); check(a.music!.ticks.length === 0, "no tick yet"); check(a.music!.music.filter((q) => q.what === "phrase").length === 1, "the bare phrase after her words at the table");
   a = await until("rest", 0.1); check(a.music!.ticks.length === 0, "none before the jolt");
-  a = await until("stands", 6); check(a.music!.piece === Number(piece), `piece ${a.music!.piece} plays`); check(a.music!.music.some((q) => q.what === "layer 1"), "its first layer is in");
+  a = await until("stands", 4); check(a.music!.piece === Number(piece), `piece ${a.music!.piece} plays`); check(a.music!.music.some((q) => q.what === "layer 1"), "its first layer is in");
   const n = a.music!.ticks.length; await page.keyboard.press("KeyP"); await page.waitForTimeout(1500); a = await live(); check(a.state === "suspended" && a.music!.ticks.length <= n + 1, `paused: ${a.state}, no more ticks`); await page.keyboard.press("KeyP");
   a = await until("caught", 1.5); const m = a.music!, layers = m.music.filter((q) => q.what.startsWith("layer")).slice(-4), cut = m.music.filter((q) => q.what === "cut").at(-1)!.t, late = m.ticks.slice(-14);
   check(late.every((t, i) => !i || Math.abs(t - late[i - 1] - BEAT) < 0.001 || Math.abs((t - late[i - 1]) / BEAT - 1) > 0.02), "ticks are even"); console.log("     last ticks", late.map((t) => t.toFixed(2)).join(" "), "| layers", layers.map((q) => q.t.toFixed(2)).join(" "), "| cut", cut.toFixed(2));

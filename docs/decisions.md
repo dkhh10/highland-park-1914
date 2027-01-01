@@ -11736,3 +11736,4 @@ Seven of eight critics: empty floors, small type, a slide show. Now each figure 
 - **Not the chain alone.** Words as in D564 and D570.
 - The years take turns; each goes on where it was left (`clocksOf` keeps one end for each year). The music goes on through the pictures of 1913, the tick of the chain is silent there.
 - "Both years in one picture" (D476, D545) is no longer used by the film. Its code in the player and the pipeline is left in place.
+- **`solid.test.ts`**: red in eight places. Two of those known before remain (two men and a wheel in the carrying); the cars at the old door are gone with it. New by these eyes: four times one car behind another in the picture at the door of the yard (0 cm deep, 12 to 20 m off, no collision), a truck in a car at the start of row 5 (27 px wide, 15 m off) and two trucks in the yard of 1913 (57 px, 0.8 s). Both lie in the plant, not in the film; not repaired.
