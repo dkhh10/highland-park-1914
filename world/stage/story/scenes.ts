@@ -78,7 +78,7 @@ const rope: Scene = {
 const floor: Scene = { id: "floor", year: "1913", seconds: 2.2, wide: true, plant: { pace: [[0, 0]] }, camera: [[0, ...ABOVE]], fill: { at: 1e6, over: 1 }, light: [[0, 0.9]], lines: { bold: 3, glow: 2.6, show: [-1, 0.5], others: [-1, 0.5], dusk: 0.7 } };
 /** Then, from one picture to the next, 1914 stands where the lines were, at rest: men, cars and chains as they are at that second. And over it the ways these men have walked until then are drawn, in the same colour, width and light and over as long a time of the plant as those of 1913 (`WEB`): short strokes beside the chain, his among them, and the aisle free. No figure, no clock. */
 export const FIRST14 = 823.4;
-const rest: Scene = { id: "rest", year: "1914", seconds: 5.2, wide: true, plant: { from: FIRST14, pace: [[0, 0]] }, camera: [[0, ...ABOVE]], light: [[0, 1.2], [1, 1.2], [2.2, 0.9]], lines: { bold: 3, glow: 2.6, show: [1e6, 1], dusk: 0.7 }, words: [{ at: 0, big: "1914", small: "", secs: 3.3 }], walked: [1, 1.5] };
+const rest: Scene = { id: "rest", year: "1914", seconds: 5.2, wide: true, plant: { from: FIRST14, pace: [[0, 0]] }, camera: [[0, ...ABOVE]], light: [[0, 1.2], [1, 1.2], [2.2, 0.9]], lines: { bold: 3, glow: 2.6, show: [1e6, 1], dusk: 0.7 }, words: [{ at: 0, big: "1914", small: "", secs: 6.2 }], walked: [1, 1.5] };
 /** So long a time of the plant the web of 1913 was drawn when it is seen last (s): the ways of 1914 are those of as long a time (tools/stage_ways14.ts). */
 export const WEB = ((c) => c.at(-1)!.at(late.seconds).plant - LEAVES - 0.2)(clocksOf([table, hands, carry, walk, tangle, late]));
 /** When the chains take hold (s into the scene): from rest to their pace at a stroke, and never faster than they go (D604). */
