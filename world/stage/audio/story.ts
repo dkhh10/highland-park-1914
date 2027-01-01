@@ -81,7 +81,7 @@ export const MIX: Record<string, Mix> = {
   day1: { bed: [[0, -7]], talk: -30, hum: -8, floor: [[0, -14]], rooms: { air: [[0, 3]] }, hands: 5, chain: 2, wet: 0.04 },
   day2: { bed: [[0, -7], [1, -16]], talk: -30, hum: -4, floor: [[0, -14], [1, -20]], rooms: { air: [[0, 3]] }, hands: 6, chain: 4, wet: 0.08, cues: WHEELS },
   /** From above the hall is further off; when the men have gone only its still air is left. */
-  scored: { bed: [[0, -14], [0.7, -14], [0.76, -60]], talk: -30, hum: -3, floor: [[0, -18], [0.7, -20], [0.76, -60]], rooms: { air: [[0, 3]] }, hands: 5, chain: 5, wet: 0.16, cues: SCORED },
+  scored: { bed: [[0, -14], [0.53, -14], [0.59, -60]], talk: -30, hum: -3, floor: [[0, -18], [0.53, -20], [0.59, -60]], rooms: { air: [[0, 3]] }, hands: 5, chain: 5, wet: 0.16, cues: SCORED },
   /** After the last word there is nothing at all, the one time in the film. */
   source: { bed: GONE },
 };

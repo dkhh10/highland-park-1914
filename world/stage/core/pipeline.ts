@@ -794,7 +794,7 @@ export class Pipeline {
     u.viewInv.value.copy(c.matrixWorld);
     u.near.value = c.near; u.far.value = c.far; u.dt.value = Math.min(dt, 0.1);
     u.reset.value = this.fresh > 0 ? 1 : 0;
-    u.aoOn.value = +this.on.ao; this.fadeSsr += Math.max(-dt, Math.min(dt, this.share.ssr - this.fadeSsr)); u.ssrOn.value = this.on.ssr && this.T.ssr ? this.fadeSsr : 0;
+    u.aoOn.value = +this.on.ao; this.fadeSsr += Math.max(-dt, Math.min(dt, this.share.ssr - this.fadeSsr)); u.ssrOn.value = this.on.ssr && this.T.ssr && !overlay.uKnotOn.value /* seen from above, lamps mirrored in the floor are pale blotches beside his line (D642) */ ? this.fadeSsr : 0;
     u.steps.value = Math.max(4, Math.round(this.T.shafts * this.share.haze)); u.shaftOn.value = +this.on.shafts; u.bloomOn.value = +this.on.bloom; u.lensOn.value = +this.on.lens;
     if (this.fresh > 0) this.fresh--;
 

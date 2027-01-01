@@ -7,7 +7,7 @@ export const ROUND = 125;
 export const SHIFT = { from: 1077, starts: 15.5, ends: 23 + 40 / 60 } as const;
 export const hourOf = (plant: number): number => SHIFT.starts + (plant - SHIFT.from) / 3600;
 /** First photograph (s of the plant); a photograph stands so long (s); seconds of the first take, and of the second while men are in it. */
-export const DAY = { from: 1082.4, each: 1 / 30, flows: 11.4, scored: 5, /** So long his way is drawn as he goes it, before the hours run away (s). */ once: 0.95, /** Length of the second take (s). */ alone: 7,
+export const DAY = { from: 1082.4, each: 1 / 30, flows: 11.4, scored: 3.85, /** So long his way is drawn as he goes it, before the hours run away (s). */ once: 0.85, /** Dusk: until this second of the second take the clock goes by only so many hours a second, so that the windows are seen blue while the lamps come on. */ dusk: 2.8, slowly: 0.38, /** Length of the second take (s). */ alone: 7,
   /** While the wife speaks the line goes by more slowly, so that both wheels he sets on a car fill her sentence: from, to (s), seconds of the plant to a second of the film. He goes for the first of the two at `busy` (s of his round after the first photograph). */
   says: [8.0, 11.0], slow: 16, busy: 112.3, /** Rounds of the line before that. */ turns: 3, /** Until then no car is left out (s). */ open: 1.2,
   /** Hour by the clock at which the eye goes up, and at which the men go. */ up: 17.7, late: 23.63 } as const;
@@ -24,5 +24,6 @@ const leaps = (h: number, s: number): number => SHIFT.from + (h - SHIFT.starts) 
 /** The hours, without the choice of cars: this second of the plant belongs to second s of both takes. One sweep in the first; in the second the last hours run away. */
 export function sweep(s: number): number {
   const T = DAY.flows, E = 1, x = Math.max(0, s - DAY.open), all = T - DAY.open - E / 2; if (s <= T) return DAY.from + line(s) + leaps(DAY.up, T) * ((x < E ? (x * x) / (2 * E) : x - E / 2) / all);
-  const up = SHIFT.from + (DAY.up - SHIFT.starts) * 3600, late = SHIFT.from + (DAY.late - SHIFT.starts) * 3600, t = Math.min(s, T + DAY.scored), on = up + line(t) - line(T), u = Math.max(0, t - T - DAY.once) / (DAY.scored - DAY.once); return on + (late - up - line(T + DAY.scored) + line(T)) * u ** 2.2;
+  const up = SHIFT.from + (DAY.up - SHIFT.starts) * 3600, late = SHIFT.from + (DAY.late - SHIFT.starts) * 3600, t = Math.min(s, T + DAY.scored), on = up + line(t) - line(T), rest = late - up - line(T + DAY.scored) + line(T), v = DAY.slowly * 3600, u = Math.max(0, t - T - DAY.dusk) / (DAY.scored - DAY.dusk);
+  return on + v * Math.max(0, t - T - DAY.once) + (rest - v * (DAY.scored - DAY.once)) * u ** 2;
 }

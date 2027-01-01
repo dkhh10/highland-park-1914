@@ -14,8 +14,8 @@ export const HEADING: readonly [number, number] = [-0.37, -0.28];
 /** From here the hall is seen from above, in both years: through the open roof, over the free aisle behind the first row of columns, where the men of 1913 walk from car to car. From below the ceiling the head of column A21 stood before the lines (chosen among six eyes, D574; before: D544). */
 const ABOVE = [240.0, 7.2, -116.5, 240.9, 0.3, -127, 54] as const;
 
-/** Near him, above the heads, on the way up to there at the end of his day (D641). */
-const OVER = [244.2, 5.0, -125.6, 246.2, 0.4, -131.4, 46] as const;
+/** Beside his few metres of floor, from the aisle between the two lines towards the windows, above all heads: at the end of his day the eye drifts from the first to the second (D642). */
+const OVER = [242.0, 5.2, -129.3, 246.3, 0.6, -131.8, 46] as const, STAYS = [242.1, 5.5, -130.1, 246.2, 0.4, -131.7, 42] as const;
 
 /** So long a held picture hides the plant's time that is passed over (s); at a hard cut only a moment. */
 const HID = 0.25, CUT = 0.1;
@@ -103,7 +103,7 @@ const wide: Scene = { id: "wide", year: "1914", seconds: 10.6, dissolve: 0.02, p
   { at: 6.9, big: "$550|$490", small: "touring car, list price", secs: 3.65, as: "figures", come: [0, 0.15], under: ["August 1913", "August 1914"] },
 ] };
 /** Row 10. The gate (aside.ts), right after the figures. Behind it the plant goes on to the moment at which he is seen next, so that nothing of the way there shows after the cut. */
-export const DAYEYE = [246.0, 4.7, -136.2, 247.3, 1.0, -129.8, 46] as const;
+export const DAYEYE = [246.6, 4.6, -135.8, 246.3, 0.9, -129.8, 42] as const;
 const ASKED = 1078.5;
 const gate: Scene = { id: "gate", aside: "gate", year: "1914", seconds: 12.9, plant: { pace: stretches([0.1, [12.3, upTo(ASKED, rest, jolt, stands, both, wide) - 0.6]]) }, camera: [[0, ...DAYEYE]], dark: { at: -1, over: 0.5 } };
 /** Row 11 (D590 to D594). Out of the ten thousand one: near, in the first minutes of his shift, with the first wheel in his hands; he looks down at it, and the question is asked over his face (D614: the eye of the third cut, nearer). */
@@ -118,10 +118,10 @@ const flows: Scene = {
   id: "day2", year: "1914", seconds: DAY.flows, clock: true, plant: { pace: [], shots: { each: DAY.each, at: SHOWN } }, camera: [[0, ...DAYEYE]], light: [[0, DAYLIGHT]], low: true, hour: (s) => hourOf(sweep(s)),
   words: [{ at: DAY.says[0], big: "", small: "\u201cThe chain system you have is a slave driver!\u201d", secs: 3.3, as: "quote", place: "right" }],
 };
-/** The end of it (D641), in the place from which the web of 1913 was seen. The eye is on him and goes up and back to that very view while the last light goes and the lamps burn; meanwhile his way is scored into the floor, over and over, from this hour to the end of the shift, and nobody else's. Then the men go, as they went in 1913, and it is there alone. Nothing is said and nothing is set beside it. */
+/** The end of it (D641), near him, from the side: his way lies across the picture, before the line and the windows, and nobody stands between it and the eye. The eye only drifts. The windows go blue, the lamps come on, it is night; meanwhile his way is scored into the floor, over and over, from this hour to the end of the shift, and nobody else's. Then the men go, as they went in 1913, and it is there alone. Nothing is said and nothing is set beside it. */
 const scored: Scene = {
-  id: "scored", year: "1914", seconds: DAY.alone, wide: true, clock: true, light: [[0, 1.1], [5.1, 1.1], [6.4, 0.55]], plant: { pace: [], shots: { each: DAY.each, at: SCORED } }, hour: (s) => hourOf(sweep(DAY.flows + s)),
-  camera: [[0, ...OVER], [0.9, ...OVER], [4.8, ...ABOVE], [DAY.alone, ...ABOVE]], knot: { bold: [1.3, 1.5], over: DAY.scored }, empty: { at: 5.1, over: 0.35 },
+  id: "scored", year: "1914", seconds: DAY.alone, wide: true, clock: true, light: [[0, 1.4], [1.3, 1.1], [3.9, 1.1], [5.2, 0.55]], plant: { pace: [], shots: { each: DAY.each, at: SCORED } }, hour: (s) => hourOf(sweep(DAY.flows + s)),
+  camera: [[0, ...OVER], [5.6, ...STAYS], [DAY.alone, ...STAYS]], knot: { bold: [1.3, 1.5], over: DAY.scored }, empty: { at: DAY.scored, over: 0.2 },
 };
 const day: readonly Scene[] = [begins, flows, scored];
 /** Row 12. The table again (aside.ts), or the dark; then where her words are from. */
