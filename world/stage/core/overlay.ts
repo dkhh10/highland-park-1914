@@ -60,6 +60,8 @@ export const overlay = {
   uOut: uniform(new THREE.Vector2(1, 1)),
   /** Seconds since the first line of each year up to which its lines are shown, whatever the plant does meanwhile; null: as they are walked, with whoever walks them. */
   till: null as number | null,
+  /** The way of the one through his whole shift, scored into the floor (D641): a piece for every step he made, [x0, z0, t0, x1, z1, t1, ...] in m and seconds of the plant; how far it is scored (that second), and how bright. Null: none. */
+  knot: null as Float32Array | null, uKnot: uniform(0) as { value: number }, uKnotOn: uniform(0) as { value: number },
   /** Two years side by side (pipeline.ts, `pair`): how far the picture of each year is moved, and the part of the window it has (shares of the window, from its upper left corner). */
   panes: { "1913": pane(), "1914": pane() } as Record<Year, Pane>, paired: false,
   /** The kept picture of the floor of 1913: light, and in the fourth number how far away it is (m); how much more the window shows now than then, across and down; its size. */

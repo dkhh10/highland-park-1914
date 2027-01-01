@@ -5,7 +5,8 @@ import type { StageFrame } from "../contract";
 import type { ScoreOut, Sound } from "./score";
 import type { Pose } from "./engine";
 import type { Scene } from "../story/scene";
-import { SCENES, STREAM } from "../story/scenes";
+import { DAY, line, ROUND as CAR } from "../story/day";
+import { SCENES } from "../story/scenes";
 import { heard } from "./acoustics";
 import type { RoomId } from "./rooms";
 import type { ShotId } from "./sounds";
@@ -44,7 +45,8 @@ const JOLT: readonly Cue[] = [
 const THEN = { bed: [[0, 0]] as Way, talk: 9, floor: [[0, 5]] as Way }, NOW = { talk: -14, hum: 0 };
 const ROPE: readonly Cue[] = ([[0.3, "squeak", 80, 0.2], [0.9, "knock", 82, 0.6], [1.25, "brace", 78, 0.4], [2.2, "squeak", 82, 0.7], [2.5, "knock", 80, 0.1], [3.35, "brace", 78, 0.4], [3.9, "knock", 83, 0.8], [4.9, "squeak", 81, 0.4], [5.15, "brace", 79, 0.4], [6.2, "knock", 81, 0.3], [6.6, "squeak", 82, 0.9], [7.4, "brace", 78, 0.4], [8.3, "knock", 82, 0.6], [8.7, "squeak", 80, 0.2]] as const).map(([at, shot, level, who]) => ({ at, shot, level, who }));
 /** His day in photographs (D620): in which the line comes to where he sets a wheel on its axle, twice for every car, that is heard; louder towards the night. Seconds of the line after the first photograph (the first car's wheels, 1085.75 and 1107 s of the plant). */
-const WHEELS: readonly Cue[] = ((on) => on.flatMap((a, k) => [1085.75, 1107].filter((w) => { const q = (x: number): number => Math.floor((x - (w - STREAM.from)) / STREAM.round); return k > 0 && q(a) > q(on[k - 1]); }).map((w): Cue => ({ at: k * STREAM.each + 0.01, shot: "wheel", level: 80 + (6 * k) / on.length, who: (k * 0.37 + (w > 1100 ? 0.5 : 0)) % 1 }))))(STREAM.steps());
+const wheels = (from: number, till: number, loud: number, more: number): readonly Cue[] => { const out: Cue[] = [], q = (s: number, w: number): number => Math.floor((line(s) - (w - DAY.from)) / CAR); for (let s = from + DAY.each; s < till; s += DAY.each) for (const w of [1085.75, 1107]) if (q(s, w) > q(s - DAY.each, w)) out.push({ at: s - from + 0.01, shot: "wheel", level: loud + (more * (s - from)) / (till - from), who: (s * 0.37 + (w > 1100 ? 0.5 : 0)) % 1 }); return out; };
+const WHEELS = wheels(0, DAY.flows, 80, 5), SCORED = wheels(DAY.flows, DAY.flows + DAY.scored, 84, 0);
 /** The two years in one picture, time running fast. */
 const BOTH: Mix = { bed: [[0, -8]], ...NOW, chain: -1, wet: 0.25 };
 export const MIX: Record<string, Mix> = {
@@ -78,7 +80,8 @@ export const MIX: Record<string, Mix> = {
   /** His day (D594): the same from beginning to end, the tick on its own beat; the hall behind it goes down as the light does, and what is left is the tick, his hands and the wheel on its axle. In the photographs of it the sound of the wheel is set by the picture. */
   day1: { bed: [[0, -7]], talk: -30, hum: -8, floor: [[0, -14]], rooms: { air: [[0, 3]] }, hands: 5, chain: 2, wet: 0.04 },
   day2: { bed: [[0, -7], [1, -16]], talk: -30, hum: -4, floor: [[0, -14], [1, -20]], rooms: { air: [[0, 3]] }, hands: 6, chain: 4, wet: 0.08, cues: WHEELS },
-  day3: { bed: [[0, -16]], talk: -30, hum: -3, floor: [[0, -20]], rooms: { air: [[0, 3]] }, hands: 7, chain: 6, wet: 0.14 },
+  /** From above the hall is further off; when the men have gone only its still air is left. */
+  scored: { bed: [[0, -14], [0.7, -14], [0.76, -60]], talk: -30, hum: -3, floor: [[0, -18], [0.7, -20], [0.76, -60]], rooms: { air: [[0, 3]] }, hands: 5, chain: 5, wet: 0.16, cues: SCORED },
   /** After the last word there is nothing at all, the one time in the film. */
   source: { bed: GONE },
 };

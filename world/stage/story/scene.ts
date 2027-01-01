@@ -43,6 +43,8 @@ export interface Scene {
   fill?: { at: number; over: number };
   /** Paths of light, always of everybody. `record`: from this second of the plant on they are taken down, seen or not. When they come (from `show[0]` on, in `show[1]` seconds); when those of the others join the hero's and the visitor's own; how dim the hall goes (0..1). `bold`: so many times as wide as in the free walk. */
   lines?: { bold?: number; record?: number; show: readonly [at: number, over: number]; others?: readonly [at: number, over: number]; dusk: number };
+  /** The way of our man alone, scored into the floor over and over, from the beginning of this scene to the second of the plant that is shown (D641); how wide (as `lines.bold`), at first and after `over` seconds. */
+  knot?: { bold: readonly [number, number]; over: number };
   /** When they go again. Those of the year before stay until then on the floor of the next. */
   linesFade?: { at: number; over: number };
   /** Both years side by side (D476): the empty floor of 1913 as it was kept at the end of the scene that says `keep`, and the present one, from the same eye. The lines of both grow at one clock, from their first second to `span` seconds of the plant later, from `grow[0]` on, in `grow[1]` seconds. `says`: the figure of each half, `same`: what both mean, once under them; from `open` on 1914 takes the whole window. Where no picture could be kept: the lines of this year only, with `words`. */
