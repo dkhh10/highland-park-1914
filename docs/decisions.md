@@ -11780,3 +11780,48 @@ No music after the gate. The tick of the chain goes on its even beat, the same i
 - For the first 1.7 s the eye is near, 4.4 m up and steeply over him: he goes to the stack and back to the line with the wheel, 7.8 s of the plant at 4.6 times life, and the line comes out from under his feet. Then the eye goes up and back to the view of D642 while the hours run.
 - It begins at 15:41, not 17:42: the clock goes on where it was, and his way is that of almost the whole shift. Out of 27 rounds of the first hour this one was taken because nobody stands between the eye and him.
 - The men, cars and stacks fade in 0.7 s over a picture that stands, with the eye at rest, instead of 0.2 s; then his way is alone for 2.3 s.
+
+### D664: what the two nets of ways say, and no more (2027-01-01, joined tenth cut)
+
+- **Wrong, and out of the note:** "each of them walks less far". A quarter of the men of 1913 hardly leave their place (lower quarter 0.4 m; 1914: 5.4 m).
+- **The correction was itself not clean.** It said 7.6 m for the median man of 1913 and 8.9 m for 1914. The first came from the pictures of the film, ten a second, up to four seconds of the plant apart where time runs fast: short trips and corners are lost. The second was taken every 0.2 s. Taken alike (every 0.1 s, steps from 8 cm, no leaps, 225.9 s before the same moments): **median 12.3 m in 1913, 8.3 m in 1914; upper quarter 44.7 and 11.1 m; one man in ten more than 168 and 17 m; more than 20 m: 43 and 6 percent of the men; 500 and 210 men.** With coarser steps and in another window the metres change and the order stays.
+- **The note now says:** fewer men in 1914, about 210 to 500, and a part of the difference is that; in both years many walk only a few metres; what goes is above all the long ways. "Most men" is not said, as it does not hold for 1913.
+- Looked through: all lines on screen, the spoken lines and the rest of the note. None says that every man walked less, or gives metres. "Every line is a man, walking" is said of 1913 only.
+
+### D665: the light after a cut, and his line from the first step (row 3)
+
+- **Cause, measured picture by picture.** At a cut the eye is set at once to what the meter reads. But in that first picture the dissolve has only begun, and what is shown, and was metered, is still the held picture of the scene before. So behind the cut to row 3 the eye stood at 2.0 where 10 to 12 is right, and needed two seconds to open. Now the meter looks at the new scene in that picture: 13.2, then 12.7 to 12.2 on the way up. This holds for every cut with a dissolve in the hall.
+- A second, small cause of the same kind: the hall asked how light it is at the eye with the eye's place in the picture before. Mended too; alone it changed almost nothing.
+- His line is there from 0.1 s after the cut instead of 0.7 s; before, the yellow came when one had already looked for him elsewhere.
+
+### D670: row 7, the turn is held, and over 1914 the ways of its men are drawn (2027-01-01, tenth cut; replaces the 3.6 s of D611)
+
+7.4 s from one eye: 2.2 s the web of 1913, then at once 1914, one second without lines, then its ways. They come from the same simulation as the web and cover the same length of plant time (225.9 s), same colour, width and light.
+- **Why they were broken scraps in the eighth cut (D545, D605).** The men of 1914 walk beside the rails. From 7.2 m up, looking along the hall, cars, men and rails stood before nearly all of it, and what was left was thin and pale with distance. Now: a steep eye (D671), strong lines, and 70 percent of a line's light goes through what stands before it.
+- The ways are kept in a file (`story/ways14.json`, `tools/stage_ways14.ts`), because the page would have to run four minutes of the plant in one picture. **It must be written again when the lengths of walk, tangle or late, LEAVES or FIRST14 change.**
+- **What it compares.** The simulation has about 500 men there in 1913 and 210 in 1914, so a part of the difference is the number of men. Most men of both years walk only a few metres in the time (median 7.6 and 8.9 m); it is the long ways that go (one man in ten walks more than 108 m in 1913, more than 19 m in 1914). (The metres in this line were not taken alike in both years: D664.) No figure in the picture; the note behind "?" says it.
+
+### D671: one eye for both years (replaces D574)
+
+12.5 m up over the aisle, steeply down, 48 degrees, the same for tangle, late, floor and rest. The gantry of 1914 stays at the upper edge.
+
+### D672: row 6, the rope from the side
+
+One locked view at a slant: the man at the crank, drum, taut rope, car. Two men take a tank and a radiator from beside the way and put them on while the car crawls (S001 p. 136: the assemblers went along and took parts from piles). 6.8 s instead of 8.6; the sentence runs 0.4 s over the cut.
+- **F247, cause.** The second edge and the smear were the pass for haze and sunbeams. In the old view the eye looked along the beams in which the men stood: the haze paled them, and the shadow each cut into the haze lay beside him as a second edge. Proven by switching passes off one at a time in the same picture: without that pass the men are dark and sharp; without ambient shadow, reflections, bloom or lens nothing changes. The new view looks across the beams.
+
+### D673: rows 3 to 5, one movement of the eye, then rest (replaces D650's way down)
+
+The eye begins over the heads of the columns behind him and rises without a stop until 3.1 s into tangle; then it is still for 10 s while the lines grow. From under the ceiling (three ways tried) columns went through the picture each time. 17.5 s instead of 21.1. "They could not build them fast enough" is said while the web grows.
+
+### D674: row 8, the chain before a resting eye (replaces the slow ride of D651)
+
+For 2.1 s the eye does not move: grain, bolt and dirt of the trough stand still and the rollers pass them, 72 inches a minute as before. Then one short move to dog and axle, and rest.
+
+### D675: row 9, four large figures, the price small (replaces the last pair of D652)
+
+The price stands in one small line in the last picture of the cars. The line under a figure stands lower, so that the comma of 168,220 does not touch it.
+
+### D676: a truck is left out while the eye goes up
+
+From above one sees that truck.27 stands in the way of car 2100 on its way out along the windows, and is pushed through it (66 cm deep, 3.5 s). The timetable of the trucks is as it was; the truck and its two men are not shown in `walk` and the first 4.2 s of `tangle`, until time runs fast and the truck is gone. Said in the note.

@@ -7,6 +7,7 @@ import { FINEST } from "../core/ride";
 import { Beats, type Stretch } from "../core/beat";
 import type { Takes } from "../core/reel";
 import { wayFrom } from "./knot";
+import { span as walkedFor, ways14 } from "./ways14";
 import { Clock, Shots, along, towards, type Pose, type Scene } from "./scene";
 
 export interface StoryHand {
@@ -16,7 +17,7 @@ export interface StoryHand {
   place(s: Scene, plant: number): void;
   /** Into the room of the magnet wheels, to the year of this scene, or (null) back to the hall, to be followed by place(). At once. */
   room(s: Scene | null): void; /** The room is there, with everything its first pictures need. */ ready(): boolean;
-  words(big: string, small: string, seconds: number, own?: string, as?: string, come?: readonly [number, number], under?: readonly string[], also?: readonly [number, string]): void;
+  words(big: string, small: string, seconds: number, own?: string, as?: string, come?: readonly [number, number], under?: readonly string[], also?: readonly [number, string], foot?: readonly [number, string]): void;
   /** Keeps the empty floor as it is shown now. */ keep(): void; /** It is kept. */ kept(): boolean;
   /** Both years beside each other: how far the present one is open (0: half the window), how clearly the years, what is said of both and what is said of each are read; null: over. */
   beside(b: { open: number; years: number; same: number; one: number; two: number; text: readonly [same: string, one: string, when1: string, two: string, when2: string] } | null): void;
@@ -149,7 +150,7 @@ export class Story {
   start(at = 0): void { this.t = 0; this.idle = null; this.own = false; overlay.window = 3600; overlay.shown = overlay.uDusk.value = 0; overlay.on = false; overlay.kept = overlay.till = null; overlay.cars = false; overlay.builders = true; this.two = false; this.last = this.hall = null; this.told = false; this.go(at); }
   stop(finished = false): void {
     if (!this.running) return;
-    const inside = this.inRoom, shot = this.running ? this.scene.room : undefined; this.i = -1; Object.assign(overlay, { on: false, shown: 0, window: 600, cars: true, builders: false, kept: null, till: null, you: null }); if (this.two) this.hand.beside(null); this.two = false; overlay.uShown.value = overlay.uDusk.value = overlay.uOne.value = overlay.uKnotOn.value = 0; overlay.uBold.value = overlay.uLight.value = 1;
+    const inside = this.inRoom, shot = this.running ? this.scene.room : undefined; this.i = -1; Object.assign(overlay, { on: false, shown: 0, window: 600, cars: true, builders: false, kept: null, till: null, you: null }); if (this.two) this.hand.beside(null); this.two = false; overlay.uShown.value = overlay.uDusk.value = overlay.uOne.value = overlay.uKnotOn.value = 0; overlay.uWays.value = -1; overlay.uBold.value = overlay.uLight.value = 1;
     this.hand.release(); this.hand.dark(0); this.hand.fast(false); this.hand.over(finished, inside, shot);
   }
   private go(i: number): void {
@@ -175,7 +176,7 @@ export class Story {
     if (this.taken && q.empty && !this.emptied && this.rate <= 1.001 && !this.through) { this.taken = null; this.plates.length = 0; this.hand.hold(); this.hand.cut(); this.through = { from: this.s, over: 0.35 }; }
     if (this.through) { const a = (this.s - this.through.from) / this.through.over; if (a >= 1) { this.through = null; this.hand.release(); } else this.hand.reveal(this.through.over <= CUT ? +(a > 0.5) : soft(a)); }
     if (q.keep && !this.kept && this.gone && !this.through && this.s > (q.empty ? q.empty.at + q.empty.over + 0.2 : q.seconds - 0.5) /* the light has settled */) { this.kept = true; this.hand.keep(); }
-    const w = this.two ? undefined : q.words?.[this.said]; if (w && this.s >= w.at) { this.said++; this.hand.words(w.big, (!this.told && w.alone) || w.small, w.secs, this.own ? w.own : undefined, w.place ? `${w.as} ${w.place}` : w.as, w.come, w.under, w.also); }
+    const w = this.two ? undefined : q.words?.[this.said]; if (w && this.s >= w.at) { this.said++; this.hand.words(w.big, (!this.told && w.alone) || w.small, w.secs, this.own ? w.own : undefined, w.place ? `${w.as} ${w.place}` : w.as, w.come, w.under, w.also, w.foot); }
     { const L = q.light, k = L ? L.filter((x) => x[0] <= this.s).length - 1 : -1, a = L?.[Math.max(0, k)], b = L?.[k + 1]; overlay.uLight.value = !a ? 1 : !b || k < 0 ? a[1] : a[1] + (b[1] - a[1]) * soft((this.s - a[0]) / (b[0] - a[0])); }
     if (this.two) this.both(q.beside!); this.light(dt); if (q.dark) this.hand.dark(soft((this.s - q.dark.at) / q.dark.over)); else if (q.dawn) this.hand.dark(1 - soft((this.s - q.dawn.at) / q.dawn.over));
     this.hand.fast(!!q.clock && !this.emptied || this.rate > FAST && q.jolt === undefined && !this.unseen && !q.beside /* its words say so */ && !q.aside && !(this.inRoom && this.s < (this.scene.dissolve ?? 1) / 2)); // not over the last picture of a slow scene (F198)
@@ -196,10 +197,11 @@ export class Story {
     else if (!O.on) O.shown = 0; // the ways of the year before have gone with it
     if (O.kept && left === 0) O.kept = null;
     if (O.on) O.uPart[1].value = O.uPart[2].value = l?.others ? (two ? MANY : OTHERS) * soft((this.s - l.others[0]) / l.others[1]) : 0;
-    if (O.on) { const to = l?.bold ?? BOLD; O.uBold.value += (to - O.uBold.value) * (flows ? 1 - Math.exp(-dt * 1.5) : 1); } const n = this.next;
+    if (O.on) { const to = l?.bold ?? BOLD; O.uBold.value += (to - O.uBold.value) * (flows ? 1 - Math.exp(-dt * 1.5) : 1); O.uGlow.value += ((l?.glow ?? 1) - O.uGlow.value) * (flows ? 1 - Math.exp(-dt * 1.5) : 1); } const n = this.next;
     // lines lie over a held picture, not in it: they go before a jump of the eye and come with the new place
     const seam = this.scene.unseen ? soft((this.s - this.scene.unseen) / (this.scene.dissolve ?? 1)) : this.back ? soft(this.s / (this.scene.dissolve ?? 1)) : 1, last = n?.unseen || n?.room ? soft((this.scene.seconds - this.s) / 0.4) : 1;
     O.uShown.value = O.shown * Math.min(seam, last); const d = O.kept ? left * (l?.dusk ?? 1) : O.shown * (l?.dusk ?? 0); O.uDusk.value += (d - O.uDusk.value) * (1 - Math.exp(-dt * 3));
+    const w = this.scene.walked, grown = w ? (this.s - w[0]) / w[1] : -1; if (w && grown >= 0) { O.ways ??= ways14(); O.uWays.value = walkedFor * Math.min(1, grown); O.uShown.value = O.uOne.value = O.uPart[0].value = 1; O.uPart[1].value = O.uPart[2].value = OTHERS; O.uBold.value = l?.bold ?? BOLD; O.uGlow.value = l?.glow ?? 1; O.uDusk.value = (l?.dusk ?? 0) * soft(grown); } else { O.uWays.value = -1; if (!O.on) O.uGlow.value = 1; /* the knot of his day has its own light (D641) */ }
   }
   /** Number of the man of this year; set by the page's scenes (scenes.ts). */
   heroes: Partial<Record<Year, string>> = {};
@@ -249,6 +251,7 @@ export class Story {
   /** What of the plant is shown. */
   view(f: StageFrame): StageFrame {
     if (this.scene.aside) this.idle = null; else if (this.scene.plant.shots) this.idle ??= f.t - this.t * 1000; if (this.idle !== null) f = { ...f, idle: this.idle + this.t * 1000 };
+    const W = this.scene.without; if (W && this.s < W.till) f = { ...f, men: f.men.filter((m) => !W.ids.includes(m.id)), trucks: f.trucks.filter((t) => !W.ids.includes(t.id)) };
     const slack = this.slack, h = f.men.find((m) => m.id === this.hero)?.handling, told = { ...this.telling!, hand: h ? h.phase : undefined }, g = slack === undefined ? { ...f, told } : { ...f, slack, told }, e = this.last?.at; if (!this.gone) return e && this.at.q.camera && this.rate > FAST && !this.unseen ? { ...g, men: g.men.filter((m) => Math.hypot(m.x - e[0], m.z - e[2]) > NEAR || e[1] > 2.2) } : g;
     return { ...g, men: [], cars: [], trucks: [], piles: [], events: [], bare: true };
   }

@@ -12,7 +12,7 @@ import { overlay, type Pane } from "../core/overlay";
 const { Fn, attribute, cameraProjectionMatrix, cameraViewMatrix, clamp, exp, float, ivec2, length, max, min, mix, positionGeometry, screenCoordinate, select, smoothstep, uniform, varyingProperty, vec2, vec3, vec4 } = TSL as any;
 
 /** Pieces kept per year; the oldest give way. */
-const RING = 1 << 17, KNOT = 1 << 14, LIVE = 1024, STRIDE = 12;
+const RING = 1 << 17, KNOT = 1 << 14, WAYS = 1 << 15, LIVE = 1024, STRIDE = 12;
 /** A new piece after so many ms and metres; faster than JUMP (m/s) is not a walk but a new place. */
 const BEAT = 400, STEP = 0.08, JUMP = 5;
 /**
@@ -25,6 +25,9 @@ const MAN: [number, number, number] = [1.0, 0.40, 0.035], CAR: [number, number, 
 
 /** The way scored over and over: a stroke is at its full light for about so many seconds of the plant, and so much of it stays (shares; choices). */
 const FRESH = 90, WORN = 0.008;
+
+/** The ways of 1914 lie along the rails, under men and cars: so much of their light is seen through what stands before them (a choice of the picture, D670). */
+const THROUGH = 0.7;
 
 /** Whose line it is: 0 the one it begins with, 1 his gang (or the men at that car), 2 all others, 3 the visitor's own (the story). */
 type Part = 0 | 1 | 2 | 3;
@@ -69,7 +72,7 @@ function mesh(shape: THREE.BufferGeometry, buf: THREE.InstancedInterleavedBuffer
 }
 
 export function createModule(): StageModule {
-  let year: Year = "1913", webs: Record<Year, Web>, live: THREE.Mesh, knot: THREE.Mesh, knotBuf: THREE.InstancedInterleavedBuffer, scored: Float32Array | null = null, liveBuf: THREE.InstancedInterleavedBuffer, feet: THREE.Mesh, feetBuf: THREE.InstancedInterleavedBuffer, frameNo = 0, ctx: StageContext;
+  let ways: THREE.Mesh, waysBuf: THREE.InstancedInterleavedBuffer, walked: Float32Array | null = null, year: Year = "1913", webs: Record<Year, Web>, live: THREE.Mesh, knot: THREE.Mesh, knotBuf: THREE.InstancedInterleavedBuffer, scored: Float32Array | null = null, liveBuf: THREE.InstancedInterleavedBuffer, feet: THREE.Mesh, feetBuf: THREE.InstancedInterleavedBuffer, frameNo = 0, ctx: StageContext;
   const liveData = new Float32Array(LIVE * STRIDE), feetData = new Float32Array(LIVE * STRIDE), root = new THREE.Group(), size = new THREE.Vector2();
   const uWeb = { "1913": uniform(1), "1914": uniform(1) } as Record<Year, { value: number }>, uNow = uniform(0), uFocal = uniform(1000), near = 0.12, far = 420;
 
@@ -94,12 +97,12 @@ export function createModule(): StageModule {
   const ink = (car: any) => mix(vec3(...MAN), vec3(...CAR), car);
 
   /** `knot`: here every stroke adds its light to what lies there already, the newest brightest, so that a way gone two hundred times is burnt in and one gone once is a thread. */
-  function lines(piped: boolean, much: { value: number }, P?: Pane, knot = false): THREE.NodeMaterial {
+  function lines(piped: boolean, much: { value: number }, P?: Pane, knot = false, fixed = false): THREE.NodeMaterial {
     const m = base("lines", piped); if (knot) m.blendEquation = THREE.AddEquation, m.blendDst = THREE.OneFactor; const A = attribute("tA", "vec4"), B = attribute("tB", "vec4"), C = attribute("tC", "vec4");
     const vAt = varyingProperty("vec4", "tAt"), vWide = varyingProperty("vec4", "tWide"), vInk = varyingProperty("vec4", "tInk");
     // a capsule on the screen round the two ends of the piece
     m.vertexNode = Fn(() => {
-      const since = (overlay.uKnot as any).sub(A.w).toVar(), age = (knot ? select(since.lessThan(0), float(1), float(0)) : clamp(uNow.sub(A.w).div(overlay.window), 0, 1)).toVar(), s = positionGeometry.xy;
+      const since = (overlay.uKnot as any).sub(A.w).toVar(), age = (knot ? select(since.lessThan(0), float(1), float(0)) : fixed ? select(A.w.greaterThan(overlay.uWays as any), float(1), float(0)) : clamp(uNow.sub(A.w).div(overlay.window), 0, 1)).toVar(), s = positionGeometry.xy;
       const a = cameraViewMatrix.mul(vec4(A.xyz, 1)).xyz.toVar(), b = cameraViewMatrix.mul(vec4(B.xyz, 1)).xyz.toVar();
       const gone = max(a.z.negate(), b.z.negate()).lessThan(near).or(age.greaterThanEqual(1)).or(P ? A.w.greaterThan(P.till as any) : false).toVar();
       const cut = (p: any, q: any) => select(p.z.negate().lessThan(near), mix(q, p, clamp(q.z.add(near).div(q.z.sub(p.z).add(1e-6)), 0, 1)), p);
@@ -119,8 +122,8 @@ export function createModule(): StageModule {
       const d = length(vec2(vAt.x.sub(clamp(vAt.x, 0, vAt.z)), vAt.y));
       // thinner than a pixel: paler instead of thinner; and paler with the distance, or the far end closes to a sheet
       const thread = smoothstep(r.add(0.7), r.sub(0.7), d).toVar(), glow = exp(d.div(r.mul(HALO * 0.42)).pow(2).negate()).mul(0.13);
-      const far = min(r0.div(r), 1).mul(exp(z.mul(-0.05))).mul(smoothstep(0.5, 1.6, z)).mul(vInk.a).mul(knot ? overlay.uKnotOn : overlay.uShown).toVar();
-      if (piped) far.mulAssign(open(z, P));
+      const far = min(r0.div(r), 1).mul(exp(z.mul(-0.05))).mul(smoothstep(0.5, 1.6, z)).mul(vInk.a).mul(knot ? overlay.uKnotOn : (overlay.uShown as any).mul(overlay.uGlow as any)).toVar();
+      if (piped) far.mulAssign(fixed ? mix(open(z, P), float(1), THROUGH) : open(z, P));
       if (piped && P) { const s = screenCoordinate.xy.div(overlay.uOut), a = P.from as any, b = P.to as any; far.mulAssign(select(s.x.greaterThan(a.x).and(s.y.greaterThan(a.y)).and(s.x.lessThan(b.x)).and(s.y.lessThan(b.y)), float(1), float(0))); }
       // the thread is a little paler than its light, as a flame is
       return vec4(mix(vInk.rgb, vec3(1, 0.95, 0.88), thread.mul(0.22)).mul(thread.mul(0.8).add(glow)), thread.mul(0.55)).mul(far);
@@ -169,17 +172,21 @@ export function createModule(): StageModule {
       live = mesh(quad, liveBuf, mat); live.renderOrder = 1;
       feet = mesh(quad, feetBuf, discs(piped));
       knotBuf = new THREE.InstancedInterleavedBuffer(new Float32Array(KNOT * STRIDE), STRIDE, 1); knot = mesh(quad, knotBuf, lines(piped, uniform(1) as { value: number }, undefined, true)); knot.renderOrder = 2;
-      root.name = "trace"; root.add(knot, webs["1913"].mesh, webs["1914"].mesh, live, feet);
+      waysBuf = new THREE.InstancedInterleavedBuffer(new Float32Array(WAYS * STRIDE), STRIDE, 1); ways = mesh(quad, waysBuf, lines(piped, uniform(1) as { value: number }, undefined, false, true)); ways.renderOrder = 1;
+      root.name = "trace"; root.add(ways, knot, webs["1913"].mesh, webs["1914"].mesh, live, feet);
       (piped ? overlay.scene : c.scene).add(root);
     },
     setYear(y) { year = y; },
     update(f: StageFrame) {
       frameNo++;
-      root.visible = overlay.shown > 0.001 || overlay.on || overlay.uKnotOn.value > 0;
+      root.visible = overlay.shown > 0.001 || overlay.on || overlay.uKnotOn.value > 0 || overlay.uWays.value >= 0;
       if (!root.visible) return;
       if (overlay.knot && overlay.knot !== scored) { const w = (scored = overlay.knot), n = Math.min(KNOT, w.length / 6), l = { part: 0 as Part, car: false }; for (let i = 0; i < n; i++) { const o = i * 6; write(knotBuf.array as Float32Array, i, w[o], FLOOR, w[o + 1], w[o + 3], FLOOR, w[o + 4], w[o + 2], l); } (knot.geometry as THREE.InstancedBufferGeometry).instanceCount = n; knotBuf.needsUpdate = true; }
       knot.visible = !!scored && (overlay.uKnotOn.value > 0 || overlay.rehearse);
+      if (overlay.ways && overlay.ways !== walked) { const w = (walked = overlay.ways), n = Math.min(WAYS, w.length / 6); for (let i = 0; i < n; i++) { const o = i * 6; write(waysBuf.array as Float32Array, i, w[o], FLOOR, w[o + 1], w[o + 3], FLOOR, w[o + 4], w[o + 2], { part: w[o + 5] ? 0 : 2, car: false }); } (ways.geometry as THREE.InstancedBufferGeometry).instanceCount = n; waysBuf.needsUpdate = true; }
+      ways.visible = !!walked && (overlay.uWays.value >= 0 || overlay.rehearse);
       uWeb["1913"].value = uWeb["1914"].value = 1;
+      if (overlay.uWays.value >= 0) { live.visible = feet.visible = webs["1913"].mesh.visible = webs["1914"].mesh.visible = false; ctx.renderer.getDrawingBufferSize(size); overlay.uOut.value.copy(size); uFocal.value = (size.y / 2) * ctx.camera.projectionMatrix.elements[5]; return; } // only these
       if (overlay.kept) { // the ways of the year before, over the hall of the next one, until they have faded
         live.visible = feet.visible = false; for (const y of ["1913", "1914"] as const) webs[y].mesh.visible = y === overlay.kept && webs[y].count > 0;
         ctx.renderer.getDrawingBufferSize(size); overlay.uOut.value.copy(size); uFocal.value = (size.y / 2) * ctx.camera.projectionMatrix.elements[5]; return;
