@@ -613,7 +613,7 @@ export class Pipeline {
       c.assign(mix(c, tBloom.sample(p).rgb.mul((overlay.uLight as any).min(1)), u.bloomOn.mul(0.055).div(pow(2, wide))));
       c.mulAssign(mix(float(1), float(1).div(pow(r2.mul(0.55).add(1), 2)), u.lensOn));
       const s = tCurve.sample(log2(c.mul(e).max(0).add(2 ** FROM)).sub(FROM).div(TO - FROM).mul((GRID - 1) / GRID).add(0.5 / GRID)).level(0).rgb.toVar();
-      If(F.on.greaterThan(0), () => { const x = screenCoordinate.xy.div(u.out).sub(.5).mul(vec2(F.aspect, 1)), f = x.sub(F.rect.xy).div(F.rect.zw).toVar(), m = this.tFace.sample(f).level(0).toVar(), a = m.a.mul(step(0, f.x)).mul(step(f.x, 1)).mul(step(0, f.y)).mul(step(f.y, 1)).mul(F.on).toVar(); s.assign(mix(s, m.rgb.div(m.a.max(1e-3)).mul((overlay.uLight as any).min(1)), a)); });
+      If(F.on.greaterThan(0), () => { const x = screenCoordinate.xy.div(u.out).sub(.5).mul(vec2(F.aspect, 1)), f = x.sub(F.rect.xy).div(F.rect.zw).toVar(), d = u.out.y.reciprocal().div(F.rect.zw).toVar(), m = [[.125, .375], [-.375, .125], [-.125, -.375], [.375, -.125]].map(([i, j]) => this.tFace.sample(f.add(d.mul(vec2(i, j)))).level(0)).reduce((q, r) => q.add(r)).mul(.25).toVar(), a = m.a.mul(step(0, f.x)).mul(step(f.x, 1)).mul(step(0, f.y)).mul(step(f.y, 1)).mul(F.on).toVar(); s.assign(mix(s, m.rgb.div(m.a.max(1e-3)).mul((overlay.uLight as any).min(1)), a)); });
       const g = hash(screenCoordinate.x.add(screenCoordinate.y.mul(4096)).add(uNoise.mul(7919))).sub(0.5);
       return vec4(s.add(g.mul(mix(float(1 / 255), float(0.016).mul(s.oneMinus().mul(0.6).add(0.4)), u.lensOn))), 1);
     })();
