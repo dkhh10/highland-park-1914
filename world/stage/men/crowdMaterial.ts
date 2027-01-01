@@ -2,7 +2,7 @@
 // scales by the part an instance shows, colours by the man. Vertices: residual basis, then skinning about the man's own
 // origin, then his place, for this frame and the last one, so motion vectors are exact (docs/showpiece/men_format.md).
 import * as THREE from "three/webgpu";
-import { uLight } from "../hall/sky";
+import { uLamp, uLight, uSky } from "../hall/sky";
 import { Fn, If, Loop, attribute, cameraPosition, cameraProjectionMatrix, cameraViewMatrix, dFdx, dFdy, diffuseColor, float, frontFacing, int, ivec2, max, mix, modelViewProjection, normalLocal, normalView, normalWorld, positionPrevious, positionView, positionViewDirection, positionWorld, pow, roughness, smoothstep, specularColor, specularColorBlended, specularF90, storage, texture, textureLoad, transformDirection, uint, unpackSnorm4x8, varying, vec2, vec3, vec4, vertexIndex, hash } from "three/tsl";
 
 type N = any;
@@ -34,13 +34,19 @@ export interface CrowdBuffers { /** WebGL2 only. */ gl?: { basis: THREE.DataText
 export const TABLE = { scale: 4, look: 4 + 48, stride: 4 + 48 + 2 * MATS.length } as const;
 const KC = 32, KF = 12;
 /** The hall's baked light (hall/ambient.ts), as far as the men read it. */
-export interface Room { tex: any[]; uMin: any; uSize: any; uN: any }
+export interface Room { tex: any[]; uMin: any; uSize: any; uN: any; /** Hall only: a second grid behind the first (hall/ambient.ts). */ uHalf?: any }
 /**
  * The probes give what a surface gets from all sides; what a peak, a brow or a nose keeps away of it they cannot know, and an evenly dimmed face is a doll's.
  * So the part of the light that comes from one side (the windows, mostly) is told apart: its direction and strength are the gradient of the probe, and
  * from that direction each point of the face sees free or not (crewheads.py `sight`).
  */
-const probe = (r: Room, pos: N): N[] => { const g = pos.sub(r.uMin).div(r.uSize).clamp(0, 1), q = g.mul(r.uN.sub(1)).add(.5).div(r.uN).toVar(); return r.tex.map((t) => (t as N).sample(q).level(0).toVar()); };
+const probe = (r: Room, pos: N): N[] => {
+  const g = pos.sub(r.uMin).div(r.uSize).clamp(0, 1), q = g.mul(r.uN.sub(1)).add(.5).div(r.uN).mul(vec3(1, 1, r.uHalf ?? 1)).toVar(), p = r.tex.map((t) => (t as N).sample(q).level(0).toVar()); if (!r.uHalf) return p;
+  // another hour (hall/hours.ts): the sky has another strength and colour, and the lamps come to it; the shares of the axes weigh as the light does
+  const S = uSky as N, L = uLamp as N; p[0].mulAssign(S.x); p[1].mulAssign(S.y); p[2].mulAssign(S.z);
+  If(L.x.greaterThan(0), () => { const l = q.add(vec3(0, 0, .5)).toVar(), c = (r.tex[1] as N).sample(l).level(0).mul(vec4(1, .6, .6, .6) /* the lamps hang in long rows and no man is black on his far side: the four numbers of a probe make more of one side than there is (estimate) */).toVar(), a = p[1].x.max(1e-6).toVar(), b = c.x.max(0).mul(L.y).toVar(); p[3].assign((p[3] as N).mul(a).add((r.tex[3] as N).sample(l).level(0).mul(b)).div(a.add(b))); p[0].addAssign(c.mul(L.x)); p[1].addAssign(c.mul(L.y)); p[2].addAssign(c.mul(L.z)); });
+  return p;
+};
 const side = (p: N[]): N => p[0].yzw.mul(.2126).add(p[1].yzw.mul(.7152)).add(p[2].yzw.mul(.0722)).add(vec3(1e-6, 0, 0)).normalize();
 /** Terms in the order of crewheads.py `sh3`. */
 const sh3 = (d: N): N[] => { const x = d.x, y = d.y, z = d.z, xx = x.mul(x), yy = y.mul(y), zz = z.mul(z); return [float(.282095), y.mul(.488603), z.mul(.488603), x.mul(.488603), x.mul(y).mul(1.092548), y.mul(z).mul(1.092548), zz.mul(3).sub(1).mul(.315392), x.mul(z).mul(1.092548), xx.sub(yy).mul(.546274), y.mul(xx.mul(3).sub(yy)).mul(.590044), x.mul(y).mul(z).mul(2.890611), y.mul(zz.mul(5).sub(1)).mul(.457071), z.mul(zz.mul(5).sub(3)).mul(.373176), x.mul(zz.mul(5).sub(1)).mul(.457071), z.mul(xx.sub(yy)).mul(1.445306), x.mul(xx.sub(yy.mul(3))).mul(.590044)]; };
@@ -49,6 +55,8 @@ const STAINS = 6, SPREAD = 3.1;
 /** Layer of the creases (creases.py), and the piece of cloth it shows (m). */
 const CREASES = 7, CREASED = .5;
 
+/** Middle colour of forearms and hands (linear; ARM_TONE in cast.ts, which the man's own tone is a multiple of). In the maps palm and fingers are 40 % darker and much redder than the face (red to blue 2.6 against 2.0 to 2.3, measured 29 December), and in the shade of the hall that came out as orange (F220): two thirds of the hue and a third of the darkness are taken back, veins, knuckles and nails stay (D484). */
+const HAND = [.45, .275, .205] as const, LUM = vec3(.3, .6, .1), HAND_LUM = .3 * HAND[0] + .6 * HAND[1] + .1 * HAND[2];
 export class CrowdMaterial extends THREE.MeshStandardNodeMaterial {
   /** Set before the first picture (index.ts); without it (test scene) there is no light of a hall. */
   room: Room | null = null;
@@ -136,7 +144,7 @@ export class CrowdMaterial extends THREE.MeshStandardNodeMaterial {
       const iris = tone.mul(fib).mul(mix(1.5, .75, smoothstep(2., 5.4, r))).mul(smoothstep(5.9, 5.0, r).mul(.75).add(.25)), white = vec3(.27, .235, .205).mul(mix(vec3(1), vec3(.62, .45, .40), smoothstep(7.5, 12.5, r)));
       const ey = mix(iris, white, smoothstep(5.2, 6.3, r)).mul(smoothstep(1.75, 2.15, r).mul(.97).add(.03)).mul(smoothstep(.60, .02, uv.y).mul(.72).add(.28));   // the upper lid and its lashes shade the ball
       const c = vA.rgb.toVar(), rgh = vA.w.toVar();
-      If(skin, () => { c.assign(mix(cA.rgb.mul(vA.rgb), cH.rgb.mul(.84), head.select(1, 0))); rgh.assign(mix(nA.b.mul(.7).add(.30), nH.b.mul(.85).add(.13), head.select(1, 0))); // hairline: a soft fall from skin to hair with single fine hairs in it, in the colour and the streaks of the mass behind (D425)
+      If(skin, () => { c.assign(mix(mix(cA.rgb, vec3(...HAND).mul(pow(cA.rgb.dot(LUM).div(HAND_LUM), .7)), .65).mul(vA.rgb), cH.rgb.mul(.84), head.select(1, 0))); rgh.assign(mix(nA.b.mul(.7).add(.30), nH.b.mul(.85).add(.13), head.select(1, 0))); // hairline: a soft fall from skin to hair with single fine hairs in it, in the colour and the streaks of the mass behind (D425)
         c.assign(mix(c, mix(vec3(.27, .165, .12), hairLook, .55), fringe.y)); c.assign(mix(c, hairLook.mul(.62).mul(fringe.z), fringe.x)); rgh.assign(mix(rgh, .75, fringe.x)); }).ElseIf(eye, () => { c.assign(ey); rgh.assign(mix(.07, .22, smoothstep(5.5, 7, r))); }).ElseIf(hair, () => { rgh.assign(.78); const t = streaks.dot(vec3(.36, .30, .34)).toVar(); If(is("hair"), () => { c.assign(vA.rgb.mul(mass).mul(.62).mul(mix(float(1), t.sub(.5).mul(3.0).add(1).max(.16), uv.x.mul(.7).add(.3))).mul(uv.y.mul(.5).add(.87))); rgh.assign(t.mul(-.2).add(.75)); }).Else(() => { c.assign(vA.rgb.mul(uv.x.mul(.7).add(.5)).mul(uv.y.mul(.4).add(.6)).mul(fab.g.mul(1.5).add(fab.r.mul(.5)).add(.55))); }); }).ElseIf(cloth, () => {
         c.mulAssign(fab.b.mul(1.5).add(.25)); // single threads are lost beyond arm's length: the slubs and streaks of the cloth, four times coarser, still show
         c.mulAssign((texture(t.fabrics, uv.yx.div(vB.z.fract().max(.02).mul(4.3))) as N).depth(int(vB.z.max(0))).b.sub(.5).mul(.9).add(1)); If(sewn, () => {
@@ -173,6 +181,7 @@ export class CrowdMaterial extends THREE.MeshStandardNodeMaterial {
         return mix(E, E.sub(key).add(key.mul(free)), vSee.greaterThanEqual(0).select(float(1), float(0))).mul(uLight);
       })();
     });
+    (this.userData as any).hallHollow = (this.aoNode as N).pow(.7);
     this.wrapN = mix(vec3(vB.y), vec3(.11, .05, .035), skin.select(1, 0)); this.fuzzN = S.rgb.mul(vB.x).add(vB.x.mul(.02)); this.glossN = cloth.and(id.lessThan(9).or(is("cap"))).select(float(.3), skin.select(mix(float(.5), float(.3), fringe.x), hair.select(float(.3), float(1)))); void roughness;
   }
   /** Threads shade each other: woven cloth throws back far less of a grazing light than a smooth coat of the same roughness. */

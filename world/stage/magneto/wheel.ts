@@ -1,8 +1,8 @@
 // "What moves the wheel?" The scene of the flywheel magneto line, in three pictures (D447, D448; before them D442 to D444). The eye stands still whenever a wheel is to be seen moving.
 //   row    1913, from above: the wheels lie, all men push at once, the row goes on by one place. At the pace of life.
 //   push   1913, near: a man's hand pushes the wheel with the light. At the pace of life.
-//   chain  1914, near, the wheel with the light in the corner of the picture where the hand has just left it: a bare piece of the chain, the dog on it pushes the wheel before it, no hand is near. Then up to the place from which
-//          the row of 1913 was seen: the men stay, all wheels go on, and the one with the light arrives at the next man. All of it at one pace, faster than life, and the sign says so.
+//   chain  1914, from the other side of the line, at rest: two men sit side by side and face the visitor. The wheel with the light leaves the one and comes to the other; between the wheels lies the bare chain that takes
+//          them along (D452). All of it at one pace, faster than life, and the sign says so.
 // Men, wheels and times are the simulation's; chosen are the place, the moments, the eye and the pace.
 //
 // For the story: `followWheel(room, shot, s)`, s from 0 to SHOTS[shot].seconds; then `lead(room, v)`, room.update(dt, 0), `mark(room, true)`, and the camera to v.at and v.fov. The room must stand in the year of the shot (room.turn);
@@ -20,35 +20,34 @@ import type { Shop } from "./jobs";
 import { PLAN } from "./plan";
 
 export type ShotId = "row" | "push" | "chain";
-export interface Shot { year: Year; seconds: number; /** Second of the plant at which it begins, and how many times as fast as life it runs. */ from: number; pace: number; eye: readonly Mark[]; /** While the eye goes up, seconds; from the end of it on the row is seen from above. */ up?: readonly [number, number]; words: readonly [big: string, small: string]; said: number }
+export interface Shot { year: Year; seconds: number; /** Second of the plant at which it begins, and how many times as fast as life it runs. */ from: number; pace: number; eye: readonly Mark[]; words: readonly [big: string, small: string]; said: number }
 /** The wheel with the light, in each year. The lines of the two years are not equally long; the row of 1913 is seen just one bay of the building (20 ft) further back, so that columns, windows and floor lie the same in both pictures. */
 export const UNIT: Record<Year, number> = { "1913": 1500, "1914": 1086 }, BAYS: Record<Year, number> = { "1913": 1, "1914": 0 };
 /** Middle of the picture from above on the line of 1914 (m), and a bay of the building. */
 const MIDDLE = 15.7, BAY = 6.096, FULL = 60 * 0.3048;
 /** The eye: along the building from the middle of the picture from above, height over the floor, across from the line to the side of the windows; then what it looks at; height of the picture (degrees). */
 const ROW = [0, 3.12, 0.95, 0, 0.8, 0.02, 49] as const;
-/** Near: where it looks along the line, from the middle of the picture from above (m), chosen so that the wheel lies in the same corner of the frame when the hand leaves it and when the chain has it; the eye along from there, over the rails (those of 1914 are eight inches higher), across; height of the picture. In 1914 the eye is closer, or the back of the man behind the wheel would fill the edge of the picture. */
-const NEAR: Record<Year, readonly [look: number, along: number, over: number, across: number, fov: number]> = { "1913": [1.075, 0.06, 0.8, 1.02, 42], "1914": [-1.04, 0, 0.9, 0.78, 40] };
-const near = (y: Year): [number, number, number, number, number, number, number] => { const r = PLAN[y === "1913" ? "A" : "B"].rail, [x, d, h, z, fov] = NEAR[y]; return [x + d, r + h, z, x, r + 0.03, -0.03, fov]; };
-/** How many times as fast as life 1914 runs, near and from above alike: at the pace of life the chain goes 7 cm in 4 s, and nobody saw it. Choice. */
-export const PACE = 5;
+/** 1913, near: where it looks along the line, from the middle of the picture from above (m), chosen so that the wheel lies in the corner of the frame until the hand has pushed it; the eye along from there, over the rails, across; height of the picture (degrees). */
+const NEAR = (([x, d, h, z, fov]) => [x + d, PLAN.A.rail + h, z, x, PLAN.A.rail + 0.03, -0.03, fov] as const)([1.075, 0.06, 0.8, 1.02, 42]);
+/** How many times as fast as life 1914 runs: at the pace of life the chain goes 7 cm in 4 s, and nobody saw it. At 10x he saw it, but it took seven seconds (F209): the same way in 4.4 s. Choice. */
+export const PACE = 16;
+/** 1914: across the line from two men who sit side by side, at rest: the wheel with the light leaves the one and comes to the other (D452). */
+const ACROSS_1914 = [-0.6, 2.05, -1.45, -0.6, 1.05, 0.15, 44] as const;
 export const SHOTS: Record<ShotId, Shot> = {
   row: { year: "1913", seconds: 3.6, from: 361.2, pace: 1, eye: [[0, ...ROW]], words: ["1913", "Flywheels with magnets: they make the spark for the engine."], said: 5.4 },
-  push: { year: "1913", seconds: 3.1, from: 385.5, pace: 1, eye: [[0, ...near("1913")]], words: ["", ""], said: 0 },
-  chain: { year: "1914", seconds: 10, from: 309, pace: PACE, up: [3.5, 5.2], eye: [[0, ...near("1914")], [3.5, ...near("1914")], [5.2, ...ROW], [10, ...ROW]], words: ["1914", "Look between the wheels."], said: 4.4 },
+  push: { year: "1913", seconds: 3.1, from: 385.5, pace: 1, eye: [[0, ...NEAR]], words: ["", ""], said: 0 },
+  chain: { year: "1914", seconds: 4.4, from: 301, pace: PACE, eye: [[0, ...ACROSS_1914]], words: ["1914", "A chain moves it. The men stay."], said: 4.2 },
 };
 export const ORDER: readonly ShotId[] = ["row", "push", "chain"], WHEEL_SECONDS = ORDER.reduce((a, k) => a + SHOTS[k].seconds, 0);
 /** Middle of the line of this year: the same place of the building in both (index.ts puts the middle of both lines there). */
 const mid = (l: { from: number; to: number }): number => (l.from + l.to) / 2;
-/** The shutter while time runs fast and the eye rests above (s): whoever moves quickly leaves a short trail. Never while a hand pushes: 0.4 s of the plant lay in one picture then, and the row was ghosts just when it went on (F197, D447). */
-const OPEN = 0.05;
 /** While time runs fast, men seen from above are taken as so much further away (m), so that postures come a few times a second and the picture goes evenly between them; and all the time in steps for one pace (s a picture), or every change of pace would work out all men anew in one picture (crew.ts, step). At the pace of life every man near is worked out for every picture. */
-const FURTHER = 3.4, STEADY = 0.15, LIFE = 0.03;
+const STEADY = 0.15, LIFE = 0.03;
 
 export interface View { /** Second of the plant, and how many times as fast as life it runs. */ plant: number; rate: number; fast: boolean; /** Eye and look on the line itself: along, up, to the visitor's side (m). */ eye: [number, number, number]; look: [number, number, number]; fov: number; shutter: number; /** Added to the distance of the men (m). */ further: number }
 /** The picture at second s of a shot on the line itself, without a room: for tests. `line`: where it begins and ends (m). After its end it goes on as it was. */
 export function viewOf(line: { from: number; to: number }, k: ShotId, s: number): View {
-  const q = SHOTS[k], e = along(q.eye, s), x = MIDDLE - FULL / 2 + mid(line) - BAYS[q.year] * BAY, up = q.up ? Math.max(0, Math.min(1, (s - q.up[0]) / (q.up[1] - q.up[0]))) : 0, fast = q.pace > 1.5; return { plant: q.from + s * q.pace, rate: q.pace, fast, eye: [x + e[0], e[1], e[2]], look: [x + e[3], e[4], e[5]], fov: e[6], shutter: fast && up >= 1 ? OPEN : 0, further: FURTHER * up };
+  const q = SHOTS[k], e = along(q.eye, s), x = MIDDLE - FULL / 2 + mid(line) - BAYS[q.year] * BAY, fast = q.pace > 1.5; return { plant: q.from + s * q.pace, rate: q.pace, fast, eye: [x + e[0], e[1], e[2]], look: [x + e[3], e[4], e[5]], fov: e[6], shutter: 0, further: 0 };
 }
 export interface Followed { plant: number; rate: number; fast: boolean; at: Pose; fov: number; shutter: number; /** Where the men take the eye to be. */ seen: { x: number; z: number } }
 /** The scene in the room: place and look of the eye in the world. */

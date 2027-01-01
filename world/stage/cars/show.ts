@@ -1,5 +1,6 @@
 // What stands where in one frame: every part of the cars, the plant and what is in the men's hands, each with its matrix. No renderer and no
 // camera, so that the tests see the same picture as the visitor (test/contact.ts).
+import { hyp } from "../core/hyp";
 import * as THREE from "three/webgpu";
 import { AXIS, HUB, steerOf, wheelTurn } from "../steer";
 import { B as LINES } from "../core/plan";
@@ -70,13 +71,13 @@ export class Show {
     let t = this.turn.get(k);
     if (!t) { // it goes on as it stood in the row; what it leant there, he takes out over the first hand's breadths
       let d = 0.3; const from = new THREE.Matrix4(); let found = false;
-      for (const w of this.row) { const e = Math.hypot(w.elements[12] - h.x, w.elements[14] - h.z); if (e < d) { d = e; found = true; from.copy(w); } }
+      for (const w of this.row) { const e = hyp(w.elements[12] - h.x, w.elements[14] - h.z); if (e < d) { d = e; found = true; from.copy(w); } }
       B.makeRotationY(h.yaw).setPosition(h.x, h.y, h.z).invert().multiply(from);
       const lean = new THREE.Quaternion(), a = found ? new THREE.Euler().setFromRotationMatrix(B, "ZYX").x : 0;
       if (found) lean.setFromRotationMatrix(B.multiply(A.makeRotationX(-a)));
       this.turn.set(k, (t = { x: h.x, z: h.z, y: h.y, a, off: null, tilt: lean, way: 0 }));
     }
-    const e = Math.hypot(h.x - t.x, h.z - t.z); t.way += h.on === "hands" ? Math.hypot(e, h.y - t.y) : e; t.y = h.y;
+    const e = hyp(h.x - t.x, h.z - t.z); t.way += h.on === "hands" ? hyp(e, h.y - t.y) : e; t.y = h.y;
     if (h.on === "floor") {
       const d = ((h.x - t.x) * Math.sin(h.yaw) + (h.z - t.z) * Math.cos(h.yaw)) / WHEEL.r; t.a += d;
       // at the end of the way a spoke lies level, for he lifts it by two spokes: the at most 15 degrees that are missing are spread over the way that is left (handling.ts footing: how far he has come at u)

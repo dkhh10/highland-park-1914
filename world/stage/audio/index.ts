@@ -7,9 +7,12 @@ import type { StageContext, StageFrame, StageModule, Year } from "../contract";
 import { loadBank, type Bank } from "./bank";
 import { Engine, type Pose } from "./engine";
 import { Score, type ScoreOut } from "./score";
+import { Beat, chosen, loadSong, type Song } from "./beat";
+import { Directed, SEAT } from "./story";
+import { Narrator, loadVoice } from "./voice";
 
 /** One frame of a film's sound. */
-export interface Taped { t: number; pose: Pose; out: ScoreOut | null; year?: Year }
+export interface Taped { t: number; pose: Pose; out: ScoreOut | null; year?: Year; told?: StageFrame["told"] }
 const dir = new THREE.Vector3(), pos = new THREE.Vector3();
 
 export class StageAudio implements StageModule {
@@ -21,6 +24,13 @@ export class StageAudio implements StageModule {
   /** Another place than the hall adds its own sounds to the frame (magneto/index.ts). */
   extra: ((out: ScoreOut, ear: Pose) => void) | null = null;
   private heard(f: StageFrame, p: Pose): ScoreOut { const o = this.score.frame(f, p); this.extra?.(o, p); return o; }
+  private directed: Directed | null = null;
+  /** What is played: the hall as it is, or as the story has it heard. */
+  private play(e: Engine, f: StageFrame, p: Pose, o: ScoreOut): void {
+    if (!f.told) { this.directed = null; e.listener(p); e.frame(o); } else { this.directed ??= new Directed(); e.listener(SEAT); e.frame(this.directed.frame(o, p, f.told, f.dt, this.narrator?.over)); }
+    this.narrator?.frame(f.told); const speaks = !!f.told && (this.narrator?.speaking ?? -1) >= 0; e.speaks(speaks); this.beat?.frame(f.told, speaks, this.narrator);
+  }
+  private voice: Promise<(AudioBuffer | null)[]> | null = null; private narrator: Narrator | null = null; private song: Promise<Song | null> | null = null; private beat: Beat | null = null;
   private score = new Score("1913");
   private year: Year = "1913";
   private paused = false;
@@ -42,6 +52,8 @@ export class StageAudio implements StageModule {
     this.ctx.addEventListener("statechange", () => this.nap(), { signal: this.off.signal });
     this.nap();
     this.bank = loadBank(this.ctx, (p) => ctx.assetUrl(p)).catch((e: Error) => { ctx.gap(`sound could not be loaded: ${e.message}`); return null; });
+    if (new URLSearchParams(location.search).get("story") === "1") this.voice = loadVoice(this.ctx, (p) => ctx.assetUrl(p)).then((l) => { if (l.includes(null)) ctx.gap(`narrator: ${l.filter((q) => !q).length} lines could not be loaded`); return l; });
+    if (this.voice) this.song = loadSong(this.ctx, (p) => ctx.assetUrl(p), chosen(location.search)).catch((e: Error) => { ctx.gap(`music could not be loaded: ${e.message}`); return null; });
     const o = { signal: this.off.signal };
     addEventListener("stage:enter", () => void this.begin(), { ...o, once: true });
     addEventListener("keydown", (e) => {
@@ -49,7 +61,7 @@ export class StageAudio implements StageModule {
       this.setMuted(!this.muted);
     }, o);
     document.addEventListener("visibilitychange", () => this.settle(), o);
-    (window as unknown as Record<string, unknown>).__stageAudio = () => ({ state: this.ctx?.state, playing: !!this.engine, muted: this.muted, year: this.year, cost: [...this.cost], stats: this.engine?.stats, db: this.loudness() }); // read-only, for tests
+    (window as unknown as Record<string, unknown>).__stageAudio = () => ({ state: this.ctx?.state, playing: !!this.engine, muted: this.muted, year: this.year, voice: this.narrator && { speaking: this.narrator.speaking, log: [...this.narrator.log] }, music: this.beat && { piece: this.beat.song?.piece ?? 0, ...this.beat.log }, cost: [...this.cost], stats: this.engine?.stats, db: this.loudness() }); // read-only, for tests
     ctx.gap("sound: loudness, room and tool noises are estimates (docs/showpiece/facts_audio.md)");
   }
 
@@ -67,6 +79,8 @@ export class StageAudio implements StageModule {
       this.stage!.gap(`sound could not start: ${(e as Error).message}`);
       return;
     }
+    const engine = this.engine; void this.voice?.then((l) => { if (this.engine === engine) { this.narrator = new Narrator(c, engine.speech, engine.duck.gain, l); this.narrator.pause(this.paused || document.hidden); } });
+    if (this.song) { const beat = (this.beat = new Beat(c, engine, bank)); beat.pause(this.paused || document.hidden); void this.song.then((s) => { beat.song = s; }); }
     // opens softly instead of jumping at the visitor
     this.engine.out.gain.setValueAtTime(0, c.currentTime);
     this.engine.out.gain.setTargetAtTime(1, c.currentTime + 0.05, 0.5);
@@ -105,6 +119,7 @@ export class StageAudio implements StageModule {
     if (!c || !e) return;
     const rest = this.paused || document.hidden;
     clearTimeout(this.sleep);
+    this.narrator?.pause(rest); this.beat?.pause(rest);
     if (rest) {
       e.pause(true);
       this.sleep = window.setTimeout(() => { this.awake = false; this.nap(); }, 900); // after the fade, so nothing is cut
@@ -130,11 +145,10 @@ export class StageAudio implements StageModule {
     cam.getWorldDirection(dir);
     const p: Pose = { x: pos.x, y: pos.y, z: pos.z, fx: dir.x, fy: dir.y, fz: dir.z };
     try {
-      e.listener(p);
-      e.frame(this.heard(f, p));
+      this.play(e, f, p, this.heard(f, p));
     } catch (x) {
       e.pause(true); // rather silence than a hall that hangs on its last loops
-      this.engine = null;
+      this.engine = null; this.beat?.pause(true); this.beat = null;
       throw x;
     }
     this.cost.push(performance.now() - t0);
@@ -158,7 +172,7 @@ export class StageAudio implements StageModule {
     cam.getWorldDirection(dir);
     const p: Pose = { x: pos.x, y: pos.y, z: pos.z, fx: dir.x, fy: dir.y, fz: dir.z };
     if (last) this.reel += f.dt; else this.reel = 0;
-    tape.push({ t: this.reel, pose: p, out: f.year === this.year && !f.paused ? this.heard(f, p) : null, ...(last && this.year !== this.taped ? { year: this.year } : {}) });
+    tape.push({ t: this.reel, pose: p, out: f.year === this.year && !f.paused ? this.heard(f, p) : null, told: f.told, ...(last && this.year !== this.taped ? { year: this.year } : {}) });
     this.taped = this.year;
   }
   private reel = 0;

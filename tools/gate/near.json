@@ -1,0 +1,14 @@
+[
+{"name":"n0","outfit":"sack_b","head":"head_5","clip":"stand_watch","at":0.3,"arms":"rail","coat":"long","scarf":1,"face":{"3":0.5,"5":0.35}},
+{"name":"n1","outfit":"jacket_a","head":"head_1","clip":"stand_rest","at":0.4,"arms":"pocket","coat":"long","hat":"derby","scarf":1,"face":{"7":0.7,"3":0.3}},
+{"name":"n2","outfit":"jacket_a","head":"head_8","clip":"stand_rest","at":0.6,"arms":"rail1","coat":"short","face":{"4":0.5,"5":0.2}},
+{"name":"n3","outfit":"shirt_c","head":"head_9","clip":"stand_rest","at":0.2,"arms":"mouth","coat":"long","face":{"5":0.5,"3":0.5}},
+{"name":"n4","outfit":"sack_b","head":"head_0","clip":"wait_fold","at":0.4,"coat":"long","face":{"3":0.7,"7":0.5}},
+{"name":"n5","outfit":"jacket_a","head":"head_7","clip":"wait_shift","at":0.6,"arms":"rail","coat":"long","hat":"derby","face":{"8":0.7,"5":0.3}},
+{"name":"n6","outfit":"shirt_a","head":"head_3","clip":"stand_rest","at":0.7,"arms":"pocket","coat":"short","scarf":1,"face":{"5":0.5,"11":0.5}},
+{"name":"n7","outfit":"sack_b","head":"head_6","clip":"stand_rest","at":0.5,"arms":"mouth","coat":"long","scarf":1,"face":{"5":0.6,"3":0.2}},
+{"name":"n8","outfit":"shirt_c","head":"head_y","clip":"wait_shift","at":0.2,"arms":"pocket","coat":"long","hat":"soft","face":{"4":0.35,"8":0.5}},
+{"name":"n9","outfit":"sack_b","head":"head_x","clip":"wait_hear","at":0.3,"arms":"pocket","coat":"long","face":{"3":0.35}},
+{"name":"n10","outfit":"sack_b","head":"head_4","clip":"stand_look","at":0.2,"arms":"pocket","coat":"long","hat":"soft","scarf":1,"face":{"3":0.5,"8":0.6}},
+{"name":"n11","outfit":"sack_b","head":"head_2","clip":"stand_watch","at":0.9,"arms":"rail1","coat":"short","scarf":1,"face":{"8":0.5,"5":0.4}}
+]

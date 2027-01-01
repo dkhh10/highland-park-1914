@@ -1,6 +1,7 @@
 // One year as the visitor sees it: simulation view in, StageFrame out (contract.ts). Both years
 // keep their own director, so a year change is only a change of which one is asked.
 
+import { hyp } from "./hyp";
 import type { ManPose, StageEvent, StageFrame, Year } from "../contract";
 import type { Beats } from "./beat";
 import type { Layout, SimEvent, ViewState } from "../../../sim/src/index";
@@ -46,7 +47,7 @@ export class Director {
     steps.forEach((n, i) => { state(n); if (i === steps.length - 1) this.was = this.still(); c.frame(n, (n - this.last) / 1000, i >= steps.length - 2, true); this.last = n; });
     const f = this.picture(speed, paused, dtWall, this.heard(speed)), w = this.was; f.t = t; if (!w) return f;
     const next = b.after(this.last, "step"), k = Math.max(0, Math.min(1, (t - this.last) / (next - this.last))), mix = (p: number, q: number) => p + (q - p) * k, turn = (p: number, q: number) => p + Math.atan2(Math.sin(q - p), Math.cos(q - p)) * k;
-    const go = <T extends { x: number; z: number; heading: number }>(m: T, o: Place | undefined): T => (!o || Math.hypot(m.x - o.x, m.z - o.z) > 0.9 ? { ...m } : { ...m, x: mix(o.x, m.x), z: mix(o.z, m.z), heading: turn(o.heading, m.heading) });
+    const go = <T extends { x: number; z: number; heading: number }>(m: T, o: Place | undefined): T => (!o || hyp(m.x - o.x, m.z - o.z) > 0.9 ? { ...m } : { ...m, x: mix(o.x, m.x), z: mix(o.z, m.z), heading: turn(o.heading, m.heading) });
     f.men = f.men.map((m) => { const o = w.get(m.id), r: ManPose = go(m, o), h = m.handling, g = o?.handling; if (h && g && h.phase === g.phase && h.part === g.part && h.at === g.at && h.u >= g.u) r.handling = { ...h, u: mix(g.u, h.u) }; if (o && m.op === o.op && m.progress >= (o.progress ?? 0) && (o.progress ?? -1) >= 0) r.progress = mix(o.progress!, m.progress); return r; });
     f.trucks = f.trucks.map((m) => go(m, w.get(`truck ${m.id}`))); f.cars = f.cars.map((m) => go(m, w.get(`car ${m.id}`)));
     return f;
@@ -73,7 +74,7 @@ export class Director {
    * a part, in 1914 the nearest car on a chain.
    */
   focus(x: number, z: number, dx: number, dz: number): Focus | null {
-    const c = this.choreo, place = (px: number, pz: number) => { const ax = px - x, az = pz - z, d = Math.hypot(ax, az); return { d, in: (ax * dx + az * dz) / Math.max(d, 0.01) > 0.8 }; };
+    const c = this.choreo, place = (px: number, pz: number) => { const ax = px - x, az = pz - z, d = hyp(ax, az); return { d, in: (ax * dx + az * dz) / Math.max(d, 0.01) > 0.8 }; };
     if (c instanceof ChoreoB) {
       const n = c.cars.filter((q) => q.stage !== "driven_off" && place(q.x, q.z).in).map((q) => ({ q, d: Math.abs(place(q.x, q.z).d - 6) })).sort((a, b) => a.d - b.d)[0];
       return n ? { one: n.q.id, gang: [] } : null;
@@ -101,13 +102,18 @@ export class Director {
     return best;
   }
 
-  frame(t: number, speed: number, paused: boolean, dtWall: number): StageFrame {
+  /** One step on a beat, and nothing blended: for the reel (reel.ts), which gives the steps itself. */
+  beat(t: number, seen: boolean): void { this.choreo.frame(t, this.last < 0 ? 0 : (t - this.last) / 1000, seen, true); this.last = t; }
+  /** As it stands, with what happened since it was asked last. */
+  taken(speed: number): StageFrame { return this.picture(speed, false, 0, this.heard(speed)); }
+  /** `each`: called after every step of the choreography. */
+  frame(t: number, speed: number, paused: boolean, dtWall: number, each?: () => void): StageFrame {
     const c = this.choreo;
     const dt = this.last < 0 ? 0 : Math.max(0, (t - this.last) / 1000);
     // after a jump of the clock men are put in their places; one small step more shows which of these places go along with a car
-    if (this.last < 0 || dt > 20) { c.frame(t - AFTER_JUMP, dt); c.frame(t, AFTER_JUMP / 1000); } else {
+    if (this.last < 0 || dt > 20) { c.frame(t - AFTER_JUMP, dt); c.frame(t, AFTER_JUMP / 1000); each?.(); } else {
       const n = this.finest > 0 ? Math.max(1, Math.min(MOST, Math.ceil(dt / this.finest - 1e-6)), Math.ceil(dt / COARSE)) : 1;
-      for (let i = 1; i <= n; i++) c.frame(t - (dt * 1000 * (n - i)) / n, dt / n, i === n);
+      for (let i = 1; i <= n; i++) { c.frame(t - (dt * 1000 * (n - i)) / n, dt / n, i === n); each?.(); }
     }
     this.last = t;
     return this.picture(speed, paused, dtWall, this.heard(speed));

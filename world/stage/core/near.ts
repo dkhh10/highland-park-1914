@@ -1,4 +1,5 @@
 // Where a man's eyes and forehead are, for the visitor's own eyes, which keep away from them (F162): the middle of a man says little, for at his work his head is up to 0.7 m ahead of it.
+import { hyp, hyp3 } from "./hyp";
 import type { ManPose, StageFrame, Year } from "../contract";
 import { numberOf, playOf, sizeOf } from "../men/timing";
 import { HEADS } from "./heads";
@@ -20,4 +21,4 @@ export function points(f: StageFrame, v: { x: number; y: number; z: number }): P
 }
 /** Nearer than this to his eye (m, to the middle of the head) the picture cuts into it; so near no man is drawn at all. Only where nobody could make room: this is the last resort. Estimate. */
 export const INSIDE = 0.25;
-export const tooNear = (m: ManPose, f: StageFrame, e: { x: number; y: number; z: number }): boolean => { if (Math.abs(m.x - e.x) > 1.3 || Math.abs(m.z - e.z) > 1.3) return false; const h = headOf(m, f.year, f.t, f.speed); return Math.hypot(h[0] - e.x, h[1] - e.y, h[2] - e.z) < INSIDE || (Math.hypot(m.x - e.x, m.z - e.z) < 0.2 && e.y > m.y && e.y < h[1]); };
+export const tooNear = (m: ManPose, f: StageFrame, e: { x: number; y: number; z: number }): boolean => { if (Math.abs(m.x - e.x) > 1.3 || Math.abs(m.z - e.z) > 1.3) return false; const h = headOf(m, f.year, f.t, f.speed); return hyp3(h[0] - e.x, h[1] - e.y, h[2] - e.z) < INSIDE || (hyp(m.x - e.x, m.z - e.z) < 0.2 && e.y > m.y && e.y < h[1]); };

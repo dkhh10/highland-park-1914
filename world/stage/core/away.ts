@@ -4,6 +4,7 @@
 //
 // The state of the choreography is plain data, so it can be copied to the page; only the classes of its objects are lost on the way.
 
+import { hyp } from "./hyp";
 import { SimHost } from "../../../sim/worker/host";
 import type { Outgoing, Request } from "../../../sim/worker/protocol";
 import type { Layout, SimEvent, Snapshot, ViewState } from "../../../sim/src/index";
@@ -16,6 +17,8 @@ import { SHADE, stepOf, sunny, unseen, type Need, type StepKey } from "./need";
 import { B, HALL } from "./plan";
 import { foul } from "./clean";
 import { COARSE, DEEP, FINE, LEFT, NEAR_DOOR, OUT, toDoor } from "./out";
+import { Filming, type Film, type Plate, type Word } from "./reel";
+import { Baked, keyOf, Stands, type Stand } from "./plates";
 import { Track } from "./track";
 import { Way } from "./way";
 import { WheelCrew } from "./wheels";
@@ -85,17 +88,60 @@ const ORDER: Record<Year, readonly StepKey[]> = { "1913": ["axles", "wheels", "m
 export const later = (y: Year, a: StepKey, b: StepKey): boolean => ORDER[y].indexOf(a) > ORDER[y].indexOf(b);
 /** Whoever takes a finished car out is so near that he is seen coming (m), or has his hands on it. */
 const COMES = 4.5;
-export function takenSoon(n: Need, d: Pick<Director, "choreo">): boolean { return n.part === "out" && (n.out === "hands" || n.out === "rolls" || n.out === "parked" || n.year === "1914" && n.out === "pushed" || (n.out === "comes" && !(n.year === "1914" && n.z - (B.southZ - B.chainEndM) > OFF) && n.fit.length > 0 && n.fit.every((m) => { const a = d.choreo.agents.get(m); return !!a && Math.hypot(a.x - n.x, a.z - n.z) < COMES; }))); }
+export function takenSoon(n: Need, d: Pick<Director, "choreo">): boolean { return n.part === "out" && (n.out === "hands" || n.out === "rolls" || n.out === "parked" || n.year === "1914" && n.out === "pushed" || (n.out === "comes" && !(n.year === "1914" && n.z - (B.southZ - B.chainEndM) > OFF) && n.fit.length > 0 && n.fit.every((m) => { const a = d.choreo.agents.get(m); return !!a && hyp(a.x - n.x, a.z - n.z) < COMES; }))); }
 
+/** Where the plates of the story come from: read from the file, or played here. */
+export interface From { stage: "from"; file: boolean }
+/** So long the free walk waits for the state that is still on its way (ms). A choice. */
+const PATIENCE = 2000;
 /** What runs in the worker (plant.worker.ts): the simulation as in sim/worker/worker.ts, and the seek of YearSim (simhost.ts) without the page. */
 export class PlantHost {
   private readonly host: SimHost;
   /** While a seek runs the answers stay here. */
   private kept: Outgoing[] | null = null;
   private params: ParamLike[] = [];
-  constructor(private readonly post: (m: Outgoing | Sought) => void) { this.host = new SimHost((m) => { if (this.kept) this.kept.push(m); else post(m); }); }
+  constructor(private readonly post: (m: Outgoing | Sought | Plate | From) => void, /** Lets the messages in that have come meanwhile. */ private readonly rest: (f: () => void) => void = (f) => setTimeout(f, 0)) { this.host = new SimHost((m) => { if (this.kept) this.kept.push(m); else post(m); }); }
 
-  handle(m: Request | SeekAway): void {
+  /** The choreography as the last seek left it: the reel goes on from there. */
+  private stands: { d: Director; t: number; viewT: number } | null = null; filming: Filming | Baked | null = null; private rolls = false;
+  /** How the plant was last brought to a moment: the plates hang on it (plates.ts, keyOf). */
+  private brought: readonly unknown[] = []; key = "";
+  /** The files of the story, on their way; and the film that waits for them. The second of the story told last. */
+  private files: { plates: Promise<Uint8Array | null>; states: Promise<Uint8Array | null>; stands?: Promise<Stands | null> } | null = null; private opening: Promise<void> | null = null; private second = 0;
+  private read(m: { plates: string; states: string }): void {
+    const get = async (url: string) => { const r = await fetch(url); return r.ok && !/html/.test(r.headers.get("content-type") ?? "") /* a server that answers everything with its page */ ? new Uint8Array(await r.arrayBuffer()) : null; }, plates = get(m.plates).catch(() => null);
+    this.files = { plates, states: plates.then((p) => p && get(m.states)).catch(() => null) }; // the states are for the end: they come after
+  }
+  /** Reads the plates from the file; when there is none, or it is of another story, plays them. */
+  private async open(m: Film): Promise<void> { const file = await this.files!.plates; let b: Baked | null = null; try { b = file && Baked.open(file, this.key, m, () => this.film()); } catch (e) { console.warn(e); } if (!b) { this.files = null; this.play(m); } else { this.files!.stands = this.files!.states.then((s) => s && Stands.open(s, this.key)).catch(() => null); this.filming = b; b.told(this.second); this.film(); } this.post({ stage: "from", file: !!b }); }
+  private play(m: Film): void { const s = this.stands, f = (this.filming = s && new Filming(m, s.d, s.t, s.viewT, (t) => { const r = this.ask<{ view: ViewState }>({ op: "step", untilMs: Math.round(t), view: true }); return { view: r.result.view, events: r.events }; })); f?.told(this.second); this.film(); }
+  /** The page wants the plant as it stands. After a film from the file: the state that lies beside it; if that has not come, the plant is brought there anew, and the men stand a little otherwise. */
+  private async cut(id: number): Promise<void> {
+    await this.opening; const f = this.filming, o = this.ordered; this.filming = null; let r: Sought;
+    try {
+      if (f instanceof Baked && o) {
+        const at: Stand | null = await Promise.race([this.files!.stands!.then((s) => s && s.at(this.second)), new Promise<null>((ok) => setTimeout(ok, PATIENCE, null))]).catch(() => null);
+        if (at) { this.ask({ op: "restore", snapshot: at.snapshot }); r = { stage: "sought", id, t: at.t, viewT: at.viewT, state: at.state as Frozen }; }
+        else { let k = 0; while (k < o.t.length - 1 && o.told[k + 1] <= this.second) k++; const origin = this.sought!.origin; r = this.seek({ ...this.sought!, id, seconds: (Math.max(o.t[k], this.now) - origin) / 1000, lead: 8 }); }
+      } else r = f instanceof Filming ? { stage: "sought", id, t: f.t, viewT: f.viewT, state: freeze(f.director) } : { stage: "sought", id, error: "nothing was filmed" };
+    } catch (e) { r = { stage: "sought", id, error: (e as Error).message }; }
+    this.stands = null; this.post(r);
+  }
+  /** For tools/stage_bake.ts: what cut() hands over, without ending the film. */
+  stand(f: Filming): Stand { return { t: f.t, viewT: f.viewT, state: freeze(f.director), snapshot: this.ask<{ snapshot: Snapshot }>({ op: "snapshot" }).result.snapshot }; }
+  /** How the plant was brought to the beginning of the film, for the head of the file. */ get how(): readonly unknown[] { return this.brought; }
+  private ordered: Film | null = null; private sought: SeekAway | null = null;
+  private film(): void {
+    if (this.rolls) return; this.rolls = true;
+    const on = (): void => { let f = this.filming; for (const t0 = performance.now(); f && !f.idle && performance.now() - t0 < 20; ) { const p = f.next(); if (p) this.post(p); } f = this.filming; this.rolls = !!f && !f.idle; if (this.rolls) this.rest(on); }; on();
+  }
+  handle(m: Request | SeekAway | Film | Word): void {
+    if ("stage" in m && m.stage !== "seek") {
+      if (m.stage === "files") return this.read(m);
+      if (m.stage === "told") { this.second = m.second; this.filming?.told(m.second); return this.film(); }
+      if (m.stage === "reel") { this.ordered = m; this.second = m.told[0]; this.key = keyOf(m, this.brought); if (this.files) this.opening = this.open(m); else this.play(m); return; }
+      return void this.cut(m.id);
+    }
     if (!("stage" in m)) {
       if (m.op === "load") this.params = m.params as unknown as ParamLike[];
       return this.host.handle(m);
@@ -125,7 +171,7 @@ export class PlantHost {
         if (w.only && q.finish) return { ...this.seek({ ...m, seconds: (t - m.origin) / 1000 + 1 }), unit: c.id } as Sought; /* his own car, and its last men are at it: until 27 December it was passed over, and ten seconds later it had left the stand (F135) */ if (q.finish) continue; const first = q.year === "1914" && q.part === "axles" && q.soon === 0; // the first men of the line of 1914 have their hands on a car as soon as it is there
         if (w.only && (q.going || q.soon === 0)) return { ...this.seek({ ...m, seconds: (t - m.origin) / 1000 + 1 }), unit: c.id } as Sought; // his own car, and hands are on the part
         if (!first && (q.going || q.soon === null || q.soon < w.ahead + (n || last ? 0 : 1))) continue;
-        const cost = q.soon! + 0.6 * Math.hypot(q.x - w.x, q.z - w.z) - (c.id === w.own ? 130 : 0) + (unseen(q) ? 60 : 0) + (sunny(m.year, q.x) ? 0 : SHADE); if (cost < least) { least = cost; unit = c.id; lit = sunny(m.year, q.x); wait = first ? w.ahead : q.soon!; }
+        const cost = q.soon! + 0.6 * hyp(q.x - w.x, q.z - w.z) - (c.id === w.own ? 130 : 0) + (unseen(q) ? 60 : 0) + (sunny(m.year, q.x) ? 0 : SHADE); if (cost < least) { least = cost; unit = c.id; lit = sunny(m.year, q.x); wait = first ? w.ahead : q.soon!; }
       }
       if (unit === null || (!lit && !w.only && n < PASSES)) continue;
       last = this.seek({ ...m, seconds: (t - m.origin) / 1000 + wait - w.ahead, lead: 20 }); if ("error" in last) return last;
@@ -144,7 +190,7 @@ export class PlantHost {
       for (const c of l.choreo.cars) {
         if (w.only && c.id !== w.own) continue; const q = l.about(c.id, true); if (!q) { if (w.only) return this.asItIs(m, t, null); continue; }
         const last = m.year === "1914" ? q.part === "out" && q.out === "line" : (q.part === "out" && q.out !== "parked") || (stepOf(q.part) === "water" && q.crew === "works"); if (!last) continue;
-        const cost = (q.soon ?? 60) + 0.6 * Math.hypot(q.x - w.x, q.z - w.z) - (c.id === w.own ? 1e4 : 0); if (cost < least) { least = cost; unit = c.id; }
+        const cost = (q.soon ?? 60) + 0.6 * hyp(q.x - w.x, q.z - w.z) - (c.id === w.own ? 1e4 : 0); if (cost < least) { least = cost; unit = c.id; }
       }
       if (unit === null) { if (w.only && !l.choreo.cars.some((c) => c.id === w.own)) return this.asItIs(m, t, null); continue; }
       const d = this.anew(m, layout, t), at = this.untilTaken(d, t, unit, w.limit); if (d.about(unit)) return { stage: "sought", id: m.id, t: at.t, viewT: at.viewT, state: freeze(d), unit };
@@ -179,7 +225,7 @@ export class PlantHost {
       if (t > v.t || v.t === m.origin) { const r = step(Math.max(t, v.t)); v = r.result.view; d.setView(v, r.events); }
       d.frame(t, 1, false, 0);
     }
-    d.settle();
+    d.settle(); this.stands = { d, t: end, viewT: v.t }; this.sought = m; this.brought = [m.year, m.origin, m.seconds, m.lead, m.step, m.trucks, !!m.guest];
     return { stage: "sought", id: m.id, t: end, viewT: v.t, state: freeze(d) };
   }
 }

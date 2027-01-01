@@ -139,3 +139,28 @@ export function hallImpulse(rate: number, men = 400, seconds = 2.6): [Float32Arr
   }
   return out;
 }
+
+// ------------------------------------------------------------------ the mix's law of distance
+
+/** Level at the ear (dB) that plays at -12 dBFS in the loudest 10 ms, and how much of the real dynamic range is kept (estimates). */
+const REF = 82.5, RANGE = 0.86;
+/**
+ * Part of the scattered energy that comes back from floor and slab close by within some 20 ms: the
+ * ear hears it as part of the source, at its place. The rest is the hall (estimate).
+ */
+const FUSED = 0.5;
+/**
+ * Attention. In the hall two ears and a turn of the head pick one man out of the din; a recording gives
+ * less to go by. So the ten nearest men at work keep their level (ScoreOut.reach is how far that goes),
+ * and what is further steps back, by up to FOCUS_DB at FOCUS_FAR times that distance.
+ * A choice of the mix, not physics (docs/showpiece/facts_audio.md section 6).
+ */
+const FOCUS_FAR = 1.4, FOCUS_DB = 18;
+export const focus = (r: number, reach: number): number => { const u = Math.max(0, Math.min(1, (r / reach - 1) / (FOCUS_FAR - 1))); return -FOCUS_DB * u * u * (3 - 2 * u); };
+/** The hall is heard but does not fill the gaps between blows: share of its level kept (mix, as above). */
+const HALL = 0.5;
+/** A gain and distance law shared by everything that sounds. */
+export function gains(level: number, r: number, reach: number): { dry: number; wet: number; ear: number } {
+  const ear = heard(level, r) + focus(r, reach), all = scattered(r), d = direct(r) + FUSED * all, s = (1 - FUSED) * all, a = 10 ** (((ear - REF) * RANGE - 12) / 20);
+  return { dry: a * Math.sqrt(d / (d + s)), wet: a * Math.sqrt(s / (d + s)) * 0.707 * HALL, ear };
+}

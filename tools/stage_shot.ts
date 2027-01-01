@@ -7,11 +7,13 @@
 //   ... --off men,cars  --standin hall  --tier medium  --renderer webgl2
 //   ... --from hall=../stage-hall,cars=../stage-cars                     modules straight from other worktrees
 //   ... --set ao=0,ssr=0,shafts=0,bloom=0,lens=0,scale=0.5               parts of the pipeline, for comparing
+//   ... --dist build/smooth/old                                       a built page in place of the sources, to compare two versions
 //   ... --seconds 8 --fps 30 --speed 1 --to near --out build/walk.mp4   video, optionally moving to a second view
 //   ... --turn 1914 --at 0,1,2,4,6                                     the change of year, stills at so many seconds after the key; with --seconds as video
 //   ... --tour --out build/tour.mp4                                     the guided walk through both years, with its sound
 //   ... --ride --out build/ride.mp4                                     the ride with one car (core/ride.ts), see below for --stills
 //   ... --silent                                                        a video without sound (default: tours and videos get it, tools/stage_audio_render.ts)
+//   ... --story --sound-only --size 320x180 --out build/x/story.mp4  only the written score of the story, no pictures: x/story.sound.json
 //   ... --gpu 60                                                        GPU ms per pass over 60 moving frames
 //   ... --trace 600                                                     paths of light over 600 s of the plant's time; with --seconds and --speed 60 it is drawn during the video
 //
@@ -50,9 +52,10 @@ const out = resolve(REPO, arg("out", "build/stage/shot.jpg")), seconds = Number(
 const t = Number(arg("t", "60")), settle = Number(arg("settle", "24")), gpu = Number(arg("gpu", "0"));
 
 if (arg("from", "")) process.env.STAGE_FROM = arg("from", "");
-const { createServer } = await import("vite");
-const server = await createServer({ configFile: resolve(REPO, "world/stage/vite.config.ts"), logLevel: "error", server: { port: 0, hmr: false, watch: null } });
-await server.listen();
+const DIST = arg("dist", "");
+const server = DIST ? await (await import("vite")).preview({ root: resolve(REPO, DIST, ".."), configFile: false, logLevel: "error", build: { outDir: resolve(REPO, DIST) }, preview: { port: 0 } })
+  : await (await import("vite")).createServer({ configFile: resolve(REPO, "world/stage/vite.config.ts"), logLevel: "error", server: { port: 0, hmr: false, watch: null } });
+if ("listen" in server) await server.listen();
 const base = server.resolvedUrls!.local[0];
 const { chromium } = await import("playwright-core");
 const browser = await chromium.launch({ channel: "chrome", headless: !has("headed"), args: ["--enable-unsafe-webgpu", "--ignore-gpu-blocklist", "--enable-webgpu-developer-features", "--disable-dawn-features=timestamp_quantization"] });
@@ -66,7 +69,7 @@ async function sound(page: import("playwright-core").Page, file: string, skip = 
   if (!n) { console.log("no sound: the audio module wrote nothing down"); return; }
   for (let i = 0; i < n; i += 300) all.push(String(await page.evaluate(`JSON.stringify(window.__stageTape.slice(${i}, ${i + 300})).slice(1, -1)`)));
   await page.evaluate("window.__stageTape = undefined");
-  writeFileSync(tape, `[${all.join(",")}]`);
+  writeFileSync(tape, `[${all.join(",")}]`); if (has("sound-only")) return console.log(tape);
   await new Promise<void>((ok) => spawn("npx", ["tsx", resolve(REPO, "tools/stage_audio_render.ts"), "--tape", tape, "--film", file, "--skip", String(skip), "--out", file.replace(/\.\w+$/, ".sound")], { cwd: REPO, stdio: ["ignore", "ignore", "inherit"] }).on("close", (code) => { console.log(code ? `sound failed (${code}), the video is silent; its score is in ${tape}` : `${file} has its sound`); ok(); }));
 }
 function film(name: string): { add(jpeg: Buffer): Promise<void>; end(): Promise<void> } {
@@ -151,12 +154,12 @@ try {
   }
   if (has("story")) {
     // the guided story (world/stage/story), a film with its sound; --scene 1 begins with that scene, --until s, --from-s s, --log
-    const name = extname(out) ? out : resolve(out, "story.mp4"), ff = film(name), sub = Number(arg("sub", String(Math.max(1, Math.round(60 / fps))))), until = Number(arg("until", "400")), begin = Number(arg("from-s", "0")); mkdirSync(dirname(name), { recursive: true });
+    const name = extname(out) ? out : resolve(out, "story.mp4"), still = has("sound-only"), ff = still ? { add: async () => undefined, end: async () => undefined } : film(name), sub = Number(arg("sub", String(Math.max(1, Math.round(60 / fps))))), until = Number(arg("until", "400")), begin = Number(arg("from-s", "0")); mkdirSync(dirname(name), { recursive: true });
     await page.evaluate((n) => (window.__stage as any).story(true, n), Number(arg("scene", "0"))); await listen(page);
     let n = 0; for (let on = true; on && n / fps < until; n++) {
       const r = await page.evaluate(async ({ sub, fps }) => { const s = window.__stage! as any; let r = await s.story(); for (let k = 0; k < sub && r; k++) { await s.step(1000 / fps / sub); r = await s.story(); } await s.wait(); return r; }, { sub, fps }); on = !!r;
       if (r && n % fps === 0 && has("log")) console.log(`${(n / fps).toFixed(0)} s: ${r.scene} ${r.s.toFixed(1)}, plant ${r.plant.toFixed(1)} x${r.rate.toFixed(1)}  ${await page.evaluate(() => { const l = (window as any).__stageLive(); return `at ${l.x.toFixed(1)},${l.z.toFixed(1)}, hero ${l.hero}`; })}`);
-      if (r && n / fps >= begin) await ff.add(await page.screenshot({ type: "jpeg", quality: 95 }));
+      if (r && n / fps >= begin && !still) await ff.add(await page.screenshot({ type: "jpeg", quality: 95 }));
     }
     for (let k = 0; k < Number(arg("after", "0")) * fps; k++, n++) { await page.evaluate(async ({ sub, fps }) => { const s = window.__stage!; for (let k = 0; k < sub; k++) await s.step(1000 / fps / sub); await s.wait(); }, { sub, fps }); await ff.add(await page.screenshot({ type: "jpeg", quality: 95 })); } // the free walk that follows
     await ff.end(); console.log(`${name}, ${(n / fps).toFixed(1)} s`); await sound(page, name.replace(/\.\w+$/, ".mp4"), begin); years.length = 0;

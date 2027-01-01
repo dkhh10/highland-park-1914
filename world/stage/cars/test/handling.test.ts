@@ -2,7 +2,7 @@
 import * as THREE from "three/webgpu";
 import { describe, expect, it } from "vitest";
 import type { CarPose, HandlingPhase } from "../../contract";
-import { GRIPS, PUSH, ROLL, STAND, STEPS, WHEEL, footing, holding, hubOf, rollWay, type Job } from "../../handling";
+import { GRIPS, PUSH, ROLL, STAND, STEPS, WHEEL, footing, holding, hubOf, rollWay, type Job, type V3 } from "../../handling";
 import { B, NORTH, carYOnRail } from "../../core/plan";
 import { FITTED, carMatrix, wheelMatrix } from "../car";
 import { CREWED, crewSpot, inKit, type CrewPart } from "../../crew";
@@ -119,7 +119,7 @@ describe("parts in hand", () => {
     }
   });
   it("puts the palms on the tyre", () => {
-    for (const w of ["wheel_f", "wheel_r"]) for (const g of ["wheel_top", "wheel_left", "wheel_right"] as const) expect(gap(w, new THREE.Vector3(...GRIPS[g].p)), `${w} ${g}`).toBeLessThan(0.006);
+    for (const w of ["wheel_f", "wheel_r"]) for (const g of ["wheel_top", "wheel_left", "wheel_right", "spoke_left", "spoke_right"] as const) expect(gap(w, new THREE.Vector3(...GRIPS[g].p.map((v, i) => v - GRIPS[g].fingers[i] * (GRIPS[g].back ?? 0)) as V3)), `${w} ${g}`).toBeLessThan(0.006);
   });
   it("carries a wheel from the row to the hub without a jump, on the floor or in two hands", () => {
     for (const l of [0, 1, 2]) for (const at of AT) for (const recede of [0, 1.4]) {

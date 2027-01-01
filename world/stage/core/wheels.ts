@@ -2,6 +2,7 @@
 // the grips are handling.ts; here they get their place in time: inside the real operation of the simulation, which they never change
 // (D108, D259). The first wheel is fetched while the man waits for the next car (as the man in R013 holds his ready), the second one inside
 // the operation. Row places, order and turns are estimates.
+import { hyp } from "./hyp";
 import { footing, holding, hubOf, rollWay, ROLL, rowPlace, STAND, STEPS, WHEEL, workPoint, type Job, type Spot } from "../handling";
 import type { Handling, HandlingPhase, PilePose } from "../contract";
 import { hash01 } from "../../src/instances";
@@ -78,7 +79,7 @@ export const turned = (a: number, b: number, k: number): number => a + Math.atan
 const angle = (p: number, q: number): number => Math.abs(Math.atan2(Math.sin(q - p), Math.cos(q - p)));
 /** A quarter turn takes him 0.74 s, so he never turns faster than 180 degrees a second (s; estimate). On the spot he turns until only OPEN (rad) is left of it: the rest he turns as he walks (F53). */
 export const turning = (p: number, q: number): number => Math.max(0.35, 0.47 * angle(p, q)); const OPEN = 0.7, SIDE = 0.7; export const onSpot = (p: number, q: number): number => 0.47 * Math.max(0, angle(p, q) - OPEN);
-const wayOf = (a: Spot, b: Spot): { far: number; way: number } => ({ far: Math.hypot(b.x - a.x, b.z - a.z), way: Math.atan2(b.x - a.x, b.z - a.z) });
+const wayOf = (a: Spot, b: Spot): { far: number; way: number } => ({ far: hyp(b.x - a.x, b.z - a.z), way: Math.atan2(b.x - a.x, b.z - a.z) });
 /** Seconds on the spot at both ends of a way; none on a way so short that he goes it in side steps. */
 export const turns = (a: Spot, b: Spot): number => { const { far, way } = wayOf(a, b); return far < SIDE ? 0 : onSpot(a.heading, way) + onSpot(way, b.heading); };
 /** Seconds he likes to have for the way. */
@@ -123,7 +124,7 @@ export class WheelCrew {
     const other = here || E === null ? undefined : [...this.plans].find(([m, p]) => m !== q.m && p.row === row && p.known && Math.abs(p.start - S) < 60000)?.[1], o = other ? (reachOf(other, 1) ?? 0) + (other.start - S) / 1000 : null;
     for (let i = 0; i < 4; i++) {
       jobs = [this.job(q, 0, old && !here ? old.jobs[0].row : place, c, t, v, mid(0, "seat", "release"), mid(0, "start", "tighten")), this.job(q, 1, place, c, t, v, mid(1, "seat", "release"), mid(1, "start", "tighten"))];
-      const a = footing(jobs[0], "tighten", 1), b = footing(jobs[1], here ? "roll" : "reach", here ? 1 : 0), back = Math.hypot(a.x - b.x, a.z - b.z), roll = here ? 0 : rollWay(jobs[1]), turn = turns(a, b);
+      const a = footing(jobs[0], "tighten", 1), b = footing(jobs[1], here ? "roll" : "reach", here ? 1 : 0), back = hyp(a.x - b.x, a.z - b.z), roll = here ? 0 : rollWay(jobs[1]), turn = turns(a, b);
       T = timetable(D, back, roll, here, late, own, turn);
       const gap = o === null ? 9 : reachOf(T, 1)! - o;
       if (Math.abs(gap) < TURN - 0.02) {
@@ -158,7 +159,7 @@ export class WheelCrew {
       const was = p.jobs[0].row, now = this.end(row, this.before(q.m, p, 0)), roll = p.pieces.find((e) => e.phase === "roll")!;
       p.jobs[0].row = now;
       // new wheels came: the row now ends elsewhere. Before he sets off he plans anew; when he is on his way he rolls for as long as the way takes, out of the time he would have waited at the car
-      if (Math.hypot(now.x - was.x, now.z - was.z) > 0.12) { if (!p.known && t < p.from - 4500) this.plans.set(q.m, (p = this.plan(q, car, S, op?.endT ?? null, t, v, undefined))); else roll.t1 = Math.max(roll.t1, Math.min(-0.1, roll.t0 + rollWay(p.jobs[0]) / ROLL)); }
+      if (hyp(now.x - was.x, now.z - was.z) > 0.12) { if (!p.known && t < p.from - 4500) this.plans.set(q.m, (p = this.plan(q, car, S, op?.endT ?? null, t, v, undefined))); else roll.t1 = Math.max(roll.t1, Math.min(-0.1, roll.t0 + rollWay(p.jobs[0]) / ROLL)); }
     }
     if (t < p.from) { const to = footing(p.jobs[0], here ? "grip" : "reach", 0), go = walkTime(wait, to), k = 1 - (p.from - t) / (go * 1000); return k < 0 ? { ...wait, fixed: false, target: null } : { ...walkTo(wait, to, k, go), fixed: true, target: null }; }
     const s = (t - p.start) / 1000, e = p.pieces.reduce((a, b) => (s >= b.t0 ? b : a)), w = e.wheel, j = this.jobNow(p, w, t), u = e.t1 > e.t0 ? Math.min(1, (s - e.t0) / (e.t1 - e.t0)) : 1;

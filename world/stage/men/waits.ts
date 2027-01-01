@@ -1,6 +1,7 @@
 // How a man waits (F74): which of the ways, where he leans, whom he talks with and what he looks at. It follows from the simulated clock, his number, who
 // stands beside him, what he can lean on (leans.ts) and how long he has been waiting; never from the rate of the pictures. No three.js.
 // All of it is an estimate (D253): waiting men wait, nothing of it is work, and nothing is said about breaks or rules.
+import { hyp } from "../core/hyp";
 import type { ManPose, StageFrame, Year } from "../contract";
 import { CLIPS, type ClipName } from "./clipdata";
 import { LEANS } from "./leans";
@@ -41,18 +42,23 @@ export const phaseOf = (clip: ClipName, n: number, t: number): number => frac(t 
 export const waitsNow = (p: ManPose): boolean => (p.action === "wait" || p.action === "rest") && p.op !== "stage.drive" && !p.carrying && !p.handling && p.speed <= STILL;
 
 export class Waits {
+  /** Who does not wait, in this picture: whom one who waits may look at. */
+  private readonly busy: ManPose[] = [];
   private readonly minds = new Map<string, Mind>(); private count = 0; private last = NaN;
   clear(): void { this.minds.clear(); this.last = NaN; }
   of(id: string): Way | null { const m = this.minds.get(id); return m && m.frame === this.count ? m.way : null; }
   /** `size`: his height and breadth against the figure; `apron`: he does not squat. */
   plan(f: Pick<StageFrame, "t" | "year" | "men" | "cars">, who: (id: string) => { broad: number; tall: number; apron: boolean }): void {
     const { t, year } = f, first = Number.isNaN(this.last); this.count++; this.last = t;
-    const idle = f.men.filter(waitsNow), grid = new Map<number, ManPose[]>(), key = (x: number, z: number) => Math.floor(x / 2) * 4096 + Math.floor(z / 2) + 2048;
+    const idle: ManPose[] = [], busy = this.busy; busy.length = 0; for (const p of f.men) (waitsNow(p) ? idle : busy).push(p); const grid = new Map<number, ManPose[]>(), key = (x: number, z: number) => Math.floor(x / 2) * 4096 + Math.floor(z / 2) + 2048;
     for (const p of idle) { const k = key(p.x, p.z), l = grid.get(k); if (l) l.push(p); else grid.set(k, [p]); }
-    const about = (p: ManPose, r: number): { q: ManPose; d: number }[] => { const out: { q: ManPose; d: number }[] = [], n = Math.ceil(r / 2); for (let i = -n; i <= n; i++) for (let j = -n; j <= n; j++) for (const q of grid.get(key(p.x + 2 * i, p.z + 2 * j)) ?? []) if (q !== p) { const d = Math.hypot(q.x - p.x, q.z - p.z); if (d <= r) out.push({ q, d }); } return out.sort((a, b) => a.d - b.d || numberOf(a.q.id) - numberOf(b.q.id)); };
+    const about = (p: ManPose, r: number): { q: ManPose; d: number }[] => { const out: { q: ManPose; d: number }[] = [], n = Math.ceil(r / 2); for (let i = -n; i <= n; i++) for (let j = -n; j <= n; j++) for (const q of grid.get(key(p.x + 2 * i, p.z + 2 * j)) ?? []) if (q !== p) { const d = hyp(q.x - p.x, q.z - p.z); if (d <= r) out.push({ q, d }); } return out.sort((a, b) => a.d - b.d || numberOf(a.q.id) - numberOf(b.q.id)); };
     for (const p of idle) { const m = this.minds.get(p.id); if (!m) this.minds.set(p.id, { since: first ? t - 1e6 * spread(numberOf(p.id), 3) : t, frame: this.count, slot: NaN, clip: "wait_shift", at: null, h: null, way: { clip: "wait_shift", phase: 0, at: null, h: null, gaze: null, off: null } }); else { if (m.frame !== this.count - 1 || m.since > t) { m.since = t; m.slot = NaN; } m.frame = this.count; } }
     // two men who are each other's nearest
-    const near = new Map<ManPose, ManPose>(); for (const p of idle) { const l = about(p, REACH.talk).filter((e) => e.d >= REACH.near); if (l.length) near.set(p, l[0].q); }
+    const near = new Map<ManPose, ManPose>(); for (const p of idle) {
+      let best: ManPose | null = null, least = Infinity; for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) { const l = grid.get(key(p.x + 2 * i, p.z + 2 * j)); if (l) for (const q of l) { const dx = q.x - p.x, dz = q.z - p.z; if (q === p || dx > REACH.talk || dx < -REACH.talk || dz > REACH.talk || dz < -REACH.talk) continue; const d = hyp(dx, dz); if (d <= REACH.talk && d >= REACH.near && (d < least || (d === least && numberOf(q.id) < numberOf(best!.id)))) { least = d; best = q; } } }
+      if (best) near.set(p, best);
+    }
     const taken: { x: number; z: number }[] = [], spot = this.spots(f.men, idle);
     for (const p of [...idle].sort((a, b) => numberOf(a.id) - numberOf(b.id))) {
       const n = numberOf(p.id), m = this.minds.get(p.id)!, own = spot.get(p.id), tight = !!own && own.gap < ROOM - 0.02, e = (t - m.since) / 1000, w = m.way, bout = TIME.bout[0] + (TIME.bout[1] - TIME.bout[0]) * spread(n, 1), long = e > TIME.settle, turnOf = t / 1000 / bout + spread(n, 2), slot = Math.floor(turnOf) * 4 + (long ? 1 : 0) + (e > TIME.squat ? 2 : 0);
@@ -72,7 +78,7 @@ export class Waits {
       if (m.at) taken.push(m.at);
       if (next) { w.clip = "wait_shift"; w.at = null; w.h = null; w.gaze = [p.x + 1.7 * Math.sin(p.heading), p.y + 0.5, p.z + 1.7 * Math.cos(p.heading)]; }
       else if (pal && !m.at && m.clip !== "wait_squat" && !this.minds.get(q!.id)!.at && this.minds.get(q!.id)!.clip !== "wait_squat") { w.clip = pal.speaks ? "wait_talk" : "wait_hear"; w.at = null; w.h = pal.h; w.gaze = [q!.x, p.y + 1.55, q!.z]; }
-      else { w.clip = m.clip; w.at = m.at; w.h = m.h; w.gaze = look(p, n, t, f, q); }
+      else { w.clip = m.clip; w.at = m.at; w.h = m.h; w.gaze = look(p, n, t, f.cars, busy, q); }
       w.off = own ? own.off : null; if (tight && !w.at && BROAD.has(w.clip)) w.clip = w.clip === "wait_talk" ? "wait_hear" : "wait_shift";
       w.phase = phaseOf(w.clip, n, t);
     }
@@ -80,6 +86,8 @@ export class Waits {
   }
   /** Who stands close to another man, waiting or at work: his spot is the lot's if that leaves room, else the one near his place, never ahead of it, that leaves the most. In the order of their numbers, so every picture says the same. */
   private stood = { sum: NaN, n: 0, spots: new Map<string, { off: [number, number]; gap: number }>() };
+  /** Where those stand who are near him: x, z, x, z ... */
+  private readonly around: number[] = [];
   private spots(all: readonly ManPose[], idle: readonly ManPose[]): Map<string, { off: [number, number]; gap: number }> {
     // only who stands counts: as long as nobody comes, goes or turns, the spots stay as they are
     let sum = idle.length, n = 0; for (const q of all) if (q.speed <= STILL) { n++; sum = (sum * 1.000003 + q.x * 3.17 + q.z * 7.31 + q.y * 1.9 + q.heading) % 1e6; } for (const q of idle) sum = (sum * 1.000003 + numberOf(q.id)) % 1e6;
@@ -88,11 +96,11 @@ export class Waits {
     for (const q of all) if (q.speed <= STILL) { const k = key(q.x, q.z), l = grid.get(k); if (l) l.push(q); else grid.set(k, [q]); }
     const waits = new Set(idle);
     for (const p of [...idle].sort((a, b) => numberOf(a.id) - numberOf(b.id))) {
-      const near: [number, number][] = []; let first = scatter(numberOf(p.id), p.heading);
-      for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (const q of grid.get(key(p.x + i * far, p.z + j * far)) ?? []) if (q !== p && Math.abs(q.y - p.y) < 0.5 && Math.hypot(q.x - p.x, q.z - p.z) < far) { const o = out.get(q.id); near.push(o ? [q.x + o.off[0], q.z + o.off[1]] : waits.has(q) ? [q.x - 0.06 * Math.sin(q.heading), q.z - 0.06 * Math.cos(q.heading)] : [q.x, q.z]); }
+      const near = this.around; near.length = 0; let first = scatter(numberOf(p.id), p.heading);
+      for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) { const l = grid.get(key(p.x + i * far, p.z + j * far)); if (l) for (const q of l) if (q !== p && Math.abs(q.y - p.y) < 0.5 && hyp(q.x - p.x, q.z - p.z) < far) { const o = out.get(q.id); if (o) near.push(q.x + o.off[0], q.z + o.off[1]); else if (waits.has(q)) near.push(q.x - 0.06 * Math.sin(q.heading), q.z - 0.06 * Math.cos(q.heading)); else near.push(q.x, q.z); } }
       if (!near.length) continue;
-      const gap = (o: [number, number]): number => { let d = 9; for (const q of near) d = Math.min(d, Math.hypot(p.x + o[0] - q[0], p.z + o[1] - q[1])); return d; };
-      let best = gap(first); if (best < ROOM) { const c = Math.cos(p.heading), q = Math.sin(p.heading); for (const back of [0.06, 0.15, APART_MAX]) for (const side of [0, 0.09, -0.09, 0.18, -0.18, 0.25, -0.25]) { if (Math.hypot(back, side) > APART_MAX + 1e-9) continue; const o: [number, number] = [side * c - back * q, -side * q - back * c], g = Math.min(ROOM, gap(o)); if (g > best + 0.015) { best = g; first = o; } } }
+      const gap = (x: number, z: number): number => { let d = 9; for (let i = 0; i < near.length; i += 2) d = Math.min(d, hyp(p.x + x - near[i], p.z + z - near[i + 1])); return d; };
+      let best = gap(first[0], first[1]); if (best < ROOM) { const c = Math.cos(p.heading), q = Math.sin(p.heading); for (const back of [0.06, 0.15, APART_MAX]) for (const side of [0, 0.09, -0.09, 0.18, -0.18, 0.25, -0.25]) { if (hyp(back, side) > APART_MAX + 1e-9) continue; const x = side * c - back * q, z = -side * q - back * c, g = Math.min(ROOM, gap(x, z)); if (g > best + 0.015) { best = g; first = [x, z]; } } }
       out.set(p.id, { off: first, gap: best });
     }
     this.stood = { sum, n, spots: out }; return out;
@@ -107,16 +115,16 @@ function talk(p: ManPose, q: ManPose, t: number): { speaks: boolean; h: number }
 }
 /** The nearest free thing for his back. */
 function leanAt(p: ManPose, year: Year, broad: number, taken: readonly { x: number; z: number }[], sill: boolean): { clip: ClipName; x: number; z: number; h: number } | null {
-  if (p.y > 0.05) return null; const L = LEANS[year], off = WALL * broad, free = (x: number, z: number): boolean => !taken.some((q) => Math.hypot(q.x - x, q.z - z) < 0.7);
+  if (p.y > 0.05) return null; const L = LEANS[year], off = WALL * broad, free = (x: number, z: number): boolean => !taken.some((q) => hyp(q.x - x, q.z - z) < 0.7);
   if (sill && L.sill.x - p.x > 0 && L.sill.x - off - p.x < REACH.lean) for (const [a, b] of L.sill.z) { const z = Math.max(a, Math.min(b, p.z)), x = L.sill.x - off; if (Math.abs(z - p.z) < 0.4 && free(x, z)) return { clip: "wait_sill", x, z, h: -Math.PI / 2 }; }
-  for (const [x, z, way] of L.posts) { const Z = z + way * off, X = Math.max(x - 0.1, Math.min(x + 0.1, p.x)); if (Math.hypot(X - p.x, Z - p.z) < REACH.lean && free(X, Z)) return { clip: "wait_post", x: X, z: Z, h: way > 0 ? 0 : Math.PI }; }
+  for (const [x, z, way] of L.posts) { const Z = z + way * off, X = Math.max(x - 0.1, Math.min(x + 0.1, p.x)); if (hyp(X - p.x, Z - p.z) < REACH.lean && free(X, Z)) return { clip: "wait_post", x: X, z: Z, h: way > 0 ? 0 : Math.PI }; }
   return null;
 }
 /** What he looks at for the next few seconds: the car that comes, a man at work, the man beside him, or nothing. */
-function look(p: ManPose, n: number, t: number, f: Pick<StageFrame, "men" | "cars">, beside: ManPose | undefined): readonly [number, number, number] | null {
+function look(p: ManPose, n: number, t: number, cars: StageFrame["cars"], busy: readonly ManPose[], beside: ManPose | undefined): readonly [number, number, number] | null {
   const hold = 3.2 + 3.6 * spread(n, 8), k = Math.floor(t / 1000 / hold + spread(n, 5)), lot = hash(n, k, 9); if (lot < 0.24) return null;
   if (lot > 0.88 && beside) return [beside.x, p.y + 1.55, beside.z];
-  if (lot < 0.62) { let best: readonly [number, number, number] | null = null, d = 9; for (const c of f.cars) { const e = Math.hypot(c.x - p.x, c.z - p.z), s = e < 1.2 ? 3 : e; if (s < d && Math.abs(wrap(Math.atan2(c.x - p.x, c.z - p.z) - p.heading)) < 1.9) { d = s; best = [c.x, 0.75, c.z]; } } if (best) return best; }
-  let best: ManPose | null = null, d = 7; for (const q of f.men) { if (q === p || waitsNow(q)) continue; const e = Math.hypot(q.x - p.x, q.z - p.z) * (0.7 + 0.6 * hash(numberOf(q.id), k, n)); if (e < d && Math.abs(wrap(Math.atan2(q.x - p.x, q.z - p.z) - p.heading)) < 1.9) { d = e; best = q; } }
+  if (lot < 0.62) { let best: StageFrame["cars"][number] | null = null, d = 9; for (const c of cars) { const dx = c.x - p.x, dz = c.z - p.z; if (dx >= d || dx <= -d || dz >= d || dz <= -d) continue; /* most of the hall is farther off than the nearest so far: no root, no angle for them */ const e = hyp(dx, dz), s = e < 1.2 ? 3 : e; if (s < d && Math.abs(wrap(Math.atan2(dx, dz) - p.heading)) < 1.9) { d = s; best = c; } } if (best) return [best.x, 0.75, best.z]; }
+  let best: ManPose | null = null, d = 7; for (const q of busy) { const dx = q.x - p.x, dz = q.z - p.z, far = d * 1.43; /* the lot makes a way at most by 0.7 shorter */ if (dx >= far || dx <= -far || dz >= far || dz <= -far) continue; const e = hyp(dx, dz) * (0.7 + 0.6 * hash(numberOf(q.id), k, n)); if (e < d && Math.abs(wrap(Math.atan2(dx, dz) - p.heading)) < 1.9) { d = e; best = q; } }
   return best && [best.x, best.y + (best.action === "work" ? 1 : 1.5), best.z];
 }

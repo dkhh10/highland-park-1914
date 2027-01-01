@@ -1,6 +1,16 @@
 # Status
 
-## NEWEST (2026-12-31, 15:35): third cut wins, fourth being built. Read this first
+## NEWEST (2027-01-01): seventh cut on the page, merged into showpiece. Read this first
+
+- **Seventh cut** b6e0bf17 (stage-mid, worktree stage-faces), film `build/clips/cut7_b6e0bf17/story.mp4`, 138 s. Against the sixth a **draw** (1 to 1, `showpiece/critics/cut7-2027-01-01.md`); its proven faults are gone. Before it, the sixth won 4 of 4 and Fable said "ready to show".
+- **On Dennis's page (5210)** since 1 Jan: no errors, 138.9 s in real time, 0 s stood. Before it: b5a0f2c8 (folder `dennis_walk_b5a0f2c8` in the scratchpad).
+- **Merged into showpiece**, not pushed. Long tests: see below.
+- No more polishing of this film. Next a bolder step: F242 (the day), F243 (the face).
+- The free walk shows no production rate (looked through for D565).
+
+**Open for Dennis:** does it run smoothly; which music; later: repair the chassis model or leave it (D565).
+
+## Before (2026-12-31, 15:35): third cut wins, fourth being built
 
 - **Third cut** stage-cut3 bd114def (worktree stage-story), film `build/clips/cut3_bd114def/`, 148 s, music 1: **clearly liked better, 4 of 4 blind**; clearer than the second cut (2 of 2), a little less clear than 7d9537a1 (2 of 2). Verdict: `docs/showpiece/critics/cut3-2026-12-31.md`. Sound 740678fc, gate 59f51f06, table a5bdc982, rope are in it.
 - **Taken off Dennis's page again (16:25).** Dennis: "it gets stuck on when they put the wheel on." Reproduced: at 28 s the story stood still for 97 s (F239). The page http://127.0.0.1:5210/?story=1 shows 12960b9a again. My note "9 to 41 late pictures" measured only drawn pictures, not the standing story: the runs took 178 and 224 s instead of 148.

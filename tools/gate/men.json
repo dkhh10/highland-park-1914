@@ -1,0 +1,12 @@
+[
+{"name":"m0","outfit":"sack_b","head":"head_0","clip":"stand_rest","at":0.1,"arms":"pocket","coat":"long","tuck":0.12},
+{"name":"m1","outfit":"jacket_a","head":"head_2","clip":"wait_fold","at":0.4,"coat":"long"},
+{"name":"m2","outfit":"sack_b","head":"head_3","clip":"wait_shift","at":0.3,"arms":"pocket","coat":"short"},
+{"name":"m3","outfit":"shirt_d","head":"head_5","clip":"stand_look","at":0.5,"arms":"pocket","coat":"long","hat":"derby"},
+{"name":"m4","outfit":"shirt_c","head":"head_x","clip":"stand_rest","at":0.5,"arms":"pocket","coat":"long"},
+{"name":"m5","outfit":"sack_b","head":"head_6","clip":"wait_hear","at":0.2,"arms":"pocket","coat":"long","scarf":1},
+{"name":"m6","outfit":"jacket_a","head":"head_8","clip":"stand_fold","at":0.5,"coat":"short","scarf":1},
+{"name":"m7","outfit":"shirt_c","head":"head_9","clip":"wait_fold","at":0.7,"coat":"long","hat":"derby"},
+{"name":"m8","outfit":"shirt_a","head":"head_1","clip":"stand_rest","at":0.8,"arms":"pocket","coat":"short","hat":"soft"},
+{"name":"m9","outfit":"shirt_d","head":"head_4","clip":"stand_watch","at":0.4,"arms":"pocket","coat":"long","hat":"soft","scarf":1}
+]

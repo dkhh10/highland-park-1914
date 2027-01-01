@@ -104,9 +104,9 @@ export class Governor {
       this.trial = { from, gpu };
       return say("down");
     }
-    // late frames while our passes are short come from elsewhere: they must not keep the picture coarse for ever (back to the start, not finer than that)
+    // late frames while our passes are short come from elsewhere: they must not keep the picture coarse for ever (back to the start, never finer than that: a room of the GPU measured in 4 ms brought "up: 94 % late", D524)
     const next = gpu && this.level > this.best ? gpu * (L[this.level - 1].cost / L[this.level].cost) : 0;
-    this.quiet = late < 0.08 || (next && (next < EASY || (main && this.level > this.start))) ? this.quiet + span : 0;
+    this.quiet = late < 0.08 || (this.level > this.start && next && (next < EASY || main)) ? this.quiet + span : 0;
     // with a lot of room it is another program that has pushed us down, and the way back need not take a minute
     if (this.level > this.best && this.quiet > (next && next < EASY && this.wait <= WAIT ? SOON : this.wait) && next < ROOM) {
       this.level--; this.lastUp = this.t; this.quiet = 0;

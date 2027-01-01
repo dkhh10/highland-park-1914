@@ -6,6 +6,8 @@ import type { Pose } from "./scene";
 export const MOST = 3.2, AFTER = 1.2;
 /** Nearer than this to a head he gives way (m), and how fast (m/s for each metre), looking so far ahead (s). */
 const ROOM = 0.6, PUSH = 12, AHEAD = 0.4;
+/** So far down he looks when he is led (rad): the man's feet and the line that begins there are in the picture. */
+const DOWN = -0.2;
 /** This much of the floor round a column stays free for the eye (m). */
 const CLEAR = 0.45;
 interface Block { x0: number; x1: number; z0: number; z1: number }
@@ -47,7 +49,7 @@ export class Walk {
     this.seen = new Map(others.map((o) => [o.id, { x: o.x, z: o.z }]));
     const s = 1 - Math.exp(-dt * 9); this.vx += (gx - this.vx) * s; this.vz += (gz - this.vz) * s;
     const n = W.length - 1, o = W[Math.max(0, n - 6)], D = Math.hypot(man.x - o.x, man.z - o.z) || 1, on = far < 4 ? 1.1 : 0, lx = man.x + ((man.x - o.x) / D) * on, lz = man.z + ((man.z - o.z) / D) * on; /* a little before him, not at his neck */
-    const to = Math.atan2(-(lx - me.x), -(lz - me.z)), turn = ((((to - this.yaw + Math.PI) % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI)) - Math.PI, q = 1 - Math.exp(-dt * 2); this.yaw += turn * q; this.pitch += (-0.14 - this.pitch) * q;
+    const to = Math.atan2(-(lx - me.x), -(lz - me.z)), turn = ((((to - this.yaw + Math.PI) % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI)) - Math.PI, q = 1 - Math.exp(-dt * 2); this.yaw += turn * q; this.pitch += (DOWN - this.pitch) * q;
     let x = me.x + this.vx * dt, z = me.z + this.vz * dt;
     if (this.free(me.x, me.z)) { if (!this.free(x, me.z)) x = me.x; if (!this.free(x, z)) z = me.z; } // along the column, never through it
     return [x, this.eye, z, this.yaw, this.pitch];

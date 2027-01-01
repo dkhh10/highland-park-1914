@@ -2,6 +2,7 @@
 // circle; the steering is turned over RAMP metres, not at once. Where an aisle is too short for that circle the car is shifted back once.
 // Wheelbase: S001 p.20. Circle: estimate (no period source found): 2.8 m at the rear axle, 42 degrees at the front wheels.
 
+import { hyp } from "./hyp";
 import found from "./ways1913.json";
 import { A, B, CAR, COLUMN_X, COLUMN_Z, COLUMN_HALF, HALL, KIT_AT, KIT_BOX, local, NORTH, SHAFTS_FT, standAt, standHeading, wx, wz } from "./plan";
 
@@ -22,10 +23,11 @@ let quarter: number | undefined;
 /** Room a quarter turn needs, along both ways. */
 export const QUARTER = (): number => (quarter ??= reach([{ turn: Math.PI / 2 }])[0]);
 /** To another lane, d metres to the left, and straight again; and the length it takes. */
+const shifts = new Map<number, { legs: Leg[]; along: number }>(); // the lanes are always the same, and each one asked for takes fifty ways laid out to the end
 export function shift(d: number): { legs: Leg[]; along: number } {
-  if (Math.abs(d) < 0.01) return { legs: [], along: 0 };
+  if (Math.abs(d) < 0.01) return { legs: [], along: 0 }; const old = shifts.get(d); if (old) return old;
   let lo = 0, hi = Math.PI / 2; for (let i = 0; i < 24; i++) { const c = (lo + hi) / 2; if (reach([{ turn: c }, { turn: -c }])[1] < Math.abs(d)) lo = c; else hi = c; }
-  const legs: Leg[] = [{ turn: Math.sign(d) * lo }, { turn: -Math.sign(d) * lo }]; return { legs, along: reach(legs)[0] };
+  const legs: Leg[] = [{ turn: Math.sign(d) * lo }, { turn: -Math.sign(d) * lo }], s = { legs, along: reach(legs)[0] }; if (shifts.size < 200) shifts.set(d, s); return s;
 }
 
 export class Way {
@@ -50,8 +52,8 @@ export class Way {
   at(s: number): { x: number; z: number; heading: number; steer: number; back: boolean } {
     const P = this.p; let lo = 0, hi = P.length - 1; const q = Math.max(0, Math.min(this.total, s));
     while (hi - lo > 1) { const m = (lo + hi) >> 1; if (P[m].s <= q) lo = m; else hi = m; }
-    const a = P[lo], b = P[hi], f = hi === lo || b.s === a.s ? 0 : (q - a.s) / (b.s - a.s), m = (u: number, v: number) => u + (v - u) * f, h = m(a.h, b.h);
-    return { x: m(a.x, b.x) + Math.sin(h) * CAR.axle, z: m(a.z, b.z) + Math.cos(h) * CAR.axle, heading: h, steer: Math.atan(BASE * m(a.k, b.k)), back: b.back };
+    const a = P[lo], b = P[hi], f = hi === lo || b.s === a.s ? 0 : (q - a.s) / (b.s - a.s), h = a.h + (b.h - a.h) * f;
+    return { x: a.x + (b.x - a.x) * f + Math.sin(h) * CAR.axle, z: a.z + (b.z - a.z) * f + Math.cos(h) * CAR.axle, heading: h, steer: Math.atan(BASE * (a.k + (b.k - a.k) * f)), back: b.back };
   }
 }
 
@@ -60,7 +62,7 @@ export class Way {
 interface Rect { x: number; z: number; hx: number; hz: number; h: number; /** Stand of a car. */ stand?: number; /** Lies on the floor: a frame goes over it, a wheel does not. */ low?: true }
 /** Is there less than `gap` between two rectangles? (separating axes) */
 function touch(a: Rect, b: Rect, gap: number): boolean {
-  const dx = b.x - a.x, dz = b.z - a.z, near = Math.hypot(a.hx, a.hz) + Math.hypot(b.hx, b.hz) + gap; if (Math.abs(dx) > near || Math.abs(dz) > near) return false;
+  const dx = b.x - a.x, dz = b.z - a.z, near = hyp(a.hx, a.hz) + hyp(b.hx, b.hz) + gap; if (Math.abs(dx) > near || Math.abs(dz) > near) return false;
   const ca = Math.cos(a.h), sa = Math.sin(a.h), cb = Math.cos(b.h), sb = Math.sin(b.h), c = Math.abs(ca * cb + sa * sb), s = Math.abs(sa * cb - ca * sb); // left of a heading is (cos, -sin), ahead (sin, cos)
   return Math.abs(dx * ca - dz * sa) < a.hx + b.hx * c + b.hz * s + gap && Math.abs(dx * sa + dz * ca) < a.hz + b.hx * s + b.hz * c + gap && Math.abs(dx * cb - dz * sb) < b.hx + a.hx * c + a.hz * s + gap && Math.abs(dx * sb + dz * cb) < b.hz + a.hx * s + a.hz * c + gap;
 }
@@ -71,8 +73,12 @@ const GAP = 0.25;
 export const needs = (w: Way, s: number): number => Math.max(7, (w.stops.length ? w.stops[w.stops.length - 1] + 4 : 0) - s);
 /** Does a car at s of its way stand in the next metres of another's way? Then it has to go on, or neither ever moves again. */
 export function inWay(w: Way, s: number, o: Way, t: number): boolean { const me = outline(w, s); for (let d = 0.5, n = needs(o, t); d <= n; d += 0.5) if (touch(me, outline(o, t + d), GAP)) return true; return false; }
+const STARTS = new WeakMap<Way, Rect[]>(); // its own first metres are always the same
 /** May a car set off that has to shift back? Not while another stands or comes, in its next 6 m, where it is going to manoeuvre. */
-export function freeFor(w: Way, o: Way, t: number): boolean { for (let d = 0; d <= 6; d += 1) { const it = outline(o, t + d); for (let q = 0.5, n = needs(w, 0); q <= n; q += 0.5) if (touch(outline(w, q), it, GAP)) return false; } return true; }
+export function freeFor(w: Way, o: Way, t: number): boolean {
+  let own = STARTS.get(w); if (!own) { own = []; for (let q = 0.5, n = needs(w, 0); q <= n; q += 0.5) own.push(outline(w, q)); STARTS.set(w, own); }
+  for (let d = 0; d <= 6; d += 1) { const it = outline(o, t + d); for (const q of own) if (touch(q, it, GAP)) return false; } return true;
+}
 /**
  * Must a car at `s` of its way `w` stop for another at `t` of `o`? Always when its next `near` metres touch the other where it stands; and when the other goes first, also when they touch the way
  * it has before it, unless this car stands in that way already: then it goes on and clears it.

@@ -7,7 +7,7 @@
 import * as THREE from "three/webgpu";
 import * as TSL from "three/tsl";
 import type { StageContext, StageFrame, StageModule, Year } from "../contract";
-import { overlay } from "../core/overlay";
+import { overlay, type Pane } from "../core/overlay";
 
 const { Fn, attribute, cameraProjectionMatrix, cameraViewMatrix, clamp, exp, float, ivec2, length, max, min, mix, positionGeometry, screenCoordinate, select, smoothstep, uniform, varyingProperty, vec2, vec3, vec4 } = TSL as any;
 
@@ -21,7 +21,7 @@ const BEAT = 400, STEP = 0.08, JUMP = 5;
  */
 const FLOOR = 0.015, DASH = { up: 1.32, ahead: 0.32, long: 0.05 }, WIDE = { man: 0.008, car: 0.014 }, FINE = 0.00125, HALO = 7;
 /** Colours after exposure. One for men, one for cars: at the feet, on the car and on the line alike. */
-const MAN: [number, number, number] = [1.0, 0.40, 0.035], CAR: [number, number, number] = [0.16, 0.52, 1.0], ONE: [number, number, number] = [1.6, 1.15, 0.5], YOU: [number, number, number] = [0.12, 0.95, 1.7];
+const MAN: [number, number, number] = [1.0, 0.40, 0.035], CAR: [number, number, number] = [0.16, 0.52, 1.0], ONE: [number, number, number] = [2.0, 1.5, 0.25], YOU: [number, number, number] = [0.12, 0.95, 1.7];
 
 /** Whose line it is: 0 the one it begins with, 1 his gang (or the men at that car), 2 all others, 3 the visitor's own (the story). */
 type Part = 0 | 1 | 2 | 3;
@@ -81,32 +81,34 @@ export function createModule(): StageModule {
     return m;
   };
   /** Share in sight: what stands in front hides a line. */
-  const open = (z: any) => {
-    const sd = overlay.depth.load(ivec2(screenCoordinate.xy.div(overlay.uOut).mul(overlay.uDepthSize))).r, n = 0.08, zs = float(n * far).div(float(far).sub(sd.mul(far - n)));
+  const open = (z: any, P?: Pane) => {
+    const at = P ? screenCoordinate.xy.div(overlay.uOut).add(P.move as any).toVar() : screenCoordinate.xy.div(overlay.uOut), sd = overlay.depth.load(ivec2(at.mul(overlay.uDepthSize))).r, n = 0.08, live = float(n * far).div(float(far).sub(sd.mul(far - n)));
+    const zs = P ? select((P.kept as any).greaterThan(0.5), overlay.still.load(ivec2(at.sub(0.5).mul(overlay.uStill).add(0.5).clamp(0, 0.9999).mul(overlay.uStillSize))).a, live) : live;
     return (smoothstep(z.mul(0.012).add(0.22), z.mul(0.012).add(0.05), z.sub(zs)) as any);
   };
   /** The line of the one, when it is to stand out: nearly white gold. */
   const own = (C: any) => mix(ink(C.x), select(C.z.lessThan(0.5), vec3(...ONE), vec3(...YOU)), select(his(C.z), overlay.uOne as any, float(0)));
   const ink = (car: any) => mix(vec3(...MAN), vec3(...CAR), car);
 
-  function lines(piped: boolean, much: { value: number }): THREE.NodeMaterial {
+  function lines(piped: boolean, much: { value: number }, P?: Pane): THREE.NodeMaterial {
     const m = base("lines", piped), A = attribute("tA", "vec4"), B = attribute("tB", "vec4"), C = attribute("tC", "vec4");
     const vAt = varyingProperty("vec4", "tAt"), vWide = varyingProperty("vec4", "tWide"), vInk = varyingProperty("vec4", "tInk");
     // a capsule on the screen round the two ends of the piece
     m.vertexNode = Fn(() => {
       const age = clamp(uNow.sub(A.w).div(overlay.window), 0, 1).toVar(), s = positionGeometry.xy;
       const a = cameraViewMatrix.mul(vec4(A.xyz, 1)).xyz.toVar(), b = cameraViewMatrix.mul(vec4(B.xyz, 1)).xyz.toVar();
-      const gone = max(a.z.negate(), b.z.negate()).lessThan(near).or(age.greaterThanEqual(1)).toVar();
+      const gone = max(a.z.negate(), b.z.negate()).lessThan(near).or(age.greaterThanEqual(1)).or(P ? A.w.greaterThan(P.till as any) : false).toVar();
       const cut = (p: any, q: any) => select(p.z.negate().lessThan(near), mix(q, p, clamp(q.z.add(near).div(q.z.sub(p.z).add(1e-6)), 0, 1)), p);
       const a1 = cut(a, b).toVar(), b1 = cut(b, a).toVar();
       const px = (p: any) => { const c = cameraProjectionMatrix.mul(vec4(p, 1)); return c.xy.div(c.w).mul(overlay.uOut).mul(0.5); };
       const pa = px(a1).toVar(), pb = px(b1).toVar(), d = pb.sub(pa).toVar(), L = length(d).toVar(), dir = select(L.greaterThan(0.01), d.div(L.max(0.01)), vec2(1, 0)).toVar();
-      const most = overlay.uOut.y.mul(FINE).mul(select(his(C.z), (overlay.uOne as any).mul(0.9).add(1.6), float(1))).mul(overlay.uBold as any).toVar(), wide = C.y.mul(overlay.uBold as any).toVar(), ra = min(wide.mul(uFocal).div(a1.z.negate()), most).toVar(), rb = min(wide.mul(uFocal).div(b1.z.negate()), most).toVar(), R = max(ra, rb).max(0.7).mul(HALO).add(1.5).toVar(), u = s.x.mul(0.5).add(0.5).toVar();
+      const most = overlay.uOut.y.mul(FINE).mul(select(his(C.z), (overlay.uOne as any).mul(0.9).add(1.6), float(1))).mul(overlay.uBold as any).toVar(), wide = C.y.mul(overlay.uBold as any).mul(select(his(C.z), (overlay.uBold as any).sub(1).clamp(0, 1).mul(0.7).add(1), float(1))).toVar(), ra = min(wide.mul(uFocal).div(a1.z.negate()), most).toVar(), rb = min(wide.mul(uFocal).div(b1.z.negate()), most).toVar(), R = max(ra, rb).max(0.7).mul(HALO).add(1.5).toVar(), u = s.x.mul(0.5).add(0.5).toVar();
       const at = mix(pa, pb, u).add(dir.mul(s.x.mul(R))).add(vec2(dir.y.negate(), dir.x).mul(s.y.mul(R)));
       vAt.assign(vec4(mix(R.negate(), L.add(R), u), s.y.mul(R), L, 0));
       vWide.assign(vec4(ra, rb, a1.z.negate(), b1.z.negate()));
       vInk.assign(vec4(own(C), part(C.z).mul(much).mul(smoothstep(1, 0.9, age)).mul(select(gone, float(0), float(1)))));
-      return select(gone, vec4(3, 3, 0.5, 1), vec4(at.div(overlay.uOut).mul(2), 0.5, 1));
+      const move = P ? (P.move as any).mul(vec2(-2, 2)) : vec2(0);
+      return select(gone, vec4(3, 3, 0.5, 1), vec4(at.div(overlay.uOut).mul(2).add(move), 0.5, 1));
     })();
     m.fragmentNode = Fn(() => {
       const u = clamp(vAt.x.div(vAt.z.max(1e-3)), 0, 1).toVar(), r0 = mix(vWide.x, vWide.y, u).toVar(), r = r0.max(0.6).toVar(), z = mix(vWide.z, vWide.w, u).toVar();
@@ -114,7 +116,8 @@ export function createModule(): StageModule {
       // thinner than a pixel: paler instead of thinner; and paler with the distance, or the far end closes to a sheet
       const thread = smoothstep(r.add(0.7), r.sub(0.7), d).toVar(), glow = exp(d.div(r.mul(HALO * 0.42)).pow(2).negate()).mul(0.13);
       const far = min(r0.div(r), 1).mul(exp(z.mul(-0.05))).mul(smoothstep(0.5, 1.6, z)).mul(vInk.a).mul(overlay.uShown).toVar();
-      if (piped) far.mulAssign(open(z));
+      if (piped) far.mulAssign(open(z, P));
+      if (piped && P) { const s = screenCoordinate.xy.div(overlay.uOut), a = P.from as any, b = P.to as any; far.mulAssign(select(s.x.greaterThan(a.x).and(s.y.greaterThan(a.y)).and(s.x.lessThan(b.x)).and(s.y.lessThan(b.y)), float(1), float(0))); }
       // the thread is a little paler than its light, as a flame is
       return vec4(mix(vInk.rgb, vec3(1, 0.95, 0.88), thread.mul(0.22)).mul(thread.mul(0.8).add(glow)), thread.mul(0.55)).mul(far);
     })();
@@ -157,7 +160,7 @@ export function createModule(): StageModule {
       quad.setAttribute("position", new THREE.BufferAttribute(new Float32Array([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0]), 3));
       quad.setIndex([0, 1, 2, 0, 2, 3]);
       const mat = lines(piped, uniform(1) as { value: number });
-      webs = { "1913": new Web(lines(piped, uWeb["1913"]), quad), "1914": new Web(lines(piped, uWeb["1914"]), quad) };
+      webs = { "1913": new Web(lines(piped, uWeb["1913"], overlay.panes["1913"]), quad), "1914": new Web(lines(piped, uWeb["1914"], overlay.panes["1914"]), quad) };
       liveBuf = new THREE.InstancedInterleavedBuffer(liveData, STRIDE, 1); feetBuf = new THREE.InstancedInterleavedBuffer(feetData, STRIDE, 1);
       live = mesh(quad, liveBuf, mat); live.renderOrder = 1;
       feet = mesh(quad, feetBuf, discs(piped));
@@ -195,7 +198,8 @@ export function createModule(): StageModule {
       }
       if (frameNo % 120 === 0) for (const [id, l] of w.lamps) if (l.seen < frameNo - 100) w.lamps.delete(id);
       overlay.drawn = (t - w.first) / 1000;
-      for (const y of ["1913", "1914"] as const) if (y !== year) { webs[y].mesh.visible = overlay.back > 0.001 && webs[y].count > 0; uWeb[y].value = overlay.back; }
+      for (const y of ["1913", "1914"] as const) overlay.panes[y].till.value = overlay.till ?? 1e9; if (overlay.till !== null) n = k = 0; // only the ways as they were at that time
+      for (const y of ["1913", "1914"] as const) if (y !== year) { webs[y].mesh.visible = overlay.paired && webs[y].count > 0; }
       w.flush();
       for (const [m, b, c] of [[live, liveBuf, n], [feet, feetBuf, k]] as const) {
         (m.geometry as THREE.InstancedBufferGeometry).instanceCount = c; m.visible = c > 0;

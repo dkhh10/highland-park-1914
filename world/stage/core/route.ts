@@ -1,6 +1,7 @@
 // Walking routes. 1913: round the stand, along the gap between two cars, along a lane, never
 // through a car or a column. 1914: men keep to their own side of the line, so routes are short.
 
+import { hyp } from "./hyp";
 import { A, B, CAR, COLUMN_X, FT, columnDodge, gapZ, local, nearestGap, standAt, standHeading, toLocal, wx, wz } from "./plan";
 
 export type P2 = [number, number]; // world x, z
@@ -133,7 +134,7 @@ function crossesBand(x0: number, x1: number, z0: number, z1: number): boolean {
 
 /** 1914 route: in the aisle beside the line when far, straight when near. */
 export function routeB(p: P2, q: P2): P2[] {
-  if (Math.hypot(p[0] - q[0], p[1] - q[1]) < 3) return [q];
+  if (hyp(p[0] - q[0], p[1] - q[1]) < 3) return [q];
   return [q];
 }
 void B;
@@ -141,7 +142,7 @@ void B;
 export function length(p: P2, path: P2[]): number {
   let L = 0, at = p;
   for (const q of path) {
-    L += Math.hypot(q[0] - at[0], q[1] - at[1]);
+    L += hyp(q[0] - at[0], q[1] - at[1]);
     at = q;
   }
   return L;

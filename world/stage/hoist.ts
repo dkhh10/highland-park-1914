@@ -5,6 +5,7 @@
 // the foot is on the left rail (ours come from the west; the plate shows the right one), who works which hand chain, platform height, times and speeds. Nobody leads at the
 // tail: between brackets, guard irons and tank there is no room for a man (up to 16 cm deep, measured 24 December).
 // The clock is the way the car has gone since it came into the zone (m), so the motor's place is a pure function of the car: men, cars, core and test share it.
+import { hyp, hyp3 } from "./core/hyp";
 import * as THREE from "three/webgpu";
 import type { CarPose, HandlingPhase } from "./contract";
 import { carMatrix } from "./cars/car";
@@ -83,10 +84,10 @@ const DRAWN: [number, number][] = [[0.63, 1.45], [-0.33, 1.07]];
 const HIGH = [1.35, 1.56] as const;
 /** Corners of a hand chain whose wheel is over (x, z): straight down while nobody holds it (k = 0), or drawn over to a hand at (hx, hz). The loop keeps its length. `lower`: the stretch in his hand lies so much lower (m). */
 export function chainPath(x: number, z: number, side: 1 | -1 = 1, hx = x + side * CHAIN.half, hz = z, k = 0, lower = 0): V3[] {
-  const top: V3 = [x + side * CHAIN.half, CHAIN.wheel, z], back: V3 = [x - side * CHAIN.half, CHAIN.wheel, z], u: V3 = [hx, 1.6 - lower, hz], l: V3 = [hx, 1.12 - lower, hz], to = Math.hypot(back[0] - hx, z - hz), f = Math.min(1, (0.234 * (1 - k) + 0.05 * k) / to), bx = hx + (back[0] - hx) * f, bz = hz + (z - hz) * f;
+  const top: V3 = [x + side * CHAIN.half, CHAIN.wheel, z], back: V3 = [x - side * CHAIN.half, CHAIN.wheel, z], u: V3 = [hx, 1.6 - lower, hz], l: V3 = [hx, 1.12 - lower, hz], to = hyp(back[0] - hx, z - hz), f = Math.min(1, (0.234 * (1 - k) + 0.05 * k) / to), bx = hx + (back[0] - hx) * f, bz = hz + (z - hz) * f;
   // what is left of the loop hangs between his hand and the other side of the wheel: its lowest point is found by halving
-  const low = Math.hypot(bx - hx, bz - hz), up = Math.hypot(bx - back[0], bz - z), rest = CHAIN.length - Math.hypot(top[0] - u[0], top[1] - u[1], z - hz) - 0.48; let p = -1, q = l[1]; 
-  for (let i = 0; i < 24; i++) { const c = (p + q) / 2; if (Math.hypot(low, l[1] - c) + Math.hypot(up, back[1] - c) > rest) p = c; else q = c; }
+  const low = hyp(bx - hx, bz - hz), up = hyp(bx - back[0], bz - z), rest = CHAIN.length - hyp3(top[0] - u[0], top[1] - u[1], z - hz) - 0.48; let p = -1, q = l[1]; 
+  for (let i = 0; i < 24; i++) { const c = (p + q) / 2; if (hyp(low, l[1] - c) + hyp(up, back[1] - c) > rest) p = c; else q = c; }
   return [top, u, l, [bx, (p + q) / 2, bz], back];
 }
 /** The hand chain of the man in this slot (0: front block, 1: rear block): from the wheel through his hand and back, corner by corner in the world, and how far it has run. */

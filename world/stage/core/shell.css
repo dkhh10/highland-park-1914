@@ -31,10 +31,74 @@ body.ready #bar { opacity: 0; }
 #caption { position: absolute; left: clamp(20px, 4vw, 60px); top: clamp(20px, 5vh, 56px); max-width: 46vw; opacity: 0; text-shadow: 0 1px 8px rgba(0, 0, 0, 0.7); }
 #caption b { display: block; font-family: "Didot", "Bodoni 72", "Playfair Display", Georgia, serif; font-weight: 400; font-size: clamp(40px, 6vw, 84px); line-height: 1; margin-bottom: 8px; }
 #caption span { display: block; font-size: clamp(19px, 2.1vw, 34px); line-height: 1.35; max-width: 26ch; text-wrap: balance; /* the face pulls "September. The" together */ font-kerning: none; word-spacing: 0.16em; }
+/* the story: its sentences carry the argument, so they are read first, in two lines under the ceiling */
+body.story #caption { max-width: 72vw; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9), 0 2px 14px rgba(0, 0, 0, 0.8); }
+body.story #caption b { font-size: clamp(48px, 7.6vw, 124px); }
+body.story #caption span { font-size: clamp(26px, 4.4vw, 80px); font-weight: 500; line-height: 1.16; max-width: 24ch; color: #fff8ea; }
 /* a quiet dark ground in the corner behind words that lie over bright windows */
+/* both years in one window (D476): the years stand over their halves, or, in a window higher than wide, over each other */
+#beside { position: absolute; inset: 0; color: #fff8ea; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9), 0 2px 14px rgba(0, 0, 0, 0.8); }
+#beside[hidden] { display: none; }
+#beside p { position: absolute; margin: 0; box-sizing: border-box; width: 50%; left: 0; top: 0; padding: clamp(14px, 4vh, 48px) clamp(12px, 3vw, 60px) clamp(40px, 9vh, 110px); }
+#beside p.two { left: 50%; }
+#beside p.one, #beside p.two { background: linear-gradient(rgba(9, 7, 5, calc(0.36 * var(--years, 0))), rgba(9, 7, 5, calc(0.16 * var(--years, 0))) 60%, transparent); }
+#beside b { display: block; font-family: "Didot", "Bodoni 72", "Playfair Display", Georgia, serif; font-weight: 400; font-size: clamp(30px, 5vw, 96px); line-height: 1; opacity: var(--years, 0); }
+#beside i, #beside em { font-style: normal; font-size: clamp(20px, 3vw, 58px); font-weight: 500; line-height: 1.24; font-kerning: none; word-spacing: 0.16em; }
+#beside span { display: block; margin-top: 0.12em; font-family: "Didot", "Bodoni 72", "Playfair Display", Georgia, serif; font-size: clamp(34px, 7.4vw, 140px); line-height: 1.1; min-height: 1.1em; white-space: nowrap; }
+#beside i { display: block; min-height: 1.3em; }
+#beside em { display: block; margin-top: 0.35em; font-size: clamp(16px, 2.15vw, 42px); color: #ffe2ae; }
+#hud:has(#beside:not([hidden])) #caption.low { bottom: clamp(64px, 13vh, 150px) !important; }
+@media (max-aspect-ratio: 1/1) { #beside p { width: 100%; } #beside p.two { left: 0; top: 50%; } }
 #caption .own { margin-top: 0.5em; color: #6fd0ff; }
 #caption::before, #trace-note::before { content: ""; position: absolute; z-index: -1; top: calc(-1 * clamp(20px, 5vh, 56px)); bottom: -110px; pointer-events: none; }
 #caption::before { left: calc(-1 * clamp(20px, 4vw, 60px)); right: -45%; background: radial-gradient(farthest-side ellipse at 0 0, rgba(9, 7, 5, 0.86), rgba(9, 7, 5, 0.7) 45%, rgba(9, 7, 5, 0)); }
+body.story #caption::before { right: -30%; bottom: -130px; background: radial-gradient(farthest-side ellipse at 0 0, rgba(9, 7, 5, 0.92), rgba(9, 7, 5, 0.76) 50%, rgba(9, 7, 5, 0)); }
+/* where a sentence stands there alone, over the dark kitchen: not down to the flame of the lamp */
+body.story #caption:not(.low):not(.quote):has(> span:first-child)::before { bottom: -20px; }
+body.story #caption.low { top: auto; bottom: clamp(20px, 5vh, 56px); }
+/* a pair of figures as it is said (D564) */
+body.story #caption.figures { left: 0; right: 0; max-width: none; text-align: center; top: auto; bottom: clamp(16px, 5vh, 56px); }
+body.story #caption.figures b { font-size: clamp(40px, 6.6vw, 124px); margin: 0; white-space: nowrap; font-variant-numeric: lining-nums; }
+body.story #caption.figures b span { display: inline-flex; flex-direction: column; font: inherit; color: inherit; word-spacing: 0; }
+body.story #caption.figures b small { font-size: 0.44em; line-height: 1.25; color: #ffe2ae; }
+body.story #caption.figures b ~ span { margin: 0.1em auto 0; font-size: clamp(19px, 2.6vw, 50px); }
+body.story #caption.figures b ~ span + span { font-size: clamp(24px, 3.7vw, 70px); }
+/* a sentence of the company's letter to its dealers, over a picture gone soft (D571) */
+body.story #caption.notice { left: 0; right: 0; max-width: none; top: 50%; transform: translateY(-54%); text-align: center; }
+body.story #caption.notice span { font-family: "Didot", "Bodoni 72", "Playfair Display", Georgia, serif; font-style: italic; font-weight: 400; font-size: clamp(32px, 6.2vw, 118px); line-height: 1.12; max-width: 19ch; margin: 0 auto; color: #fff4dc; word-spacing: 0.06em; }
+body.story #caption.notice small { display: block; margin-top: 0.9em; font-style: normal; font-size: clamp(19px, 2.6vw, 50px); color: #ffe2ae; }
+body.story #caption.notice::before { content: none; }
+body.story #caption.figures i { font: 500 0.42em/1 inherit; font-style: italic; vertical-align: 0.14em; }
+body.story #caption.figures > span { max-width: none; font-size: clamp(21px, 3.3vw, 62px); }
+body.story #caption.figures::before { left: 0; right: 0; top: -90px; bottom: calc(-1 * clamp(16px, 5vh, 56px)); background: linear-gradient(transparent, rgba(9, 7, 5, 0.5) 45%, rgba(9, 7, 5, 0.68)); }
+/* in a window wider than high they stand one below the other at the left, over the dark aisle, and the men and cars of row 9 are free (D605) */
+@media (min-aspect-ratio: 1/1) {
+  body.story #caption.figures { right: auto; width: 34vw; padding-left: 4vw; text-align: left; top: 50%; bottom: auto; transform: translateY(-50%); display: flex; flex-direction: column; }
+  body.story #caption.figures b { font-size: clamp(40px, 7.4vw, 140px); display: flex; flex-direction: column; gap: 0.1em; }
+  body.story #caption.figures b span { display: flex; line-height: 1; } body.story #caption.figures b i { display: none; }
+  body.story #caption.figures b ~ span { margin: 0 0 0.35em; order: -1; }
+  body.story #caption.figures b ~ span + span { order: 0; margin: 0.5em 0 0; font-size: clamp(22px, 2.9vw, 56px); }
+  body.story #caption.figures::before { left: 0; right: -10vw; top: -60vh; bottom: -60vh; background: linear-gradient(to right, rgba(9, 7, 5, 0.55), rgba(9, 7, 5, 0.36) 60%, transparent); }
+}
+/* the words of the worker's wife: another voice, so another face and place; the source at the end: small, on the dark (D501) */
+body.story #caption.quote, body.story #caption.credit { left: 0; right: 0; max-width: none; text-align: center; }
+body.story #caption.quote { top: auto; bottom: clamp(28px, 9vh, 100px); }
+body.story #caption.quote span { font-family: "Didot", "Bodoni 72", "Playfair Display", Georgia, serif; font-style: italic; font-weight: 400; font-size: clamp(28px, 4.6vw, 84px); line-height: 1.16; max-width: 27ch; margin: 0 auto; color: #ffe2ae; word-spacing: 0.06em; }
+body.story #caption.quote::before { left: 0; right: 0; top: -90px; bottom: calc(-1 * clamp(28px, 9vh, 100px)); background: linear-gradient(transparent, rgba(9, 7, 5, 0.78) 45%, rgba(9, 7, 5, 0.9)); }
+body.story #caption.quote.foot { bottom: clamp(12px, 3vh, 40px); }
+body.story #caption.quote.foot::before { top: -30px; bottom: calc(-1 * clamp(12px, 3vh, 40px)); background: linear-gradient(transparent, rgba(9, 7, 5, 0.6) 35%, rgba(9, 7, 5, 0.75)); }
+@media (min-aspect-ratio: 13/10) {
+  body.story #caption.quote.right { left: auto; right: 2.5vw; bottom: clamp(16px, 5vh, 60px); width: 25.5vw; text-align: left; }
+  /* the small clock stands in that corner: her words above it */
+  #hud:has(#dial.on) #caption.quote.right { bottom: calc(max(28px, env(safe-area-inset-bottom)) + var(--dial, clamp(64px, 7vw, 124px)) + 3vh) !important; }
+  #hud:has(#dial.on) #caption.quote.right::before { bottom: calc(-1 * (max(28px, env(safe-area-inset-bottom)) + var(--dial, clamp(64px, 7vw, 124px)) + 3vh)) !important; }
+  body.story #caption.quote.right span { max-width: 15ch; margin: 0; font-size: clamp(24px, 4vw, 74px); color: #fffaf0; }
+  body.story #caption.quote.right::before { left: -13vw; right: -2.5vw; top: -190px; bottom: calc(-1 * clamp(16px, 5vh, 60px)); background: radial-gradient(farthest-side ellipse at 100% 100%, rgba(9, 7, 5, 0.95), rgba(9, 7, 5, 0.88) 62%, rgba(9, 7, 5, 0)); }
+}
+body.story #caption.credit { top: 42%; }
+body.story #caption.credit span { font-size: clamp(18px, 2.4vw, 44px); font-weight: 400; line-height: 1.45; max-width: 44ch; margin: 0 auto; color: #d9cfbd; }
+body.story #caption.credit::before { content: none; }
+body.story #caption.low::before { top: -90px; bottom: calc(-1 * clamp(20px, 5vh, 56px)); background: radial-gradient(farthest-side ellipse at 0 100%, rgba(9, 7, 5, 0.92), rgba(9, 7, 5, 0.76) 50%, rgba(9, 7, 5, 0)); }
 #trace-note::before { right: -26px; left: -45%; background: radial-gradient(farthest-side ellipse at 100% 0, rgba(9, 7, 5, 0.86), rgba(9, 7, 5, 0.7) 45%, rgba(9, 7, 5, 0)); }
 #trace { position: absolute; left: calc(50% + 122px); bottom: max(28px, env(safe-area-inset-bottom)); display: flex; align-items: center; gap: 9px; padding: 11px 18px 11px 14px; font-size: 15px; background: var(--ink); backdrop-filter: blur(10px); border-radius: 999px; opacity: 0.85; }
 #trace i { width: 9px; height: 9px; border-radius: 50%; background: #ffb45a; opacity: 0.55; }
@@ -92,13 +156,21 @@ body.led #years, body.led #time, body.led #trace, body.led #more, body.led #keys
 /* the sign of the ride: time runs faster than life, or some of it is left out; on its own dark plate, or it is lost on a sunlit floor */
 #lapse { position: absolute; right: 26px; bottom: max(28px, env(safe-area-inset-bottom)); display: flex; align-items: center; gap: 0.4em; padding: 0.22em 0.6em 0.26em; border-radius: 0.24em; background: rgba(14, 11, 8, 0.74); color: #fff; font-size: clamp(24px, 2.7vw, 50px); font-weight: 600; line-height: 1.1; font-variant-numeric: tabular-nums; opacity: 0; transition: opacity 0.25s ease; }
 #lapse.on { opacity: 1; }
+/* the clock of the story: two hands, no figures */
+#dial { position: absolute; right: 26px; bottom: max(28px, env(safe-area-inset-bottom)); width: var(--dial, clamp(64px, 7vw, 124px)); opacity: 0; transition: opacity 0.3s ease; fill: none; stroke: #f3ead8; stroke-width: 3; stroke-linecap: round; }
+#dial.on { opacity: 1; }
+#dial.day:not(.on) { transition: none; } /* it goes with the cut to the cold plate, not over it */
+#hud:has(#dial.day) { --dial: clamp(80px, 11vw, 200px); } /* a real clock, which carries the day (D592) */
+#dial #gone { stroke: none; fill: rgba(243, 234, 216, 0.34); }
+#dial circle { fill: rgba(14, 11, 8, 0.74); }
+#dial line { stroke-width: 5; }
 body.lapsing #time { visibility: hidden; }
 #lapse.fast::before { content: ""; width: 1.1em; height: 0.72em; background: currentColor; clip-path: polygon(0 0, 50% 50%, 50% 0, 100% 50%, 50% 100%, 50% 50%, 0 100%); }
 @media (prefers-reduced-motion: reduce) { .call { animation: none; outline: 2px solid var(--paper); } }
 @media (max-width: 1080px) { #more #tour { display: none; } }
 @media (max-width: 720px) { #more { left: 14px; bottom: auto; top: 18px; } #keys { bottom: auto; top: 70px; left: 14px; } }
 #dev { position: fixed; left: 8px; top: 8px; margin: 0; padding: 8px 10px; font: 11px/1.45 ui-monospace, Menlo, monospace; background: rgba(0, 0, 0, 0.72); color: #cfe3c8; pointer-events: none; max-width: 60ch; white-space: pre-wrap; }
-body.capture #start, body.capture #dev, body.capture #fade, body.capture:not(.walk) #hud > :not(#hints):not(#caption):not(#trace-note):not(#lapse), body.capture:not(.led):not(.walk) #trace-note { display: none !important; }
+body.capture #start, body.capture #dev, body.capture #fade, body.capture:not(.walk) #hud > :not(#hints):not(#caption):not(#beside):not(#trace-note):not(#lapse):not(#dial), body.capture:not(.led):not(.walk) #trace-note { display: none !important; }
 @media (max-width: 720px) { #trace { left: 50%; transform: translateX(-50%); bottom: calc(max(26px, env(safe-area-inset-bottom)) + 64px); } #trace-note { top: 74px; right: 14px; } #time { bottom: auto; top: 18px; right: 14px; } #hints { display: none; } #car { left: 14px; right: 14px; bottom: calc(max(26px, env(safe-area-inset-bottom)) + 124px); } }
 /* a phone held sideways */
 @media (max-height: 480px) and (min-width: 721px) { #time { bottom: auto; top: 14px; right: 14px; } #trace-note { top: 66px; right: 14px; } #caption { top: 14px; max-width: 60vw; } #caption b { font-size: 32px; margin-bottom: 2px; } #caption span { font-size: 15px; max-width: 40ch; } #car { font-size: 14px; bottom: calc(max(20px, env(safe-area-inset-bottom)) + 62px); max-width: 60vw; } #hints { display: none; } }

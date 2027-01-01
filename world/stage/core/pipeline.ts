@@ -11,6 +11,7 @@ import type { StageSun, StageTier, Year } from "../contract";
 import { dayOfYear, sunDirectionWorld, sunPosition } from "../../src/lighting/sun";
 import { FT, HALL, JOHN_R } from "./plan";
 import { place } from "../hall/place";
+import { hours } from "../hall/hours";
 import { overlay } from "./overlay";
 import { curveTexture, FROM, GRID, TO } from "./curve";
 import { poolStats } from "./pool";
@@ -83,6 +84,8 @@ export function skin(m: THREE.Material): void {
   m.blending = THREE.CustomBlending; m.blendSrc = THREE.SrcAlphaFactor; m.blendDst = THREE.OneMinusSrcAlphaFactor; m.blendSrcAlpha = THREE.ZeroFactor; m.blendDstAlpha = THREE.OneMinusSrcAlphaFactor;
 }
 
+/** So much brighter than it is is the half of 1914 beside that of 1913: its floor is darker with oil, and the lines on it could not be read at a glance. A choice of the picture (D605). */
+const NEWER = 1.2;
 export class Pipeline {
   static lean = !/heavy/.test(typeof location === "undefined" ? "" : location.search);
   readonly renderer: THREE.WebGPURenderer;
@@ -135,6 +138,10 @@ export class Pipeline {
   private readonly heldView = new THREE.Matrix4();
   /** Long exposure (`shutter`): the light gathered so far, two in turn; made when first wanted. */
   private gathered: THREE.RenderTarget[] | null = null; private gather = 0; private opened = false; private tPast: any; private tFresh: any; private readonly uShare = uniform(1);
+  /** Two years in one window (story): the kept picture of the one, lines of light not in it, and the window made of both. */
+  private readonly stillRT = rt("kept floor"); private pairRT: THREE.RenderTarget | null = null; private tStore: any; private tBeside: any; private readonly stillSpan = new THREE.Vector2(); private readonly p = { at: uniform(0.5), tall: uniform(0), first: uniform(new THREE.Vector2()), second: uniform(new THREE.Vector2()) };
+  /** 0: half the window each; 1: the present year has all of it; null: only the present year. */
+  pair: number | null = null;
   /** Seconds the shutter stays open: whoever moves meanwhile leaves a soft trail, whoever is gone fades, and what stands still stays sharp. 0: off. Only for an eye at rest. */
   shutter = 0;
   private readonly eyeRT = [rt("eye a", THREE.FloatType, THREE.RGBAFormat, false), rt("eye b", THREE.FloatType, THREE.RGBAFormat, false)];
@@ -146,7 +153,7 @@ export class Pipeline {
     reset: uniform(1), steps: uniform(18, "int"), litOld: uniform(new THREE.Vector2()), outOld: uniform(new THREE.Vector2()), ssrOld: uniform(new THREE.Vector2()), air: uniform(0), walks: uniform(0), dt: uniform(1 / 60), sun: uniform(new THREE.Color()), aoOn: uniform(1), ssrOn: uniform(1), shaftOn: uniform(1), bloomOn: uniform(1), lensOn: uniform(1),
   };
   private readonly texel = uniform(new THREE.Vector2());
-  private m!: Record<"ao" | "ssr" | "shafts" | "lit" | "down" | "down0" | "down0t" | "up" | "eye" | "final" | "finalt" | "taa" | "near" | "fit" | "fit2" | "keep" | "mixed" | "open", THREE.NodeMaterial>;
+  private m!: Record<"ao" | "ssr" | "shafts" | "lit" | "down" | "down0" | "down0t" | "up" | "eye" | "final" | "finalt" | "taa" | "near" | "fit" | "fit2" | "keep" | "mixed" | "open" | "store" | "beside", THREE.NodeMaterial>;
   private tHist: any; private tFromOld: any; private tMean: any; private tSpread: any; private tFrom: any; private tSsr: any; private tSsrOld: any; private tLit: any; private tOld: any; private tEye: any; private tDown: any; private tUpSmall: any; private tUpBig: any; private tFinal: any; private tEyeNow: any; private tMeter: any; private tFit: any; private tFit2: any; private tNear: any; private tTrace: any;
 
   constructor(public scene: THREE.Scene, readonly camera: THREE.PerspectiveCamera, readonly sun: StageSun, readonly o: PipelineOptions, forceWebGL: boolean) {
@@ -193,8 +200,9 @@ export class Pipeline {
   setSun(): void {
     uSun.value.copy(this.sun.direction);
     this.sunLight.color.copy(this.sun.colour);
-    this.sunLight.intensity = this.sun.intensity;
-    this.u.sun.value.copy(this.sun.colour).multiplyScalar(this.sun.intensity);
+    const strong = hours.clock === null ? this.sun.intensity : 0; // from noon on none comes in through the windows of this hall, which look east
+    this.sunLight.intensity = strong;
+    this.u.sun.value.copy(this.sun.colour).multiplyScalar(strong);
     this.sunLight.position.copy(this.sun.direction).multiplyScalar(50).add(this.sunLight.target.position);
     this.shadow?.place(true);
   }
@@ -337,7 +345,7 @@ export class Pipeline {
       const tau = far.mul(0.007), glow = (s: number) => exp(float(HALL.maxX).sub(eye.x.add(ray.x.mul(far.mul(s)))).max(0).mul(-0.235)).mul(0.2).add(0.006), around = mix(float(1), clamp(place.light.div(Math.PI).div(glow(0)), 0.3, 1.5), place.inside), // between tall racks there is less of it than the mean of the hall
         amb = glow(0.15).add(glow(0.5)).add(glow(0.85)).div(3).mul(around);
       const T0 = exp(tau.negate());
-      L.addAssign(vec3(0.95, 1, 1.05).mul(amb).mul(T0.oneMinus()).mul(0.5).mul(inside));
+      L.addAssign(vec3(place.haze).mul(amb).mul(T0.oneMinus()).mul(0.5).mul(inside));
       return vec4(L, mix(1, T0, inside));
     })();
 
@@ -512,9 +520,19 @@ export class Pipeline {
       const seen = q.z.lessThan(0).and(o.x.greaterThan(0)).and(o.x.lessThan(1)).and(o.y.greaterThan(0)).and(o.y.lessThan(1));
       const P = toWorld(viewAt(p, depthAt(p).min(0.99999))), away = clamp(abs(P.z.sub(this.h.z0)).div(70), 0, 1).sqrt();
       const m = smoothstep(0, 1, this.h.amount.mul(this.h.far.add(1)).sub(this.h.far.mul(away)));
-      return vec4(mix(select(seen, this.tHeld.sample(o).level(0).rgb, now.rgb), now.rgb, m), 1);
+      // mixed as the eye takes it, not as light adds: else a sunlit man before a dark wall stands long after a dark one on a sunlit floor has gone (F206)
+      const root = (c: any) => c.max(0).sqrt(), eye = mix(root(select(seen, this.tHeld.sample(o).level(0).rgb, now.rgb)), root(now.rgb), m).toVar();
+      return vec4(eye.mul(eye), 1);
     })();
 
+    // ---------------------------------------------------------- two years side by side: the kept picture as this camera would see it, the same part of it as of the present one
+    this.tStore = texture(this.hist[0].texture); this.tBeside = texture(this.hist[0].texture); overlay.still = texture(this.stillRT.texture); const tStill = texture(this.stillRT.texture);
+    const store = Fn(() => vec4(this.tStore.sample(uv()).level(0).rgb, viewZ(depthAt(uv()).min(0.99999)).negate()))();
+    const beside = Fn(() => {
+      const p = uv(), P = this.p, along_ = select(P.tall.greaterThan(0.5), p.y, p.x).toVar(), old = p.add(P.first).sub(0.5).mul(overlay.uStill).add(0.5).toVar();
+      const inside = old.x.greaterThan(0).and(old.x.lessThan(1)).and(old.y.greaterThan(0)).and(old.y.lessThan(1)), edge = select(P.tall.greaterThan(0.5), u.out.y, u.out.x), seam = smoothstep(0, float(1.5).div(edge), abs(along_.sub(P.at)).sub(float(0.0012))), c = select(along_.lessThan(P.at), tStill.sample(old).level(0).rgb.mul(select(inside, float(1), float(0.1))), this.tBeside.sample(p.add(P.second)).level(0).rgb.mul(NEWER));
+      return vec4(c.mul(select(P.at.greaterThan(0.001), seam, float(1))), 1);
+    })();
     // ---------------------------------------------------------- bloom, the eye, the curve
     this.tDown = texture(this.hist[0].texture);
     // with the light traces the hall goes to dusk; their light is given after exposure, so it is divided by the eye's here
@@ -559,7 +577,7 @@ export class Pipeline {
       });
       // an eye between the darkest and the brightest place in the hall adapts by 80 %, not fully; two fifths to the place, which stays when he turns his head, the rest to what he looks at
       const part = (stop: any) => stop.mul(0.8).add(-3.4 * 0.2), stop = mix(part(sum.div(w)), part(log2(place.light.min(0.3).mul(AROUND))), this.local.place.mul(place.inside));
-      const want = clamp(float(MIDDLE).div(pow(2, stop)), 1.2, 80), old = this.tEye.load(ivec2(0)).r;
+      const want = clamp(float(MIDDLE).div(pow(2, stop)), 1.2, 80).mul(place.open), old = this.tEye.load(ivec2(0)).r;
       const rate = select(want.lessThan(old), float(2.2), float(1.1));
       return vec4(select(u.reset.greaterThan(0.5).or(old.lessThanEqual(0)), want, mix(old, want, exp(u.dt.mul(rate).negate()).oneMinus())), 0, 0, 1);
     })();
@@ -581,17 +599,17 @@ export class Pipeline {
       // The stores have a twentieth of the light of the windows. A single exposure shows one of them; so where the eye opens further
       // than at the windows, what is bright follows only in part, along a line that brings sky and glass to 4.7 - 0.35 a stop
       const wide = log2(e.div(AT_WINDOW)).clamp(0, 4.5).toVar(), x = way.negate(), slope = wide.mul(-0.35).add(4.68 - 0.9).div(wide.add(4.2));
-      const go = select(way.greaterThan(0), way.mul(this.local.dark.add(this.local.near.mul(ab.z)).add(this.local.deep.mul(wide.div(3.5)))).min(2.5), select(x.lessThan(1), x.mul(this.local.bright.negate()), x.sub(1).mul(slope).add(0.9).sub(x)));
-      c.mulAssign(pow(2, go));
+      const go = select(way.greaterThan(0), way.mul(this.local.dark.add(this.local.near.mul(ab.z)).add(this.local.deep.mul(wide.div(3.5)))).mul(place.deep).min(2.5), select(x.lessThan(1), x.mul(this.local.bright.negate()), x.sub(1).mul(slope).add(0.9).sub(x)));
+      c.mulAssign(pow(2, go).mul(overlay.uLight as any));
       if (traced) c.assign(over(c, this.tTrace.sample(p), e));
-      c.assign(mix(c, tBloom.sample(p).rgb, u.bloomOn.mul(0.055).div(pow(2, wide))));
+      c.assign(mix(c, tBloom.sample(p).rgb.mul((overlay.uLight as any).min(1)), u.bloomOn.mul(0.055).div(pow(2, wide))));
       c.mulAssign(mix(float(1), float(1).div(pow(r2.mul(0.55).add(1), 2)), u.lensOn));
       const s = tCurve.sample(log2(c.mul(e).max(0).add(2 ** FROM)).sub(FROM).div(TO - FROM).mul((GRID - 1) / GRID).add(0.5 / GRID)).level(0).rgb;
       const g = hash(screenCoordinate.x.add(screenCoordinate.y.mul(4096)).add(uNoise.mul(7919))).sub(0.5);
       return vec4(s.add(g.mul(mix(float(1 / 255), float(0.016).mul(s.oneMinus().mul(0.6).add(0.4)), u.lensOn))), 1);
     })();
 
-    this.m = { keep: quad(keep, "year change"), mixed: quad(mixed, "year change"), open: quad(open, "long exposure"), ao: quad(ao, "contact occlusion"), ssr: quad(ssr, "floor reflection"), shafts: quad(shafts, "haze and shafts"), lit: quad(lit, "combine"), taa: quad(taa, "temporal upscaling"), near: quad(near9, "temporal upscaling"), fit: quad(fit, "local exposure"), fit2: quad(fit2, "local exposure"), down0: quad(down(true), "bloom"), down: quad(down(false), "bloom"), up: quad(up, "bloom"), eye: quad(eye, "exposure"), final: quad(final(false), "curve and lens"), finalt: quad(final(true), "curve and lens"), down0t: quad(down(true, true), "bloom") };
+    this.m = { keep: quad(keep, "year change"), mixed: quad(mixed, "year change"), open: quad(open, "long exposure"), store: quad(store, "year change"), beside: quad(beside, "year change"), ao: quad(ao, "contact occlusion"), ssr: quad(ssr, "floor reflection"), shafts: quad(shafts, "haze and shafts"), lit: quad(lit, "combine"), taa: quad(taa, "temporal upscaling"), near: quad(near9, "temporal upscaling"), fit: quad(fit, "local exposure"), fit2: quad(fit2, "local exposure"), down0: quad(down(true), "bloom"), down: quad(down(false), "bloom"), up: quad(up, "bloom"), eye: quad(eye, "exposure"), final: quad(final(false), "curve and lens"), finalt: quad(final(true), "curve and lens"), down0t: quad(down(true, true), "bloom") };
     this.maskAt = (view: any) => Fn(() => { // nothing where something of the hall or a car stands before him
       const z = view.z, at = ivec2(floor(screenCoordinate.xy.div(u.out).mul(u.size).sub(u.jitter)).clamp(vec2(0), u.size.sub(1)));
       return vec4(step(viewZ(tDepth.load(at).r), z.add(0.03).sub(z.mul(0.01))), 0, 0, 1);
@@ -714,6 +732,18 @@ export class Pipeline {
   }
   reveal(amount: number, far: number): void { this.h.amount.value = amount; this.h.far.value = far; }
   release(): void { this.held = false; }
+  /** Keeps the picture shown last, with its depth, for `pair`; it stays until the next one. */
+  store(): boolean {
+    if (!this.full || !this.lastShown) return false; const c = this.camera, high = Math.tan((c.fov * Math.PI) / 360);
+    this.stillRT.setSize(this.out.x, this.out.y); overlay.uStillSize.value.copy(this.out); this.stillSpan.set(high * c.aspect, high); this.tStore.value = this.lastShown; this.pass(this.m.store, this.stillRT); return true;
+  }
+  /** Which part of the window and of the picture each year has. A window higher than wide has one year above the other. */
+  private panes(k: number): void {
+    const c = this.camera, P = this.p, tall = c.aspect < 1, high = Math.tan((c.fov * Math.PI) / 360), at = 0.5 * (1 - k), from = tall ? 0.31 : Math.max(0, 0.34 - 0.12 / c.aspect), v = (x: number, to: THREE.Vector2) => (tall ? to.set(0, x) : to.set(x, 0));
+    P.at.value = at; P.tall.value = +tall; v(from, P.first.value); v((from - 0.5) * (1 - k), P.second.value); overlay.uStill.value.set((high * c.aspect) / this.stillSpan.x, high / this.stillSpan.y);
+    const a = overlay.panes["1913"], b = overlay.panes["1914"]; a.kept.value = 1; a.move.value.copy(P.first.value); b.move.value.copy(P.second.value); a.from.value.set(-1, -1); b.to.value.set(2, 2); if (tall) { a.to.value.set(2, at); b.from.value.set(-1, at); } else { a.to.value.set(at, 2); b.from.value.set(at, -1); }
+  }
+  private alone(): void { if (!overlay.paired) return; overlay.paired = false; for (const q of Object.values(overlay.panes)) { q.kept.value = 0; q.move.value.set(0, 0); q.from.value.set(-1, -1); q.to.value.set(2, 2); } }
 
   private pass(m: THREE.NodeMaterial, target: THREE.RenderTarget | null): void {
     this.quad.material = m;
@@ -737,9 +767,10 @@ export class Pipeline {
       this.info.draws = r.info.render.drawCalls + poolStats.draws(); this.info.triangles = r.info.render.triangles + poolStats.triangles();
       return;
     }
+    if (this.pair === null) this.alone(); else { overlay.paired = true; this.panes(this.pair); }
     const i = this.frame++;
     uNoise.value = i % 64;
-    this.shadow!.place();
+    this.shadow!.place(this.fresh > 0); // after a cut the far map, too, or the shadows of the moment before lay there for up to eight pictures (D610)
     c.updateMatrixWorld();
     c.clearViewOffset(); c.updateProjectionMatrix();
     velocity.setProjectionMatrix(c.projectionMatrix.clone());
@@ -789,6 +820,9 @@ export class Pipeline {
     if (this.mask && this.lines.value) { this.maskRT.setSize(this.P, this.Q); this.outlines(); }
     this.pass(this.m.taa, H);
     let shown = H;
+    if (this.pair !== null) {
+      this.pairRT ??= rt("two years beside each other"); this.pairRT.setSize(this.out.x, this.out.y); this.tBeside.value = shown.texture; this.pass(this.m.beside, (shown = this.pairRT));
+    }
     if (this.held) {
       if (this.pinned) this.h.turn.value.identity(); else this.h.turn.value.multiplyMatrices(this.heldView, c.matrixWorld);
       this.tHeld.value = this.heldRT!.texture; this.tNew.value = shown.texture;

@@ -1,4 +1,4 @@
-// What moves the wheel (D447, D448): 1913 a man's hands, at the pace of life, 1914 the chain and no hand; the eye stands still while a wheel moves, the row of both years is seen in the same picture; the wheel stays in it and the eye keeps off the men. WHEEL_LOG=<file> writes the worst values.
+// What moves the wheel (D447, D448): 1913 a man's hands, at the pace of life, 1914 the chain and no hand; the eye stands still while a wheel moves; the wheel stays in it and the eye keeps off the men. WHEEL_LOG=<file> writes the worst values.
 import { appendFileSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import * as THREE from "three/webgpu";
@@ -31,10 +31,6 @@ const shops = { "1913": shopOf("1913"), "1914": shopOf("1914") };
 describe("the scene", () => {
   it("is short, and shows only seconds the room shows", () => { expect(WHEEL_SECONDS).toBeLessThan(20); for (const k of ORDER) { const q = SHOTS[k], [lo, hi] = SHOWN[shops[q.year].state]; expect(q.from).toBeGreaterThan(lo); expect(q.from + q.seconds * q.pace).toBeLessThan(hi - 3); } });
   it("1913 is seen at the pace of life; when time runs faster the sign says so, all the time; and no shutter is open while a hand pushes (F197, F198)", () => { for (const k of ORDER) for (let s = 0; s <= SHOTS[k].seconds; s += 0.1) { const v = viewOf(shops[SHOTS[k].year], k, s); expect(v.fast).toBe(v.rate !== 1); expect(v.fast).toBe(k === "chain"); if (k !== "chain") expect(v.shutter).toBe(0); } });
-  it("the wheel lies in the same part of the picture and about as large when the hand has left it and when the chain has it", () => {
-    const at = (k: ShotId, s: number) => { const y = SHOTS[k].year, S = shops[y], v = viewOf(S, k, s), c = new THREE.PerspectiveCamera(v.fov, 16 / 9, 0.05, 50); c.position.set(...v.eye); c.lookAt(...v.look); c.updateMatrixWorld(); const x = S.wheelX(UNIT[y], v.plant), p = (d: number) => new THREE.Vector3(x + d, PLAN[S.state].rail, 0).project(c); return { x: p(0).x, y: p(0).y, w: p(WHEEL.r).x - p(-WHEEL.r).x }; };
-    const a = at("push", SHOTS.push.seconds), b = at("chain", 0); expect(Math.abs(a.x - b.x)).toBeLessThan(0.16); expect(Math.abs(a.y - b.y)).toBeLessThan(0.1); expect(b.w / a.w).toBeGreaterThan(0.8); expect(b.w / a.w).toBeLessThan(1.25);
-  });
 });
 describe.each(["row", "push"] as const)("%s, 1913", (k) => {
   const shop = shops["1913"], q = SHOTS[k], unit = UNIT["1913"], mine = shop.shoves.flatMap((l, m) => l.filter((g) => (g.out === unit || g.come === unit) && g.t1 > q.from && g.t0 < q.from + q.seconds).map((g) => ({ ...g, m })));
@@ -46,14 +42,25 @@ describe.each(["row", "push"] as const)("%s, 1913", (k) => {
   if (k === "row") it("all men in the picture push at the same moment", () => { const v = viewOf(shop, k, 0), t = Math.min(...mine.map((g) => g.t0)), seen = shop.x.map((x, m) => [x, m] as const).filter(([x]) => Math.abs(x - v.look[0]) < 1.8); expect(seen.length).toBeGreaterThanOrEqual(4); for (const [, m] of seen) expect(shop.shoves[m].some((g) => Math.abs(g.t0 - t) < 0.15), `man ${m}`).toBe(true); });
 });
 describe("chain, 1914", () => {
-  const shop = shops["1914"], q = SHOTS.chain, unit = UNIT["1914"], [near, up] = q.up!;
-  it("the wheel never stops, at one pace; the eye stands still near and from above", () => { let x = -1e9; const at = (s: number) => { const v = viewOf(shop, "chain", s); return [...v.eye, ...v.look, v.fov]; }; for (let s = 0; s <= q.seconds; s += 1 / 30) { const n = shop.wheelX(unit, viewOf(shop, "chain", s).plant); if (x > -1e8) expect(n - x).toBeGreaterThan(0.0025); x = n; const o = s <= near ? at(0) : s >= up ? at(q.seconds) : null; if (o) at(s).forEach((v, i) => expect(v).toBeCloseTo(o[i], 6)); } expect(near).toBeGreaterThan(3); expect(q.seconds - up).toBeGreaterThan(4); });
-  it("near: a bare piece of the chain in the picture, and no hand at the wheel behind it nor at the one before it", () => { for (let s = 0; s <= near; s += 0.05) { const v = viewOf(shop, "chain", s), x = shop.wheelX(unit, v.plant), next = Math.min(...shop.units.map((u) => shop.wheelX(u, v.plant)).filter((r) => r > x + 0.01)), u = shop.units.find((r) => shop.wheelX(r, v.plant) === next)!; expect(next - x - 2 * WHEEL.r).toBeGreaterThan(0.2); expect(Math.abs((x + next) / 2 - v.look[0])).toBeLessThan(0.33); expect(hands(shop, unit, v.plant, 0.06), `behind, ${s.toFixed(2)}`).toEqual([]); expect(hands(shop, u, v.plant, 0.06), `before, ${s.toFixed(2)}`).toEqual([]); } });
-  it("no hand is at the wheel with the light at any moment of the scene, and at the end it lies before the next man", () => { for (let s = 0; s <= q.seconds; s += 0.05) expect(hands(shop, unit, viewOf(shop, "chain", s).plant), `at ${s.toFixed(2)}`).toEqual([]); const x = shop.wheelX(unit, viewOf(shop, "chain", q.seconds).plant), d = Math.min(...shop.x.map((m) => m - x).filter((m) => m > 0)); say("to the next man", d.toFixed(2)); expect(d).toBeLessThan(0.45); });
-  it("from above: at every moment most wheels in the picture have no hand at them, and go on", () => { let least = 1; for (let s = up; s <= q.seconds; s += 0.1) { const v = viewOf(shop, "chain", s), l = shop.units.filter((u) => Math.abs(shop.wheelX(u, v.plant) - v.look[0]) < 2); least = Math.min(least, l.filter((u) => !hands(shop, u, v.plant).length).length / l.length); } say("wheels without a hand, least share", least.toFixed(2)); expect(least).toBeGreaterThan(0.6); });
+  const shop = shops["1914"], q = SHOTS.chain, unit = UNIT["1914"], picture = (s: number) => { const v = viewOf(shop, "chain", s), c = new THREE.PerspectiveCamera(v.fov, 16 / 9, 0.05, 50); c.position.set(...v.eye); c.lookAt(...v.look); c.updateMatrixWorld(); return { v, on: (x: number, y: number, z: number) => new THREE.Vector3(x, y, z).project(c) }; }, rail = PLAN[shop.state].rail;
+  /** The men who face the eye and whose heads are in the picture. */
+  const seen = (s = 0): number[] => { const { on } = picture(s); return shop.x.map((_, m) => m).filter((m) => { const p = on(shop.x[m], 1.35, shop.facing(m) * PLAN[shop.state].stand); return Math.abs(p.x) < 1 && Math.abs(p.y) < 1; }); };
+  it("the wheel never stops, at one pace; the eye stands still; the wheel crosses 45 of 100 parts of the picture at least", () => {
+    let x = -1e9; const at = (s: number) => { const v = viewOf(shop, "chain", s); return [...v.eye, ...v.look, v.fov]; }; for (let s = 0; s <= q.seconds; s += 1 / 30) { const n = shop.wheelX(unit, viewOf(shop, "chain", s).plant); if (x > -1e8) expect(n - x).toBeGreaterThan(0.0025); x = n; expect(at(s)).toEqual(at(0)); }
+    const px = (s: number) => { const { v, on } = picture(s); return on(shop.wheelX(unit, v.plant), rail, 0).x; }; say("crosses", (Math.abs(px(q.seconds) - px(0)) / 2).toFixed(2)); expect(Math.abs(px(q.seconds) - px(0)) / 2).toBeGreaterThan(0.45);
+  });
+  it("two men and no others face the eye, one on either side; they stay, and the wheel goes from the one to the other", () => {
+    const two = seen(); expect(two.length).toBe(2); expect(seen(q.seconds)).toEqual(two); for (const m of two) { expect(shop.facing(m) * viewOf(shop, "chain", 0).eye[2]).toBeLessThan(0); expect(Math.abs(shop.place(m, q.from) - shop.place(m, q.from + q.seconds * q.pace))).toBeLessThan(0.1); }
+    const [a, b] = two.map((m) => shop.x[m]).sort((l, r) => l - r), x = (s: number) => shop.wheelX(unit, viewOf(shop, "chain", s).plant); expect(Math.abs(x(0) - a)).toBeLessThan(0.3); expect(Math.abs(x(q.seconds) - b)).toBeLessThan(0.3);
+  });
+  it("on its way no hand is at the wheel with the light: only the first of the two before it leaves, only the second when it has come", () => {
+    const [a, b] = seen().sort((l, r) => shop.x[l] - shop.x[r]); let free = 0, n = 0; for (let s = 0; s <= q.seconds; s += 0.05, n++) { const v = viewOf(shop, "chain", s), h = hands(shop, unit, v.plant); if (!h.length) { free++; continue; } const x = shop.wheelX(unit, v.plant); expect(h, `at ${s.toFixed(2)}`).toEqual([x - shop.x[a] < shop.x[b] - x ? a : b]); expect(s < 1.2 || s > q.seconds - 1.2, `at ${s.toFixed(2)}`).toBe(true); }
+    say("no hand at it, share of the time", (free / n).toFixed(2)); expect(free / n).toBeGreaterThan(0.75);
+  });
+  it("a bare piece of the chain lies before it, and no man's hand is on it", () => { for (let s = 0.5; s <= q.seconds - 0.6; s += 0.05) { const v = viewOf(shop, "chain", s), x = shop.wheelX(unit, v.plant), next = Math.min(...shop.units.map((u) => shop.wheelX(u, v.plant)).filter((r) => r > x + 0.01)); expect(next - x - 2 * WHEEL.r).toBeGreaterThan(0.2); } });
 });
 describe.each(ORDER)("the eye, %s", (k) => {
-  const y = SHOTS[k].year, shop = shops[y], unit = UNIT[y], P = PLAN[shop.state], NEAR = k === "row" ? -1 : k === "push" ? SHOTS.push.seconds : SHOTS.chain.up![0], up = k === "row" ? -1 : k === "push" ? 1e9 : SHOTS.chain.up![1], END = SHOTS[k].seconds;
+  const y = SHOTS[k].year, shop = shops[y], unit = UNIT[y], P = PLAN[shop.state], NEAR = k === "row" ? -1 : SHOTS[k].seconds, up = k === "row" ? -1 : 1e9, END = SHOTS[k].seconds;
   it("it is always in the picture, near never behind a man and from above hidden for a third of the time at most; the eye keeps 0.35 m off the men; no back fills a fifth", () => {
     const crew = new Crew(crowd, shop, shop.state), D = crowd.data, cam = new THREE.PerspectiveCamera(40, 16 / 9, 0.05, 50), q = new THREE.Vector3(), W = 80, H = 45, worst = { edge: 0, near: 9, back: 0, hidden: 0 }, covered: number[] = [], at = { near: "", back: "", hidden: "" };
     for (let s = 0; s <= END; s += 0.2) {
@@ -74,9 +81,6 @@ describe.each(ORDER)("the eye, %s", (k) => {
     }
     const share = covered.filter((c) => c > 0.5).length / Math.max(1, covered.length); if (covered.length) say(k, "more than half hidden from above, share of the time", share.toFixed(2)); say(k, JSON.stringify(worst), JSON.stringify(at)); expect(worst.edge).toBeLessThan(1.05); expect(worst.near, at.near).toBeGreaterThan(0.35); expect(worst.back, at.back).toBeLessThan(0.2); expect(worst.hidden, at.hidden).toBeLessThan(0.15); expect(share).toBeLessThan(0.34);
   }, 300000);
-});
-it("both rows are seen in the same picture: only one bay of the building lies between", () => {
-  const a = lineOf(shops["1913"]), b = lineOf(shops["1914"]), p = view(a, "row", 0), q = view(b, "chain", SHOTS.chain.up![1]); expect(q.fov).toBe(p.fov); expect(q.eye[0] - (b.from + b.to) / 2 - (p.eye[0] - (a.from + a.to) / 2)).toBeCloseTo(6.096, 6); for (const i of [1, 2]) { expect(q.eye[i]).toBeCloseTo(p.eye[i], 6); expect(q.look[i]).toBeCloseTo(p.look[i], 6); }
 });
 it("the story's men are worked out beforehand without a trace in the crowd that is being shown, and then stand as the line's own men do", async () => {
   const place = { x: 0, z: 0, yaw: Math.PI / 2 }, line = (y: "1913" | "1914") => ({ ...lineOf(shops[y]), place, shop: shops[y] }), room = { men: crowd, lineOf: line, t: { "1913": 0, "1914": 0 }, year: "1913", led: null, line_: line("1913") } as never as import("./index").Room;

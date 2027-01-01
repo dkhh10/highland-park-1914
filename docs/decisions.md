@@ -11032,3 +11032,657 @@ The judge session scored the frozen prediction 103acb1: **check 2 fails, 2.9 of 
 ### D566: script 4; the clock may run openly in row 10 (2026-12-31)
 
 The third cut wins clearly (`showpiece/critics/cut3-2026-12-31.md`), but 9 of 9 say the coming cars are told and not seen. At the pace of life the line moves about 3 cm a second; two methods inside that limit failed (F229). So the ruling "no speed-up in rows 3, 8 and 10" falls for row 10: the small clock of row 4 runs in the picture and the cars come through him without a cut. Fable's other proposal, both years full screen on one clock, is **not** taken: it would show the model's pace of two years side by side (D565). The length limit of the story, 148 s, is the lead's own (row 9 longer on order).
+
+### D458: the choreography costs less and gives the same (2026-12-29)
+
+**Causes, measured in node (`tools/stage_cost.ts`: choreography and men apart, time and bytes a picture).** No single culprit: rounds of the trucks, goals, steps aside and the search for a way each took their share, and 1913 threw away 17 MB a picture in fast time. Work done again: every way tried asked every other truck anew at each moment; the search followed ways that could no longer arrive; `Math.hypot` makes an object at each call; a waiting man measured the way to every man and car of the hall.
+**Changed:** `hyp.ts` (the same to the last bit as `Math.hypot`), tables used again, trucks that never come near left out first, the search drops what cannot be in time or is dearer than the way already found. Nothing is rounded or left to chance: a last bit changed sends a man elsewhere a minute later.
+**Proof:** `stage_cost.ts --compare` holds a fingerprint of all men, cars, trucks, piles and of the drawn postures against the version before, both years, six ways of running the clock. The numbers are in the message of the commit.
+
+### D459: a slow picture no longer makes the next one slow (2026-12-29)
+
+**Cause (story, `--why`):** in the sixty-fold time a picture that had stood for 100 ms was followed by one with twelve steps of the choreography, 100 to 130 ms of script, and so on for a second or more.
+**Decision:** in fast time a picture takes three to six steps (1.5 to 3 s of the plant), by what a step costs on this machine; the next ones make up for the rest, never more than 24 s of the plant, 0.4 s of the story, behind it (`simhost.ts`, estimates). Slower scenes, the steps on beats and the simulation itself are untouched. How time is cut into steps in fast time always depended on the picture rate; that is not new.
+
+### D460: the fuel tank of 1913 is carried by both ends (F199, 2026-12-29)
+
+**Cause:** from the truck to the floor the man had the hold of 1914 (fetch.ts: one hand under, one over, both within 0.21 m of the middle's near side), made for a slide from which the tank comes end-on. So 0.7 m of it stood out into the air. (It is the tank of 1913, not of 1914.)
+**Now** (`drum` in `deliver.ts`): he raises the near end while the far one rests on the bed, draws the drum round before him to the side on which its neighbour has gone, the left hand runs along it to the far end, and it goes to the floor across his body, held by both ends as in `heft.ts` afterwards. All figures estimates; times, ways and places unchanged.
+
+### D461: the dash from truck to floor lies on a hand (F201, 2026-12-29)
+
+**Cause:** both palms were at the near end of the board, 0.3 m apart before his chest. **Now** the right hand slips round the lower corner and under it as the board leaves the deck (the slip of `fetch.ts`), the left one lies over the top edge, 0.55 m above it. The way from the kit to the car (`kit.ts`) keeps its old hold: its clips are made for it.
+
+### D462: trucks do roll through men; one cause taken away (F200, 2026-12-29)
+
+**The critic was right.** Not w569 and w38, as measured before, but w514: second man of a truck that stands drawn aside. He waited where it had come from, in the lane, and the wheel truck rolled over him (his middle 16 cm inside the deck, second 96.8). **Now** he stands straight behind his own truck when another is about to come by (`besides` in `choreoA.ts`).
+**Open, and larger than F200:** counted over the whole hall, seconds 25 to 205 of 1913, 238 times a truck rolls over the middle of a man, 213 with the change (men waiting behind a standing truck 27 to 18): the second man and the man at the bar of the truck ahead, men who wait at the docks in the cross way (X 747 to 811, 31.8 m north of the origin), men who push a finished car out. Each needs its own cause; none is claimed here.
+
+### D463: `clear.test.ts` (2026-12-29)
+
+The test of 1913 alone is green. The five rows are those of the guided walk: one of 1913 (w131 at a pail, 5 cm, 0.6 s after the start) and four of 1914 (men who brush a coat, a broom, a window board, 3 to 16 cm); seven more in the test of 1914. The men of 1914 walk the lane at X 792.5 and the coats hang at X 792.8 to 793.1. Not changed: men or coats have to move by a foot, and the coats are in the baked light.
+### D452: the bench of 1914 is seen across the line (2026-12-29)
+
+**Cause of F205:** the eye stood behind the men and followed the wheel from corner to centre in 10 s at 5x; near, an arm lay before the chain, and the sentence was a riddle. Now one resting picture from the other side: two men face the visitor, the wheel with the light goes from the one to the other with the bare chain before it, at 10x, in 7 s. The words say what is seen: "A chain moves it. The men stay." The picture no longer matches that of 1913 (it lies on the other side of the line); the test for that match is gone.
+
+### D453: very fast time is a film of single clear pictures (2026-12-29)
+
+**Cause of F206:** the long exposure (time constant 0.3 s) held 18 to 37 s of the plant in one picture at 59x and 124x: every man was a grey ghost in several places. From 14x on, men and cars are now shown as single photographs that stand 0.25 s, without exposure; the ways on the floor go on growing. **Cause of the thing left on the floor:** cans of the last kits were kept until nobody looks (`cars/plant.ts`, `left`); an emptied hall now drops them. **Cause of the men left by the window:** the dissolve mixed light, so a sunlit man before a dark wall outlasted a dark man on a sunlit floor; it now mixes roots (`core/pipeline.ts`), for every dissolve. Lunch pails and coats at the columns belong to the hall and stay.
+
+### D454: the man of 1914 in one place, seen from the front (2026-12-29)
+
+**Cause of F207:** the eye was behind him while the car came, and in the sentence on the pace he only stood. Now three scenes from one place before him: he stands and the car comes (12x), he fits the wheel (1x), that car goes and the next comes (13x). For "the chain sets the pace" the simulation has a moment: from 548 to 623 s the radiator man of line 1 (w74) is taken along 2.2 m by his car while he works, another waits beside him, then he goes back to the next car. Shown at 13x; nothing in the simulation was changed. The scene now stands before the comparison from above.
+
+### D455: no ways of 1913 over the rails of 1914 (2026-12-29)
+
+Three of five viewers did not know which year they saw when the lines of 1913 lay over the new rails. The hall of 1914 now comes without them; they return only in the comparison, over the empty hall and with "1913" beside them.
+
+### D456: the man who walks the car off the chain is no longer shown first (2026-12-29)
+
+**Cause of F204:** he takes hold at 852 to 854 s, the scene began at 854.9 s, and the car left the picture at once: seven seconds of empty track. The scene is cut; the drive into the light follows the comparison.
+
+### D457: closing words (2026-12-29)
+
+"August 1913: the car costs $550." and "August 1914: $490." over the drive into the light and the dark (S429, S430). Two facts, no word that ties them, for the price had fallen before 1913 too. The test that forbids numbers allows these two sentences only.
+
+### D464: the visitor rides on the car, and every view of the middle differs (F208, 2026-12-29)
+
+**Cause of F208:** three scenes of 1914 in a row were taken from one place, and in most of their time the man stands. Now five: low along the line, he before the visitor, and a car rolls in (floor); near and low, the wheel goes on (fit); the visitor stands on the next car, is carried to the man, and has a wheel put on (ride); he looks back, the man stays and another car comes (away); near before the waiting man and the working one (pace). Same line, same cars (#646, #651), same seconds of the plant as the simulation gives; D454 is replaced for the middle only.
+
+### D465: fast time without single stills where the eye moves with a car (2026-12-29)
+
+Above 14x men and cars are shown as stills of a quarter of a second (D453). On a moving car, or low beside one, that is a jerk of the whole hall. A scene may now say `even`: it is drawn evenly at any pace. Only floor, ride, away and pace do, at 24x at most.
+
+### D466: the man of 1913 stays in view (F210, 2026-12-29)
+
+**Two causes.** The way of the visitor stopped at z -90 while the man went on 2.5 m, so his mates and column A16 came between. And the pictures drawn behind the title moved the plant on by a millisecond or ten, off its fixed beats; forty seconds later the gang walked otherwise than the way was chosen for. Now the second half of the way, set by hand, follows him at 2 to 3.3 m; the eye looks a little lower, so that the line at his feet is seen; and the pictures behind the title leave the plant where it is.
+
+### D467: bench of 1914 in 4.4 s (F209, 2026-12-29)
+
+The same 70 s of the plant at 16x instead of 10x: the marked wheel goes past two men and the chain is seen to run from the first picture on.
+
+### D468: captions of the story (2026-12-29)
+
+A third to a half larger, heavier, on a darker ground, at most 30 letters a line. At the bench and in the ride they stand at the foot of the picture (`low`), for above they lay over a man's face.
+
+### D469: men who come and go at the windows in fast time are left as they are (F211, 2026-12-29)
+
+**Cause:** the pictures of fast time lie about 17 s of the plant apart, and the strip along the windows (x > 246 m) is a passage. Of the men shown there 214 of 306 (70 %) are new from one picture to the next, against 173 of 1359 (13 %) between the lines: stock men and truck pushers walking through. Not cheap to cure here: without them trucks would move untouched, and fast time itself is being changed elsewhere.
+
+### D476: both years in one picture (F215, 2026-12-29)
+
+**Cause of F215:** one window showed 1914, 1913, 1914 one after the other, and 1913 over the rails of 1914; the lines of 1914 were seen only under men and cars. Now the empty floor of 1913 is kept as it stands under "What if the work came to the men?" (light and depth, `pipeline.store`), and in "answer" it has the left half, 1914 the right one: same eye, same part of the picture. In a window higher than wide one stands over the other. The lines are not in the kept picture: those of both years are drawn anew, live, by one material, width (2.4) and rule (the men who build the cars), at one clock, over the same 467 s of the plant; the pale line is the man we know. Both halls are empty, so nothing hides a line and no car leaves. Then 1914 opens over the whole window, its men and cars return, and the drive out follows: no year comes back. Without the pipeline (WebGL2) only 1914 is shown.
+
+### D477: the first view of 1914 from before him and above (F214, 2026-12-29)
+
+**Cause of F214:** from 1.15 m high and behind him the wheel stood before its own axle and the frame. The view of 8eb4c961 again, once, for 4.6 s: man, whole car, rails.
+
+### D478: the ride shows the whole job (F216, 2026-12-29)
+
+**Causes, from the simulation and the geometry:** the wheel stood 0.14 m beside the line from the eye and 2 m before it, so it was seen edge-on; the eye was level with the heads of the crowd; and the scene ended at 463.3 s while the nut is tight at 474.5 s. Now the eye is over the engine of the same car, across from him and looking down: lift, seat, nut (faster), he lets go, stands up and leaves. 11.2 s instead of 9.5.
+
+### D479: 1914 is written down from its first second (2026-12-29)
+
+The lines of 1914 cover 255 to 722 s of its plant, all of what the visitor has just seen, instead of 577 to 1044 s: so they are complete before the comparison begins, and the plant need not race through them. Same length as 1913 (test). Men who are left out of a picture because they stand too near the eye still leave their line.
+
+### D480: nobody stands before the man of 1913 (F210, 2026-12-29)
+
+**Cause:** his mate w37 stands at the car between the eye and his way from 17.2 to 18.6 s. The eye now stands 2.9 m farther along, in the gap between two cars, and he comes towards it.
+
+### D481: windows higher than wide (2026-12-29)
+
+The three pictures from above are made wider there (`wide`), or a phone saw a strip of 30 degrees of the floor. Other scenes are as before.
+
+### D482: the steady eye in the ride, the known man in yellow, words for what is seen (2026-12-29)
+
+- **Ride:** the eye of D478 (across the engine) and one that moved from the seat over the dash were both liked less than the steady eye of D464 (3 of 3 critics, twice): there one sees that one sits in a car and that he comes nearer. So the steady eye again, a little higher at the end so that his head stays in the picture, and the job of D478 to its end. The wheel is seen nearly edge-on: accepted. The test that asked for the wheel from its side is taken out, because it held the choice that the critics turned down.
+- **His line** is yellow and wider in both years, by one rule; the pale one was not found on the sunlit floor.
+- **Words:** "It hurries the slow men and holds back the quick ones" was not seen in the picture in three rounds. Now "This man can only wait for his car", which is what one sees. The sentence of S001 p.95 stays in the note on sources.
+- The comparison is 1 s shorter.
+
+### D483: a wheel held at the tyre, tried and taken back (F220, 2026-12-29)
+
+**Cause of F220:** the hands do touch the wheel, but they hold two spokes 20 cm from the hub, from behind: tyre and rim cut the hands off from the arms and only knuckles show. Tried in d7930ba2: both hands at the sides of the tyre. A blind critic liked the old hold clearly better: the near hand lay flat on the tyre with straight fingers, and the wheel seemed stuck to it. So the hold at the spokes is back; colour (D484), fist on the wrench (D485) and pace of the nut (D486) stay. `packclips.ts` puts single clips into the crowd's file, `wheelonly.py` makes them.
+
+### D484: hands have the hue of the man's face (F220, 2026-12-29)
+
+In the maps palm and fingers are about 40 % darker and redder than the face; in the shade they came out orange. Two thirds of the hue and a third of the darkness are taken back in the material (`HAND`, `estimate`). In the film at 4.1 s red to blue of the hand is 1.79 (before 2.44), of the cheek 1.76; the hand is in another place and light than before, so not all of this is the colour.
+
+### D485: the fist closes round the wheel wrench (F220, 2026-12-29)
+
+**Cause:** as in D431, the handle lay right under the roots of the fingers, so the first bones could not bend and the little finger stayed straight: an open hand on the tool. The hand now sits 20 mm further on and closes. Changed for the wheel wrench only (`wheel_wrench`, `wheel_draw`); the other wrench clips (`line_wrench`, `frame_low`, `line_low`, `bend_low`, `kneel`, `stand_tool`) use the same old pose and are still open. The man of build B cannot reach that far in some pictures: his hand is up to 11 mm short.
+
+### D486: the nut is made fast at the pace of life, seen closer (F220, 2026-12-29)
+
+About 10 s of the plant's nut and wrench ran in 1.4 s of film. The ride is 12.2 s instead of 10.6 (the film may last 98 s): the start of the nut and the pulls of the wrench run at 1x, 0.9 s between them faster, and the eye turns to the hub (40 degrees instead of 50). Film time only; the simulated times are untouched.
+
+### D489: whoever only walks through is not in the photographs of the lapse (F222, 2026-12-29)
+
+- **Cause, proven:** from 22 to 28.8 s of the story men and cars are single photographs (D453), four a second, 15 s of the plant apart. In the film of 9e8d6e0a the picture is still except at exactly these moments. Of the men seen in the right of the picture 81 % stood in one photograph and in no other (8 a picture), in the whole picture 22 %: a man and his shadow on the sunlit floor, there and gone within a quarter of a second. D469 had left this.
+- **Now:** in the lapse only those men, trucks and cars are shown who are at the same place (within 2.5 m, he goes round his car) in at least two photographs running; the photographs stand half a second, and one goes over into the next in about a tenth. So nobody is seen for less than a second. Trucks drop out together with their men, so nothing rolls untouched. Who walks is his line on the floor, which the words say.
+- **Price:** the aisle at the window is empty of men for these 7 s. Before and after it nothing is left out.
+- **Not the cause:** the switch by place and distance (`lit`, 26 m), checked by reading only.
+
+### D490: the shadows near the eye are drawn for every picture (F222, 2026-12-29)
+
+- The near map of the sun was left out in every third picture. The same story at 10 pictures a second, once with and once without this: only every third picture differs, by up to 9,300 of 230,400 points, on the men who walk in the sun and on the floor beside them. At 30 or more it is not noticed, on a busy machine it flickers.
+- Now the near map is drawn every time, the far one, which holds no men, every ninth. Cost, both versions by turns on a busy machine (`stage_ab.ts`, both years, two views): between 0.5 ms less and 0.4 ms more of the GPU a picture, the processor no more than before.
+
+### D491: the last scene shows one car, from the side of the door (F223, 2026-12-29)
+
+- **Measured:** no two finished cars come nearer than 1.4 m to each other there. But the eye stood on the line on which all three drive out, so each went into the one before it for the eye. Now the eye stands beside that line and the scene begins 9 s of the plant later: one car turns before the eye and drives out into the light, the one before it is outside already. Seconds and words are the same.
+- **Found on the way:** what passes unseen went in steps of more than 20 s when the page had ten pictures a second, and then every car near the door was gone: the last scene was empty. The last 18 s now pass more slowly, and the old picture stands 0.4 s longer.
+
+### D492: the two at the side of the motor squat farther apart (F223, 2026-12-29)
+
+- The deepest and longest of what goes through what in the story: at 6.7 to 8.7 s two of the crew of 1913 squat beside the motor with hips and knees 17 cm in one another, three metres from the eye. At the kit neither wheel nor bracket is in their way, so they stand 0.14 m farther apart there and come together on the way to the car. Twice that much put the first of them into the way of the known man.
+- **Price:** `through.test.ts` 1913 was red and is redder: one entry before, three now (a leg 6.9 and 6.4 cm in bracket and tank while he steps, limit 6; an arm of the man at the front 48 % in his cloth on the way, limit 30). The motor crew is not clean outside the story.
+
+### D493: what goes through what is measured in the pictures of the story (F223, 2026-12-29)
+
+- `story/test/solid.ts` plays the story as the page does and lists every pair of cars, trucks and men in one another, with depth, seconds and size in the picture; `solid.cli.ts` prints the list, `solid.test.ts` holds it. Limit: depth as seen times seconds, 15 for men (it was 71). It is not zero, and why is said in the test.
+- **Not solved:** hand trucks of 1913 touch in the far lane (11 to 18 m off, at most 0.6 s, up to 0.75 m deep); a general rule for the hall failed (D470 to D472) and was not tried again. A squatting wheel man's thigh lies in the tyre he works on; that belongs to the clips of the wheel men. No choreography outside the story is judged.
+
+### D495: why the story sounded scattered (F224, 2026-12-29)
+
+**Measured on the film 9e8d6e0a** (`tools/stage_story_sound.ts`; nobody of us can hear). The story used the sound of the free walk, where one stands in the hall and hears everybody:
+- 2 to 8 places at once within 10 dB of the loudest, in every scene; 9 to 408 blows a second in the score; in the last scene 18 motors ran at once.
+- Between two seconds the level moved by 4.6 dB on average, 18 times by more than 6 dB.
+- Every cut moved the ear by 1 to 69 m. The engine takes that for a jump and shuts the hall for a moment: dips of up to 25 dB. In the empty floor and before 1914 there were six seconds of digital silence (below -60 dB(A)).
+- Left and right swung with the camera (2 to 5.5 dB from half second to half second, up to 15 dB at a cut).
+- 57 to 98 % of what stood out, by scene, came from outside the picture (more than 40 degrees off the look).
+- **What the picture shows was not heard:** in 1913 no sound at all belonged to the wheel being set on; while he gets up, a heavy blow of the gang's score was given to him. The clanks of the chain taking hold came at the change of year, which falls in the room of the magnet wheels, nine seconds before the jolt is seen; at the jolt there was nothing.
+
+### D496: the story's sound is directed (2026-12-29)
+
+`world/stage/audio/story.ts`. One bed (shop next door and murmur) runs through all cuts; per scene one sound is in front; everything else is left out, for behind the bed it could not be told apart. The ear sits still and what is in front is brought round it, at 0.4 of its angle and at most 29 degrees off the middle, so no cut and no turn of the camera moves a sound. While time runs fast nobody is heard at work. The wheel is heard when the picture shows it lifted, set on, pushed home (`Handling.phase`). Of the many motors only that of the car that drives out is heard. When the floor empties the bed sinks by 16 dB. Moments that belong to the picture are read from `scenes.ts`. Outside the story the free walk sounds as before. No music.
+
+### D497: the chain is the turning point (2026-12-29)
+
+The bed sinks to next to nothing in the 0.8 s before the jolt; then the slack runs out, the frame of the line knocks, the drive hums, and from there 1914 has a beat which 1913 does not have. Under a fast clock the links are thinned to one in 1.1 s, which is what the three lines together give at the pace of life. The beat is therefore not a speed: dramaturgy, said here and in `facts_audio.md`.
+
+### D498: the narrators are a table (2026-12-29)
+
+`world/stage/story/narration.json`: row of the script, who, scene, second, text, file. A line begins at its second, never before the one before it has ended, and is left out when its scene is over by then: better silent than said to another picture. `hush` lets everything die away before a line. All else goes down by 8 dB under speech. P and a hidden tab hold him, he then takes up the last 0.4 s again; whoever leaves the story leaves him; M silences all. `tools/voice.sh` speaks what has changed and shows which lines fit. As long as the scenes are not cut to the words (`timed: false`) the test of the times is not run.
+
+### D499: the voices (2026-12-29)
+
+Kokoro-82M (Apache-2.0, model and voices), run on this Mac. Piper was not taken: its voices are each trained on one real speaker. Each voice of ours is a mean of two of the model's, so that it is nobody's in particular; the voices named after or like those of a closed service (onyx, echo, fable, alloy, nova, sky) are not used. What a single voice of the model was made from is not documented. Three pairs for Dennis to choose from; pair 1 is in place until then.
+
+### D500: the letter carries the story (2026-12-29)
+
+**Cause of F225:** the story showed what changed and never why one should care; no question at its start. Now it is cut to `docs/showpiece/script.md`: it begins in the dark with a question (why does he not eat his supper?), shows 1913, the turn and 1914 as the way to the answer, asks again in the middle ("So why won't he eat his supper?"), and ends in the dark with the wife's answer. The comparison of both floors stands before the ride: first what was won, then what it cost. The two prices of D457 are gone, and with them the test that allowed them.
+
+### D501: captions beside a narrator (2026-12-29)
+
+The voice tells, the caption holds what a viewer without sound needs: the years, one short sentence a scene, larger than before. What only repeats the voice is left out; the three pictures of the beat have no words at all. The words of the wife are always shown, in another face and colour, in quotation marks, at the foot of the picture (`as: "quote"`); the source at the end is small and in the middle (`as: "credit"`). A test holds that only her words look like hers. In the note on sources: whose words they are, that our man is not her husband, that the pictures of 1914 show April.
+
+### D502: the beat (2026-12-29)
+
+**Rhythm.** 1913 is cut short and uneven (2.1 to 5.2 s; only the look from above is longer); then an empty floor, and more than two seconds in which nobody speaks and nothing moves before the jolt; from there 1914 is even. **Row 11** is three pictures of exactly 2.8 s from one eye that does not move: he waits with the wheel while the car is drawn in, he lifts it, he sets it on. Cars 659, 661 and 664 of his line, each picture begun at the same moment of his work. The simulation gives them so; between them time is passed over unseen, as everywhere in the story, and the sign says when it runs faster. How long lies between two cars is not shown and not said: the pictures are equal because he does the same each time, not because of a rate. The narrator's row 11 is three files instead of one, so that each sentence falls on its car.
+
+### D503: "every part is carried to it by hand" is shown (2026-12-29)
+
+While the narrator says it, three short pictures show others doing it in the same half minute of the plant: a frame, a dash, a motor. What they carry, when and where is the simulation's; only the eyes are chosen.
+
+### D504: the high view of 1913 comes late and leaves early (F219, 2026-12-29)
+
+It had 12 s, much of it dark, and all five viewers lost the man. Now the eye is up there for 4 s with men and 2.6 s without; the lines of the others begin while it still rises, so that "every line is a man" is said when it is seen. The walk before it is 2.1 s: one wheel is on, he gets up and goes, and the next picture shows him come to the next car; the way of the visitor with him is chosen anew (`way.ts`), because with other cuts other men cross it. The span over which both years are compared is therefore 225 s of the plant instead of 467, the same in both years by the same rule (test). With 314 s the plant ran up to ninety times as fast, more than a page can follow: a picture stood for 450 to 770 ms there in each of six live runs. Now the fixed beats end where the fast time begins, and it is at most 62 times.
+
+### D505: "almost all the walking is gone" (2026-12-29)
+
+Counted in the simulation over the shown span, by the rule of the drawn lines: the men who build the cars walk about a seventh as far in 1914 as in 1913 on the whole floor, our man too; a single man on average a little over a third as far, for there are fewer of them. So the sentence holds for the floor and for our man, not for every man. The figures are not shown. A more careful sentence would be "Most of the walking is gone."
+
+### D506: the ride shows the hold and the nut at the pace of life (2026-12-29)
+
+Joining the letter with D483 (hold, fist on the wrench): the ride of row 10 is now 10.2 s. The lift, the seating and the turning of the nut run at 1x (3.7 s and 1.9 s of screen); only the way to the wheel and 2.8 s of running the nut down are shortened, and the picture says so. The eye goes to 40 degrees at the hub for the nut. The three beats after it stay at 2.8 s, 1x while he lifts and seats: they are the same move, and the ride has just shown it.
+
+### D507: one car per picture at the door (2026-12-29)
+
+The three cars of the letter drove one before the other for the eye (D491). Now the door is seen from its side: `out` begins with the third car of one group, `last` with the third car of the next, two minutes of the plant later. The one before it is still in the yard at the start of each. After about 4 s of `out` the door stands empty under the words about the ten thousand men; no crowd is shown, because no picture of it is modelled.
+
+### D508: what still goes through what, over the letter (2026-12-29)
+
+`solid.cli.ts` over all scenes of the joined state: no car goes through a car nearer than 41 m, nothing of `before` reaches its limit. Three pairs of men are over the limit of 15 (px seconds): w533/w534 and w579/w580 in `dash` (8 cm, 6 m off, 22 and 19) and w140/w521 in `frame` (16 cm, 4 m off, 21). They stand in one another because the men of 1913 look for their ways while time runs, and the cuts of the letter show other moments than those D489 was made for. The limits are not loosened, so solid.test.ts is red until the crew's ways are mended.
+
+### D513: the ten thousand men, where and when (2026-12-29)
+
+A scene of its own (`world/stage/gate/`) under "The next morning, ten thousand men stood at the gate": Manchester Avenue before the employment door, 6 January 1914, a little before seven. The line formed from 3, the gates were to open at 7 (S444); by Detroit's clock the sun rose about 7:01 (S447, `estimate`), so it is dawn with the lamps still lit. Snow lies, 22 to 30 F (S445). `Estimate`: form of gate, posts, lamps and fence, height and windows of this wall, houses, width of the street, colours. The street runs into the dawn.
+
+### D514: from inside the gate, into their faces (2026-12-29)
+
+Two compositions were built as stills. `faces`: from inside over the bars, the front row in the lamplight and behind it hats to the end of the street. `backs`: from an upper window, along the street, as in S446. `faces` is the one of the story: gate, cold faces and number are in the first picture, and the viewer stands on the side of the firm. The scene holds 14 to 16 s, so the picture goes on giving: the eye rises 90 cm (6 cm a second) and the mist thins from about a hundred metres of street to all of it, so that more and more men are found while the narrator comes to the number. Mist lifting so fast is the film's liberty. A quicker rise (18 to 31 cm a second) was tried and turned the hats into coarse squares, because the smoothing over time forgets edges beyond 2 mm a picture.
+
+### D515: ten thousand means ten thousand (2026-12-29)
+
+COUNT is 10,000 men, each an instance with a place, build, coat, hat and movement of his own seed; none is painted on. The number is a press estimate (S436, S444), and it is a fact of the picture, not of the simulation: no KPI uses it. How close they stand (0.60 m at the gate, wider behind) is set so that the last stands 260 m off, `estimate`; S444 says only "for many blocks".
+
+### D516: the coats, and light computed in the material (2026-12-29)
+
+Ten poses of the hall's own men, dressed in Blender by a closed shell over the body (`men.py`): long and short coats, collars, scarves, caps, derbies and soft hats, four levels of detail, 0.8 MB. The cuts are an `estimate`. The faces are the invented ones of the hall. The hall's sun and haze cannot serve a street at dawn, so sky, mist, lamps and windows are computed in the materials, without shadow maps. Hence a man throws no cast shadow, only darkness between the bodies.
+
+### D517: breath, snow, and a photograph that does not fit (2026-12-29)
+
+Settled: the photograph S446 is not followed for the weather or the clothes. The catalogue gives it only a month, January 1914, no day. It shows no snow, hardly an overcoat and open windows. For the morning of 6 January the weather record has 22 to 30 F after 9.2 in of snow in four days (S445), and the newspapers have "bitter cold" (S444). So it probably shows another day, or its date is wrong; which, is not known. What does not hang on the day is taken from it: the place (Manchester Street, along the wall of the works), how close the men stand, caps, soft hats and derbies. Snow on the ground that morning is inferred from the falls; the depth is not recorded.
+
+Breath rises from the nearer men (`estimate`; at 22 to 30 F it shows). Falling flakes were tried and left out: at this size they looked like faults. No police, no hose (that was 12 January, S434), no pushing: S444 has about 50 police and "a shoving mob" by 6; the scene shows only the waiting.
+
+### D554: the gate, first men, then the mass (2026-12-30; replaces D514)
+
+- **Proven cause of the "gravel" (five of five critics, F231).** From 3.95 m up and 9 m off, a head of the front row was 39 px high in a picture of 900 lines, at 25 m 14 px, at 60 m 6 px; in the critics' small frames 11, 4 and 2 px. Tried one at a time on the same second: full instead of 0.55 sharpness, no breath: both changed the look hardly at all. So it is size and sameness, not coarse sampling: no man was ever large enough to tell the viewer what the dots are, all were seen from above at one angle, face, hat and coat had nearly one brightness, and the men swayed by 1 to 2 cm, about one point of the picture at 25 m and less behind.
+- **Two ideas built as pictures.** `rail`: at the height of a man's eyes (1.60 m), 2.3 m before the first row, then back and up to 3.6 m in one move. `among`: out of the middle of the crowd, straight up. `rail` is taken: the gate, the hands and the lamps are in it, the narrator says "at the gate", and the viewer stays on the side of the firm. `among` had the larger faces and lost the gate; it stays in the code for comparison.
+- **The way.** Three seconds with the men; from 3.2 to 10.8 s the eye draws back, the two lamps come in from the sides, and the mist thins (D514) as the number is said.
+- **The gate is lower** (`estimate`, as its form was before): 1.24 m, flat on top, instead of 2.15 m with points. So no bar stands before a face, and men hold on to it. No source tells how the gate looked. The posts and lamps are unchanged.
+
+### D555: the men before the eye, and what the picture costs (2026-12-30)
+
+Twelve men of the hall (all twelve invented heads, at their finest, with their maps, eyes and the ways of their faces) stand in the first four rows, 25 places, in winter coats made as in D516 but finer, with real collars and scarves; `near.bin`, 2.7 MB. Four hold the rail, two warm their hands before the mouth, one has folded his arms, the others keep theirs in the pockets. The 10,000 are still 10,000: these take the places of others. The scene is drawn at full sharpness and gives the hall its own back when it ends; its cost lies in the triangles, and those of the far men were cut in return. Cuts of the coats, gloves, poses and the snow on the shoulders are `estimate`; nobody is a likeness.
+
+### D556: how the crowd moves (2026-12-30)
+
+Each on his own time: heads turn, shoulders hunch, some stamp, some go on their toes to see over the others, near men blink and look about. Through all of them runs a shove from behind toward the gate, everybody a little later than the man behind him (about 5 cm at the head). S444 has "a shoving mob" by six, so D517's "no pushing" is taken back this far; no fighting, no police, no hose. Sizes and times are `estimate`. Shortcoming: bodies are moved as solid figures, no knee or elbow bends.
+
+### D518: the kitchen table is imagined, and says so (2026-12-29)
+
+The letter (S437) says that he came home, threw himself down and would not eat his supper. No picture of that kitchen exists. The room is therefore our own, and its things are only such as a Detroit worker's home of January 1914 could have had. From sources: boards, plank floor, slatted chair and a coat within reach (S450, a kitchen of a Ford employee, though one photographed as undesirable); oilcloth, stew, bread, coffee and the pail in which a man carries his meal (S451, Homestead, not Detroit); kerosene lamp, patterned oilcloth and thick plates to be bought in 1912 (S452). `estimate`, all of it: every size and place, the blue check, that they had lamp oil and not gas, the food on this evening, frost on the window, the dark door. The note on sources of the film must say that the kitchen is imagined.
+
+### D519: a picture thrown on shapes, not a lit scene (2026-12-29)
+
+It is a still life with an eye that hardly moves. Cycles makes the picture once per state, and the page throws it from the same eye on the shapes of the things; what stands on the table is a layer of its own, so that what it hides can be seen when the eye moves. That gives soft shadows, glass and light from the walls at the cost of a picture. The price: the eye may move only some centimetres (9 cm forward now), highlights do not wander, and nobody can walk in this room. If a visitor should ever enter it, it must be built anew. Steam, the trembling of the lamp and grain are made live.
+
+### D520: which picture (2026-12-29)
+
+Two were tried. A: from across the table over the full plate to his empty chair, with his cap on its post and his jacket over its back. B: from behind the chair, from above, into the room. A was built: chair, cap and jacket stand where a man would be, the plate is before them, and the front of the table is dark, where text can stand. In B the plate is small and one sees a room, not an absence. The jacket was let fall over the chair by a small cloth simulation of our own, since Blender's crumpled it; its lapels came out torn twice and are left out.
+
+### D521: how it is lit in time (2026-12-29)
+
+One lamp leads; a little night light comes from the window. Opening: the lamp is turned up in 1.4 s, and full light then holds for as long as the voice needs. End: the same table later, the lamp low, the fat on the stew white, no steam; at 8.3 s the lamp goes down, then the window. That somebody turns the lamp down is told by nobody and shown to nobody; it is our way into the dark.
+
+### D530: a scene in a place of its own (2026-12-29)
+
+The supper table and the gate are not the hall. `story/aside.ts`: a module gives `ready(pipe)`, `picture(pipe, camera, s, dt)` and `leave(pipe)`, a function of the scene's second alone. They are loaded behind the title; the plant rests while one is shown; voice, words and the dark stay with the story. One that is missing leaves its scene dark, and the story goes on.
+
+### D531: rows 3 and 8 are one frame (2026-12-29)
+
+The eye has one place in relation to the man when he stands at the car (1.76 m ahead, 2.17 m to his left, 2.35 m high, 40 degrees), computed for both years from where he stands. In 1913 it turns, because he walks round the car with the wheel; in 1914 it does not. Both at the pace of life, unbroken. A test holds the place and size of the man in both pictures.
+
+### D532: the jolt is the cut (2026-12-29)
+
+The empty hall of 1914 holds for five seconds; the chain takes hold and in the same picture the hall is full, from the same eye. That is a cut, not an event: no record says that the hall was empty before the chain. The moment is set by the picture; the plant is the simulation's.
+
+### D533: the door of 1913 (2026-12-29)
+
+In the simulation the finished cars of 1913 leave by the same east door, so row 5 is shown from a place where one can stand, at the pace of life and without a clock: the eye stands in an empty stand opposite, two cars go out, both by themselves: 2089 is in the door when the scene begins (0.3 s), 2059 comes along the windows, turns and goes out at 8.0 s (measured 30 Dec on e4fe5733 at 30, at 60 and at an uneven rate; the earlier "one car, 7.1 s" came from before the merge of stage-solid and the end of a seek in D541). In the third cut the scene lies where exactly one car goes out, and the test asks for one again: two in a few seconds would show the model's pace as history (D564). In the third cut the scene lies at another moment of the plant (1426.6 to 1437.6 s): of 220 s looked through the only eleven in which a car goes out and no truck runs through another before the eye (F212 is not cured, only not looked at here); one car goes out, 2063. Which car came, and when, hung on the picture rate (at 30 a second another than at 60), so 1913 is now moved on set beats to the end of this scene; checked at 30, at 60 and at an uneven rate. No door is set beside another, and nothing is counted.
+
+### D534: row 9 goes up through the open roof (2026-12-29)
+
+Two ways were tried in stills. Under the ceiling (4.1 m) the eye cannot see more than its own bay: ceiling, a lamp and columns fill the picture. Through the roof, with the floors above left out as in the free flight, the line, the lines beside it, the yard and the new building are seen. The second is taken, and is still rising at the cut, at about 12 m over the middle of the hall, or the last seconds stood still: from 18 m the line was a thread between the yard and the machine shop, which is not built and is dark. Pace of life, no clock.
+
+### D535: a clock instead of "time runs faster" (2026-12-29)
+
+Two hands, no figures, the same in both years. Only the look from above in 1913 uses it; everything else goes at the pace of life. So the two years are never compared at different speeds without a word.
+
+### D536: what is spoken is written only when it is not heard (2026-12-29)
+
+With the sound on the captions hold the years, the letter and the source. With the sound off (M, or `?captions=1`) the narrator's lines are written.
+
+### D537: row 10 from before him, over the frame of his car (2026-12-30)
+
+First taken: from the car's other side at 1.5 m; there the tank and the dash covered much of the picture and the hand at the hub was hidden. Ten eyes were tried. From behind his shoulder the hub is open, but a man of the next car steps before the eye at 10 s and the next car is not in the picture. Taken is the eye before him, at 1.3 m, over the frame of his car: his face, his left hand on the tyre, the right with the nut and then the wrench at the hub, and behind him the engine of the next car. It does not move for 12 s. Nine seconds of the plant are passed over in the cut, so that the scene begins with the nut; it ends while he draws it tight, before he gets up.
+
+### D539: the table in the story had lost its last step of colour (2026-12-30)
+
+In the film the table was much darker and more orange than its own pictures. Cause: the hall's renderer is set to linear output, because the hall makes its own curve and conversion (`pipeline.ts`); the table leaves the conversion to sRGB to the renderer, as on its own page, so in the story it was missing. The table now sets the renderer to sRGB while it draws and puts it back. Her words stand at the very foot of the picture there, in two parts, clear of the plate, the cap and the jacket; in row 10 they stand at the right, clear of wheel and hands.
+
+### D540: the worker plays 32 s ahead, not 12 (2026-12-30)
+
+Measured live with the new cut, three rounds: the story took 138 to 149 s instead of 130, and stood still in row 4, where 200 s of the plant pass in 4 s on fixed beats and the worker could not follow. It begins to play them earlier now.
+
+### D541: the test helper ends a seek as the page does (2026-12-30)
+
+`reel.test.ts` was red after the new cut: men of 1913 stood up to 58 m from where the page's choreography had them. The page (`simhost.ts`) and the worker (`away.ts`) end a seek with `settle()`, which sets up the ways of the hand trucks; `seekPage` in the test helper left it out. At the new beginning (705.6 s) that sent the truck men, and by the end about 130 of 600, other ways. With it nobody is more than 0.3 m off anywhere. The film and the page were right; the helper is mended, no limit is changed.
+
+### D538: what these rows do not say (2026-12-29)
+
+In the simulation he waits for a good part of every round of 1914. Row 8 shows him wait, for about four seconds; row 10 shows a stretch in which he works and the next car comes nearer, and is not his whole round. "The chain does" set the pace is Arnold and Faurote's (1915, p. 95), not a result of ours. The car moves 3.4 cm a second: in row 8 it comes to him by about 15 cm before he lifts.
+
+### D522: the story is played ahead in the worker (2026-12-29)
+
+Causes of the late pictures, by CPU profile of the story at 12960b9a (headless): in the first 12 s the page's thread was busy 97 % of the time, 38 % of it with the preparation of the magnet wheels' room (the holds of the hands alone 29 %); the choreography took about 20 % over the whole story and 49 % at 28 to 32 s. So:
+- `core/reel.ts`: the worker that holds the plant also plays the choreography, up to 12 s of the story ahead, and sends 30 plates for each second (in 1913 every fixed beat). The page draws between two plates, at any rate. The story begins with 6 s of plates ready. `reel.test.ts`: on the beats of 1913 everybody stands within 2 cm of where the page's own choreography had him. In fast time, where there are no fixed beats, ways may differ a little from before.
+- `magneto/holds.json`: the holds of the hands are a table; a test holds it equal to what `solve()` finds. A story without the room does not prepare it.
+- Men stepped aside for a visitor who walks by himself because the choreography knew his place. Played ahead it cannot; `story/giveway.ts` moves them aside in the picture (0.72 m, at most 1.5 m/s, never one with a part in his hands). It knows men and visitor only: it does not look for cars or columns, and two men may come closer for a moment. Tested with one man and a resting visitor, not yet seen in the page.
+
+### D523: nothing stands still at a cut (2026-12-29)
+
+At every cut within a year the picture before stood still for 0.2 to 0.8 s while the plant ran on unseen (D377). Now the scene before goes on over that time at its last pace, and the new one begins where its clock wants it. The ways on the floor are still taken down for all the time passed over (`Reel.passed`), or our man's line had a hole of 22 s in `tangle`. Unchanged where the floor before was empty, the year changes or the scene before is the room.
+
+### D524: when the machine is busy, even steps and never a finer picture (2026-12-29)
+
+- The level control went finer while pictures were late ("up: 76 % late"), because its rule for other programs' load held above the start level too. Above the start level only pictures that are in time count now.
+- `core/cadence.ts`: pictures that stand one, two or three refreshes by turns are seen as jerks. When 30 % come late within 1.5 s the story goes at 30 a second, evenly; at 20 when 40 % of those are late. It tries the way back after 3 s without trouble, later every 16 s at most, and sees within 0.6 s whether that was too early. On a machine that keeps up it does nothing. Thresholds are choices.
+
+### D525: cuts are cuts (2026-12-29)
+
+Between two places of one year less than a minute of the plant apart the picture changes in 0.08 s in place of a dissolve of 0.2 to 0.7 s, which laid a standing picture over men who moved. Longer leaps, the room, the emptied hall and a change of year keep their dissolve.
+
+### D526: photographs of fast time melt into each other (2026-12-29)
+
+From 14 times life on men are shown as single photographs of half a second (D453). They changed within about 0.1 s, which read as jumping. The time constant of the change is 0.17 s now (was 0.035), so that one goes over into the next for the whole half second. A choice, looked at in frames of a film only.
+
+**Measured for D522 to D526** (live page, headless, mains power, 1600x900 at double density, old 12960b9a and new by turns, unminified, three rounds, load 133 to 264 from other projects): pictures over 50 ms 255, 274, 253 against 49, 39, 56; pictures that stand clearly longer or shorter than the one before 54, 56, 60 % against 20, 17, 15 %; the page's script at 20 to 30 s, median 26 to 31 ms against 5 to 13, 95th percentile 74 to 96 against 16 to 17. The median picture is 33 ms in both. Longest picture 183, 217, 583 against 233, 633, 167 ms: single ones at about 3 to 4 s are not cured. The aim for a quiet Mac could not be measured: no round ran under a load of 11. The room of the magnet wheels still needs 52 to 59 ms of script in its worst pictures.
+
+### D487: a wheel held at ten and two, the hand closed round the tyre (F220, 2026-12-29)
+
+**Why the fingers of D483 were straight:** not the rig and not the packed data (both bend 52, 68 and 36 degrees at the spoke). The solver laid the tyre right under the roots of the fingers, so the first bones touched it before they bent (0 to 32 degrees a joint). And at the side of the wheel a squatting man's fingers point along the tyre, not across it.
+**Now:** hands 45 degrees above the hub, palm 25 degrees over the top of the tread, the tyre 4 cm inside the roots of the fingers. The fingers go across the tyre and close round it as far as its thickness lets them (77 mm; the fingers are 74 to 99 mm long): 74 to 89 degrees over the three joints of the first three fingers of body A, 56 for the little one; thumb on his side. One grip for lift, walk and set, so nothing slides. No source for the hold: `estimate`.
+
+**1914 only.** A blind critic of 6943006e: in 1914 gripping, lifting and setting clearly better; in 1913 the old hold clearly better, because the arms of the man who carries hang over the top of the tyre with the elbows out like wings. So 1913 has lift, carry and grips of da4aa617 back (`spoke`, handling.ts; clips `wheel_lift_r13`, `wheel_lift_l13` and `wheel_carry`, put into the crowd's file by `clips1913.ts`; run it again after a new build of the whole file). The join: when the wheel is on the axle, his left hand lets go of the spoke and takes the tyre in the first third of `start` (0.5 s; the wheel hangs on the axle), then all is as in D488. At first his trunk sprang by up to 13 cm between two pictures there; now he comes up from his lean in 0.15 s (`Rest`, reach.ts, 1913 only) and his right hand is led to the nut only when he is down: at most 4 cm in a thirtieth of a second. `estimate`.
+
+### D488: from the wheel on the axle to the wrench, one chain (F220, 2026-12-29)
+
+**Seen by Dennis:** before he has the tool it looks as if he already moves the wheel. **Causes:** in `release` both hands left the wheel at once, and on this side of the car the mirrored clip sent the wrong hand to the pocket; the nut was never seen on its way; the clip at the nut was a loop that began anywhere, with a searching to and fro and the open palm turned up.
+**Now:** the left hand keeps the grip of the lift on the tyre until the nut is fast; the right one goes to the pocket, brings the nut, puts it on, starts it with three turns, goes back to the pocket, comes with the wrench and pulls. The clip at the nut runs once from first to last picture. While film time runs faster, the wrench begins at the beginning of a pull. The lengths of the phases stay those of the simulation; pocket, three turns and their shares of `start` are `estimate`.
+
+**1913, the same chain at a hub 0.28 m lower.** Measured on the bones: as the nut began, he slid from 50 to 31 cm before the hub, his left shoulder came over it and stood up behind his head, and the nut was hidden between belly and thigh. **Cause (older than this work):** the lower hub was counted twice, once by the knees (`low`, men/index.ts) and once more by the stance, which bent his arms down and set him nearer (stance.ts, place). **Now** the stance gets the height that is left when he is down, and the knees go as far as a tall man needs (0.32 m). At the wrench he pulls short, from the top to just above level: his thigh is where the long pull of 1914 ends. Both are `estimate`.
+
+### D509: the carried wheel went through the man at the next motor (F223, 2026-12-29)
+
+- **Why the test was silent:** it did measure the wheel, but not as his. On its way to the hub a wheel has the key of its place on the car, not one of the hand (`h/`), so 11 cm of wheel in the trunk of w101 stood in the list as "man at a car", where 45 px s are allowed; it had 12. The rule for what others carry also skipped every man with work in his own hands, and w101 has the motor.
+- **Now:** a wheel between grip and seat belongs to the man who has it and is measured against everybody else, whatever they do; 5 px s are allowed. The old state has 14 and fails, the new one 0.
+- **Cause:** the far man walked along his car with the wheel across his way and turned only at the hub. The motor of the next stand lies there, and its man waits 0.4 m on.
+- **Fix (`wayTo`):** on the far side he turns while he walks and faces the car 0.55 m before the hub, the wheel between him and the car. Way, times and feet at the hub are as they were (`paid`), so no later moment moves. The man in brown trousers is no longer between two others and a wheel.
+- **Known and not solved:** at 12.8 s one of the frame carriers (w521) goes past the man who squats at the dash (w140) and through his shoulder, 4 m off (26 px s; 15 are allowed, the test is red for it on this branch). It was so before. The new film (stage-letter) no longer shows that place; in its views the men stay at 13 or less. The shins of the two at a hand truck cross (F212).
+
+### D510: the two at the motor of 1913 share the wider places (2026-12-29)
+
+- D492 set the third man 11 cm back and the first 3 cm ahead at the kit; `through` 1913 went from 1 entry to 3: a shin in the bracket, one in the tank, and the arm of the man at the front in his jacket while he reaches (48 %). Six splits of the same distance were run through that test.
+- **Now** 8 cm back and 6 cm ahead: as wide as before (14 cm), one entry left: that arm, 34 % where 30 are allowed. The bracket and the tank are clear, and so is the entry from before D492. The first man may stand nearer to the wheel since D509.
+
+### D511: in the lapse one photograph stands, and only the ways grow (F222, 2026-12-29; replaces D453 in part, D489 and D526)
+
+- **Cause, men:** time runs at sixty times life, so two photographs half a second apart lie half a minute of the plant apart. Men are as long at one place as their work there, often one or two photographs. Whoever comes to his work was elsewhere before. Shown walking he blinks (D489), left out he comes out of nothing. No rule of choice removes that: fading cannot be avoided as long as the picture of the men changes.
+- **Cause, wheels:** D489 left men out, but wheels fitted, fetched and laid down belong to the cars and were shown as they were in each photograph, so they came and went without hands.
+- **Now:** men, cars and everything with them stand still in one single photograph from the moment time runs twenty times as fast as life (the eye has just come to rest) until the hall is emptied or the scene ends, about four seconds, and only the lines grow. Everybody is in it, also who walks. Nothing comes or goes; the hall is fuller than with D489. `stays` and the dissolve between photographs are gone.
+- **Why twenty:** the jolt of the chains reaches 6 for a moment and must not stop the men. At 7 the photograph was taken while two hand trucks passed through each other, and held that for 5.7 s; at 20 they have parted. Their passing before it is still seen for a second (44 px s, 30 allowed; F212).
+- **Price:** the men stand while the sign says that time runs faster. It is true of the lines only.
+
+### D542: shot X, one shot for both years (2026-12-30)
+
+The second cut showed the wheel of 1913 and of 1914 from two different places, and 7 of 7 critics did not see that the car comes to the man. Now rows 3 and 8 are one shot: eye at 2.2 m, lens 38 degrees, tilt and distance to him the same, in both years from the middle of the hall towards the windows, locked. 1913: he comes in with the wheel and crosses the picture, the car stands. 1914: he stands, the car crosses. Both at the pace of life. Chosen from stills: 1913 among several eyes, 1914 among seventeen. The two places are 0.9 m apart, and in 1913 he comes from the left, in 1914 the car comes from the right; neither was mirrored or moved, that is where the plant has them. Against what the creep is seen: himself and the window bars behind the car. A fixed thing near the lens was looked for: between him and the middle of the hall there is only the second line, whose cars creep too, so nothing near stands still there (five eyes tried).
+
+### D543: row 10, a locked frame and the next six cars (2026-12-30)
+
+His face, waiting; then one locked eye and six pieces of 4.2, 3.0, 2.1, 1.5, 1.05 and 0.75 s. In each he lifts the wheel and sets it on; the shorter the piece, the nearer to that moment. They are the next six cars of his line, none left out, and in each the plant goes at the pace of life. The cuts are cuts (0.02 s), not the dissolve by which D525 marks a longer leap of time: repetition is what is told. **The danger:** pieces that get shorter can be read as a chain that gets faster. It does not, and the note behind "?" says so. "Slave driver" is spoken over the last pieces.
+
+### D544: row 4, one man clearly seen, and the melting photographs again (2026-12-30; takes back D511, restores D526 and D453)
+
+The cut goes to a moment in which he walks alone down the free aisle; the eye follows 3.5 m behind and 2.8 m up, a place from which nobody and no column comes between (computed for 54 eyes over 14 s), rises without a cut to the eye of the two floors, and he draws his line on the word. Then the photographs of D526 melt into each other. F222 (men who come and go at the wheels) returns with them; the lead chose that against a hall that stands still while the clock runs.
+The eye of the two floors now looks down that aisle: it is the same for rows 4, 7, 8b and the start of row 9.
+
+### D545: row 8b, both years in one picture (2026-12-30, words changed 2026-12-31; D476 again)
+
+The lines of both years are drawn by one rule; the empty floor of 1913 is the one the viewer saw at the end of row 4. They stand for ways walked and nothing else. That both are taken down over the same span of the plant's time (`SPAN`, held by a test) is how they are drawn, not something the film says: the words "the same length of time" and "almost all the walking is gone" are gone, for the simulated lines do not match history in output or labour, and the picture may not say how fast they are. What stands under the years is history (D564).
+
+### D546: how the rope stands in the story (2026-12-30)
+
+Row 6 is the aside "rope" (D550 to D553), in two pieces: the turning drum (its seconds 0 to 2.6), then a cut to the car coming up (5 to 12). Between them the leg of the windlass crossed the picture for two seconds. The question is asked over the drum, the sentence of the rope is said over rope and car. If the picture cannot be loaded, the scene shows the empty hall with the ways of 1913. The note behind "?" says that it is staged.
+
+### D547: row 9 goes past the columns, and on after its last figure (2026-12-31)
+
+In the first film of this cut the rising eye went through the head of the nearest column (a dark slab across the picture for a third of a second). It now goes up beside the columns first and over them after that; a test keeps 1.2 m from every column as long as the eye is lower than their heads. The scene lasts 19.4 s, 2.5 s of them after the last figure, so that the music can swell before it is cut dead; the eye goes on rising all the while. The whole story was 147.3 s (147.9 s with D548); its limit went from 145 to 148 s for that.
+
+### D548: row 8 begins near, for at its true pace a car seems to stand (2026-12-31)
+
+In the shot of D542, six metres wide, the car went 5 per cent of the picture in eleven seconds: one saw a man wait beside a standing car. The chain is not made faster (72 inches a minute, S001 p. 142). Row 8 now opens for 4 s on half a metre: his hand on the waiting wheel and the end of the front axle that comes to it. Among nine eyes in stills and three in moving pieces the one was taken in which the bright end of the axle closes the gap to the tyre; from above the gap is seen but not the car, from low down the axle is before other wheels. Then a hard cut at the same moment to the shot of D542. "Now the car comes to him" is said over the near picture; the wide one waits 2.4 s instead of 6 until he moves.
+
+### D549: row 9 rides along the lines instead of rising out of the hall (2026-12-31; replaces the way of D534 and D547, their pace stays)
+
+From 12 m the cars were dots between dark floor and yard. The eye now goes up only until the rows are seen to the horizon (6.4 m) and then along them, against the run of the cars, at about 1.8 m a second, until the cut. Farther south beams over the lines would hide the cars in the last three seconds; the ride ends short of them. Its speed is the camera's, not the plant's, which runs as in life. The years are said and shown in their order: 168,220, then 248,307.
+
+## The rope trial as a picture of its own (world/stage/rope, 2026-12-30)
+
+### D550: a staged picture, not the simulation; what is known of it
+
+Known (S001 p. 136, read for docs/research/chassis_open.md and facts_stakes.md section 4; S120 ch. V agrees): in the dull season of summer 1913 a chassis was drawn over the floor with rope and windlass, the assemblers travelled with it and took parts from places along its way. No day is given; S012 dates a trial to 7 October, S001 is followed. Nobody is named. So the picture shows one car, a rope, a windlass and the men who go with it, and says nothing else. It is like the gate and the table: no figure on the screen, nothing of it comes from the plant's clock or goes into a KPI. The note of the film has to say that it is staged.
+
+### D551: estimates
+
+- **Pace 0.36 m/s.** "Slowly" is all that the picture needs to say. Chosen by eye, so that the turning of the wheels is plain in every second and men can walk beside it with clean steps; it is not the pace of any source and must not be read as one.
+- **Light:** the hall's baked light of 1913 is of 15 September, 8:30 by the sun. A summer morning would stand higher. The low sun is kept, because no other light is baked.
+- **State of the car:** frame, springs, axles, wheels, motor, dash and tank; the radiator is still being brought. Which parts were on the car of the trial is not known.
+- Rope 25 mm, manila; a steady pull without jerks.
+
+### D552: imagined
+
+Where in the hall it was; that the rope is tied to the middle of the front axle (two turns, two half hitches); the windlass altogether (hand crab of iron bars on timbers, one pair of wheels, one man at the crank); who of the men does what: one steers, three have a hand on dash or tank, one walks behind, one brings the radiator. That a man turns the crank and not a motor is imagined too.
+
+### D553: three compositions, and why this one
+
+Tried as stills: (1) beside the windlass, along the rope; (2) on the floor under the rope, the car from straight ahead; (3) with the front wheel, the rope going out of the picture. 1 explains the pull but keeps the car small; 2 has the strongest rope, but wheels seen from straight ahead do not show that they turn; 3 shows wheels and shadows best and not what pulls. Shown is a way from 1 to 3: the eye begins beside the turning drum and goes low along the rope to where the car comes up, a quarter from ahead, its wheel and the shadow of its wheel turning on the floor. The eye goes slower than the car.
+
+### D564: four figures of history in the film, and what they may mean (2026-12-31)
+
+Released by Dennis for the story only (his word to the lead, 31 Dec): they are nowhere in sim/, the parameters, the tests of the plant or the panel, and nothing in the simulation was touched for them.
+
+| Where | On screen | Meaning | Source |
+|---|---|---|---|
+| Row 8b | 12½ hours, August 1913 | work of all men together on one chassis, 12 h 28 min, average of the month | S001 p. 136 |
+| Row 8b | 1½ hours, April 1914 | the same, 1 h 33 min, a record day, 30 April 1914 | S001 p. 139 |
+| Row 9 | 168,220 to 248,307 cars a year | company years 1912-13 and 1913-14; other sources differ, all about half as many again | S120 ch. X |
+| Row 9 | $550 to $490 | touring car, list price, August 1913 and August 1914 | S429 p. 100, S430 p. 5 |
+
+"With about as many men": about 13,000 and 14,000 (S439 pp. 144 f., S120 ch. VIII).
+
+- **1½ hours is not a car every 93 minutes.** Under it stands "work per chassis, all men added together". An average is set beside a record day; the note says so.
+- **Not said, not suggested:** that the chain alone made the output, or that it made the price. Output had more than doubled the year before without it; "went on falling" is chosen for that.
+- **The model's pace is not shown as history.** No clock and no comparison of rates between the halves of row 8b; one car goes out by the door of 1913 (D533); the cuts of row 10 leave out time and the note says so (D543).
+- The visitor's sentence of row 9 (Julian Street) has made room for the figures.
+- With the sound off he reads the sentence that says the figures of row 9, and the figures themselves are left out there.
+
+### D527: three pieces for the gain, all on the beat of the chain (2026-12-29)
+
+Script rows 7 to 9: the music begins on the chain's first clank, gains a layer with each widening and is cut dead in the middle of a bar. One line of the simulated chain seats a link every 3.33 s, the three lines together one every 1.11 s on average: two quarters at 108, a bar of 2.22 s. All three samples run on that. (1) Ours, `tools/music/make.py`: an orchestra of free single notes (S457) and the shop's own blows; the bass climbs from D over F sharp, G, G sharp, A, B to C and falls to a low A; the tune climbs with it; everybody stops for an eighth before the widest picture; the last chord is not resolved. (2) Holst's Chaconne (S455), its long rise over one held bass note, about 8 per cent faster than played. (3) Bach's Prelude in D (S456), which the pianist plays at 108 to 110 anyway; bars 20 to 32, with a dark start, a lower octave and blows of the shop added by us. Not taken: ragtime, a hymn, a period recording (the new script rules them out).
+
+### D528: how the samples are levelled and checked (2026-12-29)
+
+Each piece alone lasts 27.5 s, then the chain runs on alone; all three have -16 LUFS. Under the old film the music goes down for every line so far that the voice stands about 10 dB over it between 300 and 4000 Hz. Measured: nothing of the music before the jolt or after the cut (83.95 s), no clipping, notes on the beat. Nobody has listened: whether it thrills, and whether the played samples sound real, is for the owner's ear. In the old film the cut falls right after a sentence, while the music is still held down for the voice; so it is felt less than in the pieces alone. In the new cut the music should stop before he speaks.
+
+### D529: the old film's chain is put on an even beat for the samples (2026-12-29)
+
+In the old sound track the links are heard unevenly, because time ran fast in several scenes; under music that sounds like a mistake. For the samples the links after the jolt were set 1.11 s apart (`tools/music/retape.mjs`), everything else is as before, but for the newer wording of row 9 ("Most of the walking is gone"). For the page: in rows 7 to 9 time runs at the pace of life, but the three lines are a third of a link apart only roughly (`LINE_PHASE`, an estimate), up to about 80 ms off the beat. If music is chosen, set it to exact thirds. The music is not in the page yet; the cut will change first.
+
+### D557: the tick of the chain is the motif, and what it may mean (2026-12-30)
+
+- **One even tick from the jolt to the end of row 10.** It is alone in the empty hall (row 7), carries the music (rows 8 and 9), stays alone, dry and near, when the music is cut dead (row 10), and ends with the cut to the gate or the table. `world/stage/audio/beat.ts`; replaces the thinned links of D497, which came 1.1 to 3.3 s apart.
+- **What it is:** a link of 4 inches running onto its sprocket. Chain of the assembling line 72 inches a minute (S001 p. 142, `chassis.B.chain.speed`; confidence high, but the page does not say for which month of 1914), pitch 4 inches (estimate, `facts_cars.md`): 3.33 s a line. Three lines, taken as evenly shared: a tick every 1.111 s. That they share it evenly is a choice for the ear.
+- **What it is not:** a car, a rate, a pace of work. At this tick the chain creeps 4 inches on one line. No text may set a number of cars beside it. It keeps its pace while the picture lets time run fast (both years side by side), so there it stands for nothing but the motif.
+- A test ties it to the parameter: whoever changes the chain speed changes the tick, and then the music must be made again.
+
+### D558: the music hangs on scenes, not on seconds (2026-12-30)
+
+- **Each piece is shipped as four layers** (`assets/stage/music`, 1.8 MB a piece, only the chosen one is loaded; made by `tools/music/stems.py`). The page begins the piece so many bars before its end as the cut leaves room for: the climax always falls on row 10. It answers the last word of the first scene after the jolt ("Now the car comes to him."), on the first tick or the second, so that the cut falls between a quarter and three quarters of a bar; where that would leave too little of it, it begins with the scene. A layer comes in on the first bar of each following scene; the last one comes when the last word before the cut is over, stands whole for at least one bar (without words for two), and swells by 2 dB to the cut. The lengths of the lines are read from the voice files, so another wording moves it by itself. Tested with over a thousand lengths of cut.
+- **One tempo:** a bar is two ticks. Ours and Bach have four quarters in it; Holst has three, so there the tick goes two against three. All meet on every bar line.
+- **Choice:** the constant `MUSIC` in `beat.ts` (1 ours, 2 Holst, 3 Bach, 0 none), or `&music=` in the address. The owner has not chosen; 1 stands until he does.
+- **Changed against the samples of D527:** ours has the same notes, but the layers are fixed, so the breath before the widest place is gone; a run of the timpani leads into each layer instead. The first layer already has the tune and the pulse; of Holst and Bach it is the whole recording, held on an even line and raised between 500 and 3500 Hz. Then come violins, brass, iron and an octave above; in the recordings drums, an octave below and above, iron, all added by us.
+- **It has to be noticed (2026-12-31).** The owner heard the first version in a train and noticed no music: the entry was bass at -26 LUFS, begun under a sentence, and under a voice it went through four reductions, some 26 dB in all. Now the entry stands at -18.6 LUFS with nobody speaking; the music goes past what makes the hall small under a voice and dips by itself to -34 LUFS, about 11 dB under the words, whichever layer has come in; and the hall steps back in rows 8 and 9 (floor and bed 5 to 7 dB lower).
+- **Bookend:** one bare phrase of the same tune by one instrument (ours a horn; Holst the ground as low brass alone plays it at the beginning of the recording; Bach the first bars of the piano). It follows her last word at the first table and is broken off by the cut to the factory; it comes once more over the source card, never sooner than 2.4 s after the last word, and there it ends by itself. Holst is about 8 per cent faster than played.
+
+### D559: the hall of 1913 is felt, and a pause is a room (2026-12-30)
+
+- **1913:** behind the man the blows of the simulated hall are heard, each at its moment and side. All two hundred a second together were a rushing without a single blow in it (measured), so of those that ring one is taken at a time, 0.12 to 0.52 s apart as they happen to fall, and of steps and rustle three in twenty. **1914:** the same rule, much quieter, with less talk, and the tick over it. Which ones are left out is a choice of the mix; none is invented.
+- **Under a voice** everything else goes down by 10 dB (8 before) and also makes room in the middle (8 dB at 1700 Hz). The voices themselves are as loud as they were.
+- **Rooms** (`rooms.ts`): lamp, air of the empty hall, wind and crowd at the gate, yard. Only after the last word there is nothing at all, for 2.4 s at least; then the bare phrase (D558).
+- **The rope (row 6)** has a sound made of what is there: creak, ratchet, wood, unevenly spaced. Not heard under a picture yet.
+- A scene that `story.ts` does not know sounds like the one before it, a place of its own like table or gate, so a new cut never falls silent.
+
+### D560: the thin line at 4.8 kHz is real, and it is in the voices (2026-12-30)
+
+Every one of the 15 voice files has two steady whistles while it speaks, at 4800 and 9600 Hz, 9 to 14 dB over what is beside them. The render and the film's m4a have them equally strong, and between the words they are next to nothing (30 dB down): so neither the render nor the coding makes them, they come with the files. 4800 is a fifth of the 24 kHz at which the voice model speaks, and one sentence spoken anew has them in the raw 24 kHz output of the model, before any coding of ours: they are the model's own. Two narrow filters in the way of the voice take them out (`engine.ts`), also for lines spoken later. After it both places lie about 5 dB under their neighbours; the loudness of the voice does not change.
+
+### D561: the chair is empty, and is seen to be (2026-12-31; replaces the jacket and cap of D520)
+
+- **Fault:** two of four first-time viewers took the coat and cap on the chair for a man or a sack. The coat sat on the chair as on shoulders, without lapels, its opening was a dark hollow, and the cap was above it.
+- **Now:** the left half of the chair is bare (post, two rails, the wall seen through them). The jacket hangs by its collar from the other post, as from a peg, with collar, notched lapels, buttons, pocket flaps and a lighter lining. The cap lies on the edge of the table, its peak towards the lamp. A faint edge of the window's blue falls on chair and jacket alone (light linking): a studio light, not of the room.
+- **Tried and left:** the cap on the free post: clearly a cap, but its shadow on the wall was a round head over a coat. The cap in front on the cloth: in the way of the plate. The peak towards the viewer: the cap was taken for a loaf.
+- The jacket falls by Blender's own cloth now; what is laid on it (collar, lapels) is bound to the uncut cloth and goes with it, so nothing tears. The room stays imagined (D518), all of it `estimate`.
+
+### D562: how the end shows that nobody ate (2026-12-31)
+
+No steam; the flame half as high and the light lower; the oil in the glass burnt down to the bottom of the bowl; a pale skin of fat on the gravy, the coffee dull. Nothing has been moved. No clock, no caption.
+
+
+### D563: a slow push towards the empty chair (2026-12-31; replaces the 9 cm of D519)
+
+- The opening goes 42 cm towards the chair in 13 s, after a soft start of 2 s, and goes on while the scene does. A scene of another length gives its seconds: `open("opening", seconds)`; nothing else in the story changes.
+- For this the picture has four layers instead of two: the bare room; chair, jacket and table; what stands on the table; the light on the glass chimney, added to what is behind it (as a solid shape it carried a piece of wall and window along).
+- Looked at up to 48 cm: no tear. Further the cloth in front grows soft, since one picture serves for all, and highlights still do not wander.
+
+## The fourth cut: the pressure is seen (branch stage-cut4, 2026-12-31)
+
+### D567: row 10, car after car in one locked frame while the small clock runs (replaces D543)
+
+He is seen from behind his shoulder, looking to where the cars come from; no near face. Then one frame without a cut: the eye stands over his line, against its run, so that the cars come up from the far end, past him and through under the eye, and he is seen from the side. Life for 1.7 s, then 15, 30 and 59 times life, then at a stroke life again for "slave driver", at the front wheel of the third car after the first. Fixed: window, rails, floor.
+- **Eyes:** 17 in stills, 6 in moving pieces. From the side out of the hall the cars cross the whole picture, but he turns his back and is dark against the windows; from behind over the aisle the same; from low down other men stand before him.
+- **Ways to show time, three tried.** The melting photographs of D526: cars jump and melt, at the first one the line stood empty, he fades. A long exposure (0.12 s) over running time: cars become streaks from 30 times on and he a ghost. **Taken:** every picture sharp, as he is at that second (`even`). He stays a man who bends, gets up, waits, bends; the cars glide.
+- **What it does not say:** no count, no figure, no year. He waits for more than half of every round, and that is seen. The note behind "?" says that the film hurries and not the chain. The tick keeps its own beat.
+- Her words stand above the clock, which has the corner.
+
+### D568: row 7, the men of 1914 stand at rest and the jolt starts them (replaces the empty hall of 1914 in D532)
+
+No empty hall. From an eye down his line the men and cars of 1914 stand still for 1.1 s, in silence, with "1914"; then the chain takes hold, the picture shakes once (0.3 degrees, gone in 0.3 s) and all go on. The eye goes forward the whole time, so it does not look as if the film hung. He is in the middle with his wheel, which leads to row 8. The rest is a stop of the plant's time and not a stop of the plant: nobody is given a pose or work he has not got. The note behind "?" says that no such moment is on record.
+
+### D569: row 8 from the side of the axle (replaces the half of 1914 in D542)
+
+After the near picture of his hand on the wheel the eye stands before him on the side of the car: he stands, the car closes on him, he bends, and the wheel goes onto the axle. Pace of life, eye locked, over the line itself: from beside it, tried first, the man of the other side walked through the eye for four pictures; a test now forbids that. The pair with row 3 (same height, lens and distance) is given up: the arrival was not to be seen from there. What stays of the pair: in 1913 he crosses the picture and the car stands, in 1914 he stands and the car comes.
+
+### D570: row 9, shorter, years at the figures
+
+12.6 s instead of 19.4. Up in 4.4 s, then the ride over the open lines. 168,220 and 248,307 with 1912-13 and 1913-14 under them, then "with about as many men" on the screen when it is said; $550 and $490 with August 1913 and August 1914 under "And the price kept falling." Sources and limits as in D564.
+
+### D571: row 5, the sentence to the dealers on the screen
+
+"Under no circumstances will we accept any more orders ..." large, in the italic of the letter, with "Ford to its dealers, May 1913" (S432), over the open door; the hall behind it goes soft and darker, by a filter on the canvas and only as long as the sentence stands. The dots stand for the rest of the sentence, which names the models and the time; the note gives them.
+
+### D572: the story is louder
+
+Voice, music and hall of the story go 4.6 dB up together before the limiter, whose ceiling stays; the free walk is as it was. The mix within the story does not change.
+
+### D573: row 10, who is watched, and how
+
+Seven of nine critics saw him stand idle. Measured in the model as it is (1914, plant seconds 1000 to 3000, seed 1, all 210 men; share of time at work / walking / waiting). These are facts about our model, not about 1914, and stand nowhere on the screen (D565).
+
+| who | work | walk | wait |
+|---|---|---|---|
+| drivers at the end of the lines (w82, w210) | 6 % | 57-58 % | 36-37 % |
+| carriers at the stock (w19 to w21) | 8-9 % | 53-54 % | 38 % |
+| radiator (w202, w74) | 47-52 % | 4-5 % | 44-48 % |
+| the busiest others standing at a line (w90, w26, w54, w55) | 49-52 % | 2 % | 46-49 % |
+| the man with the front wheel, our man (w66) | 21 % | 11 % | 68 % |
+| the other men with the front wheel (w130, w131, w194, w195, w67) | 23-24 % | 8-11 % | 65-68 % |
+
+Nobody is busy more than two thirds of the time, so no other man would look driven through a running clock. The man stays (rows 3, 8 and 10 show the same work), the running clock is short (5.5 s, 15, 30 and about 60 times, with two cars between), and it lands at the pace of life as he sets a wheel. Then the next five cars, none left out, only the setting of the wheel, at the pace of life, each piece shorter: 2.5, 1.9, 1.4, 1.0, 0.75 s. No clock runs there; the waiting that lies in the cuts must be named in the note behind "?". The question about the supper is asked over him at work, from the front.
+
+### D574: rows 4 and 5 are one floor; the door goes
+
+The eye of rows 4, 7, 8b and the start of 9 stands higher, through the open roof: under the ceiling the head of column A21 stood before the lines. When the men have gone the floor of lines stands bright for 6.9 s and carries the sentence about the dealers, which is spoken and no longer written. This replaces D533 (the door) and D571 (the card).
+
+### D575: row 7, the turn in one picture
+
+The floor with the lines of 1913, silent; the lines go out while 1914 comes through in the same frame (0.9 s), at rest; then near, still at rest, the chain in its trough under the front axle; the jolt starts chain and car in that picture. This replaces D568. Between the chain and the hand on the wheel about three seconds of the plant are passed over in the cut, in which he only stands.
+
+### D576: rows 1, 8b and 9
+
+Row 1 is 10.7 s; "Her husband built his cars" is said over his hands. In row 8b the hall stays brighter and both figures stand together for more than three seconds. Row 9 is 10.6 s and its first sentence begins on the last second of row 8b.
+
+### D580: the story's plant is played once, when the site is built, and read from a file (2026-12-31; replaces the playing of D522 on the visitor's machine)
+
+- **Fault (Dennis):** the story got stuck after the wheel goes on. Measured on the served build under load, twice: it stood 79 and 102 s, nearly all of it at the cut from "carry" to "walk", which passes over 384 s of the plant. The story waited for the worker (898 to 902 of 1203 s played when it began to wait). No picture was late, so `tools/stage_live.ts` said nothing.
+- **Now:** `npx tsx tools/stage_bake.ts` plays both years once, with the worker's own code, and writes the plates into `build/story/` (`core/plates.ts`): numbers in steps of 1/32768 m and rad, each as the difference to where the last two plates point, packed in pieces. The worker reads them and sends them to the page as before; nothing on the page changed. The build takes the files along. They are not in git.
+- **Read in the worker, not on the page:** unpacking takes nothing from the picture there, and `Reel`, the ways on the floor and the films stay as they are.
+- **The free walk is not prepared in the background, as first proposed.** On a busy machine the worker would not have been ready at the end either, and it would have taken time from the pictures. Instead the whole state of simulation and choreography lies in a second file, every 5 s of the story, after every cut and at the end; the worker takes the one before the moment at which the story ends or is left; the last one of each year is made ready beforehand. So whoever leaves on the way finds the plant up to 5 s of the story before what he saw, where it used to be up to 32 s after it.
+- **When a file is not used:** the code of the worker is not the one it was played with (`tools/stage_source.ts`; the build and the dev server look), or the takes of the scenes are others (`keyOf`; the page looks), or it is not there. Then the worker plays as before, so a changed scene is seen at once. The build says so in one line. `?plates=0` has the workers play.
+- **The tool:** `stage_live.ts --story` is red when the story's own clock stands for more than 0.5 s, or when the whole story takes more than 1.5 s longer than its scenes.
+
+### D590: his day is the evening shift, 3:30 to 11:40 (2026-12-31)
+
+Rows 10 to 12 of script 6. Both shifts are sourced (S001 p. 60, 9 March 1914; `docs/research/chassis_open.md`). The hall's long windows look east: the sun leaves them before 11, so the day shift ends at 3:00 in flat daylight. The evening shift goes from daylight over dusk (sunset 6:03 by the clock, Central time then kept in Detroit) to lamplight, and home at midnight a cold plate is plain. Not stated anywhere: that the chassis lines ran both shifts in April, and a supper pause; the note behind "?" says both. Order now: figures, gate, his face with the question, the day, the plate.
+
+### D591: the hour of the light
+
+Light adds up, so two more bakes are enough for any hour: the sky with the sun in the west, and the hanging lamps (`bake.py`, steps `*_eve`, `*_lamp`; `bake_pack.py --evening`). `hall/hours.ts` weighs them by the height of the sun; men, cars, haze, street and sky follow. Estimates: brightness of the sky by sun height, its colour, lamps lit at 5:57, 325 lm each below the shade, shown six times brighter than that, their colour as a half adapted eye sees it, and the exposure by the hour (2.2 times down to 0.8). The morning light of all other scenes is unchanged.
+
+### D592: one frame, fourteen real moments, one clock
+
+`DAY` in `scenes.ts`: thirteen front wheels and one wait, taken from the simulation at plant times spread over the whole shift (seed 1; he fits 245 front wheels in it, always within 10 cm of the same place). Inside each picture time runs as in life; the clock and the light run through all of them without a stop and are right at the moment that counts. Pictures get shorter from 4.5 to 0.4 s; from the seventh on they show only the lift, or he would seem to crouch at one wheel all night; the last one is 1.9 s and is cut on the wheel. The wait lies at dusk, as the lamps are lit: he waits two thirds of the time (D565), and it is the one picture in which nothing hurries. The clock is a real one here, larger, without figures. Replaces the running cars and the five wheels (D567, D573).
+
+### D593: hours that nobody sees leave no ways
+
+Between two pictures of the day up to an hour and a half of the plant is played in steps of 2 s and not sent to the page (`Takes.seen` = 2); no way on the floor is drawn after it.
+
+### D594: the sound of the day
+
+The music ends with the figures, at the gate. The tick comes back with his face on the same grid and gets nearer through the shift while the hall goes down; his hands and the wheel lead. The plate is silent of both. Each short picture opens with the sound of a wheel taken up, set by the cut.
+
+### D595: lamplight for the night of his day (2026-12-31)
+
+The night was a flat brown: probes 1 m apart cannot hold the light under a lamp. Now what comes straight from the lamps is reckoned for every point (`hall/lamps.ts`, `underLamps`): all lamps of the layout and no others, dome over bulb, their gleam on metal and tyres, their reflection in the black panes, and shadows from the near shadow map, which looks straight down once no sun is needed (within 3.7 m of the window row's lamps). The baked lamp layer stays as what the room sends back, at 0.34 of its strength. No new file, nothing baked again.
+Choices of the picture, not facts: on the floor the lamps count 0.45 and with a harder edge, so that it falls into dark and the men stand out (lamps 10 ft apart give no true pools on a floor 11 ft below); lamplight a little redder; dark places are not helped by the eye; how far the picture is opened by the hour.
+Three of the fourteen moments moved, because the light hardly changes from 3:30 to 5:30: now 5:37, 5:54 and 6:15 for 4:57, 5:35 and 6:38. The light by the hour is unchanged. "Slave driver": there within 0.12 s, near white, on a darker ground. Words now also wait when the story waits for the plant: on a busy machine without plates they had gone before their picture came.
+
+### D600: light instead of see-through men (2026-12-31)
+
+A scene can now say how bright its picture is (`light`, scene.ts; `uLight`): the hall gets darker or brighter, the lines on the floor do not. It replaces the dissolve from 1913 to 1914, in which men and cars were seen through one another. Where fast time ends within a scene, the last photograph melts into the living men.
+
+### D601: row 4, the lines grow while the men still walk
+
+The empty floor with its lines stood for 7 s under the words about the dealers. Now minutes pass, the lines of all men come, time runs as in life again and the men walk among the lines for about 2 s; then they go and the finished floor stands alone for less than 1 s. The scene `enough` is gone.
+
+### D602: row 5, the door comes back (replaces D574 and D571 in this)
+
+The scene of commit 6b44bbc1 without its quote card, 7.7 s at the pace of life: one finished chassis goes out while we look. Seen from here the next car in the yard stands behind the one that goes out for 3 s; `solid.test.ts` counts that (801 against 200) and is red for it. A carried wheel also goes 11 cm into a man for 0.2 s, 4.5 s into the scene: a cut that leaves it out would leave out the car coming to the door, too. Looked at picture by picture it is a car behind a car; an earlier moment of the plant let the car leave at once and had its own faults. The refusal is spoken only: "And still there were more buyers than cars. In May 1913 Ford told its dealers: no more orders."
+
+### D603: row 7, the turn (replaces D575)
+
+The light goes out over the rope. The lines of 1913 stand once more, go out, the bare floor stands for a breath, and its light goes, too. The light comes up over 1914 from the same eye, at rest, about 2 s to look at. Nobody is seen through anybody.
+
+### D604: row 7, the chain near, and never faster than it is
+
+At the jolt the chain used to start faster than its pace. No longer: from rest to the pace of life at a stroke. The eye is 0.5 m from the chain, at a dog that pushes an axle; a bolt of the wooden trough and a bracket stand still in the picture and links pass them. About 100 eyes were compared; farther ones showed no movement at the true pace.
+
+### D605: rows 8b and 9, brighter, and the cause of the pop
+
+- **Cause of the pop at 76.3 s of the fifth cut:** `both` empties the hall for the whole scene (`fill` never comes) and `wide` does not, in the same picture: on its first frame all men and cars were there at once. Now the split picture ends with a hard cut to another eye that is already flying.
+- The split picture is brighter, and the half of 1914 is 1.2 times brighter than it is, as its oily floor swallowed the lines. "Work per chassis, all men added together" stands under each figure.
+- The flight is 10.6 s (the two prices stand readable together for 2.5 s) and brighter; its figures stand one above the other over the dark aisle on the left, each with its year.
+- **Dropped: one man's way in place of all.** In the simulation w38 walks 100 m in 1913 and w66 20 m in 1914 in the same time, but his way of 1913 is one straight line down the aisle and that of 1914 a small knot: it reads as the opposite.
+
+### D610: every cut is a cut, also in what the renderer carries over (2027-01-01, seventh cut)
+
+Cause of the see-through men in the day of the sixth cut: eight of its jumps were dissolves of 0.16 to 0.4 s, in which two moments of the plant lay over one another. Besides, every "hard cut" (0.02 or 0.08 s) still passed through one mixed picture, and the far shadow map was drawn anew only every ninth picture, so the shadows of the moment before stood on. Now a change at or below the length of a cut shows either the old or the new picture, never a mixture; after an aside nothing old is mixed in; the shadow maps are drawn anew on the first picture after a cut. Test: "a cut is a cut (D610)".
+
+### D611: row 7, the turn without the dark (replaces D603)
+
+The rope cuts to the bright floor with the lines of 1913 (1.5 s); in the same view, from one picture to the next, they are 1914 at rest (1.6 s). No black, nobody half there. From the rope to the jolt 3.8 s.
+
+### D612: row 7 and 8, the chain pushes a car; the hand is short (replaces the eye of D604)
+
+The eye stands behind a car: its rear axle, both hind wheels and the dog of the chain that pushes the axle, 3.5 s at the true pace. Nine eyes were compared as stills. The still hand lasts 2 s before the axle is at the wheel.
+
+### D613: row 11, the day begins with time running openly (replaces D592 in part)
+
+One take of about 6.4 s from the locked eye: some four minutes of the plant, up to 60 times as fast, nothing left out; whole cars go by him. Then twelve picked moments, shorter towards the end, each at the pace of life and joined by clean cuts; all but the wait at dusk are wheels being set on. Whole day about 20 s. The clock: in the run it shows the hour of the plant; over the moments the short hand goes on in one even sweep, the long hand fades when hours pass too fast to read it, and the part of the shift that is gone is filled in.
+
+### D614: row 10, his face is the tired one of the third cut, nearer
+
+Compared as stills in the evening light: the face of the third cut from several distances, from the side and from behind. From the side he is a dark shape before the windows, from behind a shirt. The third cut's eye reads as tired at once.
+
+### D615: words of the door and the gate, and their time
+
+Door: "They could not build them fast enough. In May 1913 Ford told its dealers: no more orders.", timed so that the last words fall as the car goes out. Gate: "On the fifth of January 1914, Ford announced five dollars a day, more than double the lowest pay. The next morning, ten thousand men stood at the gate."; the gate is longer and draws back later for it.
+
+### D616: the night is brighter
+
+The lamps and the light thrown back by floor and walls are raised after dusk, so that he, the wheel and the car coming can be seen on a laptop. Mean brightness of the last third about a quarter to a half above the sixth cut; windows stay black. How bright it was is an estimate, as before.
+
+In the whole seventh cut `solid.test.ts` stays red: the four places known before (the cars at the door, two men and a wheel in the carrying, a wheel at the door) and one new by the eye of D612: two cars of the line behind one another 24 m away (212, limit 200), not a collision.

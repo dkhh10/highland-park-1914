@@ -7,17 +7,21 @@
 //   all sends    > the hall's impulse response > master limiter > out
 
 import type { Year } from "../contract";
-import { LINES, ROOM, db, direct, directCutoff, firstReflections, heard, scattered } from "./acoustics";
+import { LINES, ROOM, db, directCutoff, firstReflections, focus, gains, heard } from "./acoustics";
+export { focus, gains };
+/** The story's bed: the shop next door and the murmur of the men, each twice, left and right, beside a hall's length of echo; level and corner (Hz) are choices of the mix. */
+const BED = 0.13, BED_LOW = 2200, BED_HIGH = 170, BED_OF: [LoopId, number, number, number][] = [["shop", 1, -0.55, 0], ["shop", 0.96, 0.55, 0.43], ["murmurB", 0.94, -0.35, 0.2], ["murmurC", 0.9, 0.35, 0.6]];
 import type { Bank, Piece } from "./bank";
 import workletText from "./field.worklet.js?raw";
 import { KeptPlaces, LIMITS, RateCap, VoicePool } from "./limiter";
+import { Rooms } from "./rooms";
 import type { Ear, ScoreOut, Sound, Steady, SteadyKind } from "./score";
 import { LOOP_LEVEL, SHOTS, type LoopId, type ShotId } from "./sounds";
 
+const CLEAR = -8;
+const WHISTLES = [4800, 9600];
 /** Seconds between deciding and hearing a blow: room for one late frame. */
 const AHEAD = 0.05;
-/** Level at the ear (dB) that plays at -12 dBFS in the loudest 10 ms, and how much of the real dynamic range is kept (estimates). */
-const REF = 82.5, RANGE = 0.86;
 /**
  * The ear settles into a noise level within seconds: two fifths of the difference to EVEN dB is taken back,
  * slowly and by one law for both years, so a quieter year stays quieter but its small sounds come up.
@@ -28,34 +32,14 @@ export interface EngineStats { shots: Partial<Record<ShotId, number[]>>; hrtf: n
 
 interface Slot { input: GainNode; low: BiquadFilterNode; dry: GainNode; pan: PannerNode; up: DelayNode; upGain: GainNode; side: DelayNode; sideGain: GainNode; sidePan: StereoPannerNode; send: GainNode; playing: { src: AudioBufferSourceNode; env: GainNode; until: number } | null }
 
-/**
- * Part of the scattered energy that comes back from floor and slab close by within some 20 ms: the
- * ear hears it as part of the source, at its place. The rest is the hall (estimate).
- */
-const FUSED = 0.5;
-/**
- * Attention. In the hall two ears and a turn of the head pick one man out of the din; a recording gives
- * less to go by. So the ten nearest men at work keep their level (ScoreOut.reach is how far that goes),
- * and what is further steps back, by up to FOCUS_DB at FOCUS_FAR times that distance.
- * A choice of the mix, not physics (docs/showpiece/facts_audio.md section 6).
- */
-const FOCUS_FAR = 1.4, FOCUS_DB = 18;
-export const focus = (r: number, reach: number): number => { const u = Math.max(0, Math.min(1, (r / reach - 1) / (FOCUS_FAR - 1))); return -FOCUS_DB * u * u * (3 - 2 * u); };
 /** Corner below which distant feet, wheels and talk are left out, so that the bed has no floor of rumble (Hz). */
 const lowCut = (r: number): number => 60 + 240 * Math.min(1, r / 14);
 /** What a blow of the bed loses to its slow attack and dull tone, given back (measured, 1x against 60x). */
 const SOFT_DB = 5;
-/** The hall is heard but does not fill the gaps between blows: share of its level kept (mix, as above). */
-const HALL = 0.5;
 /** Seconds after the turn at which the picture's new plant has reached places so far off (m); core/change.ts and reveal(), held together by a test. */
 /** The ride: when after the slack has run out, how far up the line, how loud (dB) and how deep each of the three chains takes hold (estimates). */
 const TAKES = [[-0.05, 2.5, 5, 0.86], [0.2, 9, 0, 0.95], [0.42, 18, -3, 1]] as const;
 export const WAVE = { away: [2, 14, 34], full: [0.38, 0.85, 1.27], short: [0.3, 0.51, 0.71], skipped: [0.06, 0.14, 0.22] } as const;
-/** A gain and distance law shared by everything that sounds. */
-export function gains(level: number, r: number, reach: number): { dry: number; wet: number; ear: number } {
-  const ear = heard(level, r) + focus(r, reach), all = scattered(r), d = direct(r) + FUSED * all, s = (1 - FUSED) * all, a = 10 ** (((ear - REF) * RANGE - 12) / 20);
-  return { dry: a * Math.sqrt(d / (d + s)), wet: a * Math.sqrt(s / (d + s)) * 0.707 * HALL, ear };
-}
 /** The way in from the street: through the wall of glass, or round through door D, whichever is louder. */
 export function fromOutside(x: number, z: number, ear: Ear): { x: number; z: number; r: number; loss: number; low: number } {
   const D = ROOM.door, wall = Math.hypot(x - ear.x, z - ear.z), door = Math.hypot(x - D.x, z - D.z) + Math.hypot(D.x - ear.x, D.z - ear.z);
@@ -102,13 +86,16 @@ const KINDS: Record<Exclude<SteadyKind, "water">, { slots: LoopId[][]; rest: Loo
   murmur: { slots: [["murmurA"], ["murmurB"], ["murmurC"]], rest: ["murmurB", "murmurC"], hold: 6 },
 };
 
+/** The story as a whole, voice, music and hall alike: to about -16 LUFS, the limiter holds the peaks (D572). */
+const LOUD = 10 ** (4.6 / 20);
+
 export class Engine {
   readonly stats: EngineStats = { shots: {}, hrtf: 0, pan: 0, field: 0, drop: 0 };
   readonly out: GainNode;
   readonly field: AudioWorkletNode;
   private readonly world: GainNode; // everything that stands still when the plant's clock does
   private readonly dry: GainNode; private readonly wet: GainNode; // the hands of the shown year
-  private readonly hall: ConvolverNode;
+  readonly hall: ConvolverNode;
   private readonly hrtf: Slot[] = []; private readonly pans: Slot[] = [];
   private readonly pool = new VoicePool(LIMITS);
   private readonly cap = new RateCap(260, 90);
@@ -127,6 +114,15 @@ export class Engine {
   private noise = 10 ** (EVEN / 10);
   private noiseAt = -1;
   private readonly ear: GainNode;
+  /** Everything but the narrator goes through the one, he through the other (audio/voice.ts). */
+  readonly duck: GainNode; readonly speech: GainNode; /** The music goes past what makes the hall small under a voice: it makes room by itself (beat.ts). */ readonly music: GainNode; private readonly room: BiquadFilterNode; private spoke = false;
+  /** While somebody speaks everything else also makes room in the middle, where words live: so the hall may be felt and every word stays clear (D559). */
+  speaks(on: boolean, now = this.ctx.currentTime): void { if (on !== this.spoke) { this.spoke = on; this.room.gain.setTargetAtTime(on ? CLEAR : 0, now, on ? 0.07 : 0.3); } }
+  private readonly bed: GainNode; private readonly talk: GainNode; private bedOn = false; private rooms: Rooms | null = null;
+  /** The story directs the sound: neither a cut nor a change of year shuts the hall. */
+  /** The whole mix before the limiter: a film is told louder than a hall is walked through (D572). */
+  private readonly loud: GainNode;
+  private get directed(): boolean { return this.bedOn; }
   private pose: Pose = { x: 0, y: 1.6, z: 0, fx: 0, fy: 0, fz: -1 };
 
   static async create(ctx: BaseAudioContext, bank: Bank, calm = false): Promise<Engine> {
@@ -135,15 +131,18 @@ export class Engine {
     return new Engine(ctx, bank, calm);
   }
 
-  private constructor(readonly ctx: BaseAudioContext, private readonly bank: Bank, private readonly calm: boolean) {
+  private constructor(readonly ctx: BaseAudioContext, readonly bank: Bank, private readonly calm: boolean) {
     this.out = new GainNode(ctx, { gain: 1 });
     this.world = new GainNode(ctx, { gain: 1 });
     // a slab and panes give way at low frequencies: the hall does not carry rumble (estimate)
     const lean = new BiquadFilterNode(ctx, { type: "highpass", frequency: 130, Q: 0.6 });
     const cut = new BiquadFilterNode(ctx, { type: "highpass", frequency: 32, Q: 0.6 });
     const master = new AudioWorkletNode(ctx, "hp-master", { numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [2], channelCount: 2, channelCountMode: "explicit", processorOptions: { ceiling: calm ? 0.5 : 0.82 } });
-    this.ear = new GainNode(ctx, { gain: 1 });
-    this.world.connect(cut).connect(this.ear).connect(master).connect(this.out).connect(ctx.destination);
+    this.ear = new GainNode(ctx, { gain: 1 }); this.loud = new GainNode(ctx, { gain: 1 }); this.loud.connect(master);
+    this.duck = new GainNode(ctx, { gain: 1 }); this.speech = new GainNode(ctx, { gain: 1 }); this.music = new GainNode(ctx, { gain: 1 }); this.music.connect(this.loud); this.room = new BiquadFilterNode(ctx, { type: "peaking", frequency: 1700, Q: 0.5, gain: 0 });
+    // every line of the voices carries two steady whistles of the voice model, at a fifth and two fifths of its rate of 24 kHz, 10 to 14 dB over what is beside them (D560)
+    WHISTLES.reduce<AudioNode>((a, frequency) => a.connect(new BiquadFilterNode(ctx, { type: "notch", frequency, Q: frequency / 70 })), this.speech).connect(this.loud);
+    this.world.connect(cut).connect(this.ear).connect(this.duck).connect(this.room).connect(this.loud); master.connect(this.out).connect(ctx.destination);
     const ir = bank.hall, buf = new AudioBuffer({ length: ir[0].length, numberOfChannels: 2, sampleRate: ctx.sampleRate });
     buf.copyToChannel(ir[0] as Float32Array<ArrayBuffer>, 0); buf.copyToChannel(ir[1] as Float32Array<ArrayBuffer>, 1);
     const hall = this.hall = new ConvolverNode(ctx, { buffer: buf, disableNormalization: true });
@@ -167,6 +166,9 @@ export class Engine {
     this.hum = new Loop(ctx, bank, ["hum"], this.world, hall);
     this.shop = new Loop(ctx, bank, ["shop"], this.world, hall);
     this.street = new Loop(ctx, bank, ["street"], this.world, hall);
+    this.bed = new GainNode(ctx, { gain: 0 }); this.talk = new GainNode(ctx, { gain: 1 });
+    const dull = new BiquadFilterNode(ctx, { type: "lowpass", frequency: BED_LOW, Q: 0.5 }), thin = new BiquadFilterNode(ctx, { type: "highpass", frequency: BED_HIGH, Q: 0.6 }); dull.connect(thin).connect(this.bed); this.talk.connect(dull); this.bed.connect(this.world); const far = new GainNode(ctx, { gain: 0.35 }); this.bed.connect(far).connect(hall);
+    for (const [id, rate, side, begin] of BED_OF) { const p = bank.loops[id], src = new AudioBufferSourceNode(ctx, { buffer: bank.buffer, loop: true, loopStart: p.at, loopEnd: p.at + p.len, playbackRate: rate }), g = new GainNode(ctx, { gain: id === "shop" ? 1 : 0.6 }), pan = new StereoPannerNode(ctx, { pan: side }); src.connect(g).connect(pan).connect(id === "shop" ? dull : this.talk); src.start(0, p.at + p.len * begin); }
     this.hum.src[0].playbackRate.value = 0.3;
     this.hum.jump(0, (LINES.x[0] + LINES.x[2]) / 2, 2.2, LINES.driveZ);
   }
@@ -220,11 +222,17 @@ export class Engine {
       this.reopen = 0;
     }
     this.reach = s.reach;
-    this.change(s, now);
+    this.told(s, now); if (s.mixed) { this.turned = null; this.quietUntil = 0; } else this.change(s, now);
     if (now >= this.quietUntil) this.blows(s, now);
-    if (this.tick++ % 3 === 0) { this.steady(s, now); this.settle(now, s.pace); }
+    if (this.tick++ % 3 === 0) { this.steady(s, now); if (!s.mixed) this.settle(now, s.pace); }
   }
 
+  private told(s: ScoreOut, now: number): void {
+    if (s.mixed) { (this.rooms ??= new Rooms(this.ctx, this.bank, this.world)).frame(s.mixed.rooms ?? {}, now); this.talk.gain.setTargetAtTime(10 ** ((s.mixed.talk ?? 0) / 20), now, 0.12); this.bed.gain.setTargetAtTime(BED * 10 ** (s.mixed.bed / 20), now, this.bedOn ? 0.12 : 0.6); if (!this.bedOn) this.ear.gain.setTargetAtTime(1, now, 0.3); }
+    else if (this.bedOn) { this.bed.gain.setTargetAtTime(0, now, 0.5); this.rooms?.frame({}, now, 0.5); this.noiseAt = -1; }
+    if (this.bedOn !== !!s.mixed) this.loud.gain.setTargetAtTime(s.mixed ? LOUD : 1, now, s.mixed ? 0.02 : 0.5);
+    this.bedOn = !!s.mixed;
+  }
   /** Energy a second of the blows at a pace the ear can follow, and lately. */
   private usual = 0;
   private lately = 0;
@@ -363,6 +371,7 @@ export class Engine {
     this.water.set(now, (near?.dry ?? 0) * n, (near?.wet ?? 0) * n, near?.low ?? 6000, 0.12);
     this.fixed(this.hum, LOOP_LEVEL.hum + db(Math.max(1e-6, s.chains)), Math.abs(p.z - LINES.driveZ) + 1.5, 2500, now, s.chains > 0 ? 0.35 : 0.2);
     this.hum.src[0].playbackRate.setTargetAtTime(0.3 + 0.7 * Math.min(1, 3 * s.chains), now, 0.22); // the drive runs down and up with the clock
+    if (s.mixed) { this.shop.set(now, 0, 0, 420, 0.3); this.street.set(now, 0, 0, 420, 0.3); return; }
     this.shop.place(now, ROOM.westX - 0.5, 1.8, p.z);
     this.fixed(this.shop, LOOP_LEVEL.shop - 12, Math.max(2, p.x - ROOM.westX) + 3, 420, now, 0.3);
     const st = fromOutside(ROOM.eastX + 7, p.z, p);
@@ -397,6 +406,7 @@ export class Engine {
    * and the hall rings out. The clanks follow with the first frame of the new year, which shows which it is.
    */
   turn(year: Year, now = this.ctx.currentTime): void {
+    if (this.directed) { this.due.clear(); return; }
     this.silence(now);
     this.due.clear();
     this.quietUntil = now + 0.42;

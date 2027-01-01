@@ -23,6 +23,9 @@ export function clockAt(y: Year, t: number): number {
   return v + ((w - v) * Math.max(0, t - a)) / (b - a);
 }
 
+export interface Pane { move: { value: THREE.Vector2 }; from: { value: THREE.Vector2 }; to: { value: THREE.Vector2 }; till: { value: number }; /** Its depth is that of the kept picture. */ kept: { value: number } }
+const pane = (): Pane => ({ move: uniform(new THREE.Vector2()), from: uniform(new THREE.Vector2(-1, -1)), to: uniform(new THREE.Vector2(2, 2)), till: uniform(1e9), kept: uniform(0) } as never);
+
 export const overlay = {
   scene: new THREE.Scene(),
   /** Wanted by the visitor. */
@@ -41,6 +44,8 @@ export const overlay = {
   uShown: uniform(0),
   /** How far the hall goes dim for them; as much as they are shown, unless the story says otherwise. */
   uDusk: uniform(0) as { value: number },
+  /** The story: so bright is the whole picture (1: as the eye has it), the lines excepted: they are light themselves (scene.ts, `light`). */
+  uLight: uniform(1) as { value: number },
   /** The story: where the visitor himself walks, for his own line; null: he draws none. */
   you: null as { x: number; z: number } | null,
   /** Draw everything once, whether there is anything to see or not: before the visitor walks in, so that nothing is built when the first line appears. */
@@ -48,11 +53,17 @@ export const overlay = {
   /** What is shown of the one, of his gang, of all others. */
   uPart: [uniform(1), uniform(0), uniform(0)] as { value: number }[],
   /** The story (story/): no lines of cars; the lines of this year stay as they are while the other one is shown; how much paler, and so brighter, than the others the line of the one is. */
-  cars: true, /** Only the men who build the cars: not the crew that only brings stock, which 1914 does not have in the simulation (D368). */ builders: false, kept: null as Year | null, /** The lines of the other year over those of this one, 0..1. */ back: 0, uOne: uniform(0) as { value: number }, /** So many times as wide are all lines. */ uBold: uniform(1) as { value: number },
+  cars: true, /** Only the men who build the cars: not the crew that only brings stock, which 1914 does not have in the simulation (D368). */ builders: false, kept: null as Year | null, uOne: uniform(0) as { value: number }, /** So many times as wide are all lines. */ uBold: uniform(1) as { value: number },
   /** Depth of the scene, render size, for hiding lines behind things; null when there is no pipeline (WebGL2). */
   depth: null as any,
   uDepthSize: uniform(new THREE.Vector2(1, 1)),
   uOut: uniform(new THREE.Vector2(1, 1)),
+  /** Seconds since the first line of each year up to which its lines are shown, whatever the plant does meanwhile; null: as they are walked, with whoever walks them. */
+  till: null as number | null,
+  /** Two years side by side (pipeline.ts, `pair`): how far the picture of each year is moved, and the part of the window it has (shares of the window, from its upper left corner). */
+  panes: { "1913": pane(), "1914": pane() } as Record<Year, Pane>, paired: false,
+  /** The kept picture of the floor of 1913: light, and in the fourth number how far away it is (m); how much more the window shows now than then, across and down; its size. */
+  still: null as any, uStill: uniform(new THREE.Vector2(1, 1)), uStillSize: uniform(new THREE.Vector2(1, 1)),
   begin(focus: Focus | null): void { this.on = true; this.runs++; this.focus = focus; this.t = this.drawn = 0; this.uPart[1].value = this.uPart[2].value = focus ? 0 : 1; },
   /** The visitor has touched the clock: show everything, and leave the clock to him. */
   skip(): void { this.t = 1e6; },
