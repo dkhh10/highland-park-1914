@@ -11685,4 +11685,22 @@ Door: "They could not build them fast enough. In May 1913 Ford told its dealers:
 
 The lamps and the light thrown back by floor and walls are raised after dusk, so that he, the wheel and the car coming can be seen on a laptop. Mean brightness of the last third about a quarter to a half above the sixth cut; windows stay black. How bright it was is an estimate, as before.
 
+### D620: row 11, his day is a stream of photographs at one place of the line after the other (2027-01-01, eighth cut; replaces D592, D613)
+
+Cause of F242, confirmed: the twelve picked moments were chosen as wheels being set on, so all of them were the same four seconds of a round of 125 s; the car in them stood at the same place each time, and no car could pass.
+
+- **The line is a clock.** In the simulation the chain of 1914 never stops in the shift (117,772 states looked at, every 0.25 s) and brings the next car to the same place every 125.0 s (3.81 m at 6 ft a minute). So photographs can be taken one or more cars apart, each with the line a little further on, and cars go by evenly while the hours leap.
+- **Now:** 0.9 s at the pace of life; 166 photographs, ten in a second, through six rounds of the line; 1.9 s at the pace of life, a wheel at 11:39. Whole day 19.4 s. The first 30 photographs (two minutes of the plant) leave no car out. Nothing is melted or interpolated; each photograph is the plant at that second, and the clock and light are right for it.
+- **Which cars** (`tools/stage_stream.ts` into `story/stream.json`): of the up to seven rounds near the even sweep of the clock, the way through all photographs in which the men jump least, he first, the near before the far; nobody close before the eye if it can be helped. What he does in a photograph plays no part: he waits in 62 % of them (D573: 68 % of his time).
+- **Those who wait** do so on a clock of their own: in which way a man waits is an estimate of ours (D253), and by the plant's clock he would stand otherwise in every photograph.
+
+### D621: each photograph is drawn anew, and everybody stands settled in it
+
+Carrying the picture over (as for running time) left grey traces of the men on the floor; forgetting it at each photograph costs some grain in one picture of thirty a second. Every man is set into his pose as if he had been there for 2.5 s. This also ends the wheels without a man of the seventh cut (106 and 108 s): there, at 60 times life, the wheel was placed where it is at that second, but his pose was led over from the one before at the speed of the picture, so that he came too late. That he goes from wheel to wheel within one photograph is true of the plant: three metres in 1.5 to 4 s.
+
+### D622: the sound of the stream
+
+The tick and the hall as in D594. Twice for every car, when the line stands where he sets a wheel on its axle, that wheel is heard.
+
+
 In the whole seventh cut `solid.test.ts` stays red: the four places known before (the cars at the door, two men and a wheel in the carrying, a wheel at the door) and one new by the eye of D612: two cars of the line behind one another 24 m away (212, limit 200), not a collision.

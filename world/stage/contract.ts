@@ -147,6 +147,10 @@ export interface StageFrame {
   bare?: true;
   /** The guided story runs: which scene, how many seconds into it, how fast the plant's clock goes there, and who its man is. For the sound only (audio/story.ts). */
   told?: { scene: string; s: number; rate: number; hero: string; /** What his hands do with the wheel (Handling.phase). */ hand?: string };
+  /** The first picture of another photograph of the plant: nobody comes from where he was before (story.ts, D620). */
+  anew?: boolean;
+  /** The clock of those who wait (ms), where it is another than the plant's (story.ts, D620). */
+  idle?: number;
   /** Cars finished since the visitor started watching this year. */
   finished: number;
 }

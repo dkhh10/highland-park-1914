@@ -20,7 +20,7 @@ export interface Scene {
   /** Length (s). */
   seconds: number;
   /** From which second of the plant on (after its opening state; without: from where the scene before has left it, so that nothing is left out), and how fast. `lead`: how the choreography gets there (simhost.ts, seek). */
-  plant: { from?: number; pace: readonly Pace[]; lead?: [secs: number, step: number] };
+  plant: { from?: number; pace: readonly Pace[]; lead?: [secs: number, step: number]; /** Instead of a pace: single photographs of the plant, each for `each` seconds, at these seconds of it (D620). Whoever is in one stands as he does at that second. */ shots?: { each: number; at: readonly number[] } };
   /** The way of the eye; or a function of the picture, to go along with somebody; or null: the visitor walks, from where he is, by himself or led along with the hero (walk.ts). He may always turn his head. Left out: `room`. */
   camera?: readonly Mark[] | ((s: number, f: StageFrame) => { at: Pose; fov: number }) | null;
   /** Another eye for the first `secs` seconds, locked; then a hard cut to `camera`, at the same moment: the plant goes on without a gap (D548). */
@@ -80,6 +80,14 @@ export class Clock {
     const [a, r] = K[i], n = K[i + 1], t = Math.max(0, s - a); if (!n) return { plant: this.at0[i] + r * t, rate: r };
     const now = r + ((n[1] - r) * t) / (n[0] - a); return { plant: this.at0[i] + (t * (r + now)) / 2, rate: now };
   }
+}
+
+/** The clock of single photographs: it stands while one is shown. Its pace is the mean of the scene. */
+export class Shots extends Clock {
+  constructor(readonly each: number, readonly shots: readonly number[]) { super(shots[0], [[0, 0]]); }
+  /** Number of the photograph that is shown at second s. */
+  no(s: number): number { return Math.max(0, Math.min(this.shots.length - 1, Math.floor(s / this.each + 1e-6))); }
+  override at(s: number): { plant: number; rate: number } { const A = this.shots; return { plant: A[this.no(s)], rate: (A[A.length - 1] - A[0]) / (A.length * this.each) }; }
 }
 
 /** Values at `s` between marks, without a jump in speed and never past a mark (Fritsch and Carlson). */

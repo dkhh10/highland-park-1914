@@ -55,7 +55,7 @@ export function bake(year: Year, scenes = SCENES, every = EVERY, piece = PIECE):
   };
   const take = (k: number, p: Plate): void => { writing.add(k, p); kept.push({ k, p }); count++; if (p.way) ways++; if (kept.length >= piece) close(); };
   // a state at the beginning, after every cut, every few seconds, and at the end
-  let told = -Infinity, hid = true; const stand = (k: number): void => { if (o.seen[k] === 1 && (hid || o.told[k] >= told + every || k === o.t.length - 1)) { const s = host.stand(reel); states.push({ told: o.told[k], t: s.t, viewT: s.viewT }); texts.push(flat({ state: s.state, snapshot: s.snapshot }, pool)); told = o.told[k]; } hid = o.seen[k] !== 1 && k > 0 && o.t[k] - o.t[k - 1] > 400; };
+  let told = -Infinity, hid = true; const stand = (k: number): void => { if (o.seen[k] === 1 && (hid && o.told[k] > told + 1 /* not for each photograph of his day (D620) */ || o.told[k] >= told + every || k === o.t.length - 1)) { const s = host.stand(reel); states.push({ told: o.told[k], t: s.t, viewT: s.viewT }); texts.push(flat({ state: s.state, snapshot: s.snapshot }, pool)); told = o.told[k]; } hid = o.seen[k] !== 1 && k > 0 && o.t[k] - o.t[k - 1] > 400; };
   { const at = new Map(Array.from(o.t, (t, k) => [t, k])); for (const p of first) take(at.get(p.t)!, p); } stand(reel.k - 1);
   while (reel.k < o.t.length) { const k = reel.k, p = structuredClone(reel.next()); if (p) take(k, p); stand(k); } close();
   const S = [pool.text, ...texts].map((t) => new Uint8Array(gzipSync(t, { level: 9 }))), a = bind({ version: VERSION, year, key, how, pieces: pieces.map((p) => p.length) }, pieces), b = bind<States>({ version: VERSION, year, key, how, pieces: S.map((p) => p.length), states }, S);

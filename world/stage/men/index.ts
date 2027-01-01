@@ -108,13 +108,13 @@ export function createModule(load: (c: StageContext) => Promise<Crowd> = (c) => 
     },
     setYear() { men.clear(); waits.clear(); ctx.scene.traverse((o) => { if ((o as any).isHallAmbientLight) crowd.room = (o as any).hall; }); },
     update(f: StageFrame) {
-      drawn = casters = 0; if (isCut(clock, f)) { men.clear(); waits.clear(); } clock = f.t; if (!f.paused) wall += f.dt; const cam = ctx.camera, e = cam.position, dt = f.paused ? 0 : f.dt;
+      drawn = casters = 0; if (f.anew || isCut(clock, f)) { men.clear(); if (f.idle === undefined) waits.clear(); } clock = f.t; if (!f.paused) wall += f.dt; const cam = ctx.camera, e = cam.position, dt = f.paused ? 0 : f.dt;
       cam.updateMatrixWorld(); fr.setFromProjectionMatrix(pv.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse), cam.coordinateSystem); crowd.begin(); const now = crowd.frame;
       const man = (p: ManPose): Man => {
         let m = men.get(p.id); if (m) return m;
         const n = numberOf(p.id), cast = castOf(n, wardrobe, f.year); men.set(p.id, (m = { n, cast, at: { x: 0, y: 0, z: 0, heading: 0, scale: cast.scale, lx: 0, lz: 0, own: cast.own, wide: cast.wide }, ch: change(), spot: null, gait: { clip: "", phase: 0, x: p.x, z: p.z }, st: stance(), side: { across: 0, on: false }, shuffle: { on: false, x: 0, z: 0 }, show: settle(), slot: -1, frame: -9, wait: 0, plays: [], aim: { L: null, R: null }, held: 0, feet: feet(), legs: strideOf(), low: 0, rest: { x: 0, z: 0 }, bow: 0, way: "wait_shift", gaze: gaze() })); return m;
       };
-      waits.plan(f, (id) => { const c = castOf(numberOf(id), wardrobe, f.year); return { broad: c.scale * c.wide, tall: c.scale, apron: !!wardrobe.outfits[c.outfit].apron }; });
+      waits.plan(f.idle === undefined ? f : { ...f, t: f.idle }, (id) => { const c = castOf(numberOf(id), wardrobe, f.year); return { broad: c.scale * c.wide, tall: c.scale, apron: !!wardrobe.outfits[c.outfit].apron }; });
       for (const p of f.men) {
         const m = man(p);
         // men who stand far off are worked out every second or third frame and drawn from their last block in between; who walks or steps moves in every frame
