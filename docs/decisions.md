@@ -11720,3 +11720,19 @@ He stands 7.5 percent of the width further left and 4 percent lower than the eye
 ### D633: only this shot
 
 His other near shots (10.7 to 25 s, 62 to 70 s) stay live: there he walks and handles parts, each would need its own take and its hands would have to meet live parts. Not done, not claimed. If pose, place or eye of `caught` change, the take must be made again: `tools/face_dump.ts`, `prep.py`, `plate.py`, `pack.py`.
+
+### D650: row 5, "too slow" is the web itself, from near (2027-01-01, ninth cut; replaces D602 and the door)
+
+Four rounds of critics: the door does not say that they could not build fast enough. Three ideas were compared in stills: (a) the web with men and half-finished cars, from above and from near; (b) him at the next bare frames, a row of frames behind him, five eyes at five moments: the row is seen end-on, and beside it men stand with folded arms, as the model has them, which says "idle" and not "too slow"; (c) rows of bare frames from between the rows: columns and backs. Chosen (a): without a cut the eye comes down out of the web and in among the cars, half finished on both sides as far as one sees, and the men walk on their lines between them. The men no longer vanish at the end of row 4; the floor of lines alone is seen once only, after the rope (D611). Pace of life, no clock.
+
+### D651: rows 7 and 8, the eye goes along with the chain (replaces the eye of D612 and the hand of D548)
+
+The chain keeps its 72 inches a minute. The eye begins a hand's breadth over it, where a roller needs about a second for its own length past the grain of the trough, then goes slowly along and looks up: the dog, the axle, both wheels. The date is now said over the first sight of 1914 (2.4 s instead of 1.6), "a chain took over" over the chain. The still hand on the tyre is gone; he is seen from the axle side and bends half a second after the cut.
+
+### D652: rows 8b and 9, one figure at a time over a picture full of life (replaces D545, D549, D570 and D605 in this)
+
+Seven of eight critics: empty floors, small type, a slide show. Now each figure of D564 stands alone in the upper half of the window, 22.4 percent of its width high in type (before: 7.4), its year above it, what it is under it; the lower half belongs to the plant. 12 1/2 hours over the floor of 1913, 1 1/2 over the line of 1914, from the same place at the windows, the eye going on; 168,220 and 248,307 over the door from the yard, 1913 and 1914 from one eye; $550 and $490 there too. It changes at the cut, without a fade.
+- **Not the model's pace (D533, D564).** No clock. Nobody counts: one car is let go in the picture of 1913, one in each of 1914 (they leave in threes, because the three lines let go together; the rest of the round of two minutes is not shown). The note behind "?" says that the pictures do not show the figures, and that the autumn of 1913 stands under the year 1912-13 and April 1914 under the prices.
+- **Not the chain alone.** Words as in D564 and D570.
+- The years take turns; each goes on where it was left (`clocksOf` keeps one end for each year). The music goes on through the pictures of 1913, the tick of the chain is silent there.
+- "Both years in one picture" (D476, D545) is no longer used by the film. Its code in the player and the pipeline is left in place.

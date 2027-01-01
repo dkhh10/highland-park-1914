@@ -58,9 +58,9 @@ export const MANY = 0.85;
 const soft2 = (x: number) => { const q = Math.max(0, Math.min(1, x)); return q * (0.35 + 0.65 * q) ; };
 const soft = (x: number) => { const q = Math.max(0, Math.min(1, x)); return q * q * (3 - 2 * q); };
 
-/** The clocks of all scenes: one that names no second of the plant goes on where the one before it ends; the room has a plant of its own. */
+/** The clocks of all scenes: one that names no second of the plant goes on where the one before it of the same year ends (D652: 1913 and 1914 by turns); the room has a plant of its own. */
 export function clocksOf(scenes: readonly Scene[]): Clock[] {
-  let end = 0; return scenes.map((q) => { const c = q.plant.shots ? new Shots(q.plant.shots.each, q.plant.shots.at) : new Clock(q.plant.from ?? end, q.plant.pace); if (!q.room) end = c.at(q.seconds).plant; return c; });
+  const end: Partial<Record<Year, number>> = {}; return scenes.map((q) => { const c = q.plant.shots ? new Shots(q.plant.shots.each, q.plant.shots.at) : new Clock(q.plant.from ?? end[q.year] ?? 0, q.plant.pace); if (!q.room) end[q.year] = c.at(q.seconds).plant; return c; });
 }
 
 /** Does the scene before go on over the unseen beginning of this one (D523)? The picture used to stand still there for a quarter to half a second at every cut, which was seen as a hitch. Not where the floor before was empty, or another year. */
