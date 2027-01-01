@@ -1,3 +1,16 @@
+# The letter: script, seventh version (1 Jan 2027)
+
+Why: `critics/cut8-2027-01-01.md`. Only what changes. Words stay unless said here.
+
+| # | s about | Picture |
+|---|---|---|
+| 5 | 6-7 | **The door goes for good.** The full web of 1913 with men and cars still in it carries the dealers' line; or the line over his next walk. One picture that means "too slow", no new place |
+| 7, 8 | 7 | The chain at its true pace, but **the eye moves** along it, past something fixed, and the car comes into the picture on "a chain took over". The hand shorter |
+| 8b, 9 | 15 | **The figures fill the picture, one after another, over life:** 12 1/2 hours over the crowded floor of 1913, then 1 1/2 hours over the line of 1914; big numerals, small words readable on a laptop. Then cars a year and price, centred and big, over cars that leave the line, not over a flight |
+| 11 | 18-20 | **The day from a higher eye**, nobody at the lower edge; men soft, chassis crisp, the line seen at night. "Slave driver" falls while he works. At the end the eye rises to that of the web, and **his way of 1914 burns in**, a short knot scored over and over while it gets dark. No figure, no 1913 |
+
+---
+
 # The letter: script, sixth version (31 Dec 2026)
 
 Why: `critics/cut5-2026-12-31.md`: clear now, but not loved. Two rounds without a clear win, so the last third is told anew: **the gate comes first, then the day, then the plate.** Only changes against the fifth version.

@@ -1,6 +1,12 @@
 # Status
 
-## NEWEST (2027-01-01): seventh cut on the page, merged into showpiece. Read this first
+## NEWEST (2027-01-01, later): eighth cut on the page and in showpiece. Read this first
+
+- **Eighth cut** a04fe690, film `build/clips/cut8_a04fe690/story.mp4`, 137 s: liked better than the seventh 4 of 4 (slightly); Fable: not ready, two fixes away (`showpiece/critics/cut8-2027-01-01.md`). On the page 5210, no errors, 0 s stood. Merged, not pushed. Red: `solid` (known).
+- **Ninth cut being built** after `showpiece/script.md` (seventh version): row 11 in worktree stage-story (branch stage-high), rows 5, 7, 8, 8b, 9 in stage-pops (branch stage-figures). Then join, bake, film, blind against the eighth.
+
+
+## NEWEST (2027-01-01): seventh cut on the page, merged into showpiece. 
 
 - **Seventh cut** b6e0bf17 (stage-mid, worktree stage-faces), film `build/clips/cut7_b6e0bf17/story.mp4`, 138 s. Against the sixth a **draw** (1 to 1, `showpiece/critics/cut7-2027-01-01.md`); its proven faults are gone. Before it, the sixth won 4 of 4 and Fable said "ready to show".
 - **On Dennis's page (5210)** since 1 Jan: no errors, 138.9 s in real time, 0 s stood. Before it: b5a0f2c8 (folder `dennis_walk_b5a0f2c8` in the scratchpad).
