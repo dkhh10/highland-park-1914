@@ -3,7 +3,8 @@
 ## NEWEST (2027-01-01, evening): ninth cut on the page and in showpiece. Read this first
 
 - **Ninth cut** ff767e2e, film `build/clips/cut9_ff767e2e/story.mp4`, 135.5 s: liked better than the eighth 4 of 4 (slightly), clearer 3 of 4; Fable: frame and ending ready, the middle not (`showpiece/critics/cut9-2027-01-01.md`). On the page 5210: no errors, 0 s stood. Merged, not pushed. Red: `solid` (6 places: 4 no collision, 2 known).
-- **Tenth cut being built** after `showpiece/script.md` (eighth version): rows 10, 11 in worktree stage-story (branch stage-station), rows 4 to 9 in stage-pops (branch stage-turn). Then join, bake, film, blind against the ninth, page. **Then stop and wait for Dennis's own eyes and ears**: the critics see stills only.
+- **Tenth cut** 11c0e098 (branch stage-station, worktree stage-story), film `build/clips/cut10_11c0e098/`, 134.9 s: **a draw with the ninth, 2 to 2** (`showpiece/critics/cut10-2027-01-01.md`). Not on the page, not merged. Live run 0 s stood; `solid` 5 entries red (ninth: 6).
+- **Eleventh cut being built** after script 9: branch stage-frame from 11c0e098, worktree stage-story, one builder, D680s. Then blind against the ninth; only if clearly liked: page, merge. **Then wait for Dennis's own eyes and ears.**
 - Earlier today: cut 7 (draw with 6), cut 8 (4 of 4 against 7); verdicts in `showpiece/critics/`. Long tests after the merge of cut 7: 571 of 590; of the 19 red, 10 are as red before the merge, 9 in files known as red.
 
 **Open for Dennis:** does it run smoothly; which music; later: repair the chassis model or leave it (D565).
