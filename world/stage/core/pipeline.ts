@@ -5,6 +5,7 @@
 // Units: 1 = 6,000 lux on a surface (docs/showpiece/hall_light.md). WebGL2 gets the scene, the sun
 // and the curve, nothing else. Costs: docs/showpiece/facts_core.md section 5.
 
+import type { FaceLook } from "../face/plate";
 import * as THREE from "three/webgpu";
 import * as TSL from "three/tsl";
 import type { StageSun, StageTier, Year } from "../contract";
@@ -144,6 +145,9 @@ export class Pipeline {
   pair: number | null = null;
   /** Seconds the shutter stays open: whoever moves meanwhile leaves a soft trail, whoever is gone fades, and what stands still stays sharp. 0: off. Only for an eye at rest. */
   shutter = 0;
+  /** A man drawn beforehand who stands before the hall (face/plate.ts), which goes soft behind him; null: nobody. */
+  face: FaceLook | null = null;
+  private readonly uFace = { on: uniform(0), rect: uniform(new THREE.Vector4(0, 0, 1, 1)), aspect: uniform(1) }; private tFace: any; private readonly noFace = new THREE.DataTexture(new Uint8Array(4), 1, 1);
   private readonly eyeRT = [rt("eye a", THREE.FloatType, THREE.RGBAFormat, false), rt("eye b", THREE.FloatType, THREE.RGBAFormat, false)];
 
   // uniforms
@@ -582,7 +586,7 @@ export class Pipeline {
       return vec4(select(u.reset.greaterThan(0.5).or(old.lessThanEqual(0)), want, mix(old, want, exp(u.dt.mul(rate).negate()).oneMinus())), 0, 0, 1);
     })();
     this.tFinal = texture(this.hist[0].texture);
-    const tBloom = texture(this.bloomUp[0].texture), tCurve = texture3D(curveTexture());
+    const F = this.uFace, tSoft = texture(this.bloomRT[0].texture), tSoft2 = texture(this.bloomRT[1].texture); this.noFace.needsUpdate = true; this.tFace = texture(this.noFace); const tBloom = texture(this.bloomUp[0].texture), tCurve = texture3D(curveTexture());
     const final = (traced: boolean) => Fn(() => {
       const p = uv(), q = p.sub(0.5), r2 = dot(q, vec2(1.2, 1).mul(q)).toVar(), o = vec2(1).div(u.out);
       const c0 = this.tFinal.sample(p).rgb.toVar();
@@ -595,6 +599,10 @@ export class Pipeline {
       const M = m(c).toVar(), nn = n.map((v) => m(v).toVar()), lo = min(M, min(min(nn[0], nn[1]), min(nn[2], nn[3]))), hi = max(M, max(max(nn[0], nn[1]), max(nn[2], nn[3])));
       const avg = nn[0].add(nn[1]).add(nn[2]).add(nn[3]).mul(0.25);
       c.assign(iv(clamp(M.add(M.sub(avg).mul(0.55)), lo.mul(0.96), hi.mul(1.02).min(vec3(0.999)))));
+      If(F.on.greaterThan(0), () => { // as a long lens sees what lies ten metres behind a near face
+        const sum = tSoft2.sample(p).level(0).rgb.mul(.04).toVar(); for (let k = 0; k < 24; k++) { const a = k * 2.39996, l = Math.sqrt((k + .5) / 24) * .0135; sum.addAssign(tSoft.sample(p.add(vec2(F.aspect.reciprocal().mul(Math.cos(a) * l), Math.sin(a) * l))).level(0).rgb.mul(.04)); }
+        c.assign(mix(c, sum, F.on)); c0.assign(mix(c0, sum, F.on));
+      });
       const ab = this.tNear.sample(p).rgb, here = ab.x.mul(stops(c0)).add(ab.y), way = log2(float(MIDDLE).div(e)).sub(here).toVar();
       // The stores have a twentieth of the light of the windows. A single exposure shows one of them; so where the eye opens further
       // than at the windows, what is bright follows only in part, along a line that brings sky and glass to 4.7 - 0.35 a stop
@@ -604,7 +612,8 @@ export class Pipeline {
       if (traced) c.assign(over(c, this.tTrace.sample(p), e));
       c.assign(mix(c, tBloom.sample(p).rgb.mul((overlay.uLight as any).min(1)), u.bloomOn.mul(0.055).div(pow(2, wide))));
       c.mulAssign(mix(float(1), float(1).div(pow(r2.mul(0.55).add(1), 2)), u.lensOn));
-      const s = tCurve.sample(log2(c.mul(e).max(0).add(2 ** FROM)).sub(FROM).div(TO - FROM).mul((GRID - 1) / GRID).add(0.5 / GRID)).level(0).rgb;
+      const s = tCurve.sample(log2(c.mul(e).max(0).add(2 ** FROM)).sub(FROM).div(TO - FROM).mul((GRID - 1) / GRID).add(0.5 / GRID)).level(0).rgb.toVar();
+      If(F.on.greaterThan(0), () => { const x = screenCoordinate.xy.div(u.out).sub(.5).mul(vec2(F.aspect, 1)), f = x.sub(F.rect.xy).div(F.rect.zw).toVar(), d = u.out.y.reciprocal().div(F.rect.zw).toVar(), m = [[.125, .375], [-.375, .125], [-.125, -.375], [.375, -.125]].map(([i, j]) => this.tFace.sample(f.add(d.mul(vec2(i, j)))).level(0)).reduce((q, r) => q.add(r)).mul(.25).toVar(), a = m.a.mul(step(0, f.x)).mul(step(f.x, 1)).mul(step(0, f.y)).mul(step(f.y, 1)).mul(F.on).toVar(); s.assign(mix(s, m.rgb.div(m.a.max(1e-3)).mul((overlay.uLight as any).min(1)), a)); });
       const g = hash(screenCoordinate.x.add(screenCoordinate.y.mul(4096)).add(uNoise.mul(7919))).sub(0.5);
       return vec4(s.add(g.mul(mix(float(1 / 255), float(0.016).mul(s.oneMinus().mul(0.6).add(0.4)), u.lensOn))), 1);
     })();
@@ -862,7 +871,7 @@ export class Pipeline {
       this.texel.value.set(1 / s.width, 1 / s.height);
       this.pass(this.m.up, this.bloomUp[k]);
     }
-    this.tFinal.value = shown.texture; this.tEyeNow.value = E.texture;
+    this.tFinal.value = shown.texture; this.tEyeNow.value = E.texture; { const f = this.face, F = this.uFace; F.on.value = f?.on ?? 0; F.aspect.value = this.out.x / this.out.y; if (f?.on) { F.rect.value.copy(f.rect); this.tFace.value = f.tex; } }
     this.pass(traced ? this.m.finalt : this.m.final, null);
   }
   private readonly mrt = mrt({ output, velocity, gbuf: vec4(normalView, roughness), ambient: vec4(ambD, dot(ambS, vec3(1 / 3))) }).setBlendMode("gbuf", new W.BlendMode(W.MaterialBlending)).setBlendMode("ambient", new W.BlendMode(W.MaterialBlending));

@@ -11704,3 +11704,19 @@ The tick and the hall as in D594. Twice for every car, when the line stands wher
 
 
 In the whole seventh cut `solid.test.ts` stays red: the four places known before (the cars at the door, two men and a wheel in the carrying, a wheel at the door) and one new by the eye of D612: two cars of the line behind one another 24 m away (212, limit 200), not a collision.
+
+### D630: his face from near is drawn beforehand (F243)
+
+Proof first (1600x900 stills of scene `caught`, one part switched off at a time): without gloss or without the normal map the picture hardly changes; even roughness and no occlusion, little. On grey skin the shape is good, the light even from all sides. So the wax comes from light without direction or depth of skin, and from hair, beard and brows that are only painted. A crowd material cannot give that at a bearable cost, and eye and light alone had failed twice. So for these three seconds the same head (crowd head 5), body pose, place and eye are drawn in Blender Cycles (`world/blender/stage/face`): light through skin, pores, beard, lashes, brows and hair as single strands, wet eyes, woven cap and shirt, light from the window side. 91 pictures, 30 a second, one file, `assets/stage/face/caught.bin`. The page lays them over the live hall in its last pass (`world/stage/face/plate.ts`); the hall's own drawing of him steps aside meanwhile, and the hall behind goes soft as behind a long lens. Simulation, times and the other men are untouched. Without the file, with `?faceplate=0` or on the WebGL2 fallback the live man stands there as before.
+
+### D631: what he does in it
+
+He blinks twice, swallows, breathes, his look drifts and his head sinks a little. No work, no gesture towards anything: he waits, as in the simulation. All of it is staging and an estimate.
+
+### D632: his place in the picture
+
+He stands 7.5 percent of the width further left and 4 percent lower than the eye of D614 would give, so that his ear and cap are whole and the hall is seen beside him. The body holds one pose of the simulation (the middle one) under breath and head.
+
+### D633: only this shot
+
+His other near shots (10.7 to 25 s, 62 to 70 s) stay live: there he walks and handles parts, each would need its own take and its hands would have to meet live parts. Not done, not claimed. If pose, place or eye of `caught` change, the take must be made again: `tools/face_dump.ts`, `prep.py`, `plate.py`, `pack.py`.
