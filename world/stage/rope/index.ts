@@ -64,7 +64,7 @@ export class Rope {
 /** Written out here as story/aside.ts has it, so that this folder needs nothing of the story. */
 export interface Aside { ready(pipe: Pipeline): Promise<void>; picture(pipe: Pipeline, camera: THREE.PerspectiveCamera, s: number, dt: number): void; leave(pipe: Pipeline): void }
 export interface RopeAside extends Aside { readonly rope: Rope | null }
-export const open = async (url: (p: string) => string, view: View = "along"): Promise<RopeAside> => {
+export const open = async (url: (p: string) => string, view: View = "side"): Promise<RopeAside> => {
   let rope: Rope | null = null, going: Promise<void> | null = null, was: THREE.Scene | null = null, fov = 0;
   const look = (camera: THREE.PerspectiveCamera, v: Look): void => { camera.position.set(...v.at); camera.rotation.set(v.pitch, v.yaw, 0, "YXZ"); camera.fov = v.fov; camera.updateProjectionMatrix(); camera.updateMatrixWorld(true); };
   /** One picture of it at the first second, and at once the place before it again, so that nobody sees it. */

@@ -695,7 +695,7 @@ export class Pipeline {
     this.sizes();
     for (const t of [...this.litRT, ...this.nearRT]) t.setSize(this.W, this.H);
     for (const t of this.hist) t.setSize(this.P, this.Q);
-    if (overlay.shown > 0 || overlay.uKnotOn.value > 0) this.traceRT!.setSize(this.out.x, this.out.y);
+    if (overlay.shown > 0 || overlay.uKnotOn.value > 0 || overlay.uWays.value >= 0) this.traceRT!.setSize(this.out.x, this.out.y);
     // from a quarter of the size: the picture is free of single bright pixels by now, and half size costs three times as much
     this.bloomRT.forEach((t, i) => t.setSize(Math.max(2, this.out.x >> (i + 2)), Math.max(2, this.out.y >> (i + 2))));
     for (const t of this.nearLight) t.setSize(Math.max(2, this.out.x >> 3), Math.max(2, this.out.y >> 3));
@@ -843,7 +843,7 @@ export class Pipeline {
       this.pass(this.m.open, g); shown = g; this.opened = true;
     } else this.opened = false;
     this.lastShown = shown.texture;
-    const traced = overlay.shown > 0 || overlay.uKnotOn.value > 0;
+    const traced = overlay.shown > 0 || overlay.uKnotOn.value > 0 || overlay.uWays.value >= 0;
     if (traced) {
       this.traceRT!.setSize(this.out.x, this.out.y);
       this.names.label = "light traces";

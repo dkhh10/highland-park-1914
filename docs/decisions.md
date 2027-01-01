@@ -11758,3 +11758,35 @@ Seven of eight critics: empty floors, small type, a slide show. Now each figure 
 - The years take turns; each goes on where it was left (`clocksOf` keeps one end for each year). The music goes on through the pictures of 1913, the tick of the chain is silent there.
 - "Both years in one picture" (D476, D545) is no longer used by the film. Its code in the player and the pipeline is left in place.
 - **Trucks (joined cut).** The fast stretch of the web passes 2.5 s more of the plant (214.7 s instead of 212.2): so the truck that stood in a car at the start of row 5 and the two trucks behind the car at the door of 1913 are no longer seen in one another. The order and times of the plant are as they were.
+
+### D670: row 7, the turn is held, and over 1914 the ways of its men are drawn (2027-01-01, tenth cut; replaces the 3.6 s of D611)
+
+7.4 s from one eye: 2.2 s the web of 1913, then at once 1914, one second without lines, then its ways. They come from the same simulation as the web and cover the same length of plant time (225.9 s), same colour, width and light.
+- **Why they were broken scraps in the eighth cut (D545, D605).** The men of 1914 walk beside the rails. From 7.2 m up, looking along the hall, cars, men and rails stood before nearly all of it, and what was left was thin and pale with distance. Now: a steep eye (D671), strong lines, and 70 percent of a line's light goes through what stands before it.
+- The ways are kept in a file (`story/ways14.json`, `tools/stage_ways14.ts`), because the page would have to run four minutes of the plant in one picture. **It must be written again when the lengths of walk, tangle or late, LEAVES or FIRST14 change.**
+- **What it compares.** The simulation has about 500 men there in 1913 and 210 in 1914, so a part of the difference is the number of men. Most men of both years walk only a few metres in the time (median 7.6 and 8.9 m); it is the long ways that go (one man in ten walks more than 108 m in 1913, more than 19 m in 1914). No figure in the picture; the note behind "?" says it.
+
+### D671: one eye for both years (replaces D574)
+
+12.5 m up over the aisle, steeply down, 48 degrees, the same for tangle, late, floor and rest. The gantry of 1914 stays at the upper edge.
+
+### D672: row 6, the rope from the side
+
+One locked view at a slant: the man at the crank, drum, taut rope, car. Two men take a tank and a radiator from beside the way and put them on while the car crawls (S001 p. 136: the assemblers went along and took parts from piles). 6.8 s instead of 8.6; the sentence runs 0.4 s over the cut.
+- **F247, cause.** The second edge and the smear were the pass for haze and sunbeams. In the old view the eye looked along the beams in which the men stood: the haze paled them, and the shadow each cut into the haze lay beside him as a second edge. Proven by switching passes off one at a time in the same picture: without that pass the men are dark and sharp; without ambient shadow, reflections, bloom or lens nothing changes. The new view looks across the beams.
+
+### D673: rows 3 to 5, one movement of the eye, then rest (replaces D650's way down)
+
+The eye begins over the heads of the columns behind him and rises without a stop until 3.1 s into tangle; then it is still for 10 s while the lines grow. From under the ceiling (three ways tried) columns went through the picture each time. 17.5 s instead of 21.1. "They could not build them fast enough" is said while the web grows.
+
+### D674: row 8, the chain before a resting eye (replaces the slow ride of D651)
+
+For 2.1 s the eye does not move: grain, bolt and dirt of the trough stand still and the rollers pass them, 72 inches a minute as before. Then one short move to dog and axle, and rest.
+
+### D675: row 9, four large figures, the price small (replaces the last pair of D652)
+
+The price stands in one small line in the last picture of the cars. The line under a figure stands lower, so that the comma of 168,220 does not touch it.
+
+### D676: a truck is left out while the eye goes up
+
+From above one sees that truck.27 stands in the way of car 2100 on its way out along the windows, and is pushed through it (66 cm deep, 3.5 s). The timetable of the trucks is as it was; the truck and its two men are not shown in `walk` and the first 4.2 s of `tangle`, until time runs fast and the truck is gone. Said in the note.
