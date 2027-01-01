@@ -107,7 +107,7 @@ export class Pipeline {
   private shadow: SunShadowNode | null = null;
   private readonly quad = new W.QuadMesh() as THREE.Mesh & { render(r: unknown): void };
   private frame = 0; private fadeSsr = 1;
-  private fresh = 4;
+  private fresh = 4; /** So long after a cut the eye may still be set (s). */ private late = 0;
   private W = 1; private H = 1; // rendered
   private P = 1; private Q = 1; // settled
   private out = new THREE.Vector2(1, 1);
@@ -154,7 +154,7 @@ export class Pipeline {
   private readonly u = {
     proj: uniform(new THREE.Matrix4()), projInv: uniform(new THREE.Matrix4()), view: uniform(new THREE.Matrix4()), viewOld: uniform(new THREE.Matrix4()), viewInv: uniform(new THREE.Matrix4()),
     size: uniform(new THREE.Vector2()), half: uniform(new THREE.Vector2()), out: uniform(new THREE.Vector2()), jitter: uniform(new THREE.Vector2()), jitterOld: uniform(new THREE.Vector2()), flat: uniform(new THREE.Matrix4()), flatOld: uniform(new THREE.Matrix4()), near: uniform(0.08), far: uniform(420),
-    reset: uniform(1), steps: uniform(18, "int"), litOld: uniform(new THREE.Vector2()), outOld: uniform(new THREE.Vector2()), ssrOld: uniform(new THREE.Vector2()), air: uniform(0), walks: uniform(0), dt: uniform(1 / 60), sun: uniform(new THREE.Color()), aoOn: uniform(1), ssrOn: uniform(1), shaftOn: uniform(1), bloomOn: uniform(1), lensOn: uniform(1),
+    reset: uniform(1), /** 1: the eye is set at once to what it sees, in this picture; -1: it stays as it is. */ look: uniform(1), steps: uniform(18, "int"), litOld: uniform(new THREE.Vector2()), outOld: uniform(new THREE.Vector2()), ssrOld: uniform(new THREE.Vector2()), air: uniform(0), walks: uniform(0), dt: uniform(1 / 60), sun: uniform(new THREE.Color()), aoOn: uniform(1), ssrOn: uniform(1), shaftOn: uniform(1), bloomOn: uniform(1), lensOn: uniform(1),
   };
   private readonly texel = uniform(new THREE.Vector2());
   private m!: Record<"ao" | "ssr" | "shafts" | "lit" | "down" | "down0" | "down0t" | "up" | "eye" | "final" | "finalt" | "taa" | "near" | "fit" | "fit2" | "keep" | "mixed" | "open" | "store" | "beside", THREE.NodeMaterial>;
@@ -583,7 +583,7 @@ export class Pipeline {
       const part = (stop: any) => stop.mul(0.8).add(-3.4 * 0.2), stop = mix(part(sum.div(w)), part(log2(place.light.min(0.3).mul(AROUND))), this.local.place.mul(place.inside));
       const want = clamp(float(MIDDLE).div(pow(2, stop)), 1.2, 80).mul(place.open), old = this.tEye.load(ivec2(0)).r;
       const rate = select(want.lessThan(old), float(2.2), float(1.1));
-      return vec4(select(u.reset.greaterThan(0.5).or(old.lessThanEqual(0)), want, mix(old, want, exp(u.dt.mul(rate).negate()).oneMinus())), 0, 0, 1);
+      return vec4(select(u.look.greaterThan(0.5).or(old.lessThanEqual(0)), want, select(u.look.lessThan(-0.5), old, mix(old, want, exp(u.dt.mul(rate).negate()).oneMinus()))), 0, 0, 1);
     })();
     this.tFinal = texture(this.hist[0].texture);
     const F = this.uFace, tSoft = texture(this.bloomRT[0].texture), tSoft2 = texture(this.bloomRT[1].texture); this.noFace.needsUpdate = true; this.tFace = texture(this.noFace); const tBloom = texture(this.bloomUp[0].texture), tCurve = texture3D(curveTexture());
@@ -695,7 +695,7 @@ export class Pipeline {
     this.sizes();
     for (const t of [...this.litRT, ...this.nearRT]) t.setSize(this.W, this.H);
     for (const t of this.hist) t.setSize(this.P, this.Q);
-    if (overlay.shown > 0 || overlay.uKnotOn.value > 0) this.traceRT!.setSize(this.out.x, this.out.y);
+    if (overlay.shown > 0 || overlay.uKnotOn.value > 0 || overlay.uWays.value >= 0) this.traceRT!.setSize(this.out.x, this.out.y);
     // from a quarter of the size: the picture is free of single bright pixels by now, and half size costs three times as much
     this.bloomRT.forEach((t, i) => t.setSize(Math.max(2, this.out.x >> (i + 2)), Math.max(2, this.out.y >> (i + 2))));
     for (const t of this.nearLight) t.setSize(Math.max(2, this.out.x >> 3), Math.max(2, this.out.y >> 3));
@@ -794,6 +794,9 @@ export class Pipeline {
     u.viewInv.value.copy(c.matrixWorld);
     u.near.value = c.near; u.far.value = c.far; u.dt.value = Math.min(dt, 0.1);
     u.reset.value = this.fresh > 0 ? 1 : 0;
+    // behind a cut with a dissolve of a picture or two the first one is still that of the scene before: the eye is set when the new one is seen, or it opened for the place it had left and took two seconds over it (D665)
+    const seen = !this.held || this.h.amount.value > 0.5; if (u.reset.value) this.late = 0.12; else this.late -= dt;
+    u.look.value = this.late <= 0 ? 0 : seen ? 1 : -1; if (seen) this.late = 0;
     u.aoOn.value = +this.on.ao; this.fadeSsr += Math.max(-dt, Math.min(dt, this.share.ssr - this.fadeSsr)); u.ssrOn.value = this.on.ssr && this.T.ssr && !overlay.uKnotOn.value /* seen from above, lamps mirrored in the floor are pale blotches beside his line (D642) */ ? this.fadeSsr : 0;
     u.steps.value = Math.max(4, Math.round(this.T.shafts * this.share.haze)); u.shaftOn.value = +this.on.shafts; u.bloomOn.value = +this.on.bloom; u.lensOn.value = +this.on.lens;
     if (this.fresh > 0) this.fresh--;
@@ -843,7 +846,7 @@ export class Pipeline {
       this.pass(this.m.open, g); shown = g; this.opened = true;
     } else this.opened = false;
     this.lastShown = shown.texture;
-    const traced = overlay.shown > 0 || overlay.uKnotOn.value > 0;
+    const traced = overlay.shown > 0 || overlay.uKnotOn.value > 0 || overlay.uWays.value >= 0;
     if (traced) {
       this.traceRT!.setSize(this.out.x, this.out.y);
       this.names.label = "light traces";

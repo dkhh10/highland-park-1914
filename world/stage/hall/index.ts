@@ -121,6 +121,7 @@ export function createHall(): StageModule & { stats(): { draws: number; tris: nu
     },
     setYear(y) { apply(y); },
     update() {
+      ctx.camera.updateMatrixWorld(); // of this picture, not of the one before: at a cut the eye opened for the place it had left and needed a second to find the light (D665)
       uLight.value = ctx.sun.intensity / SUN_REF; turn(); const now = dusk ? lightOf(hours.clock!) : null; if (now) lamps.visible = now.lamp > 0; fields[year]?.update(ctx.camera); ext.update(ctx.camera);
       const e = ctx.camera.matrixWorld.elements, p = probes[year], x = THREE.MathUtils;
       // through the wall and the open roof it fades within a metre and a half

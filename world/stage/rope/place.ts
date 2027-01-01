@@ -18,7 +18,7 @@ export const NORTH = Math.PI;
 /** Middle of the car at second 0, and the shaft of the drum (world z, m). */
 export const START = -101.1, DRUM = -108.0;
 /** Front axle before the middle of the car; height of the rope: it goes level from the middle of the axle beam to the underside of the drum. */
-export const AXLE = 1.27, ROPE_Y = 0.345, ROPE_R = 0.0125;
+export const AXLE = 1.27, ROPE_Y = 0.345, ROPE_R = 0.018;
 /** Drum: radius to the middle of the rope on it, height of its shaft. */
 export const BARREL = 0.125, WOUND = BARREL + ROPE_R, SHAFT = ROPE_Y + WOUND;
 /** The crank: its shaft above that of the drum and nearer to the man, teeth of wheel and pinion, length of the arm (m). */

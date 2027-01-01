@@ -62,6 +62,9 @@ export const overlay = {
   till: null as number | null,
   /** The way of the one through his whole shift, scored into the floor (D641): a piece for every step he made, [x0, z0, t0, x1, z1, t1, ...] in m and seconds of the plant; how far it is scored (that second), and how bright. Null: none. */
   knot: null as Float32Array | null, uKnot: uniform(0) as { value: number }, uKnotOn: uniform(0) as { value: number },
+  /** So many times as bright are the lines: from a high eye they are far away and would be paler than from near (D670). */ uGlow: uniform(1) as { value: number },
+  /** Ways taken down beforehand (D670): pieces [x0, z0, t, x1, z1, one]; drawn up to `uWays` seconds (below nought: none). While they are shown no others are. */
+  ways: null as Float32Array | null, uWays: uniform(-1) as { value: number },
   /** Two years side by side (pipeline.ts, `pair`): how far the picture of each year is moved, and the part of the window it has (shares of the window, from its upper left corner). */
   panes: { "1913": pane(), "1914": pane() } as Record<Year, Pane>, paired: false,
   /** The kept picture of the floor of 1913: light, and in the fourth number how far away it is (m); how much more the window shows now than then, across and down; its size. */

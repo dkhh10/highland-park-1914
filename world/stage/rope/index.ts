@@ -65,7 +65,7 @@ export class Rope {
 export interface Aside { ready(pipe: Pipeline): Promise<void>; picture(pipe: Pipeline, camera: THREE.PerspectiveCamera, s: number, dt: number): void; leave(pipe: Pipeline): void }
 export interface RopeAside extends Aside { readonly rope: Rope | null }
 export const open = async (url: (p: string) => string, view: View = "along"): Promise<RopeAside> => {
-  let rope: Rope | null = null, going: Promise<void> | null = null, was: THREE.Scene | null = null, fov = 0;
+  let rope: Rope | null = null, going: Promise<void> | null = null, was: THREE.Scene | null = null, fov = 0, haze = true;
   const look = (camera: THREE.PerspectiveCamera, v: Look): void => { camera.position.set(...v.at); camera.rotation.set(v.pitch, v.yaw, 0, "YXZ"); camera.fov = v.fov; camera.updateProjectionMatrix(); camera.updateMatrixWorld(true); };
   /** One picture of it at the first second, and at once the place before it again, so that nobody sees it. */
   const once = (r: Rope, pipe: Pipeline): Promise<unknown> => {
@@ -78,9 +78,9 @@ export const open = async (url: (p: string) => string, view: View = "along"): Pr
     get rope() { return rope; },
     ready: (pipe) => (going ??= Rope.open(url, pipe, view).then(async (r) => { r.mark(pipe, true); r.mark(pipe, false); await pipe.prepare(r.scene, r.all); await once(r, pipe); rope = r; }).catch((e) => { going = null; throw e; })),
     picture(pipe, camera, s, dt) {
-      if (!rope) return; const q = Math.min(s, SECONDS + REST), first = pipe.scene !== rope.scene; if (first) { was = pipe.scene; fov = camera.fov; rope.hide(); rope.mark(pipe, true); pipe.enter(rope.scene); }
+      if (!rope) return; const q = Math.min(s, SECONDS + REST), first = pipe.scene !== rope.scene; if (first) { was = pipe.scene; fov = camera.fov; rope.hide(); rope.mark(pipe, true); pipe.enter(rope.scene); haze = pipe.on.shafts; pipe.on.shafts = false; /* looked at along the sunbeams the haze paled the men and gave them a second edge (F247, D672): this staged picture goes without it (D683) */ }
       look(camera, rope.look(q, camera.aspect)); rope.show(q); if (first) pipe.cut(); pipe.render(dt);
     },
-    leave(pipe) { rope?.mark(pipe, false); if (was) { pipe.enter(was); pipe.camera.fov = fov; pipe.camera.updateProjectionMatrix(); was = null; } rope?.dispose(); rope = going = null; },
+    leave(pipe) { rope?.mark(pipe, false); if (was) { pipe.on.shafts = haze; pipe.enter(was); pipe.camera.fov = fov; pipe.camera.updateProjectionMatrix(); was = null; } rope?.dispose(); rope = going = null; },
   };
 };

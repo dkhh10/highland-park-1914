@@ -1,29 +1,33 @@
-// The plan of our man's day in 1914 (row 11; D640, D641): two takes of photographs of one evening shift. Which seconds of the plant are in them is chosen by tools/stage_stream.ts
-// (stream.json); here stands what it may choose from: how the line goes on from picture to picture, and how the hours do.
+// The plan of the end of our man's day in 1914 (row 11; D641, D663): photographs of one evening shift, thirty in a second. Which seconds of the plant are in them is chosen by
+// tools/stage_stream.ts (stream.json); here stands what it may choose from: how the line goes on from picture to picture, and how the hours do.
+import { along } from "./scene";
 
 /** The line brings the next car to the same place in so many seconds (3.81 m at 6 ft a minute). */
 export const ROUND = 125;
 /** The evening shift of the car assemblers, 3:30 to 11:40 (S001 p. 60; docs/research/chassis_open.md): it begins with this second of the plant, and from then on its clock is the hall's. */
 export const SHIFT = { from: 1077, starts: 15.5, ends: 23 + 40 / 60 } as const;
 export const hourOf = (plant: number): number => SHIFT.starts + (plant - SHIFT.from) / 3600;
-/** First photograph (s of the plant); a photograph stands so long (s); seconds of the first take, and of the second while men are in it. */
-export const DAY = { from: 1082.4, each: 1 / 30, flows: 11.4, scored: 3.85, /** So long his way is drawn as he goes it, before the hours run away (s). */ once: 0.85, /** Dusk: until this second of the second take the clock goes by only so many hours a second, so that the windows are seen blue while the lamps come on. */ dusk: 2.8, slowly: 0.38, /** Length of the second take (s). */ alone: 7,
-  /** While the wife speaks the line goes by more slowly, so that both wheels he sets on a car fill her sentence: from, to (s), seconds of the plant to a second of the film. He goes for the first of the two at `busy` (s of his round after the first photograph). */
-  says: [8.0, 11.0], slow: 16, busy: 112.3, /** Rounds of the line before that. */ turns: 3, /** Until then no car is left out (s). */ open: 1.2,
-  /** Hour by the clock at which the eye goes up, and at which the men go. */ up: 17.7, late: 23.63 } as const;
-/** Seconds of the plant that a second of the film goes on, by marks with even change between them; `v`: where nothing else is wanted. */
-const marks = (v: number): readonly (readonly [number, number])[] => { const [a, b] = DAY.says; return [[0, 2], [1.3, v], [a - 0.3, v], [a, DAY.slow], [b, DAY.slow], [DAY.flows, v], [99, v]]; };
-const gone = (v: number, s: number): number => { const M = marks(v); let sum = 0; for (let i = 0; i < M.length - 1 && s > M[i][0]; i++) { const [a, p] = M[i], [b, q] = M[i + 1], t = Math.min(s, b) - a; sum += t * (p + (((q - p) * t) / (b - a)) / 2); } return sum; };
-/** The pace of the line, so that he goes for his first wheel as she begins. */
-export const PACE = ((a, b) => (DAY.turns * ROUND + DAY.busy - a) / (b - a))(gone(0, DAY.says[0]), gone(1, DAY.says[0]));
-/** The second take begins where he goes for a wheel again: between the two the line goes on by so much. */
-const SKIP = ((x) => ((DAY.busy - 1 - x) % ROUND) + (x % ROUND > DAY.busy - 1 ? ROUND : 0))(gone(PACE, DAY.flows) % ROUND);
-/** So far the line has gone on since the first photograph (s of the plant), at second s of both takes together. */
-export const line = (s: number): number => gone(PACE, s) + (s < DAY.flows - 1e-6 ? 0 : SKIP);
-const leaps = (h: number, s: number): number => SHIFT.from + (h - SHIFT.starts) * 3600 - DAY.from - line(s);
-/** The hours, without the choice of cars: this second of the plant belongs to second s of both takes. One sweep in the first; in the second the last hours run away. */
-export function sweep(s: number): number {
-  const T = DAY.flows, E = 1, x = Math.max(0, s - DAY.open), all = T - DAY.open - E / 2; if (s <= T) return DAY.from + line(s) + leaps(DAY.up, T) * ((x < E ? (x * x) / (2 * E) : x - E / 2) / all);
-  const up = SHIFT.from + (DAY.up - SHIFT.starts) * 3600, late = SHIFT.from + (DAY.late - SHIFT.starts) * 3600, t = Math.min(s, T + DAY.scored), on = up + line(t) - line(T), rest = late - up - line(T + DAY.scored) + line(T), v = DAY.slowly * 3600, u = Math.max(0, t - T - DAY.dusk) / (DAY.scored - DAY.dusk);
-  return on + v * Math.max(0, t - T - DAY.once) + (rest - v * (DAY.scored - DAY.once)) * u ** 2;
-}
+/** He in one picture for the shift (row 10 of the ninth script; D681): `life` seconds at the pace of life from `from` on, then `runs` seconds of photographs through three rounds of the line, `last` seconds of life again from `to` on, as he bends. */
+export const TURNS = { from: 1081.5, life: 3.6, runs: 8.4, /** Rounds that are leapt over. */ leapt: 94, to: 13209.2, last: 3.4 } as const;
+/** Seconds of the plant by which the line has gone on in second s of the run, without what is leapt over: out of life and back into it; the 37 s of a round in which he sets on two wheels at 36 times life, the 76 s in which he only stands at 62. So both are seen: he waits in about six of ten pictures (the model: 68 percent of a round), and his bending can be followed. */
+const AWAY = TURNS.to - TURNS.from - TURNS.life - ROUND * TURNS.leapt, BENDS = 1082.5, GOES = ((): readonly number[] => {
+  const n = 1680, h = TURNS.runs / n, R = 0.5, soft = (x: number): number => { const u = Math.max(0, Math.min(1, x)); return u * u * (3 - 2 * u); };
+  const pace = (on: number): number => { const q = (((TURNS.from + TURNS.life + on - BENDS) % ROUND) + ROUND) % ROUND; return 36 + 26 * soft((q - 33) / 8) * (1 - soft((q - 106) / 8)); };
+  const go = (k: number): number[] => { const A = [0]; for (let i = 0; i < n; i++) { const s = (i + 0.5) * h, e = soft(Math.min(s, TURNS.runs - s) / R); A.push(A[i] + h * (1 + e * (k * pace(A[i]) - 1))); } return A; };
+  let a = 0.3, b = 3; for (let i = 0; i < 40; i++) { const k = (a + b) / 2; if (go(k)[n] > AWAY) b = k; else a = k; } return go(a);
+})();
+export const onward = (s: number): number => { const u = Math.max(0, Math.min(1, s / TURNS.runs)) * (GOES.length - 1), i = Math.min(GOES.length - 2, Math.floor(u)); return GOES[i] + (GOES[i + 1] - GOES[i]) * (u - i); };
+/** The hour in second s of the run: the afternoon at an even pace, then slower, so that it is seen to go blue while the lamps come on. */
+const AFTER: readonly (readonly [number, number])[] = [[0, hourOf(TURNS.from + TURNS.life)], [0.7, 15.7], [4.7, 17.7], [7.4, 18.6], [TURNS.runs, hourOf(TURNS.to)]];
+export const turning = (s: number): number => along(AFTER, s)[0];
+/** First photograph (s of the plant): the front wheel is on, he goes for the next one. A photograph stands so long (s). For `feet` seconds no car is left out, and he is seen to walk his way, `walks` seconds of it:
+ *  to the stack and with the wheel to the car. Then the line goes by at `pace` seconds to a second, and the hours run away. The men go at `men`; length of the whole (s). */
+export const DAY = { from: 13230.25, each: 1 / 30, feet: 1.7, walks: 7.8, pace: 62, men: 4.6, alone: 7.6, /** Hour by the clock at which the men go. */ late: 23.63 } as const;
+/** So far the plant has gone on since the first photograph (s), at second s: as he walks; then ever faster, evenly on a scale of times, so that his way is drawn once round before the eye and then over and over, and never leaps to being complete (D682); to the end of the shift at `men`. */
+const WALK = DAY.walks / DAY.feet, LEFT = 3600 * (DAY.late - SHIFT.starts) + SHIFT.from - DAY.from - DAY.walks, GROW = ((): number => { let a = 0.1, b = 10; for (let i = 0; i < 60; i++) { const k = (a + b) / 2; if ((WALK / k) * (Math.exp(k * (DAY.men - DAY.feet)) - 1) > LEFT) b = k; else a = k; } return a; })();
+/** From this second on the line goes by at `pace` and not faster: what is more is leapt over by whole rounds. */
+const FULL = DAY.feet + Math.log(DAY.pace / WALK) / GROW;
+const grown = (s: number): number => DAY.walks + (WALK / GROW) * (Math.exp(GROW * (s - DAY.feet)) - 1);
+export const line = (s: number): number => (s <= DAY.feet ? WALK * s : s <= FULL ? grown(s) : grown(FULL) + DAY.pace * (s - FULL));
+/** The hours, without the choice of cars: this second of the plant belongs to second s. */
+export const sweep = (s: number): number => DAY.from + (s <= FULL ? line(s) : s <= DAY.men ? grown(s) : grown(DAY.men) + line(s) - line(DAY.men));
