@@ -1,3 +1,20 @@
+# The letter: script, ninth version (1 Jan 2027)
+
+Why: `critics/cut10-2027-01-01.md`, a draw. Take the better half of each cut, and one bold step. **The one idea: the same picture twice.** The frame in which he walked with the wheel in 1913 comes back in 1914: same eye height, lens, side and light, same man. Now he stands and the car comes.
+
+| # | s about | Picture |
+|---|---|---|
+| 4 | 6 | The walk begun as in the ninth cut: right behind him, his line at his feet, then up |
+| 5 | 9 | The web of the tenth, shorter; while it stands, the dealers' letter on screen in its own printed words |
+| 6 | 7-8 | The rope of the ninth cut (drum in front, car towards us), without the smear (F247: cause known, D672) |
+| 7 | 7 | The turn of the tenth; "a chain took over" falls on the moving chain |
+| 8 | 6 | **The same picture as `carry`, in 1914**: "Now the car comes to him" |
+| 8b, 9 | 15 | Hours, hours, cars, cars, and the price as a large pair again, short |
+| 10 | 14 | **That picture again, and it does not leave him for a whole shift:** fit, wait, fit, wait, near, openly under the clock, until the lamps are lit. One eye, no jump. "Slave driver" while he bends |
+| 11 | 7 | His way, as in the tenth, without the leap |
+
+---
+
 # The letter: script, eighth version (1 Jan 2027)
 
 Why: `critics/cut9-2027-01-01.md`. Only what changes. **The one idea: the pressure is the waiting. He cannot start the car, hurry it or leave.** That is what the simulation shows, so it needs no excuse.
