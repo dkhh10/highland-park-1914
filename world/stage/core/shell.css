@@ -159,7 +159,9 @@ body.led #years, body.led #time, body.led #trace, body.led #more, body.led #keys
 /* the clock of the story: two hands, no figures */
 #dial { position: absolute; right: 26px; bottom: max(28px, env(safe-area-inset-bottom)); width: var(--dial, clamp(64px, 7vw, 124px)); opacity: 0; transition: opacity 0.3s ease; fill: none; stroke: #f3ead8; stroke-width: 3; stroke-linecap: round; }
 #dial.on { opacity: 1; }
+#dial.day:not(.on) { transition: none; } /* it goes with the cut to the cold plate, not over it */
 #hud:has(#dial.day) { --dial: clamp(80px, 11vw, 200px); } /* a real clock, which carries the day (D592) */
+#dial #gone { stroke: none; fill: rgba(243, 234, 216, 0.34); }
 #dial circle { fill: rgba(14, 11, 8, 0.74); }
 #dial line { stroke-width: 5; }
 body.lapsing #time { visibility: hidden; }

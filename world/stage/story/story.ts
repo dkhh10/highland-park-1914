@@ -40,7 +40,7 @@ export function stays(P: readonly StageFrame[], k: number): StageFrame {
   return { ...P[k], men: keep((f) => f.men, (m) => m.speed < 0.2), cars: keep((f) => f.cars, (c) => c.rolled === 0), trucks: keep((f) => f.trucks, (q) => q.rolled === 0) };
 }
 /** Between two places of one year that are less than BRIEF seconds of the plant apart the picture changes in CUT seconds (D525): a cut, just long enough for the light to settle unseen. The dissolves of a quarter to half a second laid a picture that stood still over men who moved, at every one of them. Longer leaps of time keep their dissolve: it says that time passes. Choices. */
-const BRIEF = 60, CUT = 0.08;
+const BRIEF = 60, CUT = 0.08; // and it is a cut: what was seen stands for one or two pictures more, until the new one has settled behind it, and the two are never mixed (D610)
 export const seamOf = (scenes: readonly Scene[], clocks: readonly Clock[], i: number): number => { const q = scenes[i], d = q.dissolve ?? CUT; return lasts(scenes, i) && clocks[i].at(q.unseen!).plant - clocks[i].at(0).plant < BRIEF ? Math.min(CUT, d) : d; };
 /** Whoever passes the resting eye nearer than this (m) while time runs fast is left out: for half a second he would be a wall of cloth. */
 const NEAR = 1.15;
@@ -147,7 +147,7 @@ export class Story {
   private go(i: number): void {
     const was = this.running ? this.scene : null; this.i = i; this.s = 0; this.said = 0; this.emptied = this.filled = this.recorded = this.kept = this.nearer = false; const q = this.scene, from = this.plant; this.gone = !!q.fill && !q.empty; this.entry = this.last;
     this.turned = !this.tail; if (!this.turned) { this.through = null; this.hand.release(); } else if (was && q.dissolve) { this.hand.hold(); this.through = { from: q.unseen ?? 0, over: q.dissolve }; if (!q.join && was.year === q.year) this.hand.cut(); } else { this.through = null; this.hand.release(); }
-    if (was?.dark && !q.dark) this.hand.dark(0);
+    if (was?.dark && !q.dark) this.hand.dark(0); if (was?.aside) this.hand.cut(); // the hall is seen again: nothing of the picture it had before
     this.back = !!was?.room; if (q.room) { this.told = true; return this.hand.room(q); } if (was?.room) this.hand.room(null);
     if (this.two) this.hand.beside(null); this.two = !!q.beside && this.hand.kept();
     const y = this.hall; this.hall = q.year; if (y !== q.year) { overlay.kept = y && overlay.on && q.linesFade ? y : null; overlay.on = false; this.seen = { from, s: 0 }; }
@@ -165,8 +165,8 @@ export class Story {
     if (q.fill && !this.filled && this.s >= q.fill.at) { this.filled = true; this.gone = false; this.hand.hold(); this.hand.cut(); this.through = { from: this.s, over: q.fill.over }; }
     // time runs as in life again while the men are still there: the last photograph goes over into them (D600)
     if (this.taken && q.empty && !this.emptied && this.rate <= 1.001 && !this.through) { this.taken = null; this.plates.length = 0; this.hand.hold(); this.hand.cut(); this.through = { from: this.s, over: 0.35 }; }
-    if (this.through) { const a = (this.s - this.through.from) / this.through.over; if (a >= 1) { this.through = null; this.hand.release(); } else this.hand.reveal(soft(a)); }
-    if (q.keep && !this.kept && this.gone && !this.through && this.s > (q.empty ? q.empty.at + q.empty.over + 0.2 : 2) /* the light has settled */) { this.kept = true; this.hand.keep(); }
+    if (this.through) { const a = (this.s - this.through.from) / this.through.over; if (a >= 1) { this.through = null; this.hand.release(); } else this.hand.reveal(this.through.over <= CUT ? +(a > 0.5) : soft(a)); }
+    if (q.keep && !this.kept && this.gone && !this.through && this.s > (q.empty ? q.empty.at + q.empty.over + 0.2 : q.seconds - 0.5) /* the light has settled */) { this.kept = true; this.hand.keep(); }
     const w = this.two ? undefined : q.words?.[this.said]; if (w && this.s >= w.at) { this.said++; this.hand.words(w.big, (!this.told && w.alone) || w.small, w.secs, this.own ? w.own : undefined, w.place ? `${w.as} ${w.place}` : w.as, w.come, w.under, w.also); }
     { const L = q.light, k = L ? L.filter((x) => x[0] <= this.s).length - 1 : -1, a = L?.[Math.max(0, k)], b = L?.[k + 1]; overlay.uLight.value = !a ? 1 : !b || k < 0 ? a[1] : a[1] + (b[1] - a[1]) * soft((this.s - a[0]) / (b[0] - a[0])); }
     if (this.two) this.both(q.beside!); this.light(dt); if (q.dark) this.hand.dark(soft((this.s - q.dark.at) / q.dark.over)); else if (q.dawn) this.hand.dark(1 - soft((this.s - q.dawn.at) / q.dawn.over));
@@ -226,6 +226,8 @@ export class Story {
   }
   /** Hour by the clock in the picture (Scene.hour); null: the morning of the hall. */
   get hour(): number | null { if (!this.running) return null; const { q, s } = this.at; return q.hour ? q.hour(s) : null; }
+  /** Hours that pass in this second of the picture. */
+  get hurry(): number { if (!this.running) return 0; const { q, s } = this.at; return q.hour ? (q.hour(s + 0.05) - q.hour(s)) / 0.05 : 0; }
   /** For the sound: where the story is. */
   get telling(): StageFrame["told"] { return this.running ? { scene: this.scene.id, s: this.s, rate: this.s < (this.scene.unseen ?? 0) ? 0 : this.rate, hero: this.hero } : undefined; }
   /** What of the plant is shown. */

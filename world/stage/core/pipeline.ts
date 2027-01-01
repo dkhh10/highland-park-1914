@@ -770,7 +770,7 @@ export class Pipeline {
     if (this.pair === null) this.alone(); else { overlay.paired = true; this.panes(this.pair); }
     const i = this.frame++;
     uNoise.value = i % 64;
-    this.shadow!.place();
+    this.shadow!.place(this.fresh > 0); // after a cut the far map, too, or the shadows of the moment before lay there for up to eight pictures (D610)
     c.updateMatrixWorld();
     c.clearViewOffset(); c.updateProjectionMatrix();
     velocity.setProjectionMatrix(c.projectionMatrix.clone());

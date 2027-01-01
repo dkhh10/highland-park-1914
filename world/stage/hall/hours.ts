@@ -23,10 +23,10 @@ const LOG = LUX.map(([a, l]) => [a, Math.log(l)]);
 export const LIT = 17.95, LAMP = 325 / 6000, SHOWN = 6, WARM = [1.24, 0.96, 0.62] as const;
 
 /** Share of the baked light of the lamps that the room sends back and that comes from far lamps; the near ones are reckoned for every point (lamps.ts). Estimate. */
-const BACK = 0.34;
+const BACK = 0.5;
 
 /** How far the picture is opened beside what the eye would do by itself, by the hour: a bright room first, and from the evening on a little less light in every picture. A choice of the picture. */
-const OPEN: readonly [number, number][] = [[15.5, 2.2], [17.4, 1.8], [17.65, 1.15], [17.9, 0.62], [17.95, 0.62], [17.965, 1.5], [18.25, 1.6], [19.5, 1.75], [23.7, 1.45]];
+const OPEN: readonly [number, number][] = [[15.5, 2.2], [17.4, 1.8], [17.65, 1.15], [17.9, 0.62], [17.95, 0.62], [17.965, 1.55], [18.25, 1.75], [19.5, 1.95], [23.7, 1.8]];
 
 export const hours = {
   /** Hour by the clock; null: the morning of the hall's own bake. */ clock: null as number | null,

@@ -11640,3 +11640,33 @@ At the jolt the chain used to start faster than its pace. No longer: from rest t
 - The split picture is brighter, and the half of 1914 is 1.2 times brighter than it is, as its oily floor swallowed the lines. "Work per chassis, all men added together" stands under each figure.
 - The flight is 10.6 s (the two prices stand readable together for 2.5 s) and brighter; its figures stand one above the other over the dark aisle on the left, each with its year.
 - **Dropped: one man's way in place of all.** In the simulation w38 walks 100 m in 1913 and w66 20 m in 1914 in the same time, but his way of 1913 is one straight line down the aisle and that of 1914 a small knot: it reads as the opposite.
+
+### D610: every cut is a cut, also in what the renderer carries over (2027-01-01, seventh cut)
+
+Cause of the see-through men in the day of the sixth cut: eight of its jumps were dissolves of 0.16 to 0.4 s, in which two moments of the plant lay over one another. Besides, every "hard cut" (0.02 or 0.08 s) still passed through one mixed picture, and the far shadow map was drawn anew only every ninth picture, so the shadows of the moment before stood on. Now a change at or below the length of a cut shows either the old or the new picture, never a mixture; after an aside nothing old is mixed in; the shadow maps are drawn anew on the first picture after a cut. Test: "a cut is a cut (D610)".
+
+### D611: row 7, the turn without the dark (replaces D603)
+
+The rope cuts to the bright floor with the lines of 1913 (1.5 s); in the same view, from one picture to the next, they are 1914 at rest (1.6 s). No black, nobody half there. From the rope to the jolt 3.8 s.
+
+### D612: row 7 and 8, the chain pushes a car; the hand is short (replaces the eye of D604)
+
+The eye stands behind a car: its rear axle, both hind wheels and the dog of the chain that pushes the axle, 3.5 s at the true pace. Nine eyes were compared as stills. The still hand lasts 2 s before the axle is at the wheel.
+
+### D613: row 11, the day begins with time running openly (replaces D592 in part)
+
+One take of about 6.4 s from the locked eye: some four minutes of the plant, up to 60 times as fast, nothing left out; whole cars go by him. Then twelve picked moments, shorter towards the end, each at the pace of life and joined by clean cuts; all but the wait at dusk are wheels being set on. Whole day about 20 s. The clock: in the run it shows the hour of the plant; over the moments the short hand goes on in one even sweep, the long hand fades when hours pass too fast to read it, and the part of the shift that is gone is filled in.
+
+### D614: row 10, his face is the tired one of the third cut, nearer
+
+Compared as stills in the evening light: the face of the third cut from several distances, from the side and from behind. From the side he is a dark shape before the windows, from behind a shirt. The third cut's eye reads as tired at once.
+
+### D615: words of the door and the gate, and their time
+
+Door: "They could not build them fast enough. In May 1913 Ford told its dealers: no more orders.", timed so that the last words fall as the car goes out. Gate: "On the fifth of January 1914, Ford announced five dollars a day, more than double the lowest pay. The next morning, ten thousand men stood at the gate."; the gate is longer and draws back later for it.
+
+### D616: the night is brighter
+
+The lamps and the light thrown back by floor and walls are raised after dusk, so that he, the wheel and the car coming can be seen on a laptop. Mean brightness of the last third about a quarter to a half above the sixth cut; windows stay black. How bright it was is an estimate, as before.
+
+In the whole seventh cut `solid.test.ts` stays red: the four places known before (the cars at the door, two men and a wheel in the carrying, a wheel at the door) and one new by the eye of D612: two cars of the line behind one another 24 m away (212, limit 200), not a collision.

@@ -10,7 +10,7 @@ export const FAR_EAST = 1000;
 /** "Ten thousand" (S436, S444: a press estimate): as many men stand here. */
 export const COUNT = 10000;
 /** The scene of the story lasts so long (story/scenes.ts, `gate`); after it the eye stands and the men go on. */
-export const SECONDS = 11.5;
+export const SECONDS = 13.3;
 /** The crowd (m): from the gate east, between the wall and the houses. 2.4 men to the square metre in front, thinner to the end (estimates). */
 export const CROWD = { x0: .42, x1: 262, z0: 1.0, z1: 19.2 } as const;
 /** Bay of the wall 20 ft as in the shops; storeys, sill and head of the windows (m, estimates after S001 p. 386). */
@@ -21,12 +21,12 @@ export const POLE = { every: 30, first: 14, z: 20.4, y: 9.5 } as const;
 export const GATE = { x: 0, z0: 0.6, z1: 19.8, high: 1.24, posts: [0.6, 7.0, 13.4, 19.8], post: 3.0 } as const;
 
 /** The mist thins while the eye rises, from a street seen for about a hundred metres to its end: he goes on finding more men. How much light it takes in a metre, at first and from second `by` on (estimates; so fast only in a film). */
-export const MIST = [0.0185, 0.0062] as const, LIFT = { from: 3, by: 11 } as const;
+export const MIST = [0.0185, 0.0062] as const, LIFT = { from: 4.5, by: 12.6 } as const;
 
 export type View = "rail" | "among";
-/** Two ways to see them, both tried as pictures (D554). rail: from inside the gate at the height of a man's eyes, over the low rail into the faces of the first rows; three seconds there, then the eye draws back and up in one move, the lamps of the gate come in from both sides and the street opens behind the men. among: from the middle of the crowd, straight up out of it; there the gate is never seen. */
+/** Two ways to see them, both tried as pictures (D554). rail: from inside the gate at the height of a man's eyes, over the low rail into the faces of the first rows; four and a half seconds there, then the eye draws back and up in one move, the lamps of the gate come in from both sides and the street opens behind the men. among: from the middle of the crowd, straight up out of it; there the gate is never seen. */
 export const EYES: Record<View, readonly Mark[]> = {
-  rail: [[0, -1.92, 1.60, 10.75, 30, 1.72, 10.55, 32], [3.2, -2.06, 1.61, 10.75, 30, 1.72, 10.55, 32], [10.8, -6.5, 3.55, 10.2, 30, .4, 10.3, 36], [SECONDS, -6.6, 3.6, 10.2, 30, .4, 10.3, 36]],
+  rail: [[0, -1.92, 1.60, 10.75, 30, 1.72, 10.55, 32], [4.6, -2.06, 1.61, 10.75, 30, 1.72, 10.55, 32], [12.4, -6.5, 3.55, 10.2, 30, .4, 10.3, 36], [SECONDS, -6.6, 3.6, 10.2, 30, .4, 10.3, 36]],
   among: [[0, 3.6, 1.64, 9.6, 30, 1.2, 10.2, 40], [3, 3.55, 1.66, 9.6, 30, 1.2, 10.2, 40], [10.2, 2.4, 4.3, 9.6, 30, -.4, 10.3, 40], [SECONDS, 2.4, 4.35, 9.6, 30, -.4, 10.3, 40]],
 };
 
