@@ -69,7 +69,7 @@ const rope: Scene = {
 const floor: Scene = { id: "floor", year: "1913", seconds: 1.2, wide: true, plant: { pace: [[0, 0]] }, camera: [[0, ...ABOVE]], fill: { at: 1e6, over: 1 }, light: [[0, 1.1]], lines: { bold: 2.2, show: [-1, 0.5], others: [-1, 0.5], dusk: 0 } };
 /** Then, from one picture to the next, 1914 stands where the lines were, at rest: men, cars and chains as they are at that second. Nothing goes dark and nobody is seen through anybody. */
 const FIRST14 = 823.4;
-const rest: Scene = { id: "rest", year: "1914", seconds: 2.4, wide: true, plant: { from: FIRST14, pace: [[0, 0]] }, camera: [[0, ...ABOVE]], light: [[0, 1.2]], lines: { show: [1e6, 1], dusk: 0 }, words: [{ at: 0, big: "1914", small: "", secs: 2.5 }] };
+const rest: Scene = { id: "rest", year: "1914", seconds: 2.4, wide: true, plant: { from: FIRST14, pace: [[0, 0]] }, camera: [[0, ...ABOVE]], light: [[0, 1.2]], lines: { show: [1e6, 1], dusk: 0 }, words: [{ at: 0, big: "1914", small: "", secs: 3.3 }] };
 /** When the chains take hold (s into the scene): from rest to their pace at a stroke, and never faster than they go (D604). */
 const JOLT = 0.4, REST: Pace[] = [[0, 0], [JOLT, 0], [JOLT + 0.04, 1]];
 /** The blow of the jolt goes through the floor and the eye: a third of a degree, gone in a third of a second. A choice of the picture. */
