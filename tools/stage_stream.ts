@@ -45,7 +45,7 @@ for await (const l of createInterface({ input: createReadStream(SEEN) })) { cons
 const seen = (k: number, c: number): Seen => { const s = need.get(key(at(k, c))); if (!s) throw new Error(`nothing seen at ${at(k, c)}`); return s; };
 let best = new Map<number, { cost: number; way: number[] }>([[0, { cost: 0, way: [0] }]]);
 for (let k = 1; k < n; k++) {
-  const now = new Map<number, { cost: number; way: number[] }>(); for (const c of cand(k)) for (const [b, w] of best) { const leap = c - b; if (leap < (k > S.open + 2 ? 1 : 0) || leap > S.most) continue; const cost = w.cost + unlike(seen(k - 1, b), seen(k, c)) + 0.02 * (c - want(k)) ** 2, old = now.get(c); if (!old || cost < old.cost) now.set(c, { cost, way: [...w.way, c] }); }
+  const now = new Map<number, { cost: number; way: number[] }>(); for (const c of cand(k)) for (const [b, w] of best) { const leap = c - b; if (leap < (k > S.open + 2 ? 1 : 0) || leap > S.most) continue; const cost = w.cost + unlike(seen(k - 1, b), seen(k, c)) + 0.2 * (c - want(k)) ** 2, old = now.get(c); if (!old || cost < old.cost) now.set(c, { cost, way: [...w.way, c] }); }
   if (!now.size) throw new Error(`no way on at picture ${k}`); best = now;
 }
 const way = best.get(rounds)!, out = way.way.map((c, k) => +at(k, c).toFixed(2));

@@ -44,7 +44,7 @@ describe("the reel of the story", () => {
     }
     console.log(year, "pictures", men, "page ms a picture", (ms / men).toFixed(2), "plates", bytes.length, "kB a plate", (bytes.reduce((a, b) => a + b, 0) / bytes.length / 1000).toFixed(1), "worker s", (played() / 1000).toFixed(1), "jumps", jumps);
     // what is passed over at a cut is walked all the same: no hole in the way of the man, or his line on the floor has one (D377)
-    let hole = 0, stride = 0; way.forEach((q, i) => { if (!i) return; const w = way[i - 1], dt = q.t - w.t; if (dt > 600_000) return; /* the hours between two pictures of the day leave no ways (D593) */ const d = Math.hypot(q.x - w.x, q.z - w.z); hole = Math.max(hole, dt); if (dt > 1 && d > 0.6) stride = Math.max(stride, (d - 0.6) / (dt / 1000)); }); expect(hole).toBeLessThan(7500); expect(stride).toBeLessThan(5); // faster than that the line breaks off (JUMP in trace)
+    const shots = SCENES.filter((q) => q.year === year && q.plant.shots).map((q) => q.plant.shots!.at).map((l) => [origin + l[0] * 1000, origin + l[l.length - 1] * 1000]); let hole = 0, stride = 0; way.forEach((q, i) => { if (!i) return; const w = way[i - 1], dt = q.t - w.t; if (shots.some(([a, b]) => w.t >= a - 1 && q.t <= b + 1) && dt > 1000) return; /* what lies between two photographs of the day leaves no ways (D593, D620) */ const d = Math.hypot(q.x - w.x, q.z - w.z); hole = Math.max(hole, dt); if (dt > 1 && d > 0.6) stride = Math.max(stride, (d - 0.6) / (dt / 1000)); }); expect(hole).toBeLessThan(7500); expect(stride).toBeLessThan(5); // faster than that the line breaks off (JUMP in trace)
     expect(jumps).toBeLessThan(5);
   });
 });
