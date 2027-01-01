@@ -4,8 +4,8 @@
 
 - **Seventh cut** b6e0bf17 (stage-mid, worktree stage-faces), film `build/clips/cut7_b6e0bf17/story.mp4`, 138 s. Against the sixth a **draw** (1 to 1, `showpiece/critics/cut7-2027-01-01.md`); its proven faults are gone. Before it, the sixth won 4 of 4 and Fable said "ready to show".
 - **On Dennis's page (5210)** since 1 Jan: no errors, 138.9 s in real time, 0 s stood. Before it: b5a0f2c8 (folder `dennis_walk_b5a0f2c8` in the scratchpad).
-- **Merged into showpiece**, not pushed. Long tests: see below.
-- No more polishing of this film. Next a bolder step: F242 (the day), F243 (the face).
+- **Merged into showpiece** (067b63e2), not pushed. Long tests: 571 of 590 pass, 19 red. 10 of them (clash, deliver, free, ride, stock, tour) are equally red on 16c719b1 before the merge, which had 11 in these files; the other 9 are in the files known as red before (bodies, clear, legs, named, solid, through, yield; not run again). All are men, trucks or parts passing through one another (F212 and family), or one timeout.
+- No more polishing of this film. Eighth cut in the making: F243, his face drawn beforehand, done: stage-face8 c302ca75 (worktree stage-pops, keep its `build/men`), `build/clips/face8_c302ca75/`; F242, the day as a stream: stage-stream (worktree stage-story), builder finishing, `build/clips/cut8_day_e3424766/`. Then: join, bake, film, blind against the seventh, page.
 - The free walk shows no production rate (looked through for D565).
 
 **Open for Dennis:** does it run smoothly; which music; later: repair the chassis model or leave it (D565).
