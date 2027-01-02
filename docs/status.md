@@ -1,12 +1,14 @@
 # Status
 
-## NEWEST (2027-01-01, night): the film is ready as a draft for release. Read this first
+## NEWEST (2027-01-02): the film is done. Read this first
+
+- **Dennis, 2 January: "looks good."** No notes on the picture, so cut 12 is the final film. He did not say anything about the horn or about publishing by name. **Not pushed, not published:** that needs his own word.
 
 - **Film:** `build/release_draft/highland_park_1914.mp4` (162 s with two cards of credits, 58 MB) and `CREDITS.txt`. Cut 12, caa50431; large original `build/clips/cut12_caa50431/story.mp4` (170 MB). Made by `tools/release/finish.sh`.
 - **Last round (D690, D691):** three pairs of figures instead of six cards; 1914 from above about twice as bright; the horn at the first table plays to the end of its phrase (Dennis). Picture differs from cut 11 only at 51 to 55.5 s and 68.5 to 86 s; loudness the same (-16.3 LUFS). No critics any more, by the finish plan.
-- **Checks:** story and audio tests 71 of 72; red: `solid`, the same 7 entries as in cut 11. Page tests green. Played live once: 140.6 s for 139.7, no standing story, longest picture 200 ms on a Mac under load (cut 11: 133). Seen by the lead as frames, **heard by nobody yet**. Long tests not run since cut 7.
+- **Checks:** story and audio tests 71 of 72; red: `solid`, the same 7 entries as in cut 11. Page tests green. Played live once: 140.6 s for 139.7, no standing story, longest picture 200 ms on a Mac under load (cut 11: 133). Seen by the lead as frames, not listened to by the lead. Long tests not run since cut 7.
 - **Page** 5210 has this version, served from `build/keep_0101/` (the scratchpad is emptied by macOS after some days).
-- **Waits for Dennis:** at most three notes on the picture, by midday 3 January; does the horn sound right; yes or no to publishing. **Rights, open:** the wife's letter is unpublished, public domain not confirmed; ask The Henry Ford before wide publication (`showpiece/credits.md`).
+- **Open for Dennis:** push and publishing, yes or no, and how widely. **Rights, open:** the wife's letter is unpublished, public domain not confirmed; ask The Henry Ford before wide publication (`showpiece/credits.md`).
 - **Later, separate:** repair of the chassis simulation (D565); web version, with a credits page (MIT text of ICT-FaceKit) and only if smooth on two other devices. Stopped: critics, further cuts, faces, crowd. Record of the project: `showpiece/progress.md`.
 
 ## Before (2027-01-01, evening): eleventh cut on the page and in showpiece
